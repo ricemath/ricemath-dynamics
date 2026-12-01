@@ -14,7 +14,7 @@ from scipy.integrate import solve_ivp
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
-def oracle(args: list, loads: list) -> tuple[list, float]:
+def oracle(args: list, loads: list) -> tuple[list, float, int]:
     """Solve the defining Newmark equations at 60 digits, selecting a spring branch."""
     w, z, fy, h, dt = map(mp.mpf, args)
     k, c = w*w, 2*z*w
@@ -22,6 +22,7 @@ def oracle(args: list, loads: list) -> tuple[list, float]:
     a = mp.mpf(loads[0])
     out = [[u, v, a, u]]
     gap = mp.inf
+    events, yielding = 0, False
     for load in loads[1:]:
         # Unknowns u1, v1, a1; the last equation is force equilibrium.
         matrix = mp.matrix([[1, 0, -dt*dt/4], [0, 1, -dt/2], [k, c, 1]])
@@ -31,6 +32,7 @@ def oracle(args: list, loads: list) -> tuple[list, float]:
         trial = k*(un-plastic)
         gap = min(gap, abs(abs(trial)-fy))
         if abs(trial) > fy:
+            events += int(not yielding)
             limit = mp.sign(trial)*fy
             matrix[2, 0] = h*k
             rhs[2] = mp.mpf(load)-(1-h)*limit
@@ -41,7 +43,8 @@ def oracle(args: list, loads: list) -> tuple[list, float]:
             fs = k*un-(1-h)*k*plastic
         u, v, a = un, vn, an
         out.append([u, v, a, fs])
-    return out, float(gap)
+        yielding = abs(trial) > fy
+    return out, float(gap), events
 
 
 def mirror(args: list, loads: list, dtype: type) -> np.ndarray:
@@ -97,7 +100,7 @@ def write(dtype: type, date: str) -> None:
                    (ROOT/"tests/fixtures/records.tsv").read_text().splitlines()
                    if line and not line.startswith(("#", "record")))
     loads = {"step": [1.0]*121, "pulse": [1.0]*23+[0.0]*98,
-             "wave": [math.sin(i*0.19) for i in range(121)]}
+             "wave": [3*math.sin(i*0.095) for i in range(701)]}
     loads.update({name: list(map(float, text.split(","))) for name, text in records.items()})
     lines = [(f"# gen_elastoplastic.py 1.0; date {date}; Python {platform.python_version()}; "
               f"mpmath {mp.__version__}; numpy {np.__version__}; "
@@ -106,12 +109,14 @@ def write(dtype: type, date: str) -> None:
              "# scale: max |component| over history * (1 + omega*dt); zero scale -> 1.",
              "# X: solve_ivp rtol 1e-10; kept when |x-o| <= 0.1 scale. args: w,z,fy,h,dt,loads...",
              "function\tmethod\tcase\targs\trecord\tindex\terror\to\tscale\tk\tx"]
+    yield_counts = set()
     for number, (name, force) in enumerate(loads.items()):
         for h in (0.0, 0.05, 0.5):
             for fy in (0.12, 20.0):
                 args = [float(dtype(v)) for v in (3.0, 0.05, fy, h, 0.01)]
                 force_t = [float(dtype(v)) for v in force]
-                exact, gap = oracle(args, force_t)
+                exact, gap, events = oracle(args, force_t)
+                yield_counts.add(events)
                 assert gap > 1e-9
                 values = np.array(exact, dtype=float)
                 measured = mirror(args, force_t, dtype)
@@ -129,6 +134,7 @@ def write(dtype: type, date: str) -> None:
                                   repr(values[i, j].item()), repr(scales[j].item()),
                                   str(bounds[j]), other]
                         lines.append("\t".join(fields))
+    assert (min(yield_counts), max(yield_counts)) == (0, 20)
     bad = [(0, 0.0, "yield_force"), (0, math.nan, "yield_force"),
            (1, -0.1, "hardening"), (1, 1.1, "hardening"), (1, math.inf, "hardening"),
            (2, 0.0, "dt"), (2, math.nan, "dt"), (3, math.inf, "p")]
