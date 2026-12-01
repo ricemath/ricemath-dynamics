@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: modal
 module: modal
-status: planned
+status: implemented
 row: MODAL-COMBINATION
 items: [participation, srss, cqc_correlation, cqc]
 signatures: |
