@@ -1,0 +1,34 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: modal_history
+module: modal
+status: implemented
+row: MODAL-TIME-HISTORY
+items: [ModalBasis, modal_time_history]
+signatures: |
+  pub struct ModalBasis<'a, T> { pub omega2: &'a [T], pub phi: &'a [T], pub n: usize, pub gamma: &'a [T] }
+  pub fn modal_time_history<T: Float>(basis: ModalBasis<'_, T>, zeta: T, ag: &[T], dt: T, dof: usize, work: &mut [[T; 3]], out: &mut [T]) -> Result<(), Error<T>>
+summary: "modal time-history superposition of a classically damped system under a ground record"
+fixture: ../data/modal_history.tsv modal_time_history
+formula: "D_j = piecewise_exact of Sdof(sqrt(omega2_j), zeta) under ag from rest; out[k] = -sum_j phi[j n + dof] gamma_j D_j(t_k), j rising"
+range_note: "n >= 1; omega2 > 0; dof < n; zeta >= 0; dt > 0; ag not empty and finite; work and out at least ag.len()"
+citations:
+  - source: "Chopra, A. K., Dynamics of Structures (book; modal superposition; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O values only (called, source not read)"
+    read: none
+  - source: "scipy (BSD-3-Clause), scipy 1.18.1, numpy 2.5.5"
+    locator: "modes of the fixtures and route X values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits; bound k * eps * scale, scale = sum_j |phi gamma| max_k |D_j|"
+    test: tests/modal_history.rs
+  - route: X
+    what: "scipy.signal.lsim of the full system, coarse, the x column"
+    test: tests/modal_history.rs
+  - route: P
+    what: "one mode equals -phi gamma piecewise_exact; peaks are below the sum of modal peaks; linear in ag; error rows"
+    test: tests/modal_history.rs
+types: [f32, f64]
