@@ -70,8 +70,8 @@ fn displacement_error_is_second_order() {
 
 #[test]
 fn invalid_inputs_are_checked_before_output_is_written() {
-    let s = Sdof::new(2.0_f64, 0.1).unwrap();
     type InvalidCase<'a> = (f64, f64, f64, &'a [f64], [f64; 2], usize, &'a str);
+    let s = Sdof::new(2.0_f64, 0.1).unwrap();
     let cases: &[InvalidCase<'_>] = &[
         (0.5, 0.25, 0.01, &[], [0.0, 0.0], 1, "p"),
         (0.5, 0.25, 0.01, &[0.0], [0.0, 0.0], 0, "out"),
