@@ -1,7 +1,6 @@
 //! The Newmark-beta time-step method for a linear SDOF system under a sampled load.
 //!
-//! Status: planned. Row `NEWMARK-BETA` writes this module and its test file `tests/newmark.rs`,
-//! and sets `status: implemented` in `spec/newmark.yaml`. Nothing else is in this file yet.
+//! Row `NEWMARK-BETA`; validation is in `tests/newmark.rs` and `spec/newmark.yaml`.
 //!
 //! Items to write (keep each signature exactly; the spec file holds the formula, the input
 //! rules, the citations and the routes):
@@ -41,3 +40,84 @@
 //! iterators, `zip`, `windows`, `chunks_exact`, `split_at_mut`, `get` and `get_mut`. Use the
 //! crate-internal helpers `crate::error::{invalid, check_finite, check_positive,
 //! check_nonnegative}` for the input checks.
+
+use crate::error::{check_finite, check_positive, invalid};
+use crate::{Error, Float, Sdof};
+
+/// Steps `u'' + 2 zeta omega u' + omega^2 u = p` with the Newmark-beta method.
+///
+/// The defining updates are
+/// `u1 = u0 + dt v0 + dt^2 ((1/2 - beta) a0 + beta a1)` and
+/// `v1 = v0 + dt ((1 - gamma) a0 + gamma a1)`, with equilibrium at each sample.
+/// Average acceleration uses `gamma = 1/2, beta = 1/4`; linear acceleration uses
+/// `gamma = 1/2, beta = 1/6`. Stability depends on these parameters and the step.
+///
+/// `gamma`, `beta`, and `dt` must be finite and positive. The load `p` must be
+/// nonempty and finite, and `init = [u0, v0]` must be finite. Each load sample is
+/// at `i * dt`; `out` must hold at least `p.len()` rows. The function writes
+/// `[u, v, a]` for each sample and leaves any extra rows unchanged. It allocates
+/// no memory. Initial acceleration follows equilibrium with the first load.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid `gamma`, `beta`, `dt`, `p`,
+/// `u0`, `v0`, or `out`, checked in that order, before writing output.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_dynamics::{Error, Sdof, newmark::newmark};
+/// let sys = Sdof::new(2.0_f64, 0.05)?;
+/// let mut out = [[0.0; 3]; 3];
+/// newmark(&sys, 0.5, 0.25, 0.01, &[0.0; 3], [1.0, 0.0], &mut out)?;
+/// assert_eq!(out[0], [1.0, 0.0, -4.0]);
+/// # Ok::<(), Error<f64>>(())
+/// ```
+pub fn newmark<T: Float>(
+    sys: &Sdof<T>,
+    gamma: T,
+    beta: T,
+    dt: T,
+    p: &[T],
+    init: [T; 2],
+    out: &mut [[T; 3]],
+) -> Result<(), Error<T>> {
+    check_positive("gamma", gamma)?;
+    check_positive("beta", beta)?;
+    check_positive("dt", dt)?;
+    let (&p0, loads) = p
+        .split_first()
+        .ok_or_else(|| invalid("p", "must not be empty"))?;
+    for &load in p {
+        check_finite("p", load)?;
+    }
+    let [mut u, mut v] = init;
+    check_finite("u0", u)?;
+    check_finite("v0", v)?;
+    if out.len() < p.len() {
+        return Err(invalid("out", "must have at least p.len() rows"));
+    }
+    let (first, rows) = out
+        .split_first_mut()
+        .ok_or_else(|| invalid("out", "must have at least p.len() rows"))?;
+    let s = sys.zeta * sys.omega;
+    let w2 = sys.omega * sys.omega;
+    let mut a = p0 - T::TWO * s * v - w2 * u;
+    *first = [u, v, a];
+    let c1 = T::ONE / (beta * dt * dt);
+    let c2 = T::ONE / (beta * dt);
+    let c3 = T::ONE / (T::TWO * beta) - T::ONE;
+    let c4 = gamma / (beta * dt);
+    let c5 = gamma / beta - T::ONE;
+    let c6 = dt * (gamma / (T::TWO * beta) - T::ONE);
+    let kh = w2 + T::TWO * s * c4 + c1;
+    for (&load, row) in loads.iter().zip(rows) {
+        let ph = load + (c1 * u + c2 * v + c3 * a) + T::TWO * s * (c4 * u + c5 * v + c6 * a);
+        let un = ph / kh;
+        let an = c1 * (un - u) - c2 * v - c3 * a;
+        let vn = v + dt * ((T::ONE - gamma) * a + gamma * an);
+        (u, v, a) = (un, vn, an);
+        *row = [u, v, a];
+    }
+    Ok(())
+}
