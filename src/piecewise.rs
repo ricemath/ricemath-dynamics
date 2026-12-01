@@ -105,15 +105,15 @@ pub fn piecewise_exact<T: Float>(
     let Some((&p0, rest)) = p.split_first() else {
         return Err(invalid("p", "must not be empty"));
     };
-    let Some((row0, rows)) = out.split_first_mut() else {
+    let Some((head, tail)) = out.split_first_mut() else {
         return Err(invalid("out", "must have at least one row per sample"));
     };
     let step = Step::new(sys, dt);
     let mut u = u0;
     let mut v = v0;
-    *row0 = [u, v, step.acceleration(p0, u, v)];
+    *head = [u, v, step.acceleration(p0, u, v)];
     let mut prev = p0;
-    for (&next, row) in rest.iter().zip(rows.iter_mut()) {
+    for (&next, row) in rest.iter().zip(tail.iter_mut()) {
         let (un, vn) = step.advance(prev, next, u, v);
         let an = step.acceleration(next, un, vn);
         u = un;
