@@ -57,17 +57,28 @@ use crate::{Error, Float};
 /// `a0 = 2 omega_i omega_j (zeta_i omega_j - zeta_j omega_i) / d` and
 /// `a1 = 2 (zeta_j omega_j - zeta_i omega_i) / d`. Coefficients may be negative.
 ///
+/// # Usage
+/// Use it to fit `c = a0 m + a1 k` to the damping of two modes; to evaluate the fit at
+/// another frequency use [`rayleigh_ratio`].
+/// `omega_i`, `omega_j`: finite, > 0, different, in radians per unit time (not Hz).
+/// `zeta_i`, `zeta_j`: finite, >= 0, as ratios (0.05, not 5 percent).
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] if frequencies are not finite, positive and distinct,
 /// or if damping ratios are not finite and nonnegative. Checks follow argument order.
 ///
-/// # Example
+/// # Examples
 /// ```
-/// use ricemath_dynamics::damping::{rayleigh_coefficients, rayleigh_ratio};
+/// use ricemath_dynamics::{rayleigh_coefficients, rayleigh_ratio};
 /// let [a0, a1] = rayleigh_coefficients(2.0_f64, 6.0, 0.05, 0.03)?;
 /// assert!((rayleigh_ratio(a0, a1, 2.0)? - 0.05).abs() < 1e-15);
 /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
 /// ```
+///
+/// # See also
+/// - [`rayleigh_ratio`]: the inverse direction, the ratio at one frequency.
+/// - [`zeta_from_decay`]: a modal ratio from a free decay record.
+/// - [`zeta_from_half_power`]: a modal ratio from a resonance curve.
 pub fn rayleigh_coefficients<T: Float>(
     omega_i: T,
     omega_j: T,
@@ -89,16 +100,25 @@ pub fn rayleigh_coefficients<T: Float>(
 
 /// Returns the Rayleigh damping ratio `a0 / (2 omega) + a1 omega / 2`.
 ///
+/// # Usage
+/// Use it for the damping ratio that known `a0`, `a1` give at one frequency; to find the
+/// coefficients use [`rayleigh_coefficients`].
+/// `a0` (per unit time) and `a1` (time) are finite; `omega` is finite, > 0, in radians per
+/// unit time. Giving `omega` in Hz is a common mistake.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] if `a0` or `a1` is not finite, or `omega` is not
 /// finite and positive. Coefficients may be negative. Checks follow argument order.
 ///
-/// # Example
+/// # Examples
 /// ```
-/// use ricemath_dynamics::damping::rayleigh_ratio;
+/// use ricemath_dynamics::rayleigh_ratio;
 /// assert!((rayleigh_ratio(0.2_f64, 0.01, 2.0)? - 0.06).abs() < 1e-15);
 /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
 /// ```
+///
+/// # See also
+/// - [`rayleigh_coefficients`]: the inverse, `[a0, a1]` from two modal ratios.
 pub fn rayleigh_ratio<T: Float>(a0: T, a1: T, omega: T) -> Result<T, Error<T>> {
     check_finite("a0", a0)?;
     check_finite("a1", a1)?;
@@ -111,17 +131,27 @@ pub fn rayleigh_ratio<T: Float>(a0: T, a1: T, omega: T) -> Result<T, Error<T>> {
 /// The logarithmic decrement is `delta = ln(u_first / u_last) / cycles`;
 /// the exact damping ratio is `delta / hypot(2 pi, delta)`.
 ///
+/// # Usage
+/// Use it on a measured free decay; for a frequency sweep use [`zeta_from_half_power`].
+/// `u_first`, `u_last`: peaks of one sign in the same unit, `0 < u_last <= u_first`.
+/// `cycles >= 1` is the number of periods between them, not the number of peaks counted.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] unless peaks are finite with `0 < u_last <= u_first`
 /// and `cycles >= 1`. Checks follow argument order.
 ///
-/// # Example
+/// # Examples
 /// ```
-/// use ricemath_dynamics::damping::zeta_from_decay;
+/// use ricemath_dynamics::zeta_from_decay;
+/// // The amplitude halves in one period.
 /// let zeta = zeta_from_decay(1.0_f64, 0.5, 1)?;
-/// assert!(zeta > 0.0 && zeta < 1.0);
+/// assert!((zeta - 0.1097).abs() < 1e-4);
 /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
 /// ```
+///
+/// # See also
+/// - [`zeta_from_half_power`]: the same ratio from the half-power frequencies.
+/// - [`free_response`](crate::free_response): the decay that a given ratio produces.
 pub fn zeta_from_decay<T: Float>(u_first: T, u_last: T, cycles: u32) -> Result<T, Error<T>> {
     check_positive("u_first", u_first)?;
     check_positive("u_last", u_last)?;
@@ -140,17 +170,27 @@ pub fn zeta_from_decay<T: Float>(u_first: T, u_last: T, cycles: u32) -> Result<T
 /// Returns `sin(atan2((f2 - f1) (f2 + f1), f1^2 + f2^2) / 2)`, the exact
 /// relation for amplitudes equal to the peak amplitude divided by `sqrt(2)`.
 ///
+/// # Usage
+/// Use it on a measured resonance curve; for a free decay record use [`zeta_from_decay`].
+/// `f1 < f2` are the two frequencies at the peak displacement amplitude over `sqrt(2)`,
+/// finite and > 0, both in one unit (Hz or radians per unit time).
+/// Common mistakes: points at half the peak amplitude, or swapped frequencies.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] unless frequencies are finite with `0 < f1 < f2`.
 /// Checks follow argument order.
 ///
-/// # Example
+/// # Examples
 /// ```
-/// use ricemath_dynamics::damping::zeta_from_half_power;
+/// use ricemath_dynamics::zeta_from_half_power;
 /// let zeta = zeta_from_half_power(0.9_f64, 1.1)?;
-/// assert!(zeta > 0.0 && zeta < 0.2);
+/// assert!((zeta - 0.0976).abs() < 1e-4);
 /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
 /// ```
+///
+/// # See also
+/// - [`zeta_from_decay`]: the same ratio from a free decay.
+/// - [`resonance_peak`](crate::resonance_peak): the peak that a given ratio produces.
 pub fn zeta_from_half_power<T: Float>(f1: T, f2: T) -> Result<T, Error<T>> {
     check_positive("f1", f1)?;
     check_positive("f2", f2)?;
