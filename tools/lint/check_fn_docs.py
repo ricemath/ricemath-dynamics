@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Require Usage, Examples, See also and (for Result) Errors on public functions.
 
 Check src/**/*.rs under the repository, or under the optional root argument.
@@ -23,13 +22,16 @@ PUBLIC_FN = re.compile(
 RESULT = re.compile(r"\s*->\s*(?:[A-Za-z_]\w*\s*::\s*)*Result\s*<")
 
 
-def mask_literals(source: str) -> str:
+def mask_literals(source: str) -> tuple[str, list[tuple[int, str]]]:
     """Blank comments and literals, preserving offsets and line numbers."""
     parts = []
+    docs = []
     position = 0
     while match := LITERAL.search(source, position):
         parts.append(source[position:match.start()])
         end = match.end()
+        if match.group().startswith("///") and not match.group().startswith("////"):
+            docs.append((match.start(), match.group()[3:].strip()))
         if match.group() == "/*":
             depth = 1
             while depth and (delimiter := re.search(r"/\*|\*/", source[end:])):
@@ -40,10 +42,10 @@ def mask_literals(source: str) -> str:
         parts.append(re.sub(r"[^\n]", " ", source[match.start():end]))
         position = end
     parts.append(source[position:])
-    return "".join(parts)
+    return "".join(parts), docs
 
 
-def doc_sections(source: str, code: str, start: int) -> set[str]:
+def doc_sections(code: str, docs: list[tuple[int, str]], start: int) -> set[str]:
     """Read line rustdoc after the previous item, skipping attached attributes."""
     prefix = code[:start].rstrip()
     while prefix.endswith("]"):
@@ -58,11 +60,9 @@ def doc_sections(source: str, code: str, start: int) -> set[str]:
         prefix = before[:-1].rstrip()
     sections: set[str] = set()
     fence = ""
-    for line in source[len(prefix):start].splitlines():
-        stripped = line.strip()
-        if not stripped.startswith("///") or stripped.startswith("////"):
+    for offset, text in docs:
+        if not len(prefix) <= offset < start:
             continue
-        text = stripped[3:].strip()
         if text.startswith(("```", "~~~")):
             marker = text[:3]
             if not fence:
@@ -91,26 +91,29 @@ def check(root: pathlib.Path) -> list[str]:
     faults = []
     for path in sorted((root / "src").rglob("*.rs")):
         source = path.read_text(encoding="utf-8")
-        code = mask_literals(source)
+        code, docs = mask_literals(source)
         for match in PUBLIC_FN.finditer(code):
             end = re.search(r"[;{]", code[match.end():])
-            signature = code[match.start():match.end() + end.start()] if end else code[match.start():]
+            stop = match.end() + end.start() if end else len(code)
+            signature = code[match.start():stop]
             required = ["# Usage", "# Examples", "# See also"]
             if returns_result(signature):
                 required.append("# Errors")
-            sections = doc_sections(source, code, match.start())
+            sections = doc_sections(code, docs, match.start())
             missing = [heading for heading in required if heading not in sections]
             if missing:
                 line = source.count("\n", 0, match.start()) + 1
                 faults.append(
-                    f"{path.relative_to(root)}:{line}: {match['name']}: missing {', '.join(missing)}"
+                    f"{path.relative_to(root)}:{line}: {match['name']}: "
+                    f"missing {', '.join(missing)}"
                 )
     return faults
 
 
 def main() -> int:
     """Check a source tree and return nonzero if any sections are absent."""
-    root = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parents[2]
+    root = (pathlib.Path(sys.argv[1]) if len(sys.argv) > 1
+            else pathlib.Path(__file__).resolve().parents[2])
     if not (root / "src").is_dir():
         print(f"{root}: missing src directory")
         return 1
