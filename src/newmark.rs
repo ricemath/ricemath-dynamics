@@ -121,3 +121,87 @@ pub fn newmark<T: Float>(
     }
     Ok(())
 }
+
+/// Steps a bilinear kinematic spring from rest by average-acceleration Newmark.
+///
+/// The spring has initial stiffness `omega^2`, yield force per unit mass
+/// `yield_force`, and post-yield stiffness `hardening * omega^2`. Elastic
+/// unloading retains the initial stiffness. Internally, an elastic spring in
+/// parallel with a perfectly plastic spring tracks the plastic displacement.
+/// Each step solves the elastic branch first, then the appropriate yield branch
+/// exactly if needed, without iteration or a yield tolerance.
+///
+/// Samples of `p` are force per unit mass at `i * dt`. Output rows are
+/// `[u, v, a, fs]`; the initial row is `[0, 0, p[0], 0]`. Extra output rows
+/// remain unchanged. The function allocates no memory.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for nonpositive or nonfinite `yield_force`,
+/// nonfinite `hardening` outside `[0, 1]`, nonpositive or nonfinite `dt`, empty
+/// or nonfinite `p`, or `out` shorter than `p`, in that order, before writing.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dynamics::{Error, Sdof, newmark::newmark_bilinear};
+/// let sys = Sdof::new(2.0_f64, 0.05)?;
+/// let mut out = [[0.0; 4]; 3];
+/// newmark_bilinear(&sys, 0.1, 0.05, 0.01, &[0.0, 1.0, 0.0], &mut out)?;
+/// assert!(out[1][0] > 0.0);
+/// # Ok::<(), Error<f64>>(())
+/// ```
+pub fn newmark_bilinear<T: Float>(
+    sys: &Sdof<T>,
+    yield_force: T,
+    hardening: T,
+    dt: T,
+    p: &[T],
+    out: &mut [[T; 4]],
+) -> Result<(), Error<T>> {
+    check_positive("yield_force", yield_force)?;
+    check_finite("hardening", hardening)?;
+    if hardening < T::ZERO || hardening > T::ONE {
+        return Err(invalid("hardening", "must be in [0, 1]"));
+    }
+    check_positive("dt", dt)?;
+    let (&p0, loads) = p
+        .split_first()
+        .ok_or_else(|| invalid("p", "must not be empty"))?;
+    for &load in p {
+        check_finite("p", load)?;
+    }
+    if out.len() < p.len() {
+        return Err(invalid("out", "must have at least p.len() rows"));
+    }
+    let (first, rows) = out
+        .split_first_mut()
+        .ok_or_else(|| invalid("out", "must have at least p.len() rows"))?;
+    let k = sys.omega * sys.omega;
+    let c = T::TWO * sys.zeta * sys.omega;
+    let c1 = T::from_f64(4.0) / (dt * dt);
+    let c2 = T::from_f64(4.0) / dt;
+    let c4 = T::TWO / dt;
+    let dynamic = c1 + c * c4;
+    let (mut u, mut v, mut a, mut plastic) = (T::ZERO, T::ZERO, p0, T::ZERO);
+    *first = [u, v, a, T::ZERO];
+    for (&load, row) in loads.iter().zip(rows) {
+        let ph = load + (c1 * u + c2 * v + a) + c * (c4 * u + v);
+        let offset = (T::ONE - hardening) * k * plastic;
+        let mut un = (ph + offset) / (dynamic + k);
+        let trial = k * (un - plastic);
+        let fs = if trial.abs() > yield_force {
+            let limit = if trial > T::ZERO { yield_force } else { -yield_force };
+            un = (ph - (T::ONE - hardening) * limit) / (dynamic + hardening * k);
+            plastic = un - limit / k;
+            hardening * k * un + (T::ONE - hardening) * limit
+        } else {
+            k * un - offset
+        };
+        let an = c1 * (un - u) - c2 * v - a;
+        let vn = v + dt * T::HALF * (a + an);
+        (u, v, a) = (un, vn, an);
+        *row = [u, v, a, fs];
+    }
+    Ok(())
+}
