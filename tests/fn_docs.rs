@@ -44,7 +44,11 @@ fn public_function_sections_are_required() {
     let diagnostic = String::from_utf8(output.stdout).unwrap();
     assert!(diagnostic.contains("missing # Errors"));
     assert!(!diagnostic.contains("missing # Usage"));
-    fs::write(root.join("src/nested/api.rs"), format!("/// # Errors\n{fallible}")).unwrap();
+    fs::write(
+        root.join("src/nested/api.rs"),
+        format!("/// # Errors\n{fallible}"),
+    )
+    .unwrap();
     assert!(check(&root).status.success());
 
     // Given headings only inside an example, when checked, then they do not count as sections.
@@ -56,6 +60,10 @@ fn public_function_sections_are_required() {
     assert_eq!(check(&root).status.code(), Some(1));
 
     // Given the actual crate, when checked, then all public function docs pass.
-    assert!(check(std::path::Path::new(env!("CARGO_MANIFEST_DIR"))).status.success());
+    assert!(
+        check(std::path::Path::new(env!("CARGO_MANIFEST_DIR")))
+            .status
+            .success()
+    );
     fs::remove_dir_all(root).unwrap();
 }
