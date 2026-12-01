@@ -1,14 +1,21 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (not yet published)
 
-- Repository seeded (gate with lint standard v1, rules, licences, plan).
-- Shared API: the sealed `Float` trait (f32, f64, libm), `Error`, and the system `Sdof` with the
-  constructors `new`, `from_period` and `from_mass_stiffness`.
-- `free_response`: the free vibration of a damped SDOF system for every damping ratio (stable forms
-  near critical damping and for large damping), with unit tests and the replay of every fixture row
-  (f64 and f32).
-- Stub modules and specs for the harmonic response, the pulse responses, the Newmark-beta, central
-  difference and piecewise exact methods, the response spectrum, the damping helpers, the generalized
-  eigen modes and the modal combination; fixtures for all of them from an mpmath oracle, an
-  independent mpmath route and scipy values; fixture, spec and lint checks in the gate.
+- Shared API: sealed `Float` for f32/f64 through libm, `Error`, `Sdof` constructors and helpers,
+  and root re-exports of every calculation function.
+- Closed-form free vibration for every damping ratio, harmonic amplification and resonance peak,
+  and responses from rest to a step, rectangular pulse and ramp.
+- Newmark-beta (average and linear acceleration), central difference with its stability check,
+  and piecewise exact response and sampled peak displacement.
+- Elastic response spectra: spectral displacement, pseudo-velocity and pseudo-acceleration.
+- Rayleigh damping coefficients and ratios; damping estimates from decay and half-power frequencies.
+- Generalized symmetric eigen modes with caller-provided work memory, mass normalization,
+  participation factors, effective modal masses, and SRSS/CQC combination.
+- Allocation-free, no unsafe code, no_std without the default std feature; libm is the only dependency.
+- Independent mpmath reference routes, scipy/numpy checks, property tests, fixture integrity checks,
+  and lint standard v1 in `tools/gate.sh`.
+- [Validation report](docs/validation-report.json): committed f64/f32 route O maxima, replayed and
+  compared by `tests/validation_report.rs`; README lists the measured errors and stated ranges.
+- [Owner release checklist](docs/release-checklist-0.1.md), including package contents and open points.
+  Publication remains disabled until the owner performs the first publish.
