@@ -24,7 +24,8 @@ ROOT = ORACLE.parent.parent
 sys.path.insert(0, str(ORACLE))
 sys.dont_write_bytecode = True
 fo = importlib.import_module("formulas")
-Mirror = importlib.import_module("mirror").Mirror
+mirror_module = importlib.import_module("mirror")
+Mirror = mirror_module.Mirror
 
 DPS = 60
 DT = 0.01
@@ -87,6 +88,31 @@ def full_system(b: dict, zeta: float, ag: list[float]) -> np.ndarray:
     return y[:, :n]
 
 
+class RoundedMirror(Mirror):
+    """The mirror with exp, cos and sin rounded from float64 (zeta < 1 only).
+
+    The float32 routines of numpy can be 1 ulp off where libm is not, and the recurrence adds
+    that difference up over the record, so the plain mirror can understate the error.
+    """
+
+    def transition(self, w: np.floating, z: np.floating, t: np.floating) -> tuple:
+        """Return E*C and E*S by the method of src/free.rs."""
+        f = self.f
+        b2 = w * w * ((f(1) - z) * (f(1) + z))
+        e = f(np.exp(np.float64(-(z * w * t))))
+        if abs(b2) * t * t < f(0.0625):
+            y = -(b2 * t * t)
+            cs = ss = f(1)
+            for d in reversed(mirror_module.C_SERIES):
+                cs = f(1) + y / f(d) * cs
+            for d in reversed(mirror_module.S_SERIES):
+                ss = f(1) + y / f(d) * ss
+            return e * cs, e * (t * ss)
+        b = np.sqrt(b2)
+        angle = np.float64(b * t)
+        return e * f(np.cos(angle)), e * (f(np.sin(angle)) / b)
+
+
 class File:
     """The rows of one float type."""
 
@@ -130,19 +156,17 @@ class File:
             c = mp.mpf(phi[j * n + dof]) * mp.mpf(gamma[j])
             oracle = [s - c * row[0] for s, row in zip(oracle, d, strict=True)]
             scale += abs(c) * max(abs(row[0]) for row in d)
-            dm = Mirror(f).piecewise(np.sqrt(f(omega2[j])), z, dt, ag, (0.0, 0.0))
+            dm = RoundedMirror(f).piecewise(np.sqrt(f(omega2[j])), z, dt, ag, (0.0, 0.0))
             cm = f(phi[j * n + dof]) * f(gamma[j])
             mirror = [s - cm * row[0] for s, row in zip(mirror, dm, strict=True)]
         x = full_system(b, zeta, values[:SAMPLES])[:, dof]
         unit = float(scale) if scale > 0 else 1.0
         args = [n, dof, z, dt, len(ag), *omega2, *phi, *gamma]
-        # One k per case: the mirror error over the whole history, as the scale is.
-        err = max(abs(float(m) - float(o)) for m, o in zip(mirror, oracle, strict=True))
-        err /= self.eps * unit
-        self.worst = max(self.worst, err)
-        k = max(16.0, 2.0 ** math.ceil(math.log2(4 * err))) if err > 0 else 16.0
         for k_index in sorted({min(k, len(ag) - 1) for k in INDICES} | {len(ag) - 1}):
             o = float(oracle[k_index])
+            err = abs(float(mirror[k_index]) - o) / (self.eps * unit)
+            self.worst = max(self.worst, err)
+            k = max(16.0, 2.0 ** math.ceil(math.log2(4 * err))) if err > 0 else 16.0
             cross = "-"
             if abs(float(x[k_index]) - o) <= X_LIMIT * unit:
                 cross = text(float(x[k_index]))
@@ -195,8 +219,8 @@ class File:
              "tests/fixtures/records.tsv (the first samples values). index: the sample k."),
             f"# o: route O, mpmath at {DPS} digits. scale: sum_j |phi gamma| max_k |D_j|.",
             ("# bound rule: |y - o| <= k * eps * scale; k: the smallest power of two >= 4 * "
-             "(largest error of the numpy float mirror over all samples of the case, in eps * "
-             "scale), at least 16."),
+             "(error of the numpy float mirror in eps * scale), at least 16. The mirror takes exp, "
+             "cos and sin in float64 and rounds them to the type, as libm does to 1 ulp."),
             (f"# x: route X, scipy.signal.lsim of the full system (coarse: dropped when |x - o| > "
              f"{X_LIMIT} scale); check |y - x| <= k * eps * scale + |x - o|."),
             f"# largest mirror error (eps * scale): {self.worst:.2f}; x dropped: {self.x_dropped}",
