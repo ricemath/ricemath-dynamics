@@ -48,19 +48,36 @@ use crate::system::Sdof;
 /// With `[uf, vf, _] = free_response(sys, -1, 0, t)`, the response is
 /// `[1 + uf, vf]`. Time `t` must be finite and nonnegative.
 ///
+/// # Usage
+///
+/// Use it for a load applied suddenly at `t = 0` and then held. For a load that ends use
+/// [`rectangular_pulse_response`]; for one that rises over a time use [`ramp_step_response`].
+/// `t` is finite and >= 0, in the time unit of `sys.omega`; any valid `zeta` works.
+/// The result is per unit static deflection: for a load `p0` on a spring `k`, multiply
+/// `u` and `v` by `p0 / k`. Common mistake: using `u` as a length without that factor.
+///
 /// # Errors
 ///
-/// Returns `InvalidInput` with name `"t"` for an invalid time, or propagates an
-/// error from the free response if its state is not finite in the type.
+/// `InvalidInput` `"t"` when `t` is not finite and >= 0, or when the free response is not
+/// finite in the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_dynamics::{Sdof, pulse::step_response};
-/// let sys = Sdof::new(2.0_f64, 0.0).unwrap();
-/// let [u, v] = step_response(&sys, core::f64::consts::PI / 2.0).unwrap();
+/// use ricemath_dynamics::{Sdof, step_response};
+/// let sys = Sdof::new(2.0_f64, 0.0)?;
+/// // An undamped system overshoots to twice the static deflection after half a period.
+/// let [u, v] = step_response(&sys, core::f64::consts::PI / 2.0)?;
 /// assert!((u - 2.0).abs() < 1e-14 && v.abs() < 1e-14);
+/// # Ok::<(), ricemath_dynamics::Error<f64>>(())
 /// ```
+///
+/// # See also
+///
+/// - [`rectangular_pulse_response`]: the step load removed at `td`.
+/// - [`ramp_step_response`]: the load rises linearly instead of jumping.
+/// - [`crate::free_response`]: no load, from an initial state.
+/// - [`crate::piecewise_exact`]: any sampled load, linear between samples.
 pub fn step_response<T: Float>(sys: &Sdof<T>, t: T) -> Result<[T; 2], Error<T>> {
     check_nonnegative("t", t)?;
     let [u, v, _] = free_response(sys, -T::ONE, T::ZERO, t)?;
@@ -74,20 +91,37 @@ pub fn step_response<T: Float>(sys: &Sdof<T>, t: T) -> Result<[T; 2], Error<T>> 
 /// Displacement is per unit static deflection. Duration `td` must be finite and
 /// positive, and time `t` must be finite and nonnegative.
 ///
+/// # Usage
+///
+/// Use it for a constant load applied from `t = 0` to `td`. For a load that stays use
+/// [`step_response`]; for a gradual rise use [`ramp_step_response`].
+/// `td` is finite and > 0; `t` is finite and >= 0; both are in the time unit of
+/// `sys.omega`. Multiply `u` and `v` by `p0 / k` for a load `p0` on a spring `k`.
+/// Common mistakes: swapping `td` and `t`, and measuring `t` from the end of the pulse.
+///
 /// # Errors
 ///
-/// Returns `InvalidInput` with name `"td"` or `"t"` for invalid inputs, checked
-/// in that order. Propagates errors from the step and free responses.
+/// `InvalidInput` `"td"` when `td` is not finite and > 0, then `"t"` when `t` is not finite
+/// and >= 0. `"u0"`, `"v0"` or `"t"` when a state of the step or free response is not finite
+/// in the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_dynamics::{Sdof, pulse::rectangular_pulse_response};
-/// let sys = Sdof::new(2.0_f64, 0.0).unwrap();
+/// use ricemath_dynamics::{Sdof, rectangular_pulse_response};
+/// let sys = Sdof::new(2.0_f64, 0.0)?;
 /// // A pulse lasting one undamped period leaves the system at rest.
-/// let [u, v] = rectangular_pulse_response(&sys, core::f64::consts::PI, 4.0).unwrap();
+/// let [u, v] = rectangular_pulse_response(&sys, core::f64::consts::PI, 4.0)?;
 /// assert!(u.abs() < 1e-14 && v.abs() < 1e-14);
+/// # Ok::<(), ricemath_dynamics::Error<f64>>(())
 /// ```
+///
+/// # See also
+///
+/// - [`step_response`]: the same load never removed.
+/// - [`ramp_step_response`]: a load that rises linearly and stays.
+/// - [`crate::free_response`]: the motion after the pulse, from any state.
+/// - [`crate::piecewise_exact`]: any sampled load, linear between samples.
 pub fn rectangular_pulse_response<T: Float>(
     sys: &Sdof<T>,
     td: T,
