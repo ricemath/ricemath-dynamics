@@ -191,7 +191,11 @@ pub fn newmark_bilinear<T: Float>(
         let mut un = (ph + offset) / (dynamic + k);
         let trial = k * (un - plastic);
         let fs = if trial.abs() > yield_force {
-            let limit = if trial > T::ZERO { yield_force } else { -yield_force };
+            let limit = if trial > T::ZERO {
+                yield_force
+            } else {
+                -yield_force
+            };
             un = (ph - (T::ONE - hardening) * limit) / (dynamic + hardening * k);
             plastic = un - limit / k;
             hardening * k * un + (T::ONE - hardening) * limit
