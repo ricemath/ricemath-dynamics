@@ -39,7 +39,7 @@ use crate::float::Float;
 /// # Usage
 ///
 /// Use it for the steady state at one frequency ratio; for the largest amplification use
-/// [`resonance_peak`](crate::resonance_peak). It gives no transient.
+/// [`resonance_peak`]. It gives no transient.
 /// `zeta` and `r` are dimensionless, finite and >= 0. `r` is forcing over natural frequency,
 /// both in one unit; do not give the forcing frequency itself. `zeta = 0` with `r = 1` fails.
 ///
@@ -61,7 +61,7 @@ use crate::float::Float;
 ///
 /// # See also
 ///
-/// - [`resonance_peak`](crate::resonance_peak): where the displacement amplification is largest.
+/// - [`resonance_peak`]: where the displacement amplification is largest.
 /// - [`step_response`](crate::step_response): response from rest to a constant load.
 pub fn harmonic_response<T: Float>(zeta: T, r: T) -> Result<[T; 5], Error<T>> {
     check_nonnegative("zeta", zeta)?;
@@ -93,7 +93,7 @@ pub fn harmonic_response<T: Float>(zeta: T, r: T) -> Result<[T; 5], Error<T>> {
 /// # Usage
 ///
 /// Use it for the worst frequency ratio of a harmonic force; for all factors at a chosen
-/// ratio use [`harmonic_response`](crate::harmonic_response).
+/// ratio use [`harmonic_response`].
 /// `zeta` is dimensionless, finite and > 0 (0.05, not 5 percent). `r_peak` is a ratio to
 /// the natural frequency, not a frequency.
 ///
@@ -115,7 +115,7 @@ pub fn harmonic_response<T: Float>(zeta: T, r: T) -> Result<[T; 5], Error<T>> {
 ///
 /// # See also
 ///
-/// - [`harmonic_response`](crate::harmonic_response): the factors at any frequency ratio.
+/// - [`harmonic_response`]: the factors at any frequency ratio.
 /// - [`zeta_from_half_power`](crate::zeta_from_half_power): the damping ratio from the curve.
 pub fn resonance_peak<T: Float>(zeta: T) -> Result<[T; 2], Error<T>> {
     check_positive("zeta", zeta)?;
