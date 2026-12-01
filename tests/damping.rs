@@ -93,35 +93,35 @@ fn half_power_recovers_exact_damping() {
     }
 }
 
-fn invalid<T, U>(result: Result<U, Error<T>>, want: &str) {
-    assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == want));
+fn invalid<T, U>(result: &Result<U, Error<T>>, want: &str) {
+    assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if *name == want));
 }
 
 #[test]
 fn input_errors_and_argument_order() {
     for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, 0.0, -1.0] {
-        invalid(rayleigh_coefficients(bad, 2.0, 0.1, 0.1), "omega_i");
-        invalid(rayleigh_coefficients(1.0, bad, 0.1, 0.1), "omega_j");
-        invalid(rayleigh_ratio(0.1, 0.1, bad), "omega");
-        invalid(zeta_from_decay(bad, 0.5, 1), "u_first");
-        invalid(zeta_from_decay(1.0, bad, 1), "u_last");
-        invalid(zeta_from_half_power(bad, 2.0), "f1");
-        invalid(zeta_from_half_power(1.0, bad), "f2");
+        invalid(&rayleigh_coefficients(bad, 2.0, 0.1, 0.1), "omega_i");
+        invalid(&rayleigh_coefficients(1.0, bad, 0.1, 0.1), "omega_j");
+        invalid(&rayleigh_ratio(0.1, 0.1, bad), "omega");
+        invalid(&zeta_from_decay(bad, 0.5, 1), "u_first");
+        invalid(&zeta_from_decay(1.0, bad, 1), "u_last");
+        invalid(&zeta_from_half_power(bad, 2.0), "f1");
+        invalid(&zeta_from_half_power(1.0, bad), "f2");
     }
     for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -1.0] {
-        invalid(rayleigh_coefficients(1.0, 2.0, bad, 0.1), "zeta_i");
-        invalid(rayleigh_coefficients(1.0, 2.0, 0.1, bad), "zeta_j");
+        invalid(&rayleigh_coefficients(1.0, 2.0, bad, 0.1), "zeta_i");
+        invalid(&rayleigh_coefficients(1.0, 2.0, 0.1, bad), "zeta_j");
     }
     for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-        invalid(rayleigh_ratio(bad, 0.1, 1.0), "a0");
-        invalid(rayleigh_ratio(0.1, bad, 1.0), "a1");
+        invalid(&rayleigh_ratio(bad, 0.1, 1.0), "a0");
+        invalid(&rayleigh_ratio(0.1, bad, 1.0), "a1");
     }
-    invalid(rayleigh_coefficients(1.0, 1.0, f64::NAN, 0.1), "omega_j");
-    invalid(rayleigh_coefficients(1.0, 2.0, -1.0, -1.0), "zeta_i");
-    invalid(rayleigh_ratio(f64::NAN, f64::NAN, 0.0), "a0");
-    invalid(zeta_from_decay(1.0, 2.0, 0), "u_last");
-    invalid(zeta_from_decay(1.0, 0.5, 0), "cycles");
-    invalid(zeta_from_half_power(1.0, 1.0), "f2");
-    invalid(zeta_from_half_power(2.0, 1.0), "f2");
+    invalid(&rayleigh_coefficients(1.0, 1.0, f64::NAN, 0.1), "omega_j");
+    invalid(&rayleigh_coefficients(1.0, 2.0, -1.0, -1.0), "zeta_i");
+    invalid(&rayleigh_ratio(f64::NAN, f64::NAN, 0.0), "a0");
+    invalid(&zeta_from_decay(1.0, 2.0, 0), "u_last");
+    invalid(&zeta_from_decay(1.0, 0.5, 0), "cycles");
+    invalid(&zeta_from_half_power(1.0, 1.0), "f2");
+    invalid(&zeta_from_half_power(2.0, 1.0), "f2");
     assert!(rayleigh_ratio(-0.1, -0.1, 1.0).is_ok());
 }

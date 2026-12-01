@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: damping
 module: damping
-status: planned
+status: implemented
 row: DAMPING-ESTIMATES
 items: [rayleigh_coefficients, rayleigh_ratio, zeta_from_decay, zeta_from_half_power]
 signatures: |
