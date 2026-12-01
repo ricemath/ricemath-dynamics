@@ -1,8 +1,8 @@
 //! Damping helpers: Rayleigh damping coefficients and ratios, and the damping ratio from a free
 //! decay record or from the half-power frequencies.
 //!
-//! Status: planned. Row `DAMPING-ESTIMATES` writes this module and its test file `tests/damping.rs`,
-//! and sets `status: implemented` in `spec/damping.yaml`. Nothing else is in this file yet.
+//! Implemented by row `DAMPING-ESTIMATES`; tested in `tests/damping.rs` and specified in
+//! `spec/damping.yaml`.
 //!
 //! Items to write (keep each signature exactly; the spec file holds the formula, the input
 //! rules, the citations and the routes):
@@ -47,3 +47,115 @@
 //! iterators, `zip`, `windows`, `chunks_exact`, `split_at_mut`, `get` and `get_mut`. Use the
 //! crate-internal helpers `crate::error::{invalid, check_finite, check_positive,
 //! check_nonnegative}` for the input checks.
+
+use crate::error::{check_finite, check_nonnegative, check_positive, invalid};
+use crate::{Error, Float};
+
+/// Returns Rayleigh coefficients `[a0, a1]` for two modal damping ratios.
+///
+/// With `d = (omega_j - omega_i) * (omega_j + omega_i)`, the coefficients are
+/// `a0 = 2 omega_i omega_j (zeta_i omega_j - zeta_j omega_i) / d` and
+/// `a1 = 2 (zeta_j omega_j - zeta_i omega_i) / d`. Coefficients may be negative.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] if frequencies are not finite, positive and distinct,
+/// or if damping ratios are not finite and nonnegative. Checks follow argument order.
+///
+/// # Example
+/// ```
+/// use ricemath_dynamics::damping::{rayleigh_coefficients, rayleigh_ratio};
+/// let [a0, a1] = rayleigh_coefficients(2.0_f64, 6.0, 0.05, 0.03)?;
+/// assert!((rayleigh_ratio(a0, a1, 2.0)? - 0.05).abs() < 1e-15);
+/// # Ok::<(), ricemath_dynamics::Error<f64>>(())
+/// ```
+pub fn rayleigh_coefficients<T: Float>(
+    omega_i: T,
+    omega_j: T,
+    zeta_i: T,
+    zeta_j: T,
+) -> Result<[T; 2], Error<T>> {
+    check_positive("omega_i", omega_i)?;
+    check_positive("omega_j", omega_j)?;
+    if omega_j == omega_i {
+        return Err(invalid("omega_j", "must differ from omega_i"));
+    }
+    check_nonnegative("zeta_i", zeta_i)?;
+    check_nonnegative("zeta_j", zeta_j)?;
+    let d = (omega_j - omega_i) * (omega_j + omega_i);
+    let a0 = T::TWO * omega_i * omega_j * (zeta_i * omega_j - zeta_j * omega_i) / d;
+    let a1 = T::TWO * (zeta_j * omega_j - zeta_i * omega_i) / d;
+    Ok([a0, a1])
+}
+
+/// Returns the Rayleigh damping ratio `a0 / (2 omega) + a1 omega / 2`.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] if `a0` or `a1` is not finite, or `omega` is not
+/// finite and positive. Coefficients may be negative. Checks follow argument order.
+///
+/// # Example
+/// ```
+/// use ricemath_dynamics::damping::rayleigh_ratio;
+/// assert!((rayleigh_ratio(0.2_f64, 0.01, 2.0)? - 0.06).abs() < 1e-15);
+/// # Ok::<(), ricemath_dynamics::Error<f64>>(())
+/// ```
+pub fn rayleigh_ratio<T: Float>(a0: T, a1: T, omega: T) -> Result<T, Error<T>> {
+    check_finite("a0", a0)?;
+    check_finite("a1", a1)?;
+    check_positive("omega", omega)?;
+    Ok(a0 / (T::TWO * omega) + a1 * omega / T::TWO)
+}
+
+/// Estimates viscous damping from two positive free-decay peaks `cycles` periods apart.
+///
+/// The logarithmic decrement is `delta = ln(u_first / u_last) / cycles`;
+/// the exact damping ratio is `delta / hypot(2 pi, delta)`.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] unless peaks are finite with `0 < u_last <= u_first`
+/// and `cycles >= 1`. Checks follow argument order.
+///
+/// # Example
+/// ```
+/// use ricemath_dynamics::damping::zeta_from_decay;
+/// let zeta = zeta_from_decay(1.0_f64, 0.5, 1)?;
+/// assert!(zeta > 0.0 && zeta < 1.0);
+/// # Ok::<(), ricemath_dynamics::Error<f64>>(())
+/// ```
+pub fn zeta_from_decay<T: Float>(u_first: T, u_last: T, cycles: u32) -> Result<T, Error<T>> {
+    check_positive("u_first", u_first)?;
+    check_positive("u_last", u_last)?;
+    if u_last > u_first {
+        return Err(invalid("u_last", "must not exceed u_first"));
+    }
+    if cycles == 0 {
+        return Err(invalid("cycles", "must be at least 1"));
+    }
+    let delta = (u_first / u_last).ln() / T::from_u32(cycles);
+    Ok(delta / T::TAU.hypot(delta))
+}
+
+/// Estimates damping from displacement half-power frequencies in any consistent unit.
+///
+/// Returns `sin(atan2((f2 - f1) (f2 + f1), f1^2 + f2^2) / 2)`, the exact
+/// relation for amplitudes equal to the peak amplitude divided by `sqrt(2)`.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] unless frequencies are finite with `0 < f1 < f2`.
+/// Checks follow argument order.
+///
+/// # Example
+/// ```
+/// use ricemath_dynamics::damping::zeta_from_half_power;
+/// let zeta = zeta_from_half_power(0.9_f64, 1.1)?;
+/// assert!(zeta > 0.0 && zeta < 0.2);
+/// # Ok::<(), ricemath_dynamics::Error<f64>>(())
+/// ```
+pub fn zeta_from_half_power<T: Float>(f1: T, f2: T) -> Result<T, Error<T>> {
+    check_positive("f1", f1)?;
+    check_positive("f2", f2)?;
+    if f2 <= f1 {
+        return Err(invalid("f2", "must exceed f1"));
+    }
+    Ok((((f2 - f1) * (f2 + f1)).atan2(f1 * f1 + f2 * f2) / T::TWO).sin())
+}
