@@ -3,9 +3,7 @@
 mod common;
 
 use common::Case;
-use ricemath_dynamics::pulse::{
-    ramp_step_response, rectangular_pulse_response, step_response,
-};
+use ricemath_dynamics::pulse::{ramp_step_response, rectangular_pulse_response, step_response};
 use ricemath_dynamics::{Error, Float, Sdof};
 
 fn step<T: Float>(c: &Case) -> Result<Vec<T>, Error<T>> {
