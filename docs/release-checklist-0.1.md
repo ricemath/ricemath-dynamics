@@ -17,7 +17,88 @@ Command: `cargo package --offline --locked --list --allow-dirty`.
 The generated `Cargo.toml` is Cargo's normalized manifest; `Cargo.toml.orig` preserves the original.
 The list below records the command output, not a hand-selected package manifest.
 
-PACKAGE_LIST
+- `.cargo/config.toml`
+- `.cargo_vcs_info.json`
+- `.gitignore`
+- `AGENTS.md`
+- `CHANGELOG.md`
+- `CITATION.cff`
+- `CLAUDE.md`
+- `Cargo.lock`
+- `Cargo.toml`
+- `Cargo.toml.orig`
+- `LICENSE-APACHE`
+- `LICENSE-MIT`
+- `NOTICE`
+- `PLAN.md`
+- `PROVENANCE.md`
+- `README.md`
+- `deny.toml`
+- `docs/release-checklist-0.1.md`
+- `docs/validation-report.json`
+- `docs/worker-notes/demand-63a1c49b1acd48e0838de11047512bc5.md`
+- `rust-toolchain.toml`
+- `spec/central.yaml`
+- `spec/damping.yaml`
+- `spec/free.yaml`
+- `spec/harmonic.yaml`
+- `spec/modal.yaml`
+- `spec/modes.yaml`
+- `spec/newmark.yaml`
+- `spec/piecewise.yaml`
+- `spec/pulse.yaml`
+- `spec/spectrum.yaml`
+- `spec/system.yaml`
+- `src/central.rs`
+- `src/damping.rs`
+- `src/error.rs`
+- `src/float.rs`
+- `src/free.rs`
+- `src/harmonic.rs`
+- `src/lib.rs`
+- `src/modal.rs`
+- `src/modes.rs`
+- `src/newmark.rs`
+- `src/piecewise.rs`
+- `src/pulse.rs`
+- `src/spectrum.rs`
+- `src/system.rs`
+- `tests/central.rs`
+- `tests/common/mod.rs`
+- `tests/damping.rs`
+- `tests/fixtures/MANIFEST`
+- `tests/fixtures/cases.tsv`
+- `tests/fixtures/cases_f32.tsv`
+- `tests/fixtures/records.tsv`
+- `tests/free.rs`
+- `tests/harmonic.rs`
+- `tests/modal.rs`
+- `tests/modes.rs`
+- `tests/newmark.rs`
+- `tests/piecewise.rs`
+- `tests/pulse.rs`
+- `tests/replay_guard.rs`
+- `tests/spectrum.rs`
+- `tests/system.rs`
+- `tests/validation_report.rs`
+- `tools/check_fixtures.py`
+- `tools/check_specs.py`
+- `tools/gate.sh`
+- `tools/lint/baseline.txt`
+- `tools/lint/check_lints.py`
+- `tools/lint/clang-tidy.yaml`
+- `tools/lint/clippy.toml`
+- `tools/lint/ruff-baseline.toml`
+- `tools/lint/ruff.toml`
+- `tools/lint/tsconfig.lint.json`
+- `tools/oracle/README.md`
+- `tools/oracle/formulas.py`
+- `tools/oracle/gen_fixtures.py`
+- `tools/oracle/mirror.py`
+
+Both `tests/fixtures/` and `tools/` are included. Fixture files total 542,672 bytes
+(roughly 0.5 MB). The owner decides whether to keep them in the published package.
+The required worker notes are also included in this dry run; review them before publication.
 
 ## Open points from PLAN.md
 
