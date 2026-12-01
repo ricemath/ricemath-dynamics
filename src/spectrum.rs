@@ -22,6 +22,7 @@
 
 use crate::error::{Error, check_finite, check_nonnegative, check_positive, invalid};
 use crate::float::Float;
+use crate::free::transition;
 use crate::piecewise::piecewise_peak;
 use crate::system::Sdof;
 
@@ -126,6 +127,78 @@ fn check_periods<T: Float>(periods: &[T]) -> Result<(), Error<T>> {
     check_positive("periods", *first)?;
     for value in rest {
         check_positive("periods", *value)?;
+    }
+    Ok(())
+}
+
+/// Relative velocity and total acceleration response spectrum `[SV, SA]`.
+///
+/// For each period, the exact sample history is computed from rest under `-ag`.
+/// `SV` is `max |v|`; `SA` is `max |a + ag|`, equivalently the restoring
+/// acceleration `max |2 zeta omega v + omega^2 u|`.
+///
+/// # Errors
+///
+/// Returns `InvalidInput` for an empty or non-finite `ag`, invalid `dt`,
+/// invalid `zeta`, invalid periods, or insufficient `work` or `out` buffers.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_dynamics::spectrum::response_spectrum_total;
+/// let mut work = [[0.0; 3]; 2];
+/// let mut out = [[0.0; 2]; 1];
+/// response_spectrum_total(&[0.0_f64, 0.0], 0.01, 0.05, &[1.0], &mut work, &mut out).unwrap();
+/// assert_eq!(out[0], [0.0, 0.0]);
+/// ```
+pub fn response_spectrum_total<T: Float>(
+    ag: &[T],
+    dt: T,
+    zeta: T,
+    periods: &[T],
+    work: &mut [[T; 3]],
+    out: &mut [[T; 2]],
+) -> Result<(), Error<T>> {
+    check_ag(ag)?;
+    check_positive("dt", dt)?;
+    check_nonnegative("zeta", zeta)?;
+    check_periods(periods)?;
+    if work.len() < ag.len() {
+        return Err(invalid("work", "must have at least one row per sample"));
+    }
+    if out.len() < periods.len() {
+        return Err(invalid("out", "must have at least one row per period"));
+    }
+    for (&period, row) in periods.iter().zip(out.iter_mut()) {
+        let sys = Sdof::from_period(period, zeta)?;
+        let omega = sys.omega;
+        let w2 = omega * omega;
+        let damping = T::TWO * zeta * omega;
+        let (ec, es) = transition(&sys, dt);
+        let mut u = T::ZERO;
+        let mut v = T::ZERO;
+        let mut sv = T::ZERO;
+        let mut sa = T::ZERO;
+        let mut prev = ag.iter().next().copied().unwrap_or(T::ZERO);
+        for (index, (&ground, sample)) in ag.iter().zip(work.iter_mut()).enumerate() {
+            if index > 0 {
+                let dp = -ground + prev;
+                let up0 = -prev / w2 - T::TWO * (zeta * omega) * dp / (dt * w2 * w2);
+                let vp = dp / (dt * w2);
+                let x0 = u - up0;
+                let y0 = v - vp;
+                let un = up0 + dp / w2 + (ec * x0 + es * (y0 + zeta * omega * x0));
+                let vn = vp + (ec * y0 - es * (zeta * omega * y0 + w2 * x0));
+                u = un;
+                v = vn;
+            }
+            let acceleration = -ground - damping * v - w2 * u;
+            *sample = [u, v, acceleration];
+            sv = sv.max(v.abs());
+            sa = sa.max((acceleration + ground).abs());
+            prev = ground;
+        }
+        *row = [sv, sa];
     }
     Ok(())
 }
