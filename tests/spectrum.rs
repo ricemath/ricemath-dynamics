@@ -14,7 +14,7 @@ fn spectrum<T: Float>(c: &Case) -> Result<Vec<T>, Error<T>> {
     let n = c.count(2);
     let ag = c.record::<T>(n);
     let periods = [c.arg::<T>(3)];
-    let rows = if c.short() { 0 } else { 1 };
+    let rows = usize::from(!c.short());
     let mut out = vec![[T::ZERO; 3]; rows];
     response_spectrum(&ag, c.arg(0), c.arg(1), &periods, &mut out)?;
     Ok(out.into_iter().flatten().collect())
