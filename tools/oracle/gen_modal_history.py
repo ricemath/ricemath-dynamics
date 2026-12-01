@@ -136,11 +136,13 @@ class File:
         x = full_system(b, zeta, values[:SAMPLES])[:, dof]
         unit = float(scale) if scale > 0 else 1.0
         args = [n, dof, z, dt, len(ag), *omega2, *phi, *gamma]
+        # One k per case: the mirror error over the whole history, as the scale is.
+        err = max(abs(float(m) - float(o)) for m, o in zip(mirror, oracle, strict=True))
+        err /= self.eps * unit
+        self.worst = max(self.worst, err)
+        k = max(16.0, 2.0 ** math.ceil(math.log2(4 * err))) if err > 0 else 16.0
         for k_index in sorted({min(k, len(ag) - 1) for k in INDICES} | {len(ag) - 1}):
             o = float(oracle[k_index])
-            err = abs(float(mirror[k_index]) - o) / (self.eps * unit)
-            self.worst = max(self.worst, err)
-            k = max(16.0, 2.0 ** math.ceil(math.log2(4 * err))) if err > 0 else 16.0
             cross = "-"
             if abs(float(x[k_index]) - o) <= X_LIMIT * unit:
                 cross = text(float(x[k_index]))
@@ -193,7 +195,8 @@ class File:
              "tests/fixtures/records.tsv (the first samples values). index: the sample k."),
             f"# o: route O, mpmath at {DPS} digits. scale: sum_j |phi gamma| max_k |D_j|.",
             ("# bound rule: |y - o| <= k * eps * scale; k: the smallest power of two >= 4 * "
-             "(error of the numpy float mirror in eps * scale), at least 16."),
+             "(largest error of the numpy float mirror over all samples of the case, in eps * "
+             "scale), at least 16."),
             (f"# x: route X, scipy.signal.lsim of the full system (coarse: dropped when |x - o| > "
              f"{X_LIMIT} scale); check |y - x| <= k * eps * scale + |x - o|."),
             f"# largest mirror error (eps * scale): {self.worst:.2f}; x dropped: {self.x_dropped}",
