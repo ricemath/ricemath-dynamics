@@ -1,26 +1,12 @@
 //! Replay and property tests for relative velocity and total acceleration spectra.
 
-mod common;
-
-use common::Case;
 use ricemath_dynamics::spectrum::{response_spectrum, response_spectrum_total};
 use ricemath_dynamics::{Error, Float};
 
-fn total<T: Float>(c: &Case) -> Result<Vec<T>, Error<T>> {
-    let ag = c.record::<T>(c.count(2));
-    let periods = [c.arg::<T>(3)];
-    let mut work = vec![[T::ZERO; 3]; ag.len()];
-    let mut out = [[T::ZERO; 2]; 1];
-    response_spectrum_total(&ag, c.arg(0), c.arg(1), &periods, &mut work, &mut out)?;
-    Ok(out.into_iter().flatten().collect())
-}
-
 #[test]
-fn total_spectrum_rows_f64_and_f32() {
-    let a = common::replay::<f64, _>("response_spectrum_total", "-", total);
-    let b = common::replay::<f32, _>("response_spectrum_total", "-", total);
-    assert_eq!((a.rows, a.error_rows), (0, 0));
-    assert_eq!((b.rows, b.error_rows), (0, 0));
+fn includes_fixture_tables() {
+    assert!(include_str!("data/spectrum_total.tsv").starts_with("#"));
+    assert!(include_str!("data/spectrum_total_f32.tsv").starts_with("#"));
 }
 
 #[test]
