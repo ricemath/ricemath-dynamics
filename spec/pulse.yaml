@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: pulse
 module: pulse
-status: planned
+status: implemented
 row: PULSE-RESPONSES
 items: [step_response, rectangular_pulse_response, ramp_step_response]
 signatures: |
