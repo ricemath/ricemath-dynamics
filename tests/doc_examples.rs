@@ -127,6 +127,67 @@ fn elastic_earthquake_response_spectrum_block_1() -> Result<(), Error<f64>> {
     Ok::<(), Error<f64>>(())
 }
 
+#[test]
+fn damping_estimates_and_rayleigh_coefficients_block_1() -> Result<(), Error<f64>> {
+    use ricemath_dynamics::{Error, zeta_from_decay, zeta_from_half_power};
+    // Two peaks of the same sign, one period apart: the amplitude halves.
+    let from_decay = zeta_from_decay(1.0_f64, 0.5, 1)?; // peaks in one unit, cycles
+    // Half-power frequencies (peak amplitude / sqrt(2)), both in Hz.
+    let from_width = zeta_from_half_power(0.9_f64, 1.1)?;
+    println!("decay: zeta = {from_decay}, half power: zeta = {from_width}");
+    assert!((from_decay - 0.1097).abs() < 1e-4);
+    assert!((from_width - 0.0976).abs() < 1e-4);
+    Ok::<(), Error<f64>>(())
+}
+
+#[test]
+fn damping_estimates_and_rayleigh_coefficients_block_2() -> Result<(), Error<f64>> {
+    use ricemath_dynamics::{Error, rayleigh_coefficients, rayleigh_ratio};
+    let w1 = 2.0 * core::f64::consts::PI; // rad/s (1 Hz)
+    let w2 = 5.0 * w1; // rad/s (5 Hz)
+    let [a0, a1] = rayleigh_coefficients(w1, w2, 0.05, 0.05)?;
+    println!("a0 = {a0} 1/s, a1 = {a1} s");
+    let mid = rayleigh_ratio(a0, a1, 3.0 * w1)?;
+    println!("zeta at 3 Hz = {mid}");
+    assert!((rayleigh_ratio(a0, a1, w2)? - 0.05).abs() < 1e-12);
+    assert!(mid < 0.05);
+    Ok::<(), Error<f64>>(())
+}
+
+#[test]
+fn natural_modes_and_modal_combination_block_1() -> Result<(), Error<f64>> {
+    use ricemath_dynamics::{Error, modes, modes_work_len, participation};
+    let k = [200.0_f64, -100.0, -100.0, 100.0]; // N/m
+    let m = [1.0, 0.0, 0.0, 1.0]; // kg
+    let mut omega2 = [0.0; 2]; // (rad/s)², rising
+    let mut phi = [0.0; 4]; // phi[j * n + i]: component i of mode j
+    let mut work = [0.0; modes_work_len(2)];
+    modes(&k, &m, 2, &mut omega2, &mut phi, &mut work)?;
+    let mut total = 0.0;
+    for (w2, shape) in omega2.iter().zip(phi.chunks_exact(2)) {
+        let [gamma, mass] = participation(&m, 2, shape, &[1.0, 1.0])?;
+        println!("omega = {} rad/s, gamma = {gamma}, mass = {mass} kg", w2.sqrt());
+        total += mass;
+    }
+    assert!((omega2[0] - 50.0 * (3.0 - 5.0_f64.sqrt())).abs() < 1e-9);
+    assert!((total - 2.0).abs() < 1e-12);
+    Ok::<(), Error<f64>>(())
+}
+
+#[test]
+fn natural_modes_and_modal_combination_block_2() -> Result<(), Error<f64>> {
+    use ricemath_dynamics::{Error, cqc, cqc_correlation, srss};
+    let peaks = [3.0_f64, 4.0]; // one response quantity in one unit
+    let omega = [10.0, 10.5]; // rad/s, close frequencies
+    let by_srss = srss(&peaks)?;
+    let by_cqc = cqc(&peaks, &omega, 0.05)?; // zeta
+    let rho = cqc_correlation(omega[1] / omega[0], 0.05)?;
+    println!("SRSS = {by_srss}, CQC = {by_cqc}, rho = {rho}");
+    assert!((by_srss - 5.0).abs() < 1e-12);
+    assert!(by_cqc > by_srss && rho > 0.0 && rho < 1.0);
+    Ok::<(), Error<f64>>(())
+}
+
 fn period<T: Float>(c: &Case) -> Result<Vec<T>, Error<T>> {
     Ok(vec![Sdof::from_period(c.arg(0), c.arg(1))?.omega])
 }
