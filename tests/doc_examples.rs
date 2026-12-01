@@ -166,7 +166,10 @@ fn natural_modes_and_modal_combination_block_1() -> Result<(), Error<f64>> {
     let mut total = 0.0;
     for (w2, shape) in omega2.iter().zip(phi.chunks_exact(2)) {
         let [gamma, mass] = participation(&m, 2, shape, &[1.0, 1.0])?;
-        println!("omega = {} rad/s, gamma = {gamma}, mass = {mass} kg", w2.sqrt());
+        println!(
+            "omega = {} rad/s, gamma = {gamma}, mass = {mass} kg",
+            w2.sqrt()
+        );
         total += mass;
     }
     assert!((omega2[0] - 50.0 * (3.0 - 5.0_f64.sqrt())).abs() < 1e-9);
