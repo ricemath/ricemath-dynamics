@@ -18,15 +18,22 @@ fn run<T: Float>(c: &Case) -> Result<Vec<T>, Error<T>> {
         for j in 0..n {
             for l in 0..n {
                 let product = |matrix: &[T]| -> f64 {
-                    (0..n).flat_map(|r| (0..n).map(move |s| {
-                        phi[j * n + r].to_f64() * matrix[r * n + s].to_f64()
-                            * phi[l * n + s].to_f64()
-                    })).sum()
+                    let mut sum = 0.0;
+                    for r in 0..n {
+                        for s in 0..n {
+                            sum += phi[j * n + r].to_f64()
+                                * matrix[r * n + s].to_f64()
+                                * phi[l * n + s].to_f64();
+                        }
+                    }
+                    sum
                 };
                 let diagonal = if j == l { 1.0 } else { 0.0 };
                 assert!((product(m) - diagonal).abs() < 1e-10);
-                assert!((product(k) - diagonal * values[j].to_f64()).abs()
-                    < 1e-10 * values[j].to_f64().abs());
+                assert!(
+                    (product(k) - diagonal * values[j].to_f64()).abs()
+                        < 1e-10 * values[j].to_f64().abs()
+                );
             }
         }
     }
@@ -63,12 +70,30 @@ fn input_errors_and_indefinite_mass() {
     let mut phi = [0.0; 4];
     let mut work = [0.0; 12];
     let identity = [1.0, 0.0, 0.0, 1.0];
-    assert!(matches!(modes(&[], &[], 0, &mut [], &mut [], &mut []),
-        Err(Error::<f64>::InvalidInput { name: "n", .. })));
-    assert!(matches!(modes(&identity, &[1.0, 2.0, 2.0, 1.0], 2,
-        &mut values, &mut phi, &mut work),
-        Err(Error::NotPositiveDefinite { column: 1 })));
-    assert!(matches!(modes(&identity, &identity, 2,
-        &mut values, &mut phi, &mut work[..11]),
-        Err(Error::InvalidInput { name: "work", .. })));
+    assert!(matches!(
+        modes(&[], &[], 0, &mut [], &mut [], &mut []),
+        Err(Error::<f64>::InvalidInput { name: "n", .. })
+    ));
+    assert!(matches!(
+        modes(
+            &identity,
+            &[1.0, 2.0, 2.0, 1.0],
+            2,
+            &mut values,
+            &mut phi,
+            &mut work
+        ),
+        Err(Error::NotPositiveDefinite { column: 1 })
+    ));
+    assert!(matches!(
+        modes(
+            &identity,
+            &identity,
+            2,
+            &mut values,
+            &mut phi,
+            &mut work[..11]
+        ),
+        Err(Error::InvalidInput { name: "work", .. })
+    ));
 }

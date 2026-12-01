@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: modes
 module: modes
-status: planned
+status: implemented
 row: GENERALIZED-EIGEN
 items: [modes_work_len, modes]
 signatures: |
