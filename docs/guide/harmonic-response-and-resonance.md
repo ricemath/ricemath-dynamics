@@ -19,11 +19,7 @@ assert!(ratio < 1.0 && peak > rd);
 Ok::<(), Error<f64>>(())
 ```
 
-| Result | Meaning |
-|---|---|
-| `rd`, `rv`, `ra` | displacement, velocity and acceleration amplification |
-| `phase` | phase lag of the displacement behind the force, in `[0, pi]` rad |
-| `tr` | transmissibility |
+`rd`, `rv`, `ra`: displacement, velocity and acceleration amplification. `phase`: lag of the displacement behind the force, in `[0, pi]` rad. `tr`: transmissibility.
 
 ## Inputs
 
@@ -38,12 +34,11 @@ When `1 - 2 * zeta^2 <= 0`, there is no peak above `r = 0`, and `resonance_peak`
 
 ## Handle errors
 
-Both functions return `Result<_, Error<T>>`. Match `InvalidInput { name, reason }` to find the failed argument.
-Arguments are checked in order. `Error` is non-exhaustive, so include a fallback arm.
+Both functions return `Result<_, Error<T>>`. Match `InvalidInput { name, reason }` to find the failed argument. Arguments are checked in order. `Error` is non-exhaustive, so include a fallback arm.
 
 ## Accuracy
 
-From the [validation report](../validation-report.json). `worst` is the largest error against mpmath at 60 digits in units of `eps * scale`; it is not a relative error.
+From the [validation report](../validation-report.json). `worst` is the largest error against mpmath at 60 digits in units of `eps * scale`; it is not a relative error. These are measurements on fixtures, not a guarantee for every input.
 
 | Function | Type | Fixture rows | `worst` |
 |---|---|---|---|
@@ -51,8 +46,6 @@ From the [validation report](../validation-report.json). `worst` is the largest 
 | `harmonic_response` | `f32` | 279 | 1.23 |
 | `resonance_peak` | `f64` | 15 | 1.00 |
 | `resonance_peak` | `f32` | 15 | 0.432 |
-
-These are measurements on fixtures, not a guarantee for every input.
 
 ## Pitfalls
 
@@ -64,7 +57,5 @@ These are measurements on fixtures, not a guarantee for every input.
 
 ## Related
 
-- [Free vibration of a damped SDOF system](free-vibration-of-damped-sdof.md)
-- [Step, pulse and ramp response](step-pulse-and-ramp-response.md)
-- Half-power damping estimate: [`zeta_from_half_power`](../../src/damping.rs)
-- [Source and rustdoc](../../src/harmonic.rs), [spec](../../spec/harmonic.yaml)
+- [Free vibration of a damped SDOF system](free-vibration-of-damped-sdof.md), [Step, pulse and ramp response](step-pulse-and-ramp-response.md)
+- Half-power damping estimate: [`zeta_from_half_power`](../../src/damping.rs). [Source and rustdoc](../../src/harmonic.rs), [spec](../../spec/harmonic.yaml)
