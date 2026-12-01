@@ -56,14 +56,21 @@ use crate::{Error, Float};
 
 /// Work length `3 * n * n` for [`modes`], for a matrix order `n >= 1`.
 ///
-/// # Errors
-/// No errors are returned. The length must fit in `usize`.
+/// # Usage
+/// Use it to size the `work` slice of [`modes`]; it is `const`, so it can size an array.
+/// `n` is the matrix order (not `n*n`); the length must fit in `usize`.
+/// It is not the length of `phi` (`n*n`) or of `omega2` (`n`).
 ///
-/// # Example
+/// # Examples
 /// ```
-/// use ricemath_dynamics::modes::modes_work_len;
+/// use ricemath_dynamics::modes_work_len;
 /// assert_eq!(modes_work_len(3), 27);
+/// let work = [0.0_f64; modes_work_len(2)];
+/// assert_eq!(work.len(), 12);
 /// ```
+///
+/// # See also
+/// - [`modes`]: the eigen solution that uses the work memory.
 #[must_use]
 pub const fn modes_work_len(n: usize) -> usize {
     3 * n * n
@@ -240,19 +247,32 @@ fn finish<T: Float>(l: &[T], v: &[T], n: usize, omega2: &mut [T], phi: &mut [T])
 /// Work contains at least `modes_work_len(n)` entries (see [`modes_work_len`]). Each mode follows the
 /// sign rule: its first component at least half the maximum magnitude is positive.
 ///
-/// # Errors
-/// Returns `InvalidInput` for zero or unrepresentable order, short slices or
-/// nonfinite matrix entries; `NotPositiveDefinite` for a nonpositive Cholesky
-/// pivot; `NotConverged` if cyclic Jacobi does not converge within 30 sweeps.
+/// # Usage
+/// Use it for all modes of a small dense MDOF system; one SDOF system needs only
+/// [`Sdof::from_mass_stiffness`](crate::Sdof::from_mass_stiffness).
+/// Give `k` and `m` in one consistent unit system; both symmetric, `m` positive definite.
+/// `omega2` is `omega^2` in (radians per unit time)^2: take the square root for `omega`.
+/// A common mistake is to give weights where `m` needs masses.
 ///
-/// # Example
+/// # Errors
+/// Returns `InvalidInput` for zero or unrepresentable order (`"n"`), nonfinite matrix
+/// entries (`"k"`, `"m"`) or short slices (`"k"`, `"m"`, `"omega2"`, `"phi"`, `"work"`);
+/// `NotPositiveDefinite` for a nonpositive Cholesky pivot of `m`; `NotConverged` if cyclic
+/// Jacobi does not converge within 30 sweeps.
+///
+/// # Examples
 /// ```
-/// use ricemath_dynamics::modes::modes;
+/// use ricemath_dynamics::modes;
 /// let (mut omega2, mut phi, mut work) = ([0.0_f64], [0.0], [0.0; 3]);
 /// modes(&[8.0], &[2.0], 1, &mut omega2, &mut phi, &mut work)?;
 /// assert!((omega2[0] - 4.0).abs() < 1e-14);
 /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
 /// ```
+///
+/// # See also
+/// - [`modes_work_len`]: the length of `work`.
+/// - [`participation`](crate::participation): the factor and effective mass of a mode.
+/// - [`cqc`](crate::cqc): combines peak modal responses.
 pub fn modes<T: Float>(
     k: &[T],
     m: &[T],

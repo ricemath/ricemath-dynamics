@@ -70,6 +70,14 @@ use crate::system::Sdof;
 /// least `p.len()` rows; row `i` is replaced by `[u_i, v_i, a_i]`. Rows past
 /// the load are left unchanged.
 ///
+/// # Usage
+///
+/// Use it for a sampled load that is linear between samples, for every `zeta` and step
+/// size. If only the peak displacement from rest is needed, use
+/// [`piecewise_peak`].
+/// `dt` is in the time unit of `omega` (radians per unit time); `p` is force per unit mass
+/// (`-ag` for ground motion). Giving a force, or `ag` without the minus sign, is a common mistake.
+///
 /// # Errors
 ///
 /// `InvalidInput`, checked in argument order: `"dt"` when the step is not
@@ -77,16 +85,23 @@ use crate::system::Sdof;
 /// finite; `"u0"` or `"v0"` when that initial value is not finite; `"out"` when
 /// the output has fewer rows than the load.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_dynamics::piecewise::piecewise_exact;
-/// use ricemath_dynamics::Sdof;
+/// use ricemath_dynamics::{Sdof, piecewise_exact};
 /// let sys = Sdof::new(2.0_f64, 0.0).unwrap();
-/// let mut out = [[0.0; 3]; 1];
-/// piecewise_exact(&sys, 0.01, &[0.0], [1.0, 0.0], &mut out).unwrap();
-/// assert!((out[0][0] - 1.0).abs() < 1e-15);
+/// let mut out = [[0.0; 3]; 3];
+/// // A constant load from rest: u = (p / omega^2) (1 - cos(omega t)).
+/// piecewise_exact(&sys, 0.1, &[4.0; 3], [0.0, 0.0], &mut out).unwrap();
+/// assert!((out[2][0] - (1.0 - 0.4_f64.cos())).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`piecewise_peak`]: the peak from rest, without an output slice.
+/// - [`newmark`](fn@crate::newmark): approximate implicit step.
+/// - [`central_difference`](crate::central_difference): approximate explicit step.
+/// - [`response_spectrum`](crate::response_spectrum): peaks over a list of periods.
 pub fn piecewise_exact<T: Float>(
     sys: &Sdof<T>,
     dt: T,
@@ -131,21 +146,34 @@ pub fn piecewise_exact<T: Float>(
 /// `dt` must be finite and greater than 0. `p` must not be empty, and every
 /// value must be finite.
 ///
+/// # Usage
+///
+/// Use it for only `max |u|` from rest at the samples; for the history or a nonzero start
+/// use [`piecewise_exact`].
+/// `p` is force per unit mass (`-ag` for ground motion); `dt` is in the time unit of `omega`.
+/// A common mistake is to stop the record too early: a peak after the last sample is not
+/// seen (add zeros for the free vibration), and neither is one between samples.
+///
 /// # Errors
 ///
 /// `InvalidInput`, checked in argument order: `"dt"` when the step is not
 /// finite and greater than 0; `"p"` when the load is empty or a value is not
 /// finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_dynamics::piecewise::piecewise_peak;
-/// use ricemath_dynamics::Sdof;
-/// let sys = Sdof::new(2.0_f64, 0.05).unwrap();
-/// let peak = piecewise_peak(&sys, 0.01, &[0.0, 0.0]).unwrap();
-/// assert!(peak.abs() < 1e-15);
+/// use ricemath_dynamics::{Sdof, piecewise_peak};
+/// let sys = Sdof::new(2.0_f64, 0.0).unwrap();
+/// // A constant load from rest: the displacement still rises at t = 0.2.
+/// let peak = piecewise_peak(&sys, 0.1, &[4.0; 3]).unwrap();
+/// assert!((peak - (1.0 - 0.4_f64.cos())).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`piecewise_exact`]: every sample `[u, v, a]`.
+/// - [`response_spectrum`](crate::response_spectrum): this peak for a list of periods.
 pub fn piecewise_peak<T: Float>(sys: &Sdof<T>, dt: T, p: &[T]) -> Result<T, Error<T>> {
     check_positive("dt", dt)?;
     check_load(p)?;
