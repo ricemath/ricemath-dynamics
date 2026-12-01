@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: central
 module: central
-status: planned
+status: implemented
 row: CENTRAL-DIFFERENCE
 items: [central_difference]
 signatures: |
