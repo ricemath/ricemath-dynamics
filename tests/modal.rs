@@ -32,7 +32,8 @@ fn combination<T: Float>(c: &Case) -> Result<Vec<T>, Error<T>> {
 #[test]
 fn replay_all_modal_rows() {
     type Replay<T> = fn(&Case) -> Result<Vec<T>, Error<T>>;
-    let cases: [(&str, Replay<f64>, Replay<f32>, usize, usize); 4] = [
+    type ReplayCase = (&'static str, Replay<f64>, Replay<f32>, usize, usize);
+    let cases: [ReplayCase; 4] = [
         ("participation", part::<f64>, part::<f32>, 24, 2),
         ("srss", root_sum::<f64>, root_sum::<f32>, 8, 2),
         (
