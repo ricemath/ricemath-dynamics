@@ -97,3 +97,29 @@ fn input_errors_and_indefinite_mass() {
         Err(Error::InvalidInput { name: "work", .. })
     ));
 }
+
+#[test]
+fn validation_order_and_scalar_output_tails() {
+    let mut values = [0.0_f64, 17.0];
+    let mut phi = [0.0, 19.0];
+    let mut work = [0.0; 4];
+    for (k, m, out, shapes, scratch, name) in [
+        (&[][..], &[][..], 0, 0, 0, "k"),
+        (&[f64::NAN][..], &[][..], 0, 0, 0, "k"),
+        (&[1.0][..], &[][..], 0, 0, 0, "m"),
+        (&[1.0][..], &[f64::INFINITY][..], 0, 0, 0, "m"),
+        (&[1.0][..], &[1.0][..], 0, 0, 0, "omega2"),
+        (&[1.0][..], &[1.0][..], 1, 0, 0, "phi"),
+        (&[1.0][..], &[1.0][..], 1, 1, 2, "work"),
+    ] {
+        assert!(matches!(modes(k, m, 1, &mut values[..out],
+            &mut phi[..shapes], &mut work[..scratch]),
+            Err(Error::InvalidInput { name: got, .. }) if got == name));
+    }
+    modes(&[8.0], &[2.0], 1, &mut values, &mut phi, &mut work).unwrap();
+    assert!((values[0] - 4.0).abs() < 1e-14);
+    assert!((2.0 * phi[0] * phi[0] - 1.0).abs() < 1e-14);
+    assert!(phi[0] > 0.0);
+    assert!((values[1] - 17.0).abs() < f64::EPSILON);
+    assert!((phi[1] - 19.0).abs() < f64::EPSILON);
+}

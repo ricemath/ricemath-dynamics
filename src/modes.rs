@@ -1,8 +1,9 @@
 //! Natural frequencies and mass-normalized mode shapes of a small linear MDOF system: the
 //! generalized symmetric eigenproblem `K phi = omega^2 M phi`.
 //!
-//! Status: planned. Row `GENERALIZED-EIGEN` writes this module and its test file `tests/modes.rs`,
-//! and sets `status: implemented` in `spec/modes.yaml`. Nothing else is in this file yet.
+//! Cholesky reduction and cyclic Jacobi use caller-provided work memory.
+//! Replay and modal-identity tests are in `tests/modes.rs`; the public contract is
+//! recorded in `spec/modes.yaml`.
 //!
 //! Items to write (keep each signature exactly; the spec file holds the formula, the input
 //! rules, the citations and the routes):
@@ -236,7 +237,7 @@ fn finish<T: Float>(l: &[T], v: &[T], n: usize, omega2: &mut [T], phi: &mut [T])
 /// Symmetric finite `k` and positive definite `m` contain at least `n*n` row-major
 /// entries, with `n >= 1`. Outputs have at least `n` and `n*n` entries;
 /// `phi[j*n+i]` is component `i` of mode `j`, ordered by rising `omega2`.
-/// Work contains at least [`modes_work_len(n)`] entries. Each mode follows the
+/// Work contains at least `modes_work_len(n)` entries (see [`modes_work_len`]). Each mode follows the
 /// sign rule: its first component at least half the maximum magnitude is positive.
 ///
 /// # Errors
