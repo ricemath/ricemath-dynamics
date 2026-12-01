@@ -58,21 +58,36 @@ use crate::{Error, Float, Sdof};
 /// `[u, v, a]` for each sample and leaves any extra rows unchanged. It allocates
 /// no memory. Initial acceleration follows equilibrium with the first load.
 ///
+/// # Usage
+///
+/// Use it for an implicit step with a chosen `gamma`, `beta`. For a load linear between
+/// samples [`piecewise_exact`](crate::piecewise_exact) is exact; for an explicit step use
+/// [`central_difference`](crate::central_difference).
+/// `dt` is in the time unit of `omega` (radians per unit time); `p` is force per unit mass
+/// (`-ag` for ground motion), not force. Swapping `gamma` and `beta` is a common mistake.
+///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for invalid `gamma`, `beta`, `dt`, `p`,
-/// `u0`, `v0`, or `out`, checked in that order, before writing output.
+/// Returns [`Error::InvalidInput`] for `gamma`, `beta` or `dt` not finite and positive,
+/// an empty or nonfinite `p`, a nonfinite `u0` or `v0`, or `out` shorter than `p`,
+/// checked in that order, before writing output.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_dynamics::{Error, Sdof, newmark::newmark};
+/// use ricemath_dynamics::{Error, Sdof, newmark};
 /// let sys = Sdof::new(2.0_f64, 0.05)?;
 /// let mut out = [[0.0; 3]; 3];
 /// newmark(&sys, 0.5, 0.25, 0.01, &[0.0; 3], [1.0, 0.0], &mut out)?;
 /// assert_eq!(out[0], [1.0, 0.0, -4.0]);
 /// # Ok::<(), Error<f64>>(())
 /// ```
+///
+/// # See also
+///
+/// - [`central_difference`](crate::central_difference): explicit, stable only for `omega dt < 2`.
+/// - [`piecewise_exact`](crate::piecewise_exact): exact for a load linear between samples.
+/// - [`response_spectrum`](crate::response_spectrum): peaks over a list of periods.
 pub fn newmark<T: Float>(
     sys: &Sdof<T>,
     gamma: T,
