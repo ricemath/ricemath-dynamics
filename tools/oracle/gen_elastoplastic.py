@@ -99,8 +99,9 @@ def write(dtype: type, date: str) -> None:
     loads = {"step": [1.0]*121, "pulse": [1.0]*23+[0.0]*98,
              "wave": [math.sin(i*0.19) for i in range(121)]}
     loads.update({name: list(map(float, text.split(","))) for name, text in records.items()})
-    lines = [f"# gen_elastoplastic.py 1.0; date {date}; Python {platform.python_version()}; "
-             f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; 60 dps",
+    lines = [(f"# gen_elastoplastic.py 1.0; date {date}; Python {platform.python_version()}; "
+              f"mpmath {mp.__version__}; numpy {np.__version__}; "
+              f"scipy {scipy.__version__}; 60 dps"),
              "# O: defining equations; k = power of two >= max(16, 4*mirror error/(eps*scale)).",
              "# scale: max |component| over history * (1 + omega*dt); zero scale -> 1.",
              "# X: solve_ivp rtol 1e-10; kept when |x-o| <= 0.1 scale. args: w,z,fy,h,dt,loads...",
@@ -121,7 +122,8 @@ def write(dtype: type, date: str) -> None:
                 bounds = [2**math.ceil(math.log2(max(16, 4*e))) for e in errors]
                 for i in (1, len(force_t)//2, len(force_t)-1):
                     for j in range(4):
-                        other = repr(x[i, j].item()) if abs(x[i, j]-values[i, j]) <= .1*scales[j] else "-"
+                        other = (repr(x[i, j].item())
+                                 if abs(x[i, j]-values[i, j]) <= .1*scales[j] else "-")
                         fields = ["newmark_bilinear", "-", f"{number}_{name}_{h}_{fy}",
                                   ",".join(map(repr, args+force_t)), "-", str(4*i+j), "-",
                                   repr(values[i, j].item()), repr(scales[j].item()),
@@ -134,14 +136,15 @@ def write(dtype: type, date: str) -> None:
         args = [1.0, 0.05, 0.01, 0.0]
         args[i] = value
         lines.append("\t".join(["newmark_bilinear", "-", f"bad_{i}_{value}",
-                               ",".join(map(repr, [3.0, 0.05]+args)), "-", "0",
+                               ",".join(map(repr, [3.0, 0.05, *args])), "-", "0",
                                f"InvalidInput:{error}", "nan", "nan", "nan", "-"]))
     for label, force in (("empty", []), ("short_out", [0.0, 1.0])):
         lines.append("\t".join(["newmark_bilinear", "-", label,
-                               ",".join(map(repr, [3.0, .05, 1.0, .05, .01]+force)), "-", "0",
+                               ",".join(map(repr, [3.0, .05, 1.0, .05, .01, *force])), "-", "0",
                                "InvalidInput:p" if not force else "InvalidInput:out",
                                "nan", "nan", "nan", "-"]))
-    target = ROOT/"tests/data"/("elastoplastic.tsv" if dtype == np.float64 else "elastoplastic_f32.tsv")
+    name = "elastoplastic.tsv" if dtype == np.float64 else "elastoplastic_f32.tsv"
+    target = ROOT/"tests/data"/name
     target.parent.mkdir(exist_ok=True)
     target.write_text("\n".join(lines)+"\n")
 
