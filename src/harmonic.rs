@@ -36,21 +36,33 @@ use crate::float::Float;
 /// `phase` is the phase lag of the displacement behind the force (radians, in `[0, pi]`),
 /// and `tr` is the transmissibility.
 ///
+/// # Usage
+///
+/// Use it for the steady state at one frequency ratio; for the largest amplification use
+/// [`resonance_peak`](crate::resonance_peak). It gives no transient.
+/// `zeta` and `r` are dimensionless, finite and >= 0. `r` is forcing over natural frequency,
+/// both in one unit; do not give the forcing frequency itself. `zeta = 0` with `r = 1` fails.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"zeta"` when `zeta` is not finite and >= 0; `"r"` when `r` is not
 /// finite and >= 0, and when `zeta` is 0 and `r` is 1 (undamped resonance has no finite
 /// steady state). Inputs are checked in that order.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_dynamics::harmonic::harmonic_response;
+/// use ricemath_dynamics::harmonic_response;
 /// // A static force (r = 0) has displacement amplification 1 and phase 0.
 /// let [rd, phase, rv, ra, tr] = harmonic_response(0.05_f64, 0.0).unwrap();
 /// assert!((rd - 1.0).abs() < 1e-15 && phase.abs() < 1e-15);
 /// assert!(rv.abs() < 1e-15 && ra.abs() < 1e-15 && (tr - 1.0).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`resonance_peak`](crate::resonance_peak): where the displacement amplification is largest.
+/// - [`step_response`](crate::step_response): response from rest to a constant load.
 pub fn harmonic_response<T: Float>(zeta: T, r: T) -> Result<[T; 5], Error<T>> {
     check_nonnegative("zeta", zeta)?;
     check_nonnegative("r", r)?;
@@ -78,14 +90,21 @@ pub fn harmonic_response<T: Float>(zeta: T, r: T) -> Result<[T; 5], Error<T>> {
 /// `rd_peak = 1 / (2 * zeta * sqrt((1 - zeta) * (1 + zeta)))`; otherwise the
 /// amplification is largest at `r = 0` and the result is `[0, 1]`.
 ///
+/// # Usage
+///
+/// Use it for the worst frequency ratio of a harmonic force; for all factors at a chosen
+/// ratio use [`harmonic_response`](crate::harmonic_response).
+/// `zeta` is dimensionless, finite and > 0 (0.05, not 5 percent). `r_peak` is a ratio to
+/// the natural frequency, not a frequency.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"zeta"` when `zeta` is not finite and greater than 0.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_dynamics::harmonic::resonance_peak;
+/// use ricemath_dynamics::resonance_peak;
 /// // Light damping: the peak is just below r = 1 and Rd is about 1 / (2 zeta).
 /// let [r_peak, rd_peak] = resonance_peak(0.05_f64).unwrap();
 /// assert!(r_peak > 0.99 && r_peak < 1.0 && rd_peak > 10.0);
@@ -93,6 +112,11 @@ pub fn harmonic_response<T: Float>(zeta: T, r: T) -> Result<[T; 5], Error<T>> {
 /// let [r0, rd0] = resonance_peak(0.8_f64).unwrap();
 /// assert!(r0.abs() < 1e-15 && (rd0 - 1.0).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`harmonic_response`](crate::harmonic_response): the factors at any frequency ratio.
+/// - [`zeta_from_half_power`](crate::zeta_from_half_power): the damping ratio from the curve.
 pub fn resonance_peak<T: Float>(zeta: T) -> Result<[T; 2], Error<T>> {
     check_positive("zeta", zeta)?;
     let x = T::ONE - T::TWO * (zeta * zeta);

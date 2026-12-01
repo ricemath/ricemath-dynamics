@@ -78,12 +78,19 @@ pub(crate) fn transition<T: Float>(sys: &Sdof<T>, t: T) -> (T, T) {
 /// The formula and the stable forms are in the module doc. `a` follows from the equation of
 /// motion: `a = -(2 zeta omega v) - omega^2 u`.
 ///
+/// # Usage
+///
+/// Use it for the state at any one time without a load, for every damping ratio. With a
+/// sampled load use [`piecewise_exact`](crate::piecewise_exact).
+/// `u0`, `v0` are finite (length, length per time); `t` is finite and >= 0, in the time unit
+/// of `omega` (radians per unit time). A common mistake is to give `omega` in Hz.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"u0"` or `"v0"` when the value is not finite; `"t"` when `t` is not finite
-/// and >= 0.
+/// and >= 0, or when the response is not finite in the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_dynamics::{Sdof, free_response};
@@ -92,6 +99,12 @@ pub(crate) fn transition<T: Float>(sys: &Sdof<T>, t: T) -> (T, T) {
 /// let [u, v, _a] = free_response(&sys, 1.0, 0.0, 1.0).unwrap();
 /// assert!((u - 1.0).abs() < 1e-14 && v.abs() < 1e-13);
 /// ```
+///
+/// # See also
+///
+/// - [`step_response`](crate::step_response): response from rest to a step load.
+/// - [`piecewise_exact`](crate::piecewise_exact): exact samples with a load.
+/// - [`zeta_from_decay`](crate::zeta_from_decay): the damping ratio from the decay of the peaks.
 pub fn free_response<T: Float>(sys: &Sdof<T>, u0: T, v0: T, t: T) -> Result<[T; 3], Error<T>> {
     check_finite("u0", u0)?;
     check_finite("v0", v0)?;
