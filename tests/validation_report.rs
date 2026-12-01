@@ -212,8 +212,7 @@ fn report_equals_the_committed_file() {
     }
     let committed = fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
     assert_eq!(
-        committed,
-        report.lines().take(12).collect::<Vec<_>>().join("\n"),
+        committed, report,
         "docs/validation-report.json differs from the measured report; \
          DYN_WRITE_REPORT=1 writes it"
     );
