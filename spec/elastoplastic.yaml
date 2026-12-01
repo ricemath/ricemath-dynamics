@@ -1,0 +1,26 @@
+name: elastoplastic
+module: newmark
+status: implemented
+row: ELASTOPLASTIC-SDOF-NEWMARK
+items: [newmark_bilinear]
+signatures: |
+  pub fn newmark_bilinear<T: Float>(sys: &Sdof<T>, yield_force: T, hardening: T, dt: T, p: &[T], out: &mut [[T; 4]]) -> Result<(), Error<T>>
+summary: "bilinear kinematic SDOF response from rest by average-acceleration Newmark"
+fixture: ../data/elastoplastic.tsv newmark_bilinear
+formula: "k=omega^2; fs=h*k*u+(1-h)*q; q=k*(u-plastic) bounded by +/-yield_force; plastic changes only on yield. Solve elastic equilibrium, then the signed yield branch exactly. gamma=1/2, beta=1/4."
+range_note: "yield_force finite >0; hardening finite in [0,1]; dt finite >0; p nonempty finite; out.len() >= p.len(); checks before writes; output [u,v,a,fs]"
+citations:
+  - source: "Newmark (1959); Chopra, Dynamics of Structures"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath solves the three defining equations per branch; numpy mirror sets power-of-two k >= max(16,4*error/(eps*scale)); scale=max abs component over history*(1+omega*dt), zero becomes 1"
+    test: tests/elastoplastic.rs
+  - route: X
+    what: "scipy solve_ivp rtol 1e-10, piecewise linear forcing, continuous elastoplastic ODE; coarse comparison where |x-o| <= 0.1 scale"
+    test: tests/elastoplastic.rs
+  - route: P
+    what: "elastic and hardening=1 limits match newmark; reversing cycles dissipate nonnegative work, satisfy yield bounds, equilibrium and Newmark kinematics; invalid input rows preserve output"
+    test: tests/elastoplastic.rs
+types: [f32, f64]
