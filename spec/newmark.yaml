@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: newmark
 module: newmark
-status: planned
+status: implemented
 row: NEWMARK-BETA
 items: [newmark]
 signatures: |

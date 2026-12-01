@@ -39,12 +39,16 @@ fn average_acceleration_conserves_undamped_energy() {
     let omega = core::f64::consts::TAU;
     let s = Sdof::new(omega, 0.0).unwrap();
     let p = [0.0; 1001];
-    let mut out = [[0.0; 3]; 1001];
+    let mut out = vec![[0.0; 3]; 1001];
     newmark(&s, 0.5, 0.25, 0.01, &p, [1.0, 0.0], &mut out).unwrap();
     let e0 = omega * omega / 2.0;
     for [u, v, _] in out {
-        let e = (v * v + omega * omega * u * u) / 2.0;
-        assert!((e - e0).abs() <= 1e-12 * e0, "relative drift {}", (e - e0) / e0);
+        let e = 0.5 * v * v + 0.5 * omega * omega * u * u;
+        assert!(
+            (e - e0).abs() <= 1e-12 * e0,
+            "relative drift {}",
+            (e - e0) / e0
+        );
     }
 }
 
@@ -67,7 +71,8 @@ fn displacement_error_is_second_order() {
 #[test]
 fn invalid_inputs_are_checked_before_output_is_written() {
     let s = Sdof::new(2.0_f64, 0.1).unwrap();
-    let cases: &[(f64, f64, f64, &[f64], [f64; 2], usize, &str)] = &[
+    type InvalidCase<'a> = (f64, f64, f64, &'a [f64], [f64; 2], usize, &'a str);
+    let cases: &[InvalidCase<'_>] = &[
         (0.5, 0.25, 0.01, &[], [0.0, 0.0], 1, "p"),
         (0.5, 0.25, 0.01, &[0.0], [0.0, 0.0], 0, "out"),
         (0.5, 0.0, 0.01, &[0.0], [0.0, 0.0], 1, "beta"),
