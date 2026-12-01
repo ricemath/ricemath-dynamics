@@ -1,13 +1,22 @@
 //! Structural dynamics for `f32` and `f64`: the response of linear single-degree-of-freedom
 //! (SDOF) systems and helpers for small multi-degree-of-freedom (MDOF) systems.
 //!
-//! The seed holds the shared API ([`Float`], [`Error`], the system [`Sdof`]) and the closed-form
-//! free vibration of a damped SDOF system ([`free_response`]) for every damping ratio. The rows
-//! of `PLAN.md` add the harmonic steady state and resonance peak, the responses to a step, a
-//! rectangular pulse and a ramp, three time-step methods for a sampled load (Newmark-beta,
-//! central difference, piecewise exact), the elastic response spectrum of a ground
-//! acceleration record, Rayleigh damping and damping estimates, natural frequencies and mode
-//! shapes of `K phi = omega^2 M phi`, participation factors and the SRSS and CQC combinations.
+//! The crate holds the shared API ([`Float`], [`Error`], the system [`Sdof`]) and these
+//! functions, each also re-exported at the root:
+//!
+//! - free vibration for every damping ratio: [`free_response`];
+//! - harmonic steady state and resonance peak: [`harmonic_response`], [`resonance_peak`];
+//! - responses from rest to a step, a rectangular pulse and a ramp: [`step_response`],
+//!   [`rectangular_pulse_response`], [`ramp_step_response`];
+//! - time-step methods for a sampled load: [`newmark()`] (Newmark-beta),
+//!   [`central_difference`], [`piecewise_exact`] and its peak [`piecewise_peak`];
+//! - the elastic response spectrum of a ground acceleration record: [`response_spectrum`];
+//! - Rayleigh damping and damping estimates: [`rayleigh_coefficients`], [`rayleigh_ratio`],
+//!   [`zeta_from_decay`], [`zeta_from_half_power`];
+//! - natural frequencies and mode shapes of `K phi = omega^2 M phi`: [`modes()`],
+//!   [`modes_work_len`];
+//! - participation factors and the SRSS and CQC combinations: [`participation`], [`srss`],
+//!   [`cqc_correlation`], [`cqc()`].
 //!
 //! The equation of motion per unit mass is `u'' + 2 zeta omega u' + omega^2 u = p(t)`. The
 //! crate is unit-neutral: the caller gives every value in one consistent unit system (for
@@ -15,9 +24,6 @@
 //! radians per unit time. The crate allocates nothing: the caller gives the output and work
 //! memory as slices. It is `no_std` without the default feature `std`. All transcendental math
 //! goes through `libm`, so results are the same bits on every platform.
-//!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it. The
-//! modules of the rows hold the description of what a row writes.
 //!
 //! ```
 //! use ricemath_dynamics::{Sdof, free_response};
@@ -28,6 +34,31 @@
 //! let td = 2.0 * core::f64::consts::PI / sys.damped_omega();
 //! let [u, _v, _a] = free_response(&sys, 0.01, 0.0, td).unwrap();
 //! assert!(u > 0.0 && u < 0.01);
+//! ```
+//!
+//! The functions at the root:
+//!
+//! ```
+//! use ricemath_dynamics::{
+//!     Sdof, central_difference, cqc, free_response, harmonic_response, modes, modes_work_len,
+//!     newmark, participation, piecewise_exact, rayleigh_coefficients, response_spectrum,
+//!     step_response,
+//! };
+//! let sys = Sdof::new(2.0_f64, 0.05).unwrap();
+//! free_response(&sys, 1.0, 0.0, 0.1).unwrap();
+//! harmonic_response(0.05_f64, 1.0).unwrap();
+//! step_response(&sys, 0.1).unwrap();
+//! let (p, mut out) = ([0.0, 1.0], [[0.0; 3]; 2]);
+//! newmark(&sys, 0.5, 0.25, 0.01, &p, [0.0, 0.0], &mut out).unwrap();
+//! central_difference(&sys, 0.01, &p, [0.0, 0.0], &mut out).unwrap();
+//! piecewise_exact(&sys, 0.01, &p, [0.0, 0.0], &mut out).unwrap();
+//! response_spectrum(&p, 0.01, 0.05, &[1.0, 2.0], &mut out).unwrap();
+//! rayleigh_coefficients(1.0_f64, 2.0, 0.05, 0.05).unwrap();
+//! let (mut omega2, mut phi) = ([0.0], [0.0]);
+//! let mut work = vec![0.0; modes_work_len(1)];
+//! modes(&[8.0_f64], &[2.0], 1, &mut omega2, &mut phi, &mut work).unwrap();
+//! participation(&[2.0], 1, &phi, &[1.0]).unwrap();
+//! cqc(&[1.0_f64, 0.5], &[1.0, 2.0], 0.05).unwrap();
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
@@ -52,9 +83,17 @@ pub use error::Error;
 pub use float::Float;
 pub use system::Sdof;
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the items that the other rows wrote.
+// Root-level re-exports of the functions.
+pub use central::central_difference;
+pub use damping::{rayleigh_coefficients, rayleigh_ratio, zeta_from_decay, zeta_from_half_power};
 pub use free::free_response;
+pub use harmonic::{harmonic_response, resonance_peak};
+pub use modal::{cqc, cqc_correlation, participation, srss};
+pub use modes::{modes, modes_work_len};
+pub use newmark::newmark;
+pub use piecewise::{piecewise_exact, piecewise_peak};
+pub use pulse::{ramp_step_response, rectangular_pulse_response, step_response};
+pub use spectrum::response_spectrum;
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
