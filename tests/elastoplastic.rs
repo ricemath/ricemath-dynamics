@@ -135,7 +135,7 @@ fn reversed_cycles_dissipate_and_obey_equilibrium() {
                 let prev = out[i - 1];
                 assert!((u - prev[0] - 0.005 * (v + prev[1])).abs() < 1e-10);
                 assert!((v - prev[1] - 0.005 * (a + prev[2])).abs() < 1e-10);
-                work += 0.5 * (fs + prev[3]) * (u - prev[0]);
+                work += fs.midpoint(prev[3]) * (u - prev[0]);
             }
         }
         assert!(dissipation > 0.01 && work >= 0.0);
@@ -148,4 +148,31 @@ fn one_sample_initializes_and_preserves_tail() {
     let mut out = [[99.0; 4]; 2];
     newmark_bilinear(&s, 1.0, 0.0, 0.01, &[7.0], &mut out).unwrap();
     assert_eq!(out, [[0.0, 0.0, 7.0, 0.0], [99.0; 4]]);
+}
+
+#[test]
+fn exact_yield_tie_and_signed_branch_solutions() {
+    fn check<T: Float>() {
+        let s = Sdof::new(T::TWO, T::ZERO).unwrap();
+        for sign in [-1.0, 1.0] {
+            for (load, u, fs) in [(2.0, 0.25, 1.0), (4.0, 7.0 / 12.0, 5.0 / 3.0)] {
+                let mut out = [[T::ZERO; 4]; 2];
+                newmark_bilinear(
+                    &s,
+                    T::ONE,
+                    T::HALF,
+                    T::ONE,
+                    &[T::ZERO, T::from_f64(sign * load)],
+                    &mut out,
+                )
+                .unwrap();
+                let expected = [u, 2.0 * u, 4.0 * u, fs];
+                for (actual, value) in out[1].iter().zip(expected) {
+                    assert!((actual.to_f64() - sign * value).abs() <= 8.0 * T::EPSILON.to_f64());
+                }
+            }
+        }
+    }
+    check::<f64>();
+    check::<f32>();
 }
