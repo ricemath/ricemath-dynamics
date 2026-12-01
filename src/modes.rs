@@ -1,8 +1,9 @@
 //! Natural frequencies and mass-normalized mode shapes of a small linear MDOF system: the
 //! generalized symmetric eigenproblem `K phi = omega^2 M phi`.
 //!
-//! Status: planned. Row `GENERALIZED-EIGEN` writes this module and its test file `tests/modes.rs`,
-//! and sets `status: implemented` in `spec/modes.yaml`. Nothing else is in this file yet.
+//! Cholesky reduction and cyclic Jacobi use caller-provided work memory.
+//! Replay and modal-identity tests are in `tests/modes.rs`; the public contract is
+//! recorded in `spec/modes.yaml`.
 //!
 //! Items to write (keep each signature exactly; the spec file holds the formula, the input
 //! rules, the citations and the routes):
@@ -49,3 +50,246 @@
 //! iterators, `zip`, `windows`, `chunks_exact`, `split_at_mut`, `get` and `get_mut`. Use the
 //! crate-internal helpers `crate::error::{invalid, check_finite, check_positive,
 //! check_nonnegative}` for the input checks.
+
+use crate::error::{check_finite, invalid};
+use crate::{Error, Float};
+
+/// Work length `3 * n * n` for [`modes`], for a matrix order `n >= 1`.
+///
+/// # Errors
+/// No errors are returned. The length must fit in `usize`.
+///
+/// # Example
+/// ```
+/// use ricemath_dynamics::modes::modes_work_len;
+/// assert_eq!(modes_work_len(3), 27);
+/// ```
+#[must_use]
+pub const fn modes_work_len(n: usize) -> usize {
+    3 * n * n
+}
+
+fn entry<T: Float>(a: &[T], n: usize, i: usize, j: usize) -> T {
+    a.get(i * n + j).copied().unwrap_or(T::ZERO)
+}
+
+fn put<T: Float>(a: &mut [T], n: usize, i: usize, j: usize, value: T) {
+    if let Some(slot) = a.get_mut(i * n + j) {
+        *slot = value;
+    }
+}
+
+fn matrix_check<T: Float>(a: &[T], size: usize, name: &'static str) -> Result<(), Error<T>> {
+    if a.len() < size {
+        return Err(invalid(name, "slice is too short"));
+    }
+    for &value in a.iter().take(size) {
+        check_finite(name, value)?;
+    }
+    Ok(())
+}
+
+fn cholesky<T: Float>(m: &[T], l: &mut [T], n: usize) -> Result<(), Error<T>> {
+    l.fill(T::ZERO);
+    for j in 0..n {
+        let mut d = entry(m, n, j, j);
+        let mut sum = T::ZERO;
+        for r in 0..j {
+            let v = entry(l, n, j, r);
+            sum = sum + v * v;
+        }
+        d = d - sum;
+        if d <= T::ZERO || d.is_nan() {
+            return Err(Error::NotPositiveDefinite { column: j });
+        }
+        let pivot = d.sqrt();
+        put(l, n, j, j, pivot);
+        for i in j + 1..n {
+            let mut sum = T::ZERO;
+            for r in 0..j {
+                sum = sum + entry(l, n, i, r) * entry(l, n, j, r);
+            }
+            put(l, n, i, j, (entry(m, n, i, j) - sum) / pivot);
+        }
+    }
+    Ok(())
+}
+
+fn transform<T: Float>(l: &[T], a: &mut [T], n: usize) {
+    for j in 0..n {
+        for i in 0..n {
+            let mut sum = T::ZERO;
+            for r in 0..i {
+                sum = sum + entry(l, n, i, r) * entry(a, n, r, j);
+            }
+            put(a, n, i, j, (entry(a, n, i, j) - sum) / entry(l, n, i, i));
+        }
+    }
+    for i in 0..n {
+        for j in 0..n {
+            let mut sum = T::ZERO;
+            for r in 0..j {
+                sum = sum + entry(a, n, i, r) * entry(l, n, j, r);
+            }
+            put(a, n, i, j, (entry(a, n, i, j) - sum) / entry(l, n, j, j));
+        }
+    }
+    for i in 0..n {
+        for j in i + 1..n {
+            let value = (entry(a, n, i, j) + entry(a, n, j, i)) / T::TWO;
+            put(a, n, i, j, value);
+            put(a, n, j, i, value);
+        }
+    }
+}
+
+fn columns<T: Float>(a: &mut [T], n: usize, p: usize, q: usize, c: T, s: T) {
+    for r in 0..n {
+        let x = entry(a, n, r, p);
+        let y = entry(a, n, r, q);
+        put(a, n, r, p, c * x - s * y);
+        put(a, n, r, q, s * x + c * y);
+    }
+}
+
+fn jacobi<T: Float>(a: &mut [T], v: &mut [T], n: usize) -> Result<(), Error<T>> {
+    v.fill(T::ZERO);
+    for i in 0..n {
+        put(v, n, i, i, T::ONE);
+    }
+    let norm2 = a.iter().fold(T::ZERO, |sum, &x| sum + x * x);
+    for _ in 0..30 {
+        let mut off = T::ZERO;
+        for p in 0..n {
+            for q in p + 1..n {
+                let x = entry(a, n, p, q);
+                off = off + x * x;
+            }
+        }
+        if off <= (T::EPSILON * T::EPSILON) * norm2 {
+            return Ok(());
+        }
+        for p in 0..n {
+            for q in p + 1..n {
+                let x = entry(a, n, p, q);
+                if x == T::ZERO {
+                    continue;
+                }
+                let th = (entry(a, n, q, q) - entry(a, n, p, p)) / (T::TWO * x);
+                let mut t = T::ONE / (th.abs() + (th * th + T::ONE).sqrt());
+                if th < T::ZERO {
+                    t = -t;
+                }
+                let c = T::ONE / (t * t + T::ONE).sqrt();
+                let s = t * c;
+                columns(a, n, p, q, c, s);
+                for r in 0..n {
+                    let x = entry(a, n, p, r);
+                    let y = entry(a, n, q, r);
+                    put(a, n, p, r, c * x - s * y);
+                    put(a, n, q, r, s * x + c * y);
+                }
+                put(a, n, p, q, T::ZERO);
+                put(a, n, q, p, T::ZERO);
+                columns(v, n, p, q, c, s);
+            }
+        }
+    }
+    Err(Error::NotConverged { sweeps: 30 })
+}
+
+fn finish<T: Float>(l: &[T], v: &[T], n: usize, omega2: &mut [T], phi: &mut [T]) {
+    for j in 0..n {
+        for i in (0..n).rev() {
+            let mut sum = T::ZERO;
+            for r in i + 1..n {
+                sum = sum + entry(l, n, r, i) * entry(phi, n, j, r);
+            }
+            put(phi, n, j, i, (entry(v, n, i, j) - sum) / entry(l, n, i, i));
+        }
+    }
+    for j in 1..n {
+        let mut i = j;
+        while i > 0 && entry(omega2, 1, i, 0) < entry(omega2, 1, i - 1, 0) {
+            omega2.swap(i, i - 1);
+            for r in 0..n {
+                phi.swap(i * n + r, (i - 1) * n + r);
+            }
+            i -= 1;
+        }
+    }
+    for mode in phi.chunks_exact_mut(n) {
+        let max = mode.iter().fold(T::ZERO, |m, x| m.max(x.abs()));
+        if mode
+            .iter()
+            .find(|x| T::TWO * x.abs() >= max)
+            .is_some_and(|x| *x < T::ZERO)
+        {
+            for x in mode {
+                *x = -*x;
+            }
+        }
+    }
+}
+
+/// Solves `K phi = omega2 M phi` with `phi_j^T M phi_j = 1`.
+///
+/// Symmetric finite `k` and positive definite `m` contain at least `n*n` row-major
+/// entries, with `n >= 1`. Outputs have at least `n` and `n*n` entries;
+/// `phi[j*n+i]` is component `i` of mode `j`, ordered by rising `omega2`.
+/// Work contains at least `modes_work_len(n)` entries (see [`modes_work_len`]). Each mode follows the
+/// sign rule: its first component at least half the maximum magnitude is positive.
+///
+/// # Errors
+/// Returns `InvalidInput` for zero or unrepresentable order, short slices or
+/// nonfinite matrix entries; `NotPositiveDefinite` for a nonpositive Cholesky
+/// pivot; `NotConverged` if cyclic Jacobi does not converge within 30 sweeps.
+///
+/// # Example
+/// ```
+/// use ricemath_dynamics::modes::modes;
+/// let (mut omega2, mut phi, mut work) = ([0.0_f64], [0.0], [0.0; 3]);
+/// modes(&[8.0], &[2.0], 1, &mut omega2, &mut phi, &mut work)?;
+/// assert!((omega2[0] - 4.0).abs() < 1e-14);
+/// # Ok::<(), ricemath_dynamics::Error<f64>>(())
+/// ```
+pub fn modes<T: Float>(
+    k: &[T],
+    m: &[T],
+    n: usize,
+    omega2: &mut [T],
+    phi: &mut [T],
+    work: &mut [T],
+) -> Result<(), Error<T>> {
+    let size = n
+        .checked_mul(n)
+        .filter(|&s| s <= usize::MAX / 3)
+        .filter(|_| n > 0)
+        .ok_or_else(|| invalid("n", "order must be positive and fit in usize"))?;
+    matrix_check(k, size, "k")?;
+    matrix_check(m, size, "m")?;
+    for (length, required, name) in [
+        (omega2.len(), n, "omega2"),
+        (phi.len(), size, "phi"),
+        (work.len(), modes_work_len(n), "work"),
+    ] {
+        if length < required {
+            return Err(invalid(name, "slice is too short"));
+        }
+    }
+    let (l, rest) = work.split_at_mut(size);
+    let (a, rest) = rest.split_at_mut(size);
+    let (v, _) = rest.split_at_mut(size);
+    cholesky(m, l, n)?;
+    for (to, &from) in a.iter_mut().zip(k) {
+        *to = from;
+    }
+    transform(l, a, n);
+    jacobi(a, v, n)?;
+    for (j, value) in omega2.iter_mut().take(n).enumerate() {
+        *value = entry(a, n, j, j);
+    }
+    let (phi, _) = phi.split_at_mut(size);
+    finish(l, v, n, omega2, phi);
+    Ok(())
+}
