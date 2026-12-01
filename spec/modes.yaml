@@ -1,0 +1,37 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: modes
+module: modes
+status: planned
+row: GENERALIZED-EIGEN
+items: [modes_work_len, modes]
+signatures: |
+  pub const fn modes_work_len(n: usize) -> usize
+  pub fn modes<T: Float>(k: &[T], m: &[T], n: usize, omega2: &mut [T], phi: &mut [T], work: &mut [T]) -> Result<(), Error<T>>
+summary: "natural frequencies squared and mass-normalized modes of K phi = omega^2 M phi (Cholesky and cyclic Jacobi)"
+fixture: cases.tsv modes
+formula: "M = L L^T; A = L^-1 K L^-T; cyclic Jacobi A = V D V^T; omega2 = diag(D) rising; phi = L^-T V; sign: the first component with 2 |x| >= max |x| is positive"
+range_note: "n >= 1; K symmetric, M symmetric positive definite (else NotPositiveDefinite); at most 30 sweeps (else NotConverged)"
+citations:
+  - source: "Golub, G. H. and Van Loan, C. F., Matrix Computations (book; Cholesky and the cyclic Jacobi method; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "Chopra, A. K., Dynamics of Structures (book; the plan row STRUCT-6 names it; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "scipy (BSD-3-Clause), scipy 1.18.1, numpy 2.5.5"
+    locator: "route X values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath.cholesky and mpmath.eigsy at 60 digits (route S: mpmath.eig of M^-1 K, agreement 1e-35 of scale); bound k * eps * scale, scale = the largest omega2 (values) and max |phi_j| omega2_max / gap_j (vectors)"
+    test: tests/modes.rs
+  - route: X
+    what: "scipy.linalg.eigh(K, M) with the same sign rule, the x column"
+    test: tests/modes.rs
+  - route: P
+    what: "phi^T M phi = I and phi^T K phi = diag(omega2) to the bound; the input errors and NotPositiveDefinite"
+    test: tests/modes.rs
+types: [f32, f64]

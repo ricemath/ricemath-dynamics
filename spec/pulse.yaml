@@ -1,0 +1,35 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: pulse
+module: pulse
+status: planned
+row: PULSE-RESPONSES
+items: [step_response, rectangular_pulse_response, ramp_step_response]
+signatures: |
+  pub fn step_response<T: Float>(sys: &Sdof<T>, t: T) -> Result<[T; 2], Error<T>>
+  pub fn rectangular_pulse_response<T: Float>(sys: &Sdof<T>, td: T, t: T) -> Result<[T; 2], Error<T>>
+  pub fn ramp_step_response<T: Float>(sys: &Sdof<T>, tr: T, t: T) -> Result<[T; 2], Error<T>>
+summary: "the response from rest to a unit step, a rectangular pulse and a ramp to a constant (per unit static deflection)"
+fixture: cases.tsv step_response
+formula: "step: 1 + free(-1, 0, t); pulse after td: free vibration from the state at td; ramp: (t - 2 zeta / omega) / tr + free(2 zeta / (omega tr), -1 / tr, t), after tr: 1 + free(u(tr) - 1, v(tr), t - tr)"
+range_note: "td, tr finite and > 0; t finite and >= 0; zeta 0, 0.05, 1 and 2 tested"
+citations:
+  - source: "Chopra, A. K., Dynamics of Structures (book; the plan row STRUCT-6 names it; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "scipy (BSD-3-Clause), scipy 1.18.1, numpy 2.5.5"
+    locator: "route X values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the stated forms (route S, f64 file: the Duhamel integral by mpmath.quad at 40 digits, agreement 1e-25 of scale); bound k * eps * scale, scale (1 + omega t) for u, max(omega, 1 / tr)(1 + omega t) for v"
+    test: tests/pulse.rs
+  - route: X
+    what: "scipy.integrate.solve_ivp (DOP853, rtol 1e-12) of the equation of motion"
+    test: tests/pulse.rs
+  - route: P
+    what: "u(0) = v(0) = 0; the step response of an undamped system peaks at 2; the input errors"
+    test: tests/pulse.rs
+types: [f32, f64]

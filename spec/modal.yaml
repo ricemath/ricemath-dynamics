@@ -1,0 +1,39 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: modal
+module: modal
+status: planned
+row: MODAL-COMBINATION
+items: [participation, srss, cqc_correlation, cqc]
+signatures: |
+  pub fn participation<T: Float>(m: &[T], n: usize, phi: &[T], iota: &[T]) -> Result<[T; 2], Error<T>>
+  pub fn srss<T: Float>(r: &[T]) -> Result<T, Error<T>>
+  pub fn cqc_correlation<T: Float>(beta: T, zeta: T) -> Result<T, Error<T>>
+  pub fn cqc<T: Float>(r: &[T], omega: &[T], zeta: T) -> Result<T, Error<T>>
+summary: "participation factors, effective modal masses, and the SRSS and CQC combinations"
+fixture: cases.tsv participation
+formula: "gamma = phi^T M iota / phi^T M phi; m_eff = (phi^T M iota)^2 / phi^T M phi; SRSS = sqrt(sum r_i^2); CQC = sqrt(sum_ij rho_ij r_i r_j), rho = 8 zeta^2 (1 + beta) beta^1.5 / ((1 - beta^2)^2 + 4 zeta^2 beta (1 + beta)^2)"
+range_note: "n >= 1; phi^T M phi > 0; r not empty and finite; omega > 0; zeta > 0"
+citations:
+  - source: "Der Kiureghian, A., A response spectrum method for random vibration analysis of MDF systems (1981 paper; the correlation coefficient; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "Chopra, A. K., Dynamics of Structures (book; the plan row STRUCT-6 names it; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "scipy (BSD-3-Clause), scipy 1.18.1, numpy 2.5.5"
+    locator: "route X values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (route S: mpmath matrix products; the correlation as the white-noise integral of the two transfer functions by mpmath.quad, agreement 1e-12); bound k * eps * scale"
+    test: tests/modal.rs
+  - route: X
+    what: "numpy float64 of the same relations, the x column"
+    test: tests/modal.rs
+  - route: P
+    what: "the sum of the effective masses of all modes is the total mass; rho(1) = 1; CQC of well separated modes is near SRSS; no overflow for 1e20 in f32; the input errors"
+    test: tests/modal.rs
+types: [f32, f64]

@@ -1,0 +1,36 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: damping
+module: damping
+status: planned
+row: DAMPING-ESTIMATES
+items: [rayleigh_coefficients, rayleigh_ratio, zeta_from_decay, zeta_from_half_power]
+signatures: |
+  pub fn rayleigh_coefficients<T: Float>(omega_i: T, omega_j: T, zeta_i: T, zeta_j: T) -> Result<[T; 2], Error<T>>
+  pub fn rayleigh_ratio<T: Float>(a0: T, a1: T, omega: T) -> Result<T, Error<T>>
+  pub fn zeta_from_decay<T: Float>(u_first: T, u_last: T, cycles: u32) -> Result<T, Error<T>>
+  pub fn zeta_from_half_power<T: Float>(f1: T, f2: T) -> Result<T, Error<T>>
+summary: "Rayleigh damping coefficients and ratios, and the damping ratio from a free decay or the half-power frequencies"
+fixture: cases.tsv rayleigh_coefficients
+formula: "zeta(omega) = a0 / (2 omega) + a1 omega / 2; delta = ln(u1 / u2) / cycles, zeta = delta / hypot(2 pi, delta); zeta = sin(atan2(f2^2 - f1^2, f1^2 + f2^2) / 2)"
+range_note: "omegas finite, > 0 and different; zetas >= 0; 0 < u_last <= u_first; cycles >= 1; 0 < f1 < f2"
+citations:
+  - source: "Chopra, A. K., Dynamics of Structures (book; the plan row STRUCT-6 names it; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "scipy (BSD-3-Clause), scipy 1.18.1, numpy 2.5.5"
+    locator: "route X values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (route S: a 2 by 2 mpmath.lu_solve; mpmath.findroot of the decay relation and of the half-power relation, agreement 1e-35); bound k * eps * scale (Rayleigh: the sum of the magnitudes of the terms)"
+    test: tests/damping.rs
+  - route: X
+    what: "numpy.linalg.solve and float64 of the relations, the x column"
+    test: tests/damping.rs
+  - route: P
+    what: "rayleigh_ratio of the coefficients gives zeta_i and zeta_j back; the input errors"
+    test: tests/damping.rs
+types: [f32, f64]

@@ -1,0 +1,33 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: spectrum
+module: spectrum
+status: planned
+row: RESPONSE-SPECTRUM
+items: [response_spectrum]
+signatures: |
+  pub fn response_spectrum<T: Float>(ag: &[T], dt: T, zeta: T, periods: &[T], out: &mut [[T; 3]]) -> Result<(), Error<T>>
+summary: "the elastic response spectrum (SD, PSV, PSA) of a ground acceleration record"
+fixture: cases.tsv response_spectrum
+formula: "SD(T) = max_i |u_i| (piecewise exact from rest, load -ag); PSV = omega SD; PSA = omega^2 SD; omega = 2 pi / T"
+range_note: "ag not empty and finite; dt > 0; zeta >= 0; periods finite and > 0; 0.02 to 10 s tested with dt = 0.01"
+citations:
+  - source: "Chopra, A. K., Dynamics of Structures (book; the plan row STRUCT-6 names it; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "scipy (BSD-3-Clause), scipy 1.18.1, numpy 2.5.5"
+    locator: "route X values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (route S: the matrix exponential route of the piecewise spec, agreement 1e-40); bound k * eps * scale, scale = |o| (1 + omega n dt)"
+    test: tests/spectrum.rs
+  - route: X
+    what: "scipy.signal.lsim of the record, the peak of |u|, float64"
+    test: tests/spectrum.rs
+  - route: P
+    what: "the spectrum of several periods in one call equals the one-period calls; PSA tends to the peak ground acceleration for a short period; the input errors"
+    test: tests/spectrum.rs
+types: [f32, f64]

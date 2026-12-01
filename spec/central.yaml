@@ -1,0 +1,33 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: central
+module: central
+status: planned
+row: CENTRAL-DIFFERENCE
+items: [central_difference]
+signatures: |
+  pub fn central_difference<T: Float>(sys: &Sdof<T>, dt: T, p: &[T], init: [T; 2], out: &mut [[T; 3]]) -> Result<(), Error<T>>
+summary: "the central difference method (explicit, stable for omega dt < 2) for a sampled load"
+fixture: cases.tsv central_difference
+formula: "u(i+1) = (p_i - (1/dt^2 - sigma/dt) u(i-1) - (omega^2 - 2/dt^2) u_i) / (1/dt^2 + sigma/dt); v_i, a_i by central differences; u(-1) = u0 - dt v0 + dt^2 a0 / 2"
+range_note: "dt finite and > 0, omega dt < 2 (else Unstable); p not empty and finite"
+citations:
+  - source: "Chopra, A. K., Dynamics of Structures (book; the plan row STRUCT-6 names it; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "scipy (BSD-3-Clause), scipy 1.18.1, numpy 2.5.5"
+    locator: "route X values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the stated operations (route S: the rearranged recurrence (1 + sigma dt) u(i+1) = dt^2 p_i - (1 - sigma dt) u(i-1) - (omega^2 dt^2 - 2) u_i, agreement 1e-40 of scale); bound k * eps * scale as newmark"
+    test: tests/central.rs
+  - route: X
+    what: "scipy.signal.lsim as a coarse check (|x - o| <= 0.1 scale)"
+    test: tests/central.rs
+  - route: P
+    what: "omega dt just below 2 runs (case nyquist); omega dt >= 2 gives Unstable with limit 2 / omega; the input errors"
+    test: tests/central.rs
+types: [f32, f64]

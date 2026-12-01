@@ -1,0 +1,37 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: piecewise
+module: piecewise
+status: planned
+row: PIECEWISE-EXACT
+items: [piecewise_exact, piecewise_peak]
+signatures: |
+  pub fn piecewise_exact<T: Float>(sys: &Sdof<T>, dt: T, p: &[T], init: [T; 2], out: &mut [[T; 3]]) -> Result<(), Error<T>>
+  pub fn piecewise_peak<T: Float>(sys: &Sdof<T>, dt: T, p: &[T]) -> Result<T, Error<T>>
+summary: "the exact response for a load linear between samples, and the peak displacement from rest"
+fixture: cases.tsv piecewise_exact
+formula: "u(t) = u_p(t) + free(u_i - u_p(0), v_i - u_p'(0), t), u_p = (p_i + dp tau / dt) / omega^2 - 2 sigma dp / (dt omega^4); peak = max |u_i| from rest"
+range_note: "dt finite and > 0; p not empty and finite; every zeta (the transition of src/free.rs)"
+citations:
+  - source: "Nigam, N. C. and Jennings, P. C., Calculation of response spectra from strong-motion earthquake records (1969 paper; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "Chopra, A. K., Dynamics of Structures (book; the plan row STRUCT-6 names it; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "scipy (BSD-3-Clause), scipy 1.18.1, numpy 2.5.5"
+    locator: "route X values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the stated operations (route S: mpmath.expm of the 4 by 4 augmented state matrix, agreement 1e-40 of scale); bound k * eps * scale as newmark"
+    test: tests/piecewise.rs
+  - route: X
+    what: "scipy.signal.lsim (linear interpolation of the load, exact method), the x column"
+    test: tests/piecewise.rs
+  - route: P
+    what: "a constant load gives the static value plus a free vibration; the peak of p equals the peak of -p; the input errors"
+    test: tests/piecewise.rs
+types: [f32, f64]
