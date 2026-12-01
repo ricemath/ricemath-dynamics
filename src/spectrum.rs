@@ -137,20 +137,42 @@ fn check_periods<T: Float>(periods: &[T]) -> Result<(), Error<T>> {
 /// `SV` is `max |v|`; `SA` is `max |a + ag|`, equivalently the restoring
 /// acceleration `max |2 zeta omega v + omega^2 u|`.
 ///
+/// # Usage
+///
+/// Use it for peaks of relative velocity and total acceleration at the record
+/// samples. The ground acceleration `ag` is linear between samples spaced by
+/// `dt`; `periods` and `dt` share one time unit. With `ag` in m/s², `SV` is in
+/// m/s and `SA` is in m/s². These differ from the pseudo quantities returned by
+/// [`response_spectrum`]. Pass the ground acceleration itself; the function
+/// applies the load `-ag` internally.
+///
+/// Provide at least `ag.len()` rows in `work` and `periods.len()` rows in `out`.
+/// Each output row is `[SV, SA]` for the corresponding period. On success,
+/// `work` holds `[u, v, a]` at each sample for the last period, where `a` is
+/// relative acceleration. Extra buffer rows remain unchanged. No memory is
+/// allocated, and peaks between samples or after the record are not included.
+///
 /// # Errors
 ///
 /// Returns `InvalidInput` for an empty or non-finite `ag`, invalid `dt`,
 /// invalid `zeta`, invalid periods, or insufficient `work` or `out` buffers.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_dynamics::spectrum::response_spectrum_total;
 /// let mut work = [[0.0; 3]; 2];
 /// let mut out = [[0.0; 2]; 1];
-/// response_spectrum_total(&[0.0_f64, 0.0], 0.01, 0.05, &[1.0], &mut work, &mut out).unwrap();
+/// response_spectrum_total(&[0.0_f64, 0.0], 0.01, 0.05, &[1.0], &mut work, &mut out)?;
 /// assert_eq!(out[0], [0.0, 0.0]);
+/// # Ok::<(), ricemath_dynamics::Error<f64>>(())
 /// ```
+///
+/// # See also
+///
+/// - [`response_spectrum`]: spectral displacement, pseudo-velocity and pseudo-acceleration.
+/// - [`crate::piecewise_exact`]: the relative response history for one system and a sampled load.
+/// - [`Sdof::from_period`]: construct a system from its period and damping ratio.
 pub fn response_spectrum_total<T: Float>(
     ag: &[T],
     dt: T,
