@@ -74,7 +74,7 @@ use crate::system::Sdof;
 ///
 /// Use it for a sampled load that is linear between samples, for every `zeta` and step
 /// size. If only the peak displacement from rest is needed, use
-/// [`piecewise_peak`](crate::piecewise_peak).
+/// [`piecewise_peak`].
 /// `dt` is in the time unit of `omega` (radians per unit time); `p` is force per unit mass
 /// (`-ag` for ground motion). Giving a force, or `ag` without the minus sign, is a common mistake.
 ///
@@ -98,7 +98,7 @@ use crate::system::Sdof;
 ///
 /// # See also
 ///
-/// - [`piecewise_peak`](crate::piecewise_peak): the peak from rest, without an output slice.
+/// - [`piecewise_peak`]: the peak from rest, without an output slice.
 /// - [`newmark`](fn@crate::newmark): approximate implicit step.
 /// - [`central_difference`](crate::central_difference): approximate explicit step.
 /// - [`response_spectrum`](crate::response_spectrum): peaks over a list of periods.
@@ -149,7 +149,7 @@ pub fn piecewise_exact<T: Float>(
 /// # Usage
 ///
 /// Use it for only `max |u|` from rest at the samples; for the history or a nonzero start
-/// use [`piecewise_exact`](crate::piecewise_exact).
+/// use [`piecewise_exact`].
 /// `p` is force per unit mass (`-ag` for ground motion); `dt` is in the time unit of `omega`.
 /// A common mistake is to stop the record too early: a peak after the last sample is not
 /// seen (add zeros for the free vibration), and neither is one between samples.
@@ -172,7 +172,7 @@ pub fn piecewise_exact<T: Float>(
 ///
 /// # See also
 ///
-/// - [`piecewise_exact`](crate::piecewise_exact): every sample `[u, v, a]`.
+/// - [`piecewise_exact`]: every sample `[u, v, a]`.
 /// - [`response_spectrum`](crate::response_spectrum): this peak for a list of periods.
 pub fn piecewise_peak<T: Float>(sys: &Sdof<T>, dt: T, p: &[T]) -> Result<T, Error<T>> {
     check_positive("dt", dt)?;
