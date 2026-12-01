@@ -111,66 +111,73 @@ fn overdamped_constant_load_rises_without_overshoot() {
     assert!(prev > 0.99, "did not rise to 1: {prev}");
 }
 
-fn input_errors<T: Float>() {
-    let s = Sdof::new(T::TWO, T::from_f64(0.05)).unwrap();
-    let p = [T::ONE, T::TWO, T::from_f64(3.0)];
+fn assert_name<T: Float, U>(result: Result<U, Error<T>>, name: &str) {
+    assert!(
+        matches!(result, Err(Error::InvalidInput { name: got, .. }) if *got == name),
+        "expected {name}, got {result:?}"
+    );
+}
+
+fn dt_errors<T: Float>(s: &Sdof<T>, p: &[T]) {
+    let mut out = [[T::ZERO; 3]; 3];
+    for dt in [T::ZERO, -T::ONE, T::NAN, T::INFINITY, -T::INFINITY] {
+        assert_name(
+            piecewise_exact(s, dt, p, [T::ZERO, T::ZERO], &mut out),
+            "dt",
+        );
+        assert_name(piecewise_peak(s, dt, p), "dt");
+    }
+}
+
+fn load_and_output_errors<T: Float>(s: &Sdof<T>, p: &[T]) {
     let mut out = [[T::ZERO; 3]; 3];
     let mut short = [[T::ZERO; 3]; 2];
     let empty: &[T] = &[];
-    for dt in [T::ZERO, -T::ONE, T::NAN, T::INFINITY, -T::INFINITY] {
-        assert!(matches!(
-            piecewise_exact(&s, dt, &p, [T::ZERO, T::ZERO], &mut out),
-            Err(Error::InvalidInput { name: "dt", .. })
-        ));
-        assert!(matches!(
-            piecewise_peak(&s, dt, &p),
-            Err(Error::InvalidInput { name: "dt", .. })
-        ));
-    }
-    assert!(matches!(
-        piecewise_exact(&s, T::ONE, empty, [T::ZERO, T::ZERO], &mut short),
-        Err(Error::InvalidInput { name: "p", .. })
-    ));
-    assert!(matches!(
-        piecewise_peak(&s, T::ONE, empty),
-        Err(Error::InvalidInput { name: "p", .. })
-    ));
+    assert_name(
+        piecewise_exact(s, T::ONE, empty, [T::ZERO, T::ZERO], &mut short),
+        "p",
+    );
+    assert_name(piecewise_peak(s, T::ONE, empty), "p");
     let bad = [T::ONE, T::NAN, T::ONE];
-    assert!(matches!(
-        piecewise_exact(&s, T::ONE, &bad, [T::ZERO, T::ZERO], &mut out),
-        Err(Error::InvalidInput { name: "p", .. })
-    ));
-    assert!(matches!(
-        piecewise_peak(&s, T::ONE, &bad),
-        Err(Error::InvalidInput { name: "p", .. })
-    ));
+    assert_name(
+        piecewise_exact(s, T::ONE, &bad, [T::ZERO, T::ZERO], &mut out),
+        "p",
+    );
+    assert_name(piecewise_peak(s, T::ONE, &bad), "p");
     let infinite = [T::ONE, T::INFINITY];
-    assert!(matches!(
-        piecewise_exact(&s, T::ONE, &infinite, [T::NAN, T::ZERO], &mut short),
-        Err(Error::InvalidInput { name: "p", .. })
-    ));
-    assert!(matches!(
-        piecewise_exact(&s, T::ONE, &p, [T::ZERO, T::ZERO], &mut short),
-        Err(Error::InvalidInput { name: "out", .. })
-    ));
-    assert!(matches!(
-        piecewise_exact(&s, T::ZERO, empty, [T::NAN, T::ZERO], &mut []),
-        Err(Error::InvalidInput { name: "dt", .. })
-    ));
-    assert!(matches!(
-        piecewise_exact(&s, T::ONE, &p, [T::NAN, T::ZERO], &mut short),
-        Err(Error::InvalidInput { name: "u0", .. })
-    ));
-    assert!(matches!(
-        piecewise_exact(&s, T::ONE, &p, [T::ZERO, T::INFINITY], &mut short),
-        Err(Error::InvalidInput { name: "v0", .. })
-    ));
+    assert_name(
+        piecewise_exact(s, T::ONE, &infinite, [T::NAN, T::ZERO], &mut short),
+        "p",
+    );
+    assert_name(
+        piecewise_exact(s, T::ONE, p, [T::ZERO, T::ZERO], &mut short),
+        "out",
+    );
+    assert_name(
+        piecewise_exact(s, T::ZERO, empty, [T::NAN, T::ZERO], &mut []),
+        "dt",
+    );
+    assert_name(
+        piecewise_exact(s, T::ONE, p, [T::NAN, T::ZERO], &mut short),
+        "u0",
+    );
+    assert_name(
+        piecewise_exact(s, T::ONE, p, [T::ZERO, T::INFINITY], &mut short),
+        "v0",
+    );
 }
 
 #[test]
 fn input_errors_name_dt_p_and_out() {
-    input_errors::<f64>();
-    input_errors::<f32>();
+    dt_and_rest::<f64>();
+    dt_and_rest::<f32>();
+}
+
+fn dt_and_rest<T: Float>() {
+    let s = Sdof::new(T::TWO, T::from_f64(0.05)).unwrap();
+    let p = [T::ONE, T::TWO, T::from_f64(3.0)];
+    dt_errors(&s, &p);
+    load_and_output_errors(&s, &p);
 }
 
 /// One sample writes the initial state and leaves any extra row untouched.
