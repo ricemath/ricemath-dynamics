@@ -145,20 +145,37 @@ pub fn rectangular_pulse_response<T: Float>(
 /// and runs for `t - tr`. Displacement is per unit static deflection.
 /// Duration `tr` must be finite and positive; time `t` finite and nonnegative.
 ///
+/// # Usage
+///
+/// Use it for a load that rises linearly over `tr` and then stays. For a sudden load use
+/// [`step_response`]; for a load that ends use [`rectangular_pulse_response`].
+/// `tr` is finite and > 0; `t` is finite and >= 0; both are in the time unit of
+/// `sys.omega`. Multiply `u` and `v` by `p0 / k` for a final load `p0` on a spring `k`.
+/// Common mistakes: passing a load rate as `tr`, and `tr = 0` (use [`step_response`]).
+///
 /// # Errors
 ///
-/// Returns `InvalidInput` with name `"tr"` or `"t"` for invalid inputs, checked
-/// in that order. Propagates errors from the free response, including when the
-/// ramp's initial free state is not finite in the type.
+/// `InvalidInput` `"tr"` when `tr` is not finite and > 0, then `"t"` when `t` is not finite
+/// and >= 0. `"u0"` or `"v0"` when an internal free-vibration state (for example `-1 / tr`)
+/// is not finite in the type, and `"t"` when the free response is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_dynamics::{Sdof, pulse::ramp_step_response};
-/// let sys = Sdof::new(2.0_f64, 0.05).unwrap();
-/// let [u, v] = ramp_step_response(&sys, 0.5, 0.0).unwrap();
-/// assert!(u.abs() < 1e-14 && v.abs() < 1e-14);
+/// use ricemath_dynamics::{Sdof, ramp_step_response};
+/// let sys = Sdof::new(2.0_f64, 0.0)?;
+/// // A rise time of one undamped period ends at the static deflection, at rest.
+/// let tr = core::f64::consts::PI;
+/// let [u, v] = ramp_step_response(&sys, tr, tr)?;
+/// assert!((u - 1.0).abs() < 1e-14 && v.abs() < 1e-14);
+/// # Ok::<(), ricemath_dynamics::Error<f64>>(())
 /// ```
+///
+/// # See also
+///
+/// - [`step_response`]: the load applied at once.
+/// - [`rectangular_pulse_response`]: a sudden load removed at `td`.
+/// - [`crate::piecewise_exact`]: any sampled load, linear between samples.
 pub fn ramp_step_response<T: Float>(sys: &Sdof<T>, tr: T, t: T) -> Result<[T; 2], Error<T>> {
     check_positive("tr", tr)?;
     check_nonnegative("t", t)?;

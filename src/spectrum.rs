@@ -43,6 +43,16 @@ use crate::system::Sdof;
 /// per period; row `j` is replaced by `[SD, PSV, PSA]`. Rows past the periods are left
 /// unchanged. The function allocates nothing.
 ///
+/// # Usage
+///
+/// Use it for the peak response of many periods to one ground record. For one system use
+/// [`piecewise_peak`]; for the whole time history use [`crate::piecewise_exact`].
+/// `ag` (an acceleration, for example m/s²) is finite and not empty; `dt` > 0 and the
+/// `periods` (each > 0) share one time unit; `zeta` >= 0; `out` holds a row per period.
+/// With `ag` in m/s², `SD` is in m, `PSV` in m/s and `PSA` in m/s².
+/// Common mistakes: a record in units of g with lengths expected in metres, and
+/// frequencies passed as `periods`.
+///
 /// # Errors
 ///
 /// `InvalidInput`, checked in argument order: `"ag"` when the record is empty or a value
@@ -52,15 +62,27 @@ use crate::system::Sdof;
 /// than `periods`. A period that makes `omega = 2 pi / T` overflow is `"omega"`, from
 /// `Sdof::from_period`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_dynamics::spectrum::response_spectrum;
+/// use ricemath_dynamics::response_spectrum;
+/// // A constant 1 m/s² for 1 s on an undamped system with a period of 1 s:
+/// // the displacement peaks at twice the static value, so PSA = 2 m/s².
+/// let ag = [1.0_f64; 101];
 /// let mut out = [[0.0; 3]; 1];
-/// response_spectrum(&[0.0_f64, 0.0], 0.01, 0.05, &[1.0], &mut out).unwrap();
-/// assert!(out[0][0].abs() < 1e-15);
-/// assert!(out[0][1].abs() < 1e-15 && out[0][2].abs() < 1e-15);
+/// response_spectrum(&ag, 0.01, 0.0, &[1.0], &mut out)?;
+/// let [[sd, psv, psa]] = out;
+/// assert!((psa - 2.0).abs() < 1e-11);
+/// assert!((psv - core::f64::consts::TAU * sd).abs() < 1e-14);
+/// # Ok::<(), ricemath_dynamics::Error<f64>>(())
 /// ```
+///
+/// # See also
+///
+/// - [`piecewise_peak`]: `SD` for one system (this function calls it).
+/// - [`crate::piecewise_exact`]: every sample `[u, v, a]`, not only the peak.
+/// - [`Sdof::from_period`]: how each period becomes a system.
+/// - [`crate::srss`] and [`crate::cqc()`]: combine peak modal responses.
 pub fn response_spectrum<T: Float>(
     ag: &[T],
     dt: T,
