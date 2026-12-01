@@ -215,3 +215,95 @@ pub fn cqc<T: Float>(r: &[T], omega: &[T], zeta: T) -> Result<T, Error<T>> {
     }
     Ok(acc.max(T::ZERO).sqrt() * big)
 }
+
+/// Relative displacement at one degree of freedom under ground acceleration.
+///
+/// Uses all `n` modes, stored as `phi[j * n + i]`, from rest. Each mode is
+/// integrated exactly for acceleration linear between samples, then accumulated
+/// in ascending mode order as `-phi[j * n + dof] * gamma[j] * D_j`.
+/// Only the first `n` modal values, `n*n` shape values and `ag.len()` output
+/// and work rows are used. Entries after these prefixes are untouched.
+///
+/// # Errors
+/// Returns `InvalidInput` for short slices (their argument name), nonpositive
+/// or nonfinite `omega2`, nonfinite `phi`, `gamma` or `ag`, negative or nonfinite
+/// `zeta`, empty `ag`, nonpositive or nonfinite `dt`, `n == 0`, or `dof >= n`.
+/// All inputs are checked before either mutable slice is written.
+///
+/// # Examples
+/// ```
+/// use ricemath_dynamics::modal::modal_time_history;
+/// let mut work = [[0.0_f64; 3]; 2];
+/// let mut out = [0.0; 2];
+/// modal_time_history(&[4.0], &[1.0], 1, &[1.0], 0.05,
+///     &[0.0, 1.0], 0.1, 0, &mut work, &mut out)?;
+/// assert!(out[1] < 0.0);
+/// # Ok::<(), ricemath_dynamics::Error<f64>>(())
+/// ```
+pub fn modal_time_history<T: Float>(
+    omega2: &[T],
+    phi: &[T],
+    n: usize,
+    gamma: &[T],
+    zeta: T,
+    ag: &[T],
+    dt: T,
+    dof: usize,
+    work: &mut [[T; 3]],
+    out: &mut [T],
+) -> Result<(), Error<T>> {
+    if n == 0 {
+        return Err(invalid("n", "must be at least 1"));
+    }
+    let frequencies = omega2
+        .get(..n)
+        .ok_or_else(|| invalid("omega2", "too short"))?;
+    for &value in frequencies {
+        check_positive("omega2", value)?;
+    }
+    let nn = n
+        .checked_mul(n)
+        .ok_or_else(|| invalid("phi", "size overflow"))?;
+    let shapes = phi.get(..nn).ok_or_else(|| invalid("phi", "too short"))?;
+    for &value in shapes {
+        check_finite("phi", value)?;
+    }
+    let factors = gamma
+        .get(..n)
+        .ok_or_else(|| invalid("gamma", "too short"))?;
+    for &value in factors {
+        check_finite("gamma", value)?;
+    }
+    crate::error::check_nonnegative("zeta", zeta)?;
+    if ag.is_empty() {
+        return Err(invalid("ag", "must not be empty"));
+    }
+    for &value in ag {
+        check_finite("ag", value)?;
+    }
+    check_positive("dt", dt)?;
+    if dof >= n {
+        return Err(invalid("dof", "must be less than n"));
+    }
+    if work.len() < ag.len() {
+        return Err(invalid("work", "too short"));
+    }
+    if out.len() < ag.len() {
+        return Err(invalid("out", "too short"));
+    }
+    for y in out.iter_mut().take(ag.len()) {
+        *y = T::ZERO;
+    }
+    for ((&w2, shape), &factor) in frequencies.iter().zip(shapes.chunks_exact(n)).zip(factors) {
+        let sys = crate::Sdof::new(w2.sqrt(), zeta)?;
+        crate::piecewise::piecewise_exact(&sys, dt, ag, [T::ZERO; 2], work)?;
+        let component = shape
+            .get(dof)
+            .ok_or_else(|| invalid("dof", "missing component"))?;
+        let weight = *component * factor;
+        for (y, row) in out.iter_mut().zip(work.iter()).take(ag.len()) {
+            *y = *y - weight * row.first().copied().unwrap_or(T::ZERO);
+        }
+    }
+    Ok(())
+}

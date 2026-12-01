@@ -1,0 +1,26 @@
+name: modal_history
+module: modal
+status: implemented
+row: MODAL-TIME-HISTORY
+items: [modal_time_history]
+signatures: |
+  pub fn modal_time_history<T: Float>(omega2: &[T], phi: &[T], n: usize, gamma: &[T], zeta: T, ag: &[T], dt: T, dof: usize, work: &mut [[T; 3]], out: &mut [T]) -> Result<(), Error<T>>
+summary: "Ground-record relative displacement by classically damped modal superposition"
+fixture: ../data/modal_history.tsv modal_time_history
+formula: "out[k] = -sum_j phi[j*n+dof] gamma[j] D_j[k]; D_j is the exact piecewise-linear SDOF response from rest"
+range_note: "n >= 1; omega2 positive finite; phi and gamma finite; zeta nonnegative finite; ag nonempty finite; dt positive finite; dof < n; work and out at least ag.len(); only required prefixes used; inputs checked before outputs"
+citations:
+  - source: "Chopra, A. K., Dynamics of Structures (book named in plan; not read)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits; bound k eps scale; scale sum_j |phi gamma| max_k |D_j|; k power of two >= 16 and >= four times numpy mirror error"
+    test: tests/modal_history.rs
+  - route: X
+    what: "scipy.signal.lsim of the full physical system, coarse scale-relative check"
+    test: tests/modal_history.rs
+  - route: P
+    what: "single mode identity; linearity; modal peak bound; invalid inputs and untouched tails"
+    test: tests/modal_history.rs
+types: [f32, f64]
