@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: spectrum
 module: spectrum
-status: planned
+status: implemented
 row: RESPONSE-SPECTRUM
 items: [response_spectrum]
 signatures: |
