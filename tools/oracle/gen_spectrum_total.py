@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import argparse
-import datetime
+import datetime as dt
 import pathlib
 
 import mpmath as mp
@@ -13,6 +13,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
 def read_records() -> dict[str, list[mp.mpf]]:
+    """Read generated acceleration records."""
     records = {}
     for line in (ROOT / "tests/fixtures/records.tsv").read_text().splitlines():
         name, values = line.split("\t", 1)
@@ -21,8 +22,10 @@ def read_records() -> dict[str, list[mp.mpf]]:
 
 
 def main() -> None:
+    """Write independent total-spectrum fixture tables."""
     parser = argparse.ArgumentParser()
-    parser.add_argument("--date", default=datetime.date.today().isoformat())
+    today = dt.datetime.now(dt.UTC).date().isoformat()
+    parser.add_argument("--date", default=today)
     args = parser.parse_args()
     mp.mp.dps = 60
     records = read_records()
@@ -33,7 +36,7 @@ def main() -> None:
     for name in ("quake", "sine", "zero", "unit"):
         for zeta in ("0", "0.02", "0.05", "0.2"):
             for period in ("0.02", "0.1", "0.5", "1", "2", "10"):
-                dt = mp.mpf("0.01")
+                delta_t = mp.mpf("0.01")
                 ag = records[name]
                 w = 2 * mp.pi / mp.mpf(period)
                 state = mp.matrix([0, 0])
@@ -43,15 +46,23 @@ def main() -> None:
                     # Exact affine-load state propagation via augmented matrix exponential.
                     load0 = -ground
                     load1 = -ag[i + 1] if i + 1 < len(ag) else load0
-                    matrix = mp.matrix([[0, 1, 0, 0], [-w*w, -2*mp.mpf(zeta)*w, 1, 0], [0,0,0,0], [0,0,1,0]])
+                    matrix = mp.matrix(
+                        [[0, 1, 0, 0], [-w * w, -2 * mp.mpf(zeta) * w, 1, 0],
+                         [0, 0, 0, 0], [0, 0, 1, 0]]
+                    )
                     vector = mp.matrix([state[0], state[1], load0, (load1-load0)/dt])
                     if i + 1 < len(ag):
-                        result = mp.expm(matrix * dt) * vector
+                        result = mp.expm(matrix * delta_t) * vector
                         state = mp.matrix([result[0], result[1]])
                     peak_v = max(peak_v, abs(state[1]))
                     peak_a = max(peak_a, abs(2*mp.mpf(zeta)*w*state[1] + w*w*state[0]))
                 for index, value in enumerate((peak_v, peak_a)):
-                    lines.append(f"response_spectrum_total\t-\t{dt},{zeta},{len(ag)},{period}\t{name}\t{index}\t{mp.nstr(value, 55)}\t-\t16\t{mp.nstr(max(peak_v, peak_a), 30)}\n")
+                    fields = (
+                        "response_spectrum_total", "-", f"{delta_t},{zeta},{len(ag)},{period}",
+                        name, str(index), "-", mp.nstr(value, 55),
+                        mp.nstr(max(peak_v, peak_a), 30), "16", "-",
+                    )
+                    lines.append("\t".join(fields) + "\n")
     out = ROOT / "tests/data"
     out.mkdir(exist_ok=True)
     (out / "spectrum_total.tsv").write_text("".join(lines))
