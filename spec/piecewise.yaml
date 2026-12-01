@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: piecewise
 module: piecewise
-status: planned
+status: implemented
 row: PIECEWISE-EXACT
 items: [piecewise_exact, piecewise_peak]
 signatures: |

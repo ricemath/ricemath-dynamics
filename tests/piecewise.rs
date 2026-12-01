@@ -69,15 +69,15 @@ fn constant_load_matches_step_response() {
 /// The peak displacement of `p` equals that of `-p`, bit for bit.
 #[test]
 fn peak_of_negated_load_matches_bit_for_bit() {
-    let loads = [
-        [0.0_f64, 0.4, 1.2, -0.3, 0.8, 0.1, -1.5, 0.2],
-        [1.0, -2.0, 0.5, 0.5, -0.25, 3.0],
+    let loads: [&[f64]; 2] = [
+        &[0.0, 0.4, 1.2, -0.3, 0.8, 0.1, -1.5, 0.2],
+        &[1.0, -2.0, 0.5, 0.5, -0.25, 3.0],
     ];
     for zeta in [0.0_f64, 0.05, 1.5] {
         let s = Sdof::new(6.0, zeta).unwrap();
         for p in loads {
             let neg: Vec<f64> = p.iter().map(|v| -v).collect();
-            let a = piecewise_peak(&s, 0.02, &p).unwrap();
+            let a = piecewise_peak(&s, 0.02, p).unwrap();
             let b = piecewise_peak(&s, 0.02, &neg).unwrap();
             assert_eq!(a.to_bits(), b.to_bits());
         }
