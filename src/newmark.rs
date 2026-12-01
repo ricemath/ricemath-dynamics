@@ -150,6 +150,14 @@ pub fn newmark<T: Float>(
 /// `[u, v, a, fs]`; the initial row is `[0, 0, p[0], 0]`. Extra output rows
 /// remain unchanged. The function allocates no memory.
 ///
+/// # Usage
+///
+/// Use it for a bilinear spring with elastic unloading, starting from rest.
+/// `yield_force` is force per unit mass; `hardening` is the ratio of post-yield
+/// to initial stiffness (`0` for perfect plasticity, `1` for an elastic spring).
+/// Supply `p` as force per unit mass (`-ag` for ground motion) and `dt` in the
+/// time unit of `omega`. Provide one `[u, v, a, fs]` output row per load sample.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for nonpositive or nonfinite `yield_force`,
@@ -166,6 +174,11 @@ pub fn newmark<T: Float>(
 /// assert!(out[1][0] > 0.0);
 /// # Ok::<(), Error<f64>>(())
 /// ```
+///
+/// # See also
+///
+/// - [`newmark`]: linear response with chosen Newmark parameters and initial state.
+/// - [`Sdof`]: natural frequency and viscous damping for the oscillator.
 pub fn newmark_bilinear<T: Float>(
     sys: &Sdof<T>,
     yield_force: T,
