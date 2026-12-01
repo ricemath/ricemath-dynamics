@@ -121,8 +121,8 @@ fn assert_name<T: Float, U: core::fmt::Debug>(result: &Result<U, Error<T>>, name
 fn dt_errors<T: Float>(s: &Sdof<T>, p: &[T]) {
     let mut out = [[T::ZERO; 3]; 3];
     for dt in [T::ZERO, -T::ONE, T::NAN, T::INFINITY, -T::INFINITY] {
-        assert_name(&
-            piecewise_exact(s, dt, p, [T::ZERO, T::ZERO], &mut out),
+        assert_name(
+            &piecewise_exact(s, dt, p, [T::ZERO, T::ZERO], &mut out),
             "dt",
         );
         assert_name(&piecewise_peak(s, dt, p), "dt");
@@ -133,36 +133,36 @@ fn load_and_output_errors<T: Float>(s: &Sdof<T>, p: &[T]) {
     let mut out = [[T::ZERO; 3]; 3];
     let mut short = [[T::ZERO; 3]; 2];
     let empty: &[T] = &[];
-    assert_name(&
-        piecewise_exact(s, T::ONE, empty, [T::ZERO, T::ZERO], &mut short),
+    assert_name(
+        &piecewise_exact(s, T::ONE, empty, [T::ZERO, T::ZERO], &mut short),
         "p",
     );
     assert_name(&piecewise_peak(s, T::ONE, empty), "p");
     let bad = [T::ONE, T::NAN, T::ONE];
-    assert_name(&
-        piecewise_exact(s, T::ONE, &bad, [T::ZERO, T::ZERO], &mut out),
+    assert_name(
+        &piecewise_exact(s, T::ONE, &bad, [T::ZERO, T::ZERO], &mut out),
         "p",
     );
     assert_name(&piecewise_peak(s, T::ONE, &bad), "p");
     let infinite = [T::ONE, T::INFINITY];
-    assert_name(&
-        piecewise_exact(s, T::ONE, &infinite, [T::NAN, T::ZERO], &mut short),
+    assert_name(
+        &piecewise_exact(s, T::ONE, &infinite, [T::NAN, T::ZERO], &mut short),
         "p",
     );
-    assert_name(&
-        piecewise_exact(s, T::ONE, p, [T::ZERO, T::ZERO], &mut short),
+    assert_name(
+        &piecewise_exact(s, T::ONE, p, [T::ZERO, T::ZERO], &mut short),
         "out",
     );
-    assert_name(&
-        piecewise_exact(s, T::ZERO, empty, [T::NAN, T::ZERO], &mut []),
+    assert_name(
+        &piecewise_exact(s, T::ZERO, empty, [T::NAN, T::ZERO], &mut []),
         "dt",
     );
-    assert_name(&
-        piecewise_exact(s, T::ONE, p, [T::NAN, T::ZERO], &mut short),
+    assert_name(
+        &piecewise_exact(s, T::ONE, p, [T::NAN, T::ZERO], &mut short),
         "u0",
     );
-    assert_name(&
-        piecewise_exact(s, T::ONE, p, [T::ZERO, T::INFINITY], &mut short),
+    assert_name(
+        &piecewise_exact(s, T::ONE, p, [T::ZERO, T::INFINITY], &mut short),
         "v0",
     );
 }
