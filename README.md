@@ -4,7 +4,7 @@ Compute linear structural dynamics in Rust for engineers and scientists: SDOF vi
 
 ## What you can compute
 
-Guide pages below are planned for the next documentation rows; their links become available when those pages are added.
+The [guide index](docs/guide/index.md) maps common questions to these pages.
 
 - [Compute free vibration of a damped SDOF system](docs/guide/free-vibration-of-damped-sdof.md): displacement, velocity, and acceleration for every damping ratio.
 - [Compute harmonic response and resonance](docs/guide/harmonic-response-and-resonance.md): amplification, phase lag, and transmissibility.
