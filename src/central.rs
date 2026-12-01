@@ -45,6 +45,15 @@ use crate::system::Sdof;
 /// must be finite, and `out` must hold at least `p.len()` rows. Rows past `p.len()` are left
 /// unchanged. The function allocates nothing.
 ///
+/// # Usage
+///
+/// Use it for an explicit step with `omega * dt < 2`. For a larger step use
+/// [`newmark`](fn@crate::newmark) (average acceleration); for the exact response to a
+/// piecewise linear load use [`piecewise_exact`](crate::piecewise_exact).
+/// Give `omega` in radians per unit time, `dt` in the same time unit, and `p` as force per
+/// unit mass (`-ag` for ground motion), not as force. A common mistake is to give `omega`
+/// as a frequency in cycles per unit time.
+///
 /// # Errors
 ///
 /// Inputs are checked in this order: `InvalidInput` `"dt"` when `dt` is not finite and > 0;
@@ -52,11 +61,10 @@ use crate::system::Sdof;
 /// finite; `"out"` when `out.len() < p.len()`. Then `omega * dt >= 2` gives
 /// [`Error::Unstable`] with `limit` equal to `2 / omega`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_dynamics::Sdof;
-/// use ricemath_dynamics::central::central_difference;
+/// use ricemath_dynamics::{Sdof, central_difference};
 /// let sys = Sdof::new(1.0_f64, 0.0).unwrap();
 /// let mut out = [[0.0; 3]; 2];
 /// // omega * dt = 0.5, inside the stable range.
@@ -64,6 +72,12 @@ use crate::system::Sdof;
 /// assert_eq!(out[0][0].to_bits(), 1.0_f64.to_bits());
 /// assert_eq!(out[1][0].to_bits(), 0.875_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`newmark`](fn@crate::newmark): implicit step, unconditionally stable for average acceleration.
+/// - [`piecewise_exact`](crate::piecewise_exact): exact for a load linear between samples.
+/// - [`free_response`](crate::free_response): closed form without a load.
 pub fn central_difference<T: Float>(
     sys: &Sdof<T>,
     dt: T,

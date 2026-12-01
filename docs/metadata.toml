@@ -1,0 +1,20 @@
+description = "Linear structural dynamics in Rust: SDOF free vibration, harmonic and pulse response, Newmark-beta and piecewise exact time histories, elastic response spectra, Rayleigh damping, modal analysis, SRSS and CQC. Allocation-free f32/f64 with no_std support."
+topics = ["structural-dynamics", "vibration", "sdof", "mdof", "response-spectrum", "earthquake-engineering", "newmark-beta", "central-difference", "piecewise-exact", "duhamel-integral", "rayleigh-damping", "modal-analysis", "eigenvalue-problem", "cholesky", "jacobi-method", "srss", "cqc", "rust", "no-std", "allocation-free"]
+search_phrases = [
+    "Rust structural dynamics library",
+    "SDOF free vibration damped oscillator",
+    "harmonic response dynamic amplification factor",
+    "resonance peak frequency ratio",
+    "step rectangular pulse ramp response",
+    "Newmark beta average acceleration Rust",
+    "central difference stability time step",
+    "piecewise exact Duhamel integral sampled load",
+    "elastic earthquake response spectrum SD PSV PSA",
+    "Rayleigh damping coefficients two frequencies",
+    "damping ratio logarithmic decrement free decay",
+    "damping ratio half power bandwidth",
+    "generalized eigenproblem mass normalized modes",
+    "modal participation factor effective mass",
+    "SRSS CQC modal combination Rust",
+    "no_std allocation free structural dynamics",
+]
