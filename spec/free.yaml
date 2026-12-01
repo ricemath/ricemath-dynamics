@@ -1,0 +1,36 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: free
+module: free
+status: implemented
+row: seed
+items: [free_response]
+signatures: |
+  pub fn free_response<T: Float>(sys: &Sdof<T>, u0: T, v0: T, t: T) -> Result<[T; 3], Error<T>>
+summary: "the free vibration of a damped SDOF system from an initial state (closed form, every zeta)"
+fixture: cases.tsv free_response
+formula: "u = E C u0 + E S (v0 + sigma u0); v = E C v0 - E S (sigma v0 + omega^2 u0); a = -(2 sigma v) - omega^2 u; E = exp(-sigma t), C = cos(b t), S = sin(b t) / b, b^2 = omega^2 (1 - zeta^2) (hyperbolic forms for zeta > 1, series near zeta = 1)"
+range_note: "u0, v0 finite; t finite and >= 0; zeta from 0 to 1e4 tested, also 1 - 2^-40, 1 and 1 + 1e-9"
+citations:
+  - source: "Chopra, A. K., Dynamics of Structures (book; the plan row STRUCT-6 names it; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "Clough, R. W. and Penzien, J., Dynamics of Structures (book; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "scipy (BSD-3-Clause), scipy 1.18.1, numpy 2.5.5"
+    locator: "route X values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the closed form (route S: mpmath.expm of the 2 by 2 state matrix, agreement 1e-40 of scale); bound k * eps * scale, scale = (|u0| + |v0| / omega)(1 + omega t) times 1, omega + 2 sigma or omega^2 + 2 sigma omega"
+    test: tests/free.rs
+  - route: X
+    what: "scipy.linalg.expm of the state matrix, float64, the x column"
+    test: tests/free.rs
+  - route: P
+    what: "the input errors; exact values at t = 0 for zeta = 1; the series and the closed form meet at the branch limit (src/free.rs unit tests)"
+    test: tests/free.rs
+types: [f32, f64]

@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-dynamics"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "Structural dynamics for f32 and f64: free, harmonic and pulse responses of damped SDOF systems, Newmark-beta, central difference and piecewise exact time stepping, elastic response spectra, damping helpers, generalized eigen modes and modal combination; no allocation, no_std."

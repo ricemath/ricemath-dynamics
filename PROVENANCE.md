@@ -1,0 +1,33 @@
+# Provenance
+
+Sources an agent may read for this repository. Add a row here first, after a licence check.
+
+| Source | Version | Licence | May read | Use |
+|---|---|---|---|---|
+| mpmath | 1.4.1 | BSD-3-Clause | documentation | the oracle (routes O and S), imported by `tools/oracle/formulas.py` |
+| numpy | 2.5.5 | BSD-3-Clause | documentation | the float64 and float32 mirror of the methods in the generator (tolerance factors); route X values (complex transfer function, `numpy.linalg.solve`, float64 relations) |
+| scipy (`linalg.expm`, `linalg.eigh`, `signal.lsim`, `integrate.solve_ivp`, `optimize.minimize_scalar`) | 1.18.1 | BSD-3-Clause | documentation | route X values; called only, source not read |
+| Chopra, Dynamics of Structures; Clough and Penzien, Dynamics of Structures; Newmark (1959); Nigam and Jennings (1969); Der Kiureghian (1981); Golub and Van Loan, Matrix Computations | as published | books and papers (cite, no text copied) | text | the methods; not read for the seed (`read: none`), not on the machine of the seed session |
+
+The Rust code is written new from the mathematics: the equation of motion of a linear SDOF system and
+its closed-form free vibration (one formula for every damping ratio, with stable forms derived in the
+seed), the particular solutions of a constant and a linear load, the Newmark-beta and central difference
+recurrences as the defining equations state them, the Cholesky factor and the cyclic Jacobi rotation,
+and the stated relations of the damping helpers. Two relations were checked by an independent route
+before they were written in a stub: the CQC correlation coefficient (against the white-noise integral of
+the two transfer functions, mpmath.quad) and the exact half-power relation `zeta = sin(theta)`,
+`sin(2 theta) = 2 zeta sqrt(1 - zeta^2)` (against a root search of the half-power condition).
+
+The oracle Python environment (mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1) is the owner-approved oracle
+environment of 2026-11-30. Its packages were called for values only; their source was not read to write
+the Rust code. The other packages of that environment (fluids, ht, gsw, acoustics, miepython) were not
+used.
+
+OpenSees and OpenSeesPy (custom licence) and other structural dynamics programs: no code of them was read
+or copied for this repository.
+
+Do not read (owner rule, see `AGENTS.md`): Numerical Recipes (any edition, also its code), GSL and any other
+GPL or LGPL code. Their existence may be named; their text and code may not be read or copied.
+
+Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library, of
+Numerical Recipes or of OpenSees while writing this repository. Nothing was downloaded.

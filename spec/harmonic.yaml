@@ -1,0 +1,34 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: harmonic
+module: harmonic
+status: planned
+row: HARMONIC-RESPONSE
+items: [harmonic_response, resonance_peak]
+signatures: |
+  pub fn harmonic_response<T: Float>(zeta: T, r: T) -> Result<[T; 5], Error<T>>
+  pub fn resonance_peak<T: Float>(zeta: T) -> Result<[T; 2], Error<T>>
+summary: "the steady-state amplification factors, phase, transmissibility and resonance peak"
+fixture: cases.tsv harmonic_response
+formula: "rd = 1 / hypot((1 - r)(1 + r), 2 zeta r); phase = atan2(2 zeta r, (1 - r)(1 + r)); rv = r rd; ra = r^2 rd; tr = rd hypot(1, 2 zeta r); peak: r = sqrt(1 - 2 zeta^2), rd = 1 / (2 zeta sqrt(1 - zeta^2)) for 2 zeta^2 < 1, else (0, 1)"
+range_note: "zeta, r finite and >= 0; zeta = 0 with r = 1 is an error; resonance_peak: zeta > 0"
+citations:
+  - source: "Chopra, A. K., Dynamics of Structures (book; the plan row STRUCT-6 names it; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "scipy (BSD-3-Clause), scipy 1.18.1, numpy 2.5.5"
+    locator: "route X values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (route S: the complex transfer function 1 / (1 - r^2 + 2 i zeta r); the peak by mpmath.findroot); bound k * eps * |o| (phase: k * eps * pi; peak ratio: max(r, 1 / r))"
+    test: tests/harmonic.rs
+  - route: X
+    what: "numpy complex float64 of the transfer function; scipy.optimize.minimize_scalar of -|H| for the peak"
+    test: tests/harmonic.rs
+  - route: P
+    what: "rd(0) = 1; ra -> 1 for large r; tr = 1 at r = sqrt(2) for every zeta; the input errors"
+    test: tests/harmonic.rs
+types: [f32, f64]
