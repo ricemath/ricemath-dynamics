@@ -63,26 +63,26 @@ These are measured fixture results, not error guarantees for every input in the 
 |---|---|---|---:|---:|
 | `Sdof` | the linear SDOF system (omega, zeta) and its constructors | m, k, period, omega finite, > 0; c, zeta finite, >= 0 | 1.250e+00 | 5.985e-01 |
 | `free_response` | the free vibration of a damped SDOF system from an initial state (closed form, every zeta) | u0, v0 finite; t finite, >= 0; zeta from 0 to 1e4 tested, also 1 - 2^-40, 1 and 1 + 1e-9 | 9.852e-01 | 5.639e-01 |
-| `harmonic_response` | the steady-state amplification factors, phase, transmissibility and resonance peak | zeta, r finite, >= 0; zeta = 0 with r = 1 is an error; resonance_peak: zeta > 0 | 1.639e+00 | 1.226e+00 |
-| `resonance_peak` | the steady-state amplification factors, phase, transmissibility and resonance peak | zeta, r finite, >= 0; zeta = 0 with r = 1 is an error; resonance_peak: zeta > 0 | 1.000e+00 | 4.319e-01 |
-| `step_response` | the response from rest to a unit step, a rectangular pulse and a ramp to a constant (per unit static deflection) | td, tr finite, > 0; t finite, >= 0; zeta 0, 0.05, 1 and 2 tested | 3.524e-01 | 3.453e-01 |
-| `rectangular_pulse_response` | the response from rest to a unit step, a rectangular pulse and a ramp to a constant (per unit static deflection) | td, tr finite, > 0; t finite, >= 0; zeta 0, 0.05, 1 and 2 tested | 3.622e-01 | 5.232e-01 |
-| `ramp_step_response` | the response from rest to a unit step, a rectangular pulse and a ramp to a constant (per unit static deflection) | td, tr finite, > 0; t finite, >= 0; zeta 0, 0.05, 1 and 2 tested | 4.000e+00 | 3.997e+00 |
+| `harmonic_response` | steady-state amplification factors, phase and transmissibility | zeta, r finite, >= 0; zeta = 0, r = 1 is an error | 1.639e+00 | 1.226e+00 |
+| `resonance_peak` | resonance frequency ratio and peak amplification | zeta finite, > 0 | 1.000e+00 | 4.319e-01 |
+| `step_response` | unit-step response from rest per unit static deflection | t finite, >= 0; zeta 0, 0.05, 1 and 2 tested | 3.524e-01 | 3.453e-01 |
+| `rectangular_pulse_response` | rectangular-pulse response from rest per unit static deflection | td finite, > 0; t finite, >= 0; zeta 0, 0.05, 1 and 2 tested | 3.622e-01 | 5.232e-01 |
+| `ramp_step_response` | ramp-to-constant response from rest per unit static deflection | tr finite, > 0; t finite, >= 0; zeta 0, 0.05, 1 and 2 tested | 4.000e+00 | 3.997e+00 |
 | `newmark` | the Newmark-beta method (average and linear acceleration) for a sampled load | gamma, beta, dt finite, > 0; p not empty and finite; out at least p.len() rows | 7.893e+02 | 9.921e+02 |
 | `central_difference` | the central difference method (explicit, stable for omega dt < 2) for a sampled load | dt finite, > 0, omega dt < 2 (else Unstable); p not empty and finite | 1.261e+02 | 1.859e+02 |
-| `piecewise_exact` | the exact response for a load linear between samples, and the peak displacement from rest | dt finite, > 0; p not empty and finite; every zeta | 5.973e+02 | 3.236e+02 |
-| `piecewise_peak` | the exact response for a load linear between samples, and the peak displacement from rest | dt finite, > 0; p not empty and finite; every zeta | 3.398e+02 | 1.032e+02 |
+| `piecewise_exact` | exact response for a load linear between samples | dt finite, > 0; p not empty and finite; every zeta | 5.973e+02 | 3.236e+02 |
+| `piecewise_peak` | peak sampled displacement from rest for a load linear between samples | dt finite, > 0; p not empty and finite; every zeta | 3.398e+02 | 1.032e+02 |
 | `response_spectrum` | the elastic response spectrum (SD, PSV, PSA) of a ground acceleration record | ag not empty and finite; dt > 0; zeta >= 0; periods finite, > 0; 0.02 to 10 s tested with dt = 0.01 | 3.400e+02 | 1.032e+02 |
-| `rayleigh_coefficients` | Rayleigh damping coefficients and ratios, and the damping ratio from a free decay or the half-power frequencies | omegas finite, > 0 and different; zetas >= 0; 0 < u_last <= u_first; cycles >= 1; 0 < f1 < f2 | 5.341e-01 | 5.350e-01 |
-| `rayleigh_ratio` | Rayleigh damping coefficients and ratios, and the damping ratio from a free decay or the half-power frequencies | omegas finite, > 0 and different; zetas >= 0; 0 < u_last <= u_first; cycles >= 1; 0 < f1 < f2 | 0.000e+00 | 1.875e-01 |
-| `zeta_from_decay` | Rayleigh damping coefficients and ratios, and the damping ratio from a free decay or the half-power frequencies | omegas finite, > 0 and different; zetas >= 0; 0 < u_last <= u_first; cycles >= 1; 0 < f1 < f2 | 2.518e+01 | 3.379e+01 |
-| `zeta_from_half_power` | Rayleigh damping coefficients and ratios, and the damping ratio from a free decay or the half-power frequencies | omegas finite, > 0 and different; zetas >= 0; 0 < u_last <= u_first; cycles >= 1; 0 < f1 < f2 | 6.104e-01 | 4.166e-01 |
+| `rayleigh_coefficients` | Rayleigh damping coefficients | omegas finite, > 0 and different; zetas >= 0 | 5.341e-01 | 5.350e-01 |
+| `rayleigh_ratio` | Rayleigh damping ratio at a frequency | omega finite, > 0; coefficients finite | 0.000e+00 | 1.875e-01 |
+| `zeta_from_decay` | damping ratio from free decay | 0 < u_last <= u_first, finite; cycles >= 1 | 2.518e+01 | 3.379e+01 |
+| `zeta_from_half_power` | damping ratio from half-power frequencies | 0 < f1 < f2, finite | 6.104e-01 | 4.166e-01 |
 | `modes_work_len` | work slice length for the generalized eigenproblem | n >= 1 for modes; size calculation only | — | — |
 | `modes` | natural frequencies squared and mass-normalized modes of K phi = omega^2 M phi (Cholesky and cyclic Jacobi) | n >= 1; K symmetric, M symmetric positive definite (else NotPositiveDefinite); at most 30 sweeps (else NotConverged) | 2.444e+00 | 2.456e+00 |
-| `participation` | participation factors, effective modal masses, and the SRSS and CQC combinations | n >= 1; phi^T M phi > 0; r not empty and finite; omega > 0; zeta > 0 | 2.721e-01 | 4.079e-01 |
-| `srss` | participation factors, effective modal masses, and the SRSS and CQC combinations | n >= 1; phi^T M phi > 0; r not empty and finite; omega > 0; zeta > 0 | 0.000e+00 | 2.107e-01 |
-| `cqc_correlation` | participation factors, effective modal masses, and the SRSS and CQC combinations | n >= 1; phi^T M phi > 0; r not empty and finite; omega > 0; zeta > 0 | 2.260e+00 | 1.352e+00 |
-| `cqc` | participation factors, effective modal masses, and the SRSS and CQC combinations | n >= 1; phi^T M phi > 0; r not empty and finite; omega > 0; zeta > 0 | 2.460e-01 | 8.312e-02 |
+| `participation` | participation factor and effective modal mass | n >= 1; phi^T M phi > 0 | 2.721e-01 | 4.079e-01 |
+| `srss` | SRSS combination of modal peaks | r not empty and finite | 0.000e+00 | 2.107e-01 |
+| `cqc_correlation` | CQC correlation coefficient | frequency ratio beta > 0; zeta > 0; finite | 2.260e+00 | 1.352e+00 |
+| `cqc` | CQC combination of modal peaks | r not empty and finite; omega > 0; zeta > 0; finite | 2.460e-01 | 8.312e-02 |
 | `Float` | sealed arithmetic and libm interface | f32 and f64 only | — | — |
 | `Error` | invalid input, instability, non-positive mass matrix or non-convergence | non-exhaustive enum | — | — |
 | `VERSION` | crate version string | 0.1.0 | — | — |
