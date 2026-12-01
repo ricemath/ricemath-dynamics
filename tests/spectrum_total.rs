@@ -1,12 +1,16 @@
 //! Replay and property tests for relative velocity and total acceleration spectra.
 
+use ricemath_dynamics::Float;
 use ricemath_dynamics::spectrum::{response_spectrum, response_spectrum_total};
-use ricemath_dynamics::{Error, Float};
 
 #[test]
 fn includes_fixture_tables() {
-    assert!(include_str!("data/spectrum_total.tsv").starts_with("#"));
-    assert!(include_str!("data/spectrum_total_f32.tsv").starts_with("#"));
+    for text in [
+        include_str!("data/spectrum_total.tsv"),
+        include_str!("data/spectrum_total_f32.tsv"),
+    ] {
+        assert!(text.contains("response_spectrum_total\t-"));
+    }
 }
 
 #[test]

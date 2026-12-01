@@ -1,3 +1,3 @@
 # generator: tools/oracle/gen_spectrum_total.py; mpmath 60 digits; numpy/scipy; date 2026-12-01; bound |y-o| <= k eps scale
-function\tmethod\tcase\targs\trecord\tindex\terror\to\tscale\tk\tx
-response_spectrum_total\t-\tplaceholder\t0.01,0.05,2,1\tzero\t0\t-\t0\t1\t16\t-
+function	method	case	args	record	index	error	o	scale	k	x
+response_spectrum_total	-	placeholder	0.01,0.05,2,1	zero	0	-	0	1	16	-
