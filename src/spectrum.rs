@@ -23,6 +23,7 @@
 use crate::error::{Error, check_finite, check_nonnegative, check_positive, invalid};
 use crate::float::Float;
 use crate::free::transition;
+use crate::piecewise::piecewise_peak;
 use crate::system::Sdof;
 
 /// The elastic response spectrum `[SD, PSV, PSA]` of a ground acceleration record.
@@ -107,7 +108,6 @@ fn check_periods<T: Float>(periods: &[T]) -> Result<(), Error<T>> {
     }
     Ok(())
 }
-
 
 /// Relative velocity and total acceleration response spectrum `[SV, SA]`.
 ///
