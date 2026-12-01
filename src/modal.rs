@@ -1,7 +1,10 @@
 //! Modal combination helpers: participation factors and effective modal masses, and the SRSS
-//! and CQC combination of peak modal responses.
+//! and CQC combination of peak modal responses; and the modal time-history superposition of a
+//! classically damped system under a ground record.
 //!
 //! Row `MODAL-COMBINATION`; validation is in `tests/modal.rs` and `spec/modal.yaml`.
+//! Row `MODAL-TIME-HISTORY` ([`ModalBasis`], [`modal_time_history`]); validation is in
+//! `tests/modal_history.rs` and `spec/modal_history.yaml`.
 //!
 //! Items to write (keep each signature exactly; the spec file holds the formula, the input
 //! rules, the citations and the routes):
@@ -54,8 +57,8 @@
 //! crate-internal helpers `crate::error::{invalid, check_finite, check_positive,
 //! check_nonnegative}` for the input checks.
 
-use crate::error::{check_finite, check_positive, invalid};
-use crate::{Error, Float};
+use crate::error::{check_finite, check_nonnegative, check_positive, invalid};
+use crate::{Error, Float, Sdof, piecewise_exact};
 
 /// Returns `[gamma, m_eff]`, where `gamma = phi^T M iota / phi^T M phi`
 /// and `m_eff = gamma * phi^T M iota`. The matrix is stored row by row.
@@ -259,4 +262,130 @@ pub fn cqc<T: Float>(r: &[T], omega: &[T], zeta: T) -> Result<T, Error<T>> {
         }
     }
     Ok(acc.max(T::ZERO).sqrt() * big)
+}
+
+/// The modes of a system of `n` degrees of freedom, as [`modal_time_history`] reads them.
+#[derive(Clone, Copy, Debug)]
+pub struct ModalBasis<'a, T> {
+    /// The squared circular frequencies of the modes, `n` values, each greater than 0.
+    pub omega2: &'a [T],
+    /// The mode shapes, `n` by `n`: `phi[j * n + i]` is degree of freedom `i` of mode `j`, as
+    /// [`modes`](fn@crate::modes) gives them.
+    pub phi: &'a [T],
+    /// The number of degrees of freedom, and of modes.
+    pub n: usize,
+    /// The participation factors of the modes for the ground motion, `n` values.
+    pub gamma: &'a [T],
+}
+
+/// Writes the displacement history, relative to the ground, of degree of freedom `dof` of a
+/// classically damped system under the ground acceleration `ag`, from rest.
+///
+/// Mode `j` is the oscillator `omega_j = sqrt(omega2[j])` with damping ratio `zeta`. Its
+/// response `D_j` to the load `ag` is [`piecewise_exact`] from rest (`ag` linear between
+/// samples), and the result is the superposition, `j` rising:
+///
+/// ```text
+/// out[k] = -sum_j phi[j n + dof] gamma[j] D_j(t_k)
+/// ```
+///
+/// `work` holds one mode history and `out` the result; both need at least `ag.len()` places.
+/// Places past the record are left unchanged. Only the first `n` values of `omega2` and
+/// `gamma` and the first `n n` values of `phi` are used.
+///
+/// # Usage
+/// Take `omega2` and `phi` from [`modes`](fn@crate::modes) and each `gamma` from
+/// [`participation`]. `dt` is in the time unit of `omega`. Give `ag` itself: the minus sign of
+/// the ground load is in the sum.
+///
+/// # Errors
+/// Returns `InvalidInput`, checked in this order: `"n"` for `n == 0`; `"omega2"`, `"phi"` (also
+/// for an `n n` that overflows) or `"gamma"` for a short slice; `"ag"` for an empty record;
+/// `"work"` or `"out"` for a short slice; `"omega2"` for a value that is not finite and greater
+/// than 0; `"dof"` for `dof >= n`; then `"phi"` or `"gamma"` for a nonfinite value, `"zeta"` for
+/// a value that is negative or not finite, `"ag"` for a nonfinite value, and `"dt"` for a step
+/// that is not finite and greater than 0. Nothing is written when an error is returned.
+///
+/// # Examples
+/// ```
+/// use ricemath_dynamics::modal::{ModalBasis, modal_time_history};
+/// let basis = ModalBasis { omega2: &[4.0_f64], phi: &[1.0], n: 1, gamma: &[1.0] };
+/// let mut work = [[0.0; 3]; 3];
+/// let mut out = [0.0; 3];
+/// modal_time_history(basis, 0.0, &[-4.0; 3], 0.1, 0, &mut work, &mut out)?;
+/// // A constant ground acceleration from rest, one mode: u = 1 - cos(2 t).
+/// assert!((out[2] - (1.0 - 0.4_f64.cos())).abs() < 1e-14);
+/// # Ok::<(), ricemath_dynamics::Error<f64>>(())
+/// ```
+///
+/// # See also
+/// - [`participation`]: the factor `gamma` of one mode.
+/// - [`piecewise_exact`]: the history of one oscillator.
+/// - [`cqc`]: combines peak modal responses when the history is not needed.
+pub fn modal_time_history<T: Float>(
+    basis: ModalBasis<'_, T>,
+    zeta: T,
+    ag: &[T],
+    dt: T,
+    dof: usize,
+    work: &mut [[T; 3]],
+    out: &mut [T],
+) -> Result<(), Error<T>> {
+    let n = basis.n;
+    if n == 0 {
+        return Err(invalid("n", "must be at least 1"));
+    }
+    let omega2 = prefix("omega2", basis.omega2, n)?;
+    let nn = n
+        .checked_mul(n)
+        .ok_or_else(|| invalid("phi", "matrix too large"))?;
+    let phi = prefix("phi", basis.phi, nn)?;
+    let gamma = prefix("gamma", basis.gamma, n)?;
+    if ag.is_empty() {
+        return Err(invalid("ag", "must not be empty"));
+    }
+    let work = work
+        .get_mut(..ag.len())
+        .ok_or_else(|| invalid("work", "must have at least one row per sample"))?;
+    let out = out
+        .get_mut(..ag.len())
+        .ok_or_else(|| invalid("out", "must have at least one value per sample"))?;
+    for &w2 in omega2 {
+        check_positive("omega2", w2)?;
+    }
+    if dof >= n {
+        return Err(invalid("dof", "must be less than n"));
+    }
+    for &v in phi {
+        check_finite("phi", v)?;
+    }
+    for &v in gamma {
+        check_finite("gamma", v)?;
+    }
+    check_nonnegative("zeta", zeta)?;
+    for &v in ag {
+        check_finite("ag", v)?;
+    }
+    check_positive("dt", dt)?;
+    out.fill(T::ZERO);
+    for ((shape, &g), &w2) in phi.chunks_exact(n).zip(gamma).zip(omega2) {
+        let sys = Sdof::new(w2.sqrt(), zeta)?;
+        piecewise_exact(&sys, dt, ag, [T::ZERO, T::ZERO], work)?;
+        // `dof < n` was checked, so each mode has this value.
+        let factor = shape.get(dof).copied().unwrap_or(T::ZERO) * g;
+        for (sum, row) in out.iter_mut().zip(work.iter()) {
+            let [d, _, _] = *row;
+            *sum = *sum - factor * d;
+        }
+    }
+    Ok(())
+}
+
+/// The first `len` values of the slice `name`.
+fn prefix<'a, T: Float>(
+    name: &'static str,
+    values: &'a [T],
+    len: usize,
+) -> Result<&'a [T], Error<T>> {
+    values.get(..len).ok_or_else(|| invalid(name, "too short"))
 }
