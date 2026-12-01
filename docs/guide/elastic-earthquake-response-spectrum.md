@@ -35,19 +35,16 @@ You do not change the sign of `ag`: the peak of `|u|` is the same for `ag` and `
 
 ## Handle errors
 
-Arguments are checked in the order of the table. A period so small that `2 pi / T` overflows gives `InvalidInput` `"omega"`.
-`Error` is non-exhaustive, so include a fallback arm when you match it.
+Arguments are checked in the order of the table. A period so small that `2 pi / T` overflows gives `InvalidInput` `"omega"`. `Error` is non-exhaustive, so include a fallback arm when you match it.
 
 ## Accuracy
 
-From the [validation report](../validation-report.json). `worst` is the largest error against mpmath at 60 digits in units of `eps * scale`; it is not a relative error.
+From the [validation report](../validation-report.json). `worst` is the largest error against mpmath at 60 digits in units of `eps * scale`; it is not a relative error. These are measurements on fixtures, not a guarantee for every input.
 
 | Function | Type | Fixture rows | `worst` |
 |---|---|---|---|
 | `response_spectrum` | `f64` | 53 | 340 |
 | `response_spectrum` | `f32` | 53 | 103 |
-
-These are measurements on fixtures, not a guarantee for every input.
 
 ## Pitfalls
 
@@ -60,7 +57,6 @@ These are measurements on fixtures, not a guarantee for every input.
 
 ## Related
 
-- [Time histories from sampled loads](time-history-from-sampled-loads.md) for the full history of one oscillator
-- Peak of one oscillator: [`piecewise_peak`](../../src/piecewise.rs)
-- Combine modal peaks: [`srss` and `cqc`](../../src/modal.rs)
+- Full history of one oscillator: [Time histories from sampled loads](time-history-from-sampled-loads.md)
+- Peak of one oscillator: [`piecewise_peak`](../../src/piecewise.rs). Combine modal peaks: [`srss` and `cqc`](../../src/modal.rs)
 - [Source and rustdoc](../../src/spectrum.rs), [spec](../../spec/spectrum.yaml)

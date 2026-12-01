@@ -33,14 +33,11 @@ The spec records tests of `zeta` from 0 to 1e4, including values at and next to 
 
 ## Handle errors
 
-Each call returns `Result<_, Error<T>>`. `InvalidInput { name, reason }` names the first argument that failed.
-`free_response` also returns `InvalidInput` `"t"` when the response is not finite in the type.
-`from_mass_stiffness` returns `"omega"` or `"zeta"` when the computed value is not usable in the type.
-`Error` is non-exhaustive, so include a fallback arm when you match it.
+Each call returns `Result<_, Error<T>>`. `InvalidInput { name, reason }` names the first argument that failed. `free_response` also returns `InvalidInput` `"t"` when the response is not finite in the type. `from_mass_stiffness` returns `"omega"` or `"zeta"` when the computed value is not usable in the type. `Error` is non-exhaustive, so include a fallback arm when you match it.
 
 ## Accuracy
 
-From the [validation report](../validation-report.json). `worst` is the largest error against mpmath at 60 digits, divided by `eps * scale`; it is not a relative error.
+From the [validation report](../validation-report.json). `worst` is the largest error against mpmath at 60 digits, divided by `eps * scale`; it is not a relative error. These are measurements on fixtures, not a guarantee for every input.
 
 | Function | Type | Fixture rows | `worst` |
 |---|---|---|---|
@@ -48,8 +45,6 @@ From the [validation report](../validation-report.json). `worst` is the largest 
 | `free_response` | `f32` | 605 | 0.564 |
 | `Sdof::from_mass_stiffness` | `f64` | 36 | 1.25 |
 | `Sdof::from_mass_stiffness` | `f32` | 36 | 0.599 |
-
-These are measurements on fixtures, not a guarantee for every input.
 
 ## Pitfalls
 
@@ -61,6 +56,5 @@ These are measurements on fixtures, not a guarantee for every input.
 
 ## Related
 
-- [Step, pulse and ramp response](step-pulse-and-ramp-response.md)
-- [Time histories from sampled loads](time-history-from-sampled-loads.md)
+- [Step, pulse and ramp response](step-pulse-and-ramp-response.md), [Time histories from sampled loads](time-history-from-sampled-loads.md)
 - [`free_response` source and rustdoc](../../src/free.rs), [`Sdof`](../../src/system.rs), [spec](../../spec/free.yaml)

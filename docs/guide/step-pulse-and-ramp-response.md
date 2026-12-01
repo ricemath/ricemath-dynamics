@@ -36,9 +36,7 @@ Ok::<(), Error<f64>>(())
 
 ## Handle errors
 
-Match `InvalidInput { name, reason }`. `td` or `tr` is checked before `t`.
-If an internal free-vibration state is not finite in the type (for example `-1 / tr`), the name is `"u0"`, `"v0"` or `"t"`.
-`Error` is non-exhaustive, so include a fallback arm.
+Match `InvalidInput { name, reason }`. `td` or `tr` is checked before `t`. If an internal free-vibration state is not finite in the type (for example `-1 / tr`), the name is `"u0"`, `"v0"` or `"t"`. `Error` is non-exhaustive, so include a fallback arm.
 
 ## Accuracy
 
@@ -61,6 +59,5 @@ The spec records tests at `zeta` = 0, 0.05, 1 and 2. These are measurements, not
 
 ## Related
 
-- [Free vibration of a damped SDOF system](free-vibration-of-damped-sdof.md)
-- [Time histories from sampled loads](time-history-from-sampled-loads.md) for any other load shape
+- [Free vibration of a damped SDOF system](free-vibration-of-damped-sdof.md). For any other load shape: [Time histories from sampled loads](time-history-from-sampled-loads.md)
 - [Source and rustdoc](../../src/pulse.rs), [spec](../../spec/pulse.yaml)

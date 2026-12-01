@@ -48,13 +48,11 @@ Sample `i` is at time `i * dt`. Rows of `out` after `p.len()` are not changed.
 
 ## Handle errors
 
-Match `InvalidInput { name, reason }` for bad arguments. For `Unstable { limit }`, use a step below `limit` or another method.
-`Error` is non-exhaustive, so include a fallback arm.
+Match `InvalidInput { name, reason }` for bad arguments. For `Unstable { limit }`, use a step below `limit` or another method. `Error` is non-exhaustive, so include a fallback arm.
 
 ## Accuracy
 
-From the [validation report](../validation-report.json). `worst` is the largest error against mpmath at 60 digits of the same method, in units of `eps * scale`.
-It measures rounding error, not the difference between the method and the true motion.
+From the [validation report](../validation-report.json). `worst` is the largest error against mpmath at 60 digits of the same method, in units of `eps * scale`. It measures rounding error, not the difference between the method and the true motion.
 
 | Function | Rows per type | `worst` `f64` | `worst` `f32` |
 |---|---|---|---|
@@ -72,6 +70,5 @@ It measures rounding error, not the difference between the method and the true m
 
 ## Related
 
-- [Elastic earthquake response spectrum](elastic-earthquake-response-spectrum.md)
-- [Step, pulse and ramp response](step-pulse-and-ramp-response.md)
+- [Elastic earthquake response spectrum](elastic-earthquake-response-spectrum.md), [Step, pulse and ramp response](step-pulse-and-ramp-response.md)
 - Source: [newmark](../../src/newmark.rs), [central difference](../../src/central.rs), [piecewise](../../src/piecewise.rs)
