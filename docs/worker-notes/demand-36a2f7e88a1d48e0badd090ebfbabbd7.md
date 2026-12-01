@@ -10,4 +10,5 @@
 - Next: write `tests/spectrum.rs` and `src/spectrum.rs`, then `cargo test --offline --test spectrum`.
 - Spectrum tests passed (6 tests, 0.04s), including replay 53/5 for f64 and f32 and the short-period PSA check. Next: clippy, then `tools/gate.sh`.
 - 2026-12-01T09:53:09Z launcher: no commit for 60 s; 451 s elapsed. Files changed so far: docs/worker-notes/demand-36a2f7e88a1d48e0badd090ebfbabbd7.md.
+- Clippy was clean after replacing the bool-to-int row count. `tools/gate.sh` exited 0 and its last line is GATE GREEN (fmt, clippy, both feature sets, doctest, thumb build). Replay rows met the fixture bounds, so fixtures were not touched. Done.
 - 2026-12-01T09:55:10Z launcher: no commit for 60 s; 571 s elapsed. Files changed so far: docs/worker-notes/demand-36a2f7e88a1d48e0badd090ebfbabbd7.md, spec/spectrum.yaml, src/spectrum.rs, tests/spectrum.rs.
