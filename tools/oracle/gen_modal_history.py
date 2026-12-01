@@ -29,7 +29,7 @@ Mirror = importlib.import_module("mirror").Mirror
 DPS = 60
 DT = 0.01
 SAMPLES = 300
-INDICES = (1, 50, 150, 299)
+INDICES = (1, 50, 150)  # and the last sample
 X_LIMIT = 1e-3
 ZETAS = (0.0, 0.02, 0.05)
 # Story stiffnesses and floor masses of shear buildings of 2 to 5 storeys.
@@ -136,7 +136,7 @@ class File:
         x = full_system(b, zeta, values[:SAMPLES])[:, dof]
         unit = float(scale) if scale > 0 else 1.0
         args = [n, dof, z, dt, len(ag), *omega2, *phi, *gamma]
-        for k_index in INDICES:
+        for k_index in sorted({min(k, len(ag) - 1) for k in INDICES} | {len(ag) - 1}):
             o = float(oracle[k_index])
             err = abs(float(mirror[k_index]) - o) / (self.eps * unit)
             self.worst = max(self.worst, err)

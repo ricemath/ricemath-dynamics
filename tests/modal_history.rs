@@ -93,8 +93,8 @@ fn replay<T: Float>(text: &str) -> (usize, usize, usize) {
 
 #[test]
 fn replay_all_rows() {
-    assert_eq!(replay::<f64>(F64_ROWS), (0, 0, 0));
-    assert_eq!(replay::<f32>(F32_ROWS), (0, 0, 0));
+    assert_eq!(replay::<f64>(F64_ROWS), (120, 17, 120));
+    assert_eq!(replay::<f32>(F32_ROWS), (120, 17, 120));
 }
 
 const OMEGA2: [f64; 2] = [30.0, 210.0];
@@ -138,7 +138,9 @@ fn one_mode_is_the_scaled_sdof_history() {
 fn peak_is_below_the_sum_of_modal_peaks() {
     let ag: Vec<f64> = record("quake");
     for dof in 0..2 {
-        let peak = history(&ag, dof).iter().fold(0.0_f64, |p, y| p.max(y.abs()));
+        let peak = history(&ag, dof)
+            .iter()
+            .fold(0.0_f64, |p, y| p.max(y.abs()));
         let sum: f64 = (0..2)
             .map(|j| {
                 let sys = Sdof::new(OMEGA2[j].sqrt(), 0.02).unwrap();
