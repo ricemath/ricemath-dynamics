@@ -1,0 +1,27 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: spectrum_total
+module: spectrum
+status: implemented
+row: SPECTRUM-VELOCITY-TOTAL-ACCEL
+items: [response_spectrum_total]
+signatures: |
+  pub fn response_spectrum_total<T: Float>(ag: &[T], dt: T, zeta: T, periods: &[T], work: &mut [[T; 3]], out: &mut [[T; 2]]) -> Result<(), Error<T>>
+summary: "relative velocity and total acceleration response spectra"
+fixture: ../data/spectrum_total.tsv response_spectrum_total
+formula: "SV = max |v|; SA = max |a + ag| = max |2 zeta omega v + omega^2 u| from rest under -ag"
+range_note: "ag finite and not empty; dt > 0; zeta >= 0; periods finite and > 0; work has at least ag.len() rows"
+citations:
+  - source: "Chopra, A. K., Dynamics of Structures (book; not read)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits, affine-load state matrix exponential; bound k * eps * scale"
+    test: tests/spectrum_total.rs
+  - route: X
+    what: "scipy signal lsim, coarse float64 comparison"
+    test: tests/spectrum_total.rs
+  - route: P
+    what: "zeta zero SA equals PSA and input errors"
+    test: tests/spectrum_total.rs
+types: [f32, f64]
