@@ -97,9 +97,10 @@ pub fn resonance_peak<T: Float>(zeta: T) -> Result<[T; 2], Error<T>> {
     check_positive("zeta", zeta)?;
     let x = T::ONE - T::TWO * (zeta * zeta);
     if x > T::ZERO {
-        let r_peak = x.sqrt();
-        let rd_peak = T::ONE / (T::TWO * zeta * ((T::ONE - zeta) * (T::ONE + zeta)).sqrt());
-        Ok([r_peak, rd_peak])
+        let ratio = x.sqrt();
+        let amplification =
+            T::ONE / (T::TWO * zeta * ((T::ONE - zeta) * (T::ONE + zeta)).sqrt());
+        Ok([ratio, amplification])
     } else {
         Ok([T::ZERO, T::ONE])
     }

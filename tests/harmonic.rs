@@ -98,14 +98,14 @@ fn undamped_resonance_and_the_peak_limit() {
         resonance_peak(0.0_f32),
         Err(Error::InvalidInput { name: "zeta", .. })
     ));
-    let [r_peak, rd_peak] = resonance_peak(0.8_f64).unwrap();
+    let above = resonance_peak(0.8_f64).unwrap();
     assert_eq!(
-        (r_peak.to_bits(), rd_peak.to_bits()),
+        (above[0].to_bits(), above[1].to_bits()),
         (0.0_f64.to_bits(), 1.0_f64.to_bits())
     );
-    let [r_peak, rd_peak] = resonance_peak(0.8_f32).unwrap();
+    let above = resonance_peak(0.8_f32).unwrap();
     assert_eq!(
-        (r_peak.to_bits(), rd_peak.to_bits()),
+        (above[0].to_bits(), above[1].to_bits()),
         (0.0_f32.to_bits(), 1.0_f32.to_bits())
     );
 }
