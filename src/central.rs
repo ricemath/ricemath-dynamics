@@ -1,18 +1,9 @@
 //! The central difference time-step method (explicit) for a linear SDOF system.
 //!
-//! Status: planned. Row `CENTRAL-DIFFERENCE` writes this module and its test file `tests/central.rs`,
-//! and sets `status: implemented` in `spec/central.yaml`. Nothing else is in this file yet.
-//!
-//! Items to write (keep each signature exactly; the spec file holds the formula, the input
-//! rules, the citations and the routes):
-//!
-//! ```text
-//! pub fn central_difference<T: Float>(sys: &Sdof<T>, dt: T, p: &[T], init: [T; 2], out: &mut [[T; 3]]) -> Result<(), Error<T>>
-//! ```
-//!
-//! Same sampling and output as `crate::newmark` (`out[i] = [u_i, v_i, a_i]`, `i < n`). The
-//! method is stable only for `omega * dt < 2`. Operation order (`s = zeta * omega`,
-//! `w2 = omega * omega`):
+//! The load `p` (force per unit mass, or `-ag`) is sampled at `t_i = i dt`. [`central_difference`]
+//! writes `out[i] = [u_i, v_i, a_i]` for `i < n` (`n = p.len()`). The method is stable only for
+//! `omega * dt < 2`. With `s = zeta * omega` and `w2 = omega * omega`, the operation order (the
+//! fixture bounds were measured with it) is
 //!
 //! ```text
 //! a = p[0] - 2 * s * v0 - w2 * u0;  out[0] = [u0, v0, a]
@@ -25,14 +16,112 @@
 //!     (um, u) = (u, un)
 //! ```
 //!
-//! Inputs, in this order: `dt` finite and > 0 (`InvalidInput` `"dt"`); `p` not empty, each
-//! value finite (`"p"`); `init` finite (`"u0"`, `"v0"`); `out.len() >= p.len()` (`"out"`); then
-//! `omega * dt >= 2` gives `Error::Unstable { limit: 2 / omega }`.
-//!
-//! Fixture rows: `args` = `omega,zeta,dt,u0,v0,n`, `record`, `index` = `3 * i + c`; the case
-//! `short_out` passes `n - 1` rows; the case `unstable` must give `Unstable`.
-//!
-//! Write the loops without slice indexing (the lint `indexing_slicing` is an error in `src/`): use
-//! iterators, `zip`, `windows`, `chunks_exact`, `split_at_mut`, `get` and `get_mut`. Use the
-//! crate-internal helpers `crate::error::{invalid, check_finite, check_positive,
-//! check_nonnegative}` for the input checks.
+//! `out[0]` is the start state. Each later sample uses central differences, so the last sample
+//! needs the displacement one step past `t_(n-1)`.
+
+use crate::error::{Error, check_finite, check_positive, invalid};
+use crate::float::Float;
+use crate::system::Sdof;
+
+/// Central-difference samples of a linear SDOF system under the load `p`.
+///
+/// `sys` is the system, `dt` the time step, `p` the load per unit mass at `t_i = i dt`,
+/// `init` the start state `[u0, v0]`, and `out` the rows `[u_i, v_i, a_i]`. The method is
+/// explicit and stable only for `omega * dt < 2`. With `s = zeta * omega` and
+/// `w2 = omega * omega`:
+///
+/// ```text
+/// a = p[0] - 2 * s * v0 - w2 * u0;  out[0] = [u0, v0, a]
+/// um = u0 - dt * v0 + dt * dt / 2 * a
+/// kh = 1 / (dt * dt) + s / dt;  ca = 1 / (dt * dt) - s / dt;  cb = w2 - 2 / (dt * dt)
+/// u = u0
+/// for i in 0 .. n:
+///     un = (p[i] - ca * um - cb * u) / kh
+///     i >= 1: out[i] = [u, (un - um) / (2 * dt), (un - 2 * u + um) / (dt * dt)]
+///     (um, u) = (u, un)
+/// ```
+///
+/// `dt` must be finite and > 0, `p` must be non-empty with every value finite, `u0` and `v0`
+/// must be finite, and `out` must hold at least `p.len()` rows. Rows past `p.len()` are left
+/// unchanged. The function allocates nothing.
+///
+/// # Errors
+///
+/// Inputs are checked in this order: `InvalidInput` `"dt"` when `dt` is not finite and > 0;
+/// `"p"` when `p` is empty or a value is not finite; `"u0"` or `"v0"` when that value is not
+/// finite; `"out"` when `out.len() < p.len()`. Then `omega * dt >= 2` gives
+/// [`Error::Unstable`] with `limit` equal to `2 / omega`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_dynamics::Sdof;
+/// use ricemath_dynamics::central::central_difference;
+/// let sys = Sdof::new(1.0_f64, 0.0).unwrap();
+/// let mut out = [[0.0; 3]; 2];
+/// // omega * dt = 0.5, inside the stable range.
+/// central_difference(&sys, 0.5, &[0.0, 0.0], [1.0, 0.0], &mut out).unwrap();
+/// assert_eq!(out[0][0].to_bits(), 1.0_f64.to_bits());
+/// assert_eq!(out[1][0].to_bits(), 0.875_f64.to_bits());
+/// ```
+pub fn central_difference<T: Float>(
+    sys: &Sdof<T>,
+    dt: T,
+    p: &[T],
+    init: [T; 2],
+    out: &mut [[T; 3]],
+) -> Result<(), Error<T>> {
+    check_positive("dt", dt)?;
+    if p.is_empty() {
+        return Err(invalid("p", "must not be empty"));
+    }
+    for &sample in p {
+        check_finite("p", sample)?;
+    }
+    let [u0, v0] = init;
+    check_finite("u0", u0)?;
+    check_finite("v0", v0)?;
+    if out.len() < p.len() {
+        return Err(invalid("out", "must hold one row per load sample"));
+    }
+    let omega = sys.omega;
+    if omega * dt >= T::TWO {
+        return Err(Error::Unstable {
+            limit: T::TWO / omega,
+        });
+    }
+    march(sys, dt, p, u0, v0, out);
+    Ok(())
+}
+
+/// Writes the samples. `p` is non-empty, every input is finite, and `out` is long enough.
+fn march<T: Float>(sys: &Sdof<T>, dt: T, p: &[T], u0: T, v0: T, out: &mut [[T; 3]]) {
+    let Some(&load0) = p.first() else {
+        return;
+    };
+    let Some((slot0, later)) = out.split_first_mut() else {
+        return;
+    };
+    let sigma = sys.zeta * sys.omega;
+    let omega2 = sys.omega * sys.omega;
+    // Same association as the module doc: `dt * dt / 2 * a` and `2 / (dt * dt)`.
+    let accel0 = load0 - T::TWO * sigma * v0 - omega2 * u0;
+    *slot0 = [u0, v0, accel0];
+    let step2 = dt * dt;
+    let mut prior = u0 - dt * v0 + step2 / T::TWO * accel0;
+    let kh = T::ONE / step2 + sigma / dt;
+    let ca = T::ONE / step2 - sigma / dt;
+    let cb = omega2 - T::TWO / step2;
+    let mut current = u0;
+    let ahead = (load0 - ca * prior - cb * current) / kh;
+    prior = current;
+    current = ahead;
+    for (&load, slot) in p.iter().skip(1).zip(later.iter_mut()) {
+        let ahead = (load - ca * prior - cb * current) / kh;
+        let velocity = (ahead - prior) / (T::TWO * dt);
+        let accel = (ahead - T::TWO * current + prior) / step2;
+        *slot = [current, velocity, accel];
+        prior = current;
+        current = ahead;
+    }
+}
