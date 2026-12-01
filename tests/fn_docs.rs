@@ -34,6 +34,26 @@ fn public_function_sections_are_required() {
     fs::write(root.join("src/nested/api.rs"), &complete).unwrap();
     assert!(check(&root).status.success());
 
+    // Given each required section is removed alone, when checked, then name that section.
+    for section in ["# Usage", "# Examples", "# See also"] {
+        fs::write(
+            root.join("src/nested/api.rs"),
+            complete.replace(section, "# Other"),
+        )
+        .unwrap();
+        let output = check(&root);
+        assert_eq!(output.status.code(), Some(1));
+        assert!(String::from_utf8(output.stdout).unwrap().contains(section));
+    }
+
+    // Given comments and literals containing declarations, when checked, then ignore them.
+    fs::write(
+        root.join("src/nested/api.rs"),
+        "/* outer /* nested */ pub fn comment() {} */\nconst TEXT: &str = r###\"\npub fn literal() {}\n\"###;\n",
+    )
+    .unwrap();
+    assert!(check(&root).status.success());
+
     // Given a multiline Result signature, when Errors is absent, then reject only that section.
     let fallible = format!(
         "{docs}pub fn fallible<T>(\n    value: T,\n) -> core::result::Result<T, ()>\nwhere T: Copy,\n{{ Ok(value) }}\n"
