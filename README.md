@@ -17,8 +17,8 @@ See the [release checklist](docs/release-checklist-0.1.md) for the remaining own
 
 Every function is checked against an mpmath oracle at 60 digits with a second, independent mpmath route
 (for example the matrix exponential of the state matrix, the Duhamel integral, a direct solve of the
-Newmark equations), with bounds of a few units of rounding measured with a float mirror of the stated
-method, and against scipy and numpy values as a coarse check.
+Newmark equations), with rounding bounds measured with a float mirror of the stated method,
+and against scipy and numpy values as a coarse check.
 
 ```rust
 use ricemath_dynamics::{Sdof, free_response};
