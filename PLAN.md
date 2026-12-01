@@ -1,10 +1,9 @@
 # PLAN: ricemath-dynamics
 
-Status 2026-12-01: repository seeded (shared API, the system `Sdof`, the closed-form free vibration
-`free_response`, the oracle and fixtures of every planned item, stubs and specs, gate with lint standard
-v1). The rows below are drafted for the SkyBuild project of this repository; a row key is written here by
-its tail (the service adds the project prefix `DYN-`). Nothing is published. Plan source: the owner's
-`ricemathplan` directory (domains/struct-structural-architectural.md row STRUCT-6).
+Status 2026-12-01: all rows of release 0.1 are done. Release 0.1.0 is ready for the owner to publish;
+nothing is published and `publish = false` remains set. The row keys below use their tails (the service
+adds the project prefix `DYN-`). Plan source: the owner's `ricemathplan` directory
+(domains/struct-structural-architectural.md row STRUCT-6).
 
 ## Why this crate is still worth it (overlap check)
 
