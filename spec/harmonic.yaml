@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: harmonic
 module: harmonic
-status: planned
+status: implemented
 row: HARMONIC-RESPONSE
 items: [harmonic_response, resonance_peak]
 signatures: |
