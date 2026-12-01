@@ -24,10 +24,33 @@ pub struct Sdof<T> {
 impl<T: Float> Sdof<T> {
     /// The system with natural circular frequency `omega` and damping ratio `zeta`.
     ///
+    /// # Usage
+    ///
+    /// Use it when you know `omega` (radians per unit time, finite, > 0) and `zeta` (ratio to
+    /// critical damping, finite, >= 0). If you know the period, use [`Sdof::from_period`]; if
+    /// you know mass and stiffness, use [`Sdof::from_mass_stiffness`].
+    /// Common mistakes: a frequency in hertz instead of radians (multiply by `2 pi`), and a
+    /// damping percentage instead of a ratio (5 % is `0.05`).
+    ///
     /// # Errors
     ///
     /// `InvalidInput` `"omega"` when `omega` is not finite and > 0; `"zeta"` when `zeta` is
     /// not finite and >= 0.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_dynamics::Sdof;
+    /// let sys = Sdof::new(20.0_f64, 0.05)?;
+    /// assert_eq!((sys.omega, sys.zeta), (20.0, 0.05));
+    /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Sdof::from_period`]: the same system from the natural period.
+    /// - [`Sdof::from_mass_stiffness`]: from mass, stiffness and damping coefficient.
+    /// - [`Sdof::damped_omega`]: the damped circular frequency of the result.
     pub fn new(omega: T, zeta: T) -> Result<Self, Error<T>> {
         check_positive("omega", omega)?;
         check_nonnegative("zeta", zeta)?;
@@ -37,10 +60,34 @@ impl<T: Float> Sdof<T> {
     /// The system with natural period `period` (`omega = 2 pi / period`) and damping ratio
     /// `zeta`.
     ///
+    /// # Usage
+    ///
+    /// Use it when you know the undamped natural period (time units, finite, > 0) and `zeta`
+    /// (finite, >= 0). If you know `omega`, use [`Sdof::new`]; if you know mass and
+    /// stiffness, use [`Sdof::from_mass_stiffness`].
+    /// In `f32` a very small period (for example `1e-40`) overflows `omega`; use `f64`.
+    /// Common mistakes: a frequency in hertz passed as the period (pass `1 / f`), and a
+    /// period in milliseconds with other values in seconds.
+    ///
     /// # Errors
     ///
     /// `InvalidInput` `"period"` when `period` is not finite and > 0; `"zeta"` as in
     /// [`Sdof::new`]; `"omega"` when `2 pi / period` overflows.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_dynamics::Sdof;
+    /// let sys = Sdof::from_period(0.5_f64, 0.05)?;
+    /// assert!((sys.omega - 4.0 * core::f64::consts::PI).abs() < 1e-14);
+    /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Sdof::period`]: the inverse, the period of a system.
+    /// - [`Sdof::new`]: from `omega` directly.
+    /// - [`Sdof::from_mass_stiffness`]: from mass, stiffness and damping coefficient.
     pub fn from_period(period: T, zeta: T) -> Result<Self, Error<T>> {
         check_positive("period", period)?;
         check_nonnegative("zeta", zeta)?;
@@ -50,10 +97,34 @@ impl<T: Float> Sdof<T> {
     /// The system of mass `m`, stiffness `k` and viscous damping coefficient `c`:
     /// `omega = sqrt(k / m)`, `zeta = c / (2 (sqrt(k) sqrt(m)))`.
     ///
+    /// # Usage
+    ///
+    /// Use it when you have physical values; otherwise use [`Sdof::new`] or
+    /// [`Sdof::from_period`]. `m` (mass) and `k` (force per length) are finite and > 0; `c`
+    /// (force per velocity) is finite and >= 0, all in one unit system (kg, N/m, N s/m).
+    /// Common mistakes: a weight (a force) passed as the mass, and a damping ratio passed
+    /// as the coefficient `c`.
+    ///
     /// # Errors
     ///
     /// `InvalidInput` `"m"` or `"k"` when the value is not finite and > 0; `"c"` when `c` is
-    /// not finite and >= 0; `"omega"` or `"zeta"` when a result is not finite.
+    /// not finite and >= 0; `"omega"` when `sqrt(k / m)` is not finite and > 0 in the type;
+    /// `"zeta"` when the computed damping ratio is not finite.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_dynamics::Sdof;
+    /// // m = 2 kg, k = 800 N/m, c = 4 N s/m.
+    /// let sys = Sdof::from_mass_stiffness(2.0_f64, 800.0, 4.0)?;
+    /// assert!((sys.omega - 20.0).abs() < 1e-12 && (sys.zeta - 0.05).abs() < 1e-15);
+    /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Sdof::new`]: from `omega` and `zeta` directly.
+    /// - [`Sdof::from_period`]: from the natural period.
     pub fn from_mass_stiffness(m: T, k: T, c: T) -> Result<Self, Error<T>> {
         check_positive("m", m)?;
         check_positive("k", k)?;
@@ -64,6 +135,27 @@ impl<T: Float> Sdof<T> {
     }
 
     /// The natural period `2 pi / omega`.
+    ///
+    /// # Usage
+    ///
+    /// Use it to get the undamped period, in the time unit of `omega`. It takes no input
+    /// besides the system and cannot fail. For the damped oscillation use
+    /// [`Sdof::damped_omega`] (its period is `2 pi / damped_omega` when `zeta < 1`).
+    /// Common mistake: reading this as the damped period.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_dynamics::Sdof;
+    /// let sys = Sdof::new(4.0 * core::f64::consts::PI, 0.05)?;
+    /// assert!((sys.period() - 0.5).abs() < 1e-15);
+    /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Sdof::from_period`]: the inverse, a system from its period.
+    /// - [`Sdof::damped_omega`]: the circular frequency with damping.
     #[must_use]
     pub fn period(&self) -> T {
         T::TAU / self.omega
@@ -71,6 +163,28 @@ impl<T: Float> Sdof<T> {
 
     /// The damped circular frequency `omega sqrt((1 - zeta) (1 + zeta))` for `zeta < 1`, and 0
     /// for `zeta >= 1` (no oscillation).
+    ///
+    /// # Usage
+    ///
+    /// Use it for the oscillation frequency of the damped free vibration, in radians per
+    /// unit time. For the undamped frequency read the field `omega`; for the undamped period
+    /// use [`Sdof::period`]. It cannot fail.
+    /// Common mistake: dividing by the result without checking for 0 (`zeta >= 1`).
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_dynamics::Sdof;
+    /// let sys = Sdof::new(2.0_f64, 0.6)?;
+    /// assert!((sys.damped_omega() - 1.6).abs() < 1e-15);
+    /// assert_eq!(Sdof::new(2.0_f64, 1.0)?.damped_omega(), 0.0);
+    /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Sdof::period`]: the undamped period.
+    /// - [`free_response`](crate::free_response): the free vibration at this frequency.
     #[must_use]
     pub fn damped_omega(&self) -> T {
         if self.zeta < T::ONE {
