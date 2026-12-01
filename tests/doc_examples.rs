@@ -68,10 +68,10 @@ fn harmonic_response_and_resonance_block_1() -> Result<(), Error<f64>> {
     let zeta = 0.05_f64; // dimensionless
     let [rd, phase, rv, ra, tr] = harmonic_response(zeta, 1.0)?; // r = 1
     println!("Rd = {rd}, phase = {phase} rad, Rv = {rv}, Ra = {ra}, TR = {tr}");
-    let [r_peak, rd_peak] = resonance_peak(zeta)?;
-    println!("peak Rd = {rd_peak} at r = {r_peak}");
+    let [ratio, peak] = resonance_peak(zeta)?;
+    println!("peak Rd = {peak} at r = {ratio}");
     assert!((rd - 10.0).abs() < 1e-12);
-    assert!(r_peak < 1.0 && rd_peak > rd);
+    assert!(ratio < 1.0 && peak > rd);
     Ok::<(), Error<f64>>(())
 }
 
