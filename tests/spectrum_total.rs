@@ -1,6 +1,5 @@
 //! Replay and property tests for relative velocity and total acceleration spectra.
 
-use ricemath_dynamics::Float;
 use ricemath_dynamics::spectrum::{response_spectrum, response_spectrum_total};
 
 #[test]
