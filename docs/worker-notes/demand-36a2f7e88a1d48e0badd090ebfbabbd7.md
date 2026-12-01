@@ -10,3 +10,4 @@
 - Next: write `tests/spectrum.rs` and `src/spectrum.rs`, then `cargo test --offline --test spectrum`.
 - Spectrum tests passed (6 tests, 0.04s), including replay 53/5 for f64 and f32 and the short-period PSA check. Next: clippy, then `tools/gate.sh`.
 - 2026-12-01T09:53:09Z launcher: no commit for 60 s; 451 s elapsed. Files changed so far: docs/worker-notes/demand-36a2f7e88a1d48e0badd090ebfbabbd7.md.
+- 2026-12-01T09:55:10Z launcher: no commit for 60 s; 571 s elapsed. Files changed so far: docs/worker-notes/demand-36a2f7e88a1d48e0badd090ebfbabbd7.md, spec/spectrum.yaml, src/spectrum.rs, tests/spectrum.rs.
