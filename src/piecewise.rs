@@ -1,8 +1,9 @@
 //! The exact solution of a linear SDOF system for a load that is linear between samples
 //! (piecewise exact method), and the peak displacement from rest.
 //!
-//! Status: planned. Row `PIECEWISE-EXACT` writes this module and its test file `tests/piecewise.rs`,
-//! and sets `status: implemented` in `spec/piecewise.yaml`. Nothing else is in this file yet.
+//! [`piecewise_exact`] writes every sample `[u, v, a]`; [`piecewise_peak`] returns the largest
+//! absolute displacement from rest. Replay and route P tests are in `tests/piecewise.rs`; the
+//! formulas and validation routes are in `spec/piecewise.yaml`.
 //!
 //! Items to write (keep each signature exactly; the spec file holds the formula, the input
 //! rules, the citations and the routes):
