@@ -61,17 +61,30 @@ use crate::{Error, Float};
 /// and `m_eff = gamma * phi^T M iota`. The matrix is stored row by row.
 /// Only the first `n*n` matrix entries and first `n` vector entries are used.
 ///
-/// # Errors
-/// Returns `InvalidInput` for `n == 0`, short or nonfinite inputs, or
-/// nonpositive modal mass `phi^T M phi`.
+/// # Usage
+/// Use it for one mode, for example one from [`modes`](fn@crate::modes); combine peak
+/// responses with [`srss`] or [`cqc`].
+/// `n >= 1`; `m` is `n*n` finite masses; `phi`, `iota` are `n` finite values; `phi^T M phi > 0`.
+/// Common mistakes: all of a [`modes`](fn@crate::modes) output as `phi` (only mode 0 is
+/// read), or an `iota` that does not match the direction of the ground motion.
 ///
-/// # Example
+/// # Errors
+/// Returns `InvalidInput`: `"n"` for `n == 0`; `"m"` for an `n*n` that overflows; `"m"`,
+/// `"phi"` or `"iota"` for a short or nonfinite slice; `"phi"` for a modal mass
+/// `phi^T M phi` that is not positive.
+///
+/// # Examples
 /// ```
-/// use ricemath_dynamics::modal::participation;
+/// use ricemath_dynamics::participation;
 /// let result = participation(&[2.0_f64], 1, &[1.0], &[1.0])?;
 /// assert_eq!(result, [1.0, 2.0]);
 /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
 /// ```
+///
+/// # See also
+/// - [`modes`](fn@crate::modes): the mode shapes to give as `phi`.
+/// - [`srss`]: combines peak modal responses of well separated modes.
+/// - [`cqc`]: the combination with correlation between modes.
 pub fn participation<T: Float>(
     m: &[T],
     n: usize,
@@ -133,15 +146,26 @@ fn response_scale<T: Float>(r: &[T]) -> Result<T, Error<T>> {
 /// Returns `sqrt(sum r_i^2)`, scaling by the largest magnitude before squaring.
 /// Responses must be nonempty and finite; signed responses are accepted.
 ///
+/// # Usage
+/// Use it for peak modal responses of well separated frequencies; for close frequencies
+/// use [`cqc`]. `r` holds one finite peak per mode, all of one quantity in one unit.
+/// The scaling avoids overflow and underflow of the squares, also in `f32`.
+/// A common mistake is to combine modal displacements and then derive forces from the sum;
+/// combine each quantity itself.
+///
 /// # Errors
 /// Returns `InvalidInput` named `r` for empty or nonfinite responses.
 ///
-/// # Example
+/// # Examples
 /// ```
-/// use ricemath_dynamics::modal::srss;
+/// use ricemath_dynamics::srss;
 /// assert_eq!(srss(&[3.0_f64, 4.0])?, 5.0);
 /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
 /// ```
+///
+/// # See also
+/// - [`cqc`]: includes the correlation between modes.
+/// - [`participation`]: the factor and effective mass of each mode.
 pub fn srss<T: Float>(r: &[T]) -> Result<T, Error<T>> {
     let big = response_scale(r)?;
     if big == T::ZERO {
@@ -159,15 +183,24 @@ pub fn srss<T: Float>(r: &[T]) -> Result<T, Error<T>> {
 /// `8 zeta^2 (1+beta) beta^1.5 / ((1-beta^2)^2 + 4 zeta^2 beta (1+beta)^2)`.
 /// Both inputs must be finite and strictly positive.
 ///
+/// # Usage
+/// Use it to see how strongly two modes couple; for the combined response use [`cqc`].
+/// `beta` is a frequency ratio (> 0, dimensionless) and `zeta` the one damping ratio of
+/// both modes (> 0). Do not give a frequency difference as `beta`, or percent as `zeta`.
+///
 /// # Errors
 /// Returns `InvalidInput` named `beta` or `zeta` for an invalid input, in that order.
 ///
-/// # Example
+/// # Examples
 /// ```
-/// use ricemath_dynamics::modal::cqc_correlation;
+/// use ricemath_dynamics::cqc_correlation;
 /// assert_eq!(cqc_correlation(1.0_f64, 0.05)?, 1.0);
 /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
 /// ```
+///
+/// # See also
+/// - [`cqc`]: applies this coefficient to every pair of modes.
+/// - [`srss`]: the combination that takes the modes as uncorrelated.
 pub fn cqc_correlation<T: Float>(beta: T, zeta: T) -> Result<T, Error<T>> {
     check_positive("beta", beta)?;
     check_positive("zeta", zeta)?;
@@ -184,15 +217,27 @@ fn correlation<T: Float>(beta: T, zeta: T) -> T {
 /// Responses must be nonempty and finite. Frequencies must have the same length,
 /// be finite and strictly positive; damping `zeta` must be finite and positive.
 ///
+/// # Usage
+/// Use it for peak modal responses with close frequencies; [`srss`] is enough for well
+/// separated ones. Keep the signs of `r`: they change the cross terms.
+/// `r`: finite peaks in one unit; `omega`: > 0, same length and order (all in one unit);
+/// `zeta`: one ratio > 0 for all modes. The scaling avoids overflow, also in `f32`.
+/// A common mistake is to give `omega^2` from [`modes`](fn@crate::modes) as `omega`.
+///
 /// # Errors
 /// Returns `InvalidInput` named `r`, `omega` or `zeta` for invalid inputs, in that order.
 ///
-/// # Example
+/// # Examples
 /// ```
-/// use ricemath_dynamics::modal::cqc;
+/// use ricemath_dynamics::cqc;
 /// assert_eq!(cqc(&[3.0_f64], &[2.0], 0.05)?, 3.0);
 /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
 /// ```
+///
+/// # See also
+/// - [`srss`]: the combination without correlation.
+/// - [`cqc_correlation`]: the coefficient of one pair of modes.
+/// - [`participation`]: the factor and effective mass of each mode.
 pub fn cqc<T: Float>(r: &[T], omega: &[T], zeta: T) -> Result<T, Error<T>> {
     let big = response_scale(r)?;
     if omega.len() != r.len() {
