@@ -57,7 +57,7 @@ fn rows(text: &str) -> Vec<Row> {
     let row = |l: &str| {
         let f: Vec<&str> = l.split('\t').collect();
         let key = if matches!(f[0], "sdof" | "newmark") {
-            format!("sdof {}", f[1])
+            format!("{} {}", f[0], f[1])
         } else {
             f[0].into()
         };
