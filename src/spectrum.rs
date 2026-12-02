@@ -358,8 +358,14 @@ pub fn constant_ductility_spectrum<T: Float>(
     check_positive("dt", dt)?;
     check_nonnegative("zeta", zeta)?;
     check_mu(mu)?;
-    check_ductility(hardening, dt, ag, work)?;
+    check_finite("hardening", hardening)?;
+    if hardening < T::ZERO || hardening > T::ONE {
+        return Err(invalid("hardening", "must be in [0, 1]"));
+    }
     check_periods(periods)?;
+    if work.len() < ag.len() {
+        return Err(invalid("work", "must have one row per sample"));
+    }
     if out.len() < periods.len() {
         return Err(invalid("out", "must have one row per period"));
     }
