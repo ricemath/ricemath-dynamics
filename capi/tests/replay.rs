@@ -309,6 +309,15 @@ fn record<T: Float>(r: &Row, n: usize) -> Vec<T> {
                 .map(|s| T::from_f64(s.parse().unwrap())).collect())
         }).unwrap_or_default()
 }
+macro_rules! check {
+    ($r:ident, $at:ident, $d:ident, $value:expr, $len:expr, $names:expr, |$o:ident, $dp:ident| $call:expr) => {{
+        let value = $value;
+        go_sized(($at, &$r.key, &$names, &$r.error), value, $d, $len, |$o, $dp| {
+            // SAFETY: inputs and output have the declared lengths; detail may be null.
+            unsafe { $call }
+        });
+    }};
+}
 macro_rules! slices {
     ($name:ident, $t:ident, $nm:ident, $cd:ident, $pe:ident, $pp:ident,
         $rs:ident, $mo:ident, $pa:ident, $sr:ident, $cq:ident) => {
@@ -321,56 +330,48 @@ macro_rules! slices {
             let s = CSdof { omega: x(0), zeta: x(1) };
             let sys = || Sdof::new(x(0), x(1));
             let (ni, dt, ii) = if r.key.starts_with("newmark") { (7, 4, 5) } else { (5, 2, 3) };
+            let dt = x(dt);
             let p = record::<$t>(r, count(ni));
             let init = [x(ii), x(ii + 1)];
             let mut out = vec![[<$t>::from_f64(MARK); 3]; p.len()];
-            macro_rules! check {
-                ($value:expr, $len:expr, [$($param:literal),*], |$o:ident| $call:expr) => {{
-                    let value = $value;
-                    go_sized((at, &r.key, &[$($param),*], &r.error), value, d, $len, |$o, dp| {
-                        // SAFETY: inputs and output have the declared lengths; detail may be null.
-                        unsafe { $call }
-                    });
-                }};
-            }
             match r.key.as_str() {
-                "newmark average" | "newmark linear" => check!(sys().and_then(|s| core::newmark(&s, x(2), x(3), x(4), &p, init, &mut out)).map(|()| out.into_iter().flatten().collect()), p.len()*3,
-                    ["sys", "gamma", "beta", "dt", "p", "n", "init", "out"], |o| $nm(&s, x(2), x(3), dt, p.as_ptr(), p.len(), &init, o.cast(), dp)),
+                "newmark average" | "newmark linear" => check!(r, at, d, sys().and_then(|s| core::newmark(&s, x(2), x(3), x(4), &p, init, &mut out)).map(|()| out.into_iter().flatten().collect()), p.len()*3,
+                    ["sys", "gamma", "beta", "dt", "p", "n", "init", "out"], |o, dp| $nm(&s, x(2), x(3), dt, p.as_ptr(), p.len(), &init, o.cast(), dp)),
                 "central_difference" | "piecewise_exact" => {
-                    let (f, c) = if r.key == "central_difference" { (core::central_difference::<$t>, $cd as unsafe extern "C" fn(_,_,_,_,_,_,_)->_) } else { (core::piecewise_exact::<$t>, $pe as unsafe extern "C" fn(_,_,_,_,_,_,_)->_) };
-                    check!(sys().and_then(|s| f(&s, dt, &p, init, &mut out)).map(|()| out.into_iter().flatten().collect()), p.len()*3,
-                        ["sys", "dt", "p", "n", "init", "out"], |o| c(&s, dt, p.as_ptr(), p.len(), &init, o.cast(), dp));
+                    let (f, c): (HistoryCore<$t>, HistoryC<$t>) = if r.key == "central_difference" { (core::central_difference::<$t>, $cd) } else { (core::piecewise_exact::<$t>, $pe) };
+                    check!(r, at, d, sys().and_then(|s| f(&s, dt, &p, init, &mut out)).map(|()| out.into_iter().flatten().collect()), p.len()*3,
+                        ["sys", "dt", "p", "n", "init", "out"], |o, dp| c(&s, dt, p.as_ptr(), p.len(), &init, o.cast(), dp));
                 }
                 "piecewise_peak" => {
                     let p = record::<$t>(r, count(3));
-                    check!(sys().and_then(|s| core::piecewise_peak(&s, x(2), &p)).map(|v| vec![v]), 1,
-                        ["sys", "dt", "p", "n", "out"], |o| $pp(&s, x(2), p.as_ptr(), p.len(), o, dp));
+                    check!(r, at, d, sys().and_then(|s| core::piecewise_peak(&s, x(2), &p)).map(|v| vec![v]), 1,
+                        ["sys", "dt", "p", "n", "out"], |o, dp| $pp(&s, x(2), p.as_ptr(), p.len(), o, dp));
                 }
                 "response_spectrum" => {
                     let p = record::<$t>(r, count(2)); let periods = [x(3)]; let mut out = [[<$t>::ZERO; 3]];
-                    check!(core::response_spectrum(&p, x(0), x(1), &periods, &mut out).map(|()| out.into_iter().flatten().collect()), 3,
-                        ["ag", "ag_len", "dt", "zeta", "periods", "periods_len", "out"], |o| $rs(p.as_ptr(), p.len(), x(0), x(1), periods.as_ptr(), 1, o.cast(), dp));
+                    check!(r, at, d, core::response_spectrum(&p, x(0), x(1), &periods, &mut out).map(|()| out.into_iter().flatten().collect()), 3,
+                        ["ag", "ag_len", "dt", "zeta", "periods", "periods_len", "out"], |o, dp| $rs(p.as_ptr(), p.len(), x(0), x(1), periods.as_ptr(), 1, o.cast(), dp));
                 }
                 "modes" => {
                     let n = count(0); let nn = n*n; let k = &args[1..1+nn]; let m = &args[1+nn..];
                     let mut values = vec![<$t>::ZERO; n]; let mut phi = vec![<$t>::ZERO; nn]; let mut work = vec![<$t>::ZERO; core::modes_work_len(n)];
-                    check!(core::modes(k, m, n, &mut values, &mut phi, &mut work).map(|()| { values.extend(phi); values }), n+nn,
-                        ["k", "m", "n", "omega2", "phi", "work"], |o| {
+                    check!(r, at, d, core::modes(k, m, n, &mut values, &mut phi, &mut work).map(|()| { values.extend(phi); values }), n+nn,
+                        ["k", "m", "n", "omega2", "phi", "work"], |o, dp| {
                             let mut work = vec![<$t>::from_f64(MARK); core::modes_work_len(n)];
                             $mo(k.as_ptr(), m.as_ptr(), n, o, o.add(n), work.as_mut_ptr(), dp)
                         });
                 }
                 "participation" => {
                     let n = count(0); let (m, rest) = args[1..].split_at(n*n); let (phi, iota) = rest.split_at(n);
-                    check!(core::participation(m, n, phi, iota).map(|v| v.to_vec()), 2,
-                        ["m", "n", "phi", "iota", "out"], |o| $pa(m.as_ptr(), n, phi.as_ptr(), iota.as_ptr(), o.cast(), dp));
+                    check!(r, at, d, core::participation(m, n, phi, iota).map(|v| v.to_vec()), 2,
+                        ["m", "n", "phi", "iota", "out"], |o, dp| $pa(m.as_ptr(), n, phi.as_ptr(), iota.as_ptr(), o.cast(), dp));
                 }
-                "srss" => check!(core::srss(&args).map(|v| vec![v]), 1,
-                    ["r", "n", "out"], |o| $sr(args.as_ptr(), args.len(), o, dp)),
+                "srss" => check!(r, at, d, core::srss(&args).map(|v| vec![v]), 1,
+                    ["r", "n", "out"], |o, dp| $sr(args.as_ptr(), args.len(), o, dp)),
                 "cqc" => {
-                    let (r, omega) = args[2..].split_at(count(1));
-                    check!(core::cqc(r, omega, x(0)).map(|v| vec![v]), 1,
-                        ["r", "r_len", "omega", "omega_len", "zeta", "out"], |o| $cq(r.as_ptr(), r.len(), omega.as_ptr(), omega.len(), x(0), o, dp));
+                    let (responses, omega) = args[2..].split_at(count(1));
+                    check!(r, at, d, core::cqc(responses, omega, x(0)).map(|v| vec![v]), 1,
+                        ["r", "r_len", "omega", "omega_len", "zeta", "out"], |o, dp| $cq(responses.as_ptr(), responses.len(), omega.as_ptr(), omega.len(), x(0), o, dp));
                 }
                 _ => unreachable!(),
             }
@@ -383,7 +384,8 @@ slices!(slices_f32, f32, rm_dynamics_newmark_f32, rm_dynamics_central_difference
 #[test]
 fn replay_slices_and_account_for_all_named_rows() {
     let mut diffs = Vec::new();
-    for (file, text, run) in [("f64", F64_ROWS, slices_f64 as RunSlices), ("f32", F32_ROWS, slices_f32 as RunSlices)] {
+    let files: [(&str, &str, RunSlices); 2] = [("f64", F64_ROWS, slices_f64), ("f32", F32_ROWS, slices_f32)];
+    for (file, text, run) in files {
         let mut counts: BTreeMap<String, (usize, usize)> = BTreeMap::new();
         let (mut skipped, mut replayed, mut errors, mut scalar) = (0, 0, 0, 0);
         for r in rows(text) {
@@ -407,3 +409,6 @@ fn replay_slices_and_account_for_all_named_rows() {
     assert!(diffs.is_empty(), "{} differences:\n{}", diffs.len(), diffs.iter().take(20).cloned().collect::<Vec<_>>().join("\n"));
 }
 type RunSlices = fn(&Row, &str, &mut Vec<String>);
+
+type HistoryCore<T> = fn(&Sdof<T>, T, &[T], [T; 2], &mut [[T; 3]]) -> Result<(), Error<T>>;
+type HistoryC<T> = unsafe extern "C" fn(*const CSdof<T>, T, *const T, usize, *const [T; 2], *mut [T; 3], *mut Detail) -> i32;
