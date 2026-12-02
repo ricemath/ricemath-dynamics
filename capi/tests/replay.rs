@@ -17,6 +17,7 @@ const SLOTS: usize = 5;
 /// Per function: the error names with the 0-based position in the C parameter list (`name:position`)
 /// and the minimum rows and error rows, the same in both files. Kind numbers: `InvalidInput` 1,
 /// `Unstable` 2, `NotPositiveDefinite` 3, `NotConverged` 4; a position adds `256 * (position + 1)`.
+#[rustfmt::skip]
 const TABLE: [(&str, &str, usize, usize); 13] = [
     ("sdof mks", "m:0 k:1 c:2", 36, 4),
     ("sdof period", "period:0 zeta:1", 6, 2),
@@ -24,19 +25,9 @@ const TABLE: [(&str, &str, usize, usize); 13] = [
     ("harmonic_response", "zeta:0 r:1", 279, 4),
     ("resonance_peak", "zeta:0", 15, 1),
     ("step_response", "omega:0 zeta:0 t:1", 49, 1),
-    (
-        "rectangular_pulse_response",
-        "omega:0 zeta:0 td:1 t:2",
-        97,
-        1,
-    ),
+    ("rectangular_pulse_response", "omega:0 zeta:0 td:1 t:2", 97, 1),
     ("ramp_step_response", "omega:0 zeta:0 tr:1 t:2", 97, 1),
-    (
-        "rayleigh_coefficients",
-        "omega_i:0 omega_j:1 zeta_i:2 zeta_j:3",
-        14,
-        4,
-    ),
+    ("rayleigh_coefficients", "omega_i:0 omega_j:1 zeta_i:2 zeta_j:3", 14, 4),
     ("rayleigh_ratio", "a0:0 a1:1 omega:2", 4, 1),
     ("zeta_from_decay", "u_first:0 u_last:1 cycles:2", 8, 3),
     ("zeta_from_half_power", "f1:0 f2:1", 7, 3),
@@ -83,22 +74,21 @@ fn n(r: &Row, i: usize) -> u32 {
     u32::try_from(format!("{v}").parse::<usize>().unwrap_or(0)).unwrap_or(0)
 }
 
-/// A detail filled with other data than zero, so a call that leaves it alone is seen.
-fn dirty() -> Detail {
+/// A detail filled with `byte` in every byte (0x55: other data than zero, so a call that leaves it
+/// alone is seen).
+fn filled(byte: u8) -> Detail {
     // SAFETY: the detail holds only integers and floats; every byte pattern is valid.
-    unsafe { core::mem::transmute([0x55u8; size_of::<Detail>()]) }
-}
-fn zero() -> Detail {
-    // SAFETY: the detail holds only integers and floats; all zero is valid.
-    unsafe { core::mem::zeroed() }
+    unsafe { core::mem::transmute([byte; size_of::<Detail>()]) }
 }
 
 /// The error name as the `error` column writes it, and the code that the table gives (not the
 /// lookup of the library).
 fn expected<T>(key: &str, e: &Error<T>) -> (String, Result<i32, String>) {
+    let kind = |name: &str, code| (name.to_string(), Ok(code));
     match e {
         Error::InvalidInput { name, .. } => {
-            let pos = TABLE.iter().find(|t| t.0 == key).and_then(|t| {
+            let find = |t: &&(&str, &str, usize, usize)| t.0 == key;
+            let pos = TABLE.iter().find(find).and_then(|t| {
                 t.1.split(' ')
                     .find_map(|e| e.strip_prefix(name)?.strip_prefix(':'))
             });
@@ -107,25 +97,24 @@ fn expected<T>(key: &str, e: &Error<T>) -> (String, Result<i32, String>) {
                 .map(|p| 1 + 256 * (p + 1));
             (
                 format!("InvalidInput:{name}"),
-                code.ok_or(format!("the name {name} is not in the table")),
+                code.ok_or(format!("{name} is not in the table")),
             )
         }
-        Error::Unstable { .. } => ("Unstable".into(), Ok(2)),
-        Error::NotPositiveDefinite { .. } => ("NotPositiveDefinite".into(), Ok(3)),
-        Error::NotConverged { .. } => ("NotConverged".into(), Ok(4)),
+        Error::Unstable { .. } => kind("Unstable", 2),
+        Error::NotPositiveDefinite { .. } => kind("NotPositiveDefinite", 3),
+        Error::NotConverged { .. } => kind("NotConverged", 4),
         _ => ("unknown".into(), Err("an unknown error variant".into())),
     }
 }
 fn bits_of<T: Float>(v: &[T]) -> Vec<u64> {
-    (0..SLOTS)
-        .map(|i| {
-            v.get(i)
-                .copied()
-                .unwrap_or(T::from_f64(MARK))
-                .to_f64()
-                .to_bits()
-        })
-        .collect()
+    let at = |i| {
+        v.get(i)
+            .copied()
+            .unwrap_or(T::from_f64(MARK))
+            .to_f64()
+            .to_bits()
+    };
+    (0..SLOTS).map(at).collect()
 }
 
 /// Calls the C function through `call` and compares it with the core result `core`. Each
@@ -137,13 +126,13 @@ fn go<T: Float>(
     call: impl Fn(*mut [T; SLOTS], *mut Detail) -> i32,
 ) {
     let marker = [T::from_f64(MARK); SLOTS];
-    let (mut out, mut detail) = (marker, dirty());
+    let (mut out, mut detail) = (marker, filled(0x55));
     let status = call(&raw mut out, &raw mut detail);
     let got = bits_of(&out);
     let mut bad = |what: String| diffs.push(format!("{at}: {what}"));
     match core {
         Ok(v) => {
-            if error_column != "-" || status != 0 || detail != zero() || got != bits_of(&v) {
+            if error_column != "-" || status != 0 || detail != filled(0) || got != bits_of(&v) {
                 bad(format!(
                     "value: status {status}, bits {got:?}, want {:?}",
                     bits_of(&v)
@@ -154,7 +143,7 @@ fn go<T: Float>(
             let (name, want) = expected(key, &e);
             if name != error_column {
                 bad(format!(
-                    "the core error {name} differs from the column {error_column}"
+                    "core error {name} differs from the column {error_column}"
                 ));
             }
             if want != Ok(status) {
@@ -197,15 +186,11 @@ fn mks<T: Float>(r: &Row, at: &str, d: &mut Vec<String>, make: Make<T>, gets: [G
     };
     let s = CSdof { omega, zeta };
     for (get, v) in gets.into_iter().zip(values) {
-        go(
-            (at, "sdof mks", &["sys", "out"], "-"),
-            Ok(vec![v]),
-            d,
-            |o, dp| {
-                // SAFETY: valid system, output buffer and detail.
-                unsafe { get(&raw const s, o.cast(), dp) }
-            },
-        );
+        let id = (at, "sdof mks", &["sys", "out"][..], "-");
+        // SAFETY: valid system, output buffer and detail.
+        go(id, Ok(vec![v]), d, |o, dp| unsafe {
+            get(&raw const s, o.cast(), dp)
+        });
     }
 }
 
@@ -244,13 +229,6 @@ macro_rules! ops {
         $c1:ident $c1b:ident $c2:ident $c2b:ident $c3:ident $c3b:ident) => {
         mks::<$t>($r, $at, $d, pick!($t, $c1, $c1b), [pick!($t, $c2, $c2b), pick!($t, $c3, $c3b)])
     };
-    (@period $t:ident, $r:ident, $at:ident, $d:ident, $key:literal, $c:ident $cb:ident) => {{
-        let core = Sdof::from_period(a::<$t>($r, 0), a::<$t>($r, 1)).map(|s| vec![s.omega, s.zeta]);
-        go(($at, $key, &["period", "zeta", "out"], &$r.error), core, $d, |o, dp| {
-            // SAFETY: valid output buffer and detail.
-            unsafe { pick!($t, $c, $cb)(a::<$t>($r, 0), a::<$t>($r, 1), o.cast(), dp) }
-        });
-    }};
     (@direct $t:ident, $r:ident, $at:ident, $d:ident, $key:literal, $core:path, $c:ident $cb:ident,
         $names:expr, [$($k:ident $i:literal),*], $wrap:expr) => {{
         let core = $core($(arg!($k, $t, $r, $i)),*).map($wrap);
@@ -274,7 +252,8 @@ ops! {
     "sdof mks" => mks [rm_dynamics_sdof_from_mass_stiffness rm_dynamics_sdof_from_mass_stiffness_f32
         rm_dynamics_sdof_period rm_dynamics_sdof_period_f32
         rm_dynamics_sdof_damped_omega rm_dynamics_sdof_damped_omega_f32];
-    "sdof period" => period [rm_dynamics_sdof_from_period rm_dynamics_sdof_from_period_f32];
+    "sdof period" => direct [Sdof::from_period, rm_dynamics_sdof_from_period rm_dynamics_sdof_from_period_f32,
+        ["period", "zeta", "out"], [a 0, a 1], |s| vec![s.omega, s.zeta]];
     "free_response" => system [free_response, rm_dynamics_free_response rm_dynamics_free_response_f32,
         ["sys", "u0", "v0", "t", "out"], [2, 3, 4], |v| v.to_vec()];
     "step_response" => system [pulse::step_response, rm_dynamics_step_response rm_dynamics_step_response_f32,
