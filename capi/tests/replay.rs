@@ -371,11 +371,11 @@ macro_rules! slices {
                 let mut out = vec![[<$t>::from_f64(MARK); 3]; p.len()];
                 if r.key.starts_with("newmark") {
                     check!(r, at, d, sys().and_then(|s| core::newmark(&s, x(2), x(3), dt, &p, init, &mut out)).map(|()| out.into_iter().flatten().collect()), p.len()*3,
-                        ["sys", "gamma", "beta", "dt", "p", "n", "init", "out"], |o, dp| $nm(&s, x(2), x(3), dt, p.as_ptr(), p.len(), &init, o.cast(), dp));
+                        ["sys", "gamma", "beta", "dt", "p", "n", "init", "out"], |o, dp| { let p = p.clone(); let initial = init; $nm(&s, x(2), x(3), dt, p.as_ptr(), p.len(), &initial, o.cast(), dp) });
                 } else {
                     let (f, c): (HistoryCore<$t>, HistoryC<$t>) = if r.key == "central_difference" { (core::central_difference::<$t>, $cd) } else { (core::piecewise_exact::<$t>, $pe) };
                     check!(r, at, d, sys().and_then(|s| f(&s, dt, &p, init, &mut out)).map(|()| out.into_iter().flatten().collect()), p.len()*3,
-                        ["sys", "dt", "p", "n", "init", "out"], |o, dp| c(&s, dt, p.as_ptr(), p.len(), &init, o.cast(), dp));
+                        ["sys", "dt", "p", "n", "init", "out"], |o, dp| { let p = p.clone(); let initial = init; c(&s, dt, p.as_ptr(), p.len(), &initial, o.cast(), dp) });
                 }
             }
             fn spectrum_peak(r: &Row, at: &str, d: &mut Vec<String>) {
@@ -385,11 +385,11 @@ macro_rules! slices {
                 if peak {
                     let s = CSdof { omega: x(0), zeta: x(1) };
                     check!(r, at, d, Sdof::new(x(0), x(1)).and_then(|s| core::piecewise_peak(&s, x(2), &p)).map(|v| vec![v]), 1,
-                        ["sys", "dt", "p", "n", "out"], |o, dp| $pp(&s, x(2), p.as_ptr(), p.len(), o, dp));
+                        ["sys", "dt", "p", "n", "out"], |o, dp| { let p = p.clone(); $pp(&s, x(2), p.as_ptr(), p.len(), o, dp) });
                 } else {
                     let periods = [x(3)]; let mut out = [[<$t>::ZERO; 3]];
                     check!(r, at, d, core::response_spectrum(&p, x(0), x(1), &periods, &mut out).map(|()| out.into_iter().flatten().collect()), 3,
-                        ["ag", "ag_len", "dt", "zeta", "periods", "periods_len", "out"], |o, dp| $rs(p.as_ptr(), p.len(), x(0), x(1), periods.as_ptr(), 1, o.cast(), dp));
+                        ["ag", "ag_len", "dt", "zeta", "periods", "periods_len", "out"], |o, dp| { let p = p.clone(); let periods = [x(3)]; $rs(p.as_ptr(), p.len(), x(0), x(1), periods.as_ptr(), 1, o.cast(), dp) });
                 }
             }
             fn combinations(r: &Row, at: &str, d: &mut Vec<String>) {
@@ -402,6 +402,7 @@ macro_rules! slices {
                         let mut values = vec![<$t>::ZERO; n]; let mut phi = vec![<$t>::ZERO; nn]; let mut work = vec![<$t>::ZERO; core::modes_work_len(n)];
                         check!(r, at, d, core::modes(k, m, n, &mut values, &mut phi, &mut work).map(|()| { values.extend(phi); values }), n+nn,
                             ["k", "m", "n", "omega2", "phi", "work"], |o, dp| {
+                                let k = k.to_vec(); let m = m.to_vec();
                                 let mut work = vec![<$t>::from_f64(MARK); core::modes_work_len(n)];
                                 $mo(k.as_ptr(), m.as_ptr(), n, o, o.add(n), work.as_mut_ptr(), dp)
                             });
@@ -409,14 +410,14 @@ macro_rules! slices {
                     "participation" => {
                         let n = count(0); let (m, rest) = args[1..].split_at(n*n); let (phi, iota) = rest.split_at(n);
                         check!(r, at, d, core::participation(m, n, phi, iota).map(|v| v.to_vec()), 2,
-                            ["m", "n", "phi", "iota", "out"], |o, dp| $pa(m.as_ptr(), n, phi.as_ptr(), iota.as_ptr(), o.cast(), dp));
+                            ["m", "n", "phi", "iota", "out"], |o, dp| { let m = m.to_vec(); let phi = phi.to_vec(); let iota = iota.to_vec(); $pa(m.as_ptr(), n, phi.as_ptr(), iota.as_ptr(), o.cast(), dp) });
                     }
                     "srss" => check!(r, at, d, core::srss(&args).map(|v| vec![v]), 1,
-                        ["r", "n", "out"], |o, dp| $sr(args.as_ptr(), args.len(), o, dp)),
+                        ["r", "n", "out"], |o, dp| { let args = args.clone(); $sr(args.as_ptr(), args.len(), o, dp) }),
                     "cqc" => {
                         let (responses, omega) = args[2..].split_at(count(1));
                         check!(r, at, d, core::cqc(responses, omega, x(0)).map(|v| vec![v]), 1,
-                            ["r", "r_len", "omega", "omega_len", "zeta", "out"], |o, dp| $cq(responses.as_ptr(), responses.len(), omega.as_ptr(), omega.len(), x(0), o, dp));
+                            ["r", "r_len", "omega", "omega_len", "zeta", "out"], |o, dp| { let responses = responses.to_vec(); let omega = omega.to_vec(); $cq(responses.as_ptr(), responses.len(), omega.as_ptr(), omega.len(), x(0), o, dp) });
                     }
                     _ => unreachable!(),
                 }
