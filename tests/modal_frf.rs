@@ -43,7 +43,10 @@ fn replay<T: Float>(text: &str) {
         let (e, tail) = a[3..].split_at(n.max(1));
         let (phi, tail) = tail.split_at(n.max(1).pow(2));
         let (gamma, force) = tail.split_at(n.max(1));
-        let mut out = vec![[T::ONE; 2]; n + 1];
+        let e = &e[..if f[2] == "short_e" { 0 } else { e.len() }];
+        let phi = &phi[..if f[2] == "short_phi" { 0 } else { phi.len() }];
+        let force = &force[..if f[2] == "short_load" { 0 } else { force.len() }];
+        let mut out = vec![[T::ONE; 2]; if f[2] == "short_out" { 0 } else { n + 1 }];
         let result = if f[0] == "modal_force_frf" {
             force_frf(e, phi, n, a[1], force, a[2], &mut out)
         } else {
