@@ -261,7 +261,9 @@ pub struct MdofMatrices<'a, T> {
 /// [`newmark_mdof`].
 #[must_use]
 pub const fn newmark_mdof_work_len(n: usize) -> usize {
-    n.saturating_mul(n).saturating_mul(2).saturating_add(n.saturating_mul(2))
+    n.saturating_mul(n)
+        .saturating_mul(2)
+        .saturating_add(n.saturating_mul(2))
 }
 
 /// Average-acceleration Newmark for `M a + C v + K u = p`.
@@ -299,7 +301,9 @@ pub fn newmark_mdof<T: Float>(
     work: &mut [T],
     out: &mut [T],
 ) -> Result<(), Error<T>> {
-    let nn = n.checked_mul(n).filter(|_| n > 0 && newmark_mdof_work_len(n) < usize::MAX)
+    let nn = n
+        .checked_mul(n)
+        .filter(|_| n > 0 && newmark_mdof_work_len(n) < usize::MAX)
         .ok_or_else(|| invalid("n", "invalid matrix order"))?;
     let MdofMatrices { m, c, k } = matrices;
     for (name, matrix) in [("m", m), ("c", c), ("k", k)] {
@@ -316,13 +320,22 @@ pub fn newmark_mdof<T: Float>(
     if p.is_empty() || p.len() % n != 0 {
         return Err(invalid("p", "must contain complete nonempty rows"));
     }
-    for &value in p { check_finite("p", value)?; }
+    for &value in p {
+        check_finite("p", value)?;
+    }
     let [u0, v0] = init;
     mdof_input("u0", u0, n)?;
     mdof_input("v0", v0, n)?;
-    let work = work.get_mut(..newmark_mdof_work_len(n)).ok_or_else(|| invalid("work", "too short"))?;
-    let len = p.len().checked_mul(3).ok_or_else(|| invalid("out", "too large"))?;
-    let out = out.get_mut(..len).ok_or_else(|| invalid("out", "too short"))?;
+    let work = work
+        .get_mut(..newmark_mdof_work_len(n))
+        .ok_or_else(|| invalid("work", "too short"))?;
+    let len = p
+        .len()
+        .checked_mul(3)
+        .ok_or_else(|| invalid("out", "too large"))?;
+    let out = out
+        .get_mut(..len)
+        .ok_or_else(|| invalid("out", "too short"))?;
     let (mass, rest) = work.split_at_mut(nn);
     let (effective, rest) = rest.split_at_mut(nn);
     let (rhs, acc) = rest.split_at_mut(n);
@@ -335,17 +348,33 @@ pub fn newmark_mdof<T: Float>(
     }
     mdof_factor(mass, n)?;
     mdof_factor(effective, n)?;
-    for (((slot, &load), kr), cr) in acc.iter_mut().zip(p).zip(k.chunks_exact(n)).zip(c.chunks_exact(n)) {
+    for (((slot, &load), kr), cr) in acc
+        .iter_mut()
+        .zip(p)
+        .zip(k.chunks_exact(n))
+        .zip(c.chunks_exact(n))
+    {
         *slot = load - mdof_dot(cr, v0) - mdof_dot(kr, u0);
     }
     mdof_solve(mass, n, acc);
     let (first, remaining) = out.split_at_mut(3 * n);
-    for (slot, &value) in first.iter_mut().zip(u0.iter().chain(v0).chain(acc.iter())) { *slot = value; }
+    for (slot, &value) in first.iter_mut().zip(u0.iter().chain(v0).chain(acc.iter())) {
+        *slot = value;
+    }
     let mut previous: &[T] = first;
-    for (load, row) in p.chunks_exact(n).skip(1).zip(remaining.chunks_exact_mut(3 * n)) {
+    for (load, row) in p
+        .chunks_exact(n)
+        .skip(1)
+        .zip(remaining.chunks_exact_mut(3 * n))
+    {
         let (u, rest) = previous.split_at(n);
         let (v, a) = rest.split_at(n);
-        for (((slot, &force), mr), cr) in rhs.iter_mut().zip(load).zip(m.chunks_exact(n)).zip(c.chunks_exact(n)) {
+        for (((slot, &force), mr), cr) in rhs
+            .iter_mut()
+            .zip(load)
+            .zip(m.chunks_exact(n))
+            .zip(c.chunks_exact(n))
+        {
             let mut force = force;
             for ((((&mv, &cv), &uj), &vj), &aj) in mr.iter().zip(cr).zip(u).zip(v).zip(a) {
                 force = force + mv * (b * uj + d * vj + aj) + cv * (e * uj + vj);
@@ -366,13 +395,21 @@ pub fn newmark_mdof<T: Float>(
 }
 
 fn mdof_input<T: Float>(name: &'static str, a: &[T], len: usize) -> Result<(), Error<T>> {
-    if a.len() != len { return Err(invalid(name, "incorrect length")); }
-    for &v in a { check_finite(name, v)?; }
+    if a.len() != len {
+        return Err(invalid(name, "incorrect length"));
+    }
+    for &v in a {
+        check_finite(name, v)?;
+    }
     Ok(())
 }
-fn mdof_get<T: Float>(a: &[T], i: usize) -> T { a.get(i).copied().unwrap_or(T::ZERO) }
+fn mdof_get<T: Float>(a: &[T], i: usize) -> T {
+    a.get(i).copied().unwrap_or(T::ZERO)
+}
 fn mdof_put<T: Float>(a: &mut [T], i: usize, value: T) {
-    if let Some(slot) = a.get_mut(i) { *slot = value; }
+    if let Some(slot) = a.get_mut(i) {
+        *slot = value;
+    }
 }
 fn mdof_dot<T: Float>(a: &[T], b: &[T]) -> T {
     a.iter().zip(b).fold(T::ZERO, |sum, (&a, &b)| sum + a * b)
@@ -381,13 +418,19 @@ fn mdof_factor<T: Float>(a: &mut [T], n: usize) -> Result<(), Error<T>> {
     for j in 0..n {
         for i in j..n {
             let mut sum = T::ZERO;
-            for r in 0..j { sum = sum + mdof_get(a, i*n+r) * mdof_get(a, j*n+r); }
-            let value = mdof_get(a, i*n+j) - sum;
+            for r in 0..j {
+                sum = sum + mdof_get(a, i * n + r) * mdof_get(a, j * n + r);
+            }
+            let value = mdof_get(a, i * n + j) - sum;
             let value = if i == j {
-                if value <= T::ZERO || value.is_nan() { return Err(Error::NotPositiveDefinite { column: j }); }
+                if value <= T::ZERO || value.is_nan() {
+                    return Err(Error::NotPositiveDefinite { column: j });
+                }
                 value.sqrt()
-            } else { value / mdof_get(a, j*n+j) };
-            mdof_put(a, i*n+j, value);
+            } else {
+                value / mdof_get(a, j * n + j)
+            };
+            mdof_put(a, i * n + j, value);
         }
     }
     Ok(())
@@ -395,12 +438,16 @@ fn mdof_factor<T: Float>(a: &mut [T], n: usize) -> Result<(), Error<T>> {
 fn mdof_solve<T: Float>(a: &[T], n: usize, x: &mut [T]) {
     for i in 0..n {
         let mut sum = T::ZERO;
-        for j in 0..i { sum = sum + mdof_get(a, i*n+j) * mdof_get(x, j); }
-        mdof_put(x, i, (mdof_get(x, i) - sum) / mdof_get(a, i*n+i));
+        for j in 0..i {
+            sum = sum + mdof_get(a, i * n + j) * mdof_get(x, j);
+        }
+        mdof_put(x, i, (mdof_get(x, i) - sum) / mdof_get(a, i * n + i));
     }
     for i in (0..n).rev() {
         let mut sum = T::ZERO;
-        for j in i+1..n { sum = sum + mdof_get(a, j*n+i) * mdof_get(x, j); }
-        mdof_put(x, i, (mdof_get(x, i) - sum) / mdof_get(a, i*n+i));
+        for j in i + 1..n {
+            sum = sum + mdof_get(a, j * n + i) * mdof_get(x, j);
+        }
+        mdof_put(x, i, (mdof_get(x, i) - sum) / mdof_get(a, i * n + i));
     }
 }
