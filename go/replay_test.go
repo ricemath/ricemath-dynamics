@@ -49,10 +49,7 @@ func (c *replayCase[T]) count(i int) int {
 		return 0
 	}
 	n, e := strconv.ParseUint(strconv.FormatFloat(c.raw[i], 'f', -1, 64), 10, strconv.IntSize-1)
-	if e != nil {
-		return 0
-	}
-	return int(n)
+	return selectValue(int(n), 0, e == nil)
 }
 func (c *replayCase[T]) record(n int) []T { return convert[T](c.rec[:min(n, len(c.rec))]) }
 func (c *replayCase[T]) short() bool {

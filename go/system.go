@@ -37,8 +37,5 @@ func (s *Sdof[T]) Period() T { return fromF64[T](2*math.Pi) / s.Omega }
 // DampedOmega returns Omega sqrt((1-Zeta)(1+Zeta)) in radians per time for
 // Zeta < 1, otherwise zero; it cannot fail for a valid system.
 func (s *Sdof[T]) DampedOmega() T {
-	if s.Zeta < 1 {
-		return s.Omega * sqrt((1-s.Zeta)*(1+s.Zeta))
-	}
-	return 0
+	return selectValue(s.Omega*sqrt((1-s.Zeta)*(1+s.Zeta)), 0, s.Zeta < 1)
 }
