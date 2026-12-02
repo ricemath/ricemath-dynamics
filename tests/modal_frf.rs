@@ -5,8 +5,8 @@ use ricemath_dynamics::{Error, Float, harmonic_response};
 fn properties<T: Float>() {
     let f = T::from_f64;
     for z in [0.0, 0.02, 0.5] {
-        for w in [0.0, 1.0, 1.999, 2.0, 3.0] {
-            if z == 0.0 && w == 2.0 {
+        for (i, w) in [0.0, 1.0, 1.999, 2.0, 3.0].into_iter().enumerate() {
+            if z == 0.0 && i == 3 {
                 continue;
             }
             let mut force = [[T::ZERO; 2]; 2];
