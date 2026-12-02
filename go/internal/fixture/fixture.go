@@ -17,7 +17,7 @@ type Table struct {
 
 // Read skips comment lines and rejects rows with a different field count.
 func Read(path string) (*Table, error) {
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(path) //nolint:gosec // Callers select the trusted fixture path; no user input is accepted.
 	if err != nil {
 		return nil, err
 	}
