@@ -48,11 +48,11 @@ func (c *replayCase[T]) count(i int) int {
 	if i >= len(c.raw) {
 		return 0
 	}
-	v := c.raw[i]
-	if v < 0 || v != math.Trunc(v) || v >= float64(int(^uint(0)>>1)) || math.IsNaN(v) {
+	n, e := strconv.ParseUint(strconv.FormatFloat(c.raw[i], 'f', -1, 64), 10, strconv.IntSize-1)
+	if e != nil {
 		return 0
 	}
-	return int(v)
+	return int(n)
 }
 func (c *replayCase[T]) record(n int) []T { return convert[T](c.rec[:min(n, len(c.rec))]) }
 func (c *replayCase[T]) short() bool {
@@ -108,12 +108,8 @@ func checkReplayCase[T Float](c *replayCase[T]) {
 }
 
 func errorMatches(want string, e error) bool {
-	if strings.HasPrefix(want, "InvalidInput:") {
-		var v *InvalidInputError
-		return errors.As(e, &v) && v.Name == strings.TrimPrefix(want, "InvalidInput:")
-	}
-	sentinel, ok := map[string]error{"Unstable": ErrUnstable, "NotPositiveDefinite": ErrNotPositiveDefinite, "NotConverged": ErrNotConverged}[want]
-	return ok && errors.Is(e, sentinel)
+	var v *InvalidInputError
+	return errors.As(e, &v) && want == "InvalidInput:"+v.Name || errors.Is(e, map[string]error{"Unstable": ErrUnstable, "NotPositiveDefinite": ErrNotPositiveDefinite, "NotConverged": ErrNotConverged}[want]) && e != nil
 }
 
 // replay preserves O: |y-o| <= k*eps*scale and X: |y-x| <= bound+|x-o|.
@@ -128,35 +124,31 @@ func replay[T Float](errorf func(string, ...any), function, method string, f fun
 			continue
 		}
 		report.rows++
-		fail := func(message string) {
-			failures = append(failures, strings.Join(r[:3], " ")+" record="+r[4]+" index="+r[5]+": "+message)
+		check := func(ok bool, message string) {
+			if !ok {
+				failures = append(failures, strings.Join(r[:3], " ")+" record="+r[4]+" index="+r[5]+": "+message)
+			}
 		}
 		values, e := f(&c)
 		if r[6] != "-" {
 			report.errorRows++
-			if !errorMatches(r[6], e) {
-				fail(fmt.Sprintf("want %s, got %v", r[6], e))
-			}
+			check(errorMatches(r[6], e), fmt.Sprintf("want %s, got %v", r[6], e))
 			continue
 		}
 		index := int(number(r[5]))
 		if e != nil || index >= len(values) {
-			fail(fmt.Sprintf("missing value or error %v", e))
+			check(false, fmt.Sprintf("missing value or error %v", e))
 			continue
 		}
 		y, o, scale, k := float64(values[index]), number(r[7]), number(r[8]), number(r[9])
 		bound := k * eps * scale
 		delta := math.Abs(y - o)
 		report.worst = math.Max(report.worst, delta/(eps*scale))
-		if delta > bound || math.IsNaN(y) {
-			fail(fmt.Sprintf("route O got %g oracle %g error %g bound %g", y, o, delta, bound))
-		}
+		check(delta <= bound && !math.IsNaN(y), fmt.Sprintf("route O got %g oracle %g error %g bound %g", y, o, delta, bound))
 		if r[10] != "-" {
 			report.xRows++
 			x := number(r[10])
-			if math.Abs(y-x) > bound+math.Abs(x-o) {
-				fail(fmt.Sprintf("route X got %g x %g", y, x))
-			}
+			check(math.Abs(y-x) <= bound+math.Abs(x-o), fmt.Sprintf("route X got %g x %g", y, x))
 		}
 	}
 	if report.rows == 0 {
