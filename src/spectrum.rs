@@ -226,20 +226,18 @@ pub fn response_spectrum_total<T: Float>(
 }
 
 /// Peak displacement divided by yield displacement `yield_force / omega²`.
-///
 /// # Usage
 /// Pass forces per unit mass, hardening in `[0,1]`, and `ag` sampled every `dt`.
-/// `work` needs at least `ag.len()` rows; extra rows remain unchanged. Uses
-/// average-acceleration bilinear Newmark from rest; the sign of `ag` is immaterial.
+/// Supply `ag.len()` scratch rows; extra rows remain unchanged. Starts from rest.
 /// # Errors
-/// Returns `InvalidInput` for nonpositive or nonfinite `yield_force` or `dt`,
-/// hardening outside `[0,1]`, empty/nonfinite `ag`, or insufficient `work`.
+/// `InvalidInput` for nonpositive/nonfinite yield force or step, invalid hardening,
+/// empty/nonfinite `ag`, or short `work`. Checks precede writes.
 /// # Examples
 /// ```
 /// use ricemath_dynamics::{Sdof, spectrum::ductility_demand};
-/// let mut work = [[0.0; 4]; 2];
-/// assert_eq!(ductility_demand(&Sdof::new(2.0, 0.05)?, 1.0, 0.0,
-///     0.01, &[0.0, 0.0], &mut work)?, 0.0);
+/// let mu = ductility_demand(&Sdof::new(2.0, 0.05)?, 1.0, 0.0,
+///     0.01, &[0.0, 0.0], &mut [[0.0; 4]; 2])?;
+/// assert_eq!(mu, 0.0);
 /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
 /// ```
 /// # See also
@@ -263,23 +261,18 @@ pub fn ductility_demand<T: Float>(
 }
 
 /// Yield force per unit mass for target ductility `mu >= 1`.
-///
 /// # Usage
-/// `work` is scratch space with at least `ag.len()` rows. Let `f0` be the
-/// elastic peak displacement times `omega²`. For `mu=1`, returns `f0`.
-/// Otherwise scans `f0*(1-j/200)`, `j=1..199`, and bisects the first crossing
-/// for 60 halvings or until width <= `4*eps*f0`. No monotonicity is assumed
-/// beyond the selected crossing. Only sample peaks during the record count.
+/// Let `f0=omega²*elastic_peak`. Returns `f0` for `mu=1`; otherwise scans
+/// `f0*(1-j/200)`, `j=1..199`, and bisects the first crossing for 60 halvings
+/// or width <= `4*eps*f0`. Supply `ag.len()` scratch rows. Uses sample peaks.
 /// # Errors
-/// `InvalidInput` for nonfinite `mu` or `mu < 1`, and the same input errors
-/// as [`ductility_demand`]. `NotConverged` for zero elastic response or no
-/// crossing in the scan. Checks inputs before writing scratch space.
+/// `InvalidInput` for nonfinite `mu` or `mu<1`, or inputs rejected by
+/// [`ductility_demand`]. `NotConverged` for zero response or no grid crossing.
 /// # Examples
 /// ```
 /// use ricemath_dynamics::{Sdof, spectrum::yield_strength_for_ductility};
-/// let mut work = [[0.0; 4]; 3];
 /// let fy = yield_strength_for_ductility(&Sdof::new(2.0, 0.05)?, 1.0,
-///     0.0, 0.01, &[0.0, 1.0, 0.0], &mut work)?;
+///     0.0, 0.01, &[0.0, 1.0, 0.0], &mut [[0.0; 4]; 3])?;
 /// assert!(fy > 0.0);
 /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
 /// ```
@@ -321,24 +314,21 @@ pub fn yield_strength_for_ductility<T: Float>(
     Err(Error::NotConverged { sweeps: 199 })
 }
 
-/// Constant-ductility spectrum: `[yield_force, yield_displacement, reduction]`.
-///
+/// Constant-ductility spectrum `[fy, fy/omega², f0/fy]` for each period.
 /// # Usage
-/// For each period returns `[fy, fy/omega², f0/fy]` using
-/// [`yield_strength_for_ductility`]. Supply `ag.len()` scratch rows and
-/// `periods.len()` output rows. Extra rows remain unchanged; no allocation.
+/// Supply `ag.len()` scratch rows and `periods.len()` output rows. Extra rows
+/// remain unchanged. Uses [`yield_strength_for_ductility`]; no allocation.
 /// # Errors
-/// `InvalidInput` for empty/nonfinite `ag`, nonpositive/nonfinite `dt`,
-/// negative/nonfinite `zeta`, invalid `mu` or hardening, invalid/empty periods,
-/// or short `work`/`out`. `NotConverged` when a strength cannot be found.
-/// Output may contain completed periods if a later period fails to converge.
+/// `InvalidInput` for empty/nonfinite `ag`, nonpositive/nonfinite `dt` or
+/// periods, negative/nonfinite `zeta`, invalid `mu` or hardening, empty periods,
+/// or short buffers. `NotConverged` if a strength cannot be found; output may
+/// contain completed periods when a later period fails to converge.
 /// # Examples
 /// ```
 /// use ricemath_dynamics::spectrum::constant_ductility_spectrum;
-/// let mut work = [[0.0; 4]; 3];
 /// let mut out = [[0.0; 3]; 1];
 /// constant_ductility_spectrum(&[0.0_f64, 1.0, 0.0], 0.01, 0.05,
-///     1.0, 0.0, &[1.0], &mut work, &mut out)?;
+///     1.0, 0.0, &[1.0], &mut [[0.0; 4]; 3], &mut out)?;
 /// assert_eq!(out[0][2], 1.0);
 /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
 /// ```
