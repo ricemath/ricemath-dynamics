@@ -8,27 +8,17 @@ import "math"
 // Their results agree within the unchanged shared fixture tolerances.
 func is32[T Float]() bool { return T(1+0x1p-30) == 1 }
 
-func epsilon[T Float]() T {
-	if is32[T]() {
-		return 0x1p-23
-	}
-	return 0x1p-52
-}
+func epsilon[T Float]() T          { return selectValue[T](0x1p-23, 0x1p-52, is32[T]()) }
 func fromF64[T Float](v float64) T { return T(v) }
 func fromU32[T Float](v uint32) T  { return T(v) }
 func toF64[T Float](v T) float64   { return float64(v) }
-func fmin[T Float](x, y T) T {
-	if x < y {
-		return x
+func fmin[T Float](x, y T) T       { return selectValue(x, y, x < y) }
+func fmax[T Float](x, y T) T       { return selectValue(x, y, x > y) }
+func selectValue[V any](a, b V, useA bool) V {
+	if useA {
+		return a
 	}
-	return y
-}
-
-func fmax[T Float](x, y T) T {
-	if x > y {
-		return x
-	}
-	return y
+	return b
 }
 func abs[T Float](x T) T         { return T(math.Abs(float64(x))) }
 func sqrt[T Float](x T) T        { return T(math.Sqrt(float64(x))) }
