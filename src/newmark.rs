@@ -308,12 +308,7 @@ pub fn newmark_mdof<T: Float>(
     let MdofMatrices { m, c, k } = matrices;
     mdof_matrices(matrices, nn, n)?;
     check_positive("dt", dt)?;
-    if p.is_empty() || p.len() % n != 0 {
-        return Err(invalid("p", "must contain complete nonempty rows"));
-    }
-    for &value in p {
-        check_finite("p", value)?;
-    }
+    mdof_load(p, n)?;
     let [u0, v0] = init;
     mdof_input("u0", u0, n)?;
     mdof_input("v0", v0, n)?;
@@ -400,6 +395,16 @@ fn mdof_matrices<T: Float>(
                 }
             }
         }
+    }
+    Ok(())
+}
+
+fn mdof_load<T: Float>(p: &[T], n: usize) -> Result<(), Error<T>> {
+    if p.is_empty() || p.len() % n != 0 {
+        return Err(invalid("p", "must contain complete nonempty rows"));
+    }
+    for &value in p {
+        check_finite("p", value)?;
     }
     Ok(())
 }
