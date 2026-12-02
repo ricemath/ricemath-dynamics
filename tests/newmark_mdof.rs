@@ -12,6 +12,24 @@ fn compute<T: Float>(inputs: [&[T]; 6], dt: T, sizes: [usize; 3]) -> Result<Vec<
     assert!(work[w..].iter().all(|&x| x == T::ONE));
     assert!(out.iter().skip(3 * p.len()).all(|&x| x == T::ONE));
     assert!(result.is_ok() || out.iter().all(|&x| x == T::ONE));
+    if result.is_ok() && c.iter().chain(p).all(|&x| x == T::ZERO) {
+        let energy = |row: &[T]| {
+            [(&k, row), (&m, &row[n..])]
+                .into_iter()
+                .map(|(matrix, x)| {
+                    matrix
+                        .iter()
+                        .enumerate()
+                        .fold(T::ZERO, |sum, (i, &a)| sum + a * x[i / n] * x[i % n])
+                        .to_f64()
+                })
+                .sum::<f64>()
+        };
+        let initial = energy(&out);
+        for row in out.chunks_exact(3 * n).take(p.len() / n) {
+            assert!((energy(row) - initial).abs() <= 4096.0 * T::EPSILON.to_f64() * initial);
+        }
+    }
     result.map(|()| out)
 }
 #[test]
@@ -97,28 +115,4 @@ fn rayleigh_modal_history() {
             assert!((row[dof] - value).abs() < 1e-7);
         }
     }
-}
-
-#[test]
-fn coupled_undamped_energy() {
-    fn run<T: Float>() {
-        let m = [2.0, 0.5, 0.5, 1.0].map(T::from_f64);
-        let k = [6.0, -2.0, -2.0, 4.0].map(T::from_f64);
-        let u = [0.5, -0.25].map(T::from_f64);
-        let v = [-0.125, 0.25].map(T::from_f64);
-        let (c, p) = ([T::ZERO; 4], [T::ZERO; 400]);
-        let out = compute([&m, &c, &k, &u, &v, &p], T::from_f64(0.02), [2, 12, 1200]).unwrap();
-        let energy = |row: &[T]| {
-            let quadratic = |a: &[T], x: &[T]| {
-                (a[0] * x[0] * x[0] + T::TWO * a[1] * x[0] * x[1] + a[3] * x[1] * x[1]).to_f64()
-            };
-            quadratic(&k, row) + quadratic(&m, &row[2..])
-        };
-        let initial = energy(&out);
-        for row in out.chunks_exact(6) {
-            assert!((energy(row) - initial).abs() <= 4096.0 * T::EPSILON.to_f64() * initial);
-        }
-    }
-    run::<f64>();
-    run::<f32>();
 }
