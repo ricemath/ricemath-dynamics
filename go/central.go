@@ -6,25 +6,8 @@ package dynamics
 // InvalidInputError checks dt, nonempty finite p, u0, v0, out length, in order.
 // UnstableError gives limit 2/Omega when Omega*dt >= 2. sys must be valid.
 func CentralDifference[T Float](sys *Sdof[T], dt T, p []T, init [2]T, out [][3]T) error {
-	if e := checkPositive("dt", dt); e != nil {
+	if e := firstError(checkPositive("dt", dt), checkLoad(p), checkFinite("u0", init[0]), checkFinite("v0", init[1]), inputCheck("out", "must hold one row per load sample", len(out) >= len(p))); e != nil {
 		return e
-	}
-	if len(p) == 0 {
-		return &InvalidInputError{"p", "must not be empty"}
-	}
-	for _, v := range p {
-		if e := checkFinite("p", v); e != nil {
-			return e
-		}
-	}
-	if e := checkFinite("u0", init[0]); e != nil {
-		return e
-	}
-	if e := checkFinite("v0", init[1]); e != nil {
-		return e
-	}
-	if len(out) < len(p) {
-		return &InvalidInputError{"out", "must hold one row per load sample"}
 	}
 	if sys.Omega*dt >= 2 {
 		return &UnstableError[T]{2 / sys.Omega}
@@ -48,4 +31,16 @@ func march[T Float](sys *Sdof[T], dt T, p []T, init [2]T, out [][3]T) {
 		}
 		prior, u = u, ahead
 	}
+}
+
+func checkLoad[T Float](p []T) error {
+	if len(p) == 0 {
+		return &InvalidInputError{"p", "must not be empty"}
+	}
+	for _, v := range p {
+		if e := checkFinite("p", v); e != nil {
+			return e
+		}
+	}
+	return nil
 }

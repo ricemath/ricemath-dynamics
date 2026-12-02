@@ -31,13 +31,7 @@ func transition[T Float](sys *Sdof[T], t T) (T, T) {
 // InvalidInputError checks finite u0,v0, nonnegative finite time t, then finite
 // response (named t), in order. sys must come from a valid constructor.
 func FreeResponse[T Float](sys *Sdof[T], u0, v0, t T) ([3]T, error) {
-	if e := checkFinite("u0", u0); e != nil {
-		return [3]T{}, e
-	}
-	if e := checkFinite("v0", v0); e != nil {
-		return [3]T{}, e
-	}
-	if e := checkNonnegative("t", t); e != nil {
+	if e := firstError(checkFinite("u0", u0), checkFinite("v0", v0), checkNonnegative("t", t)); e != nil {
 		return [3]T{}, e
 	}
 	w, s := sys.Omega, sys.Zeta*sys.Omega

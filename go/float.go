@@ -58,3 +58,13 @@ func checkPositive[T Float](name string, v T) error {
 func checkNonnegative[T Float](name string, v T) error {
 	return inputCheck(name, "must be finite and not negative", isFinite(v) && v >= 0)
 }
+
+// firstError preserves argument order for independent, side-effect-free checks.
+func firstError(checks ...error) error {
+	for _, e := range checks {
+		if e != nil {
+			return e
+		}
+	}
+	return nil
+}
