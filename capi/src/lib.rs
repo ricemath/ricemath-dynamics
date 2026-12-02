@@ -10,7 +10,9 @@ use ricemath_dynamics::{Error, Float, Sdof, damping, free_response, harmonic, mo
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
-    loop { core::hint::spin_loop(); }
+    loop {
+        core::hint::spin_loop();
+    }
 }
 
 /// Success.
@@ -48,20 +50,31 @@ pub fn build<T: Float>(s: &RmDynamicsSdof<T>) -> Result<Sdof<T>, Error<T>> {
 }
 /// Copies a core system to its C representation.
 pub fn sdof_of<T: Float>(s: &Sdof<T>) -> RmDynamicsSdof<T> {
-    RmDynamicsSdof { omega: s.omega, zeta: s.zeta }
+    RmDynamicsSdof {
+        omega: s.omega,
+        zeta: s.zeta,
+    }
 }
 
 const ALIASES: [(&str, &str); 2] = [("omega", "sys"), ("zeta", "sys")];
-enum Fail<T> { Null(&'static str), Core(Error<T>) }
+enum Fail<T> {
+    Null(&'static str),
+    Core(Error<T>),
+}
 impl<T> From<Error<T>> for Fail<T> {
-    fn from(e: Error<T>) -> Self { Self::Core(e) }
+    fn from(e: Error<T>) -> Self {
+        Self::Core(e)
+    }
 }
 fn at(kind: i32, name: &str, params: &[&str]) -> i32 {
     let position = params.iter().position(|p| *p == name).or_else(|| {
-        ALIASES.iter().find(|(core, _)| *core == name)
+        ALIASES
+            .iter()
+            .find(|(core, _)| *core == name)
             .and_then(|(_, alias)| params.iter().position(|p| p == alias))
     });
-    position.and_then(|p| i32::try_from(p + 1).ok())
+    position
+        .and_then(|p| i32::try_from(p + 1).ok())
         .map_or(kind, |p| kind + 256 * p)
 }
 /// Encodes a core error with the position in the C parameter list, when applicable.
@@ -88,7 +101,11 @@ fn guard<T>(params: &[&str], f: impl FnOnce() -> Result<(), Fail<T>>) -> i32 {
     }
 }
 fn not_null<T, P>(p: *const P, name: &'static str) -> Result<(), Fail<T>> {
-    if p.is_null() { Err(Fail::Null(name)) } else { Ok(()) }
+    if p.is_null() {
+        Err(Fail::Null(name))
+    } else {
+        Ok(())
+    }
 }
 fn sdof_new<T: Float>(omega: T, zeta: T) -> Result<RmDynamicsSdof<T>, Error<T>> {
     Sdof::new(omega, zeta).map(|s| sdof_of(&s))
@@ -180,17 +197,170 @@ system! { "Returns ramp step response [u, v] per unit static deflection.", rm_dy
 
 /// Returns the kind from a full error code.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_dynamics_error_kind(code: i32) -> i32 { code & 255 }
+pub extern "C" fn rm_dynamics_error_kind(code: i32) -> i32 {
+    code & 255
+}
 /// Returns the static kind name from a full error code.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_dynamics_error_kind_name(code: i32) -> *const c_char {
     match rm_dynamics_error_kind(code) {
-        0 => c"ok", 1 => c"invalid_input", 2 => c"unstable", 3 => c"not_positive_definite",
-        4 => c"not_converged", 5 => c"null_pointer", 6 => c"panic", 7 => c"unknown_error", _ => c"unknown",
-    }.as_ptr()
+        0 => c"ok",
+        1 => c"invalid_input",
+        2 => c"unstable",
+        3 => c"not_positive_definite",
+        4 => c"not_converged",
+        5 => c"null_pointer",
+        6 => c"panic",
+        7 => c"unknown_error",
+        _ => c"unknown",
+    }
+    .as_ptr()
 }
 /// Returns the static library version text.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_dynamics_version() -> *const c_char {
     concat!(env!("CARGO_PKG_VERSION"), "\0").as_ptr().cast()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    macro_rules! call {
+        ($e:expr) => {{
+            // SAFETY: test pointers refer to live aligned values, valid static texts, or checked nulls.
+            unsafe { $e }
+        }};
+    }
+    macro_rules! bits {
+        (real, $v:expr) => {
+            [$v.to_bits()]
+        };
+        (array, $v:expr) => {
+            $v.map(|x| x.to_bits())
+        };
+        (sdof, $v:expr) => {{
+            let s = $v;
+            [s.omega.to_bits(), s.zeta.to_bits()]
+        }};
+    }
+    macro_rules! check {
+        ($f:ident, ($($a:expr),*), $expected:expr, $marker:expr, $kind:ident) => {{
+            let mut out = $marker;
+            assert_eq!(call!($f($($a,)* &raw mut out)), 0);
+            assert_eq!(bits!($kind, out), bits!($kind, $expected));
+        }};
+        ($f:ident, ($($a:expr),*), $code:literal, $marker:expr) => {{
+            let mut out = $marker;
+            assert_eq!(call!($f($($a,)* &raw mut out)), $code);
+            assert_eq!(out, $marker);
+        }};
+    }
+    macro_rules! precision {
+        ($module:ident, $t:ty, $new:ident, $period:ident, $mass:ident, $harmonic:ident, $peak:ident, $coeff:ident, $ratio:ident, $decay:ident, $half:ident, $cqc:ident, $sp:ident, $dw:ident, $free:ident, $step:ident, $rect:ident, $ramp:ident) => {
+            mod $module {
+                use super::*;
+                const S: RmDynamicsSdof<$t> = RmDynamicsSdof { omega: 6.25, zeta: 0.05 };
+                #[test]
+                fn bits_match_core() {
+                    let sys = build(&S).unwrap();
+                    let marker = RmDynamicsSdof { omega: 99.0, zeta: 99.0 };
+                    check! { $new, (6.25, 0.05), sdof_of(&Sdof::<$t>::new(6.25, 0.05).unwrap()), marker, sdof }
+                    check! { $period, (0.5, 0.05), sdof_of(&Sdof::<$t>::from_period(0.5, 0.05).unwrap()), marker, sdof }
+                    check! { $mass, (2.0, 800.0, 4.0), sdof_of(&Sdof::<$t>::from_mass_stiffness(2.0, 800.0, 4.0).unwrap()), marker, sdof }
+                    check! { $harmonic, (0.05, 0.9), harmonic::harmonic_response::<$t>(0.05, 0.9).unwrap(), [99.0; 5], array }
+                    check! { $peak, (0.05), harmonic::resonance_peak::<$t>(0.05).unwrap(), [99.0; 2], array }
+                    check! { $coeff, (2.0, 6.0, 0.05, 0.03), damping::rayleigh_coefficients::<$t>(2.0, 6.0, 0.05, 0.03).unwrap(), [99.0; 2], array }
+                    check! { $ratio, (0.1, 0.02, 3.0), damping::rayleigh_ratio::<$t>(0.1, 0.02, 3.0).unwrap(), 99.0, real }
+                    check! { $decay, (1.0, 0.5, 1), damping::zeta_from_decay::<$t>(1.0, 0.5, 1).unwrap(), 99.0, real }
+                    check! { $half, (0.9, 1.1), damping::zeta_from_half_power::<$t>(0.9, 1.1).unwrap(), 99.0, real }
+                    check! { $cqc, (0.8, 0.05), modal::cqc_correlation::<$t>(0.8, 0.05).unwrap(), 99.0, real }
+                    check! { $sp, (&S), sys.period(), 99.0, real }
+                    check! { $dw, (&S), sys.damped_omega(), 99.0, real }
+                    check! { $free, (&S, 1.0, 0.0, 0.5), free_response(&sys, 1.0, 0.0, 0.5).unwrap(), [99.0; 3], array }
+                    check! { $step, (&S, 0.5), pulse::step_response(&sys, 0.5).unwrap(), [99.0; 2], array }
+                    check! { $rect, (&S, 0.25, 0.6), pulse::rectangular_pulse_response(&sys, 0.25, 0.6).unwrap(), [99.0; 2], array }
+                    check! { $ramp, (&S, 0.25, 0.6), pulse::ramp_step_response(&sys, 0.25, 0.6).unwrap(), [99.0; 2], array }
+                }
+                #[test]
+                fn codes_preserve_output() {
+                    let marker = RmDynamicsSdof { omega: 99.0, zeta: 99.0 };
+                    let bad_omega = RmDynamicsSdof { omega: 0.0, ..S };
+                    let bad_zeta = RmDynamicsSdof { zeta: -1.0, ..S };
+                    check! { $new, (-1.0, 0.05), 257, marker }
+                    check! { $new, (2.0, -0.1), 513, marker }
+                    check! { $period, (0.0, 0.05), 257, marker }
+                    check! { $period, (<$t>::from_bits(1), 0.05), 1, marker }
+                    check! { $mass, (1.0, 1.0, -1.0), 769, marker }
+                    check! { $free, (&bad_omega, 1.0, 0.0, 0.5), 257, [99.0; 3] }
+                    check! { $free, (&bad_zeta, 1.0, 0.0, 0.5), 257, [99.0; 3] }
+                    check! { $free, (&S, <$t>::NAN, 0.0, 0.5), 513, [99.0; 3] }
+                    check! { $free, (&S, 1.0, 0.0, -1.0), 1025, [99.0; 3] }
+                    check! { $sp, (&bad_omega), 257, 99.0 }
+                    check! { $harmonic, (0.0, 1.0), 513, [99.0; 5] }
+                    check! { $harmonic, (-1.0, 1.0), 257, [99.0; 5] }
+                    check! { $peak, (0.0), 257, [99.0; 2] }
+                    check! { $rect, (&S, 0.0, 1.0), 513, [99.0; 2] }
+                    check! { $coeff, (1.0, 1.0, 0.05, 0.05), 513, [99.0; 2] }
+                    check! { $decay, (1.0, 0.5, 0), 769, 99.0 }
+                    check! { $half, (1.0, 1.0), 513, 99.0 }
+                    check! { $cqc, (0.0, 0.05), 257, 99.0 }
+                }
+                #[test]
+                fn null_precedence() {
+                    let bad = RmDynamicsSdof { omega: 0.0, ..S };
+                    check! { $free, (core::ptr::null(), 1.0, 0.0, 0.5), 261, [99.0; 3] }
+                    assert_eq!(call!($free(core::ptr::null(), 1.0, 0.0, 0.5, core::ptr::null_mut())), 261);
+                    assert_eq!(call!($free(&S, 1.0, 0.0, 0.5, core::ptr::null_mut())), 1285);
+                    assert_eq!(call!($free(&bad, 1.0, 0.0, 0.5, core::ptr::null_mut())), 1285);
+                    assert_eq!(call!($new(2.0, 0.05, core::ptr::null_mut())), 773);
+                    assert_eq!(call!($sp(&S, core::ptr::null_mut())), 517);
+                }
+            }
+        };
+    }
+    precision! { double, f64, rm_dynamics_sdof_new, rm_dynamics_sdof_from_period, rm_dynamics_sdof_from_mass_stiffness, rm_dynamics_harmonic_response, rm_dynamics_resonance_peak, rm_dynamics_rayleigh_coefficients, rm_dynamics_rayleigh_ratio, rm_dynamics_zeta_from_decay, rm_dynamics_zeta_from_half_power, rm_dynamics_cqc_correlation, rm_dynamics_sdof_period, rm_dynamics_sdof_damped_omega, rm_dynamics_free_response, rm_dynamics_step_response, rm_dynamics_rectangular_pulse_response, rm_dynamics_ramp_step_response }
+    precision! { single, f32, rm_dynamics_sdof_new_f32, rm_dynamics_sdof_from_period_f32, rm_dynamics_sdof_from_mass_stiffness_f32, rm_dynamics_harmonic_response_f32, rm_dynamics_resonance_peak_f32, rm_dynamics_rayleigh_coefficients_f32, rm_dynamics_rayleigh_ratio_f32, rm_dynamics_zeta_from_decay_f32, rm_dynamics_zeta_from_half_power_f32, rm_dynamics_cqc_correlation_f32, rm_dynamics_sdof_period_f32, rm_dynamics_sdof_damped_omega_f32, rm_dynamics_free_response_f32, rm_dynamics_step_response_f32, rm_dynamics_rectangular_pulse_response_f32, rm_dynamics_ramp_step_response_f32 }
+    #[test]
+    fn layout_and_error_texts() {
+        assert_eq!(size_of::<RmDynamicsSdof<f64>>(), 16);
+        assert_eq!(core::mem::offset_of!(RmDynamicsSdof<f64>, zeta), 8);
+        assert_eq!(size_of::<RmDynamicsSdof<f32>>(), 8);
+        assert_eq!(core::mem::offset_of!(RmDynamicsSdof<f32>, zeta), 4);
+        assert_eq!(error_code(&Error::Unstable { limit: 0.5_f64 }, &[]), 2);
+        assert_eq!(
+            error_code(&Error::<f32>::NotPositiveDefinite { column: 1 }, &[]),
+            3
+        );
+        assert_eq!(
+            error_code(&Error::<f64>::NotConverged { sweeps: 10 }, &[]),
+            4
+        );
+        assert_eq!(rm_dynamics_error_kind(1285), 5);
+        for (code, name) in (0..=7)
+            .zip([
+                "ok",
+                "invalid_input",
+                "unstable",
+                "not_positive_definite",
+                "not_converged",
+                "null_pointer",
+                "panic",
+                "unknown_error",
+            ])
+            .chain([(1285, "null_pointer"), (99, "unknown")])
+        {
+            assert_eq!(
+                call!(core::ffi::CStr::from_ptr(rm_dynamics_error_kind_name(code)))
+                    .to_str()
+                    .unwrap(),
+                name
+            );
+        }
+        assert_eq!(
+            call!(core::ffi::CStr::from_ptr(rm_dynamics_version()))
+                .to_str()
+                .unwrap(),
+            ricemath_dynamics::VERSION
+        );
+    }
 }
