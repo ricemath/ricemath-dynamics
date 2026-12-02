@@ -182,7 +182,7 @@ direct! { "Returns the system from angular frequency and damping ratio.", rm_dyn
 direct! { "Returns the system from period and damping ratio.", rm_dynamics_sdof_from_period, rm_dynamics_sdof_from_period_f32, sdof_from_period, (period: real, zeta: real) -> sdof }
 direct! { "Returns the system from mass, stiffness and viscous damping.", rm_dynamics_sdof_from_mass_stiffness, rm_dynamics_sdof_from_mass_stiffness_f32, sdof_from_mass_stiffness, (m: real, k: real, c: real) -> sdof }
 direct! { "Returns harmonic factors [rd, phase, rv, ra, tr].", rm_dynamics_harmonic_response, rm_dynamics_harmonic_response_f32, harmonic::harmonic_response, (zeta: real, r: real) -> five }
-direct! { "Returns the resonance peak [r_peak, rd_peak].", rm_dynamics_resonance_peak, rm_dynamics_resonance_peak_f32, harmonic::resonance_peak, (zeta: real) -> pair }
+direct! { "Returns the resonance peak `[r_peak, rd_peak]`.", rm_dynamics_resonance_peak, rm_dynamics_resonance_peak_f32, harmonic::resonance_peak, (zeta: real) -> pair }
 direct! { "Returns Rayleigh coefficients [a0, a1].", rm_dynamics_rayleigh_coefficients, rm_dynamics_rayleigh_coefficients_f32, damping::rayleigh_coefficients, (omega_i: real, omega_j: real, zeta_i: real, zeta_j: real) -> pair }
 direct! { "Returns the Rayleigh damping ratio at omega.", rm_dynamics_rayleigh_ratio, rm_dynamics_rayleigh_ratio_f32, damping::rayleigh_ratio, (a0: real, a1: real, omega: real) -> real }
 direct! { "Returns damping ratio from free decay peaks separated by cycles.", rm_dynamics_zeta_from_decay, rm_dynamics_zeta_from_decay_f32, damping::zeta_from_decay, (u_first: real, u_last: real, cycles: count) -> real }
@@ -250,9 +250,10 @@ mod tests {
             assert_eq!(bits!($kind, out), bits!($kind, $expected));
         }};
         ($f:ident, ($($a:expr),*), $code:literal, $marker:expr) => {{
-            let mut out = $marker;
+            let marker = $marker;
+            let mut out = marker;
             assert_eq!(call!($f($($a,)* &raw mut out)), $code);
-            assert_eq!(out, $marker);
+            assert_eq!(out, marker);
         }};
     }
     macro_rules! precision {
@@ -336,31 +337,24 @@ mod tests {
             4
         );
         assert_eq!(rm_dynamics_error_kind(1285), 5);
-        for (code, name) in (0..=7)
-            .zip([
-                "ok",
-                "invalid_input",
-                "unstable",
-                "not_positive_definite",
-                "not_converged",
-                "null_pointer",
-                "panic",
-                "unknown_error",
-            ])
-            .chain([(1285, "null_pointer"), (99, "unknown")])
-        {
-            assert_eq!(
-                call!(core::ffi::CStr::from_ptr(rm_dynamics_error_kind_name(code)))
-                    .to_str()
-                    .unwrap(),
-                name
-            );
+        macro_rules! text {
+            ($pointer:expr, $text:expr) => {
+                assert_eq!(
+                    call!(core::ffi::CStr::from_ptr($pointer)).to_str().unwrap(),
+                    $text
+                );
+            };
         }
-        assert_eq!(
-            call!(core::ffi::CStr::from_ptr(rm_dynamics_version()))
-                .to_str()
-                .unwrap(),
-            ricemath_dynamics::VERSION
-        );
+        text! { rm_dynamics_error_kind_name(0), "ok" }
+        text! { rm_dynamics_error_kind_name(1), "invalid_input" }
+        text! { rm_dynamics_error_kind_name(2), "unstable" }
+        text! { rm_dynamics_error_kind_name(3), "not_positive_definite" }
+        text! { rm_dynamics_error_kind_name(4), "not_converged" }
+        text! { rm_dynamics_error_kind_name(5), "null_pointer" }
+        text! { rm_dynamics_error_kind_name(6), "panic" }
+        text! { rm_dynamics_error_kind_name(7), "unknown_error" }
+        text! { rm_dynamics_error_kind_name(1285), "null_pointer" }
+        text! { rm_dynamics_error_kind_name(99), "unknown" }
+        text! { rm_dynamics_version(), ricemath_dynamics::VERSION }
     }
 }
