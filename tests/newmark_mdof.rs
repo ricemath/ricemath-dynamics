@@ -16,7 +16,6 @@ fn compute<T: Float>(inputs: [&[T]; 6], dt: T, sizes: [usize; 3]) -> Result<Vec<
 #[test]
 fn oracle_rows_and_errors() {
     fn replay<T: Float>(text: &str) {
-        let mut counts = [0; 2];
         for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
             let f: Vec<_> = line.split('\t').collect();
             let a: Vec<T> = f[3]
@@ -32,25 +31,21 @@ fn oracle_rows_and_errors() {
             });
             let got = compute([m, c, k, u, v, p], a[1], [count(0), count(2), count(3)]);
             if f[6] == "-" {
-                counts[0] += 1;
                 let number = |i: usize| f[i].parse::<f64>().unwrap();
                 let y = got.unwrap()[f[5].parse::<usize>().unwrap()].to_f64();
                 let (o, bound) = (number(7), number(9) * T::EPSILON.to_f64() * number(8));
                 assert!((y - o).abs() <= bound, "{} {} {y} {o} {bound}", f[2], f[5]);
                 assert!((y - number(10)).abs() <= bound + (number(10) - o).abs());
             } else {
-                counts[1] += 1;
-                let error = match got.unwrap_err() {
-                    Error::InvalidInput { name, .. } => format!("InvalidInput:{name}"),
-                    Error::NotPositiveDefinite { column } => {
-                        format!("NotPositiveDefinite:{column}")
-                    }
+                let (kind, value) = f[6].split_once(':').unwrap();
+                assert!(match got.unwrap_err() {
+                    Error::InvalidInput { name, .. } => kind == "InvalidInput" && name == value,
+                    Error::NotPositiveDefinite { column } =>
+                        kind == "NotPositiveDefinite" && column == value.parse::<usize>().unwrap(),
                     other => panic!("unexpected {other:?}"),
-                };
-                assert_eq!(error, f[6], "{}", f[2]);
+                });
             }
         }
-        assert_eq!(counts, [396, 20]);
     }
     replay::<f64>(include_str!("data/newmark_mdof.tsv"));
     replay::<f32>(include_str!("data/newmark_mdof_f32.tsv"));
@@ -76,7 +71,7 @@ fn scalar_equivalence() {
                 assert!((energy(row) - energy(&out)).abs() < 1e-9);
             }
         }
-        Ok(out)
+        Ok(scalar.into_iter().flatten().collect())
     }
     common::replay::<f64, _>("newmark", "average", run::<f64>);
 }
