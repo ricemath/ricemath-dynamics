@@ -15,24 +15,25 @@ import math
 import pathlib
 import platform
 import sys
-from typing import Any
+from types import SimpleNamespace
 
+import mpmath
 import numpy as np
 
 ORACLE = pathlib.Path(__file__).resolve().parent
 ROOT = ORACLE.parent.parent
 sys.path.insert(0, str(ORACLE))
-fo: Any = importlib.import_module("formulas")
-mirror: Any = importlib.import_module("mirror")
-mp: Any = fo.mp
-scipy: Any = importlib.import_module("scipy")
-integrate: Any = importlib.import_module("scipy.integrate")
+fo = importlib.import_module("formulas")
+mirror = importlib.import_module("mirror")
+mp = fo.mp
+scipy = importlib.import_module("scipy")
+integrate = importlib.import_module("scipy.integrate")
 
 OMEGA = 3.0
 COMBOS = ((0, 0.1), (0, 0.5), (0, 1.5), (0.05, 0.1), (0.05, 0.5), (0.05, 1.5), (1, 0.5), (2, 1.5))
 
 
-def half_sine_o(w: Any, z: Any, td: Any, t: Any) -> list:
+def half_sine_o(w: mpmath.mpf, z: mpmath.mpf, td: mpmath.mpf, t: mpmath.mpf) -> list:
     """Return u, v of the half-sine pulse (route O, the closed forms of the task)."""
     if t > td:
         u, v = half_sine_o(w, z, td, td)
@@ -51,7 +52,7 @@ def half_sine_o(w: Any, z: Any, td: Any, t: Any) -> list:
     return [u, v]
 
 
-def triangle_o(w: Any, z: Any, td: Any, t: Any) -> list:
+def triangle_o(w: mpmath.mpf, z: mpmath.mpf, td: mpmath.mpf, t: mpmath.mpf) -> list:
     """Return u, v of the symmetric triangular pulse (route O)."""
     h = td / 2
     if t <= h:
@@ -67,7 +68,7 @@ def triangle_o(w: Any, z: Any, td: Any, t: Any) -> list:
     return [1 + b * s - k + f[0], b + f[1]]
 
 
-def shape(kind: str, td: float, x: float) -> Any:
+def shape(kind: str, td: float, x: float) -> mpmath.mpf:
     """Return the unit load shape of a pulse at time x (mpmath number)."""
     x, td = mp.mpf(x), mp.mpf(td)
     if x > td:
@@ -82,13 +83,13 @@ def route_x(kind: str, w: float, z: float, td: float, t: float) -> list:
     y, a = [0.0, 0.0], 0.0
     for b in sorted({c for c in (td / 2, td, t) if 0 < c <= t}):
         sol = integrate.solve_ivp(
-            lambda x, q: [q[1], w * w * float(shape(kind, td, x)) - 2 * z * w * q[1] - w * w * q[0]],
+            lambda x, q: [q[1], w * w * (float(shape(kind, td, x)) - q[0]) - 2 * z * w * q[1]],
             (a, b), y, rtol=1e-11, atol=1e-13)
         y, a = list(sol.y[:, -1]), b
     return y
 
 
-def mirror_of(m: Any, kind: str, args: tuple) -> list:
+def mirror_of(m: SimpleNamespace, kind: str, args: tuple) -> list:
     """Return u, v from the float mirror of the Rust method."""
     f = m.f
     w, z, td, t = (f(v) for v in args)
@@ -154,7 +155,8 @@ def write(dtype: type, date: str) -> None:
                 err = max(abs(float(x) - float(y)) for x, y in
                           zip(mirror_of(m, kind, (w, z, td, t)), o, strict=True)) / (eps * scale)
                 k = 2 ** math.ceil(math.log2(max(16.0, 4 * err)))
-                s_ = fo.duhamel(a[0], a[1], functools.partial(shape, kind, a[2]), a[3], [a[2] / 2, a[2]])
+                s_ = fo.duhamel(a[0], a[1], functools.partial(shape, kind, a[2]), a[3],
+                                [a[2] / 2, a[2]])
                 diff_s = max(abs(x - y) for x, y in zip(s_, o, strict=True)) / scale
                 diff_x = max(abs(x - float(y)) for x, y in
                              zip(route_x(kind, w, z, td, t), o, strict=True)) / scale
