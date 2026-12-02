@@ -16,13 +16,7 @@ citations:
     locator: missing
     read: none
 validation:
-  - route: O
-    what: "mpmath Cholesky 60 digits; scalar float mirror k eps scale"
-    test: tests/newmark_mdof.rs
-  - route: X
-    what: "scipy solve_ivp full system; .001 scale"
-    test: tests/newmark_mdof.rs
-  - route: P
-    what: "scalar equivalence; energy; Rayleigh modal history; errors preserve output"
-    test: tests/newmark_mdof.rs
+  - {route: O, what: "mpmath Cholesky 60 digits; scalar float mirror k eps scale", test: tests/newmark_mdof.rs}
+  - {route: X, what: "scipy solve_ivp full system; .001 scale", test: tests/newmark_mdof.rs}
+  - {route: P, what: "scalar equivalence; energy; Rayleigh modal history; errors preserve output", test: tests/newmark_mdof.rs}
 types: [f32, f64]
