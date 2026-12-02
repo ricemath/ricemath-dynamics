@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import functools
 import importlib
+import itertools
 import math
 import pathlib
 import platform
@@ -84,38 +85,41 @@ def write(dtype: type, date: str) -> None:
     records = [[math.sin(i*.19) for i in range(81)],
                [1.0 if i < 25 else 0.0 for i in range(81)],
                [math.exp(-i*.02)*(math.sin(i*.3)+.4*math.sin(i*.71)) for i in range(81)]]
-    for r, force in enumerate(records):
-        for t, period in enumerate((.1, .2, .4, .8, 1.2, 2.0, 3.0)):
-            for mu in (1, 2, 4, 6):
-                args = [float(dtype(v)) for v in
-                        (dtype(2*math.pi)/dtype(period), (.02, .05)[t % 2], mu, (0, .05)[r % 2], .005)]
-                loads = [float(dtype(v)) for v in force]
-                exact, interval = evaluate(args, loads, None)
-                measured, other = evaluate(args, loads, dtype)
-                if interval < 0 or interval != other:
-                    continue
-                fy = float(dtype(float(exact[4])/2))
-                params = [*args[:2], fy, *args[3:]]
-                demand = peak(tuple(params), tuple(loads))/(mp.mpf(fy)/mp.mpf(args[0])**2)
-                mirror = max(abs(BILINEAR.mirror(params, loads, dtype)[:, 0])) / (
-                    dtype(fy)/(dtype(args[0])*dtype(args[0])))
-                xpeak = max(abs(BILINEAR.continuous([*args[:2], float(exact[1]), *args[3:]], loads)[:, 0]))
-                x = xpeak/(float(exact[1])/(args[0]*args[0]))
-                for function, values, mirrors in (
-                    ("ductility_demand", [demand], [mirror]),
-                    ("yield_strength_for_ductility", [exact[1]], [measured[1]]),
-                    ("constant_ductility_spectrum", exact[1:4], measured[1:4])):
-                    inputs = [*args, *loads, fy]
-                    if function == "constant_ductility_spectrum":
-                        inputs[0] = float(dtype(period))
-                    for index, (o, m) in enumerate(zip(values, mirrors, strict=True)):
-                        scale = abs(float(o))+float(exact[4])
-                        error = abs(float(m)-float(o))/(np.finfo(dtype).eps*scale)
-                        k = 2**math.ceil(math.log2(max(16, 4*error)))
-                        other_x = repr(float(x)) if function == "yield_strength_for_ductility" else "-"
-                        lines.append("\t".join(map(str, (function, "-", f"r{r}_t{t}_mu{mu}",
-                                      ",".join(map(repr, inputs)), "-", index, "-",
-                                      float(o), scale, k, other_x))))
+    periods = (.1, .2, .4, .8, 1.2, 2.0, 3.0)
+    for (r, force), (t, period), mu in itertools.product(
+            enumerate(records), enumerate(periods), (1, 2, 4, 6)):
+        args = [float(dtype(v)) for v in
+                (dtype(2*math.pi)/dtype(period), (.02, .05)[t % 2], mu,
+                 (0, .05)[r % 2], .005)]
+        loads = [float(dtype(v)) for v in force]
+        exact, interval = evaluate(args, loads, None)
+        measured, other = evaluate(args, loads, dtype)
+        if interval < 0 or interval != other:
+            continue
+        fy = float(dtype(float(exact[4])/2))
+        params = [*args[:2], fy, *args[3:]]
+        demand = peak(tuple(params), tuple(loads))/(mp.mpf(fy)/mp.mpf(args[0])**2)
+        mirror = max(abs(BILINEAR.mirror(params, loads, dtype)[:, 0])) / (
+            dtype(fy)/(dtype(args[0])*dtype(args[0])))
+        xhistory = BILINEAR.continuous([*args[:2], float(exact[1]), *args[3:]], loads)
+        xpeak = max(abs(xhistory[:, 0]))
+        x = xpeak/(float(exact[1])/(args[0]*args[0]))
+        for function, values, mirrors in (
+            ("ductility_demand", [demand], [mirror]),
+            ("yield_strength_for_ductility", [exact[1]], [measured[1]]),
+            ("constant_ductility_spectrum", exact[1:4], measured[1:4])):
+            inputs = [*args, *loads, fy]
+            if function == "constant_ductility_spectrum":
+                inputs[0] = float(dtype(period))
+            for index, (o, m) in enumerate(zip(values, mirrors, strict=True)):
+                scale = abs(float(o))+float(exact[4])
+                error = abs(float(m)-float(o))/(np.finfo(dtype).eps*scale)
+                k = 2**math.ceil(math.log2(max(16, 4*error)))
+                other_x = (repr(float(x))
+                           if function == "yield_strength_for_ductility" else "-")
+                lines.append("\t".join(map(str, (function, "-", f"r{r}_t{t}_mu{mu}",
+                              ",".join(map(repr, inputs)), "-", index, "-",
+                              float(o), scale, k, other_x))))
     for function in ("ductility_demand", "yield_strength_for_ductility",
                      "constant_ductility_spectrum"):
         for label, pos, value, error in (("bad_mu", 2, .5, "mu"),
