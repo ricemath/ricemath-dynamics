@@ -77,16 +77,18 @@ def generate(dtype: type, date: str) -> None:
             "# args: n,dt,work_len,out_len,len(m,c,k,u0,v0,p), then m,c,k,u0,v0,p.",
             "\t".join(helpers.COLUMNS)]
     for n in (1, 2, 3, 5):
-        for kind in range(3):
+        for kind in range(4):
             m = np.diag(np.arange(n)+2.0)+0.1*np.ones((n, n))
             k = np.diag(np.full(n, 12.0))-2*np.eye(n, k=1)-2*np.eye(n, k=-1)
             c = .03*m+.01*k if kind < 2 else np.diag(np.arange(n)*.1+.2)
+            c = c if kind < 3 else np.zeros((n, n))
             m, c, k = (a.astype(dtype).astype(float) for a in (m, c, k))
             dt, u = float(dtype(.01)), np.full(n, float(dtype(.1)))
             v = np.full(n, float(dtype(-.05)))
             t = np.arange(200)*dt
             p = np.ones((200, n)) if kind == 0 else np.sin(t[:, None]*3)*np.ones((1, n))
             p = (p if kind < 2 else -p*m.sum(axis=1)).astype(dtype).astype(float)
+            p = p if kind < 3 else np.zeros_like(p)
             o, mirror = history((m, c, k), (dt, p, u, v)), history((m, c, k), (dt, p, u, v), dtype)
             sol = solve_ivp(ode, (0, t[-1]), np.r_[u, v], t_eval=t,
                             rtol=1e-10, atol=1e-12, max_step=dt, args=((m, c, k, p, t),))
