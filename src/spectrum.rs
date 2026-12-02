@@ -224,3 +224,144 @@ pub fn response_spectrum_total<T: Float>(
     }
     Ok(())
 }
+
+/// Peak displacement divided by yield displacement `yield_force / omega²`.
+///
+/// # Usage
+/// Pass forces per unit mass, hardening in `[0,1]`, and `ag` sampled every `dt`.
+/// `work` needs at least `ag.len()` rows; extra rows remain unchanged. Uses
+/// average-acceleration bilinear Newmark from rest; the sign of `ag` is immaterial.
+/// # Errors
+/// Returns `InvalidInput` for nonpositive or nonfinite `yield_force` or `dt`,
+/// hardening outside `[0,1]`, empty/nonfinite `ag`, or insufficient `work`.
+/// # Examples
+/// ```
+/// use ricemath_dynamics::{Sdof, spectrum::ductility_demand};
+/// let mut work = [[0.0; 4]; 2];
+/// assert_eq!(ductility_demand(&Sdof::new(2.0, 0.05)?, 1.0, 0.0,
+///     0.01, &[0.0, 0.0], &mut work)?, 0.0);
+/// # Ok::<(), ricemath_dynamics::Error<f64>>(())
+/// ```
+/// # See also
+/// [`yield_strength_for_ductility`], [`crate::newmark::newmark_bilinear`].
+pub fn ductility_demand<T: Float>(
+    sys: &Sdof<T>, yield_force: T, hardening: T, dt: T, ag: &[T], work: &mut [[T; 4]],
+) -> Result<T, Error<T>> {
+    check_positive("yield_force", yield_force)?;
+    check_ductility(hardening, dt, ag, work)?;
+    crate::newmark::newmark_bilinear(sys, yield_force, hardening, dt, ag, work)?;
+    let peak = work.iter().take(ag.len()).fold(T::ZERO, |p, &[u, ..]| p.max(u.abs()));
+    Ok(peak / (yield_force / (sys.omega * sys.omega)))
+}
+
+/// Yield force per unit mass for target ductility `mu >= 1`.
+///
+/// # Usage
+/// `work` is scratch space with at least `ag.len()` rows. Let `f0` be the
+/// elastic peak displacement times `omega²`. For `mu=1`, returns `f0`.
+/// Otherwise scans `f0*(1-j/200)`, `j=1..199`, and bisects the first crossing
+/// for 60 halvings or until width <= `4*eps*f0`. No monotonicity is assumed
+/// beyond the selected crossing. Only sample peaks during the record count.
+/// # Errors
+/// `InvalidInput` for nonfinite `mu` or `mu < 1`, and the same input errors
+/// as [`ductility_demand`]. `NotConverged` for zero elastic response or no
+/// crossing in the scan. Checks inputs before writing scratch space.
+/// # Examples
+/// ```
+/// use ricemath_dynamics::{Sdof, spectrum::yield_strength_for_ductility};
+/// let mut work = [[0.0; 4]; 3];
+/// let fy = yield_strength_for_ductility(&Sdof::new(2.0, 0.05)?, 1.0,
+///     0.0, 0.01, &[0.0, 1.0, 0.0], &mut work)?;
+/// assert!(fy > 0.0);
+/// # Ok::<(), ricemath_dynamics::Error<f64>>(())
+/// ```
+/// # See also
+/// [`ductility_demand`], [`constant_ductility_spectrum`].
+pub fn yield_strength_for_ductility<T: Float>(
+    sys: &Sdof<T>, mu: T, hardening: T, dt: T, ag: &[T], work: &mut [[T; 4]],
+) -> Result<T, Error<T>> {
+    check_mu(mu)?;
+    check_ductility(hardening, dt, ag, work)?;
+    let f0 = elastic_strength(sys, dt, ag, work)?;
+    if mu == T::ONE { return Ok(f0); }
+    let mut high = f0;
+    for j in 1..200 {
+        let mut low = f0 * (T::ONE - T::from_u32(j) / T::from_f64(200.0));
+        if ductility_demand(sys, low, hardening, dt, ag, work)? >= mu {
+            for _ in 0..60 {
+                if high - low <= T::from_f64(4.0) * T::EPSILON * f0 { break; }
+                let mid = low + (high - low) * T::HALF;
+                if ductility_demand(sys, mid, hardening, dt, ag, work)? >= mu {
+                    low = mid;
+                } else { high = mid; }
+            }
+            return Ok(low + (high - low) * T::HALF);
+        }
+        high = low;
+    }
+    Err(Error::NotConverged { sweeps: 199 })
+}
+
+/// Constant-ductility spectrum: `[yield_force, yield_displacement, reduction]`.
+///
+/// # Usage
+/// For each period returns `[fy, fy/omega², f0/fy]` using
+/// [`yield_strength_for_ductility`]. Supply `ag.len()` scratch rows and
+/// `periods.len()` output rows. Extra rows remain unchanged; no allocation.
+/// # Errors
+/// `InvalidInput` for empty/nonfinite `ag`, nonpositive/nonfinite `dt`,
+/// negative/nonfinite `zeta`, invalid `mu` or hardening, invalid/empty periods,
+/// or short `work`/`out`. `NotConverged` when a strength cannot be found.
+/// Output may contain completed periods if a later period fails to converge.
+/// # Examples
+/// ```
+/// use ricemath_dynamics::spectrum::constant_ductility_spectrum;
+/// let mut work = [[0.0; 4]; 3];
+/// let mut out = [[0.0; 3]; 1];
+/// constant_ductility_spectrum(&[0.0_f64, 1.0, 0.0], 0.01, 0.05,
+///     1.0, 0.0, &[1.0], &mut work, &mut out)?;
+/// assert_eq!(out[0][2], 1.0);
+/// # Ok::<(), ricemath_dynamics::Error<f64>>(())
+/// ```
+/// # See also
+/// [`response_spectrum`], [`ductility_demand`].
+pub fn constant_ductility_spectrum<T: Float>(
+    ag: &[T], dt: T, zeta: T, mu: T, hardening: T, periods: &[T],
+    work: &mut [[T; 4]], out: &mut [[T; 3]],
+) -> Result<(), Error<T>> {
+    check_ag(ag)?;
+    check_positive("dt", dt)?;
+    check_nonnegative("zeta", zeta)?;
+    check_mu(mu)?;
+    check_ductility(hardening, dt, ag, work)?;
+    check_periods(periods)?;
+    if out.len() < periods.len() { return Err(invalid("out", "must have one row per period")); }
+    for (&period, row) in periods.iter().zip(out.iter_mut()) {
+        let sys = Sdof::from_period(period, zeta)?;
+        let fy = yield_strength_for_ductility(&sys, mu, hardening, dt, ag, work)?;
+        let f0 = elastic_strength(&sys, dt, ag, work)?;
+        *row = [fy, fy / (sys.omega * sys.omega), f0 / fy];
+    }
+    Ok(())
+}
+
+fn check_mu<T: Float>(mu: T) -> Result<(), Error<T>> {
+    check_finite("mu", mu)?;
+    if mu < T::ONE { return Err(invalid("mu", "must be at least 1")); }
+    Ok(())
+}
+
+fn check_ductility<T: Float>(h: T, dt: T, ag: &[T], work: &[[T; 4]]) -> Result<(), Error<T>> {
+    check_finite("hardening", h)?;
+    if h < T::ZERO || h > T::ONE { return Err(invalid("hardening", "must be in [0, 1]")); }
+    check_positive("dt", dt)?;
+    check_ag(ag)?;
+    if work.len() < ag.len() { return Err(invalid("work", "must have one row per sample")); }
+    Ok(())
+}
+
+fn elastic_strength<T: Float>(sys: &Sdof<T>, dt: T, ag: &[T], work: &mut [[T; 4]]) -> Result<T, Error<T>> {
+    let f0 = ductility_demand(sys, T::ONE, T::ONE, dt, ag, work)?;
+    if f0 > T::ZERO && f0.is_finite() { Ok(f0) }
+    else { Err(Error::NotConverged { sweeps: 0 }) }
+}
