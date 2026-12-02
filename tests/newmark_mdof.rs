@@ -2,19 +2,16 @@
 mod common;
 use ricemath_dynamics::newmark::{MdofMatrices, newmark_mdof, newmark_mdof_work_len};
 use ricemath_dynamics::{Error, Float, Sdof, newmark};
-fn compute<T: Float>(a: &[T], n: usize, dt: T, parts: &[usize]) -> Result<Vec<T>, Error<T>> {
-    let mut input = a;
-    let mut take = |len| {
-        let (head, tail) = input.split_at(len);
-        input = tail;
-        head
-    };
-    let [m, c, k, u, v, p] = core::array::from_fn(|i| take(parts[i + 2]));
-    let mut out = vec![T::ONE; parts[1]];
-    let mut work = vec![T::ZERO; parts[0]];
-    let s = MdofMatrices { m, c, k };
-    let (f, i, w, o) = (newmark_mdof, [u, v], &mut work, &mut out);
-    let result = f(s, n, dt, p, i, w, o);
+fn compute<T: Float>(
+    s: MdofMatrices<'_, T>,
+    n: usize,
+    dt: T,
+    p: &[T],
+    init: [&[T]; 2],
+    sizes: [usize; 2],
+) -> Result<Vec<T>, Error<T>> {
+    let (mut work, mut out) = (vec![T::ZERO; sizes[0]], vec![T::ONE; sizes[1]]);
+    let result = newmark_mdof(s, n, dt, p, init, &mut work, &mut out);
     if result.is_err() {
         assert!(out.iter().all(|&x| x == T::ONE));
     }
@@ -31,8 +28,20 @@ fn oracle_rows_and_errors() {
                 .map(|s| T::from_f64(s.parse().unwrap()))
                 .collect();
             let count = |i: usize| a[i].to_f64().to_string().parse().unwrap_or(usize::MAX);
-            let parts: Vec<_> = (2..10).map(count).collect();
-            let got = compute(&a[10..], count(0), a[1], &parts);
+            let mut input = &a[10..];
+            let [m, c, k, u, v, p] = core::array::from_fn(|i| {
+                let (head, tail) = input.split_at(count(i + 4));
+                input = tail;
+                head
+            });
+            let got = compute(
+                MdofMatrices { m, c, k },
+                count(0),
+                a[1],
+                p,
+                [u, v],
+                [count(2), count(3)],
+            );
             if f[6] == "-" {
                 counts[0] += 1;
                 let number = |i: usize| f[i].parse::<f64>().unwrap();
@@ -66,16 +75,17 @@ fn scalar_equivalence() {
         let step = newmark;
         let (g, b, dt, init) = (c.arg(2), c.arg(3), c.arg(4), [c.arg(5), c.arg(6)]);
         step(&sys, g, b, dt, &p, init, &mut scalar)?;
-        let mut a = vec![
-            T::ONE,
-            T::TWO * sys.zeta * sys.omega,
-            sys.omega * sys.omega,
-            init[0],
-            init[1],
-        ];
-        a.extend_from_slice(&p);
-        let sizes = [4, 3 * p.len(), 1, 1, 1, 1, 1, p.len()];
-        let out = compute(&a, 1, dt, &sizes)?;
+        let (m, c, k) = (
+            [T::ONE],
+            [T::TWO * sys.zeta * sys.omega],
+            [sys.omega * sys.omega],
+        );
+        let s = MdofMatrices {
+            m: &m,
+            c: &c,
+            k: &k,
+        };
+        let out = compute(s, 1, dt, &p, [&init[..1], &init[1..]], [4, 3 * p.len()])?;
         for (x, y) in out.iter().zip(scalar.iter().flatten()) {
             assert!((x.to_f64() - y.to_f64()).abs() < 1e-7 * (1.0 + y.to_f64().abs()));
         }
@@ -96,18 +106,16 @@ fn energy_and_rayleigh_modal_history() {
         let init = if damped { [0.0; 2] } else { [0.2, -0.1] };
         let m = &[1.0, 0.0, 0.0, 1.0][..];
         let k = &[4.0, 0.0, 0.0, 16.0][..];
-        let a = [m, &c, k, &init, &[0.0; 2], &p].concat();
-        let sizes = [
-            newmark_mdof_work_len(2),
-            3 * p.len() + 1,
-            4,
-            4,
-            4,
+        let s = MdofMatrices { m, c: &c, k };
+        let out = compute(
+            s,
             2,
-            2,
-            p.len(),
-        ];
-        let out = compute(&a, 2, 0.001, &sizes).unwrap();
+            0.001,
+            &p,
+            [&init, &[0.0; 2]],
+            [newmark_mdof_work_len(2), 3 * p.len() + 1],
+        )
+        .unwrap();
         assert_eq!(out.last(), Some(&1.0));
         if damped {
             for dof in 0..2 {
