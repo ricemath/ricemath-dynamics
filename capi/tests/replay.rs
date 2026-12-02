@@ -36,7 +36,7 @@ const TABLE: [(&str, &str, usize, usize); 23] = [
     ("central_difference", "omega:0 zeta:0 dt:1 p:2 u0:4 v0:4", 129, 3),
     ("piecewise_exact", "omega:0 zeta:0 dt:1 p:2 u0:4 v0:4", 165, 3),
     ("piecewise_peak", "omega:0 zeta:0 dt:1 p:2", 6, 1),
-    ("response_spectrum", "ag:0 dt:2 zeta:3 periods:4", 53, 5),
+    ("response_spectrum", "ag:0 dt:2 zeta:3 periods:4 omega:-1", 53, 5),
     ("modes", "n:2", 66, 3),
     ("participation", "n:1 phi:2", 24, 2),
     ("srss", "r:0", 8, 2),
@@ -307,6 +307,12 @@ fn replay_scalar_rows() {
     );
 }
 
+fn count(r: &Row, i: usize) -> usize {
+    format!("{}", r.args.get(i).copied().unwrap_or(0.0))
+        .parse()
+        .unwrap_or(0)
+}
+
 fn record<T: Float>(r: &Row, n: usize) -> Vec<T> {
     include_str!("../../tests/fixtures/records.tsv")
         .lines()
@@ -360,7 +366,7 @@ macro_rules! slices {
                 let sys = || Sdof::new(x(0), x(1));
                 let (ni, di, ii) = if r.key.starts_with("newmark") { (7, 4, 5) } else { (5, 2, 3) };
                 let dt = x(di);
-                let p = record::<$t>(r, usize::try_from(n::<$t>(r, ni)).unwrap());
+                let p = record::<$t>(r, count(r, ni));
                 let init = [x(ii), x(ii + 1)];
                 let mut out = vec![[<$t>::from_f64(MARK); 3]; p.len()];
                 if r.key.starts_with("newmark") {
@@ -375,7 +381,7 @@ macro_rules! slices {
             fn spectrum_peak(r: &Row, at: &str, d: &mut Vec<String>) {
                 let x = |i| a::<$t>(r, i);
                 let peak = r.key == "piecewise_peak";
-                let p = record::<$t>(r, usize::try_from(n::<$t>(r, if peak { 3 } else { 2 })).unwrap());
+                let p = record::<$t>(r, count(r, if peak { 3 } else { 2 }));
                 if peak {
                     let s = CSdof { omega: x(0), zeta: x(1) };
                     check!(r, at, d, Sdof::new(x(0), x(1)).and_then(|s| core::piecewise_peak(&s, x(2), &p)).map(|v| vec![v]), 1,
@@ -388,7 +394,7 @@ macro_rules! slices {
             }
             fn combinations(r: &Row, at: &str, d: &mut Vec<String>) {
                 let x = |i| a::<$t>(r, i);
-                let count = |i| usize::try_from(n::<$t>(r, i)).unwrap();
+                let count = |i| count(r, i);
                 let args: Vec<$t> = r.args.iter().map(|v| <$t>::from_f64(*v)).collect();
                 match r.key.as_str() {
                     "modes" => {
@@ -419,32 +425,10 @@ macro_rules! slices {
     };
 }
 
-slices!(
-    slices_f64,
-    f64,
-    rm_dynamics_newmark,
-    rm_dynamics_central_difference,
-    rm_dynamics_piecewise_exact,
-    rm_dynamics_piecewise_peak,
-    rm_dynamics_response_spectrum,
-    rm_dynamics_modes,
-    rm_dynamics_participation,
-    rm_dynamics_srss,
-    rm_dynamics_cqc
-);
-slices!(
-    slices_f32,
-    f32,
-    rm_dynamics_newmark_f32,
-    rm_dynamics_central_difference_f32,
-    rm_dynamics_piecewise_exact_f32,
-    rm_dynamics_piecewise_peak_f32,
-    rm_dynamics_response_spectrum_f32,
-    rm_dynamics_modes_f32,
-    rm_dynamics_participation_f32,
-    rm_dynamics_srss_f32,
-    rm_dynamics_cqc_f32
-);
+#[rustfmt::skip]
+slices!( slices_f64, f64, rm_dynamics_newmark, rm_dynamics_central_difference, rm_dynamics_piecewise_exact, rm_dynamics_piecewise_peak, rm_dynamics_response_spectrum, rm_dynamics_modes, rm_dynamics_participation, rm_dynamics_srss, rm_dynamics_cqc);
+#[rustfmt::skip]
+slices!( slices_f32, f32, rm_dynamics_newmark_f32, rm_dynamics_central_difference_f32, rm_dynamics_piecewise_exact_f32, rm_dynamics_piecewise_peak_f32, rm_dynamics_response_spectrum_f32, rm_dynamics_modes_f32, rm_dynamics_participation_f32, rm_dynamics_srss_f32, rm_dynamics_cqc_f32);
 
 #[test]
 fn replay_slices_and_account_for_all_named_rows() {
