@@ -5,9 +5,11 @@ import importlib
 import pathlib
 import sys
 
+import numpy as np
+
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 helpers = importlib.import_module("gen_fixtures")
-mp, np, scipy, solve_ivp = helpers.mp, helpers.np, helpers.scipy, helpers.solve_ivp
+mp, scipy, solve_ivp = helpers.mp, helpers.scipy, helpers.solve_ivp
 def history(system: tuple, inputs: tuple, dtype: type | None = None) -> np.ndarray:
     """Apply the recurrence at 60 digits or with rounded scalar operations."""
     f = mp.mpf if dtype is None else dtype
