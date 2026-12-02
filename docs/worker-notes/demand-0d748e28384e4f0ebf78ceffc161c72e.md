@@ -2,3 +2,4 @@ Implement the Go module foundation, typed errors and shared fixture reader.
 Write failing Go tests first, preserving the existing fixtures and Rust API.
 Add the five Go gate steps and the authorized Go quality rule.
 Run focused Go checks and the full project gate; record added gate time.
+Tests failed before module creation as expected; implemented the six Go files and added the gate steps and quality rule. Race tests and lint checks are next.
