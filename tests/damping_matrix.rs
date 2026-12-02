@@ -1,110 +1,70 @@
-//! Given matrix inputs, when damping helpers run, then oracle values and modal identities hold.
+//! Given finite matrix inputs, when damping helpers run, then O, X and P checks pass.
 mod common;
-use ricemath_dynamics::damping::{
-    modal_damping_matrix as modal, modal_damping_ratios as ratios,
-    rayleigh_damping_matrix as rayleigh, rayleigh_ratio,
-};
-use ricemath_dynamics::{Error, Float};
-#[test]
-fn scalar_and_modal_identities() {
-    let mut c = [0.0; 1];
-    modal(&[4.0], &[0.5], &[9.0], &[0.05], 1, &mut [0.0], &mut c).unwrap();
-    assert!((c[0] - 1.2_f64).abs() < 1e-14);
-    let mut z = [0.0];
-    ratios(&c, &[0.5], &[9.0], 1, &mut z).unwrap();
-    assert!((z[0] - 0.05).abs() < 1e-14);
-    rayleigh(0.1, 0.02, &[4.0], &[36.0], 1, &mut c).unwrap();
-    ratios(&c, &[0.5], &[9.0], 1, &mut z).unwrap();
-    assert!((z[0] - rayleigh_ratio(0.1, 0.02, 3.0).unwrap()).abs() < 1e-14);
+use ricemath_dynamics::damping::{modal_damping_matrix as modal, modal_damping_ratios as ratios, rayleigh_damping_matrix as rayleigh, rayleigh_ratio};
+use ricemath_dynamics::{Error, Float, modes, modes_work_len};
+fn call<T: Float>(name: &str, a: &[Vec<T>], n: usize, w: &mut [T], c: &mut [T]) -> Result<(), Error<T>> {
+    match name {
+        "rayleigh_damping_matrix" => rayleigh(a[0][0], a[0][1], &a[1], &a[2], n, c),
+        "modal_damping_matrix" => modal(&a[1], &a[3], &a[4], &a[5], n, w, c),
+        _ => ratios(&a[6], &a[3], &a[4], n, c),
+    }
 }
 fn replay<T: Float>(text: &str) {
     let mut rows = 0;
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let f: Vec<_> = line.split('\t').collect();
         let n: usize = f[2].parse().unwrap();
-        let a: Vec<T> = f[3]
-            .split(',')
-            .map(|s| T::from_f64(s.parse().unwrap()))
-            .collect();
-        let mut out = vec![T::ZERO; n * n + 1];
-        let mut work = out.clone();
-        match f[0] {
-            "rayleigh_damping_matrix" => {
-                rayleigh(a[0], a[1], &a[2..2 + n * n], &a[2 + n * n..], n, &mut out)
-            }
-            "modal_damping_matrix" => modal(
-                &a[..n * n],
-                &a[n * n..2 * n * n],
-                &a[2 * n * n..2 * n * n + n],
-                &a[2 * n * n + n..],
-                n,
-                &mut work,
-                &mut out,
-            ),
-            _ => ratios(
-                &a[..n * n],
-                &a[n * n..2 * n * n],
-                &a[2 * n * n..],
-                n,
-                &mut out,
-            ),
-        }
-        .unwrap();
-        let i: usize = f[5].parse().unwrap();
-        let o: f64 = f[7].parse().unwrap();
-        let scale: f64 = f[8].parse().unwrap();
-        let k: f64 = f[9].parse().unwrap();
-        let x: f64 = f[10].parse().unwrap();
-        let bound = k * T::EPSILON.to_f64() * scale;
-        assert!((out[i].to_f64() - o).abs() <= bound, "{line}: {:?}", out[i]);
-        assert!((out[i].to_f64() - x).abs() <= bound + (x - o).abs());
-        assert_eq!(*out.last().unwrap(), T::ZERO);
-        if f[0] == "modal_damping_matrix" {
-            for i in 0..n {
-                for j in 0..n {
-                    assert_eq!(out[i * n + j], out[j * n + i]);
-                }
-            }
-            let mut z = vec![T::ZERO; n];
-            ratios(
-                &out,
-                &a[n * n..2 * n * n],
-                &a[2 * n * n..2 * n * n + n],
-                n,
-                &mut z,
-            )
-            .unwrap();
-            for (got, want) in z.iter().zip(&a[2 * n * n + n..]) {
-                assert!((*got - *want).abs() <= T::from_f64(64.0) * T::EPSILON);
-            }
-        }
+        let a: Vec<Vec<T>> = f[3].split(';').map(|s| s.split(',').map(|v| T::from_f64(v.parse().unwrap())).collect()).collect();
+        let (mut out, mut work) = (vec![T::ZERO; n*n+1], vec![T::ZERO; n*n+1]);
+        let result = call(f[0], &a, n, &mut work, &mut out);
         rows += 1;
+        if let Some(name) = f[6].strip_prefix("InvalidInput:") {
+            assert!(matches!(result, Err(Error::InvalidInput {name: got, ..}) if got == name));
+            continue;
+        }
+        result.unwrap();
+        let i: usize = f[5].parse().unwrap();
+        let nums: Vec<f64> = f[7..].iter().map(|s| s.parse().unwrap()).collect();
+        let (o, scale, k, x) = (nums[0], nums[1], nums[2], nums[3]);
+        let bound = k*T::EPSILON.to_f64()*scale;
+        assert!(k >= 16.0 && k.log2().fract() == 0.0 && scale > 0.0);
+        assert!((out[i].to_f64()-o).abs() <= bound, "{line}");
+        assert!((out[i].to_f64()-x).abs() <= bound+(x-o).abs());
+        assert_eq!(*out.last().unwrap(), T::ZERO);
+        assert_eq!(*work.last().unwrap(), T::ZERO);
+        if f[0] == "modal_damping_matrix" {
+            for i in 0..n { for j in 0..n { assert_eq!(out[i*n+j], out[j*n+i]); } }
+            let mut z = vec![T::ZERO; n];
+            ratios(&out, &a[3], &a[4], n, &mut z).unwrap();
+            for (got, want) in z.iter().zip(&a[5]) { assert!((*got-*want).abs() <= T::from_f64(64.0)*T::EPSILON); }
+            if n == 1 { assert!((out[0]-T::TWO*a[5][0]*a[4][0].sqrt()*a[1][0]).abs().to_f64() <= bound); }
+            let mut p = vec![T::ZERO; n*n];
+            let mut w = vec![T::ZERO; n];
+            modes(&a[2], &a[1], n, &mut w, &mut p, &mut vec![T::ZERO; modes_work_len(n)]).unwrap();
+            rayleigh(a[0][0], a[0][1], &a[1], &a[2], n, &mut out).unwrap();
+            ratios(&out, &p, &w, n, &mut z).unwrap();
+            for (got, w) in z.iter().zip(w) { assert!((*got-rayleigh_ratio(a[0][0], a[0][1], w.sqrt()).unwrap()).abs() <= T::from_f64(64.0)*T::EPSILON); }
+        }
     }
-    assert_eq!(rows, 21);
+    assert_eq!(rows, 15);
 }
 #[test]
-fn oracle_rows() {
+fn oracle_rows_and_properties() {
     replay::<f64>(include_str!("data/damping_matrix.tsv"));
     replay::<f32>(include_str!("data/damping_matrix_f32.tsv"));
-    common::replay::<f64, _>("rayleigh_ratio", "-", |c| {
-        Ok(vec![rayleigh_ratio(c.arg(0), c.arg(1), c.arg(2))?])
-    });
+    common::replay::<f64, _>("rayleigh_ratio", "-", |c| Ok(vec![rayleigh_ratio(c.arg(0), c.arg(1), c.arg(2))?]));
 }
 #[test]
-fn errors_preserve_buffers() {
-    let mut c = [123.0_f64; 4];
-    let mut work = c;
-    let err = modal(&[1.0], &[1.0], &[0.0], &[-1.0], 1, &mut work, &mut c);
-    assert!(matches!(
-        err,
-        Err(Error::InvalidInput { name: "omega2", .. })
-    ));
-    assert_eq!(work, [123.0; 4]);
-    assert_eq!(c, [123.0; 4]);
-    for n in [0, usize::MAX] {
-        assert!(matches!(
-            rayleigh(f64::NAN, 0.0, &[], &[], n, &mut c),
-            Err(Error::InvalidInput { name: "n", .. })
-        ));
+fn errors_and_argument_order_preserve_buffers() {
+    for (name, checks) in [("rayleigh_damping_matrix", vec![(1,"m"),(2,"k")]), ("modal_damping_matrix", vec![(1,"m"),(3,"phi"),(4,"omega2"),(5,"zeta")]), ("modal_damping_ratios", vec![(6,"c"),(3,"phi"),(4,"omega2")])] {
+        for (index, expected) in checks {
+            for bad in [vec![], vec![f64::NAN], vec![f64::INFINITY]] {
+                let mut a = vec![vec![1.0, 1.0]; 7];
+                a[index] = bad;
+                let (mut w, mut c) = ([123.0], [123.0]);
+                assert!(matches!(call(name, &a, 1, &mut w, &mut c), Err(Error::InvalidInput {name: got, ..}) if got == expected));
+                assert_eq!((w,c), ([123.0],[123.0]));
+            }
+        }
     }
 }

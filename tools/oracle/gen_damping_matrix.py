@@ -43,8 +43,8 @@ def rows(f: type) -> list:
         projected = pp.T*mp.matrix(c.astype(float).tolist())*pp
         o.append(mp.matrix([projected[j, j]/(2*mp.sqrt(float(w[j]))) for j in range(n)]))
         work = product(m, p)
-        mirror_c = np.array([[sum((work[i,j]*(f(2)*z[j]*np.sqrt(w[j]))*work[l,j]
-                                  for j in range(n)), f(0)) for l in range(n)] for i in range(n)])
+        mirror_c = np.array([[sum((work[i,j]*(f(2)*z[j]*np.sqrt(w[j]))*work[col,j]
+                                  for j in range(n)), f(0)) for col in range(n)] for i in range(n)])
         projected_mirror = product(p.T, product(c, p))
         mirrors = [a*m+b*k, (mirror_c+mirror_c.T)/f(2),
                    np.diag(projected_mirror)/(f(2)*np.sqrt(w))]
@@ -61,7 +61,8 @@ def rows(f: type) -> list:
                       zip(mirrors[t].flat, o[t], strict=True))/(np.finfo(f).eps*scale)
             bound = max(16, 2**math.ceil(math.log2(4*err))) if err else 16
             result.append([name, "-", str(n), args, "-", str(n-1), "-",
-                           str(float(o[t][n-1])), str(scale), str(bound), str(cross[t].flat[n-1])])
+                           str(float(o[t][n-1])), str(scale), str(bound), str(cross[t].flat[n-1])
+                           ])
             if n == 1:
                 result.append([name, "-", "0", args, "-", "0", "InvalidInput:n", "-", "-", "-", "-"])
     return result
@@ -77,7 +78,8 @@ def main() -> None:
         header = (f"# gen_damping_matrix.py v1; {date}; Python {platform.python_version()}; "
                   f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
                   "precision 60 digits\n# O: rounded inputs; X: float64 matmul; "
-                  "scale=max abs C, ratios=max zeta+1; k=power2>=max(16,4 mirror error/(eps scale))\n")
+                  "scale=max abs C, ratios=max zeta+1; "
+                  "k=power2>=max(16,4 mirror error/(eps scale))\n")
         text = header+"function\tmethod\tcase\targs\trecord\tindex\terror\to\tscale\tk\tx\n"
         path = pathlib.Path(__file__).resolve().parents[2]/"tests"/"data"
         (path/f"damping_matrix{suffix}.tsv").write_text(
