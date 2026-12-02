@@ -4,12 +4,8 @@ from __future__ import annotations
 import importlib
 import pathlib
 import sys
-from typing import TYPE_CHECKING
 
 import numpy as np
-
-if TYPE_CHECKING:
-    from gen_fixtures import Writer
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 helpers = importlib.import_module("gen_fixtures")
@@ -39,8 +35,9 @@ def ode(time: float, y: np.ndarray, system: tuple) -> np.ndarray:
     n = len(m)
     load = [np.interp(time, t, p[:, j]) for j in range(n)]
     return np.r_[y[n:], np.linalg.solve(m, load-c@y[n:]-k@y[:n])]
-def errors(writer: Writer) -> None:
+def errors(dtype: type) -> list[list[str]]:
     """Generate dimensional, finite, symmetry, pivot, and precedence errors."""
+    writer = helpers.Writer(dtype)
     for field, value, error in ((4, 3, "m"), (5, 3, "c"), (6, 3, "k"),
                                (15, 1, "c"), (19, 1, "k"), (0, 2**64, "n"),
                                (1, np.nan, "dt"), (9, 0, "p"), (9, 5, "p"),
@@ -64,6 +61,7 @@ def errors(writer: Writer) -> None:
                                ("work", 2, 4), ("out", 3, 3)):
         writer.error_row(("newmark_mdof", "-", f"order_{name}", "-"), args, f"InvalidInput:{name}")
         args[field] = value
+    return writer.rows
 def generate(dtype: type, date: str) -> None:
     """Write rounded arguments, all history components, bounds, and invalid inputs."""
     writer = helpers.Writer(dtype)
@@ -108,7 +106,7 @@ def generate(dtype: type, date: str) -> None:
     for j, value in enumerate(history(([[2]], [[.5]], [[4]]), (.1, [[6]], [1], [2]))[0]):
         key = ("newmark_mdof", "-", "one", "-", j)
         writer.add(key, args, value, abs(value), value, value)
-    errors(writer)
+    writer.rows.extend(errors(dtype))
     rows.extend("\t".join(row) for row in writer.rows)
     suffix = "_f32" if dtype is np.float32 else ""
     (helpers.ROOT/"tests/data"/f"newmark_mdof{suffix}.tsv").write_text("\n".join(rows)+"\n")
