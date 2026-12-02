@@ -23,24 +23,8 @@ def peak(args: tuple, loads: tuple, dtype: type | None = None) -> object:
     """Eliminate acceleration and velocity from the defining Newmark equations."""
     if dtype is not None:
         return max(abs(BILINEAR.mirror(args, loads, dtype)[:, 0]))
-    w, z, fy, h, dt = map(mp.mpf, args)
-    k, c = w*w, 2*z*w
-    d = 4/(dt*dt)
-    u = v = plastic = largest = mp.mpf(0)
-    a = mp.mpf(loads[0])
-    for load in loads[1:]:
-        pu, pv = u+dt*v+dt*dt*a/4, v+dt*a/2
-        rhs = mp.mpf(load)+d*pu+c*(2*pu/dt-pv)
-        un = (rhs+(1-h)*k*plastic)/(d+2*c/dt+k)
-        trial = k*(un-plastic)
-        if abs(trial) > fy:
-            limit = mp.sign(trial)*fy
-            un = (rhs-(1-h)*limit)/(d+2*c/dt+h*k)
-            plastic = un-limit/k
-        a = d*(un-pu)
-        u, v = un, pv+dt*a/2
-        largest = max(largest, abs(u))
-    return largest
+    history, _, _ = BILINEAR.oracle(args, loads)
+    return max(abs(row[0]) for row in history)
 
 
 def evaluate(args: list, loads: list, dtype: type | None) -> tuple:
@@ -50,7 +34,6 @@ def evaluate(args: list, loads: list, dtype: type | None) -> tuple:
     one, two, four, grid = map(cast, (1, 2, 4, 200))
 
     f0 = w*w*peak((w, z, one, one, dt), tuple(loads), dtype)
-    demand = peak((w, z, f0/two, h, dt), tuple(loads), dtype)/((f0/two)/(w*w))
     high, interval = f0, 0
     if mu != one:
         for j in range(1, 200):
@@ -70,7 +53,7 @@ def evaluate(args: list, loads: list, dtype: type | None) -> tuple:
             high = low
         else:
             return (), -1
-    return (demand, high, high/(w*w), f0/high, f0), interval
+    return (high, high/(w*w), f0/high, f0), interval
 
 
 def write(dtype: type, date: str) -> None:
@@ -96,23 +79,23 @@ def write(dtype: type, date: str) -> None:
         measured, other = evaluate(args, loads, dtype)
         if interval < 0 or interval != other:
             continue
-        fy = float(dtype(float(exact[4])/2))
+        fy = float(dtype(float(exact[3])/2))
         params = [*args[:2], fy, *args[3:]]
         demand = peak(tuple(params), tuple(loads))/(mp.mpf(fy)/mp.mpf(args[0])**2)
         mirror = max(abs(BILINEAR.mirror(params, loads, dtype)[:, 0])) / (
             dtype(fy)/(dtype(args[0])*dtype(args[0])))
-        xhistory = BILINEAR.continuous([*args[:2], float(exact[1]), *args[3:]], loads)
+        xhistory = BILINEAR.continuous([*args[:2], float(exact[0]), *args[3:]], loads)
         xpeak = max(abs(xhistory[:, 0]))
-        x = xpeak/(float(exact[1])/(args[0]*args[0]))
+        x = xpeak/(float(exact[0])/(args[0]*args[0]))
         for function, values, mirrors in (
             ("ductility_demand", [demand], [mirror]),
-            ("yield_strength_for_ductility", [exact[1]], [measured[1]]),
-            ("constant_ductility_spectrum", exact[1:4], measured[1:4])):
+            ("yield_strength_for_ductility", [exact[0]], [measured[0]]),
+            ("constant_ductility_spectrum", exact[:3], measured[:3])):
             inputs = [*args, *loads, fy]
             if function == "constant_ductility_spectrum":
                 inputs[0] = float(dtype(period))
             for index, (o, m) in enumerate(zip(values, mirrors, strict=True)):
-                scale = abs(float(o))+float(exact[4])
+                scale = abs(float(o))+float(exact[3])
                 error = abs(float(m)-float(o))/(np.finfo(dtype).eps*scale)
                 k = 2**math.ceil(math.log2(max(16, 4*error)))
                 other_x = (repr(float(x))

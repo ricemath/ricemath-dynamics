@@ -393,12 +393,7 @@ fn elastic_strength<T: Float>(
     ag: &[T],
     work: &mut [[T; 4]],
 ) -> Result<T, Error<T>> {
-    crate::newmark::newmark_bilinear(sys, T::ONE, T::ONE, dt, ag, work)?;
-    let peak = work
-        .iter()
-        .take(ag.len())
-        .fold(T::ZERO, |p, &[u, ..]| p.max(u.abs()));
-    let f0 = (sys.omega * sys.omega) * peak;
+    let f0 = ductility_demand(sys, T::ONE, T::ONE, dt, ag, work)?;
     if f0 > T::ZERO && f0.is_finite() {
         Ok(f0)
     } else {
