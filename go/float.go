@@ -6,8 +6,7 @@ import "math"
 // (float32 uses a float64 intermediate). Log, atan2, hypot, exp, sin and cos use
 // Go algorithms rather than libm, with float32 evaluated in float64 then rounded.
 // Their results agree within the unchanged shared fixture tolerances.
-func is32[T Float]() bool { return T(1+0x1p-30) == 1 }
-
+func is32[T Float]() bool          { return T(1+0x1p-30) == 1 }
 func epsilon[T Float]() T          { return selectValue[T](0x1p-23, 0x1p-52, is32[T]()) }
 func fromF64[T Float](v float64) T { return T(v) }
 func fromU32[T Float](v uint32) T  { return T(v) }

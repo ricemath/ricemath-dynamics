@@ -148,7 +148,6 @@ func require(t *testing.T, ok bool, context ...any) {
 		t.Fatal(context...)
 	}
 }
-
 func errorOnly[V any](_ V, e error) error { return e }
 func systemValues[T Float](s *Sdof[T], e error) ([]T, error) {
 	if e != nil {
