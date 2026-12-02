@@ -310,8 +310,9 @@ pub fn newmark_mdof<T: Float>(
     for (name, values, len) in [("p", p, p.len()), ("u0", u0, n), ("v0", v0, n)] {
         mdof_input(name, values, len)?;
     }
+    let len = newmark_mdof_work_len(n);
     let work = work
-        .get_mut(..newmark_mdof_work_len(n))
+        .get_mut(..len)
         .ok_or_else(|| invalid("work", "too short"))?;
     let out = out
         .get_mut(..p.len() * 3)
