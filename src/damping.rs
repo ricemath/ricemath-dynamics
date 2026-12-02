@@ -221,8 +221,8 @@ pub fn rayleigh_damping_matrix<T: Float>(
     let size = matrix_size(n)?;
     check_finite("a0", a0)?;
     check_finite("a1", a1)?;
-    finite_matrix(m, size, "m")?;
-    finite_matrix(k, size, "k")?;
+    input(m, size, ("m", check_finite))?;
+    input(k, size, ("k", check_finite))?;
     buffer_len(c, size, "c")?;
     for ((out, &mass), &stiffness) in c.iter_mut().take(size).zip(m).zip(k) {
         *out = a0 * mass + a1 * stiffness;
@@ -251,16 +251,10 @@ pub fn modal_damping_matrix<T: Float>(
     c: &mut [T],
 ) -> Result<(), Error<T>> {
     let size = matrix_size(n)?;
-    finite_matrix(m, size, "m")?;
-    finite_matrix(phi, size, "phi")?;
-    buffer_len(omega2, n, "omega2")?;
-    for &w in omega2.iter().take(n) {
-        check_positive("omega2", w)?;
-    }
-    buffer_len(zeta, n, "zeta")?;
-    for &z in zeta.iter().take(n) {
-        check_nonnegative("zeta", z)?;
-    }
+    input(m, size, ("m", check_finite))?;
+    input(phi, size, ("phi", check_finite))?;
+    input(omega2, n, ("omega2", check_positive))?;
+    input(zeta, n, ("zeta", check_nonnegative))?;
     buffer_len(work, size, "work")?;
     buffer_len(c, size, "c")?;
     for (i, row) in work.chunks_exact_mut(n).take(n).enumerate() {
@@ -310,12 +304,9 @@ pub fn modal_damping_ratios<T: Float>(
     zeta: &mut [T],
 ) -> Result<(), Error<T>> {
     let size = matrix_size(n)?;
-    finite_matrix(c, size, "c")?;
-    finite_matrix(phi, size, "phi")?;
-    buffer_len(omega2, n, "omega2")?;
-    for &w in omega2.iter().take(n) {
-        check_positive("omega2", w)?;
-    }
+    input(c, size, ("c", check_finite))?;
+    input(phi, size, ("phi", check_finite))?;
+    input(omega2, n, ("omega2", check_positive))?;
     buffer_len(zeta, n, "zeta")?;
     for (j, (out, &w)) in zeta.iter_mut().zip(omega2).take(n).enumerate() {
         let mut sum = T::ZERO;
@@ -338,12 +329,10 @@ fn buffer_len<T>(a: &[T], size: usize, name: &'static str) -> Result<(), Error<T
     }
     Ok(())
 }
-fn finite_matrix<T: Float>(a: &[T], size: usize, name: &'static str) -> Result<(), Error<T>> {
-    buffer_len(a, size, name)?;
-    for &v in a.iter().take(size) {
-        check_finite(name, v)?;
-    }
-    Ok(())
+type Check<T> = fn(&'static str, T) -> Result<(), Error<T>>;
+fn input<T: Float>(a: &[T], size: usize, rule: (&'static str, Check<T>)) -> Result<(), Error<T>> {
+    buffer_len(a, size, rule.0)?;
+    a.iter().take(size).try_for_each(|&v| (rule.1)(rule.0, v))
 }
 fn cell<T: Float>(a: &[T], n: usize, i: usize, j: usize) -> T {
     a.get(i * n + j).copied().unwrap_or(T::ZERO)
