@@ -278,6 +278,7 @@ macro_rules! kind {
     (five, $t:ty) => { [$t; 5] };
     (sdof, $t:ty) => { RmDynamicsSdof<$t> };
 }
+const BUFFER_SIZE_REASON: &str = "the buffer size does not fit in isize";
 fn buffer<T>(factors: &[usize], name: &'static str) -> Result<usize, Fail<T>> {
     let count = factors.iter().try_fold(1_usize, |a, &b| a.checked_mul(b));
     count
@@ -287,7 +288,7 @@ fn buffer<T>(factors: &[usize], name: &'static str) -> Result<usize, Fail<T>> {
         })
         .ok_or(Fail::Core(Error::InvalidInput {
             name,
-            reason: "the buffer size does not fit in isize",
+            reason: BUFFER_SIZE_REASON,
         }))
 }
 macro_rules! view {
