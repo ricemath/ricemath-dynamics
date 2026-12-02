@@ -159,7 +159,9 @@ fn oracle_rows_and_errors() {
                     "{}",
                     f[2]
                 );
-            } else {
+                continue;
+            }
+            {
                 counts[0] += 1;
                 let number = |i: usize| f[i].parse::<f64>().unwrap();
                 let y = got.unwrap()[f[5].parse::<usize>().unwrap()].to_f64();
