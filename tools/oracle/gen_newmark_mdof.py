@@ -38,14 +38,11 @@ def ode(time: float, y: np.ndarray, system: tuple) -> np.ndarray:
 def errors(dtype: type) -> list[list[str]]:
     """Generate dimensional, finite, symmetry, pivot, and precedence errors."""
     writer = helpers.Writer(dtype)
-    for field, value, error in ((4, 3, "m"), (5, 3, "c"), (6, 3, "k"),
-                               (15, 1, "c"), (19, 1, "k"), (0, 2**64, "n"),
-                               (1, np.nan, "dt"), (9, 0, "p"), (9, 5, "p"),
-                               (7, 1, "u0"), (2, 11, "work"),
-                               (3, 17, "out"), (13, 0, "NotPositiveDefinite:1"),
-                               (21, -1e9, "NotPositiveDefinite:1"),
-                               (10, -1, "NotPositiveDefinite:0"),
-                               (18, -1e9, "NotPositiveDefinite:0")):
+    for field, value, error in (
+        (4, 3, "m"), (5, 3, "c"), (6, 3, "k"), (15, 1, "c"), (19, 1, "k"), (0, 2**64, "n"),
+        (1, np.nan, "dt"), (9, 0, "p"), (9, 5, "p"), (7, 1, "u0"), (2, 11, "work"), (3, 17, "out"),
+        (13, 0, "NotPositiveDefinite:1"), (21, -1e9, "NotPositiveDefinite:1"),
+        (10, -1, "NotPositiveDefinite:0"), (18, -1e9, "NotPositiveDefinite:0")):
         a = [2, .01, 12, 18, 4, 4, 4, 2, 2, 6, 2, 0, 0, 3,
              .1, 0, 0, .2, 4, -1, -1, 4, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1]
         a[field] = value

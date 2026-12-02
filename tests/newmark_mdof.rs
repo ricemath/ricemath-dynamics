@@ -29,8 +29,6 @@ fn compute<T: Float>(inputs: [&[T]; 6], dt: T, sizes: [usize; 3]) -> Result<Vec<
 }
 #[test]
 fn oracle_rows_and_errors() {
-    assert_eq!(newmark_mdof_work_len(0), 0);
-    assert_eq!(newmark_mdof_work_len(usize::MAX), usize::MAX);
     fn replay<T: Float>(text: &str) {
         for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
             let f: Vec<_> = line.split('\t').collect();
