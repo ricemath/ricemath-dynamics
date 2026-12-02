@@ -1,5 +1,7 @@
 package dynamics
 
+import "cmp"
+
 func transition[T Float](sys *Sdof[T], t T) (T, T) {
 	w, z := sys.Omega, sys.Zeta
 	s := z * w
@@ -31,7 +33,7 @@ func transition[T Float](sys *Sdof[T], t T) (T, T) {
 // InvalidInputError checks finite u0,v0, nonnegative finite time t, then finite
 // response (named t), in order. sys must come from a valid constructor.
 func FreeResponse[T Float](sys *Sdof[T], u0, v0, t T) ([3]T, error) {
-	if e := firstError(checkFinite("u0", u0), checkFinite("v0", v0), checkNonnegative("t", t)); e != nil {
+	if e := cmp.Or(checkFinite("u0", u0), checkFinite("v0", v0), checkNonnegative("t", t)); e != nil {
 		return [3]T{}, e
 	}
 	w, s := sys.Omega, sys.Zeta*sys.Omega

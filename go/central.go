@@ -1,12 +1,14 @@
 package dynamics
 
+import "cmp"
+
 // CentralDifference writes [u,v,a] at i*dt for load p (force per mass), using
 // un = (p[i]-ca*um-cb*u)/kh, kh=1/dt²+s/dt, ca=1/dt²-s/dt, cb=w²-2/dt².
 // dt uses time units; init gives length and length/time. Extra out rows remain.
 // InvalidInputError checks dt, nonempty finite p, u0, v0, out length, in order.
 // UnstableError gives limit 2/Omega when Omega*dt >= 2. sys must be valid.
 func CentralDifference[T Float](sys *Sdof[T], dt T, p []T, init [2]T, out [][3]T) error {
-	if e := firstError(checkPositive("dt", dt), checkLoad(p), checkFinite("u0", init[0]), checkFinite("v0", init[1]), inputCheck("out", "must hold one row per load sample", len(out) >= len(p))); e != nil {
+	if e := cmp.Or(checkPositive("dt", dt), checkLoad(p), checkFinite("u0", init[0]), checkFinite("v0", init[1]), inputCheck("out", "must hold one row per load sample", len(out) >= len(p))); e != nil {
 		return e
 	}
 	if sys.Omega*dt >= 2 {
