@@ -2,6 +2,7 @@ package dynamics
 
 import (
 	"errors"
+	"fmt"
 	"math"
 	"strings"
 	"testing"
@@ -36,44 +37,24 @@ func replayPart2[T Float](t *testing.T) {
 		{"free_response", "-", 605, 5, freeCase[T](FreeResponse[T])},
 		{"central_difference", "-", 129, 3, centralCase[T](CentralDifference[T])},
 	} {
-		r := replay(t, spec.name, spec.method, spec.f)
+		r := replay(t.Errorf, spec.name, spec.method, spec.f)
 		t.Logf("%s %s: %+v", spec.name, spec.method, r)
-		if r.rows != spec.rows || r.errorRows != spec.errors {
-			t.Errorf("counts: %+v", r)
-		}
-		if spec.name == "free_response" && r.xRows != 600 {
-			t.Errorf("X rows: %+v", r)
-		}
+		require(t, r.rows == spec.rows && r.errorRows == spec.errors && (spec.name != "free_response" || r.xRows == 600), r)
 	}
 }
 
 func TestSdofConstructorsAndChecks(t *testing.T) {
-	s, e := SdofFromPeriod(0.5, 0.05)
-	require(t, !(e != nil || math.Abs(s.Period()-0.5) >= 1e-16), s, e)
-	n, e := NewSdof(s.Omega, s.Zeta)
-	require(t, e == nil && *n == *s, n, e)
+	for _, v := range [][3]float64{{0.5, 0.05, 4 * math.Pi}, {1, 0, 2 * math.Pi}} {
+		s, e := SdofFromPeriod(v[0], v[1])
+		require(t, e == nil && s.Omega == v[2] && math.Abs(s.Period()-v[0]) < 1e-16, s, e)
+		n, e := NewSdof(s.Omega, s.Zeta)
+		require(t, e == nil && *n == *s, n, e)
+	}
 	m, e := SdofFromMassStiffness(1.0, 4.0, 2.0)
-	require(t, !(e != nil || m.Omega != 2 || m.Zeta != 0.5), m, e)
-	p, e := SdofFromPeriod(1.0, 0.0)
-	require(t, !(e != nil || p.Omega != 2*math.Pi || p.Period() != 1), p, e)
-	_, e = NewSdof(0.0, 0.1)
-	wantInput(t, e, "omega")
-	_, e = NewSdof(float32(1), -0.1)
-	wantInput(t, e, "zeta")
-	_, e = SdofFromPeriod(math.NaN(), 0)
-	wantInput(t, e, "period")
-	_, e = SdofFromPeriod(float32(1e-40), 0)
-	wantInput(t, e, "omega")
-	_, e = SdofFromMassStiffness(1.0, 1.0, -1.0)
-	wantInput(t, e, "c")
-	for _, z := range []float64{0.6, 1, 3} {
-		s, e := NewSdof(2, z)
-		require(t, e == nil, e)
-		want := 0.0
-		if z == 0.6 {
-			want = 1.6
-		}
-		require(t, !(math.Abs(s.DampedOmega()-want) > 1e-15), s)
+	require(t, e == nil && m.Omega == 2 && m.Zeta == 0.5, m, e)
+	for _, v := range [][2]float64{{0.6, 1.6}, {1, 0}, {3, 0}} {
+		s := must(NewSdof(2, v[0]))
+		require(t, math.Abs(s.DampedOmega()-v[1]) < 1e-15, s)
 	}
 }
 
@@ -101,9 +82,7 @@ func TestFreeResponseEnergyContinuityAndBranches(t *testing.T) {
 		require(t, !(math.Abs(a-c) >= 1e-12 || math.Abs(b-d) >= 1e-12), z, a, b, c, d)
 	}
 	o, e := FreeResponse(&Sdof[float32]{3, 1}, 2, 0, 0)
-	if e != nil || o != [3]float32{2, 0, -18} || math.Float32bits(o[1]) != 0 {
-		t.Fatal(o, e)
-	}
+	require(t, e == nil && o == [3]float32{2, 0, -18} && math.Float32bits(o[1]) == 0, o, e)
 	for _, a := range [][3]float64{{math.NaN(), 0, 1}, {0, math.Inf(1), 1}, {0, 0, -1}} {
 		_, e := FreeResponse(s, a[0], a[1], a[2])
 		require(t, e != nil, a)
@@ -117,9 +96,7 @@ func TestCentralDifferenceStaticDeflection(t *testing.T) {
 	for i := range p {
 		p[i] = s.Omega * s.Omega
 	}
-	if e := CentralDifference(s, 0.01, p, [2]float64{}, out); e != nil {
-		t.Fatal(e)
-	}
+	require(t, CentralDifference(s, 0.01, p, [2]float64{}, out) == nil, "static load")
 	require(t, !(math.Abs(out[6000][0]-1) >= 1e-6), out[6000])
 }
 
@@ -130,11 +107,8 @@ func TestCentralDifferenceStabilityAndArgumentOrder(t *testing.T) {
 
 func centralChecks[T Float](t *testing.T) {
 	t.Helper()
-	s := &Sdof[T]{2, T(0.05)}
-	nan := T(math.NaN())
-	inf := T(math.Inf(1))
-	p := []T{0, 1}
-	out := make([][3]T, 2)
+	s, nan, inf := &Sdof[T]{2, T(0.05)}, T(math.NaN()), T(math.Inf(1))
+	p, out := []T{0, 1}, make([][3]T, 2)
 	for _, dt := range []T{0, -1, nan, inf, -inf} {
 		wantInput(t, CentralDifference(s, dt, nil, [2]T{nan, nan}, nil), "dt")
 	}
@@ -152,34 +126,32 @@ func centralChecks[T Float](t *testing.T) {
 		require(t, errors.As(e, &u) && u.Limit == 1, e)
 	}
 	extra := [][3]T{{}, {}, {9, 9, 9}}
-	if e := CentralDifference(s, T(1.99)/2, p, [2]T{1, 0}, extra); e != nil || !isFinite(extra[1][0]) || extra[2] != [3]T{9, 9, 9} {
-		t.Fatal(extra, e)
-	}
+	e := CentralDifference(s, T(1.99)/2, p, [2]T{1, 0}, extra)
+	require(t, e == nil && isFinite(extra[1][0]) && extra[2] == [3]T{9, 9, 9}, extra, e)
 }
 
 func wantInput(t *testing.T, e error, name string) {
 	t.Helper()
-	var v *InvalidInputError
-	if !errors.As(e, &v) || v.Name != name {
-		t.Fatalf("want %s, got %v", name, e)
-	}
+	require(t, errorMatches("InvalidInput:"+name, e), name, e)
 }
 
 func TestReplayRejectsWrongResults(t *testing.T) {
 	for _, factor := range []float64{1 + 1e-6, 1 + math.Ldexp(1, -40)} {
-		sink := &replaySink{}
-		replay(sink, "free_response", "-", freeCase(func(s *Sdof[float64], u, v, at float64) ([3]float64, error) {
+		messages := []string{}
+		capture := func(f string, a ...any) { messages = append(messages, fmt.Sprintf(f, a...)) }
+		replay(capture, "free_response", "-", freeCase(func(s *Sdof[float64], u, v, at float64) ([3]float64, error) {
 			o, e := FreeResponse(s, u, v, at)
 			for i := range o {
 				o[i] *= factor
 			}
 			return o, e
 		}))
-		require(t, len(sink.messages) == 1 && strings.HasPrefix(sink.messages[0], "failed rows"), sink.messages)
+		require(t, len(messages) == 1 && strings.HasPrefix(messages[0], "failed rows"), messages)
 	}
-	sink := &replaySink{}
-	replay(sink, "absent", "-", freeCase(FreeResponse[float64]))
-	require(t, len(sink.messages) == 1, sink.messages)
+	messages := []string{}
+	capture := func(f string, a ...any) { messages = append(messages, fmt.Sprintf(f, a...)) }
+	replay(capture, "absent", "-", freeCase(FreeResponse[float64]))
+	require(t, len(messages) == 1, messages)
 }
 
 func TestReplayFloatHelpers(t *testing.T) {
@@ -201,5 +173,20 @@ func TestReplayCountUsesUnroundedInput(t *testing.T) {
 	require(t, c.count(0) == 16777217, c.count(0))
 	for i := 1; i <= len(c.raw); i++ {
 		require(t, c.count(i) == 0, i)
+	}
+}
+
+func TestSdofInvalidInputs(t *testing.T) {
+	for _, c := range []struct {
+		name string
+		f    func() error
+	}{
+		{"omega", func() error { _, e := NewSdof(0.0, 0.1); return e }},
+		{"zeta", func() error { _, e := NewSdof(float32(1), -0.1); return e }},
+		{"period", func() error { _, e := SdofFromPeriod(math.NaN(), 0); return e }},
+		{"omega", func() error { _, e := SdofFromPeriod(float32(1e-40), 0); return e }},
+		{"c", func() error { _, e := SdofFromMassStiffness(1.0, 1.0, -1.0); return e }},
+	} {
+		wantInput(t, c.f(), c.name)
 	}
 }

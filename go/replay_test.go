@@ -60,8 +60,8 @@ func (c *replayCase[T]) short() bool {
 }
 
 type replayReport struct {
- rows, errorRows, xRows int
- worst float64
+	rows, errorRows, xRows int
+	worst                  float64
 }
 
 func readReplay[T Float]() []replayCase[T] {
@@ -74,7 +74,7 @@ func readReplay[T Float]() []replayCase[T] {
 		name = "cases_f32.tsv"
 	}
 	table := must(fixture.Read("../tests/fixtures/" + name))
- demand(strings.Join(table.Columns, ",") == "function,method,case,args,record,index,error,o,scale,k,x", "bad fixture columns")
+	demand(strings.Join(table.Columns, ",") == "function,method,case,args,record,index,error,o,scale,k,x", "bad fixture columns")
 	cases := make([]replayCase[T], 0, len(table.Rows))
 	pairs := map[string]bool{}
 	for _, r := range table.Rows {
@@ -88,21 +88,23 @@ func readReplay[T Float]() []replayCase[T] {
 		pairs[r[0]+" "+r[1]] = true
 	}
 	for _, pair := range strings.Split("sdof mks,sdof period,free_response -,harmonic_response -,resonance_peak -,step_response -,rectangular_pulse_response -,ramp_step_response -,newmark average,newmark linear,central_difference -,piecewise_exact -,piecewise_peak -,response_spectrum -,rayleigh_coefficients -,rayleigh_ratio -,zeta_from_decay -,zeta_from_half_power -,modes -,participation -,srss -,cqc_correlation -,cqc -", ",") {
- demand(pairs[pair], "no rows of " + pair)
+		demand(pairs[pair], "no rows of "+pair)
 	}
 	return cases
 }
 
 func checkReplayCase[T Float](c *replayCase[T]) {
 	r := c.fields
- _ = must(strconv.ParseUint(r[5], 10, strconv.IntSize-1))
- demand(r[4] == "-" || len(c.rec) > 0, "no record " + r[4])
- o, scale, k := number(r[7]), number(r[8]), number(r[9])
- _ = number(r[10])
- valid := k >= 16 && scale > 0 && isFinite(o)
- if r[6] != "-" { valid = math.IsNaN(o) && math.IsNaN(k) && r[10] == "-" }
- demand(valid, "bad fixture bound/error row")
- _, _, _, _ = c.arg(0), c.args(1), c.record(c.count(0)), c.short()
+	_ = must(strconv.ParseUint(r[5], 10, strconv.IntSize-1))
+	demand(r[4] == "-" || len(c.rec) > 0, "no record "+r[4])
+	o, scale, k := number(r[7]), number(r[8]), number(r[9])
+	_ = number(r[10])
+	valid := k >= 16 && scale > 0 && isFinite(o)
+	if r[6] != "-" {
+		valid = math.IsNaN(o) && math.IsNaN(k) && r[10] == "-"
+	}
+	demand(valid, "bad fixture bound/error row")
+	_, _, _, _ = c.arg(0), c.args(1), c.record(c.count(0)), c.short()
 }
 
 func errorMatches(want string, e error) bool {
@@ -167,35 +169,43 @@ func replay[T Float](errorf func(string, ...any), function, method string, f fun
 }
 
 func withSystem[T Float](c *replayCase[T], f func(*Sdof[T]) ([]T, error)) ([]T, error) {
- s, e := NewSdof(c.arg(0), c.arg(1))
- if e != nil { return nil, e }
- return f(s)
+	s, e := NewSdof(c.arg(0), c.arg(1))
+	if e != nil {
+		return nil, e
+	}
+	return f(s)
 }
 
 func freeCase[T Float](f func(*Sdof[T], T, T, T) ([3]T, error)) func(*replayCase[T]) ([]T, error) {
- return func(c *replayCase[T]) ([]T, error) {
-  return withSystem(c, func(s *Sdof[T]) ([]T, error) {
-   out, e := f(s, c.arg(2), c.arg(3), c.arg(4))
-   return out[:], e
-  })
- }
+	return func(c *replayCase[T]) ([]T, error) {
+		return withSystem(c, func(s *Sdof[T]) ([]T, error) {
+			out, e := f(s, c.arg(2), c.arg(3), c.arg(4))
+			return out[:], e
+		})
+	}
 }
 
 func centralCase[T Float](f func(*Sdof[T], T, []T, [2]T, [][3]T) error) func(*replayCase[T]) ([]T, error) {
- return func(c *replayCase[T]) ([]T, error) {
-  return withSystem(c, func(s *Sdof[T]) ([]T, error) {
-   n := c.count(5)
-   rows := n
-   if c.short() && rows > 0 { rows-- }
-   out := make([][3]T, rows)
-   e := f(s, c.arg(2), c.record(n), [2]T{c.arg(3), c.arg(4)}, out)
-   flat := make([]T, 0, 3*rows)
-   for _, row := range out { flat = append(flat, row[:]...) }
-   return flat, e
-  })
- }
+	return func(c *replayCase[T]) ([]T, error) {
+		return withSystem(c, func(s *Sdof[T]) ([]T, error) {
+			n := c.count(5)
+			rows := n
+			if c.short() && rows > 0 {
+				rows--
+			}
+			out := make([][3]T, rows)
+			e := f(s, c.arg(2), c.record(n), [2]T{c.arg(3), c.arg(4)}, out)
+			flat := make([]T, 0, 3*rows)
+			for _, row := range out {
+				flat = append(flat, row[:]...)
+			}
+			return flat, e
+		})
+	}
 }
 
 func demand(ok bool, message string) {
- if !ok { panic(message) }
+	if !ok {
+		panic(message)
+	}
 }
