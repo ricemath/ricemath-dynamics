@@ -266,21 +266,15 @@ pub const fn newmark_mdof_work_len(n: usize) -> usize {
         .saturating_add(n.saturating_mul(2))
 }
 
-/// Average-acceleration Newmark for `M a + C v + K u = p`.
-///
+/// Average-acceleration Newmark for `M a + C v + K u = p`, without allocation.
 /// # Usage
-/// Supply symmetric `n` by `n` matrices and loads in rows of `n` forces at `i dt`.
-/// Output rows contain `n` displacements, `n` velocities and `n` accelerations.
-/// `init = [u0, v0]` has exactly `n` values per slice. Matrix slices have exactly
-/// `n n` values. Extra work/output values are untouched. No allocation occurs.
-/// Both mass and `K + 2 C/dt + 4 M/dt^2` are factored before output is written.
+/// Supply symmetric row-major `n*n` matrices, loads in rows of `n`, and `init=[u0,v0]`.
+/// Output rows are `[u, v, a]`, each component length `n`; extra memory is untouched.
 /// # Errors
-/// Invalid dimensions (including overflow) give `InvalidInput` named `n`.
-/// Then `m`, `c`, `k` are checked for length, finiteness and exact symmetry;
-/// then `dt` positive finite, `p` nonempty finite with complete rows, `u0`, `v0`
-/// finite of length `n`, and sufficient `work`, `out`, in that order.
-/// Nonpositive or NaN Cholesky pivots give `NotPositiveDefinite { column }`.
-/// Output is unchanged on every error.
+/// Checks dimensions (`n`), then `m,c,k` length/finiteness/symmetry, positive finite `dt`,
+/// nonempty finite complete load rows (`p`), length/finiteness of `u0,v0`, then `work,out`.
+/// Nonpositive/NaN pivots of M or K+2C/dt+4M/dt² give `NotPositiveDefinite { column }`.
+/// Output is unchanged on errors; both matrices are factored before writing output.
 /// # Examples
 /// ```
 /// use ricemath_dynamics::{Error, newmark::{MdofMatrices, newmark_mdof}};
@@ -306,9 +300,21 @@ pub fn newmark_mdof<T: Float>(
         .filter(|_| n > 0 && newmark_mdof_work_len(n) < usize::MAX)
         .ok_or_else(|| invalid("n", "invalid matrix order"))?;
     let MdofMatrices { m, c, k } = matrices;
-    mdof_matrices(matrices, nn, n)?;
+    for (name, matrix) in [("m", m), ("c", c), ("k", k)] {
+        mdof_input(name, matrix, nn)?;
+        for (i, row) in matrix.chunks_exact(n).enumerate() {
+            for (j, &value) in row.iter().enumerate().take(i) {
+                if value != mdof_get(matrix, j * n + i) {
+                    return Err(invalid(name, "must be symmetric"));
+                }
+            }
+        }
+    }
     check_positive("dt", dt)?;
-    mdof_load(p, n)?;
+    if p.is_empty() || p.len() % n != 0 {
+        return Err(invalid("p", "must contain complete nonempty rows"));
+    }
+    mdof_input("p", p, p.len())?;
     let [u0, v0] = init;
     mdof_input("u0", u0, n)?;
     mdof_input("v0", v0, n)?;
@@ -334,13 +340,9 @@ pub fn newmark_mdof<T: Float>(
     }
     mdof_factor(mass, n)?;
     mdof_factor(effective, n)?;
-    for (((slot, &load), kr), cr) in acc
-        .iter_mut()
-        .zip(p)
-        .zip(k.chunks_exact(n))
-        .zip(c.chunks_exact(n))
-    {
-        *slot = load - mdof_dot(cr, v0) - mdof_dot(kr, u0);
+    for (i, slot) in acc.iter_mut().enumerate() {
+        let dot = |a: &[T], x: &[T]| (0..n).fold(T::ZERO, |s, j| s + mdof_get(a, i*n+j)*mdof_get(x, j));
+        *slot = mdof_get(p, i) - dot(c, v0) - dot(k, u0);
     }
     mdof_solve(mass, n, acc);
     let (first, remaining) = out.split_at_mut(3 * n);
@@ -380,35 +382,6 @@ pub fn newmark_mdof<T: Float>(
     Ok(())
 }
 
-fn mdof_matrices<T: Float>(
-    matrices: MdofMatrices<'_, T>,
-    nn: usize,
-    n: usize,
-) -> Result<(), Error<T>> {
-    let MdofMatrices { m, c, k } = matrices;
-    for (name, matrix) in [("m", m), ("c", c), ("k", k)] {
-        mdof_input(name, matrix, nn)?;
-        for (i, row) in matrix.chunks_exact(n).enumerate() {
-            for (j, &value) in row.iter().enumerate().take(i) {
-                if value != mdof_get(matrix, j * n + i) {
-                    return Err(invalid(name, "must be symmetric"));
-                }
-            }
-        }
-    }
-    Ok(())
-}
-
-fn mdof_load<T: Float>(p: &[T], n: usize) -> Result<(), Error<T>> {
-    if p.is_empty() || p.len() % n != 0 {
-        return Err(invalid("p", "must contain complete nonempty rows"));
-    }
-    for &value in p {
-        check_finite("p", value)?;
-    }
-    Ok(())
-}
-
 fn mdof_input<T: Float>(name: &'static str, a: &[T], len: usize) -> Result<(), Error<T>> {
     if a.len() != len {
         return Err(invalid(name, "incorrect length"));
@@ -425,9 +398,6 @@ fn mdof_put<T: Float>(a: &mut [T], i: usize, value: T) {
     if let Some(slot) = a.get_mut(i) {
         *slot = value;
     }
-}
-fn mdof_dot<T: Float>(a: &[T], b: &[T]) -> T {
-    a.iter().zip(b).fold(T::ZERO, |sum, (&a, &b)| sum + a * b)
 }
 fn mdof_factor<T: Float>(a: &mut [T], n: usize) -> Result<(), Error<T>> {
     for j in 0..n {
@@ -451,18 +421,15 @@ fn mdof_factor<T: Float>(a: &mut [T], n: usize) -> Result<(), Error<T>> {
     Ok(())
 }
 fn mdof_solve<T: Float>(a: &[T], n: usize, x: &mut [T]) {
-    for i in 0..n {
-        let mut sum = T::ZERO;
-        for j in 0..i {
-            sum = sum + mdof_get(a, i * n + j) * mdof_get(x, j);
+    for backward in [false, true] {
+        for r in 0..n {
+            let i = if backward { n - 1 - r } else { r };
+            let range = if backward { i + 1..n } else { 0..i };
+            let sum = range.fold(T::ZERO, |sum, j| {
+                let index = if backward { j*n+i } else { i*n+j };
+                sum + mdof_get(a, index) * mdof_get(x, j)
+            });
+            mdof_put(x, i, (mdof_get(x, i) - sum) / mdof_get(a, i*n+i));
         }
-        mdof_put(x, i, (mdof_get(x, i) - sum) / mdof_get(a, i * n + i));
-    }
-    for i in (0..n).rev() {
-        let mut sum = T::ZERO;
-        for j in i + 1..n {
-            sum = sum + mdof_get(a, j * n + i) * mdof_get(x, j);
-        }
-        mdof_put(x, i, (mdof_get(x, i) - sum) / mdof_get(a, i * n + i));
     }
 }
