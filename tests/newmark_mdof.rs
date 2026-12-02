@@ -52,7 +52,7 @@ fn oracle_rows_and_errors() {
                 assert_eq!(error, f[6], "{}", f[2]);
             }
         }
-        assert_eq!(counts, [396, 19]);
+        assert_eq!(counts, [396, 20]);
     }
     replay::<f64>(include_str!("data/newmark_mdof.tsv"));
     replay::<f32>(include_str!("data/newmark_mdof_f32.tsv"));

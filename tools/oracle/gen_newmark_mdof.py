@@ -109,7 +109,7 @@ def generate(dtype: type, date: str) -> None:
                     key = ("newmark_mdof", "-", f"n{n}_load{kind}", "-", i*3*n+j)
                     writer.add(key, args, exact, scale, mirror[i, j])
                     writer.rows[-1][-1] = helpers.text(x[i, j])
-    for field, value, error in ((4, 3, "m"), (5, 3, "c"), (6, 3, "k"), (10, np.nan, "m"),
+    for field, value, error in ((4, 3, "m"), (4, 2, "m"), (5, 3, "c"), (6, 3, "k"), (10, np.nan, "m"),
                                (15, 1, "c"), (19, 1, "k"), (0, 0, "n"), (0, 2**64, "n"),
                                (1, 0, "dt"), (1, np.nan, "dt"), (9, 0, "p"), (27, np.nan, "p"),
                                (9, 5, "p"), (7, 1, "u0"), (24, np.nan, "v0"), (2, 11, "work"),
@@ -118,6 +118,8 @@ def generate(dtype: type, date: str) -> None:
         a = [2, .01, 12, 18, 4, 4, 4, 2, 2, 6, 2, 0, 0, 3,
              .1, 0, 0, .2, 4, -1, -1, 4, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1]
         a[field] = value
+        if (field, value) == (4, 2):
+            a[1] = 0
         if field in (4, 5, 6, 7, 9):
             start = int(10+sum(a[4:field]))
             del a[start+int(value):start+([4, 4, 4, 2, 2, 6][field-4])]
