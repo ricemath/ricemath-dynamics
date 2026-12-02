@@ -339,185 +339,86 @@ macro_rules! check {
         );
     }};
 }
+#[rustfmt::skip]
 macro_rules! slices {
     ($name:ident, $t:ident, $nm:ident, $cd:ident, $pe:ident, $pp:ident,
         $rs:ident, $mo:ident, $pa:ident, $sr:ident, $cq:ident) => {
-        fn $name(r: &Row, at: &str, d: &mut Vec<String>) {
+        mod $name {
+            use super::*;
             use ricemath_dynamics as core;
             use ricemath_dynamics_capi::*;
-            let x = |i| a::<$t>(r, i);
-            let count = |i| usize::try_from(n::<$t>(r, i)).unwrap();
-            let args: Vec<$t> = r.args.iter().map(|v| <$t>::from_f64(*v)).collect();
-            let s = CSdof {
-                omega: x(0),
-                zeta: x(1),
-            };
-            let sys = || Sdof::new(x(0), x(1));
-            let (ni, dt, ii) = if r.key.starts_with("newmark") {
-                (7, 4, 5)
-            } else {
-                (5, 2, 3)
-            };
-            let dt = x(dt);
-            let p = record::<$t>(r, count(ni));
-            let init = [x(ii), x(ii + 1)];
-            let mut out = vec![[<$t>::from_f64(MARK); 3]; p.len()];
-            match r.key.as_str() {
-                "newmark average" | "newmark linear" => check!(
-                    r,
-                    at,
-                    d,
-                    sys()
-                        .and_then(|s| core::newmark(&s, x(2), x(3), x(4), &p, init, &mut out))
-                        .map(|()| out.into_iter().flatten().collect()),
-                    p.len() * 3,
-                    ["sys", "gamma", "beta", "dt", "p", "n", "init", "out"],
-                    |o, dp| $nm(&s, x(2), x(3), dt, p.as_ptr(), p.len(), &init, o.cast(), dp)
-                ),
-                "central_difference" | "piecewise_exact" => {
-                    let (f, c): (HistoryCore<$t>, HistoryC<$t>) = if r.key == "central_difference" {
-                        (core::central_difference::<$t>, $cd)
-                    } else {
-                        (core::piecewise_exact::<$t>, $pe)
-                    };
-                    check!(
-                        r,
-                        at,
-                        d,
-                        sys()
-                            .and_then(|s| f(&s, dt, &p, init, &mut out))
-                            .map(|()| out.into_iter().flatten().collect()),
-                        p.len() * 3,
-                        ["sys", "dt", "p", "n", "init", "out"],
-                        |o, dp| c(&s, dt, p.as_ptr(), p.len(), &init, o.cast(), dp)
-                    );
+            pub(super) fn run(r: &Row, at: &str, d: &mut Vec<String>) {
+                match r.key.as_str() {
+                    "newmark average" | "newmark linear" | "central_difference" | "piecewise_exact" => history(r, at, d),
+                    "piecewise_peak" | "response_spectrum" => spectrum_peak(r, at, d),
+                    _ => combinations(r, at, d),
                 }
-                "piecewise_peak" => {
-                    let p = record::<$t>(r, count(3));
-                    check!(
-                        r,
-                        at,
-                        d,
-                        sys()
-                            .and_then(|s| core::piecewise_peak(&s, x(2), &p))
-                            .map(|v| vec![v]),
-                        1,
-                        ["sys", "dt", "p", "n", "out"],
-                        |o, dp| $pp(&s, x(2), p.as_ptr(), p.len(), o, dp)
-                    );
+            }
+            fn history(r: &Row, at: &str, d: &mut Vec<String>) {
+                let x = |i| a::<$t>(r, i);
+                let s = CSdof { omega: x(0), zeta: x(1) };
+                let sys = || Sdof::new(x(0), x(1));
+                let (ni, di, ii) = if r.key.starts_with("newmark") { (7, 4, 5) } else { (5, 2, 3) };
+                let dt = x(di);
+                let p = record::<$t>(r, usize::try_from(n::<$t>(r, ni)).unwrap());
+                let init = [x(ii), x(ii + 1)];
+                let mut out = vec![[<$t>::from_f64(MARK); 3]; p.len()];
+                if r.key.starts_with("newmark") {
+                    check!(r, at, d, sys().and_then(|s| core::newmark(&s, x(2), x(3), dt, &p, init, &mut out)).map(|()| out.into_iter().flatten().collect()), p.len()*3,
+                        ["sys", "gamma", "beta", "dt", "p", "n", "init", "out"], |o, dp| $nm(&s, x(2), x(3), dt, p.as_ptr(), p.len(), &init, o.cast(), dp));
+                } else {
+                    let (f, c): (HistoryCore<$t>, HistoryC<$t>) = if r.key == "central_difference" { (core::central_difference::<$t>, $cd) } else { (core::piecewise_exact::<$t>, $pe) };
+                    check!(r, at, d, sys().and_then(|s| f(&s, dt, &p, init, &mut out)).map(|()| out.into_iter().flatten().collect()), p.len()*3,
+                        ["sys", "dt", "p", "n", "init", "out"], |o, dp| c(&s, dt, p.as_ptr(), p.len(), &init, o.cast(), dp));
                 }
-                "response_spectrum" => {
-                    let p = record::<$t>(r, count(2));
-                    let periods = [x(3)];
-                    let mut out = [[<$t>::ZERO; 3]];
-                    check!(
-                        r,
-                        at,
-                        d,
-                        core::response_spectrum(&p, x(0), x(1), &periods, &mut out)
-                            .map(|()| out.into_iter().flatten().collect()),
-                        3,
-                        [
-                            "ag",
-                            "ag_len",
-                            "dt",
-                            "zeta",
-                            "periods",
-                            "periods_len",
-                            "out"
-                        ],
-                        |o, dp| $rs(
-                            p.as_ptr(),
-                            p.len(),
-                            x(0),
-                            x(1),
-                            periods.as_ptr(),
-                            1,
-                            o.cast(),
-                            dp
-                        )
-                    );
+            }
+            fn spectrum_peak(r: &Row, at: &str, d: &mut Vec<String>) {
+                let x = |i| a::<$t>(r, i);
+                let peak = r.key == "piecewise_peak";
+                let p = record::<$t>(r, usize::try_from(n::<$t>(r, if peak { 3 } else { 2 })).unwrap());
+                if peak {
+                    let s = CSdof { omega: x(0), zeta: x(1) };
+                    check!(r, at, d, Sdof::new(x(0), x(1)).and_then(|s| core::piecewise_peak(&s, x(2), &p)).map(|v| vec![v]), 1,
+                        ["sys", "dt", "p", "n", "out"], |o, dp| $pp(&s, x(2), p.as_ptr(), p.len(), o, dp));
+                } else {
+                    let periods = [x(3)]; let mut out = [[<$t>::ZERO; 3]];
+                    check!(r, at, d, core::response_spectrum(&p, x(0), x(1), &periods, &mut out).map(|()| out.into_iter().flatten().collect()), 3,
+                        ["ag", "ag_len", "dt", "zeta", "periods", "periods_len", "out"], |o, dp| $rs(p.as_ptr(), p.len(), x(0), x(1), periods.as_ptr(), 1, o.cast(), dp));
                 }
-                "modes" => {
-                    let n = count(0);
-                    let nn = n * n;
-                    let k = &args[1..1 + nn];
-                    let m = &args[1 + nn..];
-                    let mut values = vec![<$t>::ZERO; n];
-                    let mut phi = vec![<$t>::ZERO; nn];
-                    let mut work = vec![<$t>::ZERO; core::modes_work_len(n)];
-                    check!(
-                        r,
-                        at,
-                        d,
-                        core::modes(k, m, n, &mut values, &mut phi, &mut work).map(|()| {
-                            values.extend(phi);
-                            values
-                        }),
-                        n + nn,
-                        ["k", "m", "n", "omega2", "phi", "work"],
-                        |o, dp| {
-                            let mut work = vec![<$t>::from_f64(MARK); core::modes_work_len(n)];
-                            $mo(
-                                k.as_ptr(),
-                                m.as_ptr(),
-                                n,
-                                o,
-                                o.add(n),
-                                work.as_mut_ptr(),
-                                dp,
-                            )
-                        }
-                    );
+            }
+            fn combinations(r: &Row, at: &str, d: &mut Vec<String>) {
+                let x = |i| a::<$t>(r, i);
+                let count = |i| usize::try_from(n::<$t>(r, i)).unwrap();
+                let args: Vec<$t> = r.args.iter().map(|v| <$t>::from_f64(*v)).collect();
+                match r.key.as_str() {
+                    "modes" => {
+                        let n = count(0); let nn = n*n; let k = &args[1..1+nn]; let m = &args[1+nn..];
+                        let mut values = vec![<$t>::ZERO; n]; let mut phi = vec![<$t>::ZERO; nn]; let mut work = vec![<$t>::ZERO; core::modes_work_len(n)];
+                        check!(r, at, d, core::modes(k, m, n, &mut values, &mut phi, &mut work).map(|()| { values.extend(phi); values }), n+nn,
+                            ["k", "m", "n", "omega2", "phi", "work"], |o, dp| {
+                                let mut work = vec![<$t>::from_f64(MARK); core::modes_work_len(n)];
+                                $mo(k.as_ptr(), m.as_ptr(), n, o, o.add(n), work.as_mut_ptr(), dp)
+                            });
+                    }
+                    "participation" => {
+                        let n = count(0); let (m, rest) = args[1..].split_at(n*n); let (phi, iota) = rest.split_at(n);
+                        check!(r, at, d, core::participation(m, n, phi, iota).map(|v| v.to_vec()), 2,
+                            ["m", "n", "phi", "iota", "out"], |o, dp| $pa(m.as_ptr(), n, phi.as_ptr(), iota.as_ptr(), o.cast(), dp));
+                    }
+                    "srss" => check!(r, at, d, core::srss(&args).map(|v| vec![v]), 1,
+                        ["r", "n", "out"], |o, dp| $sr(args.as_ptr(), args.len(), o, dp)),
+                    "cqc" => {
+                        let (responses, omega) = args[2..].split_at(count(1));
+                        check!(r, at, d, core::cqc(responses, omega, x(0)).map(|v| vec![v]), 1,
+                            ["r", "r_len", "omega", "omega_len", "zeta", "out"], |o, dp| $cq(responses.as_ptr(), responses.len(), omega.as_ptr(), omega.len(), x(0), o, dp));
+                    }
+                    _ => unreachable!(),
                 }
-                "participation" => {
-                    let n = count(0);
-                    let (m, rest) = args[1..].split_at(n * n);
-                    let (phi, iota) = rest.split_at(n);
-                    check!(
-                        r,
-                        at,
-                        d,
-                        core::participation(m, n, phi, iota).map(|v| v.to_vec()),
-                        2,
-                        ["m", "n", "phi", "iota", "out"],
-                        |o, dp| $pa(m.as_ptr(), n, phi.as_ptr(), iota.as_ptr(), o.cast(), dp)
-                    );
-                }
-                "srss" => check!(
-                    r,
-                    at,
-                    d,
-                    core::srss(&args).map(|v| vec![v]),
-                    1,
-                    ["r", "n", "out"],
-                    |o, dp| $sr(args.as_ptr(), args.len(), o, dp)
-                ),
-                "cqc" => {
-                    let (responses, omega) = args[2..].split_at(count(1));
-                    check!(
-                        r,
-                        at,
-                        d,
-                        core::cqc(responses, omega, x(0)).map(|v| vec![v]),
-                        1,
-                        ["r", "r_len", "omega", "omega_len", "zeta", "out"],
-                        |o, dp| $cq(
-                            responses.as_ptr(),
-                            responses.len(),
-                            omega.as_ptr(),
-                            omega.len(),
-                            x(0),
-                            o,
-                            dp
-                        )
-                    );
-                }
-                _ => unreachable!(),
             }
         }
     };
 }
+
 slices!(
     slices_f64,
     f64,
@@ -548,8 +449,10 @@ slices!(
 #[test]
 fn replay_slices_and_account_for_all_named_rows() {
     let mut diffs = Vec::new();
-    let files: [(&str, &str, RunSlices); 2] =
-        [("f64", F64_ROWS, slices_f64), ("f32", F32_ROWS, slices_f32)];
+    let files: [(&str, &str, RunSlices); 2] = [
+        ("f64", F64_ROWS, slices_f64::run),
+        ("f32", F32_ROWS, slices_f32::run),
+    ];
     for (file, text, run) in files {
         let mut counts: BTreeMap<String, (usize, usize)> = BTreeMap::new();
         let (mut skipped, mut replayed, mut errors, mut scalar) = (0, 0, 0, 0);
