@@ -1,12 +1,14 @@
 """Generate modal FRF rows from rounded inputs; no crate code is called."""
 import argparse
+import importlib
 import math
 import pathlib
 import sys
 
-import mpmath as mp
 import numpy as np
-import scipy
+
+mp = importlib.import_module("mpmath")
+scipy = importlib.import_module("scipy")
 
 
 def system(n: int) -> tuple:
@@ -95,21 +97,21 @@ def main() -> None:
     cli = argparse.ArgumentParser()
     cli.add_argument("--date", required=True)
     date = cli.parse_args().date
-    mp.mp.dps = 60
-    for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
-        header = [(f"# generator: tools/oracle/gen_modal_frf.py v1; py {sys.version.split()[0]};"
-                   f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
-                   f"date {date}; precision 60 digits; type {dtype.__name__}"),
-                  ("# args: n,zeta,w,omega2(n),phi(n*n),gamma(n),force(n), rounded to file type; "
-                   "index: interleaved re,im"),
-                  ("# O: mpmath modal sum; scale=max_i |out_i|; "
-                   "k=max(16,next_power_of_two(4*mirror_error/(eps*scale))); "
-                   "X: numpy full matrix solve, within 0.001 scale; bound k*eps*scale+|x-o|"),
-                  "function\tmethod\tcase\targs\trecord\tindex\terror\to\tscale\tk\tx"]
-        data = rows(dtype)
-        assert len(data) <= 60
-        path = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
-        (path / f"modal_frf{suffix}.tsv").write_text(
-            "\n".join([*header, *("\t".join(row) for row in data)]) + "\n", encoding="utf-8")
+    with mp.workdps(60):
+        for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
+            header = [(f"# generator: tools/oracle/gen_modal_frf.py v1; py {sys.version.split()[0]};"
+                       f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
+                       f"date {date}; precision 60 digits; type {dtype.__name__}"),
+                      ("# args: n,zeta,w,omega2(n),phi(n*n),gamma(n),force(n), rounded to file type; "
+                       "index: interleaved re,im"),
+                      ("# O: mpmath modal sum; scale=max_i |out_i|; "
+                       "k=max(16,next_power_of_two(4*mirror_error/(eps*scale))); "
+                       "X: numpy full matrix solve, within 0.001 scale; bound k*eps*scale+|x-o|"),
+                      "function\tmethod\tcase\targs\trecord\tindex\terror\to\tscale\tk\tx"]
+            data = rows(dtype)
+            assert len(data) <= 60
+            path = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
+            (path / f"modal_frf{suffix}.tsv").write_text(
+                "\n".join([*header, *("\t".join(row) for row in data)]) + "\n", encoding="utf-8")
 if __name__ == "__main__":
     main()
