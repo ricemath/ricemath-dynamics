@@ -36,13 +36,9 @@ func march[T Float](sys *Sdof[T], dt T, p []T, init [2]T, out [][3]T) {
 }
 
 func checkLoad[T Float](p []T) error {
-	if len(p) == 0 {
-		return &InvalidInputError{"p", "must not be empty"}
-	}
+	e := inputCheck("p", "must not be empty", len(p) > 0)
 	for _, v := range p {
-		if e := checkFinite("p", v); e != nil {
-			return e
-		}
+		e = cmp.Or(e, checkFinite("p", v))
 	}
-	return nil
+	return e
 }

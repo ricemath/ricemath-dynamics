@@ -66,19 +66,13 @@ func readReplay[T Float]() []replayCase[T] {
 	for _, r := range must(fixture.Read("../tests/fixtures/records.tsv")).Rows {
 		recs[r[0]] = must(fixture.Floats(r[1], ","))
 	}
-	name := "cases.tsv"
-	if is32[T]() {
-		name = "cases_f32.tsv"
-	}
+	name := selectValue("cases_f32.tsv", "cases.tsv", is32[T]())
 	table := must(fixture.Read("../tests/fixtures/" + name))
 	demand(strings.Join(table.Columns, ",") == "function,method,case,args,record,index,error,o,scale,k,x", "bad fixture columns")
 	cases := make([]replayCase[T], 0, len(table.Rows))
 	pairs := map[string]bool{}
 	for _, r := range table.Rows {
-		raw := []float64{}
-		if r[3] != "" {
-			raw = must(fixture.Floats(r[3], ","))
-		}
+		raw := must(fixture.Floats(selectValue(r[3], "-", r[3] != ""), ","))
 		c := replayCase[T]{r, raw, recs[r[4]]}
 		checkReplayCase(&c)
 		cases = append(cases, c)
@@ -96,11 +90,7 @@ func checkReplayCase[T Float](c *replayCase[T]) {
 	demand(r[4] == "-" || len(c.rec) > 0, "no record "+r[4])
 	o, scale, k := number(r[7]), number(r[8]), number(r[9])
 	_ = number(r[10])
-	valid := k >= 16 && scale > 0 && isFinite(o)
-	if r[6] != "-" {
-		valid = math.IsNaN(o) && math.IsNaN(k) && r[10] == "-"
-	}
-	demand(valid, "bad fixture bound/error row")
+	demand(selectValue(k >= 16 && scale > 0 && isFinite(o), math.IsNaN(o) && math.IsNaN(k) && r[10] == "-", r[6] == "-"), "bad fixture bound/error row")
 	_, _, _, _ = c.arg(0), c.args(1), c.record(c.count(0)), c.short()
 }
 
@@ -157,39 +147,33 @@ func replay[T Float](errorf func(string, ...any), function, method string, f fun
 	return report
 }
 
-func withSystem[T Float](c *replayCase[T], f func(*Sdof[T]) ([]T, error)) ([]T, error) {
-	s, e := NewSdof(c.arg(0), c.arg(1))
-	if e != nil {
-		return nil, e
-	}
-	return f(s)
-}
-
 func freeCase[T Float](f func(*Sdof[T], T, T, T) ([3]T, error)) func(*replayCase[T]) ([]T, error) {
-	return func(c *replayCase[T]) ([]T, error) {
-		return withSystem(c, func(s *Sdof[T]) ([]T, error) {
-			out, e := f(s, c.arg(2), c.arg(3), c.arg(4))
-			return out[:], e
-		})
-	}
+	return responseCase(f, nil)
 }
 
 func centralCase[T Float](f func(*Sdof[T], T, []T, [2]T, [][3]T) error) func(*replayCase[T]) ([]T, error) {
+	return responseCase(nil, f)
+}
+
+func responseCase[T Float](free func(*Sdof[T], T, T, T) ([3]T, error), central func(*Sdof[T], T, []T, [2]T, [][3]T) error) func(*replayCase[T]) ([]T, error) {
 	return func(c *replayCase[T]) ([]T, error) {
-		return withSystem(c, func(s *Sdof[T]) ([]T, error) {
-			n := c.count(5)
-			rows := n
-			if c.short() && rows > 0 {
-				rows--
-			}
-			out := make([][3]T, rows)
-			e := f(s, c.arg(2), c.record(n), [2]T{c.arg(3), c.arg(4)}, out)
-			flat := make([]T, 0, 3*rows)
-			for _, row := range out {
-				flat = append(flat, row[:]...)
-			}
-			return flat, e
-		})
+		s, e := NewSdof(c.arg(0), c.arg(1))
+		if e != nil {
+			return nil, e
+		}
+		if free != nil {
+			out, err := free(s, c.arg(2), c.arg(3), c.arg(4))
+			return out[:], err
+		}
+		n := c.count(5)
+		rows := selectValue(max(0, n-1), n, c.short())
+		out := make([][3]T, rows)
+		e = central(s, c.arg(2), c.record(n), [2]T{c.arg(3), c.arg(4)}, out)
+		flat := make([]T, 0, 3*rows)
+		for _, row := range out {
+			flat = append(flat, row[:]...)
+		}
+		return flat, e
 	}
 }
 
