@@ -8,9 +8,7 @@ type Sdof[T Float] struct{ Omega, Zeta T }
 
 // NewSdof sets omega and zeta; InvalidInputError rejects nonpositive/nonfinite
 // omega (radians per time), then negative/nonfinite zeta (dimensionless).
-func NewSdof[T Float](omega, zeta T) (*Sdof[T], error) {
-	return checkedSdof(omega, zeta, nil)
-}
+func NewSdof[T Float](omega, zeta T) (*Sdof[T], error) { return checkedSdof(omega, zeta, nil) }
 
 // SdofFromPeriod uses omega=2*pi/period (time units); invalid period/zeta or overflow returns InvalidInputError.
 func SdofFromPeriod[T Float](period, zeta T) (*Sdof[T], error) {
