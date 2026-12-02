@@ -195,3 +195,11 @@ func require(t *testing.T, ok bool, context ...any) {
 		t.Fatal(context...)
 	}
 }
+
+func TestReplayCountUsesUnroundedInput(t *testing.T) {
+	c := replayCase[float32]{raw: []float64{16777217, -1, 0.5, math.NaN(), math.Inf(1)}}
+	require(t, c.count(0) == 16777217, c.count(0))
+	for i := 1; i <= len(c.raw); i++ {
+		require(t, c.count(i) == 0, i)
+	}
+}

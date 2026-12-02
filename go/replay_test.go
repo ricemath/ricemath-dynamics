@@ -21,6 +21,7 @@ func must[V any](v V, e error) V {
 	}
 	return v
 }
+
 func number(text string) float64 {
 	if text == "-" {
 		return math.NaN()
@@ -35,6 +36,7 @@ func convert[T Float](raw []float64) []T {
 	}
 	return v
 }
+
 func (c *replayCase[T]) arg(i int) T {
 	if i >= len(c.raw) {
 		return T(math.NaN())
@@ -43,7 +45,10 @@ func (c *replayCase[T]) arg(i int) T {
 }
 func (c *replayCase[T]) args(from int) []T { return convert[T](c.raw[min(from, len(c.raw)):]) }
 func (c *replayCase[T]) count(i int) int {
-	v := float64(c.arg(i))
+	if i >= len(c.raw) {
+		return 0
+	}
+	v := c.raw[i]
 	if v < 0 || v != math.Trunc(v) || v >= float64(int(^uint(0)>>1)) || math.IsNaN(v) {
 		return 0
 	}
@@ -70,6 +75,7 @@ func (*replaySink) Helper() {}
 func (s *replaySink) Errorf(f string, a ...any) {
 	s.messages = append(s.messages, fmt.Sprintf(f, a...))
 }
+
 func readReplay[T Float]() []replayCase[T] {
 	recs := map[string][]float64{}
 	for _, r := range must(fixture.Read("../tests/fixtures/records.tsv")).Rows {
