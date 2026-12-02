@@ -5,3 +5,5 @@ Run focused Go checks and the full project gate; record added gate time.
 Tests failed before module creation as expected; implemented the six Go files and added the gate steps and quality rule. Race tests and lint checks are next.
 Fixed an initial format-verb quoting error; sandbox blocks the default linter cache, so validation uses a writable temporary cache.
 Race tests pass. Addressed errorlint sentinel comparison and documented the trusted fixture-path gosec exception; full gate is running.
+Full gate passed Rust and C checks, then staticcheck hit another read-only cache. Retrying with both Go lint caches in /tmp; missing-Go skip behavior passed.
+The existing lint baseline rejects all new exceptions. Replaced the fixture-reader exception with filepath.Clean, preserving allowed paths and rerunning lint.
