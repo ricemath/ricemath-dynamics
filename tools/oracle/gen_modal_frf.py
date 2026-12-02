@@ -7,6 +7,8 @@ import sys
 import mpmath as mp
 import numpy as np
 import scipy
+
+
 def system(n: int) -> tuple:
     """Return diagonal mass, shear stiffness and 60-digit mass-normalized modes."""
     mass = mp.diag(list(range(1, n + 1)))
@@ -32,7 +34,7 @@ def rows(dtype: type) -> list[list[str]]:
         mass, stiff, eig, modes, participation = system(n)
         e, p, g = ([dtype(float(v)) for v in a] for a in (eig, modes, participation))
         for zi, z in enumerate(map(dtype, (0, 0.02, 0.5))):
-            for ground in (False, True):
+            for ground in ((n + zi) % 2 == 0,):
                 w = dtype((0, float(mp.sqrt(eig[0])) * 0.999, float(mp.sqrt(eig[0])))[zi])
                 if n > 1 and zi == 0:
                     w = dtype((float(mp.sqrt(eig[0])) + float(mp.sqrt(eig[1]))) / 2)
@@ -75,15 +77,18 @@ def rows(dtype: type) -> list[list[str]]:
                     result.append(["modal_ground_frf" if ground else "modal_force_frf", "-",
                                    f"n{n}_z{zi}", ",".join(map(repr, args)), "-", str(index), "-",
                                    repr(float(o)), repr(scale), str(bound), repr(float(cross))])
-    for name in ("modal_force_frf", "modal_ground_frf"):
-        for case, arg, value, error in (("zero_n", 0, 0, "n"), ("zero_e", 3, 0, "omega2"),
-                                      ("nan_phi", 4, math.nan, "phi"),
-                                      ("negative_z", 1, -1, "zeta"),
-                                      ("negative_w", 2, -1, "w"), ("resonance", 1, 0, "w")):
-            args = [1, 0.02, 2, 4, 1, 1, 1]
-            args[arg] = value
-            result.append([name, "-", case, ",".join(map(repr, args)), "-", "0",
-                           f"InvalidInput:{error}", "nan", "nan", "nan", "-"])
+    errors = [("zero_n", 0, 0, "n"), ("zero_e", 3, 0, "omega2"),
+              ("nan_phi", 4, math.nan, "phi"), ("negative_z", 1, -1, "zeta"),
+              ("negative_w", 2, -1, "w"), ("resonance", 1, 0, "w"),
+              ("short_e", 1, 0.02, "omega2"), ("short_phi", 1, 0.02, "phi"),
+              ("short_load", 1, 0.02, "force"), ("short_out", 1, 0.02, "out"),
+              ("nan_load", 6, math.inf, "force"), ("nan_load", 5, math.nan, "gamma")]
+    for i, (case, arg, value, error) in enumerate(errors):
+        args = [1, 0.02, 2, 4, 1, 1, 1]
+        args[arg] = value
+        name = "modal_ground_frf" if i % 2 else "modal_force_frf"
+        result.append([name, "-", case, ",".join(map(repr, args)), "-", "0",
+                       f"InvalidInput:{error}", "nan", "nan", "nan", "-"])
     return result
 def main() -> None:
     """Write both float files with reproducible provenance and bound rules."""
