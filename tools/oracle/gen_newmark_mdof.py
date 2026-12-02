@@ -62,6 +62,14 @@ def history(system: tuple, inputs: tuple, dtype: type | None = None) -> np.ndarr
     return np.array(out, dtype=object if dtype is None else dtype)
 
 
+def ode(time: float, y: np.ndarray, system: tuple) -> np.ndarray:
+    """Continuous equation with interpolated force (route X)."""
+    m, c, k, p, t = system
+    n = len(m)
+    load = [np.interp(time, t, p[:, j]) for j in range(n)]
+    return np.r_[y[n:], np.linalg.solve(m, load-c@y[n:]-k@y[:n])]
+
+
 def generate(dtype: type, date: str) -> None:
     """Write rounded arguments, all history components, bounds, and invalid inputs."""
     rows = [f"# gen_newmark_mdof.py v2; Python {sys.version.split()[0]}; date {date}; 60 digits",
@@ -76,19 +84,16 @@ def generate(dtype: type, date: str) -> None:
             k = np.diag(np.full(n, 12.0))-2*np.eye(n, k=1)-2*np.eye(n, k=-1)
             c = .03*m+.01*k if kind < 2 else np.diag(np.arange(n)*.1+.2)
             m, c, k = (a.astype(dtype).astype(float) for a in (m, c, k))
-            dt, u, v = float(dtype(.01)), np.full(n, float(dtype(.1))), np.full(n, float(dtype(-.05)))
+            dt, u = float(dtype(.01)), np.full(n, float(dtype(.1)))
+            v = np.full(n, float(dtype(-.05)))
             t = np.arange(200)*dt
             p = np.ones((200, n)) if kind == 0 else np.sin(t[:, None]*3)*np.ones((1, n))
             p = (p if kind < 2 else -p*m.sum(axis=1)).astype(dtype).astype(float)
             o, mirror = history((m, c, k), (dt, p, u, v)), history((m, c, k), (dt, p, u, v), dtype)
-            def ode(time: float, y: np.ndarray) -> np.ndarray:
-                """Continuous equation with interpolated force (route X)."""
-                load = [np.interp(time, t, p[:, j]) for j in range(n)]
-                return np.r_[y[n:], np.linalg.solve(m, load-c@y[n:]-k@y[:n])]
             sol = solve_ivp(ode, (0, t[-1]), np.r_[u, v], t_eval=t,
-                            rtol=1e-10, atol=1e-12, max_step=dt)
+                            rtol=1e-10, atol=1e-12, max_step=dt, args=((m, c, k, p, t),))
             assert sol.success
-            x = np.array([np.r_[y, ode(time, y)[n:]]
+            x = np.array([np.r_[y, ode(time, y, (m, c, k, p, t))[n:]]
                           for time, y in zip(t, sol.y.T, strict=True)])
             args = [n, dt, 2*n*n+2*n, 600*n, n*n, n*n, n*n, n, n, 200*n,
                     *m.flat, *c.flat, *k.flat, *u, *v, *p.flat]
@@ -101,7 +106,8 @@ def generate(dtype: type, date: str) -> None:
                     assert abs(x[i, j]-exact) <= .001*scale
                     row = ["newmark_mdof", "-", f"n{n}_load{kind}",
                            ",".join(map(helpers.text, args)), "-", str(i*3*n+j), "-",
-                           helpers.text(exact), helpers.text(scale), str(bound), helpers.text(x[i, j])]
+                           helpers.text(exact), helpers.text(scale), str(bound),
+                           helpers.text(x[i, j])]
                     rows.append("\t".join(row))
     for field, value, error in ((4, 3, "m"), (5, 3, "c"), (6, 3, "k"), (10, np.nan, "m"),
                                (15, 1, "c"), (19, 1, "k"), (0, 0, "n"), (0, 2**64, "n"),
