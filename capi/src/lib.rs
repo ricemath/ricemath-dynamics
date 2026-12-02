@@ -177,8 +177,7 @@ pub fn sdof_of<T: Float>(s: &Sdof<T>) -> RmDynamicsSdof<T> {
         zeta: s.zeta,
     }
 }
-const ALIASES: [(&str, &str); 4] = [
-    ("omega", "sys"),
+const ALIASES: [(&str, &str); 3] = [
     ("zeta", "sys"),
     ("u0", "init"),
     ("v0", "init"),
