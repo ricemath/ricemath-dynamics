@@ -278,7 +278,6 @@ macro_rules! kind {
     (five, $t:ty) => { [$t; 5] };
     (sdof, $t:ty) => { RmDynamicsSdof<$t> };
 }
-const BUFFER_SIZE_REASON: &str = "the buffer size does not fit in isize";
 fn buffer<T>(factors: &[usize], name: &'static str) -> Result<usize, Fail<T>> {
     let count = factors.iter().try_fold(1_usize, |a, &b| a.checked_mul(b));
     count
@@ -288,7 +287,7 @@ fn buffer<T>(factors: &[usize], name: &'static str) -> Result<usize, Fail<T>> {
         })
         .ok_or(Fail::Core(Error::InvalidInput {
             name,
-            reason: BUFFER_SIZE_REASON,
+            reason: "the buffer size does not fit in isize",
         }))
 }
 macro_rules! view {
@@ -1048,9 +1047,6 @@ mod tests {
                     slice_check! { $spectrum, (L.as_ptr(), 8, 0.01, 0.05, core::ptr::null(), 1), [[99.0; 3]; 1], 1285 }
                     check! { $srss, (core::ptr::null(), 0), 261, 99.0 }
                     assert_eq!(call!($srss(core::ptr::null(), 0, core::ptr::null_mut(), core::ptr::null_mut())), 261);
-                }
-                #[test]
-                fn overflow_lengths_and_partial_spectrum() {
                     let mut d = dirty_detail();
                     let mut out = [[99.0; 3]; 2];
                     assert_eq!(call!($spectrum(L.as_ptr(), usize::MAX, 0.01, 0.05, L.as_ptr(), usize::MAX, out.as_mut_ptr(), &raw mut d)), 513);
