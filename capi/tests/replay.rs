@@ -2,7 +2,6 @@
 //! must equal the core, and an error must give the code of an explicit table.
 #![cfg(test)]
 
-use core::ffi::c_char;
 use std::collections::BTreeMap;
 
 use ricemath_dynamics::{Error, Float, Sdof, damping, free_response, harmonic, modal, pulse};
