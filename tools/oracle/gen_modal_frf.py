@@ -3,12 +3,9 @@ import argparse
 import math
 import pathlib
 import sys
-
 import mpmath as mp
 import numpy as np
 import scipy
-
-
 def system(n: int) -> tuple:
     """Return diagonal mass, shear stiffness and 60-digit mass-normalized modes."""
     mass = mp.diag(list(range(1, n + 1)))
@@ -27,8 +24,6 @@ def system(n: int) -> tuple:
             for i in range(n):
                 phi[j, i] = -phi[j, i]
     return mass, stiff, eig, phi, phi * mass * mp.ones(n, 1)
-
-
 def rows(dtype: type) -> list[list[str]]:
     """Return O, numpy mirror bounds, full matrix solve X and invalid-input rows."""
     result = []
@@ -89,8 +84,6 @@ def rows(dtype: type) -> list[list[str]]:
             result.append([name, "-", case, ",".join(map(repr, args)), "-", "0",
                            f"InvalidInput:{error}", "nan", "nan", "nan", "-"])
     return result
-
-
 def main() -> None:
     """Write both float files with reproducible provenance and bound rules."""
     parser = argparse.ArgumentParser()
@@ -98,7 +91,7 @@ def main() -> None:
     date = parser.parse_args().date
     mp.mp.dps = 60
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
-        header = [(f"# generator: tools/oracle/gen_modal_frf.py v1; Python {sys.version.split()[0]};"
+        header = [(f"# generator: tools/oracle/gen_modal_frf.py v1; py {sys.version.split()[0]};"
                    f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
                    f"date {date}; precision 60 digits; type {dtype.__name__}"),
                   ("# args: n,zeta,w,omega2(n),phi(n*n),gamma(n),force(n), rounded to file type; "
@@ -112,7 +105,5 @@ def main() -> None:
         path = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
         (path / f"modal_frf{suffix}.tsv").write_text(
             "\n".join([*header, *("\t".join(row) for row in data)]) + "\n", encoding="utf-8")
-
-
 if __name__ == "__main__":
     main()

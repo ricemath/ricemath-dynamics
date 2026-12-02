@@ -1,6 +1,8 @@
 //! Modal frequency response oracle replay, convention and buffer checks.
 mod common;
-use ricemath_dynamics::modal::{ModalBasis, modal_force_frf, modal_ground_frf};
+use ricemath_dynamics::modal::{
+    ModalBasis, modal_force_frf as force_frf, modal_ground_frf as ground_frf,
+};
 use ricemath_dynamics::{Error, Float, harmonic_response};
 fn properties<T: Float>() {
     let f = T::from_f64;
@@ -17,17 +19,8 @@ fn properties<T: Float>() {
                 phi: &[T::ONE],
                 gamma: &[T::ONE],
             };
-            modal_force_frf(
-                basis.omega2,
-                basis.phi,
-                1,
-                f(z),
-                &[T::ONE],
-                f(w),
-                &mut force,
-            )
-            .unwrap();
-            modal_ground_frf(basis, f(z), f(w), &mut ground).unwrap();
+            force_frf(&[f(4.0)], &[T::ONE], 1, f(z), &[T::ONE], f(w), &mut force).unwrap();
+            ground_frf(basis, f(z), f(w), &mut ground).unwrap();
             let [rd, phase, ..] = harmonic_response(f(z), f(w / 2.0)).unwrap();
             let [re, im] = force[0];
             let tol = f(32.0) * T::EPSILON;
@@ -46,35 +39,30 @@ fn convention_and_properties() {
     properties::<f64>();
     properties::<f32>();
 }
-
 fn replay<T: Float>(text: &str) {
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
-        let fields: Vec<_> = line.split('\t').collect();
-        let a: Vec<T> = fields[3]
+        let f: Vec<_> = line.split('\t').collect();
+        let a: Vec<T> = f[3]
             .split(',')
             .map(|s| T::from_f64(s.parse().unwrap()))
             .collect();
-        let n: usize = fields[3].split(',').next().unwrap().parse().unwrap();
+        let n: usize = f[3].split(',').next().unwrap().parse().unwrap();
         let (e, tail) = a[3..].split_at(n.max(1));
         let (phi, tail) = tail.split_at(n.max(1).pow(2));
         let (gamma, force) = tail.split_at(n.max(1));
         let mut out = vec![[T::ONE; 2]; n + 1];
-        let result = if fields[0] == "modal_force_frf" {
-            modal_force_frf(e, phi, n, a[1], force, a[2], &mut out)
+        let result = if f[0] == "modal_force_frf" {
+            force_frf(e, phi, n, a[1], force, a[2], &mut out)
         } else {
-            modal_ground_frf(
-                ModalBasis {
-                    omega2: e,
-                    phi,
-                    n,
-                    gamma,
-                },
-                a[1],
-                a[2],
-                &mut out,
-            )
+            let basis = ModalBasis {
+                omega2: e,
+                phi,
+                n,
+                gamma,
+            };
+            ground_frf(basis, a[1], a[2], &mut out)
         };
-        if let Some(name) = fields[6].strip_prefix("InvalidInput:") {
+        if let Some(name) = f[6].strip_prefix("InvalidInput:") {
             assert!(
                 matches!(result, Err(Error::InvalidInput { name: got, .. }) if got == name),
                 "{line}"
@@ -84,9 +72,9 @@ fn replay<T: Float>(text: &str) {
         }
         result.unwrap();
         assert_eq!(out[n], [T::ONE; 2]);
-        let index: usize = fields[5].parse().unwrap();
+        let index: usize = f[5].parse().unwrap();
         let y = out[index / 2][index % 2].to_f64();
-        let v: Vec<f64> = fields[7..].iter().map(|s| s.parse().unwrap()).collect();
+        let v: Vec<f64> = f[7..].iter().map(|s| s.parse().unwrap()).collect();
         let bound = v[2] * T::EPSILON.to_f64() * v[1];
         assert!((y - v[0]).abs() <= bound, "{line}: {y}");
         assert!(
