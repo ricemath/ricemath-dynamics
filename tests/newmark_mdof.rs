@@ -11,7 +11,7 @@ fn scalar_matches_average_acceleration() {
         newmark(&sys, c.arg(2), c.arg(3), c.arg(4), &c.record(c.count(7)), [c.arg(5), c.arg(6)], &mut out)?;
         Ok(out.into_iter().flatten().collect())
     }
-    common::replay::<f64>("newmark", "average", run::<f64>);
+    common::replay::<f64, _>("newmark", "average", run::<f64>);
     for dt in [0.01, 0.5] {
         let p: Vec<f64> = (0..200).map(|i| (f64::from(i) * dt).sin()).collect();
         let mut scalar = vec![[0.0; 3]; p.len()];
