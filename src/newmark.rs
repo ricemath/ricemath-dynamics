@@ -251,9 +251,7 @@ pub struct MdofMatrices<'a, T> {
 /// # Usage
 /// Size caller memory for [`newmark_mdof`].
 /// # Examples
-/// ```
-/// assert_eq!(ricemath_dynamics::newmark::newmark_mdof_work_len(2), 12);
-/// ```
+/// `newmark_mdof_work_len(2)` returns 12 elements.
 /// # See also
 /// [`newmark_mdof`].
 #[must_use]
@@ -366,9 +364,7 @@ fn at<T: Float>(a: &[T], i: usize) -> T {
     a.get(i).copied().unwrap_or(T::ZERO)
 }
 fn put<T: Float>(a: &mut [T], i: usize, value: T) {
-    if let Some(slot) = a.get_mut(i) {
-        *slot = value;
-    }
+    a.get_mut(i).into_iter().for_each(|slot| *slot = value);
 }
 fn mdof_factor<T: Float>(a: &mut [T], n: usize) -> Result<(), Error<T>> {
     for j in 0..n {

@@ -1,7 +1,6 @@
 """Generate MDOF Newmark references: oracle Python -I this-file --date YYYY-MM-DD."""
 from __future__ import annotations
 
-import argparse
 import importlib
 import pathlib
 import sys
@@ -93,7 +92,7 @@ def generate(dtype: type, date: str) -> None:
     suffix = "_f32" if dtype is np.float32 else ""
     (helpers.ROOT/"tests/data"/f"newmark_mdof{suffix}.tsv").write_text("\n".join(rows)+"\n")
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = helpers.argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     with mp.workdps(60):
         for kind in (np.float64, np.float32):
