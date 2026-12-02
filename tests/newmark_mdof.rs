@@ -2,7 +2,6 @@
 mod common;
 use ricemath_dynamics::newmark::{MdofMatrices, newmark_mdof, newmark_mdof_work_len};
 use ricemath_dynamics::{Error, Float, Sdof, newmark};
-
 fn compute<T: Float>(a: &[T], n: usize, dt: T, parts: &[usize]) -> Result<Vec<T>, Error<T>> {
     let mut input = a;
     let mut take = |len| {
@@ -19,13 +18,15 @@ fn compute<T: Float>(a: &[T], n: usize, dt: T, parts: &[usize]) -> Result<Vec<T>
         take(parts[7]),
     );
     let mut out = vec![T::ONE; parts[1]];
-    let result = newmark_mdof(
+    let mut work = vec![T::ZERO; parts[0]];
+    let step = newmark_mdof;
+    let result = step(
         MdofMatrices { m, c, k },
         n,
         dt,
         p,
         [u, v],
-        &mut vec![T::ZERO; parts[0]],
+        &mut work,
         &mut out,
     );
     if result.is_err() {
@@ -95,15 +96,9 @@ fn scalar_equivalence() {
             k: &[sys.omega * sys.omega],
         };
         let mut out = vec![T::ZERO; 3 * p.len()];
-        newmark_mdof(
-            matrices,
-            1,
-            c.arg(4),
-            &p,
-            [&[c.arg(5)], &[c.arg(6)]],
-            &mut [T::ZERO; 4],
-            &mut out,
-        )?;
+        let step = newmark_mdof;
+        let init = [&[c.arg(5)][..], &[c.arg(6)][..]];
+        step(matrices, 1, c.arg(4), &p, init, &mut [T::ZERO; 4], &mut out)?;
         for (x, y) in out.iter().zip(scalar.iter().flatten()) {
             assert!((x.to_f64() - y.to_f64()).abs() < 1e-7 * (1.0 + y.to_f64().abs()));
         }
@@ -132,13 +127,15 @@ fn energy_and_rayleigh_modal_history() {
             k: &[4.0, 0.0, 0.0, 16.0],
         };
         let mut out = vec![0.0; 3 * p.len() + 1];
-        newmark_mdof(
+        let step = newmark_mdof;
+        let mut work = vec![0.0; newmark_mdof_work_len(2)];
+        step(
             matrices,
             2,
             0.001,
             &p,
             [&init, &[0.0; 2]],
-            &mut vec![0.0; newmark_mdof_work_len(2)],
+            &mut work,
             &mut out,
         )
         .unwrap();
@@ -146,13 +143,15 @@ fn energy_and_rayleigh_modal_history() {
         if damped {
             for dof in 0..2 {
                 let mut modal = vec![0.0; ag.len()];
-                modal_time_history(
-                    ModalBasis {
-                        omega2: &[4.0, 16.0],
-                        phi: &[1.0, 0.0, 0.0, 1.0],
-                        n: 2,
-                        gamma: &[1.0; 2],
-                    },
+                let basis = ModalBasis {
+                    omega2: &[4.0, 16.0],
+                    phi: &[1.0, 0.0, 0.0, 1.0],
+                    n: 2,
+                    gamma: &[1.0; 2],
+                };
+                let modal_step = modal_time_history;
+                modal_step(
+                    basis,
                     0.02,
                     &ag,
                     0.001,
@@ -167,15 +166,9 @@ fn energy_and_rayleigh_modal_history() {
             }
         } else {
             for row in out.chunks_exact(6) {
-                assert!(
-                    (4.0 * row[0].powi(2)
-                        + 16.0 * row[1].powi(2)
-                        + row[2].powi(2)
-                        + row[3].powi(2)
-                        - 0.32)
-                        .abs()
-                        < 1e-10
-                );
+                let energy =
+                    4.0 * row[0].powi(2) + 16.0 * row[1].powi(2) + row[2].powi(2) + row[3].powi(2);
+                assert!((energy - 0.32).abs() < 1e-10);
             }
         }
     }
