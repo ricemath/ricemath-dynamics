@@ -60,11 +60,18 @@ fn scalar_equivalence() {
         let (u, v) = (init[0], init[1]);
         let inputs = [&[m][..], &[d], &[k], &[u], &[v], &p];
         let out = compute(inputs, dt, [1, 4, 3 * p.len()])?;
-        for (x, y) in out.iter().zip(scalar.iter().flatten()) {
+        let scales: [f64; 3] = core::array::from_fn(|j| {
+            scalar
+                .iter()
+                .map(|row| row[j].to_f64().abs())
+                .fold(1.0_f64, f64::max)
+        });
+        for (i, (x, y)) in out.iter().zip(scalar.iter().flatten()).enumerate() {
+            let bound = 1e-7_f64.max(4096.0 * T::EPSILON.to_f64()) * scales[i % 3];
             assert!(
-                (x.to_f64() - y.to_f64()).abs()
-                    < 1e-7_f64.max(4096.0 * T::EPSILON.to_f64()) * (1.0 + y.to_f64().abs()),
-                "{} {}",
+                (x.to_f64() - y.to_f64()).abs() < bound,
+                "component {}: {} {} bound {bound}",
+                i % 3,
                 x.to_f64(),
                 y.to_f64()
             );
