@@ -14,16 +14,15 @@ fn compute<T: Float>(inputs: [&[T]; 6], dt: T, sizes: [usize; 3]) -> Result<Vec<
     assert!(result.is_ok() || out.iter().all(|&x| x == T::ONE));
     if result.is_ok() && c.iter().chain(p).all(|&x| x == T::ZERO) {
         let energy = |row: &[T]| {
-            [(&k, row), (&m, &row[n..])]
+            [(k, row), (m, &row[n..])]
                 .into_iter()
-                .map(|(matrix, x)| {
+                .fold(T::ZERO, |e, (matrix, x)| {
                     matrix
                         .iter()
                         .enumerate()
-                        .fold(T::ZERO, |sum, (i, &a)| sum + a * x[i / n] * x[i % n])
-                        .to_f64()
+                        .fold(e, |sum, (i, &a)| sum + a * x[i / n] * x[i % n])
                 })
-                .sum::<f64>()
+                .to_f64()
         };
         let initial = energy(&out);
         for row in out.chunks_exact(3 * n).take(p.len() / n) {
@@ -39,10 +38,8 @@ fn oracle_rows_and_errors() {
     fn replay<T: Float>(text: &str) {
         for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
             let f: Vec<_> = line.split('\t').collect();
-            let a: Vec<T> = f[3]
-                .split(',')
-                .map(|s| T::from_f64(s.parse().unwrap()))
-                .collect();
+            let parse = |s: &str| s.parse::<f64>().unwrap();
+            let a: Vec<T> = f[3].split(',').map(|s| T::from_f64(parse(s))).collect();
             let count = |i: usize| a[i].to_f64().to_string().parse().unwrap_or(usize::MAX);
             let mut input = &a[10..];
             let [m, c, k, u, v, p] = core::array::from_fn(|i| {

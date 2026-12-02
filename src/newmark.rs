@@ -263,8 +263,7 @@ pub const fn newmark_mdof_work_len(n: usize) -> usize {
 /// Supply symmetric row-major `n*n` matrices, loads in rows of `n`, and `init=[u0,v0]`.
 /// Output rows are `[u, v, a]`, each component length `n`; extra memory is untouched.
 /// # Errors
-/// Checks `n`, `m,c,k` dimensions/finiteness/symmetry, positive finite `dt`, nonempty finite
-/// complete load rows, finite `u0,v0` of length `n`, then `work,out` lengths, in order.
+/// Checks `n`, matrix shapes/finiteness/symmetry, `dt`, load rows, `u0,v0`, then buffer lengths.
 /// Nonpositive/NaN pivots of M or K+2C/dt+4M/dt² give `NotPositiveDefinite { column }`; output is unchanged.
 /// # Examples
 /// ```
@@ -308,13 +307,12 @@ pub fn newmark_mdof<T: Float>(
     let work = work.ok_or_else(|| invalid("work", "too short"))?;
     let out = out.get_mut(..p.len() * 3);
     let out = out.ok_or_else(|| invalid("out", "too short"))?;
-    let (mass, rest) = work.split_at_mut(nn);
-    let (effective, rest) = rest.split_at_mut(nn);
-    let (rhs, acc) = rest.split_at_mut(n);
+    let (matrices, vectors) = work.split_at_mut(2 * nn);
+    let (mass, effective) = matrices.split_at_mut(nn);
+    let (rhs, acc) = vectors.split_at_mut(n);
     mass.copy_from_slice(m);
-    let b = T::from_f64(4.0) / (dt * dt);
-    let d = T::from_f64(4.0) / dt;
-    let e = T::TWO / dt;
+    let four = T::from_f64(4.0);
+    let (b, d, e) = (four / (dt * dt), four / dt, T::TWO / dt);
     for (((slot, &kv), &cv), &mv) in effective.iter_mut().zip(k).zip(c).zip(m) {
         *slot = kv + e * cv + b * mv;
     }

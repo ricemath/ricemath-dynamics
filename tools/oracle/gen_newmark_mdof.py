@@ -46,7 +46,8 @@ def errors(writer: Writer) -> None:
                                (1, np.nan, "dt"), (9, 0, "p"), (9, 5, "p"),
                                (7, 1, "u0"), (2, 11, "work"),
                                (3, 17, "out"), (13, 0, "NotPositiveDefinite:1"),
-                               (21, -1e9, "NotPositiveDefinite:1")):
+                               (21, -1e9, "NotPositiveDefinite:1"),
+                               (10, -1, "NotPositiveDefinite:0"), (18, -1e9, "NotPositiveDefinite:0")):
         a = [2, .01, 12, 18, 4, 4, 4, 2, 2, 6, 2, 0, 0, 3,
              .1, 0, 0, .2, 4, -1, -1, 4, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1]
         a[field] = value
@@ -57,16 +58,13 @@ def errors(writer: Writer) -> None:
             del a[start+int(value):start+([4, 4, 4, 2, 2, 6][field-4])]
         expected = error if ":" in error else f"InvalidInput:{error}"
         writer.error_row(("newmark_mdof", "-", f"bad_{field}_{value}", "-"), a, expected)
-    args = [0, 0, 0, 0, 1, 1, 1, 1, 1, 1, *([np.nan]*6)]
+    args: list[float] = [0, 0, 0, 0, 1, 1, 1, 1, 1, 1, *([np.nan]*6)]
     # Repair one argument per row; all later arguments remain invalid.
     for name, field, value in (("n", 0, 1), ("m", 10, 1), ("c", 11, 0), ("k", 12, 4),
                                ("dt", 1, .01), ("p", 15, 1), ("u0", 13, 0), ("v0", 14, 0),
                                ("work", 2, 4), ("out", 3, 3)):
         writer.error_row(("newmark_mdof", "-", f"order_{name}", "-"), args, f"InvalidInput:{name}")
         args[field] = value
-    for m, k in ((-1, 4), (1, -5)):
-        args = [1, 1, 4, 3, 1, 1, 1, 1, 1, 1, m, 0, k, 0, 0, 1]
-        writer.error_row(("newmark_mdof", "-", f"pivot_{m}", "-"), args, "NotPositiveDefinite:0")
 def generate(dtype: type, date: str) -> None:
     """Write rounded arguments, all history components, bounds, and invalid inputs."""
     writer = helpers.Writer(dtype)
@@ -109,7 +107,7 @@ def generate(dtype: type, date: str) -> None:
                     writer.rows[-1][-1] = helpers.text(x[i, j])
     args = [1, .1, 4, 5, 1, 1, 1, 1, 1, 1, 2, .5, 4, 1, 2, 6]
     for j, value in enumerate(history(([[2]], [[.5]], [[4]]), (.1, [[6]], [1], [2]))[0]):
-        writer.add(("newmark_mdof", "-", "one_sample", "-", j), args, value, 2, value)
+        writer.add(("newmark_mdof", "-", "one", "-", j), args, value, 2, value, value)
     errors(writer)
     rows.extend("\t".join(row) for row in writer.rows)
     suffix = "_f32" if dtype is np.float32 else ""
