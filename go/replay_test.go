@@ -25,12 +25,14 @@ func (c *replayCase[T]) arg(i int) T {
 	}
 	return c.values[i]
 }
+
 func (c *replayCase[T]) args(from int) []T {
 	if from >= len(c.values) {
 		return nil
 	}
 	return c.values[from:]
 }
+
 func (c *replayCase[T]) count(i int) int {
 	if i >= len(c.raw) {
 		return 0
@@ -41,6 +43,7 @@ func (c *replayCase[T]) count(i int) int {
 	}
 	return int(v)
 }
+
 func (c *replayCase[T]) record(n int) []T {
 	if n > len(c.rec) {
 		n = len(c.rec)
@@ -79,6 +82,7 @@ func numbers[T Float](t replayReporter, text string) ([]T, []float64) {
 	}
 	return values, raw
 }
+
 func number(t replayReporter, text string) float64 {
 	v, ok, e := fixture.Float(text)
 	if e != nil {
@@ -89,6 +93,7 @@ func number(t replayReporter, text string) float64 {
 	}
 	return v
 }
+
 func readReplay[T Float](t replayReporter) []replayCase[T] {
 	t.Helper()
 	records, e := fixture.Read("../tests/fixtures/records.tsv")
@@ -145,6 +150,7 @@ func readReplay[T Float](t replayReporter) []replayCase[T] {
 	}
 	return cases
 }
+
 func errorMatches(want string, e error) bool {
 	if strings.HasPrefix(want, "InvalidInput:") {
 		var v *InvalidInputError
@@ -202,6 +208,7 @@ func replay[T Float](t replayReporter, function, method string, f func(*replayCa
 	}
 	return report
 }
+
 func freeCase[T Float](f func(*Sdof[T], T, T, T) ([3]T, error)) func(*replayCase[T]) ([]T, error) {
 	return func(c *replayCase[T]) ([]T, error) {
 		s, e := NewSdof(c.arg(0), c.arg(1))
@@ -212,6 +219,7 @@ func freeCase[T Float](f func(*Sdof[T], T, T, T) ([3]T, error)) func(*replayCase
 		return out[:], e
 	}
 }
+
 func centralCase[T Float](f func(*Sdof[T], T, []T, [2]T, [][3]T) error) func(*replayCase[T]) ([]T, error) {
 	return func(c *replayCase[T]) ([]T, error) {
 		s, e := NewSdof(c.arg(0), c.arg(1))
