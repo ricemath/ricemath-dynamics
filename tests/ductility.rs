@@ -5,24 +5,15 @@ use ricemath_dynamics::spectrum::{
     yield_strength_for_ductility as strength,
 };
 use ricemath_dynamics::{Error, Float, Sdof};
-
 type Solve<T> = fn(&Sdof<T>, T, T, T, &[T], &mut [[T; 4]]) -> Result<T, Error<T>>;
-
 fn replay<T: Float>(text: &str) {
     let (mut rows, mut errors, mut xs) = (0, 0, 0);
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let f: Vec<_> = line.split('\t').collect();
-        let a: Vec<T> = f[3]
-            .split(',')
-            .map(|s| T::from_f64(s.parse().unwrap()))
-            .collect();
+        let parse = |s: &str| T::from_f64(s.parse().unwrap());
+        let a: Vec<T> = f[3].split(',').map(parse).collect();
         let is_spectrum = f[0] == "constant_ductility_spectrum";
-        let sys = if is_spectrum {
-            Sdof::from_period(a[0], a[1])
-        } else {
-            Sdof::new(a[0], a[1])
-        }
-        .unwrap();
+        let sys = Sdof::new(a[0], a[1]).unwrap();
         let ag = &a[5..a.len() - 1];
         let mut work = vec![[T::ZERO; 4]; ag.len() + 1];
         let result = if is_spectrum {
@@ -70,7 +61,6 @@ fn replay<T: Float>(text: &str) {
     }
     assert!(rows >= 350 && errors >= 8 && xs >= 70);
 }
-
 #[test]
 fn oracle_rows_f64_and_f32() {
     replay::<f64>(include_str!("data/ductility.tsv"));
@@ -80,7 +70,6 @@ fn oracle_rows_f64_and_f32() {
         Ok(vec![sys.omega, sys.zeta])
     });
 }
-
 #[test]
 fn errors_and_buffers() {
     let sys = Sdof::new(3.0_f64, 0.05).unwrap();
@@ -93,18 +82,10 @@ fn errors_and_buffers() {
             assert_eq!(work, [[123.0; 4]; 3]);
         }
     }
-    let result = spectrum(
-        &[0.0, 1.0],
-        0.01,
-        0.05,
-        2.0,
-        0.0,
-        &[1.0],
-        &mut work,
-        &mut [],
-    );
+    let ag = [0.0, 1.0];
+    let short = spectrum(&ag, 0.01, 0.05, 2.0, 0.0, &[1.0], &mut work, &mut []);
     assert!(matches!(
-        result,
+        short,
         Err(Error::InvalidInput { name: "out", .. })
     ));
     for (ag, mu) in [([0.0; 3], 1.0), ([1.0; 3], 1000.0)] {
