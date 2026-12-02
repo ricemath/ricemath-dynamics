@@ -1,5 +1,5 @@
 //! Stateless C interface to `ricemath-dynamics`; outputs are written as each function says.
-//! Returned texts are static. An error leaves the output unchanged.
+//! Returned texts are static. Output changes on error are documented per function.
 #![cfg_attr(not(feature = "std"), no_std)]
 // Host C artifacts need the platform panic runtime; firmware supplies the handler below.
 #[cfg(all(not(feature = "std"), not(target_os = "none")))]
@@ -508,13 +508,13 @@ macro_rules! general {
         }
     };
 }
-general! { "Newmark: p has n samples; init is [u0,v0]; out has n rows [u,v,a] in sample order.", rm_dynamics_newmark, rm_dynamics_newmark_f32, newmark, (sys: sdof_in, gamma: real, beta: real, dt: real, p: slice, n: len, init: pair_in, out: rows_out) }
-general! { "Central difference: p has n samples; init is [u0,v0]; out has n rows [u,v,a] in sample order.", rm_dynamics_central_difference, rm_dynamics_central_difference_f32, central, (sys: sdof_in, dt: real, p: slice, n: len, init: pair_in, out: rows_out) }
-general! { "Exact steps: p has n samples; init is [u0,v0]; out has n rows [u,v,a] in sample order.", rm_dynamics_piecewise_exact, rm_dynamics_piecewise_exact_f32, exact, (sys: sdof_in, dt: real, p: slice, n: len, init: pair_in, out: rows_out) }
+general! { "Newmark: p has n samples; init is `[u0,v0]`; out has n rows `[u,v,a]` in sample order.", rm_dynamics_newmark, rm_dynamics_newmark_f32, newmark, (sys: sdof_in, gamma: real, beta: real, dt: real, p: slice, n: len, init: pair_in, out: rows_out) }
+general! { "Central difference: p has n samples; init is `[u0,v0]`; out has n rows `[u,v,a]` in sample order.", rm_dynamics_central_difference, rm_dynamics_central_difference_f32, central, (sys: sdof_in, dt: real, p: slice, n: len, init: pair_in, out: rows_out) }
+general! { "Exact steps: p has n samples; init is `[u0,v0]`; out has n rows `[u,v,a]` in sample order.", rm_dynamics_piecewise_exact, rm_dynamics_piecewise_exact_f32, exact, (sys: sdof_in, dt: real, p: slice, n: len, init: pair_in, out: rows_out) }
 general! { "Peak: p has n samples in time order; out holds one peak displacement.", rm_dynamics_piecewise_peak, rm_dynamics_piecewise_peak_f32, peak, (sys: sdof_in, dt: real, p: slice, n: len, out: real_out) }
-general! { "Spectrum: ag has `ag_len` time samples; periods has `periods_len` values; out has `periods_len` rows [SD,PSV,PSA] in period order. Earlier rows remain written if a later computed omega overflows.", rm_dynamics_response_spectrum, rm_dynamics_response_spectrum_f32, spectrum, (ag: slice, ag_len: len, dt: real, zeta: real, periods: slice, periods_len: len, out: rows_out) }
+general! { "Spectrum: ag has `ag_len` time samples; periods has `periods_len` values; out has `periods_len` rows `[SD,PSV,PSA]` in period order. Earlier rows remain written if a later computed omega overflows.", rm_dynamics_response_spectrum, rm_dynamics_response_spectrum_f32, spectrum, (ag: slice, ag_len: len, dt: real, zeta: real, periods: slice, periods_len: len, out: rows_out) }
 general! { "Modes: k,m are row-major n by n; omega2 holds n rising eigenvalues; phi holds n by n values, mode-major; work holds 3 n n scratch values. Work may change on `NotPositiveDefinite` or `NotConverged`.", rm_dynamics_modes, rm_dynamics_modes_f32, modes, (k: slice, m: slice, n: len, omega2: slice_out, phi: slice_out, work: slice_out) }
-general! { "Participation: m is row-major n by n; phi,iota hold n components in DOF order; out is [gamma,effective mass].", rm_dynamics_participation, rm_dynamics_participation_f32, participation, (m: slice, n: len, phi: slice, iota: slice, out: pair_out) }
+general! { "Participation: m is row-major n by n; phi,iota hold n components in DOF order; out is `[gamma,effective mass]`.", rm_dynamics_participation, rm_dynamics_participation_f32, participation, (m: slice, n: len, phi: slice, iota: slice, out: pair_out) }
 general! { "SRSS: r holds n responses in mode order; out holds one combined response.", rm_dynamics_srss, rm_dynamics_srss_f32, srss, (r: slice, n: len, out: real_out) }
 general! { "CQC: r holds `r_len` responses and omega holds `omega_len` frequencies in matching mode order; out holds one combined response.", rm_dynamics_cqc, rm_dynamics_cqc_f32, cqc, (r: slice, r_len: len, omega: slice, omega_len: len, zeta: real, out: real_out) }
 /// Returns the scratch length 3 n n, or zero if that product does not fit in usize.
