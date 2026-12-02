@@ -98,4 +98,12 @@ else
   echo "SKIPPED: rust target thumbv7em-none-eabihf is not installed on this host; no_std C library"
 fi
 
+step "C library: C99 smoke test"
+if command -v cc >/dev/null 2>&1; then
+  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_dynamics_capi.a -ldl -lpthread -lm -o target/capi/smoke
+  target/capi/smoke
+else
+  echo "SKIPPED: cc is not installed; C library smoke test"
+fi
+
 printf '\nGATE GREEN\n'
