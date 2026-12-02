@@ -9,18 +9,19 @@ import pathlib
 import platform
 import sys
 
-import mpmath as mp
 import numpy as np
-import scipy
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 BILINEAR = importlib.import_module("gen_elastoplastic")
+mp = BILINEAR.mp
 
 
 @functools.lru_cache(maxsize=4096)
-def peak(args: tuple, loads: tuple) -> mp.mpf:
+def peak(args: tuple, loads: tuple, dtype: type | None = None) -> object:
     """Eliminate acceleration and velocity from the defining Newmark equations."""
+    if dtype is not None:
+        return max(abs(BILINEAR.mirror(args, loads, dtype)[:, 0]))
     w, z, fy, h, dt = map(mp.mpf, args)
     k, c = w*w, 2*z*w
     d = 4/(dt*dt)
@@ -47,24 +48,19 @@ def evaluate(args: list, loads: list, dtype: type | None) -> tuple:
     w, z, mu, h, dt = map(cast, args)
     one, two, four, grid = map(cast, (1, 2, 4, 200))
 
-    def displacement(fy: object, hardening: object) -> object:
-        params = [w, z, fy, hardening, dt]
-        return (peak(tuple(params), tuple(loads)) if dtype is None else
-                max(abs(BILINEAR.mirror(params, loads, dtype)[:, 0])))
-
-    f0 = w*w*displacement(one, one)
-    demand = displacement(f0/two, h)/((f0/two)/(w*w))
+    f0 = w*w*peak((w, z, one, one, dt), tuple(loads), dtype)
+    demand = peak((w, z, f0/two, h, dt), tuple(loads), dtype)/((f0/two)/(w*w))
     high, interval = f0, 0
     if mu != one:
         for j in range(1, 200):
             low = f0*(one-cast(j)/grid)
-            if displacement(low, h)/(low/(w*w)) >= mu:
+            if peak((w, z, low, h, dt), tuple(loads), dtype)/(low/(w*w)) >= mu:
                 interval = j
                 for _ in range(60):
                     if dtype is not None and high-low <= four*cast(np.finfo(dtype).eps)*f0:
                         break
                     mid = low+(high-low)/two
-                    if displacement(mid, h)/(mid/(w*w)) >= mu:
+                    if peak((w, z, mid, h, dt), tuple(loads), dtype)/(mid/(w*w)) >= mu:
                         low = mid
                     else:
                         high = mid
@@ -76,47 +72,11 @@ def evaluate(args: list, loads: list, dtype: type | None) -> tuple:
     return (demand, high, high/(w*w), f0/high, f0), interval
 
 
-def rows(case: tuple, dtype: type) -> list[str]:
-    """Compute one case with type-rounded inputs and measured component bounds."""
-    r, t, period, mu, force = case
-    args = [float(dtype(v)) for v in
-            (dtype(2*math.pi)/dtype(period), (.02, .05)[t % 2], mu, (0, .05)[r % 2], .005)]
-    loads = [float(dtype(v)) for v in force]
-    exact, interval = evaluate(args, loads, None)
-    measured, other = evaluate(args, loads, dtype)
-    if interval < 0 or interval != other:
-        return []
-    fy = float(dtype(float(exact[4])/2))
-    params = [*args[:2], fy, *args[3:]]
-    demand = peak(tuple(params), tuple(loads))/(mp.mpf(fy)/mp.mpf(args[0])**2)
-    mirror = max(abs(BILINEAR.mirror(params, loads, dtype)[:, 0])) / (
-        dtype(fy)/(dtype(args[0])*dtype(args[0])))
-    xpeak = max(abs(BILINEAR.continuous([*args[:2], float(exact[1]), *args[3:]], loads)[:, 0]))
-    x = xpeak/(float(exact[1])/(args[0]*args[0]))
-    result = []
-    for function, values, mirrors in (
-        ("ductility_demand", [demand], [mirror]),
-        ("yield_strength_for_ductility", [exact[1]], [measured[1]]),
-        ("constant_ductility_spectrum", exact[1:4], measured[1:4])):
-        inputs = [*args, *loads, fy]
-        if function == "constant_ductility_spectrum":
-            inputs[0] = float(dtype(period))
-        for index, (o, m) in enumerate(zip(values, mirrors, strict=True)):
-            scale = abs(float(o))+float(exact[4])
-            error = abs(float(m)-float(o))/(np.finfo(dtype).eps*scale)
-            k = 2**math.ceil(math.log2(max(16, 4*error)))
-            other_x = repr(float(x)) if function == "yield_strength_for_ductility" else "-"
-            result.append("\t".join(map(str, (function, "-", f"r{r}_t{t}_mu{mu}",
-                          ",".join(map(repr, inputs)), "-", index, "-",
-                          float(o), scale, k, other_x))))
-    return result
-
-
 def write(dtype: type, date: str) -> None:
     """Write synthetic records, measured bounds, coarse ODE checks and errors."""
     lines = [(f"# gen_ductility.py 1.0; date {date}; Python {platform.python_version()}; "
               f"mpmath {mp.__version__}; numpy {np.__version__}; "
-              f"scipy {scipy.__version__}; 60 dps"),
+              f"scipy {BILINEAR.scipy.__version__}; 60 dps"),
              "# O: k power of two >= max(16,4*mirror error/(eps*scale)); scale=abs(o)+f0.",
              "# Drop differing intervals. X: solve_ivp demand at found strength; bound 0.1 mu.",
              "# args: omega (period for spectrum),zeta,mu,hardening,dt,loads...,fy (demand only).",
@@ -127,7 +87,35 @@ def write(dtype: type, date: str) -> None:
     for r, force in enumerate(records):
         for t, period in enumerate((.1, .2, .4, .8, 1.2, 2.0, 3.0)):
             for mu in (1, 2, 4, 6):
-                lines.extend(rows((r, t, period, mu, force), dtype))
+                args = [float(dtype(v)) for v in
+                        (dtype(2*math.pi)/dtype(period), (.02, .05)[t % 2], mu, (0, .05)[r % 2], .005)]
+                loads = [float(dtype(v)) for v in force]
+                exact, interval = evaluate(args, loads, None)
+                measured, other = evaluate(args, loads, dtype)
+                if interval < 0 or interval != other:
+                    continue
+                fy = float(dtype(float(exact[4])/2))
+                params = [*args[:2], fy, *args[3:]]
+                demand = peak(tuple(params), tuple(loads))/(mp.mpf(fy)/mp.mpf(args[0])**2)
+                mirror = max(abs(BILINEAR.mirror(params, loads, dtype)[:, 0])) / (
+                    dtype(fy)/(dtype(args[0])*dtype(args[0])))
+                xpeak = max(abs(BILINEAR.continuous([*args[:2], float(exact[1]), *args[3:]], loads)[:, 0]))
+                x = xpeak/(float(exact[1])/(args[0]*args[0]))
+                for function, values, mirrors in (
+                    ("ductility_demand", [demand], [mirror]),
+                    ("yield_strength_for_ductility", [exact[1]], [measured[1]]),
+                    ("constant_ductility_spectrum", exact[1:4], measured[1:4])):
+                    inputs = [*args, *loads, fy]
+                    if function == "constant_ductility_spectrum":
+                        inputs[0] = float(dtype(period))
+                    for index, (o, m) in enumerate(zip(values, mirrors, strict=True)):
+                        scale = abs(float(o))+float(exact[4])
+                        error = abs(float(m)-float(o))/(np.finfo(dtype).eps*scale)
+                        k = 2**math.ceil(math.log2(max(16, 4*error)))
+                        other_x = repr(float(x)) if function == "yield_strength_for_ductility" else "-"
+                        lines.append("\t".join(map(str, (function, "-", f"r{r}_t{t}_mu{mu}",
+                                      ",".join(map(repr, inputs)), "-", index, "-",
+                                      float(o), scale, k, other_x))))
     for function in ("ductility_demand", "yield_strength_for_ductility",
                      "constant_ductility_spectrum"):
         for label, pos, value, error in (("bad_mu", 2, .5, "mu"),
@@ -146,6 +134,6 @@ def write(dtype: type, date: str) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
-    mp.mp.dps = 60
-    for kind in (np.float64, np.float32):
-        write(kind, parser.parse_args().date)
+    with mp.workdps(60):
+        for kind in (np.float64, np.float32):
+            write(kind, parser.parse_args().date)
