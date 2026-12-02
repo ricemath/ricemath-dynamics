@@ -51,7 +51,7 @@ func TestSdofConstructorsAndChecks(t *testing.T) {
 	s, e := SdofFromPeriod(0.5, 0.05)
 	require(t, !(e != nil || math.Abs(s.Period()-0.5) >= 1e-16), s, e)
 	n, e := NewSdof(s.Omega, s.Zeta)
-	require(t, !(e != nil || *n != *s), n, e)
+	require(t, e == nil && *n == *s, n, e)
 	m, e := SdofFromMassStiffness(1.0, 4.0, 2.0)
 	require(t, !(e != nil || m.Omega != 2 || m.Zeta != 0.5), m, e)
 	p, e := SdofFromPeriod(1.0, 0.0)
@@ -68,7 +68,7 @@ func TestSdofConstructorsAndChecks(t *testing.T) {
 	wantInput(t, e, "c")
 	for _, z := range []float64{0.6, 1, 3} {
 		s, e := NewSdof(2, z)
-		require(t, !(e != nil), e)
+		require(t, e == nil, e)
 		want := 0.0
 		if z == 0.6 {
 			want = 1.6
@@ -85,10 +85,10 @@ func TestFreeResponseEnergyContinuityAndBranches(t *testing.T) {
 		require(t, !(e != nil || math.Abs(0.5*o[1]*o[1]+0.5*9*o[0]*o[0]-e0) >= 1e-13*e0 || math.Abs(o[2]+9*o[0]) >= 1e-13), o, e)
 	}
 	mid, e := FreeResponse(&Sdof[float64]{2, 1}, 1, -0.5, 1.3)
-	require(t, !(e != nil), e)
+	require(t, e == nil, e)
 	for _, z := range []float64{1 - 1e-9, 1 + 1e-9} {
 		o, e := FreeResponse(&Sdof[float64]{2, z}, 1, -0.5, 1.3)
-		require(t, !(e != nil), e)
+		require(t, e == nil, e)
 		for j := range o {
 			require(t, !(math.Abs(o[j]-mid[j]) >= 1e-8), o, mid)
 		}
@@ -106,7 +106,7 @@ func TestFreeResponseEnergyContinuityAndBranches(t *testing.T) {
 	}
 	for _, a := range [][3]float64{{math.NaN(), 0, 1}, {0, math.Inf(1), 1}, {0, 0, -1}} {
 		_, e := FreeResponse(s, a[0], a[1], a[2])
-		require(t, !(e == nil), a)
+		require(t, e != nil, a)
 	}
 }
 
@@ -149,7 +149,7 @@ func centralChecks[T Float](t *testing.T) {
 	for _, dt := range []T{1, 2} {
 		e := CentralDifference(s, dt, []T{0}, [2]T{}, out)
 		var u *UnstableError[T]
-		require(t, !(!errors.As(e, &u) || u.Limit != 1), e)
+		require(t, errors.As(e, &u) && u.Limit == 1, e)
 	}
 	extra := [][3]T{{}, {}, {9, 9, 9}}
 	if e := CentralDifference(s, T(1.99)/2, p, [2]T{1, 0}, extra); e != nil || !isFinite(extra[1][0]) || extra[2] != [3]T{9, 9, 9} {
@@ -175,11 +175,11 @@ func TestReplayRejectsWrongResults(t *testing.T) {
 			}
 			return o, e
 		}))
-		require(t, !(len(sink.messages) != 1 || !strings.HasPrefix(sink.messages[0], "failed rows")), sink.messages)
+		require(t, len(sink.messages) == 1 && strings.HasPrefix(sink.messages[0], "failed rows"), sink.messages)
 	}
 	sink := &replaySink{}
 	replay(sink, "absent", "-", freeCase(FreeResponse[float64]))
-	require(t, !(len(sink.messages) != 1), sink.messages)
+	require(t, len(sink.messages) == 1, sink.messages)
 }
 
 func TestReplayFloatHelpers(t *testing.T) {
