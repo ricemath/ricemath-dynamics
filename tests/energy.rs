@@ -27,7 +27,7 @@ fn run<T: Float>(function: &str, case: &str, args: &str, name: &str) -> Result<V
     let a: Vec<T> = list(args);
     let short = usize::from(case == "short_out");
     if function == "energy_history" {
-        let n = a[3].to_f64() as usize;
+        let n: usize = a[3].to_f64().to_string().parse().unwrap();
         let mut ag: Vec<T> = record(name);
         ag.truncate(n);
         if case == "nan_ag" {
@@ -38,7 +38,7 @@ fn run<T: Float>(function: &str, case: &str, args: &str, name: &str) -> Result<V
         energy_history(&sys, a[2], &ag, &mut out)?;
         return Ok(out.iter().flatten().copied().collect());
     }
-    let n = a[2].to_f64() as usize;
+    let n: usize = a[2].to_f64().to_string().parse().unwrap();
     let mut ag: Vec<T> = record(name);
     ag.truncate(n);
     if case == "nan_ag" {
@@ -72,7 +72,10 @@ fn replay<T: Float>(text: &str) -> (usize, usize, usize) {
         let y = got.unwrap()[f[4].parse::<usize>().unwrap()].to_f64();
         let (o, bound) = (number(6), number(8) * eps * number(7));
         if (y - o).abs() > bound || y.is_nan() {
-            failures.push(format!("{} {} {}: O got {y:e}, want {o:e}", f[0], f[1], f[4]));
+            failures.push(format!(
+                "{} {} {}: O got {y:e}, want {o:e}",
+                f[0], f[1], f[4]
+            ));
         }
         if f[9] != "-" {
             cross += 1;
@@ -93,7 +96,10 @@ fn replay_all_rows() {
         } else {
             replay::<f32>(text)
         };
-        assert!(values >= 100 && errors >= 20 && cross >= values / 2, "{name}");
+        assert!(
+            values >= 100 && errors >= 20 && cross >= values / 2,
+            "{name}"
+        );
     }
 }
 
@@ -122,13 +128,13 @@ fn undamped_has_no_damping_energy_and_row_zero_is_zero() {
 #[test]
 fn balance_error_shrinks_about_four_times_when_dt_halves() {
     // The same smooth record at dt and dt / 2 (a sine of 1.3 Hz, 0.6 s).
-    let make = |dt: f64| -> Vec<f64> {
-        (0..=(0.6 / dt).round() as usize)
-            .map(|i| (2.0 * core::f64::consts::PI * 1.3 * dt * i as f64).sin())
+    let make = |dt: f64, steps: u32| -> Vec<f64> {
+        (0..=steps)
+            .map(|i| (2.0 * core::f64::consts::PI * 1.3 * dt * f64::from(i)).sin())
             .collect()
     };
-    let coarse = balance(&history(0.05, 0.01, &make(0.01)));
-    let fine = balance(&history(0.05, 0.005, &make(0.005)));
+    let coarse = balance(&history(0.05, 0.01, &make(0.01, 60)));
+    let fine = balance(&history(0.05, 0.005, &make(0.005, 120)));
     assert!(coarse > 0.0 && fine > 0.0);
     let ratio = coarse / fine;
     assert!((3.0..5.5).contains(&ratio), "ratio {ratio}");
