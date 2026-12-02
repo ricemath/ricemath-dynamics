@@ -18,7 +18,7 @@ fn inverse_and_elastic_limit() {
         let [[fy, uy, reduction], tail] = out;
         assert!(fy > 0.0 && reduction >= 1.0);
         assert!((uy - fy / sys.omega.powi(2)).abs() < 1e-14);
-        if mu == 1.0 {
+        if mu < 1.5 {
             assert_eq!(reduction, 1.0);
         }
         let found = yield_strength_for_ductility(&sys, mu, 0.05, 0.01, &ag, &mut work).unwrap();
@@ -110,6 +110,13 @@ fn replay<T: Float>(text: &str) {
 
 #[test]
 fn oracle_rows_f64_and_f32() {
+    fn elastic<T: Float>(c: &common::Case) -> Result<Vec<T>, Error<T>> {
+        let ag = c.record(c.count(2));
+        let periods = c.args(3);
+        let mut out = vec![[T::ZERO; 3]; if c.short() { 0 } else { periods.len() }];
+        ricemath_dynamics::response_spectrum(&ag, c.arg(0), c.arg(1), &periods, &mut out)?;
+        Ok(out.into_iter().flatten().collect())
+    }
     replay::<f64>(
         &std::fs::read_to_string(concat!(
             env!("CARGO_MANIFEST_DIR"),
@@ -124,13 +131,6 @@ fn oracle_rows_f64_and_f32() {
         ))
         .unwrap(),
     );
-    fn elastic<T: Float>(c: &common::Case) -> Result<Vec<T>, Error<T>> {
-        let ag = c.record(c.count(2));
-        let periods = c.args(3);
-        let mut out = vec![[T::ZERO; 3]; if c.short() { 0 } else { periods.len() }];
-        ricemath_dynamics::response_spectrum(&ag, c.arg(0), c.arg(1), &periods, &mut out)?;
-        Ok(out.into_iter().flatten().collect())
-    }
     common::replay::<f64, _>("response_spectrum", "-", elastic);
 }
 

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import functools
 import importlib
 import math
 import pathlib
@@ -17,7 +18,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 BILINEAR = importlib.import_module("gen_elastoplastic")
 
 
-def peak(args: list, loads: list) -> mp.mpf:
+@functools.lru_cache(maxsize=4096)
+def peak(args: tuple, loads: tuple) -> mp.mpf:
     """Eliminate acceleration and velocity from the defining Newmark equations."""
     w, z, fy, h, dt = map(mp.mpf, args)
     k, c = w*w, 2*z*w
@@ -47,7 +49,7 @@ def evaluate(args: list, loads: list, dtype: type | None) -> tuple:
 
     def displacement(fy: object, hardening: object) -> object:
         params = [w, z, fy, hardening, dt]
-        return (peak(params, loads) if dtype is None else
+        return (peak(tuple(params), tuple(loads)) if dtype is None else
                 max(abs(BILINEAR.mirror(params, loads, dtype)[:, 0])))
 
     f0 = w*w*displacement(one, one)
@@ -86,7 +88,7 @@ def rows(case: tuple, dtype: type) -> list[str]:
         return []
     fy = float(dtype(float(exact[4])/2))
     params = [*args[:2], fy, *args[3:]]
-    demand = peak(params, loads)/(mp.mpf(fy)/mp.mpf(args[0])**2)
+    demand = peak(tuple(params), tuple(loads))/(mp.mpf(fy)/mp.mpf(args[0])**2)
     mirror = max(abs(BILINEAR.mirror(params, loads, dtype)[:, 0])) / (
         dtype(fy)/(dtype(args[0])*dtype(args[0])))
     xpeak = max(abs(BILINEAR.continuous([*args[:2], float(exact[1]), *args[3:]], loads)[:, 0]))
