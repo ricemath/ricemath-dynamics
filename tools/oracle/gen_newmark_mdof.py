@@ -4,6 +4,7 @@ from __future__ import annotations
 import importlib
 import pathlib
 import sys
+from typing import Any
 
 import numpy as np
 
@@ -35,7 +36,7 @@ def ode(time: float, y: np.ndarray, system: tuple) -> np.ndarray:
     n = len(m)
     load = [np.interp(time, t, p[:, j]) for j in range(n)]
     return np.r_[y[n:], np.linalg.solve(m, load-c@y[n:]-k@y[:n])]
-def errors(writer) -> None:
+def errors(writer: Any) -> None:
     """Generate dimensional, finite, symmetry, pivot, and precedence errors."""
     for field, value, error in ((4, 3, "m"), (4, 2, "m"), (5, 3, "c"), (6, 3, "k"),
                                (10, np.nan, "m"), (15, 1, "c"), (19, 1, "k"), (0, 0, "n"),
