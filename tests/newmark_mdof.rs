@@ -79,20 +79,14 @@ fn rayleigh_modal_history() {
     let ag: Vec<f64> = (0..200).map(|i| (f64::from(i) * 0.003).sin()).collect();
     let p: Vec<_> = ag.iter().flat_map(|x| [-x; 2]).collect();
     let m = &[1.0, 0.0, 0.0, 1.0][..];
-    let inputs = [
-        m,
-        &[0.08, 0.0, 0.0, 0.16],
-        &[4.0, 0.0, 0.0, 16.0],
-        &[0.0; 2],
-        &[0.0; 2],
-        &p,
-    ];
-    let out = compute(
-        inputs,
-        0.001,
-        [2, newmark_mdof_work_len(2), 3 * p.len() + 1],
-    )
-    .unwrap();
+    let (c, k, zero) = (
+        &[0.08, 0.0, 0.0, 0.16][..],
+        &[4.0, 0.0, 0.0, 16.0][..],
+        &[0.0; 2][..],
+    );
+    let inputs = [m, c, k, zero, zero, &p];
+    let sizes = [2, newmark_mdof_work_len(2), 3 * p.len() + 1];
+    let out = compute(inputs, 0.001, sizes).unwrap();
     assert_eq!(out.last(), Some(&1.0));
     for dof in 0..2 {
         let mut modal = vec![0.0; ag.len()];

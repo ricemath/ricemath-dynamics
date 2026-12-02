@@ -1,4 +1,4 @@
-# gen_newmark_mdof.py v2; Python 3.14.4; date 2026-12-01; 60 digits
+# gen_newmark_mdof.py v3; Python 3.14.4; date 2026-12-01; 60 digits
 # mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1
 # O: cholesky_solve; k power of 2 >= max(16, 4x group max mirror error/(eps scale)).
 # scale: max magnitude over history per u/v/a group. X: solve_ivp <= .001 scale.
