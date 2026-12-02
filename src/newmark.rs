@@ -341,7 +341,9 @@ pub fn newmark_mdof<T: Float>(
     mdof_factor(mass, n)?;
     mdof_factor(effective, n)?;
     for (i, slot) in acc.iter_mut().enumerate() {
-        let dot = |a: &[T], x: &[T]| (0..n).fold(T::ZERO, |s, j| s + mdof_get(a, i*n+j)*mdof_get(x, j));
+        let dot = |a: &[T], x: &[T]| {
+            (0..n).fold(T::ZERO, |s, j| s + mdof_get(a, i * n + j) * mdof_get(x, j))
+        };
         *slot = mdof_get(p, i) - dot(c, v0) - dot(k, u0);
     }
     mdof_solve(mass, n, acc);
@@ -426,10 +428,10 @@ fn mdof_solve<T: Float>(a: &[T], n: usize, x: &mut [T]) {
             let i = if backward { n - 1 - r } else { r };
             let range = if backward { i + 1..n } else { 0..i };
             let sum = range.fold(T::ZERO, |sum, j| {
-                let index = if backward { j*n+i } else { i*n+j };
+                let index = if backward { j * n + i } else { i * n + j };
                 sum + mdof_get(a, index) * mdof_get(x, j)
             });
-            mdof_put(x, i, (mdof_get(x, i) - sum) / mdof_get(a, i*n+i));
+            mdof_put(x, i, (mdof_get(x, i) - sum) / mdof_get(a, i * n + i));
         }
     }
 }
