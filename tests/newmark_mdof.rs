@@ -33,7 +33,7 @@ fn oracle_rows_and_errors() {
                 let y = got.unwrap()[f[5].parse::<usize>().unwrap()].to_f64();
                 let (o, bound) = (number(7), number(9) * T::EPSILON.to_f64() * number(8));
                 assert!((y - o).abs() <= bound, "{} {} {y} {o} {bound}", f[2], f[5]);
-                assert!((y - number(10)).abs() <= bound + (number(10) - o).abs());
+                assert!((y - number(10)).abs() <= bound + 0.001 * number(8));
             } else {
                 let (kind, value) = f[6].split_once(':').unwrap();
                 assert!(match got.unwrap_err() {
@@ -102,4 +102,38 @@ fn rayleigh_modal_history() {
             assert!((row[dof] - value).abs() < 1e-7);
         }
     }
+}
+
+#[test]
+fn coupled_undamped_energy() {
+    fn run<T: Float>() {
+        let convert = |values: &[f64]| values.iter().copied().map(T::from_f64).collect::<Vec<_>>();
+        let m = convert(&[2.0, 0.5, 0.5, 1.0]);
+        let k = convert(&[6.0, -2.0, -2.0, 4.0]);
+        let zero = convert(&[0.0; 4]);
+        let u = convert(&[0.5, -0.25]);
+        let v = convert(&[-0.125, 0.25]);
+        let p = vec![T::ZERO; 400];
+        let out = compute(
+            [&m, &zero, &k, &u, &v, &p],
+            T::from_f64(0.02),
+            [2, 12, 1200],
+        )
+        .unwrap();
+        let energy = |row: &[T]| {
+            let quadratic = |a: &[T], x: &[T]| {
+                (0..2)
+                    .flat_map(|i| (0..2).map(move |j| a[2 * i + j] * x[i] * x[j]))
+                    .fold(T::ZERO, |sum, value| sum + value)
+                    .to_f64()
+            };
+            quadratic(&k, row) + quadratic(&m, &row[2..])
+        };
+        let initial = energy(&out);
+        for row in out.chunks_exact(6) {
+            assert!((energy(row) - initial).abs() <= 4096.0 * T::EPSILON.to_f64() * initial);
+        }
+    }
+    run::<f64>();
+    run::<f32>();
 }
