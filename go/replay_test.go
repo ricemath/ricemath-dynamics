@@ -61,16 +61,28 @@ func readReplay[T Float]() []replayCase[T] {
 	table := must(fixture.Read("../tests/fixtures/" + name))
 	demand(strings.Join(table.Columns, ",") == "function,method,case,args,record,index,error,o,scale,k,x", "bad fixture columns")
 	cases := make([]replayCase[T], 0, len(table.Rows))
+	pairs := map[string]bool{}
 	for _, r := range table.Rows {
 		raw := must(fixture.Floats(selectValue(r[3], "-", r[3] != ""), ","))
 		c := replayCase[T]{r, raw, recs[r[4]]}
-		o, k := number(r[7]), number(r[9])
-		demand(selectValue(k >= 16 && number(r[8]) > 0 && isFinite(o), isNaN(o) && isNaN(k) && r[10] == "-", r[6] == "-"), "bad fixture bound/error row")
-		demand(r[4] == "-" || len(c.rec) > 0, "no record "+r[4])
-		_, _, _ = c.args(1), c.arg(0), c.record(c.count(0))
+		checkReplayCase(&c)
 		cases = append(cases, c)
+		pairs[r[0]+" "+r[1]] = true
+	}
+	for _, pair := range strings.Split("sdof mks,sdof period,free_response -,harmonic_response -,resonance_peak -,step_response -,rectangular_pulse_response -,ramp_step_response -,newmark average,newmark linear,central_difference -,piecewise_exact -,piecewise_peak -,response_spectrum -,rayleigh_coefficients -,rayleigh_ratio -,zeta_from_decay -,zeta_from_half_power -,modes -,participation -,srss -,cqc_correlation -,cqc -", ",") {
+		demand(pairs[pair], "no rows of "+pair)
 	}
 	return cases
+}
+
+func checkReplayCase[T Float](c *replayCase[T]) {
+	r := c.fields
+	_ = must(strconv.ParseUint(r[5], 10, strconv.IntSize-1))
+	demand(r[4] == "-" || len(c.rec) > 0, "no record "+r[4])
+	o, scale, k := number(r[7]), number(r[8]), number(r[9])
+	_ = number(r[10])
+	demand(selectValue(k >= 16 && scale > 0 && isFinite(o), math.IsNaN(o) && math.IsNaN(k) && r[10] == "-", r[6] == "-"), "bad fixture bound/error row")
+	_, _, _, _ = c.arg(0), c.args(1), c.record(c.count(0)), c.short()
 }
 
 func errorMatches(want string, e error) bool {
