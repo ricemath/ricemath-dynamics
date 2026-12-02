@@ -361,7 +361,9 @@ fn check_ductility<T: Float>(h: T, dt: T, ag: &[T], work: &[[T; 4]]) -> Result<(
 }
 
 fn elastic_strength<T: Float>(sys: &Sdof<T>, dt: T, ag: &[T], work: &mut [[T; 4]]) -> Result<T, Error<T>> {
-    let f0 = ductility_demand(sys, T::ONE, T::ONE, dt, ag, work)?;
+    crate::newmark::newmark_bilinear(sys, T::ONE, T::ONE, dt, ag, work)?;
+    let peak = work.iter().take(ag.len()).fold(T::ZERO, |p, &[u, ..]| p.max(u.abs()));
+    let f0 = (sys.omega * sys.omega) * peak;
     if f0 > T::ZERO && f0.is_finite() { Ok(f0) }
     else { Err(Error::NotConverged { sweeps: 0 }) }
 }
