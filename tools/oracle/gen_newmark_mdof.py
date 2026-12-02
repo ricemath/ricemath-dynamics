@@ -101,8 +101,7 @@ def generate(dtype: type, date: str) -> None:
                     writer.rows[-1][-1] = helpers.text(x[i, j])
     args = [1, .1, 6, 5, 1, 1, 1, 1, 1, 1, 2, .5, 4, 1, 2, 6]
     for j, value in enumerate(history(([[2]], [[.5]], [[4]]), (.1, [[6]], [1], [2]))[0]):
-        key = ("newmark_mdof", "-", "one", "-", j)
-        writer.add(key, args, value, abs(value), value, value)
+        writer.add(("newmark_mdof", "-", "one", "-", j), args, value, value, value, value)
     writer.rows.extend(errors(dtype))
     rows.extend("\t".join(row) for row in writer.rows)
     suffix = "_f32" if dtype is np.float32 else ""
