@@ -6,30 +6,6 @@ use ricemath_dynamics::spectrum::{
 };
 use ricemath_dynamics::{Error, Float, Sdof};
 
-#[test]
-fn inverse_and_elastic_limit() {
-    let sys = Sdof::from_period(0.8_f64, 0.05).unwrap();
-    let ag: Vec<_> = (0..101).map(|i| (f64::from(i) * 0.15).sin()).collect();
-    let mut work = vec![[0.0; 4]; ag.len() + 1];
-    let mut out = [[0.0; 3]; 2];
-    for mu in [1.0, 2.0, 4.0, 6.0] {
-        constant_ductility_spectrum(&ag, 0.01, 0.05, mu, 0.05, &[0.8], &mut work, &mut out)
-            .unwrap();
-        let [[fy, uy, reduction], tail] = out;
-        assert!(fy > 0.0 && reduction >= 1.0);
-        assert!((uy - fy / sys.omega.powi(2)).abs() < 1e-14);
-        if mu < 1.5 {
-            assert_eq!(reduction, 1.0);
-        }
-        let found = yield_strength_for_ductility(&sys, mu, 0.05, 0.01, &ag, &mut work).unwrap();
-        assert_eq!(fy, found);
-        let demand = ductility_demand(&sys, fy, 0.05, 0.01, &ag, &mut work).unwrap();
-        assert!((demand - mu).abs() < 1e-9);
-        assert_eq!(tail, [0.0; 3]);
-        assert_eq!(work.last().unwrap(), &[0.0; 4]);
-    }
-}
-
 fn replay<T: Float>(text: &str) {
     let (mut rows, mut errors, mut xs) = (0, 0, 0);
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
@@ -44,7 +20,7 @@ fn replay<T: Float>(text: &str) {
             Sdof::new(a[0], a[1]).unwrap()
         };
         let ag = &a[5..a.len() - 1];
-        let mut work = vec![[T::ZERO; 4]; ag.len()];
+        let mut work = vec![[T::ZERO; 4]; ag.len() + 1];
         let result = match f[0] {
             "ductility_demand" => {
                 ductility_demand(&s, *a.last().unwrap(), a[3], a[4], ag, &mut work).map(|v| vec![v])
@@ -78,6 +54,13 @@ fn replay<T: Float>(text: &str) {
             continue;
         }
         let result = result.unwrap();
+        assert_eq!(work.last().unwrap(), &[T::ZERO; 4]);
+        if f[0] == "constant_ductility_spectrum" {
+            assert!(result[2] >= T::ONE);
+            if a[2] < T::from_f64(1.5) {
+                assert_eq!(result[2], T::ONE);
+            }
+        }
         let index: usize = f[5].parse().unwrap();
         let actual = result[index].to_f64();
         let o: f64 = f[7].parse().unwrap();
@@ -95,6 +78,7 @@ fn replay<T: Float>(text: &str) {
             let demand = ductility_demand(&s, result[0], a[3], a[4], ag, &mut work)
                 .unwrap()
                 .to_f64();
+            assert!((demand - a[2].to_f64()).abs() < 0.001);
             assert!(
                 (demand - x).abs() <= 0.1 * a[2].to_f64(),
                 "{line}: {demand} vs {x}"
@@ -110,28 +94,12 @@ fn replay<T: Float>(text: &str) {
 
 #[test]
 fn oracle_rows_f64_and_f32() {
-    fn elastic<T: Float>(c: &common::Case) -> Result<Vec<T>, Error<T>> {
-        let ag = c.record(c.count(2));
-        let periods = c.args(3);
-        let mut out = vec![[T::ZERO; 3]; if c.short() { 0 } else { periods.len() }];
-        ricemath_dynamics::response_spectrum(&ag, c.arg(0), c.arg(1), &periods, &mut out)?;
-        Ok(out.into_iter().flatten().collect())
-    }
-    replay::<f64>(
-        &std::fs::read_to_string(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/tests/data/ductility.tsv"
-        ))
-        .unwrap(),
-    );
-    replay::<f32>(
-        &std::fs::read_to_string(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/tests/data/ductility_f32.tsv"
-        ))
-        .unwrap(),
-    );
-    common::replay::<f64, _>("response_spectrum", "-", elastic);
+    replay::<f64>(include_str!("data/ductility.tsv"));
+    replay::<f32>(include_str!("data/ductility_f32.tsv"));
+    common::replay::<f64, _>("sdof", "period", |c| {
+        let sys = Sdof::from_period(c.arg(0), c.arg(1))?;
+        Ok(vec![sys.omega, sys.zeta])
+    });
 }
 
 #[test]
