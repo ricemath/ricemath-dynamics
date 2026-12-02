@@ -98,7 +98,7 @@ def main() -> None:
     date = parser.parse_args().date
     mp.mp.dps = 60
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
-        header = [(f"# generator: tools/oracle/gen_modal_frf.py v1; Python {sys.version.split()[0]}; "
+        header = [(f"# generator: tools/oracle/gen_modal_frf.py v1; Python {sys.version.split()[0]};"
                    f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
                    f"date {date}; precision 60 digits; type {dtype.__name__}"),
                   ("# args: n,zeta,w,omega2(n),phi(n*n),gamma(n),force(n), rounded to file type; "
