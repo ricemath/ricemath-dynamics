@@ -92,7 +92,7 @@ def generate(dtype, date):
             x = np.concatenate((x, xa), axis=1)
             scale = [max(abs(float(z)) for z in oracle[:, q*n:(q+1)*n].flat) for q in range(3)]
             args = [n, dt, *m.flat, *c.flat, *k.flat, *u, *v, *p.flat]
-            argtext = ','.join(repr(float(a)) for a in args)
+            argtext = ",".join(repr(float(a)) for a in args)
             for i in (0, 1, 50, 199):
                 for j in range(3 * n):
                     o, s = float(oracle[i, j]), scale[j // n]
@@ -100,38 +100,38 @@ def generate(dtype, date):
                     bound = max(16, 2 ** math.ceil(math.log2(max(1, 4 * err))))
                     cross = float(x[i, j])
                     if abs(cross - o) > 0.001 * s:
-                        raise ValueError('coarse route X exceeds bound')
-                    rows.append(['newmark_mdof', '-', f'n{n}_load{kind}', argtext, '-',
-                                 str(i*3*n+j), '-', repr(o), repr(s), str(bound), repr(cross)])
-    for case, error in [('short_m', 'm'), ('short_c', 'c'), ('short_k', 'k'), ('nan_m', 'm'),
-                        ('asym_c', 'c'), ('asym_k', 'k'), ('bad_n', 'n'), ('overflow_n', 'n'),
-                        ('zero_dt', 'dt'), ('nan_dt', 'dt'), ('empty_p', 'p'), ('nan_p', 'p'),
-                        ('partial_p', 'p'), ('short_u0', 'u0'), ('nan_v0', 'v0'),
-                        ('short_work', 'work'), ('short_out', 'out'), ('order_m_dt', 'm'),
-                        ('mass_pivot', 'NotPositiveDefinite:1'), ('effective_pivot', 'NotPositiveDefinite:1')]:
-        error = error if ':' in error else f'InvalidInput:{error}'
-        rows.append(['newmark_mdof', '-', case, '-', '-', '0', error, 'nan', 'nan', 'nan', '-'])
-    head = [f'# generator: gen_newmark_mdof.py v1; python {sys.version.split()[0]}; date {date}; precision 60',
-            f'# mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}',
-            '# args: n, dt, M, C, K (row-major), u0, v0, p (200 rows). index: flattened [u,v,a].',
-            '# O: mpmath cholesky_solve. scale: maximum component-group magnitude over the history.',
-            '# bound: |y-o| <= k eps scale; k power of 2 >= 4x float-mirror error, >= 16.',
-            '# X: scipy solve_ivp, linear loads; |x-o| <= 0.001 scale; |y-x| <= k eps scale + |x-o|.',
-            'function\tmethod\tcase\targs\trecord\tindex\terror\to\tscale\tk\tx']
-    suffix = '_f32' if dtype is np.float32 else ''
-    (ROOT / 'tests' / 'data' / f'newmark_mdof{suffix}.tsv').write_text(
-        '\n'.join(head + ['\t'.join(row) for row in rows]) + '\n', encoding='utf-8')
+                        raise ValueError("coarse route X exceeds bound")
+                    rows.append(["newmark_mdof", "-", f"n{n}_load{kind}", argtext, "-",
+                                 str(i*3*n+j), "-", repr(o), repr(s), str(bound), repr(cross)])
+    for case, error in [("short_m", "m"), ("short_c", "c"), ("short_k", "k"), ("nan_m", "m"),
+                        ("asym_c", "c"), ("asym_k", "k"), ("bad_n", "n"), ("overflow_n", "n"),
+                        ("zero_dt", "dt"), ("nan_dt", "dt"), ("empty_p", "p"), ("nan_p", "p"),
+                        ("partial_p", "p"), ("short_u0", "u0"), ("nan_v0", "v0"),
+                        ("short_work", "work"), ("short_out", "out"), ("order_m_dt", "m"),
+                        ("mass_pivot", "NotPositiveDefinite:1"), ("effective_pivot", "NotPositiveDefinite:1")]:
+        error = error if ":" in error else f"InvalidInput:{error}"
+        rows.append(["newmark_mdof", "-", case, "-", "-", "0", error, "nan", "nan", "nan", "-"])
+    head = [f"# generator: gen_newmark_mdof.py v1; python {sys.version.split()[0]}; date {date}; precision 60",
+            f"# mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}",
+            "# args: n, dt, M, C, K (row-major), u0, v0, p (200 rows). index: flattened [u,v,a].",
+            "# O: mpmath cholesky_solve. scale: maximum component-group magnitude over the history.",
+            "# bound: |y-o| <= k eps scale; k power of 2 >= 4x float-mirror error, >= 16.",
+            "# X: scipy solve_ivp, linear loads; |x-o| <= 0.001 scale; |y-x| <= k eps scale + |x-o|.",
+            "function\tmethod\tcase\targs\trecord\tindex\terror\to\tscale\tk\tx"]
+    suffix = "_f32" if dtype is np.float32 else ""
+    (ROOT / "tests" / "data" / f"newmark_mdof{suffix}.tsv").write_text(
+        "\n".join(head + ["\t".join(row) for row in rows]) + "\n", encoding="utf-8")
 
 
 def main():
     """Generate both files using only independent oracle libraries."""
     parser = argparse.ArgumentParser()
-    parser.add_argument('--date', required=True)
+    parser.add_argument("--date", required=True)
     date = parser.parse_args().date
     mp.mp.dps = 60
     for dtype in (np.float64, np.float32):
         generate(dtype, date)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
