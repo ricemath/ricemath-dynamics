@@ -8,28 +8,24 @@ fn compute<T: Float>(inputs: [&[T]; 6], dt: T, sizes: [usize; 3]) -> Result<Vec<
     let (mut work, mut out) = (vec![T::ONE; w], vec![T::ONE; o]);
     let s = MdofMatrices { m, c, k };
     let result = newmark_mdof(s, n, dt, p, [u, v], &mut work, &mut out);
-    assert!(
-        work.iter()
-            .skip(newmark_mdof_work_len(n))
-            .all(|&x| x == T::ONE)
-    );
+    let required = newmark_mdof_work_len(n);
+    assert!(work.iter().skip(required).all(|&x| x == T::ONE));
     assert!(out.iter().skip(3 * p.len()).all(|&x| x == T::ONE));
     assert!(result.is_ok() || out.iter().all(|&x| x == T::ONE));
     if result.is_ok() && c.iter().chain(p).all(|&x| x == T::ZERO) {
         let energy = |row: &[T]| {
-            [(k, row), (m, &row[n..])]
-                .into_iter()
-                .fold(T::ZERO, |e, (matrix, x)| {
-                    matrix
-                        .iter()
-                        .enumerate()
-                        .fold(e, |sum, (i, &a)| sum + a * x[i / n] * x[i % n])
-                })
-                .to_f64()
+            let mut value = T::ZERO;
+            for (matrix, x) in [(k, row), (m, &row[n..])] {
+                for (i, &a) in matrix.iter().enumerate() {
+                    value = value + a * x[i / n] * x[i % n];
+                }
+            }
+            value.to_f64()
         };
         let initial = energy(&out);
         for row in out.chunks_exact(3 * n).take(p.len() / n) {
-            assert!((energy(row) - initial).abs() <= 4096.0 * T::EPSILON.to_f64() * initial);
+            let drift = (energy(row) - initial).abs() / (T::EPSILON.to_f64() * initial);
+            assert!(drift <= 4096.0, "n={n} drift={drift} epsilon");
         }
     }
     result.map(|()| out)

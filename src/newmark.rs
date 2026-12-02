@@ -327,11 +327,8 @@ pub fn newmark_mdof<T: Float>(
         *x = *y;
     }
     let mut previous: &[T] = first;
-    for (load, row) in p
-        .chunks_exact(n)
-        .skip(1)
-        .zip(remaining.chunks_exact_mut(3 * n))
-    {
+    let loads = p.chunks_exact(n).skip(1);
+    for (load, row) in loads.zip(remaining.chunks_exact_mut(3 * n)) {
         let (u, rest) = previous.split_at(n);
         let (v, a) = rest.split_at(n);
         for (i, slot) in rhs.iter_mut().enumerate() {
