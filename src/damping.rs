@@ -202,7 +202,6 @@ pub fn zeta_from_half_power<T: Float>(f1: T, f2: T) -> Result<T, Error<T>> {
 /// Forms the row-major Rayleigh matrix `C = a0 M + a1 K`.
 /// # Usage
 /// Supply `n*n` finite entries for each input and at least `n*n` output slots.
-/// Coefficients may be negative; tails are preserved.
 /// # Errors
 /// Invalid `n`, then nonfinite inputs or short slices in argument order; no writes on error.
 /// # Examples
@@ -232,12 +231,9 @@ pub fn rayleigh_damping_matrix<T: Float>(
     }
     Ok(())
 }
-
 /// Forms modal damping `C = (M Phi) diag(2 zeta sqrt(omega2)) (M Phi)^T`.
 /// # Usage
-/// `m` and `c` are row-major; `phi[j*n+i]` is component i of mass-normalized
-/// mode j. `work` needs `n*n` slots and holds row-major `M Phi` on success.
-/// The result is symmetrized by the mean; unused tails are preserved.
+/// Row-major matrices; mass-normalized modes `phi[j*n+i]`; `work` holds `n*n` entries of `M Phi`.
 /// # Errors
 /// Invalid `n`, then short/nonfinite inputs, nonpositive `omega2`, or negative `zeta`
 /// in argument order. Neither buffer changes on error.
@@ -262,14 +258,13 @@ pub fn modal_damping_matrix<T: Float>(
     finite_matrix(m, size, "m")?;
     finite_matrix(phi, size, "phi")?;
     buffer_len(omega2, n, "omega2")?;
-    omega2
-        .iter()
-        .take(n)
-        .try_for_each(|&w| check_positive("omega2", w))?;
+    for &w in omega2.iter().take(n) {
+        check_positive("omega2", w)?;
+    }
     buffer_len(zeta, n, "zeta")?;
-    zeta.iter()
-        .take(n)
-        .try_for_each(|&z| check_nonnegative("zeta", z))?;
+    for &z in zeta.iter().take(n) {
+        check_nonnegative("zeta", z)?;
+    }
     buffer_len(work, size, "work")?;
     buffer_len(c, size, "c")?;
     for (i, row) in work.chunks_exact_mut(n).take(n).enumerate() {
@@ -299,11 +294,9 @@ pub fn modal_damping_matrix<T: Float>(
     }
     Ok(())
 }
-
 /// Returns each mass-normalized modal ratio `phi_j^T C phi_j / (2 sqrt(omega2_j))`.
 /// # Usage
-/// Supply row-major `c`, modes stored as `phi[j*n+i]`, positive squared
-/// frequencies, and at least `n` output slots. Off-diagonal modal coupling is ignored.
+/// Row-major `c`; mass-normalized modes `phi[j*n+i]`; `n` positive squared frequencies and outputs.
 /// # Errors
 /// Invalid `n`, then short/nonfinite inputs or nonpositive `omega2` in argument order.
 /// No writes on error; unused tails are preserved.
@@ -326,10 +319,9 @@ pub fn modal_damping_ratios<T: Float>(
     finite_matrix(c, size, "c")?;
     finite_matrix(phi, size, "phi")?;
     buffer_len(omega2, n, "omega2")?;
-    omega2
-        .iter()
-        .take(n)
-        .try_for_each(|&w| check_positive("omega2", w))?;
+    for &w in omega2.iter().take(n) {
+        check_positive("omega2", w)?;
+    }
     buffer_len(zeta, n, "zeta")?;
     for (j, (out, &w)) in zeta.iter_mut().zip(omega2).take(n).enumerate() {
         let mut sum = T::ZERO;
@@ -354,9 +346,10 @@ fn buffer_len<T>(a: &[T], size: usize, name: &'static str) -> Result<(), Error<T
 }
 fn finite_matrix<T: Float>(a: &[T], size: usize, name: &'static str) -> Result<(), Error<T>> {
     buffer_len(a, size, name)?;
-    a.iter()
-        .take(size)
-        .try_for_each(|&value| check_finite(name, value))
+    for &v in a.iter().take(size) {
+        check_finite(name, v)?;
+    }
+    Ok(())
 }
 fn cell<T: Float>(a: &[T], n: usize, i: usize, j: usize) -> T {
     a.get(i * n + j).copied().unwrap_or(T::ZERO)

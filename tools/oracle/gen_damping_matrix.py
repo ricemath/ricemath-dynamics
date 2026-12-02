@@ -3,12 +3,9 @@ import argparse
 import math
 import pathlib
 import platform
-
 import mpmath as mp
 import numpy as np
 import scipy
-
-
 def values(f: type, n: int) -> tuple:
     """Round a full-mass generalized eigensystem with the D8 sign convention."""
     m = mp.matrix([[i+2 if i == j else mp.mpf(1)/10 for j in range(n)] for i in range(n)])
@@ -22,14 +19,10 @@ def values(f: type, n: int) -> tuple:
             for i in range(n):
                 p[i, j] = -p[i, j]
     return (*(np.array(x.tolist(), dtype=f) for x in (m, k, p)), np.array(list(w), dtype=f))
-
-
 def product(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     """Mirror rising scalar multiply-adds, preserving the target type."""
     return np.array([[sum((x*y for x, y in zip(row, col, strict=True)), a.dtype.type(0))
                       for col in b.T] for row in a], dtype=a.dtype)
-
-
 def rows(f: type) -> list:
     """Build O with mpmath, X with float64 matmul, and bounds from scalar mirrors."""
     result = []
@@ -61,14 +54,13 @@ def rows(f: type) -> list:
                       zip(mirrors[t].flat, o[t], strict=True))/(np.finfo(f).eps*scale)
             bound = max(16, 2**math.ceil(math.log2(4*err))) if err else 16
             result.append([name, "-", str(n), args, "-", str(n-1), "-",
-                           str(float(list(o[t])[n-1])), str(scale), str(bound), str(cross[t].flat[n-1])
+                           str(float(list(o[t])[n-1])), str(scale), str(bound),
+                           str(cross[t].flat[n-1])
                            ])
             if n == 1:
                 result.append([name, "-", "0", args, "-", "0",
                                "InvalidInput:n", "-", "-", "-", "-"])
     return result
-
-
 def main() -> None:
     """Write both types with explicit version, precision and date metadata."""
     parser = argparse.ArgumentParser()
@@ -85,7 +77,5 @@ def main() -> None:
         path = pathlib.Path(__file__).resolve().parents[2]/"tests"/"data"
         (path/f"damping_matrix{suffix}.tsv").write_text(
             text+"\n".join("\t".join(row) for row in rows(f))+"\n")
-
-
 if __name__ == "__main__":
     main()
