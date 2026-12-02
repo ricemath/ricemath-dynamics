@@ -156,9 +156,8 @@ fn go<T: Float>(
                 bad("detail differs from the fault of the core".into());
             }
             let mut again = marker;
-            if call(&raw mut again, core::ptr::null_mut()) != status
-                || bits_of(&again) != bits_of::<T>(&[])
-            {
+            let same = call(&raw mut again, core::ptr::null_mut()) == status;
+            if !same || bits_of(&again) != bits_of::<T>(&[]) {
                 bad("a null detail changes the status or the output".into());
             }
         }
@@ -188,8 +187,8 @@ fn mks<T: Float>(r: &Row, at: &str, d: &mut Vec<String>, make: Make<T>, gets: [G
     for (get, v) in gets.into_iter().zip(values) {
         let id = (at, "sdof mks", &["sys", "out"][..], "-");
         // SAFETY: valid system, output buffer and detail.
-        go(id, Ok(vec![v]), d, |o, dp| unsafe {
-            get(&raw const s, o.cast(), dp)
+        go(id, Ok(vec![v]), d, |o, p| unsafe {
+            get(&raw const s, o.cast(), p)
         });
     }
 }
@@ -287,8 +286,8 @@ type Run = fn(&Row, &str, &mut Vec<String>) -> bool;
 
 #[test]
 fn replay_scalar_rows() {
-    let files: [(&str, &str, Run); 2] = [
-        ("cases.tsv", F64_ROWS, run_f64),
+    let files = [
+        ("cases.tsv", F64_ROWS, run_f64 as Run),
         ("cases_f32.tsv", F32_ROWS, run_f32),
     ];
     let mut diffs = Vec::new();
@@ -307,7 +306,9 @@ fn replay_scalar_rows() {
         for (key, _, rows_min, errors_min) in TABLE {
             let (rows_got, errors_got) = counts.get(key).copied().unwrap_or_default();
             if rows_got < rows_min || errors_got < errors_min {
-                diffs.push(format!("{file} {key}: rows {rows_got} (min {rows_min}), error rows {errors_got} (min {errors_min})"));
+                diffs.push(format!(
+                    "{file} {key}: {rows_got}/{rows_min} rows, {errors_got}/{errors_min} errors"
+                ));
             }
         }
         let sums = counts.values().fold((0, 0), |s, c| (s.0 + c.0, s.1 + c.1));
