@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import importlib
+import itertools
 import math
 import pathlib
 import sys
@@ -22,7 +23,6 @@ from scipy import integrate
 ORACLE = pathlib.Path(__file__).resolve().parent
 ROOT = ORACLE.parent.parent
 sys.path.insert(0, str(ORACLE))
-sys.dont_write_bytecode = True
 fo = importlib.import_module("formulas")
 modal = importlib.import_module("gen_modal_history")
 
@@ -32,11 +32,6 @@ PERIODS = (0.05, 0.5, 5.0)
 ZETAS = (0.0, 0.02, 0.05)
 RECORDS = ("quake", "sine", "unit")
 X_LIMIT = 1e-4
-
-
-def text(v: float) -> str:
-    """Return the shortest round-trip text of a float64 value."""
-    return "nan" if math.isnan(v) else ("inf" if math.isinf(v) else repr(float(v)))
 
 
 def oracle_history(w: mp.mpf, z: mp.mpf, dt: mp.mpf, ag: list) -> list[list]:
@@ -85,117 +80,104 @@ def cross_history(w: float, z: float, dt: float, ag: list) -> list[list[float]]:
     return [[v[i] ** 2 / 2, ed[i], w * w * u[i] ** 2 / 2, ei[i]] for i in range(len(ag))]
 
 
-class File:
-    """The rows of one float type."""
+def cases(f: type, stats: dict) -> list[list[str]]:
+    """Return the value rows of float type f (history and spectrum) and update stats."""
+    eps = float(np.finfo(f).eps)
+    rows: list[list[str]] = []
+    recs = modal.records()
+    seq = 0
+    for record in RECORDS:
+        for zeta, period in itertools.product(ZETAS, PERIODS):
+            name = f"{record}_{zeta}_{period}"
+            w_t = f(2 * np.pi) / f(float(f(period)))
+            z, dt = float(f(zeta)), float(f(DT))
+            ag = [float(f(v)) for v in recs[record]]
+            n = len(ag)
+            oracle = oracle_history(mp.mpf(float(w_t)), mp.mpf(z), mp.mpf(dt),
+                                    [mp.mpf(a) for a in ag])
+            mirror = mirror_history(f, w_t, f(z), f(dt), ag)
+            scale = max(abs(x) for row in oracle for x in row)
+            unit = float(scale) if scale > 0 else 1.0
+            x = cross_history(float(w_t), z, dt, ag)
+            peak = max(row[3] for row in oracle)
+            mpeak = max(row[3] for row in mirror)
+            xpeak = max(row[3] for row in x)
+            usp = float(mp.sqrt(2 * scale)) if scale > 0 else 1.0
+            picks = []
+            for j, i in enumerate((n // 3, 2 * n // 3, n - 1)):
+                c = (seq + j) % 4
+                picks.append(("energy_history", [float(w_t), z, dt, n], 4 * i + c,
+                              (oracle[i][c], mirror[i][c], x[i][c], unit)))
+            sargs = [z, dt, n, float(f(period))]
+            picks.append(("input_energy_spectrum", sargs, 0, (peak, mpeak, xpeak, unit)))
+            picks.append(("input_energy_spectrum", sargs, 1,
+                          (mp.sqrt(2 * peak), np.sqrt(f(2) * mpeak),
+                           math.sqrt(2 * max(xpeak, 0.0)), usp)))
+            for function, args, index, (o, m, xv, u) in picks:
+                err = abs(float(m) - float(o)) / (eps * u)
+                stats["worst"] = max(stats["worst"], err)
+                k = max(16.0, 2.0 ** math.ceil(math.log2(4 * err))) if err > 0 else 16.0
+                ok = abs(float(xv) - float(o)) <= X_LIMIT * u
+                stats["dropped"] += not ok
+                rows.append([function, name, ",".join(map(modal.text, args)), record, str(index),
+                             "-", modal.text(float(o)), modal.text(u), modal.text(k),
+                             modal.text(float(xv)) if ok else "-"])
+            seq += 1
+    return rows
 
-    def __init__(self, dtype: type) -> None:
-        """Bind the float type."""
-        self.dtype = dtype
-        self.eps = float(np.finfo(dtype).eps)
-        self.rows: list[list[str]] = []
-        self.worst = 0.0
-        self.x_dropped = 0
 
-    def r(self, v: float) -> float:
-        """Return v rounded to the type."""
-        return float(self.dtype(v))
+def errors(f: type) -> list[list[str]]:
+    """Return the error rows (record sine) of float type f."""
+    z, dt, per = float(f(0.02)), float(f(DT)), float(f(0.5))
+    w = float(f(2 * np.pi) / f(per))
+    nan = math.nan
+    h, s = "energy_history", "input_energy_spectrum"
+    table = [
+        (h, "zero_dt", "dt", [w, z, 0.0, 4]),
+        (h, "negative_dt", "dt", [w, z, -dt, 4]),
+        (h, "nan_dt", "dt", [w, z, nan, 4]),
+        (h, "empty_ag", "ag", [w, z, dt, 0]),
+        (h, "nan_ag", "ag", [w, z, dt, 4]),
+        (h, "short_out", "out", [w, z, dt, 4]),
+        (h, "order_dt_ag", "dt", [w, z, 0.0, 0]),
+        (h, "order_ag_out", "ag", [w, z, dt, 0]),
+        (s, "empty_ag", "ag", [z, dt, 0, per]),
+        (s, "nan_ag", "ag", [z, dt, 4, per]),
+        (s, "zero_dt", "dt", [z, 0.0, 4, per]),
+        (s, "nan_dt", "dt", [z, nan, 4, per]),
+        (s, "negative_zeta", "zeta", [-1.0, dt, 4, per]),
+        (s, "nan_zeta", "zeta", [nan, dt, 4, per]),
+        (s, "empty_periods", "periods", [z, dt, 4]),
+        (s, "zero_period", "periods", [z, dt, 4, 0.0]),
+        (s, "nan_period", "periods", [z, dt, 4, per, nan]),
+        (s, "short_out", "out", [z, dt, 4, per, per]),
+        (s, "order_ag_dt", "ag", [z, 0.0, 0, per]),
+        (s, "order_dt_zeta", "dt", [-1.0, 0.0, 4, per]),
+        (s, "order_zeta_periods", "zeta", [-1.0, dt, 4]),
+        (s, "order_periods_out", "periods", [z, dt, 4, 0.0, per]),
+    ]
+    return [[fn, case, ",".join(map(modal.text, args)), "sine", "0", f"InvalidInput:{name}",
+             "nan", "nan", "nan", "-"] for fn, case, name, args in table]
 
-    def line(self, function: str, case: str, args: list[float], record: str,
-             tail: list[str]) -> None:
-        """Add one row; tail = index, error, o, scale, k, x."""
-        self.rows.append([function, case, ",".join(text(a) for a in args), record, *tail])
 
-    def bound(self, err: float) -> float:
-        """Return k for a mirror error in eps * scale."""
-        self.worst = max(self.worst, err)
-        return max(16.0, 2.0 ** math.ceil(math.log2(4 * err))) if err > 0 else 16.0
-
-    def case(self, name: str, record: str, values: list[float], period: float, zeta: float,
-             seq: int) -> None:
-        """Add the history rows and the spectrum rows of one case."""
-        f = self.dtype
-        w_t = f(2 * np.pi) / f(self.r(period))
-        z, dt = self.r(zeta), self.r(DT)
-        ag = [self.r(v) for v in values]
-        n = len(ag)
-        oracle = oracle_history(mp.mpf(float(w_t)), mp.mpf(z), mp.mpf(dt),
-                                [mp.mpf(a) for a in ag])
-        mirror = mirror_history(f, w_t, f(z), f(dt), ag)
-        scale = max(abs(x) for row in oracle for x in row)
-        unit = float(scale) if scale > 0 else 1.0
-        x = cross_history(float(w_t), z, dt, ag)
-        for j, i in enumerate((n // 3, 2 * n // 3, n - 1)):
-            c = (seq + j) % 4
-            o = float(oracle[i][c])
-            k = self.bound(abs(float(mirror[i][c]) - o) / (self.eps * unit))
-            cross = "-"
-            if abs(x[i][c] - o) <= X_LIMIT * unit:
-                cross = text(x[i][c])
-            else:
-                self.x_dropped += 1
-            self.line("energy_history", name, [float(w_t), z, dt, n], record,
-                      [str(4 * i + c), "-", text(o), text(unit), text(k), cross])
-        peak = max(row[3] for row in oracle)
-        mpeak = max(row[3] for row in mirror)
-        xpeak = max(row[3] for row in x)
-        pairs = [(peak, mpeak, xpeak),
-                 (mp.sqrt(2 * peak), np.sqrt(f(2) * mpeak), math.sqrt(2 * max(xpeak, 0.0)))]
-        for c, (o, m, xv) in enumerate(pairs):
-            u = unit if c == 0 else float(mp.sqrt(2 * scale)) if scale > 0 else 1.0
-            k = self.bound(abs(float(m) - float(o)) / (self.eps * u))
-            cross = text(float(xv)) if abs(float(xv) - float(o)) <= X_LIMIT * u else "-"
-            self.x_dropped += cross == "-"
-            self.line("input_energy_spectrum", name, [z, dt, n, self.r(period)], record,
-                      [str(c), "-", text(float(o)), text(u), text(k), cross])
-
-    def errors(self) -> None:
-        """Add the error rows (record sine)."""
-        z, dt = self.r(0.02), self.r(DT)
-        per = self.r(0.5)
-        w = float(self.dtype(2 * np.pi) / self.dtype(per))
-        bad = math.nan
-        hist = [
-            ("zero_dt", "dt", [w, z, 0.0, 4]),
-            ("negative_dt", "dt", [w, z, -dt, 4]),
-            ("nan_dt", "dt", [w, z, bad, 4]),
-            ("empty_ag", "ag", [w, z, dt, 0]),
-            ("nan_ag", "ag", [w, z, dt, 4]),
-            ("short_out", "out", [w, z, dt, 4]),
-            ("order_dt_ag", "dt", [w, z, 0.0, 0]),
-            ("order_ag_out", "ag", [w, z, dt, 0]),
-        ]
-        for case, name, args in hist:
-            self.line("energy_history", case, args, "sine",
-                      ["0", f"InvalidInput:{name}", "nan", "nan", "nan", "-"])
-        spec = [
-            ("empty_ag", "ag", [z, dt, 0, per]),
-            ("nan_ag", "ag", [z, dt, 4, per]),
-            ("zero_dt", "dt", [z, 0.0, 4, per]),
-            ("nan_dt", "dt", [z, bad, 4, per]),
-            ("negative_zeta", "zeta", [-1.0, dt, 4, per]),
-            ("nan_zeta", "zeta", [bad, dt, 4, per]),
-            ("empty_periods", "periods", [z, dt, 4]),
-            ("zero_period", "periods", [z, dt, 4, 0.0]),
-            ("nan_period", "periods", [z, dt, 4, per, bad]),
-            ("short_out", "out", [z, dt, 4, per, per]),
-            ("order_ag_dt", "ag", [z, 0.0, 0, per]),
-            ("order_dt_zeta", "dt", [-1.0, 0.0, 4, per]),
-            ("order_zeta_periods", "zeta", [-1.0, dt, 4]),
-            ("order_periods_out", "periods", [z, dt, 4, 0.0, per]),
-        ]
-        for case, name, args in spec:
-            self.line("input_energy_spectrum", case, args, "sine",
-                      ["0", f"InvalidInput:{name}", "nan", "nan", "nan", "-"])
-
-    def write(self, path: pathlib.Path, date: str) -> None:
-        """Write the file with its header."""
-        name = "f64" if self.dtype is np.float64 else "f32"
+def main() -> None:
+    """Write both files."""
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--date", required=True)
+    date = parser.parse_args().date
+    out = ROOT / "tests" / "data"
+    out.mkdir(exist_ok=True)
+    for f, name in ((np.float64, "energy.tsv"), (np.float32, "energy_f32.tsv")):
+        stats = {"worst": 0.0, "dropped": 0}
+        with mp.workdps(DPS):
+            rows = [*cases(f, stats), *errors(f)]
+        tname = f.__name__.replace("float", "f")
         head = [
             (f"# generator: tools/oracle/gen_energy.py; python {sys.version.split()[0]}; "
              f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
              f"date {date}"),
-            f"# file: {name} rows of energy_history and input_energy_spectrum; inputs rounded to "
-            f"{name}",
+            (f"# file: {tname} rows of energy_history and input_energy_spectrum; inputs "
+             f"rounded to {tname}"),
             ("# args: energy_history omega,zeta,dt,n; input_energy_spectrum zeta,dt,n,periods. "
              "record: of tests/fixtures/records.tsv (the first n values). index: 4 i + c of "
              "[E_K, E_D, E_S, E_I] (history); 0 = max E_I, 1 = equivalent velocity (spectrum)."),
@@ -205,33 +187,13 @@ class File:
              "(error of the numpy float mirror in eps * scale), at least 16."),
             ("# x: route X, scipy solve_ivp and cumulative_trapezoid (coarse: dropped when "
              f"|x - o| > {X_LIMIT} scale); check |y - x| <= k * eps * scale + |x - o|."),
-            f"# largest mirror error (eps * scale): {self.worst:.2f}; x dropped: {self.x_dropped}",
+            (f"# largest mirror error (eps * scale): {stats['worst']:.2f}; "
+             f"x dropped: {stats['dropped']}"),
             "function\tcase\targs\trecord\tindex\terror\to\tscale\tk\tx",
         ]
-        lines = [*head, *("\t".join(r) for r in self.rows)]
-        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
-def main() -> None:
-    """Write both files."""
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--date", required=True)
-    date = parser.parse_args().date
-    mp.mp.dps = DPS
-    recs = modal.records()
-    out = ROOT / "tests" / "data"
-    out.mkdir(exist_ok=True)
-    for dtype, name in ((np.float64, "energy.tsv"), (np.float32, "energy_f32.tsv")):
-        f = File(dtype)
-        seq = 0
-        for rname in RECORDS:
-            for zeta in ZETAS:
-                for period in PERIODS:
-                    f.case(f"{rname}_{zeta}_{period}", rname, recs[rname], period, zeta, seq)
-                    seq += 1
-        f.errors()
-        f.write(out / name, date)
-        print(name, len(f.rows), "worst", round(f.worst, 2), "x dropped", f.x_dropped)
+        text = "\n".join([*head, *("\t".join(r) for r in rows)]) + "\n"
+        (out / name).write_text(text, encoding="utf-8")
+        print(name, len(rows), stats)
 
 
 if __name__ == "__main__":
