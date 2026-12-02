@@ -91,10 +91,10 @@ def route_x(kind: str, w: float, z: float, td: float, t: float) -> list:
     return y
 
 
-def mirror_of(m: mirror.Mirror, kind: str, w: float, z: float, td: float, t: float) -> list:
+def mirror_of(m: mirror.Mirror, kind: str, args: tuple) -> list:
     """Return u, v from the float mirror of the Rust method."""
     f = m.f
-    w, z, td, t = f(w), f(z), f(td), f(t)
+    w, z, td, t = (f(v) for v in args)
     one, two = f(1), f(2)
     if kind == "half_sine_pulse_response":
         s = min(t, td)
@@ -135,9 +135,10 @@ def write(dtype: type, date: str) -> None:
     m = mirror.Mirror(dtype)
     eps = float(np.finfo(dtype).eps)
     lines = [(f"# gen_pulse_shapes.py 1.0; date {date}; Python {platform.python_version()}; "
-              f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; 60 dps"),
+              f"mpmath {mp.__version__}; numpy {np.__version__}; "
+              f"scipy {scipy.__version__}; 60 dps"),
              "# O: closed forms; k power of two >= max(16,4*mirror error/(eps*scale)).",
-             "# scale=(1+min(rd,omega*td))*max(1,omega) for u and v. S: Duhamel; X: solve_ivp.",
+             "# scale=(1+min(rd,omega*td))*max(1,omega), u and v. S: Duhamel; X: solve_ivp.",
              "# args: omega,zeta,td,t. s and x are the largest u,v differences to o, or -.",
              "function\tmethod\tcase\targs\terror\tou\tov\tscale\tk\ts\tx"]
     period = 2 * math.pi / OMEGA
@@ -150,12 +151,12 @@ def write(dtype: type, date: str) -> None:
             if z > 0:
                 rd = 1 / math.hypot(1 - (math.pi / td / w) ** 2, 2 * z * math.pi / td / w)
             scale = (1 + min(rd, w * td)) * max(1.0, w)
-            for label, t in (("h", td / 2), ("td", td), ("3td", 3 * td)):
-                t = float(dtype(t))
+            for label, t_raw in (("h", td / 2), ("td", td), ("3td", 3 * td)):
+                t = float(dtype(t_raw))
                 a = (mp.mpf(w), mp.mpf(z), mp.mpf(td), mp.mpf(t))
                 o = oracle(*a)
                 err = max(abs(float(x) - float(y)) for x, y in
-                          zip(mirror_of(m, kind, w, z, td, t), o, strict=True)) / (eps * scale)
+                          zip(mirror_of(m, kind, (w, z, td, t)), o, strict=True)) / (eps * scale)
                 k = 2 ** math.ceil(math.log2(max(16.0, 4 * err)))
                 s_ = fo.duhamel(a[0], a[1], load_of(kind, a[2]), a[3], [a[2] / 2, a[2]])
                 diff_s = max(abs(x - y) for x, y in zip(s_, o, strict=True)) / scale
