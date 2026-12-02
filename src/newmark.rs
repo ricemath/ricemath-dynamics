@@ -368,22 +368,16 @@ fn put<T: Float>(a: &mut [T], i: usize, value: T) {
 }
 fn mdof_factor<T: Float>(a: &mut [T], n: usize) -> Result<(), Error<T>> {
     for j in 0..n {
-        let residual = |i| {
-            at(a, i * n + j) - (0..j).fold(T::ZERO, |s, r| s + at(a, i * n + r) * at(a, j * n + r))
-        };
-        let pivot = residual(j);
+        let sum = (0..j).fold(T::ZERO, |s, r| s + at(a, j * n + r) * at(a, j * n + r));
+        let pivot = at(a, j * n + j) - sum;
         if pivot <= T::ZERO || pivot.is_nan() {
             return Err(Error::NotPositiveDefinite { column: j });
         }
         let diagonal = pivot.sqrt();
-        for i in j..n {
-            let value = if i == j {
-                diagonal
-            } else {
-                (at(a, i * n + j)
-                    - (0..j).fold(T::ZERO, |s, r| s + at(a, i * n + r) * at(a, j * n + r)))
-                    / diagonal
-            };
+        put(a, j * n + j, diagonal);
+        for i in j + 1..n {
+            let sum = (0..j).fold(T::ZERO, |s, r| s + at(a, i * n + r) * at(a, j * n + r));
+            let value = (at(a, i * n + j) - sum) / diagonal;
             put(a, i * n + j, value);
         }
     }

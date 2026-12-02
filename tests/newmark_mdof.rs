@@ -11,15 +11,8 @@ fn compute<T: Float>(inputs: [&[T]; 6], dt: T, sizes: [usize; 3]) -> Result<Vec<
     } else {
         w
     };
-    let result = newmark_mdof(
-        MdofMatrices { m, c, k },
-        n,
-        dt,
-        p,
-        [u, v],
-        &mut work[..len],
-        &mut out,
-    );
+    let s = MdofMatrices { m, c, k };
+    let result = newmark_mdof(s, n, dt, p, [u, v], &mut work[..len], &mut out);
     assert!(work[w..].iter().all(|&x| x == T::ONE));
     assert!(out.iter().skip(3 * p.len()).all(|&x| x == T::ONE));
     assert!(result.is_ok() || out.iter().all(|&x| x == T::ONE));
@@ -113,15 +106,11 @@ fn rayleigh_modal_history() {
 #[test]
 fn coupled_undamped_energy() {
     fn run<T: Float>() {
-        let [m, k, c, u, v, p] = [
-            vec![2.0, 0.5, 0.5, 1.0],
-            vec![6.0, -2.0, -2.0, 4.0],
-            vec![0.0; 4],
-            vec![0.5, -0.25],
-            vec![-0.125, 0.25],
-            vec![0.0; 400],
-        ]
-        .map(|a| a.into_iter().map(T::from_f64).collect::<Vec<_>>());
+        let m = [2.0, 0.5, 0.5, 1.0].map(T::from_f64);
+        let k = [6.0, -2.0, -2.0, 4.0].map(T::from_f64);
+        let u = [0.5, -0.25].map(T::from_f64);
+        let v = [-0.125, 0.25].map(T::from_f64);
+        let (c, p) = ([T::ZERO; 4], [T::ZERO; 400]);
         let out = compute([&m, &c, &k, &u, &v, &p], T::from_f64(0.02), [2, 12, 1200]).unwrap();
         let energy = |row: &[T]| {
             let quadratic = |a: &[T], x: &[T]| {
