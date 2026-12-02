@@ -260,8 +260,7 @@ pub const fn newmark_mdof_work_len(n: usize) -> usize {
 }
 /// Average-acceleration Newmark for `M a + C v + K u = p`, without allocation.
 /// # Usage
-/// Supply symmetric row-major `n*n` matrices, loads in rows of `n`, and `init=[u0,v0]`.
-/// Output rows are `[u, v, a]`, each component length `n`; extra memory is untouched.
+/// Pass symmetric row-major matrices, load rows of `n`, and `init=[u0,v0]`; output is `[u,v,a]`.
 /// # Errors
 /// Checks `n`, matrix shapes/finiteness/symmetry, `dt`, load rows, `u0,v0`, then buffer lengths.
 /// Nonpositive/NaN pivots of M or K+2C/dt+4M/dt² give `NotPositiveDefinite { column }`; output is unchanged.
@@ -282,10 +281,10 @@ pub fn newmark_mdof<T: Float>(
     work: &mut [T],
     out: &mut [T],
 ) -> Result<(), Error<T>> {
-    let nn = n
-        .checked_mul(n)
-        .filter(|_| n > 0 && newmark_mdof_work_len(n) < usize::MAX)
-        .ok_or_else(|| invalid("n", "invalid matrix order"))?;
+    if n == 0 || newmark_mdof_work_len(n) == usize::MAX {
+        return Err(invalid("n", "invalid matrix order"));
+    }
+    let nn = n * n;
     let MdofMatrices { m, c, k } = matrices;
     for (name, matrix) in [("m", m), ("c", c), ("k", k)] {
         mdof_input(name, matrix, nn)?;
@@ -328,8 +327,11 @@ pub fn newmark_mdof<T: Float>(
         *x = *y;
     }
     let mut previous: &[T] = first;
-    let loads = p.chunks_exact(n).skip(1);
-    for (load, row) in loads.zip(remaining.chunks_exact_mut(3 * n)) {
+    for (load, row) in p
+        .chunks_exact(n)
+        .skip(1)
+        .zip(remaining.chunks_exact_mut(3 * n))
+    {
         let (u, rest) = previous.split_at(n);
         let (v, a) = rest.split_at(n);
         for (i, slot) in rhs.iter_mut().enumerate() {

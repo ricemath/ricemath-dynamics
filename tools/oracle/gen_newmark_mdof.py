@@ -92,7 +92,7 @@ def generate(dtype: type, date: str) -> None:
             assert sol.success
             x = np.array([np.r_[y, ode(time, y, (m, c, k, p, t))[n:]]
                           for time, y in zip(t, sol.y.T, strict=True)])
-            args = [n, dt, 2*n*n+2*n, 600*n, n*n, n*n, n*n, n, n, 200*n,
+            args = [n, dt, 2*n*n+2*n+2, 600*n, n*n, n*n, n*n, n, n, 200*n,
                     *m.flat, *c.flat, *k.flat, *u, *v, *p.flat]
             for i in (0, 1, 50, 199):
                 for j in range(3*n):
@@ -104,7 +104,7 @@ def generate(dtype: type, date: str) -> None:
                     error = np.max(np.abs(mirror[:, group]-o[:, group].astype(float)))
                     writer.add(key, args, exact, scale, exact+error)
                     writer.rows[-1][-1] = helpers.text(x[i, j])
-    args = [1, .1, 4, 5, 1, 1, 1, 1, 1, 1, 2, .5, 4, 1, 2, 6]
+    args = [1, .1, 6, 5, 1, 1, 1, 1, 1, 1, 2, .5, 4, 1, 2, 6]
     for j, value in enumerate(history(([[2]], [[.5]], [[4]]), (.1, [[6]], [1], [2]))[0]):
         key = ("newmark_mdof", "-", "one", "-", j)
         writer.add(key, args, value, abs(value), value, value)
