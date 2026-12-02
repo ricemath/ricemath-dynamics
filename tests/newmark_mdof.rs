@@ -63,13 +63,19 @@ fn scalar_equivalence() {
         for (x, y) in out.iter().zip(scalar.iter().flatten()) {
             assert!(
                 (x.to_f64() - y.to_f64()).abs()
-                    < 1e-7_f64.max(4096.0 * T::EPSILON.to_f64()) * (1.0 + y.to_f64().abs())
+                    < 1e-7_f64.max(4096.0 * T::EPSILON.to_f64()) * (1.0 + y.to_f64().abs()),
+                "{} {}",
+                x.to_f64(),
+                y.to_f64()
             );
         }
         if sys.zeta == T::ZERO && p.iter().all(|&x| x == T::ZERO) {
             let energy = |r: &[T]| (k * r[0] * r[0] + r[1] * r[1]).to_f64();
             for row in out.chunks_exact(3) {
-                assert!((energy(row) - energy(&out)).abs() < 4096.0 * T::EPSILON.to_f64());
+                assert!(
+                    (energy(row) - energy(&out)).abs()
+                        < 4096.0 * T::EPSILON.to_f64() * energy(&out)
+                );
             }
         }
         Ok(scalar.into_iter().flatten().collect())
