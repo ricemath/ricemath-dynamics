@@ -90,6 +90,18 @@ def generate(dtype: type, date: str) -> None:
             del a[start+int(value):start+([4, 4, 4, 2, 2, 6][field-4])]
         expected = error if ":" in error else f"InvalidInput:{error}"
         writer.error_row(("newmark_mdof", "-", f"bad_{field}_{value}", "-"), a, expected)
+    names = ("n", "m", "c", "k", "dt", "p", "u0", "v0", "work", "out")
+    for first, name in enumerate(names):
+        # All later arguments are invalid too, proving the first error wins.
+        args = [1, .01, 4, 3, 1, 1, 1, 1, 1, 1, 1, 0, 4, 0, 0, 1]
+        for field, value in zip((0, 10, 11, 12, 1, 15, 13, 14, 2, 3)[first:],
+                                (0, np.nan, np.nan, np.nan, 0, np.nan, np.nan, np.nan, 0, 0)[first:],
+                                strict=True):
+            args[field] = value
+        writer.error_row(("newmark_mdof", "-", f"order_{name}", "-"), args, f"InvalidInput:{name}")
+    for m, k in ((-1, 4), (1, -5)):
+        args = [1, 1, 4, 3, 1, 1, 1, 1, 1, 1, m, 0, k, 0, 0, 1]
+        writer.error_row(("newmark_mdof", "-", f"pivot_{m}", "-"), args, "NotPositiveDefinite:0")
     rows.extend("\t".join(row) for row in writer.rows)
     suffix = "_f32" if dtype is np.float32 else ""
     (helpers.ROOT/"tests/data"/f"newmark_mdof{suffix}.tsv").write_text("\n".join(rows)+"\n")
