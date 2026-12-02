@@ -6,9 +6,8 @@ fn compute<T: Float>(inputs: [&[T]; 6], dt: T, sizes: [usize; 3]) -> Result<Vec<
     let [m, c, k, u, v, p] = inputs;
     let [n, w, o] = sizes;
     let (mut work, mut out) = (vec![T::ONE; w], vec![T::ONE; o]);
-    let s = MdofMatrices { m, c, k };
+    let (s, required) = (MdofMatrices { m, c, k }, newmark_mdof_work_len(n));
     let result = newmark_mdof(s, n, dt, p, [u, v], &mut work, &mut out);
-    let required = newmark_mdof_work_len(n);
     assert!(work.iter().skip(required).all(|&x| x == T::ONE));
     assert!(out.iter().skip(3 * p.len()).all(|&x| x == T::ONE));
     assert!(result.is_ok() || out.iter().all(|&x| x == T::ONE));
