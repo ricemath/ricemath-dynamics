@@ -40,24 +40,22 @@ def solve(a: list, rhs: list, dtype: type | None) -> list:
 def history(system: tuple, inputs: tuple, dtype: type | None = None) -> np.ndarray:
     """Apply the recurrence at 60 digits or with rounded scalar operations."""
     f = mp.mpf if dtype is None else dtype
-    m, c, k = [[[f(x) for x in row] for row in a] for a in system]
+    m, c, k = (np.array([[f(x) for x in row] for row in a]) for a in system)
     dt, p, u, v = inputs
-    dt, u, v = f(dt), list(map(f, u)), list(map(f, v))
+    dt, u, v = f(dt), np.array(list(map(f, u))), np.array(list(map(f, v)))
     n = len(u)
     b, d, e = f(4)/(dt*dt), f(4)/dt, f(2)/dt
-    a = solve(m, [f(p[0][i])-dot(c[i], v)-dot(k[i], u) for i in range(n)], dtype)
-    kh = [[k[i][j]+e*c[i][j]+b*m[i][j] for j in range(n)] for i in range(n)]
-    out = [u+v+a]
+    a = np.array(solve(m, [f(p[0][i])-dot(c[i], v)-dot(k[i], u) for i in range(n)], dtype))
+    kh, out = k+e*c+b*m, [np.r_[u, v, a]]
     for load in p[1:]:
         rhs = list(map(f, load))
         for i in range(n):
             for j in range(n):
                 rhs[i] = rhs[i]+m[i][j]*(b*u[j]+d*v[j]+a[j])+c[i][j]*(e*u[j]+v[j])
-        un = solve(kh, rhs, dtype)
-        vn = [e*(x-y)-z for x, y, z in zip(un, u, v, strict=True)]
-        a = [b*(x-y)-d*z-w for x, y, z, w in zip(un, u, v, a, strict=True)]
+        un = np.array(solve(kh, rhs, dtype))
+        vn, a = e*(un-u)-v, b*(un-u)-d*v-a
         u, v = un, vn
-        out.append(u+v+a)
+        out.append(np.r_[u, v, a])
     return np.array(out, dtype=object if dtype is None else dtype)
 
 
