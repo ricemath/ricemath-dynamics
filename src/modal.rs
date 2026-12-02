@@ -389,3 +389,112 @@ fn prefix<'a, T: Float>(
 ) -> Result<&'a [T], Error<T>> {
     values.get(..len).ok_or_else(|| invalid(name, "too short"))
 }
+
+/// Writes complex displacement amplitudes for a force proportional to `exp(i w t)`.
+/// # Usage
+/// Supply mass-normalized modes as `phi[j*n+i]`; sums use increasing mode order.
+/// # Errors
+/// Returns `InvalidInput`: `n` for zero; short slices; nonpositive or nonfinite `omega2`;
+/// nonfinite `phi` or `force`; negative or nonfinite `zeta` or `w`; `w` at undamped resonance.
+/// Checks follow this order; errors leave output unchanged; only `n` pairs are written.
+/// # Examples
+/// ```
+/// use ricemath_dynamics::modal::modal_force_frf;
+/// modal_force_frf(&[4.0_f64], &[1.0], 1, 0.05, &[1.0], 0.0, &mut [[0.0; 2]])?;
+/// # Ok::<(), ricemath_dynamics::Error<f64>>(())
+/// ```
+/// # See also
+/// [`modal_ground_frf`], [`crate::harmonic_response`].
+pub fn modal_force_frf<T: Float>(
+    omega2: &[T],
+    phi: &[T],
+    n: usize,
+    zeta: T,
+    force: &[T],
+    w: T,
+    out: &mut [[T; 2]],
+) -> Result<(), Error<T>> {
+    let basis = ModalBasis {
+        omega2,
+        phi,
+        n,
+        gamma: force,
+    };
+    run_frf(basis, zeta, w, out, false)
+}
+/// Writes displacement relative to the ground per unit harmonic ground acceleration.
+/// # Usage
+/// For `exp(i w t)`, gives `-sum_j phi_j gamma_j H_j` from mass-normalized [`ModalBasis`].
+/// # Errors
+/// Returns `InvalidInput` in the order of [`modal_force_frf`], with `gamma` replacing `force`.
+/// Errors leave output unchanged; only `basis.n` pairs are written.
+/// # Examples
+/// ```
+/// use ricemath_dynamics::modal::{ModalBasis, modal_ground_frf};
+/// let basis = ModalBasis { n: 1, omega2: &[4.0_f64], phi: &[1.0], gamma: &[1.0] };
+/// modal_ground_frf(basis, 0.05, 0.0, &mut [[0.0; 2]])?;
+/// # Ok::<(), ricemath_dynamics::Error<f64>>(())
+/// ```
+/// # See also
+/// [`modal_force_frf`], [`modal_time_history`].
+pub fn modal_ground_frf<T: Float>(
+    basis: ModalBasis<'_, T>,
+    zeta: T,
+    w: T,
+    out: &mut [[T; 2]],
+) -> Result<(), Error<T>> {
+    run_frf(basis, zeta, w, out, true)
+}
+fn run_frf<T: Float>(
+    b: ModalBasis<'_, T>,
+    z: T,
+    w: T,
+    out: &mut [[T; 2]],
+    ground: bool,
+) -> Result<(), Error<T>> {
+    let load = if ground { "gamma" } else { "force" };
+    if b.n == 0 {
+        return Err(invalid("n", "must be at least 1"));
+    }
+    let nn =
+        b.n.checked_mul(b.n)
+            .ok_or_else(|| invalid("phi", "matrix too large"))?;
+    let e = prefix("omega2", b.omega2, b.n)?;
+    let phi = prefix("phi", b.phi, nn)?;
+    let gamma = prefix(load, b.gamma, b.n)?;
+    if out.len() < b.n {
+        return Err(invalid("out", "slice too short"));
+    }
+    e.iter().try_for_each(|&v| check_positive("omega2", v))?;
+    phi.iter().try_for_each(|&v| check_finite("phi", v))?;
+    gamma.iter().try_for_each(|&v| check_finite(load, v))?;
+    check_nonnegative("zeta", z)?;
+    check_nonnegative("w", w)?;
+    if z == T::ZERO
+        && e.iter()
+            .any(|&v| (v.sqrt() - w) * (v.sqrt() + w) == T::ZERO)
+    {
+        return Err(invalid("w", "undamped resonance"));
+    }
+    out.iter_mut().take(b.n).for_each(|v| *v = [T::ZERO; 2]);
+    for ((&eigenvalue, shape), &gamma) in e.iter().zip(phi.chunks_exact(b.n)).zip(gamma) {
+        let load = if ground {
+            -gamma
+        } else {
+            shape
+                .iter()
+                .zip(b.gamma)
+                .fold(T::ZERO, |s, (&p, &f)| s + p * f)
+        };
+        let wj = eigenvalue.sqrt();
+        let d = (wj - w) * (wj + w);
+        let q = T::TWO * z * wj * w;
+        let s = T::ONE / d.hypot(q);
+        let (re, im) = (d * s * s, -q * s * s);
+        for (&p, [real, imag]) in shape.iter().zip(out.iter_mut()) {
+            *real = *real + p * load * re;
+            *imag = *imag + p * load * im;
+        }
+    }
+    Ok(())
+}
