@@ -177,7 +177,12 @@ pub fn sdof_of<T: Float>(s: &Sdof<T>) -> RmDynamicsSdof<T> {
         zeta: s.zeta,
     }
 }
-const ALIASES: [(&str, &str); 2] = [("omega", "sys"), ("zeta", "sys")];
+const ALIASES: [(&str, &str); 4] = [
+    ("omega", "sys"),
+    ("zeta", "sys"),
+    ("u0", "init"),
+    ("v0", "init"),
+];
 enum Fail<T> {
     Null(&'static str),
     Core(Error<T>),
@@ -258,12 +263,277 @@ fn sdof_damped_omega<T: Float>(sys: &Sdof<T>) -> Result<T, Error<T>> {
     build(&sdof_of(sys)).map(|s| s.damped_omega())
 }
 macro_rules! kind {
+    (sdof_in, $t:ty) => { *const RmDynamicsSdof<$t> };
+    (len, $t:ty) => { usize };
+    (slice, $t:ty) => { *const $t };
+    (pair_in, $t:ty) => { *const [$t; 2] };
+    (real_out, $t:ty) => { *mut $t };
+    (slice_out, $t:ty) => { *mut $t };
+    (pair_out, $t:ty) => { *mut [$t; 2] };
+    (rows_out, $t:ty) => { *mut [$t; 3] };
     (real, $t:ty) => { $t };
     (count, $t:ty) => { u32 };
     (pair, $t:ty) => { [$t; 2] };
     (triple, $t:ty) => { [$t; 3] };
     (five, $t:ty) => { [$t; 5] };
     (sdof, $t:ty) => { RmDynamicsSdof<$t> };
+}
+fn buffer<T>(factors: &[usize], name: &'static str) -> Result<usize, Fail<T>> {
+    let count = factors.iter().try_fold(1_usize, |a, &b| a.checked_mul(b));
+    count
+        .filter(|&n| {
+            n.checked_mul(size_of::<T>())
+                .is_some_and(|b| isize::try_from(b).is_ok())
+        })
+        .ok_or_else(|| {
+            Fail::Core(Error::InvalidInput {
+                name,
+                reason: "the buffer size does not fit in isize",
+            })
+        })
+}
+unsafe fn history<T: Float>(
+    sys: *const RmDynamicsSdof<T>,
+    p: *const T,
+    n: usize,
+    init: *const [T; 2],
+    out: *mut [T; 3],
+    f: impl FnOnce(&Sdof<T>, &[T], [T; 2], &mut [[T; 3]]) -> Result<(), Error<T>>,
+) -> Result<(), Fail<T>> {
+    not_null(sys, "sys")?;
+    not_null(p, "p")?;
+    not_null(init, "init")?;
+    not_null(out, "out")?;
+    buffer::<T>(&[n, 3], "n")?;
+    // SAFETY: checked nonnull pointers and sizes; the caller guarantees validity and no output overlap.
+    unsafe {
+        let sys = build(&*sys)?;
+        f(
+            &sys,
+            core::slice::from_raw_parts(p, n),
+            *init,
+            core::slice::from_raw_parts_mut(out, n),
+        )?;
+    }
+    Ok(())
+}
+unsafe fn newmark<T: Float>(
+    sys: *const RmDynamicsSdof<T>,
+    gamma: T,
+    beta: T,
+    dt: T,
+    p: *const T,
+    n: usize,
+    init: *const [T; 2],
+    out: *mut [T; 3],
+) -> Result<(), Fail<T>> {
+    // SAFETY: the export passes its caller's buffer contract through to history.
+    unsafe {
+        history(sys, p, n, init, out, |s, p, i, o| {
+            ricemath_dynamics::newmark(s, gamma, beta, dt, p, i, o)
+        })
+    }
+}
+unsafe fn central<T: Float>(
+    sys: *const RmDynamicsSdof<T>,
+    dt: T,
+    p: *const T,
+    n: usize,
+    init: *const [T; 2],
+    out: *mut [T; 3],
+) -> Result<(), Fail<T>> {
+    // SAFETY: the export passes its caller's buffer contract through to history.
+    unsafe {
+        history(sys, p, n, init, out, |s, p, i, o| {
+            ricemath_dynamics::central_difference(s, dt, p, i, o)
+        })
+    }
+}
+unsafe fn exact<T: Float>(
+    sys: *const RmDynamicsSdof<T>,
+    dt: T,
+    p: *const T,
+    n: usize,
+    init: *const [T; 2],
+    out: *mut [T; 3],
+) -> Result<(), Fail<T>> {
+    // SAFETY: the export passes its caller's buffer contract through to history.
+    unsafe {
+        history(sys, p, n, init, out, |s, p, i, o| {
+            ricemath_dynamics::piecewise_exact(s, dt, p, i, o)
+        })
+    }
+}
+unsafe fn peak<T: Float>(
+    sys: *const RmDynamicsSdof<T>,
+    dt: T,
+    p: *const T,
+    n: usize,
+    out: *mut T,
+) -> Result<(), Fail<T>> {
+    not_null(sys, "sys")?;
+    not_null(p, "p")?;
+    not_null(out, "out")?;
+    buffer::<T>(&[n], "n")?;
+    // SAFETY: checked nonnull pointers and size; caller guarantees valid, disjoint output memory.
+    unsafe {
+        let sys = build(&*sys)?;
+        let result =
+            ricemath_dynamics::piecewise_peak(&sys, dt, core::slice::from_raw_parts(p, n))?;
+        out.write(result);
+    }
+    Ok(())
+}
+unsafe fn spectrum<T: Float>(
+    ag: *const T,
+    ag_len: usize,
+    dt: T,
+    zeta: T,
+    periods: *const T,
+    periods_len: usize,
+    out: *mut [T; 3],
+) -> Result<(), Fail<T>> {
+    not_null(ag, "ag")?;
+    not_null(periods, "periods")?;
+    not_null(out, "out")?;
+    buffer::<T>(&[ag_len], "ag_len")?;
+    buffer::<T>(&[periods_len, 3], "periods_len")?;
+    // SAFETY: checked nonnull pointers and sizes; caller guarantees valid, disjoint output memory.
+    unsafe {
+        ricemath_dynamics::response_spectrum(
+            core::slice::from_raw_parts(ag, ag_len),
+            dt,
+            zeta,
+            core::slice::from_raw_parts(periods, periods_len),
+            core::slice::from_raw_parts_mut(out, periods_len),
+        )?;
+    }
+    Ok(())
+}
+unsafe fn modes<T: Float>(
+    k: *const T,
+    m: *const T,
+    n: usize,
+    omega2: *mut T,
+    phi: *mut T,
+    work: *mut T,
+) -> Result<(), Fail<T>> {
+    not_null(k, "k")?;
+    not_null(m, "m")?;
+    not_null(omega2, "omega2")?;
+    not_null(phi, "phi")?;
+    not_null(work, "work")?;
+    let nw = buffer::<T>(&[n, n, 3], "n")?;
+    let nn = nw / 3;
+    // SAFETY: checked nonnull pointers and sizes; caller guarantees valid, mutually disjoint outputs.
+    unsafe {
+        ricemath_dynamics::modes(
+            core::slice::from_raw_parts(k, nn),
+            core::slice::from_raw_parts(m, nn),
+            n,
+            core::slice::from_raw_parts_mut(omega2, n),
+            core::slice::from_raw_parts_mut(phi, nn),
+            core::slice::from_raw_parts_mut(work, nw),
+        )?;
+    }
+    Ok(())
+}
+unsafe fn participation<T: Float>(
+    m: *const T,
+    n: usize,
+    phi: *const T,
+    iota: *const T,
+    out: *mut [T; 2],
+) -> Result<(), Fail<T>> {
+    not_null(m, "m")?;
+    not_null(phi, "phi")?;
+    not_null(iota, "iota")?;
+    not_null(out, "out")?;
+    let nn = buffer::<T>(&[n, n], "n")?;
+    // SAFETY: checked nonnull pointers and sizes; caller guarantees valid, disjoint output memory.
+    unsafe {
+        let result = modal::participation(
+            core::slice::from_raw_parts(m, nn),
+            n,
+            core::slice::from_raw_parts(phi, n),
+            core::slice::from_raw_parts(iota, n),
+        )?;
+        out.write(result);
+    }
+    Ok(())
+}
+unsafe fn srss<T: Float>(r: *const T, n: usize, out: *mut T) -> Result<(), Fail<T>> {
+    not_null(r, "r")?;
+    not_null(out, "out")?;
+    buffer::<T>(&[n], "n")?;
+    // SAFETY: checked nonnull pointers and size; caller guarantees valid, disjoint output memory.
+    unsafe {
+        out.write(modal::srss(core::slice::from_raw_parts(r, n))?);
+    }
+    Ok(())
+}
+unsafe fn cqc<T: Float>(
+    r: *const T,
+    r_len: usize,
+    omega: *const T,
+    omega_len: usize,
+    zeta: T,
+    out: *mut T,
+) -> Result<(), Fail<T>> {
+    not_null(r, "r")?;
+    not_null(omega, "omega")?;
+    not_null(out, "out")?;
+    buffer::<T>(&[r_len], "r_len")?;
+    buffer::<T>(&[omega_len], "omega_len")?;
+    // SAFETY: checked nonnull pointers and sizes; caller guarantees valid, disjoint output memory.
+    unsafe {
+        let result = modal::cqc(
+            core::slice::from_raw_parts(r, r_len),
+            core::slice::from_raw_parts(omega, omega_len),
+            zeta,
+        )?;
+        out.write(result);
+    }
+    Ok(())
+}
+macro_rules! general {
+    ($doc:literal, $f64:ident, $f32:ident, $body:ident, ($($arg:ident: $kind:ident),*)) => {
+        general! { @one $doc, $f64, f64, $body, ($($arg: $kind),*) }
+        general! { @one $doc, $f32, f32, $body, ($($arg: $kind),*) }
+    };
+    (@one $doc:literal, $name:ident, $t:ty, $body:ident, ($($arg:ident: $kind:ident),*)) => {
+        #[doc = $doc]
+        /// Errors leave result buffers unchanged except where stated above.
+        /// # Safety
+        /// Nonnull pointers must be aligned and valid for the documented lengths, even at length zero.
+        /// Inputs must be readable, outputs writable, with no concurrent conflicting access.
+        /// Output buffers must not overlap any other buffer.
+        /// `detail` may be null, or writable for one detail struct overlapping no other argument.
+        /// Each call in progress must use its own detail struct.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($($arg: kind!($kind, $t),)* detail: *mut RmDynamicsErrorDetail) -> i32 {
+            finish(guard(&[$(stringify!($arg)),*], || {
+                // SAFETY: caller guarantees the documented buffer contract; body checks nulls and sizes.
+                unsafe { $body($($arg),*) }
+            }), detail)
+        }
+    };
+}
+general! { "Newmark: p has n samples; init is [u0,v0]; out has n rows [u,v,a] in sample order.", rm_dynamics_newmark, rm_dynamics_newmark_f32, newmark, (sys: sdof_in, gamma: real, beta: real, dt: real, p: slice, n: len, init: pair_in, out: rows_out) }
+general! { "Central difference: p has n samples; init is [u0,v0]; out has n rows [u,v,a] in sample order.", rm_dynamics_central_difference, rm_dynamics_central_difference_f32, central, (sys: sdof_in, dt: real, p: slice, n: len, init: pair_in, out: rows_out) }
+general! { "Exact steps: p has n samples; init is [u0,v0]; out has n rows [u,v,a] in sample order.", rm_dynamics_piecewise_exact, rm_dynamics_piecewise_exact_f32, exact, (sys: sdof_in, dt: real, p: slice, n: len, init: pair_in, out: rows_out) }
+general! { "Peak: p has n samples in time order; out holds one peak displacement.", rm_dynamics_piecewise_peak, rm_dynamics_piecewise_peak_f32, peak, (sys: sdof_in, dt: real, p: slice, n: len, out: real_out) }
+general! { "Spectrum: ag has ag_len time samples; periods has periods_len values; out has periods_len rows [SD,PSV,PSA] in period order. Earlier rows remain written if a later computed omega overflows.", rm_dynamics_response_spectrum, rm_dynamics_response_spectrum_f32, spectrum, (ag: slice, ag_len: len, dt: real, zeta: real, periods: slice, periods_len: len, out: rows_out) }
+general! { "Modes: k,m are row-major n by n; omega2 holds n rising eigenvalues; phi holds n by n values, mode-major; work holds 3 n n scratch values. Work may change on NotPositiveDefinite or NotConverged.", rm_dynamics_modes, rm_dynamics_modes_f32, modes, (k: slice, m: slice, n: len, omega2: slice_out, phi: slice_out, work: slice_out) }
+general! { "Participation: m is row-major n by n; phi,iota hold n components in DOF order; out is [gamma,effective mass].", rm_dynamics_participation, rm_dynamics_participation_f32, participation, (m: slice, n: len, phi: slice, iota: slice, out: pair_out) }
+general! { "SRSS: r holds n responses in mode order; out holds one combined response.", rm_dynamics_srss, rm_dynamics_srss_f32, srss, (r: slice, n: len, out: real_out) }
+general! { "CQC: r holds r_len responses and omega holds omega_len frequencies in matching mode order; out holds one combined response.", rm_dynamics_cqc, rm_dynamics_cqc_f32, cqc, (r: slice, r_len: len, omega: slice, omega_len: len, zeta: real, out: real_out) }
+/// Returns the scratch length 3 n n, or zero if that product does not fit in usize.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_dynamics_modes_work_len(n: usize) -> usize {
+    n.checked_mul(n)
+        .and_then(|v| v.checked_mul(3))
+        .map_or(0, |_| ricemath_dynamics::modes_work_len(n))
 }
 macro_rules! direct {
     ($doc:literal, $f64:ident, $f32:ident, $path:path, ($($arg:ident: $kind:ident),*) -> $out:ident) => {
@@ -369,7 +639,9 @@ mod tests {
         }};
     }
     macro_rules! bits {
-        (rows, $v:expr) => { $v.map(|r| r.map(|x| x.to_bits())) };
+        (rows, $v:expr) => {
+            $v.map(|r| r.map(|x| x.to_bits()))
+        };
         (real, $v:expr) => {
             [$v.to_bits()]
         };
@@ -793,7 +1065,7 @@ mod tests {
                     let mut out = [[99.0; 3]; 8];
                     let sys = RmDynamicsSdof { omega: 400.0, ..S };
                     assert_eq!(call!($central(&sys, 0.01, L.as_ptr(), 8, &[0.0, 0.0], out.as_mut_ptr(), &raw mut d)), 2);
-                    assert_eq!(d, RmDynamicsErrorDetail { code: 2, set: RM_DYNAMICS_DETAIL_EXPECTED_VALUE, expected_value: (2.0 as $t / 400.0).to_f64(), ..EMPTY_DETAIL });
+                    assert_eq!(d, RmDynamicsErrorDetail { code: 2, set: RM_DYNAMICS_DETAIL_EXPECTED_VALUE, expected_value: (<$t>::from_f64(2.0) / 400.0).to_f64(), ..EMPTY_DETAIL });
                     assert_eq!(out, [[99.0; 3]; 8]);
                     assert_eq!(call!($new(&S, 0.5, 0.25, 0.01, L.as_ptr(), 8, &[<$t>::NAN, 0.0], out.as_mut_ptr(), &raw mut d)), 1793);
                     assert_eq!(d.set, 0);
@@ -820,5 +1092,4 @@ mod tests {
         assert_eq!(rm_dynamics_modes_work_len(3), 27);
         assert_eq!(rm_dynamics_modes_work_len(usize::MAX), 0);
     }
-
 }
