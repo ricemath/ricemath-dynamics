@@ -267,16 +267,14 @@ pub const fn newmark_mdof_work_len(n: usize) -> usize {
 /// Supply symmetric row-major `n*n` matrices, loads in rows of `n`, and `init=[u0,v0]`.
 /// Output rows are `[u, v, a]`, each component length `n`; extra memory is untouched.
 /// # Errors
-/// Checks dimensions (`n`), then `m,c,k` length/finiteness/symmetry, positive finite `dt`,
-/// nonempty finite complete load rows (`p`), length/finiteness of `u0,v0`, then `work,out`.
-/// Nonpositive/NaN pivots of M or K+2C/dt+4M/dt² give `NotPositiveDefinite { column }`.
-/// Output is unchanged on errors; both matrices are factored before writing output.
+/// Checks `n`, `m,c,k` dimensions/finiteness/symmetry, positive finite `dt`, nonempty finite
+/// complete load rows, finite `u0,v0` of length `n`, then `work,out` lengths, in order.
+/// Nonpositive/NaN pivots of M or K+2C/dt+4M/dt² give `NotPositiveDefinite { column }`; output is unchanged.
 /// # Examples
 /// ```
 /// use ricemath_dynamics::newmark::{MdofMatrices, newmark_mdof};
 /// let s = MdofMatrices { m: &[1.0], c: &[0.0], k: &[4.0] };
-/// assert!(newmark_mdof(s, 1, 0.01, &[0.0], [&[1.0], &[0.0]],
-///                      &mut [0.0; 4], &mut [0.0; 3]).is_ok());
+/// newmark_mdof(s, 1, 0.01, &[0.0], [&[1.0], &[0.0]], &mut [0.0; 4], &mut [0.0; 3]).unwrap();
 /// ```
 /// # See also
 /// [`newmark`], [`crate::modal::modal_time_history`].
@@ -310,13 +308,10 @@ pub fn newmark_mdof<T: Float>(
     for (name, values, len) in [("p", p, p.len()), ("u0", u0, n), ("v0", v0, n)] {
         mdof_input(name, values, len)?;
     }
-    let len = newmark_mdof_work_len(n);
-    let work = work
-        .get_mut(..len)
-        .ok_or_else(|| invalid("work", "too short"))?;
-    let out = out
-        .get_mut(..p.len() * 3)
-        .ok_or_else(|| invalid("out", "too short"))?;
+    let work = work.get_mut(..newmark_mdof_work_len(n));
+    let work = work.ok_or_else(|| invalid("work", "too short"))?;
+    let out = out.get_mut(..p.len() * 3);
+    let out = out.ok_or_else(|| invalid("out", "too short"))?;
     let (mass, rest) = work.split_at_mut(nn);
     let (effective, rest) = rest.split_at_mut(nn);
     let (rhs, acc) = rest.split_at_mut(n);
