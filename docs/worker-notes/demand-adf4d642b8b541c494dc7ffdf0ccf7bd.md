@@ -3,3 +3,4 @@ Start with a failing Rust integration test, then add allocation-free matrix func
 Generate independent mpmath/numpy reference data and check O, X, and P routes.
 Run the focused tests and the declared gate; preserve the authorized file scope.
 The first focused test failed on the three missing functions, as required; mode layout and spec checks confirmed.
+Focused tests pass in f64 and f32 against generated O/X values; expanding error coverage and checking lint before the gate.
