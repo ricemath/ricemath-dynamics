@@ -15,10 +15,12 @@ import math
 import pathlib
 import platform
 import sys
-from types import SimpleNamespace
+from typing import TYPE_CHECKING
 
-import mpmath
 import numpy as np
+
+if TYPE_CHECKING:
+    from types import SimpleNamespace
 
 ORACLE = pathlib.Path(__file__).resolve().parent
 ROOT = ORACLE.parent.parent
@@ -33,7 +35,7 @@ OMEGA = 3.0
 COMBOS = ((0, 0.1), (0, 0.5), (0, 1.5), (0.05, 0.1), (0.05, 0.5), (0.05, 1.5), (1, 0.5), (2, 1.5))
 
 
-def half_sine_o(w: mpmath.mpf, z: mpmath.mpf, td: mpmath.mpf, t: mpmath.mpf) -> list:
+def half_sine_o(w: float, z: float, td: float, t: float) -> list:
     """Return u, v of the half-sine pulse (route O, the closed forms of the task)."""
     if t > td:
         u, v = half_sine_o(w, z, td, td)
@@ -52,7 +54,7 @@ def half_sine_o(w: mpmath.mpf, z: mpmath.mpf, td: mpmath.mpf, t: mpmath.mpf) -> 
     return [u, v]
 
 
-def triangle_o(w: mpmath.mpf, z: mpmath.mpf, td: mpmath.mpf, t: mpmath.mpf) -> list:
+def triangle_o(w: float, z: float, td: float, t: float) -> list:
     """Return u, v of the symmetric triangular pulse (route O)."""
     h = td / 2
     if t <= h:
@@ -68,7 +70,7 @@ def triangle_o(w: mpmath.mpf, z: mpmath.mpf, td: mpmath.mpf, t: mpmath.mpf) -> l
     return [1 + b * s - k + f[0], b + f[1]]
 
 
-def shape(kind: str, td: float, x: float) -> mpmath.mpf:
+def shape(kind: str, td: float, x: float) -> float:
     """Return the unit load shape of a pulse at time x (mpmath number)."""
     x, td = mp.mpf(x), mp.mpf(td)
     if x > td:
