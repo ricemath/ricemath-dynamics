@@ -8,3 +8,4 @@ Confirmed the named core APIs and error-detail boundary; newer core APIs remain 
 Tests first failed for missing exports, as intended. Implemented nine paired exports plus checked modes_work_len; all 21 focused C crate tests pass in 0.00 seconds. Running the full gate next.
 The first gate reached clippy and found documentation formatting and closure-style lints. Correcting these without adding exceptions, then rerunning the gate.
 Workspace clippy now passes without exceptions. Added edge coverage for ordered length validation and the documented partial-spectrum output on frequency overflow.
+Both precisions pass with default features disabled; full gate passed static checks and is building workspace tests. Final review confirms null-before-length-before-read ordering and unchanged part-1 export lines.
