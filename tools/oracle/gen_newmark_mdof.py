@@ -75,6 +75,7 @@ def ode(time: float, y: np.ndarray, system: tuple) -> np.ndarray:
 
 def generate(dtype: type, date: str) -> None:
     """Write rounded arguments, all history components, bounds, and invalid inputs."""
+    writer = helpers.Writer(dtype)
     rows = [f"# gen_newmark_mdof.py v2; Python {sys.version.split()[0]}; date {date}; 60 digits",
             f"# mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}",
             "# O: cholesky_solve; k power of 2 >= max(16, 4x mirror error/(eps scale)).",
@@ -104,14 +105,10 @@ def generate(dtype: type, date: str) -> None:
                 for j in range(3*n):
                     scale = max(abs(float(z)) for z in o[:, j//n*n:(j//n+1)*n].flat)
                     exact = float(o[i, j])
-                    bound = max(16, helpers.pow2ceil(4*abs(float(mirror[i, j])-exact)
-                                                   /(np.finfo(dtype).eps*scale) or 1))
                     assert abs(x[i, j]-exact) <= .001*scale
-                    row = ["newmark_mdof", "-", f"n{n}_load{kind}",
-                           ",".join(map(helpers.text, args)), "-", str(i*3*n+j), "-",
-                           helpers.text(exact), helpers.text(scale), str(bound),
-                           helpers.text(x[i, j])]
-                    rows.append("\t".join(row))
+                    key = ("newmark_mdof", "-", f"n{n}_load{kind}", "-", i*3*n+j)
+                    writer.add(key, args, exact, scale, mirror[i, j])
+                    writer.rows[-1][-1] = helpers.text(x[i, j])
     for field, value, error in ((4, 3, "m"), (5, 3, "c"), (6, 3, "k"), (10, np.nan, "m"),
                                (15, 1, "c"), (19, 1, "k"), (0, 0, "n"), (0, 2**64, "n"),
                                (1, 0, "dt"), (1, np.nan, "dt"), (9, 0, "p"), (27, np.nan, "p"),
@@ -125,9 +122,8 @@ def generate(dtype: type, date: str) -> None:
             start = int(10+sum(a[4:field]))
             del a[start+int(value):start+([4, 4, 4, 2, 2, 6][field-4])]
         expected = error if ":" in error else f"InvalidInput:{error}"
-        rows.append("\t".join(["newmark_mdof", "-", f"bad_{field}_{value}",
-                               ",".join(map(helpers.text, a)), "-", "0", expected,
-                               "nan", "nan", "nan", "-"]))
+        writer.error_row(("newmark_mdof", "-", f"bad_{field}_{value}", "-"), a, expected)
+    rows.extend("\t".join(row) for row in writer.rows)
     suffix = "_f32" if dtype is np.float32 else ""
     (ROOT/"tests/data"/f"newmark_mdof{suffix}.tsv").write_text("\n".join(rows)+"\n")
 
