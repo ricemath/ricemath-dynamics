@@ -14,11 +14,6 @@ func CentralDifference[T Float](sys *Sdof[T], dt T, p []T, init [2]T, out [][3]T
 	if sys.Omega*dt >= 2 {
 		return &UnstableError[T]{2 / sys.Omega}
 	}
-	march(sys, dt, p, init, out)
-	return nil
-}
-
-func march[T Float](sys *Sdof[T], dt T, p []T, init [2]T, out [][3]T) {
 	s, w2 := sys.Zeta*sys.Omega, sys.Omega*sys.Omega
 	u, v := init[0], init[1]
 	a := p[0] - T(2*s*v) - T(w2*u)
@@ -33,6 +28,7 @@ func march[T Float](sys *Sdof[T], dt T, p []T, init [2]T, out [][3]T) {
 		}
 		prior, u = u, ahead
 	}
+	return nil
 }
 
 func checkLoad[T Float](p []T) error {
