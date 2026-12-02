@@ -5,11 +5,14 @@ use ricemath_dynamics::{Error, Float, Sdof, newmark};
 fn compute<T: Float>(inputs: [&[T]; 6], dt: T, sizes: [usize; 3]) -> Result<Vec<T>, Error<T>> {
     let [m, c, k, u, v, p] = inputs;
     let [n, w, o] = sizes;
-    let (mut work, mut out) = (vec![T::ONE; w + 2], vec![T::ONE; o]);
-    let len = w + 2 * usize::from(w == newmark_mdof_work_len(n));
+    let (mut work, mut out) = (vec![T::ONE; w], vec![T::ONE; o]);
     let s = MdofMatrices { m, c, k };
-    let result = newmark_mdof(s, n, dt, p, [u, v], &mut work[..len], &mut out);
-    assert!(work[w..].iter().all(|&x| x == T::ONE));
+    let result = newmark_mdof(s, n, dt, p, [u, v], &mut work, &mut out);
+    assert!(
+        work.iter()
+            .skip(newmark_mdof_work_len(n))
+            .all(|&x| x == T::ONE)
+    );
     assert!(out.iter().skip(3 * p.len()).all(|&x| x == T::ONE));
     assert!(result.is_ok() || out.iter().all(|&x| x == T::ONE));
     if result.is_ok() && c.iter().chain(p).all(|&x| x == T::ZERO) {
