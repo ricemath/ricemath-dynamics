@@ -733,26 +733,17 @@ mod tests {
             check_text(d.field, expected);
             check_text(d.reason, text);
         }
-        let d = fault_of(
-            &Error::<f64>::InvalidInput {
-                name: "",
-                reason: concat!(
-                    "1234567890123456789012345678901234567890123456789012345678901234",
-                    "1234567890123456789012345678901234567890123456789012345678901234",
-                    "123é"
-                ),
-            },
-            &[],
-        )
-        .detail();
-        check_text(
-            d.reason,
-            concat!(
-                "1234567890123456789012345678901234567890123456789012345678901234",
-                "1234567890123456789012345678901234567890123456789012345678901234",
-                "123"
-            ),
+        const PREFIX: &str = concat!(
+            "123456789012345678901234567890123456789012345678901234567890123",
+            "123456789012345678901234567890123456789012345678901234567890123"
         );
+        let mut text = [b'x'; 128];
+        for (dst, src) in text.iter_mut().zip(PREFIX.bytes().chain("é".bytes())) {
+            *dst = src;
+        }
+        let mut out = [0; 128];
+        copy_text(core::str::from_utf8(&text).unwrap(), &mut out);
+        check_text(out, PREFIX);
     }
     #[cfg(feature = "std")]
     #[test]
@@ -768,75 +759,42 @@ mod tests {
     #[test]
     fn independent_thread_details() {
         std::thread::scope(|scope| {
-            let a = scope.spawn(|| {
-                let mut d = dirty_detail();
-                let mut out = RmDynamicsSdof {
+            macro_rules! spawn {
+                ($f:ident, ($($arg:expr),*), $marker:expr, $code:expr) => {
+                    scope.spawn(|| {
+                        let mut d = dirty_detail();
+                        let mut out = $marker;
+                        assert_eq!(call!($f($($arg,)* &raw mut out, &raw mut d)), $code);
+                        d
+                    })
+                };
+            }
+            let sys = RmDynamicsSdof {
+                omega: 2.0,
+                zeta: 0.05,
+            };
+            let a = spawn!(rm_dynamics_sdof_new, (-1.0, 0.05), sys, 257);
+            let b = spawn!(
+                rm_dynamics_sdof_new_f32,
+                (2.0, -1.0),
+                RmDynamicsSdof {
                     omega: 99.0,
-                    zeta: 99.0,
-                };
-                assert_eq!(
-                    call!(rm_dynamics_sdof_new(-1.0, 0.05, &raw mut out, &raw mut d)),
-                    257
-                );
-                d
-            });
-            let b = scope.spawn(|| {
-                let mut d = dirty_detail();
-                let mut out = RmDynamicsSdof {
-                    omega: 99.0,
-                    zeta: 99.0,
-                };
-                assert_eq!(
-                    call!(rm_dynamics_sdof_new_f32(
-                        2.0,
-                        -1.0,
-                        &raw mut out,
-                        &raw mut d
-                    )),
-                    513
-                );
-                d
-            });
-            let c = scope.spawn(|| {
-                let mut d = dirty_detail();
-                let mut out = 99.0;
-                assert_eq!(
-                    call!(rm_dynamics_zeta_from_decay(
-                        1.0,
-                        0.5,
-                        0,
-                        &raw mut out,
-                        &raw mut d
-                    )),
-                    769
-                );
-                d
-            });
-            let d = scope.spawn(|| {
-                let mut d = dirty_detail();
-                let mut out = [99.0; 3];
-                let sys = RmDynamicsSdof {
-                    omega: 2.0,
-                    zeta: 0.05,
-                };
-                assert_eq!(
-                    call!(rm_dynamics_free_response_f32(
-                        &sys,
-                        1.0,
-                        0.0,
-                        -1.0,
-                        &raw mut out,
-                        &raw mut d
-                    )),
-                    1025
-                );
-                d
-            });
+                    zeta: 99.0
+                },
+                513
+            );
+            let c = spawn!(rm_dynamics_zeta_from_decay, (1.0, 0.5, 0), 99.0, 769);
+            let d = spawn!(
+                rm_dynamics_free_response_f32,
+                (core::ptr::null(), 1.0, 0.0, 0.5),
+                [99.0; 3],
+                261
+            );
             for (result, code, field) in [
                 (a.join(), 257, "omega"),
                 (b.join(), 513, "zeta"),
                 (c.join(), 769, "cycles"),
-                (d.join(), 1025, "t"),
+                (d.join(), 261, "sys"),
             ] {
                 let detail = result.unwrap();
                 assert_eq!(detail.code, code);
