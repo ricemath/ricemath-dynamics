@@ -50,18 +50,9 @@ fn call(k: usize) -> (i32, Vec<u64>, Detail) {
             let init = [0.1 + x / 100.0, 0.0];
             let init = if k == 6 { null() } else { &raw const init };
             let mut out = [[MARK; 3]; 8];
+            let o = out.as_mut_ptr();
             // SAFETY: valid buffers and detail; call 6 tests a checked null init.
-            let c = unsafe {
-                cd(
-                    &raw const sys,
-                    0.01,
-                    p.as_ptr(),
-                    8,
-                    init,
-                    out.as_mut_ptr(),
-                    d,
-                )
-            };
+            let c = unsafe { cd(&raw const sys, 0.01, p.as_ptr(), 8, init, o, d) };
             (c, out.concat())
         }
         _ => {
@@ -75,18 +66,9 @@ fn call(k: usize) -> (i32, Vec<u64>, Detail) {
             let (mut w2, mut phi, mut work) = ([MARK; 2], [MARK; 4], [MARK; 12]);
             let (m, k_) = (mass.as_ptr(), stiff.as_ptr());
             let n = if k == 7 { 0 } else { 2 };
+            let (w, p, scratch) = (w2.as_mut_ptr(), phi.as_mut_ptr(), work.as_mut_ptr());
             // SAFETY: valid input, output and work buffers and detail.
-            let c = unsafe {
-                md(
-                    k_,
-                    m,
-                    n,
-                    w2.as_mut_ptr(),
-                    phi.as_mut_ptr(),
-                    work.as_mut_ptr(),
-                    d,
-                )
-            };
+            let c = unsafe { md(k_, m, n, w, p, scratch, d) };
             (c, [w2.to_vec(), phi.to_vec()].concat())
         }
     };
