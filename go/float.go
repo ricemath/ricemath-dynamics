@@ -40,23 +40,21 @@ func sin[T Float](x T) T         { return T(math.Sin(float64(x))) }
 func cos[T Float](x T) T         { return T(math.Cos(float64(x))) }
 func isNaN[T Float](x T) bool    { return math.IsNaN(float64(x)) }
 func isFinite[T Float](x T) bool { return !isNaN(x) && !math.IsInf(float64(x), 0) }
-func checkFinite[T Float](name string, v T) error {
-	if !isFinite(v) {
-		return &InvalidInputError{name, "must be finite"}
+func inputCheck(name, reason string, valid bool) error {
+	if valid {
+		return nil
 	}
-	return nil
+	return &InvalidInputError{name, reason}
+}
+
+func checkFinite[T Float](name string, v T) error {
+	return inputCheck(name, "must be finite", isFinite(v))
 }
 
 func checkPositive[T Float](name string, v T) error {
-	if !isFinite(v) || v <= 0 {
-		return &InvalidInputError{name, "must be finite and greater than 0"}
-	}
-	return nil
+	return inputCheck(name, "must be finite and greater than 0", isFinite(v) && v > 0)
 }
 
 func checkNonnegative[T Float](name string, v T) error {
-	if !isFinite(v) || v < 0 {
-		return &InvalidInputError{name, "must be finite and not negative"}
-	}
-	return nil
+	return inputCheck(name, "must be finite and not negative", isFinite(v) && v >= 0)
 }
