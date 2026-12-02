@@ -2,3 +2,4 @@ Implement the C slice exports in capi/src/lib.rs within the packet scope.
 Read the repository plan and existing boundary helpers before changing code.
 Add failing boundary tests first, then implement shared checked-length and export helpers.
 Run the focused C crate tests and tools/gate.sh; record findings here.
+- 2026-12-02T10:23:53Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-e5596ea3baa24d75bfefea3cf90afcb8.md.
