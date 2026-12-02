@@ -285,12 +285,10 @@ fn buffer<T>(factors: &[usize], name: &'static str) -> Result<usize, Fail<T>> {
             n.checked_mul(size_of::<T>())
                 .is_some_and(|b| isize::try_from(b).is_ok())
         })
-        .ok_or_else(|| {
-            Fail::Core(Error::InvalidInput {
-                name,
-                reason: "the buffer size does not fit in isize",
-            })
-        })
+        .ok_or(Fail::Core(Error::InvalidInput {
+            name,
+            reason: "the buffer size does not fit in isize",
+        }))
 }
 macro_rules! view {
     ($p:ident) => {{
