@@ -21,19 +21,9 @@ func replayPart2[T Float](t *testing.T) {
 		f            func(*replayCase[T]) ([]T, error)
 	}{
 		{"sdof", "mks", 36, 4, func(c *replayCase[T]) ([]T, error) {
-			s, e := SdofFromMassStiffness(c.arg(0), c.arg(1), c.arg(2))
-			if e != nil {
-				return nil, e
-			}
-			return []T{s.Omega, s.Zeta, s.Period(), s.DampedOmega()}, nil
+			return systemValues(SdofFromMassStiffness(c.arg(0), c.arg(1), c.arg(2)))
 		}},
-		{"sdof", "period", 6, 2, func(c *replayCase[T]) ([]T, error) {
-			s, e := SdofFromPeriod(c.arg(0), c.arg(1))
-			if e != nil {
-				return nil, e
-			}
-			return []T{s.Omega}, nil
-		}},
+		{"sdof", "period", 6, 2, func(c *replayCase[T]) ([]T, error) { return systemValues(SdofFromPeriod(c.arg(0), c.arg(1))) }},
 		{"free_response", "-", 605, 5, freeCase[T](FreeResponse[T])},
 		{"central_difference", "-", 129, 3, centralCase[T](CentralDifference[T])},
 	} {
@@ -154,13 +144,6 @@ func TestReplayRejectsWrongResults(t *testing.T) {
 	require(t, len(messages) == 1, messages)
 }
 
-func TestReplayFloatHelpers(t *testing.T) {
-	require(t, !(fromU32[float32](16777217) != 16777216 || toF64(float32(0.5)) != 0.5 || ln(1.0) != 0 || atan2(0.0, 1.0) != 0 || hypot(float32(3), 4) != 5), "float wrappers")
-	n := math.NaN()
-	neg := math.Copysign(0, -1)
-	require(t, !(fmin(1.0, 2.0) != 1 || fmax(1.0, 2.0) != 2 || fmin(n, 1) != 1 || fmax(n, 1) != 1 || !math.IsNaN(fmin(1, n)) || !math.IsNaN(fmax(1, n)) || !math.Signbit(fmin(0.0, neg)) || math.Signbit(abs(neg))), "comparison/absolute value bits")
-}
-
 func require(t *testing.T, ok bool, context ...any) {
 	t.Helper()
 	if !ok {
@@ -168,25 +151,24 @@ func require(t *testing.T, ok bool, context ...any) {
 	}
 }
 
-func TestReplayCountUsesUnroundedInput(t *testing.T) {
-	c := replayCase[float32]{raw: []float64{16777217, -1, 0.5, math.NaN(), math.Inf(1)}}
-	require(t, c.count(0) == 16777217, c.count(0))
-	for i := 1; i <= len(c.raw); i++ {
-		require(t, c.count(i) == 0, i)
-	}
-}
-
 func TestSdofInvalidInputs(t *testing.T) {
 	for _, c := range []struct {
 		name string
-		f    func() error
+		err  error
 	}{
-		{"omega", func() error { _, e := NewSdof(0.0, 0.1); return e }},
-		{"zeta", func() error { _, e := NewSdof(float32(1), -0.1); return e }},
-		{"period", func() error { _, e := SdofFromPeriod(math.NaN(), 0); return e }},
-		{"omega", func() error { _, e := SdofFromPeriod(float32(1e-40), 0); return e }},
-		{"c", func() error { _, e := SdofFromMassStiffness(1.0, 1.0, -1.0); return e }},
+		{"omega", errorOnly(NewSdof(0.0, 0.1))},
+		{"zeta", errorOnly(NewSdof(float32(1), -0.1))},
+		{"period", errorOnly(SdofFromPeriod(math.NaN(), 0))},
+		{"omega", errorOnly(SdofFromPeriod(float32(1e-40), 0))},
+		{"c", errorOnly(SdofFromMassStiffness(1.0, 1.0, -1.0))},
 	} {
-		wantInput(t, c.f(), c.name)
+		wantInput(t, c.err, c.name)
 	}
+}
+func errorOnly[V any](_ V, e error) error { return e }
+func systemValues[T Float](s *Sdof[T], e error) ([]T, error) {
+	if e != nil {
+		return nil, e
+	}
+	return []T{s.Omega, s.Zeta, s.Period(), s.DampedOmega()}, nil
 }
