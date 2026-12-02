@@ -61,10 +61,11 @@ def rows(f: type) -> list:
                       zip(mirrors[t].flat, o[t], strict=True))/(np.finfo(f).eps*scale)
             bound = max(16, 2**math.ceil(math.log2(4*err))) if err else 16
             result.append([name, "-", str(n), args, "-", str(n-1), "-",
-                           str(float(o[t][n-1])), str(scale), str(bound), str(cross[t].flat[n-1])
+                           str(float(list(o[t])[n-1])), str(scale), str(bound), str(cross[t].flat[n-1])
                            ])
             if n == 1:
-                result.append([name, "-", "0", args, "-", "0", "InvalidInput:n", "-", "-", "-", "-"])
+                result.append([name, "-", "0", args, "-", "0",
+                               "InvalidInput:n", "-", "-", "-", "-"])
     return result
 
 
