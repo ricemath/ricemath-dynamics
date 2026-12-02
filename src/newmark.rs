@@ -237,3 +237,159 @@ pub fn newmark_bilinear<T: Float>(
     }
     Ok(())
 }
+/// Borrowed symmetric row-major matrices for [`newmark_mdof`].
+#[derive(Clone, Copy, Debug)]
+pub struct MdofMatrices<'a, T> {
+    /// Mass matrix, positive definite.
+    pub m: &'a [T],
+    /// Viscous damping matrix.
+    pub c: &'a [T],
+    /// Stiffness matrix.
+    pub k: &'a [T],
+}
+/// Work length `2 n n + 2 n`, saturating at `usize::MAX` on overflow.
+/// # Usage
+/// Size caller memory for [`newmark_mdof`].
+/// # Examples
+/// `newmark_mdof_work_len(2)` returns 12 elements.
+/// # See also
+/// [`MdofMatrices`].
+#[must_use]
+pub const fn newmark_mdof_work_len(n: usize) -> usize {
+    n.saturating_mul(n.saturating_add(1)).saturating_mul(2)
+}
+/// Average-acceleration Newmark for `M a + C v + K u = p`, without allocation.
+/// # Usage
+/// Pass symmetric row-major matrices, load rows of `n`, and `init=[u0,v0]`; output is `[u,v,a]`.
+/// # Errors
+/// Checks `n`, matrix shapes/finiteness/symmetry, `dt`, load rows, `u0,v0`, then buffer lengths.
+/// Nonpositive/NaN pivots of M or K+2C/dt+4M/dt² give `NotPositiveDefinite { column }`; output is unchanged.
+/// # Examples
+/// ```
+/// use ricemath_dynamics::newmark::{MdofMatrices, newmark_mdof};
+/// let s = MdofMatrices { m: &[1.0], c: &[0.0], k: &[4.0] };
+/// newmark_mdof(s, 1, 0.01, &[0.0], [&[1.0], &[0.0]], &mut [0.0; 4], &mut [0.0; 3]).unwrap();
+/// ```
+/// # See also
+/// [`newmark`], [`crate::modal::modal_time_history`].
+pub fn newmark_mdof<T: Float>(
+    matrices: MdofMatrices<'_, T>,
+    n: usize,
+    dt: T,
+    p: &[T],
+    init: [&[T]; 2],
+    work: &mut [T],
+    out: &mut [T],
+) -> Result<(), Error<T>> {
+    if n == 0 || newmark_mdof_work_len(n) == usize::MAX {
+        return Err(invalid("n", "invalid matrix order"));
+    }
+    let nn = n * n;
+    let MdofMatrices { m, c, k } = matrices;
+    for (name, matrix) in [("m", m), ("c", c), ("k", k)] {
+        mdof_input(name, matrix, nn)?;
+        for (i, &value) in matrix.iter().enumerate() {
+            if value != at(matrix, (i % n) * n + i / n) {
+                return Err(invalid(name, "must be symmetric"));
+            }
+        }
+    }
+    check_positive("dt", dt)?;
+    if p.is_empty() || p.len() % n != 0 {
+        return Err(invalid("p", "must contain complete nonempty rows"));
+    }
+    let [u0, v0] = init;
+    for (name, values, len) in [("p", p, p.len()), ("u0", u0, n), ("v0", v0, n)] {
+        mdof_input(name, values, len)?;
+    }
+    let work = work.get_mut(..newmark_mdof_work_len(n));
+    let work = work.ok_or_else(|| invalid("work", "too short"))?;
+    let out = out.get_mut(..p.len() * 3);
+    let out = out.ok_or_else(|| invalid("out", "too short"))?;
+    let (matrices, vectors) = work.split_at_mut(2 * nn);
+    let (mass, effective) = matrices.split_at_mut(nn);
+    let (rhs, acc) = vectors.split_at_mut(n);
+    mass.copy_from_slice(m);
+    let four = T::from_f64(4.0);
+    let (b, d, e) = (four / (dt * dt), four / dt, T::TWO / dt);
+    for (((slot, &kv), &cv), &mv) in effective.iter_mut().zip(k).zip(c).zip(m) {
+        *slot = kv + e * cv + b * mv;
+    }
+    mdof_factor(mass, n)?;
+    mdof_factor(effective, n)?;
+    for (i, slot) in acc.iter_mut().enumerate() {
+        let dot = |a: &[T], x: &[T]| (0..n).fold(T::ZERO, |s, j| s + at(a, i * n + j) * at(x, j));
+        *slot = at(p, i) - dot(c, v0) - dot(k, u0);
+    }
+    mdof_solve(mass, n, acc);
+    let (first, remaining) = out.split_at_mut(3 * n);
+    for (x, y) in first.iter_mut().zip(u0.iter().chain(v0).chain(acc.iter())) {
+        *x = *y;
+    }
+    let mut previous: &[T] = first;
+    let loads = p.chunks_exact(n).skip(1);
+    for (load, row) in loads.zip(remaining.chunks_exact_mut(3 * n)) {
+        let (u, rest) = previous.split_at(n);
+        let (v, a) = rest.split_at(n);
+        for (i, slot) in rhs.iter_mut().enumerate() {
+            *slot = (0..n).fold(at(load, i), |force, j| {
+                force
+                    + at(m, i * n + j) * (b * at(u, j) + d * at(v, j) + at(a, j))
+                    + at(c, i * n + j) * (e * at(u, j) + at(v, j))
+            });
+        }
+        mdof_solve(effective, n, rhs);
+        let (un, rest) = row.split_at_mut(n);
+        let (vn, an) = rest.split_at_mut(n);
+        un.copy_from_slice(rhs);
+        for j in 0..n {
+            let delta = at(un, j) - at(u, j);
+            put(vn, j, e * delta - at(v, j));
+            put(an, j, b * delta - d * at(v, j) - at(a, j));
+        }
+        previous = row;
+    }
+    Ok(())
+}
+fn mdof_input<T: Float>(name: &'static str, a: &[T], len: usize) -> Result<(), Error<T>> {
+    if a.len() != len {
+        return Err(invalid(name, "incorrect length"));
+    }
+    a.iter().try_for_each(|&v| check_finite(name, v))
+}
+fn at<T: Float>(a: &[T], i: usize) -> T {
+    a.get(i).copied().unwrap_or(T::ZERO)
+}
+fn put<T: Float>(a: &mut [T], i: usize, value: T) {
+    a.get_mut(i).into_iter().for_each(|slot| *slot = value);
+}
+fn mdof_factor<T: Float>(a: &mut [T], n: usize) -> Result<(), Error<T>> {
+    for j in 0..n {
+        let sum = (0..j).fold(T::ZERO, |s, r| s + at(a, j * n + r) * at(a, j * n + r));
+        let pivot = at(a, j * n + j) - sum;
+        if pivot <= T::ZERO || pivot.is_nan() {
+            return Err(Error::NotPositiveDefinite { column: j });
+        }
+        let diagonal = pivot.sqrt();
+        put(a, j * n + j, diagonal);
+        for i in j + 1..n {
+            let sum = (0..j).fold(T::ZERO, |s, r| s + at(a, i * n + r) * at(a, j * n + r));
+            let value = (at(a, i * n + j) - sum) / diagonal;
+            put(a, i * n + j, value);
+        }
+    }
+    Ok(())
+}
+fn mdof_solve<T: Float>(a: &[T], n: usize, x: &mut [T]) {
+    for backward in [false, true] {
+        for r in 0..n {
+            let i = if backward { n - 1 - r } else { r };
+            let range = if backward { i + 1..n } else { 0..i };
+            let sum = range.fold(T::ZERO, |sum, j| {
+                let index = if backward { j * n + i } else { i * n + j };
+                sum + at(a, index) * at(x, j)
+            });
+            put(x, i, (at(x, i) - sum) / at(a, i * n + i));
+        }
+    }
+}
