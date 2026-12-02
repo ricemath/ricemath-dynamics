@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import re
 from pathlib import Path
+from typing import NoReturn
 
 ROOT = Path(__file__).resolve().parent.parent
 HEADER = ROOT / "capi/include/ricemath_dynamics.h"
@@ -59,7 +60,7 @@ EXPORT = re.compile(
 )
 
 
-def fail(context: str) -> None:
+def fail(context: str) -> NoReturn:
     """Stop rather than silently omit unsupported source."""
     message = f"unsupported C interface: {context}"
     raise SystemExit(message)
