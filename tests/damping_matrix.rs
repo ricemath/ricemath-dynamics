@@ -88,7 +88,18 @@ fn errors_and_argument_order_preserve_buffers() {
         ("ratios", vec![(6, "c"), (3, "phi"), (4, "omega2")]),
     ] {
         for (index, expected) in checks {
-            for bad in [vec![], vec![f64::NAN], vec![f64::INFINITY]] {
+            for bad in [
+                vec![],
+                vec![f64::NAN],
+                vec![f64::INFINITY],
+                vec![-1.0],
+                vec![0.0],
+            ] {
+                if (index != 4 && index != 5 && bad.first().is_some_and(|x| *x <= 0.0))
+                    || (index == 5 && bad == [0.0])
+                {
+                    continue;
+                }
                 let mut a = vec![vec![1.0, 1.0]; 7];
                 a[index] = bad;
                 let (mut w, mut c) = ([123.0], [123.0]);
@@ -99,4 +110,19 @@ fn errors_and_argument_order_preserve_buffers() {
             }
         }
     }
+}
+#[test]
+fn scalar_errors_and_short_outputs() {
+    let mut out = [123.0];
+    for (a, b, name) in [(f64::NAN, f64::NAN, "a0"), (0.0, f64::INFINITY, "a1")] {
+        assert!(
+            matches!(rayleigh(a,b,&[],&[],1,&mut out), Err(Error::InvalidInput {name: got,..}) if got == name)
+        );
+    }
+    assert!(rayleigh(0.0, 0.0, &[1.0], &[1.0], usize::MAX, &mut out).is_err());
+    assert!(modal(&[1.0], &[1.0], &[1.0], &[0.0], 1, &mut [], &mut out).is_err());
+    assert!(modal(&[1.0], &[1.0], &[1.0], &[0.0], 1, &mut out, &mut []).is_err());
+    assert!(ratios(&[1.0], &[1.0], &[1.0], 1, &mut []).is_err());
+    assert!(rayleigh(0.0, 0.0, &[1.0], &[1.0], 1, &mut []).is_err());
+    assert_eq!(out, [123.0]);
 }

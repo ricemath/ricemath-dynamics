@@ -3,9 +3,12 @@ import argparse
 import math
 import pathlib
 import platform
+
 import mpmath as mp
 import numpy as np
 import scipy
+
+
 def values(f: type, n: int) -> tuple:
     """Round a full-mass generalized eigensystem with the D8 sign convention."""
     m = mp.matrix([[i+2 if i == j else mp.mpf(1)/10 for j in range(n)] for i in range(n)])

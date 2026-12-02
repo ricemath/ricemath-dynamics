@@ -206,9 +206,7 @@ pub fn zeta_from_half_power<T: Float>(f1: T, f2: T) -> Result<T, Error<T>> {
 /// Invalid `n`, then nonfinite inputs or short slices in argument order; no writes on error.
 /// # Examples
 /// ```
-/// use ricemath_dynamics::damping::rayleigh_damping_matrix;
-/// rayleigh_damping_matrix(0.1, 0.02, &[4.0], &[36.0], 1, &mut [0.0])?;
-/// # Ok::<(), ricemath_dynamics::Error<f64>>(())
+/// use ricemath_dynamics::damping::rayleigh_damping_matrix; rayleigh_damping_matrix(0.1, 0.02, &[4.0], &[36.0], 1, &mut [0.0]).unwrap();
 /// ```
 /// # See also
 /// - [`modal_damping_matrix`]: related damping helper.
@@ -239,9 +237,7 @@ pub fn rayleigh_damping_matrix<T: Float>(
 /// in argument order. Neither buffer changes on error.
 /// # Examples
 /// ```
-/// use ricemath_dynamics::damping::modal_damping_matrix;
-/// modal_damping_matrix(&[4.0], &[0.5], &[9.0], &[0.05], 1, &mut [0.0], &mut [0.0])?;
-/// # Ok::<(), ricemath_dynamics::Error<f64>>(())
+/// use ricemath_dynamics::damping::modal_damping_matrix; modal_damping_matrix(&[4.0], &[0.5], &[9.0], &[0.05], 1, &mut [0.0], &mut [0.0]).unwrap();
 /// ```
 /// # See also
 /// - [`modal_damping_ratios`]: related damping helper.
@@ -302,9 +298,7 @@ pub fn modal_damping_matrix<T: Float>(
 /// No writes on error; unused tails are preserved.
 /// # Examples
 /// ```
-/// use ricemath_dynamics::damping::modal_damping_ratios;
-/// modal_damping_ratios(&[1.2], &[0.5], &[9.0], 1, &mut [0.0])?;
-/// # Ok::<(), ricemath_dynamics::Error<f64>>(())
+/// use ricemath_dynamics::damping::modal_damping_ratios; modal_damping_ratios(&[1.2], &[0.5], &[9.0], 1, &mut [0.0]).unwrap();
 /// ```
 /// # See also
 /// - [`rayleigh_ratio`]: related damping helper.
@@ -336,7 +330,7 @@ pub fn modal_damping_ratios<T: Float>(
 fn matrix_size<T>(n: usize) -> Result<usize, Error<T>> {
     n.checked_mul(n)
         .filter(|_| n > 0)
-        .ok_or_else(|| invalid("n", "order must be positive and fit in usize"))
+        .ok_or_else(|| invalid("n", "invalid order"))
 }
 fn buffer_len<T>(a: &[T], size: usize, name: &'static str) -> Result<(), Error<T>> {
     if a.len() < size {
