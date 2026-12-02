@@ -245,12 +245,20 @@ pub fn response_spectrum_total<T: Float>(
 /// # See also
 /// [`yield_strength_for_ductility`], [`crate::newmark::newmark_bilinear`].
 pub fn ductility_demand<T: Float>(
-    sys: &Sdof<T>, yield_force: T, hardening: T, dt: T, ag: &[T], work: &mut [[T; 4]],
+    sys: &Sdof<T>,
+    yield_force: T,
+    hardening: T,
+    dt: T,
+    ag: &[T],
+    work: &mut [[T; 4]],
 ) -> Result<T, Error<T>> {
     check_positive("yield_force", yield_force)?;
     check_ductility(hardening, dt, ag, work)?;
     crate::newmark::newmark_bilinear(sys, yield_force, hardening, dt, ag, work)?;
-    let peak = work.iter().take(ag.len()).fold(T::ZERO, |p, &[u, ..]| p.max(u.abs()));
+    let peak = work
+        .iter()
+        .take(ag.len())
+        .fold(T::ZERO, |p, &[u, ..]| p.max(u.abs()));
     Ok(peak / (yield_force / (sys.omega * sys.omega)))
 }
 
@@ -278,22 +286,33 @@ pub fn ductility_demand<T: Float>(
 /// # See also
 /// [`ductility_demand`], [`constant_ductility_spectrum`].
 pub fn yield_strength_for_ductility<T: Float>(
-    sys: &Sdof<T>, mu: T, hardening: T, dt: T, ag: &[T], work: &mut [[T; 4]],
+    sys: &Sdof<T>,
+    mu: T,
+    hardening: T,
+    dt: T,
+    ag: &[T],
+    work: &mut [[T; 4]],
 ) -> Result<T, Error<T>> {
     check_mu(mu)?;
     check_ductility(hardening, dt, ag, work)?;
     let f0 = elastic_strength(sys, dt, ag, work)?;
-    if mu == T::ONE { return Ok(f0); }
+    if mu == T::ONE {
+        return Ok(f0);
+    }
     let mut high = f0;
     for j in 1..200 {
         let mut low = f0 * (T::ONE - T::from_u32(j) / T::from_f64(200.0));
         if ductility_demand(sys, low, hardening, dt, ag, work)? >= mu {
             for _ in 0..60 {
-                if high - low <= T::from_f64(4.0) * T::EPSILON * f0 { break; }
+                if high - low <= T::from_f64(4.0) * T::EPSILON * f0 {
+                    break;
+                }
                 let mid = low + (high - low) * T::HALF;
                 if ductility_demand(sys, mid, hardening, dt, ag, work)? >= mu {
                     low = mid;
-                } else { high = mid; }
+                } else {
+                    high = mid;
+                }
             }
             return Ok(low + (high - low) * T::HALF);
         }
@@ -326,8 +345,14 @@ pub fn yield_strength_for_ductility<T: Float>(
 /// # See also
 /// [`response_spectrum`], [`ductility_demand`].
 pub fn constant_ductility_spectrum<T: Float>(
-    ag: &[T], dt: T, zeta: T, mu: T, hardening: T, periods: &[T],
-    work: &mut [[T; 4]], out: &mut [[T; 3]],
+    ag: &[T],
+    dt: T,
+    zeta: T,
+    mu: T,
+    hardening: T,
+    periods: &[T],
+    work: &mut [[T; 4]],
+    out: &mut [[T; 3]],
 ) -> Result<(), Error<T>> {
     check_ag(ag)?;
     check_positive("dt", dt)?;
@@ -335,7 +360,9 @@ pub fn constant_ductility_spectrum<T: Float>(
     check_mu(mu)?;
     check_ductility(hardening, dt, ag, work)?;
     check_periods(periods)?;
-    if out.len() < periods.len() { return Err(invalid("out", "must have one row per period")); }
+    if out.len() < periods.len() {
+        return Err(invalid("out", "must have one row per period"));
+    }
     for (&period, row) in periods.iter().zip(out.iter_mut()) {
         let sys = Sdof::from_period(period, zeta)?;
         let fy = yield_strength_for_ductility(&sys, mu, hardening, dt, ag, work)?;
@@ -347,23 +374,40 @@ pub fn constant_ductility_spectrum<T: Float>(
 
 fn check_mu<T: Float>(mu: T) -> Result<(), Error<T>> {
     check_finite("mu", mu)?;
-    if mu < T::ONE { return Err(invalid("mu", "must be at least 1")); }
+    if mu < T::ONE {
+        return Err(invalid("mu", "must be at least 1"));
+    }
     Ok(())
 }
 
 fn check_ductility<T: Float>(h: T, dt: T, ag: &[T], work: &[[T; 4]]) -> Result<(), Error<T>> {
     check_finite("hardening", h)?;
-    if h < T::ZERO || h > T::ONE { return Err(invalid("hardening", "must be in [0, 1]")); }
+    if h < T::ZERO || h > T::ONE {
+        return Err(invalid("hardening", "must be in [0, 1]"));
+    }
     check_positive("dt", dt)?;
     check_ag(ag)?;
-    if work.len() < ag.len() { return Err(invalid("work", "must have one row per sample")); }
+    if work.len() < ag.len() {
+        return Err(invalid("work", "must have one row per sample"));
+    }
     Ok(())
 }
 
-fn elastic_strength<T: Float>(sys: &Sdof<T>, dt: T, ag: &[T], work: &mut [[T; 4]]) -> Result<T, Error<T>> {
+fn elastic_strength<T: Float>(
+    sys: &Sdof<T>,
+    dt: T,
+    ag: &[T],
+    work: &mut [[T; 4]],
+) -> Result<T, Error<T>> {
     crate::newmark::newmark_bilinear(sys, T::ONE, T::ONE, dt, ag, work)?;
-    let peak = work.iter().take(ag.len()).fold(T::ZERO, |p, &[u, ..]| p.max(u.abs()));
+    let peak = work
+        .iter()
+        .take(ag.len())
+        .fold(T::ZERO, |p, &[u, ..]| p.max(u.abs()));
     let f0 = (sys.omega * sys.omega) * peak;
-    if f0 > T::ZERO && f0.is_finite() { Ok(f0) }
-    else { Err(Error::NotConverged { sweeps: 0 }) }
+    if f0 > T::ZERO && f0.is_finite() {
+        Ok(f0)
+    } else {
+        Err(Error::NotConverged { sweeps: 0 })
+    }
 }
