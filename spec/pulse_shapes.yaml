@@ -1,0 +1,33 @@
+name: pulse_shapes
+module: pulse
+status: implemented
+row: HALF-SINE-TRIANGULAR-PULSES
+items: [half_sine_pulse_response, triangular_pulse_response]
+signatures: |
+  pub fn half_sine_pulse_response<T: Float>(sys: &Sdof<T>, td: T, t: T) -> Result<[T; 2], Error<T>>
+  pub fn triangular_pulse_response<T: Float>(sys: &Sdof<T>, td: T, t: T) -> Result<[T; 2], Error<T>>
+summary: "the response from rest to a half-sine pulse and a symmetric triangular pulse (per unit static deflection)"
+fixture: ../data/pulse_shapes.tsv half_sine_pulse_response
+formula: "half-sine, w=pi/td, r=w/omega: zeta>0 rd sin(w t - phase) + free(rd sin(phase), -rd w cos(phase), t); zeta=0 closed form without cancellation near r=1; triangle: ramp to td/2, then load 1 + b s with b=-2/td plus free vibration of the mismatch; after td free vibration from the state at td"
+range_note: "td finite and > 0; t finite and >= 0; zeta 0, 0.05, 1 and 2 tested"
+citations:
+  - source: "Chopra, A. K., Dynamics of Structures (book; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "scipy (BSD-3-Clause), scipy 1.18.1"
+    locator: "route X values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath 60 digits of the closed forms; numpy mirror sets power-of-two k>=max(16,4*error/(eps*scale)); scale=(1+min(rd,omega*td))*max(1,omega); route S Duhamel integral and route X solve_ivp checked in the rows"
+    test: tests/pulse_shapes.rs
+  - route: X
+    what: "scipy solve_ivp, rtol 1e-11"
+    test: tests/pulse_shapes.rs
+  - route: P
+    what: "t=0 gives rest; triangle equals ramp up to td/2; continuity at td; zeta=0 keeps v^2+omega^2 u^2 after td"
+    test: tests/pulse_shapes.rs
+types: [f32, f64]
