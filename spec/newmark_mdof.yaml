@@ -3,6 +3,7 @@ module: newmark
 status: implemented
 row: MDOF-NEWMARK-AVERAGE-ACCEL
 items: [MdofMatrices, newmark_mdof_work_len, newmark_mdof]
+signatures: "MdofMatrices; newmark_mdof_work_len(n: usize) -> usize; newmark_mdof(matrices, n, dt, p, init, work, out) -> Result<(), Error<T>>"
 summary: "MDOF average-acceleration Newmark; O: Cholesky 60 digits, k eps scale; X: solve_ivp .001 scale; P: scalar equivalence, energy, modal history, errors"
 fixture: ../data/newmark_mdof.tsv newmark_mdof
 formula: "a0 = M^-1(p0-Cv0-Ku0); Kh = K+2C/dt+4M/dt^2; Kh u1 = p1+M(4u/dt^2+4v/dt+a)+C(2u/dt+v); v1=2(u1-u)/dt-v; a1=4(u1-u)/dt^2-4v/dt-a"
