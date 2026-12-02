@@ -296,22 +296,20 @@ pub fn newmark_mdof<T: Float>(
     let MdofMatrices { m, c, k } = matrices;
     for (name, matrix) in [("m", m), ("c", c), ("k", k)] {
         mdof_input(name, matrix, nn)?;
-        if matrix
-            .iter()
-            .enumerate()
-            .any(|(i, &v)| v != at(matrix, (i % n) * n + i / n))
-        {
-            return Err(invalid(name, "must be symmetric"));
+        for (i, &value) in matrix.iter().enumerate() {
+            if value != at(matrix, (i % n) * n + i / n) {
+                return Err(invalid(name, "must be symmetric"));
+            }
         }
     }
     check_positive("dt", dt)?;
     if p.is_empty() || p.len() % n != 0 {
         return Err(invalid("p", "must contain complete nonempty rows"));
     }
-    mdof_input("p", p, p.len())?;
     let [u0, v0] = init;
-    mdof_input("u0", u0, n)?;
-    mdof_input("v0", v0, n)?;
+    for (name, values, len) in [("p", p, p.len()), ("u0", u0, n), ("v0", v0, n)] {
+        mdof_input(name, values, len)?;
+    }
     let work = work
         .get_mut(..newmark_mdof_work_len(n))
         .ok_or_else(|| invalid("work", "too short"))?;
@@ -336,10 +334,9 @@ pub fn newmark_mdof<T: Float>(
     }
     mdof_solve(mass, n, acc);
     let (first, remaining) = out.split_at_mut(3 * n);
-    first
-        .iter_mut()
-        .zip(u0.iter().chain(v0).chain(acc.iter()))
-        .for_each(|(x, y)| *x = *y);
+    for (x, y) in first.iter_mut().zip(u0.iter().chain(v0).chain(acc.iter())) {
+        *x = *y;
+    }
     let mut previous: &[T] = first;
     for (load, row) in p
         .chunks_exact(n)
