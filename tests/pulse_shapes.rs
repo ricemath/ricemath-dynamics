@@ -42,6 +42,10 @@ fn replay<T: Float>(text: &str) {
 fn oracle_rows_f64_and_f32() {
     replay::<f64>(include_str!("data/pulse_shapes.tsv"));
     replay::<f32>(include_str!("data/pulse_shapes_f32.tsv"));
+    common::replay::<f64, _>("sdof", "period", |c| {
+        let sys = Sdof::from_period(c.arg(0), c.arg(1))?;
+        Ok(vec![sys.omega, sys.zeta])
+    });
 }
 #[test]
 fn properties() {
