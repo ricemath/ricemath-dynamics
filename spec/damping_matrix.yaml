@@ -3,8 +3,7 @@ module: damping
 status: implemented
 row: DAMPING-MATRICES-RAYLEIGH-MODAL
 items: [rayleigh_damping_matrix, modal_damping_matrix, modal_damping_ratios]
-signatures: |
-  pub fn rayleigh_damping_matrix<T: Float>(a0: T, a1: T, m: &[T], k: &[T], n: usize, c: &mut [T]) -> Result<(), Error<T>>; pub fn modal_damping_matrix<T: Float>(m: &[T], phi: &[T], omega2: &[T], zeta: &[T], n: usize, work: &mut [T], c: &mut [T]) -> Result<(), Error<T>>; pub fn modal_damping_ratios<T: Float>(c: &[T], phi: &[T], omega2: &[T], n: usize, zeta: &mut [T]) -> Result<(), Error<T>>
+signatures: 'pub fn rayleigh_damping_matrix<T: Float>(a0: T, a1: T, m: &[T], k: &[T], n: usize, c: &mut [T]) -> Result<(), Error<T>>; pub fn modal_damping_matrix<T: Float>(m: &[T], phi: &[T], omega2: &[T], zeta: &[T], n: usize, work: &mut [T], c: &mut [T]) -> Result<(), Error<T>>; pub fn modal_damping_ratios<T: Float>(c: &[T], phi: &[T], omega2: &[T], n: usize, zeta: &mut [T]) -> Result<(), Error<T>>'
 summary: Rayleigh and modal damping matrices and projected modal damping ratios
 fixture: ../data/damping_matrix.tsv modal_damping_matrix
 formula: "C=a0 M+a1 K; B=M Phi; C_il=sum_j B_ij (2 zeta_j sqrt(omega2_j)) B_lj, then symmetrize by mean; ratio_j=phi_j^T C phi_j/(2 sqrt(omega2_j))."
