@@ -74,15 +74,7 @@ fn replay<T: Float>(text: &str) {
             f[2]
         );
         if f[10] != "-" {
-            let x: f64 = f[10].parse().unwrap();
-            let demand = ductility_demand(&s, result[0], a[3], a[4], ag, &mut work)
-                .unwrap()
-                .to_f64();
-            assert!((demand - a[2].to_f64()).abs() < 0.001);
-            assert!(
-                (demand - x).abs() <= 0.1 * a[2].to_f64(),
-                "{line}: {demand} vs {x}"
-            );
+            continuous_check(&a, f[10], result[0], ag, &mut work);
             xs += 1;
         }
     }
@@ -90,6 +82,15 @@ fn replay<T: Float>(text: &str) {
         rows >= 350 && errors >= 8 && xs >= 70,
         "{rows}, {errors}, {xs}"
     );
+}
+
+fn continuous_check<T: Float>(a: &[T], x: &str, fy: T, ag: &[T], work: &mut [[T; 4]]) {
+    let sys = Sdof::new(a[0], a[1]).unwrap();
+    let demand = ductility_demand(&sys, fy, a[3], a[4], ag, work)
+        .unwrap()
+        .to_f64();
+    assert!((demand - a[2].to_f64()).abs() < 0.001);
+    assert!((demand - x.parse::<f64>().unwrap()).abs() <= 0.1 * a[2].to_f64());
 }
 
 #[test]
@@ -134,6 +135,12 @@ fn errors_and_buffers() {
         ductility_demand(&sys, 1.0, 0.0, 0.01, &[1.0; 4], &mut work),
         Err(Error::InvalidInput { name: "work", .. })
     ));
+}
+
+#[test]
+fn spectrum_errors_and_no_crossing() {
+    let sys = Sdof::new(3.0_f64, 0.05).unwrap();
+    let mut work = [[123.0; 4]; 3];
     for (zeta, period, len, name) in [
         (-1.0, 1.0, 1, "zeta"),
         (0.05, 0.0, 1, "periods"),
