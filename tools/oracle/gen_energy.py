@@ -1,4 +1,4 @@
-"""Write tests/data/energy.tsv and energy_f32.tsv (row DYN-ENERGY-HISTORY-AND-INPUT-ENERGY-SPECTRUM).
+"""Write tests/data/energy.tsv and energy_f32.tsv for the energy history and spectrum row.
 
 Run: nice -n 10 /home/kevin/my_code/ricemath-oracles/bin/python -I tools/oracle/gen_energy.py
 --date YYYY-MM-DD. The modules formulas.py and gen_modal_history.py and the file
