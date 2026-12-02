@@ -14,73 +14,26 @@ const MARK: f64 = 1234.5;
 /// Slots of the output buffer: the longest result has five values.
 const SLOTS: usize = 5;
 
-/// Error names of each function with the 0-based position in the C parameter list (`None`:
-/// a computed value that belongs to no argument). Kind numbers: `InvalidInput` 1, `Unstable` 2,
-/// `NotPositiveDefinite` 3, `NotConverged` 4; a position adds `256 * (position + 1)`.
-type Names = &'static [(&'static str, Option<i32>)];
-const TABLE: [(&str, Names); 13] = [
-    (
-        "sdof mks",
-        &[("m", Some(0)), ("k", Some(1)), ("c", Some(2))],
-    ),
-    ("sdof period", &[("period", Some(0)), ("zeta", Some(1))]),
-    (
-        "free_response",
-        &[
-            ("omega", Some(0)),
-            ("zeta", Some(0)),
-            ("u0", Some(1)),
-            ("v0", Some(2)),
-            ("t", Some(3)),
-        ],
-    ),
-    (
-        "step_response",
-        &[("omega", Some(0)), ("zeta", Some(0)), ("t", Some(1))],
-    ),
-    (
-        "rectangular_pulse_response",
-        &[
-            ("omega", Some(0)),
-            ("zeta", Some(0)),
-            ("td", Some(1)),
-            ("t", Some(2)),
-        ],
-    ),
-    (
-        "ramp_step_response",
-        &[
-            ("omega", Some(0)),
-            ("zeta", Some(0)),
-            ("tr", Some(1)),
-            ("t", Some(2)),
-        ],
-    ),
-    ("harmonic_response", &[("zeta", Some(0)), ("r", Some(1))]),
-    ("resonance_peak", &[("zeta", Some(0))]),
+/// Error names of each function with the 0-based position in the C parameter list (`name:position`;
+/// no position: a computed value that belongs to no argument). Kind numbers: `InvalidInput` 1,
+/// `Unstable` 2, `NotPositiveDefinite` 3, `NotConverged` 4; a position adds `256 * (position + 1)`.
+const TABLE: [(&str, &str); 13] = [
+    ("sdof mks", "m:0 k:1 c:2"),
+    ("sdof period", "period:0 zeta:1"),
+    ("free_response", "omega:0 zeta:0 u0:1 v0:2 t:3"),
+    ("step_response", "omega:0 zeta:0 t:1"),
+    ("rectangular_pulse_response", "omega:0 zeta:0 td:1 t:2"),
+    ("ramp_step_response", "omega:0 zeta:0 tr:1 t:2"),
+    ("harmonic_response", "zeta:0 r:1"),
+    ("resonance_peak", "zeta:0"),
     (
         "rayleigh_coefficients",
-        &[
-            ("omega_i", Some(0)),
-            ("omega_j", Some(1)),
-            ("zeta_i", Some(2)),
-            ("zeta_j", Some(3)),
-        ],
+        "omega_i:0 omega_j:1 zeta_i:2 zeta_j:3",
     ),
-    (
-        "rayleigh_ratio",
-        &[("a0", Some(0)), ("a1", Some(1)), ("omega", Some(2))],
-    ),
-    (
-        "zeta_from_decay",
-        &[
-            ("u_first", Some(0)),
-            ("u_last", Some(1)),
-            ("cycles", Some(2)),
-        ],
-    ),
-    ("zeta_from_half_power", &[("f1", Some(0)), ("f2", Some(1))]),
-    ("cqc_correlation", &[("beta", Some(0)), ("zeta", Some(1))]),
+    ("rayleigh_ratio", "a0:0 a1:1 omega:2"),
+    ("zeta_from_decay", "u_first:0 u_last:1 cycles:2"),
+    ("zeta_from_half_power", "f1:0 f2:1"),
+    ("cqc_correlation", "beta:0 zeta:1"),
 ];
 /// Minimum rows and error rows of each pair, the same in both files.
 const MINIMUM: [(&str, usize, usize); 13] = [
@@ -195,8 +148,13 @@ fn expected<T>(key: &str, e: &Error<T>) -> Result<i32, String> {
         Error::InvalidInput { name, .. } => TABLE
             .iter()
             .find(|(k, _)| *k == key)
-            .and_then(|(_, names)| names.iter().find(|(nm, _)| nm == name))
-            .map(|(_, pos)| 1 + pos.map_or(0, |p| 256 * (p + 1)))
+            .and_then(|(_, names)| {
+                names
+                    .split(' ')
+                    .find_map(|e| e.strip_prefix(name)?.strip_prefix(':'))
+            })
+            .and_then(|p| p.parse::<i32>().ok())
+            .map(|p| 1 + 256 * (p + 1))
             .ok_or_else(|| format!("the error name {name} is not in the table")),
         Error::Unstable { .. } => Ok(2),
         Error::NotPositiveDefinite { .. } => Ok(3),
