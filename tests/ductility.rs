@@ -110,8 +110,20 @@ fn replay<T: Float>(text: &str) {
 
 #[test]
 fn oracle_rows_f64_and_f32() {
-    replay::<f64>(include_str!("data/ductility.tsv"));
-    replay::<f32>(include_str!("data/ductility_f32.tsv"));
+    replay::<f64>(
+        &std::fs::read_to_string(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/tests/data/ductility.tsv"
+        ))
+        .unwrap(),
+    );
+    replay::<f32>(
+        &std::fs::read_to_string(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/tests/data/ductility_f32.tsv"
+        ))
+        .unwrap(),
+    );
     fn elastic<T: Float>(c: &common::Case) -> Result<Vec<T>, Error<T>> {
         let ag = c.record(c.count(2));
         let periods = c.args(3);
