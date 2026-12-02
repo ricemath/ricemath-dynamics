@@ -31,7 +31,7 @@ OMEGA = 3.0
 COMBOS = ((0, 0.1), (0, 0.5), (0, 1.5), (0.05, 0.1), (0.05, 0.5), (0.05, 1.5), (1, 0.5), (2, 1.5))
 
 
-def half_sine_o(w: mp.mpf, z: mp.mpf, td: mp.mpf, t: mp.mpf) -> list:
+def half_sine_o(w: object, z: object, td: object, t: object) -> list:
     """Return u, v of the half-sine pulse (route O, the closed forms of the task)."""
     if t > td:
         u, v = half_sine_o(w, z, td, td)
@@ -50,7 +50,7 @@ def half_sine_o(w: mp.mpf, z: mp.mpf, td: mp.mpf, t: mp.mpf) -> list:
     return [u, v]
 
 
-def triangle_o(w: mp.mpf, z: mp.mpf, td: mp.mpf, t: mp.mpf) -> list:
+def triangle_o(w: object, z: object, td: object, t: object) -> list:
     """Return u, v of the symmetric triangular pulse (route O)."""
     h = td / 2
     if t <= h:
