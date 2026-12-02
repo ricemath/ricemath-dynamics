@@ -77,7 +77,8 @@ def write(dtype: type, date: str) -> None:
         fy = float(dtype(float(exact[3])/2))
         params = [*args[:2], fy, *args[3:]]
         demand = peak(tuple(params), tuple(loads))/(mp.mpf(fy)/mp.mpf(args[0])**2)
-        mirror = peak(tuple(params), tuple(loads), dtype)/(dtype(fy)/((dtype(args[0])*dtype(args[0]))))
+        w = dtype(args[0])
+        mirror = peak(tuple(params), tuple(loads), dtype)/(dtype(fy)/(w*w))
         x = max(abs(BILINEAR.continuous([*args[:2], float(exact[0]), *args[3:]], loads)[:, 0]))
         x /= float(exact[0])/(args[0]*args[0])
         for function, values, mirrors in (
