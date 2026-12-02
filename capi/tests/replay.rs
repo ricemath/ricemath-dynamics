@@ -20,17 +20,66 @@ const SLOTS: usize = 5;
 /// `NotPositiveDefinite` 3, `NotConverged` 4; a position adds `256 * (position + 1)`.
 type Names = &'static [(&'static str, Option<i32>)];
 const TABLE: [(&str, Names); 13] = [
-    ("sdof mks", &[("m", Some(0)), ("k", Some(1)), ("c", Some(2))]),
+    (
+        "sdof mks",
+        &[("m", Some(0)), ("k", Some(1)), ("c", Some(2))],
+    ),
     ("sdof period", &[("period", Some(0)), ("zeta", Some(1))]),
-    ("free_response", &[("omega", Some(0)), ("zeta", Some(0)), ("u0", Some(1)), ("v0", Some(2)), ("t", Some(3))]),
-    ("step_response", &[("omega", Some(0)), ("zeta", Some(0)), ("t", Some(1))]),
-    ("rectangular_pulse_response", &[("omega", Some(0)), ("zeta", Some(0)), ("td", Some(1)), ("t", Some(2))]),
-    ("ramp_step_response", &[("omega", Some(0)), ("zeta", Some(0)), ("tr", Some(1)), ("t", Some(2))]),
+    (
+        "free_response",
+        &[
+            ("omega", Some(0)),
+            ("zeta", Some(0)),
+            ("u0", Some(1)),
+            ("v0", Some(2)),
+            ("t", Some(3)),
+        ],
+    ),
+    (
+        "step_response",
+        &[("omega", Some(0)), ("zeta", Some(0)), ("t", Some(1))],
+    ),
+    (
+        "rectangular_pulse_response",
+        &[
+            ("omega", Some(0)),
+            ("zeta", Some(0)),
+            ("td", Some(1)),
+            ("t", Some(2)),
+        ],
+    ),
+    (
+        "ramp_step_response",
+        &[
+            ("omega", Some(0)),
+            ("zeta", Some(0)),
+            ("tr", Some(1)),
+            ("t", Some(2)),
+        ],
+    ),
     ("harmonic_response", &[("zeta", Some(0)), ("r", Some(1))]),
     ("resonance_peak", &[("zeta", Some(0))]),
-    ("rayleigh_coefficients", &[("omega_i", Some(0)), ("omega_j", Some(1)), ("zeta_i", Some(2)), ("zeta_j", Some(3))]),
-    ("rayleigh_ratio", &[("a0", Some(0)), ("a1", Some(1)), ("omega", Some(2))]),
-    ("zeta_from_decay", &[("u_first", Some(0)), ("u_last", Some(1)), ("cycles", Some(2))]),
+    (
+        "rayleigh_coefficients",
+        &[
+            ("omega_i", Some(0)),
+            ("omega_j", Some(1)),
+            ("zeta_i", Some(2)),
+            ("zeta_j", Some(3)),
+        ],
+    ),
+    (
+        "rayleigh_ratio",
+        &[("a0", Some(0)), ("a1", Some(1)), ("omega", Some(2))],
+    ),
+    (
+        "zeta_from_decay",
+        &[
+            ("u_first", Some(0)),
+            ("u_last", Some(1)),
+            ("cycles", Some(2)),
+        ],
+    ),
     ("zeta_from_half_power", &[("f1", Some(0)), ("f2", Some(1))]),
     ("cqc_correlation", &[("beta", Some(0)), ("zeta", Some(1))]),
 ];
@@ -82,13 +131,19 @@ fn rows(text: &str) -> Vec<Row> {
         .map(|l| {
             let f: Vec<&str> = l.split('\t').collect();
             let args = f[3].split(',').filter(|s| !s.is_empty());
-            let key = if f[0] == "sdof" { format!("sdof {}", f[1]) } else { f[0].to_string() };
+            let key = if f[0] == "sdof" {
+                format!("sdof {}", f[1])
+            } else {
+                f[0].to_string()
+            };
             Row {
                 key,
                 case: f[2].to_string(),
                 index: f[5].to_string(),
                 error: f[6].to_string(),
-                args: args.map(|s| s.parse().unwrap_or_else(|e| panic!("{s}: {e}"))).collect(),
+                args: args
+                    .map(|s| s.parse().unwrap_or_else(|e| panic!("{s}: {e}")))
+                    .collect(),
             }
         })
         .collect()
@@ -151,7 +206,9 @@ fn expected<T>(key: &str, e: &Error<T>) -> Result<i32, String> {
     }
 }
 fn bits_of<T: Num>(v: &[T]) -> Vec<u64> {
-    (0..SLOTS).map(|i| v.get(i).map_or(T::from_f64(MARK).bits(), |x| x.bits())).collect()
+    (0..SLOTS)
+        .map(|i| v.get(i).map_or(T::from_f64(MARK).bits(), |x| x.bits()))
+        .collect()
 }
 
 /// Calls the C function through `call` and compares it with the core result `core`. Each
@@ -173,12 +230,18 @@ fn go<T: Num>(
     match core {
         Ok(v) => {
             if error_column != "-" || code != 0 || detail != ZERO || got != bits_of(&v) {
-                bad(format!("value: code {code}, bits {got:?}, want {:?}", bits_of(&v)));
+                bad(format!(
+                    "value: code {code}, bits {got:?}, want {:?}",
+                    bits_of(&v)
+                ));
             }
         }
         Err(e) => {
             if error_name(&e) != error_column {
-                bad(format!("the core error {} differs from the column {error_column}", error_name(&e)));
+                bad(format!(
+                    "the core error {} differs from the column {error_column}",
+                    error_name(&e)
+                ));
             }
             match expected(key, &e) {
                 Ok(want) if want == code => {}
@@ -191,7 +254,9 @@ fn go<T: Num>(
                 bad("detail differs from the fault of the core".into());
             }
             let mut again = marker;
-            if call(&raw mut again, core::ptr::null_mut()) != code || bits_of(&again) != bits_of::<T>(&[]) {
+            if call(&raw mut again, core::ptr::null_mut()) != code
+                || bits_of(&again) != bits_of::<T>(&[])
+            {
                 bad("a null detail changes the code or the output".into());
             }
         }
@@ -201,35 +266,79 @@ fn go<T: Num>(
 type Make<T> = unsafe extern "C" fn(T, T, T, *mut CSdof<T>, *mut Detail) -> i32;
 type Get<T> = unsafe extern "C" fn(*const CSdof<T>, *mut T, *mut Detail) -> i32;
 /// `sdof mks`: three C calls (the system, its period, its damped omega).
-fn mks<T: Num>(r: &Row, at: &str, d: &mut Vec<String>, make: Make<T>, period: Get<T>, damped: Get<T>) {
+fn mks<T: Num>(
+    r: &Row,
+    at: &str,
+    d: &mut Vec<String>,
+    make: Make<T>,
+    period: Get<T>,
+    damped: Get<T>,
+) {
     let (m, k, c) = (a::<T>(r, 0), a::<T>(r, 1), a::<T>(r, 2));
     let sys = Sdof::from_mass_stiffness(m, k, c);
-    let all = sys.as_ref().ok().map(|s| (s.omega, s.zeta, s.period(), s.damped_omega()));
+    let all = sys
+        .as_ref()
+        .ok()
+        .map(|s| (s.omega, s.zeta, s.period(), s.damped_omega()));
     let core = sys.map(|s| vec![s.omega, s.zeta]);
-    go(at, "sdof mks", &["m", "k", "c", "out"], core, d, |o, dp| {
-        // SAFETY: valid output buffer of five values and a valid detail.
-        unsafe { make(m, k, c, o.cast(), dp) }
-    }, &r.error);
-    let Some((omega, zeta, p, w)) = all else { return };
+    go(
+        at,
+        "sdof mks",
+        &["m", "k", "c", "out"],
+        core,
+        d,
+        |o, dp| {
+            // SAFETY: valid output buffer of five values and a valid detail.
+            unsafe { make(m, k, c, o.cast(), dp) }
+        },
+        &r.error,
+    );
+    let Some((omega, zeta, p, w)) = all else {
+        return;
+    };
     let s = CSdof { omega, zeta };
     let names = ["sys", "out"];
-    go(at, "sdof mks", &names, Ok(vec![p]), d, |o, dp| {
-        // SAFETY: valid system, output buffer and detail.
-        unsafe { period(&raw const s, o.cast(), dp) }
-    }, "-");
-    go(at, "sdof mks", &names, Ok(vec![w]), d, |o, dp| {
-        // SAFETY: valid system, output buffer and detail.
-        unsafe { damped(&raw const s, o.cast(), dp) }
-    }, "-");
+    go(
+        at,
+        "sdof mks",
+        &names,
+        Ok(vec![p]),
+        d,
+        |o, dp| {
+            // SAFETY: valid system, output buffer and detail.
+            unsafe { period(&raw const s, o.cast(), dp) }
+        },
+        "-",
+    );
+    go(
+        at,
+        "sdof mks",
+        &names,
+        Ok(vec![w]),
+        d,
+        |o, dp| {
+            // SAFETY: valid system, output buffer and detail.
+            unsafe { damped(&raw const s, o.cast(), dp) }
+        },
+        "-",
+    );
 }
 
 macro_rules! pick {
-    (f64, $x:ident, $y:ident) => { ricemath_dynamics_capi::$x };
-    (f32, $x:ident, $y:ident) => { ricemath_dynamics_capi::$y };
+    (f64, $x:ident, $y:ident) => {
+        ricemath_dynamics_capi::$x
+    };
+    (f32, $x:ident, $y:ident) => {
+        ricemath_dynamics_capi::$y
+    };
 }
 macro_rules! arg {
-    (a, $t:ident, $r:ident, $i:literal) => { a::<$t>($r, $i) };
-    (n, $t:ident, $r:ident, $i:literal) => { n($r, $i) };
+    (a, $t:ident, $r:ident, $i:literal) => {
+        a::<$t>($r, $i)
+    };
+    (n, $t:ident, $r:ident, $i:literal) => {
+        n($r, $i)
+    };
 }
 /// The core path and the two C names of each function are written once, here.
 macro_rules! ops {
@@ -314,7 +423,10 @@ type Run = fn(&Row, &str, &mut Vec<String>) -> bool;
 
 #[test]
 fn replay_scalar_rows() {
-    let files: [(&str, &str, Run); 2] = [("cases.tsv", F64_ROWS, run_f64), ("cases_f32.tsv", F32_ROWS, run_f32)];
+    let files: [(&str, &str, Run); 2] = [
+        ("cases.tsv", F64_ROWS, run_f64),
+        ("cases_f32.tsv", F32_ROWS, run_f32),
+    ];
     let mut diffs = Vec::new();
     for (file, text, run) in files {
         let mut counts: BTreeMap<String, (usize, usize)> = BTreeMap::new();
@@ -335,10 +447,23 @@ fn replay_scalar_rows() {
             }
         }
         let sums = counts.values().fold((0, 0), |s, c| (s.0 + c.0, s.1 + c.1));
-        eprintln!("{file}: rows {} error rows {} skipped {skipped}", sums.0, sums.1);
+        eprintln!(
+            "{file}: rows {} error rows {} skipped {skipped}",
+            sums.0, sums.1
+        );
         if sums.0 < 1237 || sums.1 < 32 {
             diffs.push(format!("{file}: sums {sums:?} are below (1237, 32)"));
         }
     }
-    assert!(diffs.is_empty(), "{} differences, first 20:\n{}", diffs.len(), diffs.iter().take(20).cloned().collect::<Vec<_>>().join("\n"));
+    assert!(
+        diffs.is_empty(),
+        "{} differences, first 20:\n{}",
+        diffs.len(),
+        diffs
+            .iter()
+            .take(20)
+            .cloned()
+            .collect::<Vec<_>>()
+            .join("\n")
+    );
 }
