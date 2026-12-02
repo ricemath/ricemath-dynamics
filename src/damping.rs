@@ -199,3 +199,141 @@ pub fn zeta_from_half_power<T: Float>(f1: T, f2: T) -> Result<T, Error<T>> {
     }
     Ok((((f2 - f1) * (f2 + f1)).atan2(f1 * f1 + f2 * f2) / T::TWO).sin())
 }
+/// Forms the row-major Rayleigh matrix `C = a0 M + a1 K`.
+///
+/// # Usage
+/// Supply `n*n` finite entries for each input and at least `n*n` output slots.
+/// Coefficients may be negative; unused slice tails are preserved.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for zero or overflowing `n`, then checks
+/// `a0`, `a1`, `m`, `k`, and `c` in order. No output is written on error.
+///
+/// # Examples
+/// ```
+/// use ricemath_dynamics::damping::rayleigh_damping_matrix;
+/// let mut c = [0.0];
+/// rayleigh_damping_matrix(0.1, 0.02, &[4.0], &[36.0], 1, &mut c)?;
+/// # Ok::<(), ricemath_dynamics::Error<f64>>(())
+/// ```
+pub fn rayleigh_damping_matrix<T: Float>(
+    a0: T, a1: T, m: &[T], k: &[T], n: usize, c: &mut [T],
+) -> Result<(), Error<T>> {
+    let size = matrix_size(n)?;
+    check_finite("a0", a0)?;
+    check_finite("a1", a1)?;
+    finite_matrix(m, size, "m")?;
+    finite_matrix(k, size, "k")?;
+    buffer_len(c, size, "c")?;
+    for ((out, &mass), &stiffness) in c.iter_mut().take(size).zip(m).zip(k) {
+        *out = a0 * mass + a1 * stiffness;
+    }
+    Ok(())
+}
+
+/// Forms modal damping `C = (M Phi) diag(2 zeta sqrt(omega2)) (M Phi)^T`.
+///
+/// # Usage
+/// `m` and `c` are row-major; `phi[j*n+i]` is component i of mass-normalized
+/// mode j. `work` needs `n*n` slots and holds row-major `M Phi` on success.
+/// The result is symmetrized by the mean; unused tails are preserved.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for zero or overflowing `n`, then checks
+/// `m`, `phi`, positive `omega2`, nonnegative `zeta`, `work`, and `c` in order.
+/// Inputs must be finite and slices long enough. Neither buffer changes on error.
+///
+/// # Examples
+/// ```
+/// use ricemath_dynamics::damping::modal_damping_matrix;
+/// let mut c = [0.0];
+/// modal_damping_matrix(&[4.0], &[0.5], &[9.0], &[0.05], 1, &mut [0.0], &mut c)?;
+/// # Ok::<(), ricemath_dynamics::Error<f64>>(())
+/// ```
+pub fn modal_damping_matrix<T: Float>(
+    m: &[T], phi: &[T], omega2: &[T], zeta: &[T], n: usize,
+    work: &mut [T], c: &mut [T],
+) -> Result<(), Error<T>> {
+    let size = matrix_size(n)?;
+    finite_matrix(m, size, "m")?;
+    finite_matrix(phi, size, "phi")?;
+    buffer_len(omega2, n, "omega2")?;
+    for &w in omega2.iter().take(n) { check_positive("omega2", w)?; }
+    buffer_len(zeta, n, "zeta")?;
+    for &z in zeta.iter().take(n) { check_nonnegative("zeta", z)?; }
+    buffer_len(work, size, "work")?;
+    buffer_len(c, size, "c")?;
+    for (i, row) in work.chunks_exact_mut(n).take(n).enumerate() {
+        for (j, out) in row.iter_mut().enumerate() {
+            *out = (0..n).fold(T::ZERO, |s, r| s + cell(m, n, i, r) * cell(phi, n, j, r));
+        }
+    }
+    for (i, row) in c.chunks_exact_mut(n).take(n).enumerate() {
+        for (l, out) in row.iter_mut().enumerate() {
+            *out = omega2.iter().zip(zeta).take(n).enumerate().fold(T::ZERO, |s, (j, (&w, &z))| {
+                s + cell(work, n, i, j) * (T::TWO * z * w.sqrt()) * cell(work, n, l, j)
+            });
+        }
+    }
+    for i in 0..n {
+        for l in i+1..n {
+            let mean = (cell(c, n, i, l) + cell(c, n, l, i)) / T::TWO;
+            if let Some(v) = c.get_mut(i*n+l) { *v = mean; }
+            if let Some(v) = c.get_mut(l*n+i) { *v = mean; }
+        }
+    }
+    Ok(())
+}
+
+/// Returns each mass-normalized modal ratio `phi_j^T C phi_j / (2 sqrt(omega2_j))`.
+///
+/// # Usage
+/// Supply row-major `c`, modes stored as `phi[j*n+i]`, positive squared
+/// frequencies, and at least `n` output slots. Off-diagonal modal coupling is ignored.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for zero or overflowing `n`, then checks
+/// finite `c`, finite `phi`, positive finite `omega2`, and output length in order.
+/// No output is written on error; unused tails are preserved.
+///
+/// # Examples
+/// ```
+/// use ricemath_dynamics::damping::modal_damping_ratios;
+/// let mut zeta = [0.0];
+/// modal_damping_ratios(&[1.2], &[0.5], &[9.0], 1, &mut zeta)?;
+/// # Ok::<(), ricemath_dynamics::Error<f64>>(())
+/// ```
+pub fn modal_damping_ratios<T: Float>(
+    c: &[T], phi: &[T], omega2: &[T], n: usize, zeta: &mut [T],
+) -> Result<(), Error<T>> {
+    let size = matrix_size(n)?;
+    finite_matrix(c, size, "c")?;
+    finite_matrix(phi, size, "phi")?;
+    buffer_len(omega2, n, "omega2")?;
+    for &w in omega2.iter().take(n) { check_positive("omega2", w)?; }
+    buffer_len(zeta, n, "zeta")?;
+    for (j, (out, &w)) in zeta.iter_mut().zip(omega2).take(n).enumerate() {
+        let mut sum = T::ZERO;
+        for i in 0..n {
+            let cp = (0..n).fold(T::ZERO, |s, l| s + cell(c, n, i, l) * cell(phi, n, j, l));
+            sum = sum + cell(phi, n, j, i) * cp;
+        }
+        *out = sum / (T::TWO * w.sqrt());
+    }
+    Ok(())
+}
+fn matrix_size<T>(n: usize) -> Result<usize, Error<T>> {
+    n.checked_mul(n).filter(|_| n > 0).ok_or_else(|| invalid("n", "order must be positive and fit in usize"))
+}
+fn buffer_len<T>(a: &[T], size: usize, name: &'static str) -> Result<(), Error<T>> {
+    if a.len() < size { return Err(invalid(name, "slice is too short")); }
+    Ok(())
+}
+fn finite_matrix<T: Float>(a: &[T], size: usize, name: &'static str) -> Result<(), Error<T>> {
+    buffer_len(a, size, name)?;
+    for &value in a.iter().take(size) { check_finite(name, value)?; }
+    Ok(())
+}
+fn cell<T: Float>(a: &[T], n: usize, i: usize, j: usize) -> T {
+    a.get(i*n+j).copied().unwrap_or(T::ZERO)
+}

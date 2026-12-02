@@ -2,3 +2,4 @@ Implement the damping matrix row using the repository mathematics and existing v
 Start with a failing Rust integration test, then add allocation-free matrix functions.
 Generate independent mpmath/numpy reference data and check O, X, and P routes.
 Run the focused tests and the declared gate; preserve the authorized file scope.
+The first focused test failed on the three missing functions, as required; mode layout and spec checks confirmed.
