@@ -213,3 +213,14 @@ func TestReplayRejectsWrongResults(t *testing.T) {
 		t.Fatal(sink.messages)
 	}
 }
+
+func TestReplayFloatHelpers(t *testing.T) {
+	if fromU32[float32](16777217) != 16777216 || toF64(float32(0.5)) != 0.5 || ln(1.0) != 0 || atan2(0.0, 1.0) != 0 || hypot(float32(3), 4) != 5 {
+		t.Fatal("float wrappers")
+	}
+	n := math.NaN()
+	neg := math.Copysign(0, -1)
+	if fmin(1.0, 2.0) != 1 || fmax(1.0, 2.0) != 2 || fmin(n, 1) != 1 || fmax(n, 1) != 1 || !math.IsNaN(fmin(1, n)) || !math.IsNaN(fmax(1, n)) || !math.Signbit(fmin(0.0, neg)) || math.Signbit(abs(neg)) {
+		t.Fatal("comparison/absolute value bits")
+	}
+}
