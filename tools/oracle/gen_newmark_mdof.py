@@ -35,6 +35,37 @@ def ode(time: float, y: np.ndarray, system: tuple) -> np.ndarray:
     n = len(m)
     load = [np.interp(time, t, p[:, j]) for j in range(n)]
     return np.r_[y[n:], np.linalg.solve(m, load-c@y[n:]-k@y[:n])]
+def errors(writer) -> None:
+    """Generate dimensional, finite, symmetry, pivot, and precedence errors."""
+    for field, value, error in ((4, 3, "m"), (4, 2, "m"), (5, 3, "c"), (6, 3, "k"),
+                               (10, np.nan, "m"), (15, 1, "c"), (19, 1, "k"), (0, 0, "n"),
+                               (0, 2**64, "n"),
+                               (1, 0, "dt"), (1, np.nan, "dt"), (9, 0, "p"), (27, np.nan, "p"),
+                               (9, 5, "p"), (7, 1, "u0"), (24, np.nan, "v0"), (2, 11, "work"),
+                               (3, 17, "out"), (13, 0, "NotPositiveDefinite:1"),
+                               (21, -1e9, "NotPositiveDefinite:1")):
+        a = [2, .01, 12, 18, 4, 4, 4, 2, 2, 6, 2, 0, 0, 3,
+             .1, 0, 0, .2, 4, -1, -1, 4, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1]
+        a[field] = value
+        if (field, value) == (4, 2):
+            a[1] = 0
+        if field in (4, 5, 6, 7, 9):
+            start = int(10+sum(a[4:field]))
+            del a[start+int(value):start+([4, 4, 4, 2, 2, 6][field-4])]
+        expected = error if ":" in error else f"InvalidInput:{error}"
+        writer.error_row(("newmark_mdof", "-", f"bad_{field}_{value}", "-"), a, expected)
+    names = ("n", "m", "c", "k", "dt", "p", "u0", "v0", "work", "out")
+    for first, name in enumerate(names):
+        # All later arguments are invalid too, proving the first error wins.
+        args = [1, .01, 4, 3, 1, 1, 1, 1, 1, 1, 1, 0, 4, 0, 0, 1]
+        values = (0, np.nan, np.nan, np.nan, 0, np.nan, np.nan, np.nan, 0, 0)
+        for field, value in zip((0, 10, 11, 12, 1, 15, 13, 14, 2, 3)[first:],
+                                values[first:], strict=True):
+            args[field] = value
+        writer.error_row(("newmark_mdof", "-", f"order_{name}", "-"), args, f"InvalidInput:{name}")
+    for m, k in ((-1, 4), (1, -5)):
+        args = [1, 1, 4, 3, 1, 1, 1, 1, 1, 1, m, 0, k, 0, 0, 1]
+        writer.error_row(("newmark_mdof", "-", f"pivot_{m}", "-"), args, "NotPositiveDefinite:0")
 def generate(dtype: type, date: str) -> None:
     """Write rounded arguments, all history components, bounds, and invalid inputs."""
     writer = helpers.Writer(dtype)
@@ -73,35 +104,10 @@ def generate(dtype: type, date: str) -> None:
                     error = np.max(np.abs(mirror[:, group]-o[:, group].astype(float)))
                     writer.add(key, args, exact, scale, exact+error)
                     writer.rows[-1][-1] = helpers.text(x[i, j])
-    for field, value, error in ((4, 3, "m"), (4, 2, "m"), (5, 3, "c"), (6, 3, "k"),
-                               (10, np.nan, "m"), (15, 1, "c"), (19, 1, "k"), (0, 0, "n"),
-                               (0, 2**64, "n"),
-                               (1, 0, "dt"), (1, np.nan, "dt"), (9, 0, "p"), (27, np.nan, "p"),
-                               (9, 5, "p"), (7, 1, "u0"), (24, np.nan, "v0"), (2, 11, "work"),
-                               (3, 17, "out"), (13, 0, "NotPositiveDefinite:1"),
-                               (21, -1e9, "NotPositiveDefinite:1")):
-        a = [2, .01, 12, 18, 4, 4, 4, 2, 2, 6, 2, 0, 0, 3,
-             .1, 0, 0, .2, 4, -1, -1, 4, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1]
-        a[field] = value
-        if (field, value) == (4, 2):
-            a[1] = 0
-        if field in (4, 5, 6, 7, 9):
-            start = int(10+sum(a[4:field]))
-            del a[start+int(value):start+([4, 4, 4, 2, 2, 6][field-4])]
-        expected = error if ":" in error else f"InvalidInput:{error}"
-        writer.error_row(("newmark_mdof", "-", f"bad_{field}_{value}", "-"), a, expected)
-    names = ("n", "m", "c", "k", "dt", "p", "u0", "v0", "work", "out")
-    for first, name in enumerate(names):
-        # All later arguments are invalid too, proving the first error wins.
-        args = [1, .01, 4, 3, 1, 1, 1, 1, 1, 1, 1, 0, 4, 0, 0, 1]
-        for field, value in zip((0, 10, 11, 12, 1, 15, 13, 14, 2, 3)[first:],
-                                (0, np.nan, np.nan, np.nan, 0, np.nan, np.nan, np.nan, 0, 0)[first:],
-                                strict=True):
-            args[field] = value
-        writer.error_row(("newmark_mdof", "-", f"order_{name}", "-"), args, f"InvalidInput:{name}")
-    for m, k in ((-1, 4), (1, -5)):
-        args = [1, 1, 4, 3, 1, 1, 1, 1, 1, 1, m, 0, k, 0, 0, 1]
-        writer.error_row(("newmark_mdof", "-", f"pivot_{m}", "-"), args, "NotPositiveDefinite:0")
+    args = [1, .1, 4, 5, 1, 1, 1, 1, 1, 1, 2, .5, 4, 1, 2, 6]
+    for j, value in enumerate(history(([[2]], [[.5]], [[4]]), (.1, [[6]], [1], [2]))[0]):
+        writer.add(("newmark_mdof", "-", "one_sample", "-", j), args, value, 2, value)
+    errors(writer)
     rows.extend("\t".join(row) for row in writer.rows)
     suffix = "_f32" if dtype is np.float32 else ""
     (helpers.ROOT/"tests/data"/f"newmark_mdof{suffix}.tsv").write_text("\n".join(rows)+"\n")

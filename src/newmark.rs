@@ -253,7 +253,7 @@ pub struct MdofMatrices<'a, T> {
 /// # Examples
 /// `newmark_mdof_work_len(2)` returns 12 elements.
 /// # See also
-/// [`newmark_mdof`].
+/// [`MdofMatrices`].
 #[must_use]
 pub const fn newmark_mdof_work_len(n: usize) -> usize {
     n.saturating_mul(n.saturating_add(1)).saturating_mul(2)
@@ -368,16 +368,21 @@ fn put<T: Float>(a: &mut [T], i: usize, value: T) {
 }
 fn mdof_factor<T: Float>(a: &mut [T], n: usize) -> Result<(), Error<T>> {
     for j in 0..n {
+        let residual = |i| {
+            at(a, i * n + j) - (0..j).fold(T::ZERO, |s, r| s + at(a, i * n + r) * at(a, j * n + r))
+        };
+        let pivot = residual(j);
+        if pivot <= T::ZERO || pivot.is_nan() {
+            return Err(Error::NotPositiveDefinite { column: j });
+        }
+        let diagonal = pivot.sqrt();
         for i in j..n {
-            let sum = (0..j).fold(T::ZERO, |s, r| s + at(a, i * n + r) * at(a, j * n + r));
-            let value = at(a, i * n + j) - sum;
             let value = if i == j {
-                if value <= T::ZERO || value.is_nan() {
-                    return Err(Error::NotPositiveDefinite { column: j });
-                }
-                value.sqrt()
+                diagonal
             } else {
-                value / at(a, j * n + j)
+                (at(a, i * n + j)
+                    - (0..j).fold(T::ZERO, |s, r| s + at(a, i * n + r) * at(a, j * n + r)))
+                    / diagonal
             };
             put(a, i * n + j, value);
         }
