@@ -61,7 +61,8 @@ EXPORT = re.compile(
 
 def fail(context: str) -> None:
     """Stop rather than silently omit unsupported source."""
-    raise SystemExit(f"unsupported C interface: {context}")
+    message = f"unsupported C interface: {context}"
+    raise SystemExit(message)
 
 
 def lookup(table: dict[str, str], key: str, context: str) -> str:
@@ -110,7 +111,7 @@ def structures(source: str) -> list[str]:
 def check_shapes(source: str) -> None:
     """Require the final detail pointer in each inner export macro arm."""
     for shape in ("direct", "system", "general"):
-        block = re.search(rf"macro_rules! {shape} \{{(.*?)^\}}", source, re.S | re.M)
+        block = re.search(rf"macro_rules! {shape} \{{(.*?)^\}}", source, re.DOTALL | re.MULTILINE)
         signature = re.search(r'pub unsafe extern "C" fn \$name\(([^\n]+)\) -> i32',
                               block[1] if block else "")
         if signature is None or not signature[1].endswith("detail: *mut RmDynamicsErrorDetail"):
@@ -148,7 +149,7 @@ def generate(source: str) -> str:
     """Build a complete header, validating the closed set of fixed functions."""
     source = source.split("#[cfg(test)]", 1)[0]
     check_shapes(source)
-    fixed = re.findall(r'^pub (?:unsafe )?extern "C" fn (\w+)\(', source, re.M)
+    fixed = re.findall(r'^pub (?:unsafe )?extern "C" fn (\w+)\(', source, re.MULTILINE)
     if set(fixed) != set(FIXED) or len(fixed) != len(FIXED):
         fail(f"fixed functions: {fixed}; expected {list(FIXED)}")
     exports = []

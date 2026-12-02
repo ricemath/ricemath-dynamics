@@ -65,4 +65,37 @@ else
   echo "SKIPPED: rust target thumbv7em-none-eabihf is not installed on this host"
 fi
 
+step "C library: header is generated"
+python3 -I tools/gen_capi.py --check
+step "C library: release build"
+cargo build --offline --locked $J --release -p ricemath-dynamics-capi
+mkdir -p target/capi
+step "C library: header names equal the exported symbols"
+if command -v nm >/dev/null 2>&1; then
+  sed -n 's/^[a-z0-9_ *]*\(rm_dynamics_[a-z0-9_]*\)(.*);$/\1/p' capi/include/ricemath_dynamics.h | sort > target/capi/header.names
+  nm -g --defined-only target/release/libricemath_dynamics_capi.a 2>/dev/null | awk '$2 == "T" && $3 ~ /^rm_dynamics_/ {print $3}' | sort > target/capi/symbols.names
+  test -s target/capi/header.names
+  diff -u target/capi/header.names target/capi/symbols.names
+else
+  echo "SKIPPED: nm is not installed; C library symbols"
+fi
+step "C library: header is valid C99 and C++11"
+if command -v cc >/dev/null 2>&1; then
+  printf '#include "ricemath_dynamics.h"\n' | cc -std=c99 -ffreestanding -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c -
+else
+  echo "SKIPPED: cc is not installed; C99 header"
+fi
+if command -v c++ >/dev/null 2>&1; then
+  printf '#include "ricemath_dynamics.h"\n' | c++ -std=c++11 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c++ -
+else
+  echo "SKIPPED: c++ is not installed; C++11 header"
+fi
+step "C library: no_std static library (thumbv7em-none-eabihf)"
+if rustup target list --installed 2>/dev/null | grep -qx thumbv7em-none-eabihf; then
+  cargo rustc --offline --locked $J --release -p ricemath-dynamics-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
+  test -s target/thumbv7em-none-eabihf/release/libricemath_dynamics_capi.a
+else
+  echo "SKIPPED: rust target thumbv7em-none-eabihf is not installed on this host; no_std C library"
+fi
+
 printf '\nGATE GREEN\n'
