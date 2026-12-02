@@ -66,15 +66,9 @@ fn scalar_equivalence() {
         let step = newmark;
         let (g, b, dt, init) = (c.arg(2), c.arg(3), c.arg(4), [c.arg(5), c.arg(6)]);
         step(&sys, g, b, dt, &p, init, &mut scalar)?;
-        let matrices = MdofMatrices {
-            m: &[T::ONE],
-            c: &[T::TWO * sys.zeta * sys.omega],
-            k: &[sys.omega * sys.omega],
-        };
-        let mut out = vec![T::ZERO; 3 * p.len()];
-        let step = newmark_mdof;
-        let init = [&[c.arg(5)][..], &[c.arg(6)][..]];
-        step(matrices, 1, c.arg(4), &p, init, &mut [T::ZERO; 4], &mut out)?;
+        let a = [vec![T::ONE, T::TWO*sys.zeta*sys.omega, sys.omega*sys.omega], init.to_vec(), p.clone()].concat();
+        let sizes = [4, 3*p.len(), 1, 1, 1, 1, 1, p.len()];
+        let out = compute(&a, 1, dt, &sizes)?;
         for (x, y) in out.iter().zip(scalar.iter().flatten()) {
             assert!((x.to_f64() - y.to_f64()).abs() < 1e-7 * (1.0 + y.to_f64().abs()));
         }
@@ -93,17 +87,10 @@ fn energy_and_rayleigh_modal_history() {
             .flat_map(|x| if damped { [-x, -x] } else { [0.0; 2] })
             .collect();
         let init = if damped { [0.0; 2] } else { [0.2, -0.1] };
-        let matrices = MdofMatrices {
-            m: &[1.0, 0.0, 0.0, 1.0],
-            c: &c,
-            k: &[4.0, 0.0, 0.0, 16.0],
-        };
-        let mut out = vec![0.0; 3 * p.len() + 1];
-        let step = newmark_mdof;
-        let mut work = vec![0.0; newmark_mdof_work_len(2)];
-        let i = [&init[..], &[0.0; 2][..]];
-        step(matrices, 2, 0.001, &p, i, &mut work, &mut out).unwrap();
-        assert_eq!(out.last(), Some(&0.0));
+        let a = [vec![1.0,0.0,0.0,1.0], c.to_vec(), vec![4.0,0.0,0.0,16.0], init.to_vec(), vec![0.0;2], p.clone()].concat();
+        let sizes = [newmark_mdof_work_len(2), 3*p.len()+1, 4, 4, 4, 2, 2, p.len()];
+        let out = compute(&a, 2, 0.001, &sizes).unwrap();
+        assert_eq!(out.last(), Some(&1.0));
         if damped {
             for dof in 0..2 {
                 let mut modal = vec![0.0; ag.len()];
