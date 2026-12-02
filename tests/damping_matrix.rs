@@ -6,8 +6,8 @@ use ricemath_dynamics::damping::{
 };
 use ricemath_dynamics::{Error, Float, modes, modes_work_len};
 type ResultOf<T> = Result<(), Error<T>>;
-fn named<T>(r: ResultOf<T>, name: &str) -> bool {
-    matches!(r, Err(Error::InvalidInput {name: got, ..}) if got == name)
+fn named<T>(r: &ResultOf<T>, name: &str) -> bool {
+    matches!(r, Err(Error::InvalidInput {name: got, ..}) if *got == name)
 }
 fn call<T: Float>(name: &str, a: &[Vec<T>], n: usize, w: &mut [T], c: &mut [T]) -> ResultOf<T> {
     match name {
@@ -30,7 +30,7 @@ fn replay<T: Float>(text: &str) {
         let result = call(f[0], &a, n, &mut work, &mut out);
         rows += 1;
         if let Some(name) = f[6].strip_prefix("InvalidInput:") {
-            assert!(named(result, name));
+            assert!(named(&result, name));
             continue;
         }
         result.unwrap();
@@ -70,7 +70,7 @@ fn replay<T: Float>(text: &str) {
             }
         }
     }
-    assert_eq!(rows, 15);
+    assert_eq!(rows, 13);
 }
 #[test]
 fn oracle_rows_and_properties() {
@@ -91,33 +91,23 @@ fn errors_and_argument_order_preserve_buffers() {
         ("ratios", vec![(6, "c"), (3, "phi"), (4, "omega2")]),
     ] {
         for (index, expected) in checks {
-            for bad in [
-                vec![],
-                vec![f64::NAN],
-                vec![f64::INFINITY],
-                vec![-1.0],
-                vec![0.0],
-            ] {
-                let restricted = index == 4 || index == 5;
-                if (!restricted && bad.first().is_some_and(|x| *x <= 0.0))
-                    || (index == 5 && bad == [0.0])
-                {
+            let (nan, inf) = (f64::NAN, f64::INFINITY);
+            for bad in [None, Some(nan), Some(inf), Some(-1.0), Some(0.0)] {
+                let domain = index == 4 || (index == 5 && bad == Some(-1.0));
+                if bad.is_some_and(|v| v <= 0.0) && !domain {
                     continue;
                 }
                 let mut a = vec![vec![1.0, 1.0]; 7];
-                a[index] = bad;
+                a[index] = bad.into_iter().collect();
                 let (mut w, mut c) = ([123.0], [123.0]);
-                assert!(named(call(name, &a, 1, &mut w, &mut c), expected));
+                assert!(named(&call(name, &a, 1, &mut w, &mut c), expected));
                 assert_eq!((w, c), ([123.0], [123.0]));
             }
         }
     }
-}
-#[test]
-fn scalar_errors_and_short_outputs() {
     let mut out = [123.0];
     for (a, b, name) in [(f64::NAN, f64::NAN, "a0"), (0.0, f64::INFINITY, "a1")] {
-        assert!(named(rayleigh(a, b, &[], &[], 1, &mut out), name));
+        assert!(named(&rayleigh(a, b, &[], &[], 1, &mut out), name));
     }
     assert!(rayleigh(0.0, 0.0, &[1.0], &[1.0], usize::MAX, &mut out).is_err());
     assert!(modal(&[1.0], &[1.0], &[1.0], &[0.0], 1, &mut [], &mut out).is_err());

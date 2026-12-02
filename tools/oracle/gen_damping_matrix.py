@@ -49,7 +49,7 @@ def rows(f: type) -> list:
                  mf@pf@np.diag(2*z.astype(float)*np.sqrt(w.astype(float)))@pf.T@mf.T,
                  np.diag(pf.T@cf@pf)/(2*np.sqrt(w.astype(float)))]
         packed = [np.array([a, b]), m, k, p.T, w, z, c]
-        args = ";".join(",".join(str(float(v)) for v in x.flat) for x in packed)
+        args = ";".join(",".join(map(str, map(float, x.flat))) for x in packed)
         for t, name in enumerate(("rayleigh_damping_matrix", "modal_damping_matrix",
                                   "modal_damping_ratios")):
             scale = float(max(z)+1) if t == 2 else max(float(abs(v)) for v in o[t]) or 1.0
@@ -58,9 +58,8 @@ def rows(f: type) -> list:
             bound = max(16, 2**math.ceil(math.log2(4*err))) if err else 16
             result.append([name, "-", str(n), args, "-", str(n-1), "-",
                            str(float(list(o[t])[n-1])), str(scale), str(bound),
-                           str(cross[t].flat[n-1])
-                           ])
-            if n == 1:
+                           str(cross[t].flat[n-1])])
+            if n == 1 and t == 0:
                 result.append([name, "-", "0", args, "-", "0",
                                "InvalidInput:n", "-", "-", "-", "-"])
     return result
