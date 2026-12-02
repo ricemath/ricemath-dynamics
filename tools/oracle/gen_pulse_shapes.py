@@ -86,9 +86,7 @@ def route_x(kind: str, w: float, z: float, td: float, t: float) -> list:
 
     y, a = [0.0, 0.0], 0.0
     for b in sorted({c for c in (td / 2, td, t) if 0 < c <= t}):
-        mid = 0.5 * (a + b)
-        sol = integrate.solve_ivp(lambda x, s, m=mid: rhs(min(x, b) if x > b else x, s) if m <= td
-                                  else rhs(td + 1, s), (a, b), y, rtol=1e-11, atol=1e-13)
+        sol = integrate.solve_ivp(rhs, (a, b), y, rtol=1e-11, atol=1e-13)
         y, a = list(sol.y[:, -1]), b
     return y
 
@@ -107,6 +105,9 @@ def mirror_of(m: mirror.Mirror, kind: str, w: float, z: float, td: float, t: flo
             fr = m.free(w, z, rd * np.sin(ph), -(rd * ww * np.cos(ph)), s)
             arg = ww * s - ph
             st = [rd * np.sin(arg) + fr[0], rd * ww * np.cos(arg) + fr[1]]
+        elif r == one:
+            st = [(np.sin(w * s) - w * s * np.cos(w * s)) * f(0.5),
+                  w * w * s * np.sin(w * s) * f(0.5)]
         else:
             a, b = w * (r + one) * f(0.5), w * (r - one) * f(0.5)
             sb = np.sin(b * s)
