@@ -21,35 +21,37 @@ fn call(k: usize) -> (i32, Vec<u64>, Detail) {
     // SAFETY: the detail holds only integers and floats; every byte pattern is valid.
     let mut detail: Detail = unsafe { core::mem::transmute([0x55u8; size_of::<Detail>()]) };
     let d = &raw mut detail;
-    // SAFETY (all four arms): valid inputs, output buffers of the stated sizes and detail; the
-    // null `init` of call 6 is checked by the library.
-    let (code, out) = match k % 4 {
-        0 => {
-            let omega = if k == 0 { 0.0 } else { 1.0 + x / 8.0 };
-            let sys = Sdof {
-                omega,
-                zeta: 0.02 + x / 400.0,
-            };
-            let t = if k == 4 { -1.0 } else { 0.25 + x / 10.0 };
-            let mut out = [MARK; 3];
-            let c = unsafe { fr(&raw const sys, 1.0 + x / 16.0, x / 32.0, t, &raw mut out, d) };
-            (c, out.to_vec())
-        }
-        1 => {
-            let zeta = if k == 1 { 0.0 } else { 0.01 + x / 200.0 };
-            let r = if k == 1 { 1.0 } else { 0.5 + x / 40.0 };
-            let mut out = [MARK; 5];
-            (unsafe { hr(zeta, r, &raw mut out, d) }, out.to_vec())
-        }
-        2 => {
-            let omega = if k == 2 { 400.0 } else { 2.0 + x / 10.0 };
-            let sys = Sdof { omega, zeta: 0.05 };
-            let p: Vec<f64> = (0..8).map(|i| (x + f64::from(i)) / 10.0).collect();
-            let init = [0.1 + x / 100.0, 0.0];
-            let init = if k == 6 { null() } else { &raw const init };
-            let mut out = [[MARK; 3]; 8];
-            let c = unsafe {
-                cd(
+    // SAFETY: valid inputs, output buffers of the stated sizes and detail; the null `init` of
+    // call 6 is checked by the library.
+    let (code, out) = unsafe {
+        match k % 4 {
+            0 => {
+                let omega = if k == 0 { 0.0 } else { 1.0 + x / 8.0 };
+                let sys = Sdof {
+                    omega,
+                    zeta: 0.02 + x / 400.0,
+                };
+                let t = if k == 4 { -1.0 } else { 0.25 + x / 10.0 };
+                let mut out = [MARK; 3];
+            // SAFETY: valid inputs, output buffers of the stated sizes and detail.
+                let c = unsafe { fr(&raw const sys, 1.0 + x / 16.0, x / 32.0, t, &raw mut out, d);
+                (c, out.to_vec())
+            }
+            1 => {
+                let zeta = if k == 1 { 0.0 } else { 0.01 + x / 200.0 };
+                let r = if k == 1 { 1.0 } else { 0.5 + x / 40.0 };
+                let mut out = [MARK; 5];
+                (hr(zeta, r, &raw mut out, d), out.to_vec())
+            }
+            2 => {
+                let omega = if k == 2 { 400.0 } else { 2.0 + x / 10.0 };
+                let sys = Sdof { omega, zeta: 0.05 };
+                let p: Vec<f64> = (0..8).map(|i| (x + f64::from(i)) / 10.0).collect();
+                let init = [0.1 + x / 100.0, 0.0];
+                let init = if k == 6 { null() } else { &raw const init };
+                let mut out = [[MARK; 3]; 8];
+            // SAFETY: valid inputs, output buffers of the stated sizes and detail.
+                let c = unsafe { cd(
                     &raw const sys,
                     0.01,
                     p.as_ptr(),
@@ -57,23 +59,22 @@ fn call(k: usize) -> (i32, Vec<u64>, Detail) {
                     init,
                     out.as_mut_ptr(),
                     d,
-                )
-            };
-            (c, out.concat())
-        }
-        _ => {
-            let s = 1.0 + x / 64.0;
-            let stiff = [2.0 * s, -s, -s, 2.0 * s];
-            let mass = if k == 3 {
-                [1.0, 2.0, 2.0, 1.0]
-            } else {
-                [1.0, 0.0, 0.0, s]
-            };
-            let (mut w2, mut phi, mut work) = ([MARK; 2], [MARK; 4], [MARK; 12]);
-            let (m, k_) = (mass.as_ptr(), stiff.as_ptr());
-            let n = if k == 7 { 0 } else { 2 };
-            let c = unsafe {
-                md(
+                );
+                (c, out.concat())
+            }
+            _ => {
+                let s = 1.0 + x / 64.0;
+                let stiff = [2.0 * s, -s, -s, 2.0 * s];
+                let mass = if k == 3 {
+                    [1.0, 2.0, 2.0, 1.0]
+                } else {
+                    [1.0, 0.0, 0.0, s]
+                };
+                let (mut w2, mut phi, mut work) = ([MARK; 2], [MARK; 4], [MARK; 12]);
+                let (m, k_) = (mass.as_ptr(), stiff.as_ptr());
+                let n = if k == 7 { 0 } else { 2 };
+            // SAFETY: valid inputs, output buffers of the stated sizes and detail.
+                let c = unsafe { md(
                     k_,
                     m,
                     n,
@@ -81,9 +82,9 @@ fn call(k: usize) -> (i32, Vec<u64>, Detail) {
                     phi.as_mut_ptr(),
                     work.as_mut_ptr(),
                     d,
-                )
-            };
-            (c, [w2.to_vec(), phi.to_vec()].concat())
+                );
+                (c, [w2.to_vec(), phi.to_vec()].concat())
+            }
         }
     };
     (code, out.iter().map(|v| v.to_bits()).collect(), detail)
