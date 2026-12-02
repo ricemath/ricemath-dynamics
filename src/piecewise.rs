@@ -44,7 +44,7 @@
 //! crate-internal helpers `crate::error::{invalid, check_finite, check_positive,
 //! check_nonnegative}` for the input checks.
 
-use crate::error::{Error, check_finite, check_positive, invalid};
+use crate::error::{Error, check_finite, check_nonnegative, check_positive, invalid};
 use crate::float::Float;
 use crate::free::transition;
 use crate::system::Sdof;
@@ -194,6 +194,163 @@ pub fn piecewise_peak<T: Float>(sys: &Sdof<T>, dt: T, p: &[T]) -> Result<T, Erro
         prev = next;
     }
     Ok(peak)
+}
+
+/// Energy balance per unit mass at every sample, from rest, for the ground record `ag`.
+///
+/// The relative response to the load `-ag` is the piecewise exact step of this module. Row `i`
+/// of `out` is `[E_K, E_D, E_S, E_I]` at sample `i`: `E_K = v^2 / 2`, `E_S = omega^2 u^2 / 2`,
+/// `E_D` and `E_I` are trapezoid sums, `E_D(i) = E_D(i-1) + dt (d_(i-1) + d_i) / 2` with
+/// `d = 2 zeta omega v^2`, and `E_I(i) = E_I(i-1) - dt (ag_(i-1) v_(i-1) + ag_i v_i) / 2`. Row 0
+/// is all zero. The balance `E_I - (E_K + E_D + E_S)` is the trapezoid error, of order `dt^2`.
+///
+/// # Usage
+///
+/// Use it for the energy balance history of a system under a ground record. `ag` is the ground
+/// acceleration (not its negative); `dt` is in the time unit of `omega`. Energies are per unit
+/// mass. The input energy is relative (it uses the relative velocity). A common mistake is to
+/// read the balance as exact: it closes to the trapezoid error only.
+///
+/// # Errors
+///
+/// `InvalidInput`, checked in argument order: `"dt"` when the step is not finite and greater
+/// than 0; `"ag"` when the record is empty or a value is not finite; `"out"` when the output
+/// has fewer rows than the record. `out` is unchanged on an error.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dynamics::Sdof;
+/// use ricemath_dynamics::piecewise::energy_history;
+/// let sys = Sdof::new(2.0_f64, 0.0).unwrap();
+/// let mut out = [[0.0; 4]; 3];
+/// energy_history(&sys, 0.1, &[1.0; 3], &mut out).unwrap();
+/// assert_eq!(out[0], [0.0; 4]);
+/// assert!(out[2][3] > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`input_energy_spectrum`]: the peak input energy over a list of periods.
+/// - [`piecewise_exact`]: the displacement and velocity history.
+pub fn energy_history<T: Float>(
+    sys: &Sdof<T>,
+    dt: T,
+    ag: &[T],
+    out: &mut [[T; 4]],
+) -> Result<(), Error<T>> {
+    check_positive("dt", dt)?;
+    check_record(ag)?;
+    if out.len() < ag.len() {
+        return Err(invalid("out", "must have at least one row per sample"));
+    }
+    let mut rows = out.iter_mut();
+    energy_walk(sys, dt, ag, |row| {
+        if let Some(slot) = rows.next() {
+            *slot = row;
+        }
+    });
+    Ok(())
+}
+
+/// Peak input energy and equivalent velocity of a ground record, for a list of periods.
+///
+/// Row `j` of `out` is `[max_i E_I, sqrt(2 max_i E_I)]` of [`energy_history`] for the period
+/// `periods[j]` and the damping ratio `zeta`; the second value is the equivalent velocity. The
+/// peak starts at 0 (row 0 of the history).
+///
+/// # Usage
+///
+/// Use it for the input energy spectrum of a record. `ag` is the ground acceleration; `dt` and
+/// the periods are in one time unit. Energies are per unit mass. A common mistake is to pass
+/// frequencies instead of periods.
+///
+/// # Errors
+///
+/// `InvalidInput`, checked in argument order: `"ag"` when the record is empty or a value is not
+/// finite; `"dt"` when the step is not finite and greater than 0; `"zeta"` when the damping
+/// ratio is not finite or is negative; `"periods"` when the list is empty or a period is not
+/// finite and greater than 0; `"out"` when the output has fewer rows than `periods`. A period
+/// that makes `omega = 2 pi / T` overflow is `"omega"`. `out` is unchanged on an error from the
+/// checks.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dynamics::piecewise::input_energy_spectrum;
+/// let mut out = [[0.0; 2]; 1];
+/// input_energy_spectrum(&[0.0, 1.0, 0.0, -1.0, 0.0], 0.1, 0.05, &[0.5], &mut out).unwrap();
+/// assert!(out[0][0] > 0.0 && out[0][1] > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`energy_history`]: the energy history of one system.
+/// - [`response_spectrum`](crate::response_spectrum): displacement, velocity and acceleration peaks.
+pub fn input_energy_spectrum<T: Float>(
+    ag: &[T],
+    dt: T,
+    zeta: T,
+    periods: &[T],
+    out: &mut [[T; 2]],
+) -> Result<(), Error<T>> {
+    check_record(ag)?;
+    check_positive("dt", dt)?;
+    check_nonnegative("zeta", zeta)?;
+    let Some((first, rest)) = periods.split_first() else {
+        return Err(invalid("periods", "must not be empty"));
+    };
+    check_positive("periods", *first)?;
+    for period in rest {
+        check_positive("periods", *period)?;
+    }
+    if out.len() < periods.len() {
+        return Err(invalid("out", "must have at least one row per period"));
+    }
+    for (&period, row) in periods.iter().zip(out.iter_mut()) {
+        let sys = Sdof::from_period(period, zeta)?;
+        let mut peak = T::ZERO;
+        energy_walk(&sys, dt, ag, |energy| peak = peak.max(energy[3]));
+        *row = [peak, (T::TWO * peak).sqrt()];
+    }
+    Ok(())
+}
+
+/// Calls `emit` with `[E_K, E_D, E_S, E_I]` of every sample of `ag` (at least one value).
+fn energy_walk<T: Float>(sys: &Sdof<T>, dt: T, ag: &[T], mut emit: impl FnMut([T; 4])) {
+    let step = Step::new(sys, dt);
+    let damping = T::TWO * step.s;
+    let mut u = T::ZERO;
+    let mut v = T::ZERO;
+    let (mut ed, mut ei) = (T::ZERO, T::ZERO);
+    let mut prev: Option<(T, T)> = None;
+    for &ground in ag {
+        if let Some((pg, pv)) = prev {
+            let (un, vn) = step.advance(-pg, -ground, u, v);
+            u = un;
+            v = vn;
+            let d_old = damping * pv * pv;
+            let d_new = damping * v * v;
+            ed = ed + dt * (d_old + d_new) / T::TWO;
+            ei = ei - dt * (pg * pv + ground * v) / T::TWO;
+        }
+        let ek = v * v / T::TWO;
+        let es = step.w2 * u * u / T::TWO;
+        emit([ek, ed, es, ei]);
+        prev = Some((ground, v));
+    }
+}
+
+/// `ag` is not empty and every value is finite.
+fn check_record<T: Float>(ag: &[T]) -> Result<(), Error<T>> {
+    let Some((first, rest)) = ag.split_first() else {
+        return Err(invalid("ag", "must not be empty"));
+    };
+    check_finite("ag", *first)?;
+    for value in rest {
+        check_finite("ag", *value)?;
+    }
+    Ok(())
 }
 
 /// `p` is not empty and every value is finite.
