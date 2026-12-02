@@ -17,10 +17,14 @@ static void check(int ok, const char *name)
     }
 }
 #define CHECK(x) check((x), #x)
-#define FINITE(a, n) do { size_t j; for (j = 0; j < (n); ++j) { CHECK(isfinite((a)[j])); } } while (0)
 #define F_(name, suffix) rm_dynamics_##name##suffix
 #define F(name, suffix) F_(name, suffix)
 #define BOTH(T, S, suffix, name, eps) \
+static void name##_finite(const T *a, size_t n) \
+{ \
+    size_t j; \
+    for (j = 0; j < n; ++j) { CHECK(isfinite(a[j])); } \
+} \
 static void name##_scalar(void) \
 { \
     S sys = {2, (T)0.05}; \
@@ -30,48 +34,48 @@ static void name##_scalar(void) \
     CHECK(isfinite(sys.omega) && isfinite(sys.zeta)); \
     CHECK(F(sdof_from_mass_stiffness, suffix)(2, 800, 4, &sys, NULL) == 0); \
     CHECK(sys.omega == 20); \
-    CHECK(F(sdof_period, suffix)(&sys, out, NULL) == 0); FINITE(out, 1); \
-    CHECK(F(sdof_damped_omega, suffix)(&sys, out, NULL) == 0); FINITE(out, 1); \
-    CHECK(F(free_response, suffix)(&sys, 1, 0, (T)0.1, out, NULL) == 0); FINITE(out, 3); \
+    CHECK(F(sdof_period, suffix)(&sys, out, NULL) == 0); name##_finite(out, 1); \
+    CHECK(F(sdof_damped_omega, suffix)(&sys, out, NULL) == 0); name##_finite(out, 1); \
+    CHECK(F(free_response, suffix)(&sys, 1, 0, (T)0.1, out, NULL) == 0); name##_finite(out, 3); \
     CHECK(F(harmonic_response, suffix)((T)0.05, 0, out, NULL) == 0); \
-    CHECK(out[0] == 1); FINITE(out, 5); \
-    CHECK(F(resonance_peak, suffix)((T)0.05, out, NULL) == 0); FINITE(out, 2); \
+    CHECK(out[0] == 1); name##_finite(out, 5); \
+    CHECK(F(resonance_peak, suffix)((T)0.05, out, NULL) == 0); name##_finite(out, 2); \
     CHECK(F(step_response, suffix)(&sys, 0, out, NULL) == 0); \
     CHECK(out[0] == 0 && out[1] == 0); \
-    CHECK(F(rectangular_pulse_response, suffix)(&sys, (T)0.2, (T)0.1, out, NULL) == 0); FINITE(out, 2); \
-    CHECK(F(ramp_step_response, suffix)(&sys, (T)0.2, (T)0.1, out, NULL) == 0); FINITE(out, 2); \
-    CHECK(F(rayleigh_coefficients, suffix)(1, 2, (T)0.05, (T)0.05, out, NULL) == 0); FINITE(out, 2); \
-    CHECK(F(rayleigh_ratio, suffix)((T)0.1, (T)0.02, 2, out, NULL) == 0); FINITE(out, 1); \
-    CHECK(F(zeta_from_decay, suffix)(1, (T)0.5, 2, out, NULL) == 0); FINITE(out, 1); \
-    CHECK(F(zeta_from_half_power, suffix)(1, 2, out, NULL) == 0); FINITE(out, 1); \
+    CHECK(F(rectangular_pulse_response, suffix)(&sys, (T)0.2, (T)0.1, out, NULL) == 0); name##_finite(out, 2); \
+    CHECK(F(ramp_step_response, suffix)(&sys, (T)0.2, (T)0.1, out, NULL) == 0); name##_finite(out, 2); \
+    CHECK(F(rayleigh_coefficients, suffix)(1, 2, (T)0.05, (T)0.05, out, NULL) == 0); name##_finite(out, 2); \
+    CHECK(F(rayleigh_ratio, suffix)((T)0.1, (T)0.02, 2, out, NULL) == 0); name##_finite(out, 1); \
+    CHECK(F(zeta_from_decay, suffix)(1, (T)0.5, 2, out, NULL) == 0); name##_finite(out, 1); \
+    CHECK(F(zeta_from_half_power, suffix)(1, 2, out, NULL) == 0); name##_finite(out, 1); \
     CHECK(F(cqc_correlation, suffix)(1, (T)0.05, out, NULL) == 0); CHECK(out[0] == 1); \
 } \
 static void name##_slices(void) \
 { \
     S sys = {2, (T)0.05}; \
-    T p[3] = {0, 0, 0}, init[2] = {1, 0}, out[9] = {0}; \
-    T r[2] = {3, 4}, omega[2] = {1, 2}, one[1] = {1}, m[1] = {2}, k[1] = {8}; \
-    T values[1] = {0}, phi[1] = {0}, work[3] = {0}, periods[1] = {1}; \
+    T p[3] = {0, 0, 0}; T init[2] = {1, 0}; T out[9] = {0}; \
+    T r[2] = {3, 4}; T omega[2] = {1, 2}; T one[1] = {1}; T m[1] = {2}; T k[1] = {8}; \
+    T values[1] = {0}; T phi[1] = {0}; T work[3] = {0}; T periods[1] = {1}; \
     CHECK(F(newmark, suffix)(&sys, (T)0.5, (T)0.25, (T)0.01, p, 3, init, out, NULL) == 0); \
-    CHECK(out[0] == 1 && out[1] == 0 && out[2] == -4); FINITE(out, 9); \
+    CHECK(out[0] == 1 && out[1] == 0 && out[2] == -4); name##_finite(out, 9); \
     sys.omega = 1; sys.zeta = 0; \
     CHECK(F(central_difference, suffix)(&sys, (T)0.5, p, 2, init, out, NULL) == 0); \
-    CHECK(out[3] == (T)0.875); FINITE(out, 6); \
-    CHECK(F(piecewise_exact, suffix)(&sys, (T)0.01, p, 3, init, out, NULL) == 0); FINITE(out, 9); \
-    CHECK(F(piecewise_peak, suffix)(&sys, (T)0.01, p, 3, out, NULL) == 0); FINITE(out, 1); \
-    CHECK(F(response_spectrum, suffix)(p, 3, (T)0.01, (T)0.05, periods, 1, out, NULL) == 0); FINITE(out, 3); \
+    CHECK(out[3] == (T)0.875); name##_finite(out, 6); \
+    CHECK(F(piecewise_exact, suffix)(&sys, (T)0.01, p, 3, init, out, NULL) == 0); name##_finite(out, 9); \
+    CHECK(F(piecewise_peak, suffix)(&sys, (T)0.01, p, 3, out, NULL) == 0); name##_finite(out, 1); \
+    CHECK(F(response_spectrum, suffix)(p, 3, (T)0.01, (T)0.05, periods, 1, out, NULL) == 0); name##_finite(out, 3); \
     CHECK(F(modes, suffix)(k, m, 1, values, phi, work, NULL) == 0); \
-    CHECK(fabs((double)values[0] - 4.0) <= (eps)); FINITE(phi, 1); \
+    CHECK(fabs((double)values[0] - 4.0) <= (eps)); name##_finite(phi, 1); \
     CHECK(F(participation, suffix)(m, 1, one, one, out, NULL) == 0); CHECK(out[0] == 1 && out[1] == 2); \
     CHECK(F(srss, suffix)(r, 2, out, NULL) == 0); CHECK(out[0] == 5); \
-    CHECK(F(cqc, suffix)(r, 2, omega, 2, (T)0.05, out, NULL) == 0); FINITE(out, 1); \
+    CHECK(F(cqc, suffix)(r, 2, omega, 2, (T)0.05, out, NULL) == 0); name##_finite(out, 1); \
 } \
 static void name##_errors(void) \
 { \
-    S sys = {1, (T)0.05}, saved; \
-    T out[9], p[3] = {0, 0, 0}, init[2] = {1, 0}; \
-    T k[4] = {2, -1, -1, 1}, m[4] = {1, 2, 2, 1}, work[12] = {0}; \
-    T values[2] = {99, 99}, phi[4] = {99, 99, 99, 99}; \
+    S sys = {1, (T)0.05}; S saved; \
+    T out[9]; T p[3] = {0, 0, 0}; T init[2] = {1, 0}; \
+    T k[4] = {2, -1, -1, 1}; T m[4] = {1, 2, 2, 1}; T work[12] = {0}; \
+    T values[2] = {99, 99}; T phi[4] = {99, 99, 99, 99}; \
     size_t j; \
     saved = sys; \
     CHECK(F(sdof_new, suffix)(-1, (T)0.05, &sys, NULL) == 257); \
