@@ -1,6 +1,6 @@
 # gen_pulse_shapes.py 1.0; date 2026-12-01; Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; 60 dps
 # O: closed forms; k power of two >= max(16,4*mirror error/(eps*scale)).
-# scale=(1+min(rd,omega*td))*max(1,omega) for u and v. S: Duhamel; X: solve_ivp.
+# scale=(1+min(rd,omega*td))*max(1,omega), u and v. S: Duhamel; X: solve_ivp.
 # args: omega,zeta,td,t. s and x are the largest u,v differences to o, or -.
 function	method	case	args	error	ou	ov	scale	k	s	x
 half_sine_pulse_response	O	z0_r0.1_h	3.0,0,0.20943951606750488,0.10471975803375244	-	0.022711875085483616	0.5944103389154143	3.1250000072467543	16	2.489206105372084e-62	9.237055543460927e-15
