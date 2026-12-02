@@ -7,3 +7,4 @@ Fixed an initial format-verb quoting error; sandbox blocks the default linter ca
 Race tests pass. Addressed errorlint sentinel comparison and documented the trusted fixture-path gosec exception; full gate is running.
 Full gate passed Rust and C checks, then staticcheck hit another read-only cache. Retrying with both Go lint caches in /tmp; missing-Go skip behavior passed.
 The existing lint baseline rejects all new exceptions. Replaced the fixture-reader exception with filepath.Clean, preserving allowed paths and rerunning lint.
+All Go lint checks now pass without exceptions. Reviewed the scope diff against the original checkout; only the six Go files, gate, quality rule and required worker notes changed.
