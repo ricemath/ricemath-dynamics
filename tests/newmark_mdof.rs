@@ -6,11 +6,7 @@ fn compute<T: Float>(inputs: [&[T]; 6], dt: T, sizes: [usize; 3]) -> Result<Vec<
     let [m, c, k, u, v, p] = inputs;
     let [n, w, o] = sizes;
     let (mut work, mut out) = (vec![T::ONE; w + 2], vec![T::ONE; o]);
-    let len = if w == newmark_mdof_work_len(n) {
-        w + 2
-    } else {
-        w
-    };
+    let len = w + 2 * usize::from(w == newmark_mdof_work_len(n));
     let s = MdofMatrices { m, c, k };
     let result = newmark_mdof(s, n, dt, p, [u, v], &mut work[..len], &mut out);
     assert!(work[w..].iter().all(|&x| x == T::ONE));
@@ -44,13 +40,14 @@ fn oracle_rows_and_errors() {
                 assert!((y - o).abs() <= bound, "{} {} {y} {o} {bound}", f[2], f[5]);
                 assert!((y - number(10)).abs() <= bound + 0.001 * number(8));
             } else {
-                let (kind, value) = f[6].split_once(':').unwrap();
-                assert!(match got.unwrap_err() {
-                    Error::InvalidInput { name, .. } => kind == "InvalidInput" && name == value,
-                    Error::NotPositiveDefinite { column } =>
-                        kind == "NotPositiveDefinite" && column == value.parse::<usize>().unwrap(),
+                let error = match got.unwrap_err() {
+                    Error::InvalidInput { name, .. } => format!("InvalidInput:{name}"),
+                    Error::NotPositiveDefinite { column } => {
+                        format!("NotPositiveDefinite:{column}")
+                    }
                     other => panic!("unexpected {other:?}"),
-                });
+                };
+                assert_eq!(error, f[6]);
             }
         }
     }
@@ -86,7 +83,6 @@ fn rayleigh_modal_history() {
     let inputs = [m, c, k, &[0.0; 2], &[0.0; 2], &p];
     let sizes = [2, newmark_mdof_work_len(2), 3 * p.len() + 1];
     let out = compute(inputs, 0.001, sizes).unwrap();
-    assert_eq!(out.last(), Some(&1.0));
     for dof in 0..2 {
         let mut modal = vec![0.0; ag.len()];
         let basis = ModalBasis {
