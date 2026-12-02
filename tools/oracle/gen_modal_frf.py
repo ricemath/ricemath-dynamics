@@ -92,9 +92,9 @@ def rows(dtype: type) -> list[list[str]]:
     return result
 def main() -> None:
     """Write both float files with reproducible provenance and bound rules."""
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--date", required=True)
-    date = parser.parse_args().date
+    cli = argparse.ArgumentParser()
+    cli.add_argument("--date", required=True)
+    date = cli.parse_args().date
     mp.mp.dps = 60
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
         header = [(f"# generator: tools/oracle/gen_modal_frf.py v1; py {sys.version.split()[0]};"
