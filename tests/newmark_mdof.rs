@@ -14,13 +14,10 @@ fn compute<T: Float>(inputs: [&[T]; 6], dt: T, sizes: [usize; 3]) -> Result<Vec<
     assert!(result.is_ok() || out.iter().all(|&x| x == T::ONE));
     if result.is_ok() && c.iter().chain(p).all(|&x| x == T::ZERO) {
         let energy = |row: &[T]| {
-            let mut value = T::ZERO;
-            for (matrix, x) in [(k, row), (m, &row[n..])] {
-                for (i, &a) in matrix.iter().enumerate() {
-                    value = value + a * x[i / n] * x[i % n];
-                }
-            }
-            value.to_f64()
+            (0..n * n).fold(0.0, |sum, i| {
+                let (u, v) = (row[i / n], row[n + i / n]);
+                sum + (k[i] * u * row[i % n] + m[i] * v * row[n + i % n]).to_f64()
+            })
         };
         let initial = energy(&out);
         for row in out.chunks_exact(3 * n).take(p.len() / n) {
