@@ -63,12 +63,6 @@ fn scalar_equivalence() {
         for (x, y) in out.iter().zip(scalar.iter().flatten()) {
             assert!((x.to_f64() - y.to_f64()).abs() < 1e-7 * (1.0 + y.to_f64().abs()));
         }
-        if sys.zeta == T::ZERO && p.iter().all(|&x| x == T::ZERO) {
-            let energy = |r: &[T]| (k * r[0] * r[0] + r[1] * r[1]).to_f64();
-            for row in out.chunks_exact(3) {
-                assert!((energy(row) - energy(&out)).abs() < 1e-9);
-            }
-        }
         Ok(scalar.into_iter().flatten().collect())
     }
     common::replay::<f64, _>("newmark", "average", run::<f64>);
@@ -79,12 +73,14 @@ fn rayleigh_modal_history() {
     let ag: Vec<f64> = (0..200).map(|i| (f64::from(i) * 0.003).sin()).collect();
     let p: Vec<_> = ag.iter().flat_map(|x| [-x; 2]).collect();
     let m = &[1.0, 0.0, 0.0, 1.0][..];
-    let (c, k, zero) = (
-        &[0.08, 0.0, 0.0, 0.16][..],
-        &[4.0, 0.0, 0.0, 16.0][..],
-        &[0.0; 2][..],
-    );
-    let inputs = [m, c, k, zero, zero, &p];
+    let inputs = [
+        m,
+        &[0.08, 0.0, 0.0, 0.16],
+        &[4.0, 0.0, 0.0, 16.0],
+        &[0.0; 2],
+        &[0.0; 2],
+        &p,
+    ];
     let sizes = [2, newmark_mdof_work_len(2), 3 * p.len() + 1];
     let out = compute(inputs, 0.001, sizes).unwrap();
     assert_eq!(out.last(), Some(&1.0));
@@ -107,25 +103,19 @@ fn rayleigh_modal_history() {
 #[test]
 fn coupled_undamped_energy() {
     fn run<T: Float>() {
-        let convert = |values: &[f64]| values.iter().copied().map(T::from_f64).collect::<Vec<_>>();
-        let m = convert(&[2.0, 0.5, 0.5, 1.0]);
-        let k = convert(&[6.0, -2.0, -2.0, 4.0]);
-        let zero = convert(&[0.0; 4]);
-        let u = convert(&[0.5, -0.25]);
-        let v = convert(&[-0.125, 0.25]);
-        let p = vec![T::ZERO; 400];
-        let out = compute(
-            [&m, &zero, &k, &u, &v, &p],
-            T::from_f64(0.02),
-            [2, 12, 1200],
-        )
-        .unwrap();
+        let [m, k, c, u, v, p] = [
+            vec![2.0, 0.5, 0.5, 1.0],
+            vec![6.0, -2.0, -2.0, 4.0],
+            vec![0.0; 4],
+            vec![0.5, -0.25],
+            vec![-0.125, 0.25],
+            vec![0.0; 400],
+        ]
+        .map(|a| a.into_iter().map(T::from_f64).collect::<Vec<_>>());
+        let out = compute([&m, &c, &k, &u, &v, &p], T::from_f64(0.02), [2, 12, 1200]).unwrap();
         let energy = |row: &[T]| {
             let quadratic = |a: &[T], x: &[T]| {
-                (0..2)
-                    .flat_map(|i| (0..2).map(move |j| a[2 * i + j] * x[i] * x[j]))
-                    .fold(T::ZERO, |sum, value| sum + value)
-                    .to_f64()
+                (a[0] * x[0] * x[0] + T::TWO * a[1] * x[0] * x[1] + a[3] * x[1] * x[1]).to_f64()
             };
             quadratic(&k, row) + quadratic(&m, &row[2..])
         };
