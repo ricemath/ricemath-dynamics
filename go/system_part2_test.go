@@ -49,21 +49,13 @@ func replayPart2[T Float](t *testing.T) {
 
 func TestSdofConstructorsAndChecks(t *testing.T) {
 	s, e := SdofFromPeriod(0.5, 0.05)
-	if e != nil || math.Abs(s.Period()-0.5) >= 1e-16 {
-		t.Fatal(s, e)
-	}
+	require(t, !(e != nil || math.Abs(s.Period()-0.5) >= 1e-16), s, e)
 	n, e := NewSdof(s.Omega, s.Zeta)
-	if e != nil || *n != *s {
-		t.Fatal(n, e)
-	}
+	require(t, !(e != nil || *n != *s), n, e)
 	m, e := SdofFromMassStiffness(1.0, 4.0, 2.0)
-	if e != nil || m.Omega != 2 || m.Zeta != 0.5 {
-		t.Fatal(m, e)
-	}
+	require(t, !(e != nil || m.Omega != 2 || m.Zeta != 0.5), m, e)
 	p, e := SdofFromPeriod(1.0, 0.0)
-	if e != nil || p.Omega != 2*math.Pi || p.Period() != 1 {
-		t.Fatal(p, e)
-	}
+	require(t, !(e != nil || p.Omega != 2*math.Pi || p.Period() != 1), p, e)
 	_, e = NewSdof(0.0, 0.1)
 	wantInput(t, e, "omega")
 	_, e = NewSdof(float32(1), -0.1)
@@ -76,16 +68,12 @@ func TestSdofConstructorsAndChecks(t *testing.T) {
 	wantInput(t, e, "c")
 	for _, z := range []float64{0.6, 1, 3} {
 		s, e := NewSdof(2, z)
-		if e != nil {
-			t.Fatal(e)
-		}
+		require(t, !(e != nil), e)
 		want := 0.0
 		if z == 0.6 {
 			want = 1.6
 		}
-		if math.Abs(s.DampedOmega()-want) > 1e-15 {
-			t.Fatal(s)
-		}
+		require(t, !(math.Abs(s.DampedOmega()-want) > 1e-15), s)
 	}
 }
 
@@ -94,23 +82,15 @@ func TestFreeResponseEnergyContinuityAndBranches(t *testing.T) {
 	e0 := 0.5*4 + 0.5*9*0.4*0.4
 	for _, at := range []float64{0.1, 1, 7.5, 40} {
 		o, e := FreeResponse(s, 0.4, 2, at)
-		if e != nil || math.Abs(0.5*o[1]*o[1]+0.5*9*o[0]*o[0]-e0) >= 1e-13*e0 || math.Abs(o[2]+9*o[0]) >= 1e-13 {
-			t.Fatal(o, e)
-		}
+		require(t, !(e != nil || math.Abs(0.5*o[1]*o[1]+0.5*9*o[0]*o[0]-e0) >= 1e-13*e0 || math.Abs(o[2]+9*o[0]) >= 1e-13), o, e)
 	}
 	mid, e := FreeResponse(&Sdof[float64]{2, 1}, 1, -0.5, 1.3)
-	if e != nil {
-		t.Fatal(e)
-	}
+	require(t, !(e != nil), e)
 	for _, z := range []float64{1 - 1e-9, 1 + 1e-9} {
 		o, e := FreeResponse(&Sdof[float64]{2, z}, 1, -0.5, 1.3)
-		if e != nil {
-			t.Fatal(e)
-		}
+		require(t, !(e != nil), e)
 		for j := range o {
-			if math.Abs(o[j]-mid[j]) >= 1e-8 {
-				t.Fatal(o, mid)
-			}
+			require(t, !(math.Abs(o[j]-mid[j]) >= 1e-8), o, mid)
 		}
 	}
 	for _, z := range []float64{0, 0.5, 2} {
@@ -118,9 +98,7 @@ func TestFreeResponseEnergyContinuityAndBranches(t *testing.T) {
 		edge := 0.25 / math.Sqrt(math.Abs(1-z*z))
 		a, b := transition(s, edge*(1-1e-12))
 		c, d := transition(s, edge*(1+1e-12))
-		if math.Abs(a-c) >= 1e-12 || math.Abs(b-d) >= 1e-12 {
-			t.Fatal(z, a, b, c, d)
-		}
+		require(t, !(math.Abs(a-c) >= 1e-12 || math.Abs(b-d) >= 1e-12), z, a, b, c, d)
 	}
 	o, e := FreeResponse(&Sdof[float32]{3, 1}, 2, 0, 0)
 	if e != nil || o != [3]float32{2, 0, -18} || math.Float32bits(o[1]) != 0 {
@@ -128,9 +106,7 @@ func TestFreeResponseEnergyContinuityAndBranches(t *testing.T) {
 	}
 	for _, a := range [][3]float64{{math.NaN(), 0, 1}, {0, math.Inf(1), 1}, {0, 0, -1}} {
 		_, e := FreeResponse(s, a[0], a[1], a[2])
-		if e == nil {
-			t.Fatal(a)
-		}
+		require(t, !(e == nil), a)
 	}
 }
 
@@ -144,9 +120,7 @@ func TestCentralDifferenceStaticDeflection(t *testing.T) {
 	if e := CentralDifference(s, 0.01, p, [2]float64{}, out); e != nil {
 		t.Fatal(e)
 	}
-	if math.Abs(out[6000][0]-1) >= 1e-6 {
-		t.Fatal(out[6000])
-	}
+	require(t, !(math.Abs(out[6000][0]-1) >= 1e-6), out[6000])
 }
 
 func TestCentralDifferenceStabilityAndArgumentOrder(t *testing.T) {
@@ -175,9 +149,7 @@ func centralChecks[T Float](t *testing.T) {
 	for _, dt := range []T{1, 2} {
 		e := CentralDifference(s, dt, []T{0}, [2]T{}, out)
 		var u *UnstableError[T]
-		if !errors.As(e, &u) || u.Limit != 1 {
-			t.Fatal(e)
-		}
+		require(t, !(!errors.As(e, &u) || u.Limit != 1), e)
 	}
 	extra := [][3]T{{}, {}, {9, 9, 9}}
 	if e := CentralDifference(s, T(1.99)/2, p, [2]T{1, 0}, extra); e != nil || !isFinite(extra[1][0]) || extra[2] != [3]T{9, 9, 9} {
@@ -203,24 +175,23 @@ func TestReplayRejectsWrongResults(t *testing.T) {
 			}
 			return o, e
 		}))
-		if len(sink.messages) != 1 || !strings.HasPrefix(sink.messages[0], "failed rows") {
-			t.Fatal(sink.messages)
-		}
+		require(t, !(len(sink.messages) != 1 || !strings.HasPrefix(sink.messages[0], "failed rows")), sink.messages)
 	}
 	sink := &replaySink{}
 	replay(sink, "absent", "-", freeCase(FreeResponse[float64]))
-	if len(sink.messages) != 1 {
-		t.Fatal(sink.messages)
-	}
+	require(t, !(len(sink.messages) != 1), sink.messages)
 }
 
 func TestReplayFloatHelpers(t *testing.T) {
-	if fromU32[float32](16777217) != 16777216 || toF64(float32(0.5)) != 0.5 || ln(1.0) != 0 || atan2(0.0, 1.0) != 0 || hypot(float32(3), 4) != 5 {
-		t.Fatal("float wrappers")
-	}
+	require(t, !(fromU32[float32](16777217) != 16777216 || toF64(float32(0.5)) != 0.5 || ln(1.0) != 0 || atan2(0.0, 1.0) != 0 || hypot(float32(3), 4) != 5), "float wrappers")
 	n := math.NaN()
 	neg := math.Copysign(0, -1)
-	if fmin(1.0, 2.0) != 1 || fmax(1.0, 2.0) != 2 || fmin(n, 1) != 1 || fmax(n, 1) != 1 || !math.IsNaN(fmin(1, n)) || !math.IsNaN(fmax(1, n)) || !math.Signbit(fmin(0.0, neg)) || math.Signbit(abs(neg)) {
-		t.Fatal("comparison/absolute value bits")
+	require(t, !(fmin(1.0, 2.0) != 1 || fmax(1.0, 2.0) != 2 || fmin(n, 1) != 1 || fmax(n, 1) != 1 || !math.IsNaN(fmin(1, n)) || !math.IsNaN(fmax(1, n)) || !math.Signbit(fmin(0.0, neg)) || math.Signbit(abs(neg))), "comparison/absolute value bits")
+}
+
+func require(t *testing.T, ok bool, context ...any) {
+	t.Helper()
+	if !ok {
+		t.Fatal(context...)
 	}
 }
