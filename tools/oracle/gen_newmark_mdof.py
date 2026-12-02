@@ -170,7 +170,8 @@ def generate(dtype: type, date: str) -> None:
         expected = error if ":" in error else f"InvalidInput:{error}"
         rows.append(["newmark_mdof", "-", case, "-", "-", "0", expected, "nan", "nan", "nan", "-"])
     head = [
-        f"# generator: gen_newmark_mdof.py v1; python {sys.version.split()[0]}; date {date}; precision 60",
+        (f"# generator: gen_newmark_mdof.py v1; python {sys.version.split()[0]}; "
+         f"date {date}; precision 60"),
         f"# mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}",
         "# args: n, dt, M, C, K (row-major), u0, v0, p (200 rows). index: flattened [u,v,a].",
         "# O: mpmath cholesky_solve. scale: maximum component-group magnitude over the history.",
