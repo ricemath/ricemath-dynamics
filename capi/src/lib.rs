@@ -494,9 +494,6 @@ mod tests {
         text! { rm_dynamics_error_kind_name(99), "unknown" }
         text! { rm_dynamics_version(), ricemath_dynamics::VERSION }
     }
-    fn zero_detail() -> RmDynamicsErrorDetail {
-        EMPTY_DETAIL
-    }
     fn dirty_detail() -> RmDynamicsErrorDetail {
         RmDynamicsErrorDetail {
             code: 99,
@@ -549,7 +546,7 @@ mod tests {
             assert_eq!(call!($f($($arg,)* &raw mut out, &raw mut detail)), $code);
             assert_eq!(out, marker);
             assert_eq!(detail, RmDynamicsErrorDetail { code: $code,
-                field: detail.field, reason: detail.reason, ..zero_detail() });
+                field: detail.field, reason: detail.reason, ..EMPTY_DETAIL });
             check_text(detail.field, $field);
             check_text(detail.reason, $reason);
             assert_eq!(call!($f($($arg,)* &raw mut out, core::ptr::null_mut())), $code);
@@ -584,7 +581,7 @@ mod tests {
                     call!($free(&sys, 1.0, 0.0, 0.5, &raw mut out, &raw mut detail)),
                     0
                 );
-                assert_eq!(detail, zero_detail());
+                assert_eq!(detail, EMPTY_DETAIL);
             }
         };
     }
@@ -600,7 +597,7 @@ mod tests {
                         code: $code,
                         set: $bit,
                         $field: $value,
-                        ..zero_detail()
+                        ..EMPTY_DETAIL
                     }
                 );
             };
