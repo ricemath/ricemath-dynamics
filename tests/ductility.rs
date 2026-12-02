@@ -6,6 +6,8 @@ use ricemath_dynamics::spectrum::{
 };
 use ricemath_dynamics::{Error, Float, Sdof};
 
+type Solve<T> = fn(&Sdof<T>, T, T, T, &[T], &mut [[T; 4]]) -> Result<T, Error<T>>;
+
 fn replay<T: Float>(text: &str) {
     let (mut rows, mut errors, mut xs) = (0, 0, 0);
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
@@ -28,7 +30,7 @@ fn replay<T: Float>(text: &str) {
             spectrum(ag, a[4], a[1], a[2], a[3], &[a[0]], &mut work, &mut out)
                 .map(|()| out[0].to_vec())
         } else {
-            let (solve, target) = match f[0] {
+            let (solve, target): (Solve<T>, T) = match f[0] {
                 "ductility_demand" => (demand, *a.last().unwrap()),
                 "yield_strength_for_ductility" => (strength, a[2]),
                 _ => panic!("unknown function"),
@@ -87,7 +89,7 @@ fn oracle_rows_f64_and_f32() {
 fn errors_and_buffers() {
     let sys = Sdof::new(3.0_f64, 0.05).unwrap();
     let mut work = [[123.0; 4]; 3];
-    for (solve, name) in [(strength, "mu"), (demand, "yield_force")] {
+    for (solve, name) in [(strength as Solve<f64>, "mu"), (demand, "yield_force")] {
         for value in [0.0, -1.0, f64::NAN, f64::INFINITY] {
             let result = solve(&sys, value, 0.0, 0.01, &[1.0], &mut work);
             assert!(matches!(result, Err(Error::InvalidInput { name: got, .. }) if got == name));
