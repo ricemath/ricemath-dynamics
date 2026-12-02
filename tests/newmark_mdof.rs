@@ -8,9 +8,7 @@ fn compute<T: Float>(inputs: [&[T]; 6], dt: T, sizes: [usize; 3]) -> Result<Vec<
     let (mut work, mut out) = (vec![T::ZERO; w], vec![T::ONE; o]);
     let (s, init, w, o) = (MdofMatrices { m, c, k }, [u, v], &mut work, &mut out);
     let result = newmark_mdof(s, n, dt, p, init, w, o);
-    if result.is_err() {
-        assert!(out.iter().all(|&x| x == T::ONE));
-    }
+    assert!(result.is_ok() || out.iter().all(|&x| x == T::ONE));
     result.map(|()| out)
 }
 #[test]

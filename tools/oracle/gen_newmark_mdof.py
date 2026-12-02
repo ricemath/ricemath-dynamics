@@ -1,16 +1,12 @@
 """Generate MDOF Newmark references: oracle Python -I this-file --date YYYY-MM-DD."""
 from __future__ import annotations
-
 import argparse
 import importlib
 import pathlib
 import sys
-
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 helpers = importlib.import_module("gen_fixtures")
 mp, np, scipy, solve_ivp = helpers.mp, helpers.np, helpers.scipy, helpers.solve_ivp
-
-
 def history(system: tuple, inputs: tuple, dtype: type | None = None) -> np.ndarray:
     """Apply the recurrence at 60 digits or with rounded scalar operations."""
     f = mp.mpf if dtype is None else dtype
@@ -22,7 +18,6 @@ def history(system: tuple, inputs: tuple, dtype: type | None = None) -> np.ndarr
         """Use independent high-precision Cholesky or a numpy float solve."""
         return (np.array(list(mp.cholesky_solve(mp.matrix(a.tolist()), mp.matrix(b.tolist()))))
                 if dtype is None else np.linalg.solve(a, b))
-
     a = solve(m, np.array(list(map(f, p[0])))-c@v-k@u)
     kh, out = k+e*c+b*m, [np.r_[u, v, a]]
     for load in p[1:]:
@@ -31,16 +26,12 @@ def history(system: tuple, inputs: tuple, dtype: type | None = None) -> np.ndarr
         u, v = un, vn
         out.append(np.r_[u, v, a])
     return np.array(out, dtype=object if dtype is None else dtype)
-
-
 def ode(time: float, y: np.ndarray, system: tuple) -> np.ndarray:
     """Continuous equation with interpolated force (route X)."""
     m, c, k, p, t = system
     n = len(m)
     load = [np.interp(time, t, p[:, j]) for j in range(n)]
     return np.r_[y[n:], np.linalg.solve(m, load-c@y[n:]-k@y[:n])]
-
-
 def generate(dtype: type, date: str) -> None:
     """Write rounded arguments, all history components, bounds, and invalid inputs."""
     writer = helpers.Writer(dtype)
@@ -99,8 +90,6 @@ def generate(dtype: type, date: str) -> None:
     rows.extend("\t".join(row) for row in writer.rows)
     suffix = "_f32" if dtype is np.float32 else ""
     (helpers.ROOT/"tests/data"/f"newmark_mdof{suffix}.tsv").write_text("\n".join(rows)+"\n")
-
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)

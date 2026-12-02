@@ -237,7 +237,6 @@ pub fn newmark_bilinear<T: Float>(
     }
     Ok(())
 }
-
 /// Borrowed symmetric row-major matrices for [`newmark_mdof`].
 #[derive(Clone, Copy, Debug)]
 pub struct MdofMatrices<'a, T> {
@@ -249,7 +248,6 @@ pub struct MdofMatrices<'a, T> {
     pub k: &'a [T],
 }
 /// Work length `2 n n + 2 n`, saturating at `usize::MAX` on overflow.
-///
 /// # Usage
 /// Size caller memory for [`newmark_mdof`].
 /// # Examples
