@@ -542,20 +542,20 @@ mod tests {
         );
     }
     macro_rules! failed {
-                    ($f:ident, ($($arg:expr),*), $marker:expr, $code:expr, $field:expr, $reason:expr) => {{
-                        let mut detail = dirty_detail();
-                        let marker = $marker;
-                        let mut out = marker;
-                        assert_eq!(call!($f($($arg,)* &raw mut out, &raw mut detail)), $code);
-                        assert_eq!(out, marker);
-                        assert_eq!(detail, RmDynamicsErrorDetail { code: $code,
-                            field: detail.field, reason: detail.reason, ..zero_detail() });
-                        check_text(detail.field, $field);
-                        check_text(detail.reason, $reason);
-                        assert_eq!(call!($f($($arg,)* &raw mut out, core::ptr::null_mut())), $code);
-                        assert_eq!(out, marker);
-                    }};
-                }
+        ($f:ident, ($($arg:expr),*), $marker:expr, $code:expr, $field:expr, $reason:expr) => {{
+            let mut detail = dirty_detail();
+            let marker = $marker;
+            let mut out = marker;
+            assert_eq!(call!($f($($arg,)* &raw mut out, &raw mut detail)), $code);
+            assert_eq!(out, marker);
+            assert_eq!(detail, RmDynamicsErrorDetail { code: $code,
+                field: detail.field, reason: detail.reason, ..zero_detail() });
+            check_text(detail.field, $field);
+            check_text(detail.reason, $reason);
+            assert_eq!(call!($f($($arg,)* &raw mut out, core::ptr::null_mut())), $code);
+            assert_eq!(out, marker);
+        }};
+    }
     macro_rules! detail_precision {
         ($test:ident, $t:ty, $new:ident, $free:ident, $decay:ident) => {
             #[test]
@@ -565,49 +565,15 @@ mod tests {
                     zeta: 0.05,
                 };
                 let bad = RmDynamicsSdof { omega: 0.0, ..sys };
-                failed!(
-                    $new,
-                    (-1.0, 0.05),
-                    RmDynamicsSdof::<$t> {
-                        omega: 99.0,
-                        zeta: 99.0
-                    },
-                    257,
-                    "omega",
-                    "must be finite and greater than 0"
-                );
-                failed!(
-                    $free,
-                    (&bad, 1.0, 0.0, 0.5),
-                    [99.0; 3],
-                    257,
-                    "omega",
-                    "must be finite and greater than 0"
-                );
-                failed!(
-                    $free,
-                    (&sys, 1.0, 0.0, -1.0),
-                    [99.0; 3],
-                    1025,
-                    "t",
-                    "must be finite and not negative"
-                );
-                failed!(
-                    $decay,
-                    (1.0, 0.5, 0),
-                    99.0,
-                    769,
-                    "cycles",
-                    "must be at least 1"
-                );
-                failed!(
-                    $free,
-                    (core::ptr::null(), 1.0, 0.0, 0.5),
-                    [99.0; 3],
-                    261,
-                    "sys",
-                    "the pointer is null"
-                );
+                failed! { $new, (-1.0, 0.05), RmDynamicsSdof::<$t> { omega: 99.0, zeta: 99.0 },
+                257, "omega", "must be finite and greater than 0" }
+                failed! { $free, (&bad, 1.0, 0.0, 0.5), [99.0; 3],
+                257, "omega", "must be finite and greater than 0" }
+                failed! { $free, (&sys, 1.0, 0.0, -1.0), [99.0; 3],
+                1025, "t", "must be finite and not negative" }
+                failed! { $decay, (1.0, 0.5, 0), 99.0, 769, "cycles", "must be at least 1" }
+                failed! { $free, (core::ptr::null(), 1.0, 0.0, 0.5), [99.0; 3],
+                261, "sys", "the pointer is null" }
                 let mut detail = dirty_detail();
                 let mut out = [99.0; 3];
                 assert_eq!(
@@ -622,20 +588,8 @@ mod tests {
             }
         };
     }
-    detail_precision!(
-        details_double,
-        f64,
-        rm_dynamics_sdof_new,
-        rm_dynamics_free_response,
-        rm_dynamics_zeta_from_decay
-    );
-    detail_precision!(
-        details_single,
-        f32,
-        rm_dynamics_sdof_new_f32,
-        rm_dynamics_free_response_f32,
-        rm_dynamics_zeta_from_decay_f32
-    );
+    detail_precision! { details_double, f64, rm_dynamics_sdof_new, rm_dynamics_free_response, rm_dynamics_zeta_from_decay }
+    detail_precision! { details_single, f32, rm_dynamics_sdof_new_f32, rm_dynamics_free_response_f32, rm_dynamics_zeta_from_decay_f32 }
     fn numeric_details<T: Float>() {
         let inputs = ["sys", "dt", "p", "n", "init", "out"];
         macro_rules! numeric {
@@ -651,34 +605,10 @@ mod tests {
                 );
             };
         }
-        numeric!(
-            Error::Unstable { limit: T::HALF },
-            2,
-            RM_DYNAMICS_DETAIL_EXPECTED_VALUE,
-            expected_value,
-            0.5
-        );
-        numeric!(
-            Error::<T>::NotPositiveDefinite { column: 1 },
-            3,
-            RM_DYNAMICS_DETAIL_INDEX,
-            index,
-            1
-        );
-        numeric!(
-            Error::<T>::NotPositiveDefinite { column: 0 },
-            3,
-            RM_DYNAMICS_DETAIL_INDEX,
-            index,
-            0
-        );
-        numeric!(
-            Error::<T>::NotConverged { sweeps: 30 },
-            4,
-            RM_DYNAMICS_DETAIL_FOUND,
-            found,
-            30
-        );
+        numeric! { Error::Unstable { limit: T::HALF }, 2, RM_DYNAMICS_DETAIL_EXPECTED_VALUE, expected_value, 0.5 }
+        numeric! { Error::<T>::NotPositiveDefinite { column: 1 }, 3, RM_DYNAMICS_DETAIL_INDEX, index, 1 }
+        numeric! { Error::<T>::NotPositiveDefinite { column: 0 }, 3, RM_DYNAMICS_DETAIL_INDEX, index, 0 }
+        numeric! { Error::<T>::NotConverged { sweeps: 30 }, 4, RM_DYNAMICS_DETAIL_FOUND, found, 30 }
         let d = fault_of(
             &Error::<T>::InvalidInput {
                 name: "zeta",
@@ -727,17 +657,17 @@ mod tests {
             check_text(d.field, expected);
             check_text(d.reason, text);
         }
-        const PREFIX: &str = concat!(
+        let prefix = concat!(
             "123456789012345678901234567890123456789012345678901234567890123",
             "123456789012345678901234567890123456789012345678901234567890123"
         );
         let mut text = [b'x'; 128];
-        for (dst, src) in text.iter_mut().zip(PREFIX.bytes().chain("é".bytes())) {
+        for (dst, src) in text.iter_mut().zip(prefix.bytes().chain("é".bytes())) {
             *dst = src;
         }
         let mut out = [0; 128];
         copy_text(core::str::from_utf8(&text).unwrap(), &mut out);
-        check_text(out, PREFIX);
+        check_text(out, prefix);
     }
     #[cfg(feature = "std")]
     #[test]
@@ -768,22 +698,11 @@ mod tests {
                 zeta: 0.05,
             };
             let a = spawn!(rm_dynamics_sdof_new, (-1.0, 0.05), sys, 257);
-            let b = spawn!(
-                rm_dynamics_sdof_new_f32,
-                (2.0, -1.0),
-                RmDynamicsSdof {
-                    omega: 99.0,
-                    zeta: 99.0
-                },
-                513
-            );
-            let c = spawn!(rm_dynamics_zeta_from_decay, (1.0, 0.5, 0), 99.0, 769);
-            let d = spawn!(
-                rm_dynamics_free_response_f32,
-                (core::ptr::null(), 1.0, 0.0, 0.5),
-                [99.0; 3],
-                261
-            );
+            let b = spawn! { rm_dynamics_sdof_new_f32, (2.0, -1.0),
+            RmDynamicsSdof { omega: 99.0, zeta: 99.0 }, 513 };
+            let c = spawn! { rm_dynamics_zeta_from_decay, (1.0, 0.5, 0), 99.0, 769 };
+            let d = spawn! { rm_dynamics_free_response_f32,
+            (core::ptr::null(), 1.0, 0.0, 0.5), [99.0; 3], 261 };
             for (result, code, field) in [
                 (a.join(), 257, "omega"),
                 (b.join(), 513, "zeta"),
