@@ -34,18 +34,11 @@ fn properties<T: Float>() {
         }
     }
 }
-#[test]
-fn convention_and_properties() {
-    properties::<f64>();
-    properties::<f32>();
-}
 fn replay<T: Float>(text: &str) {
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let f: Vec<_> = line.split('\t').collect();
-        let a: Vec<T> = f[3]
-            .split(',')
-            .map(|s| T::from_f64(s.parse().unwrap()))
-            .collect();
+        let parse = |s: &str| T::from_f64(s.parse().unwrap());
+        let a: Vec<T> = f[3].split(',').map(parse).collect();
         let n: usize = f[3].split(',').next().unwrap().parse().unwrap();
         let (e, tail) = a[3..].split_at(n.max(1));
         let (phi, tail) = tail.split_at(n.max(1).pow(2));
@@ -85,6 +78,8 @@ fn replay<T: Float>(text: &str) {
 }
 #[test]
 fn oracle_rows() {
+    properties::<f64>();
+    properties::<f32>();
     replay::<f64>(include_str!("data/modal_frf.tsv"));
     replay::<f32>(include_str!("data/modal_frf_f32.tsv"));
     common::replay::<f64, _>("harmonic_response", "-", |c| {

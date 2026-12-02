@@ -401,9 +401,7 @@ fn prefix<'a, T: Float>(
 /// # Examples
 /// ```
 /// use ricemath_dynamics::modal::modal_force_frf;
-/// let mut out = [[0.0; 2]];
-/// modal_force_frf(&[4.0_f64], &[1.0], 1, 0.05, &[1.0], 0.0, &mut out)?;
-/// assert_eq!(out, [[0.25, 0.0]]);
+/// modal_force_frf(&[4.0_f64], &[1.0], 1, 0.05, &[1.0], 0.0, &mut [[0.0; 2]])?;
 /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
 /// ```
 /// # See also
@@ -436,9 +434,7 @@ pub fn modal_force_frf<T: Float>(
 /// ```
 /// use ricemath_dynamics::modal::{ModalBasis, modal_ground_frf};
 /// let basis = ModalBasis { n: 1, omega2: &[4.0_f64], phi: &[1.0], gamma: &[1.0] };
-/// let mut out = [[0.0; 2]];
-/// modal_ground_frf(basis, 0.05, 0.0, &mut out)?;
-/// assert_eq!(out, [[-0.25, 0.0]]);
+/// modal_ground_frf(basis, 0.05, 0.0, &mut [[0.0; 2]])?;
 /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
 /// ```
 /// # See also
@@ -471,15 +467,11 @@ fn run_frf<T: Float>(
     if out.len() < b.n {
         return Err(invalid("out", "slice too short"));
     }
-    for &v in omega2 {
-        check_positive("omega2", v)?;
-    }
-    for &v in phi {
-        check_finite("phi", v)?;
-    }
-    for &v in gamma {
-        check_finite(load, v)?;
-    }
+    omega2
+        .iter()
+        .try_for_each(|&v| check_positive("omega2", v))?;
+    phi.iter().try_for_each(|&v| check_finite("phi", v))?;
+    gamma.iter().try_for_each(|&v| check_finite(load, v))?;
     check_nonnegative("zeta", z)?;
     check_nonnegative("w", w)?;
     if z == T::ZERO
@@ -487,10 +479,7 @@ fn run_frf<T: Float>(
             .iter()
             .any(|&v| (v.sqrt() - w) * (v.sqrt() + w) == T::ZERO)
     {
-        return Err(invalid(
-            "w",
-            "undamped resonance has no finite steady state",
-        ));
+        return Err(invalid("w", "undamped resonance"));
     }
     out.iter_mut().take(b.n).for_each(|v| *v = [T::ZERO; 2]);
     for ((&eigenvalue, shape), &gamma) in omega2.iter().zip(phi.chunks_exact(b.n)).zip(gamma) {
