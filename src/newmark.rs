@@ -248,7 +248,6 @@ pub struct MdofMatrices<'a, T> {
     /// Stiffness matrix.
     pub k: &'a [T],
 }
-
 /// Work length `2 n n + 2 n`, saturating at `usize::MAX` on overflow.
 ///
 /// # Usage
@@ -265,7 +264,6 @@ pub const fn newmark_mdof_work_len(n: usize) -> usize {
         .saturating_mul(2)
         .saturating_add(n.saturating_mul(2))
 }
-
 /// Average-acceleration Newmark for `M a + C v + K u = p`, without allocation.
 /// # Usage
 /// Supply symmetric row-major `n*n` matrices, loads in rows of `n`, and `init=[u0,v0]`.
@@ -300,16 +298,7 @@ pub fn newmark_mdof<T: Float>(
         .filter(|_| n > 0 && newmark_mdof_work_len(n) < usize::MAX)
         .ok_or_else(|| invalid("n", "invalid matrix order"))?;
     let MdofMatrices { m, c, k } = matrices;
-    for (name, matrix) in [("m", m), ("c", c), ("k", k)] {
-        mdof_input(name, matrix, nn)?;
-        for (i, row) in matrix.chunks_exact(n).enumerate() {
-            for (j, &value) in row.iter().enumerate().take(i) {
-                if value != mdof_get(matrix, j * n + i) {
-                    return Err(invalid(name, "must be symmetric"));
-                }
-            }
-        }
-    }
+    mdof_matrices(matrices, nn, n)?;
     check_positive("dt", dt)?;
     if p.is_empty() || p.len() % n != 0 {
         return Err(invalid("p", "must contain complete nonempty rows"));
@@ -341,10 +330,8 @@ pub fn newmark_mdof<T: Float>(
     mdof_factor(mass, n)?;
     mdof_factor(effective, n)?;
     for (i, slot) in acc.iter_mut().enumerate() {
-        let dot = |a: &[T], x: &[T]| {
-            (0..n).fold(T::ZERO, |s, j| s + mdof_get(a, i * n + j) * mdof_get(x, j))
-        };
-        *slot = mdof_get(p, i) - dot(c, v0) - dot(k, u0);
+        let dot = |a: &[T], x: &[T]| (0..n).fold(T::ZERO, |s, j| s + at(a, i * n + j) * at(x, j));
+        *slot = at(p, i) - dot(c, v0) - dot(k, u0);
     }
     mdof_solve(mass, n, acc);
     let (first, remaining) = out.split_at_mut(3 * n);
@@ -359,17 +346,12 @@ pub fn newmark_mdof<T: Float>(
     {
         let (u, rest) = previous.split_at(n);
         let (v, a) = rest.split_at(n);
-        for (((slot, &force), mr), cr) in rhs
-            .iter_mut()
-            .zip(load)
-            .zip(m.chunks_exact(n))
-            .zip(c.chunks_exact(n))
-        {
-            let mut force = force;
-            for ((((&mv, &cv), &uj), &vj), &aj) in mr.iter().zip(cr).zip(u).zip(v).zip(a) {
-                force = force + mv * (b * uj + d * vj + aj) + cv * (e * uj + vj);
-            }
-            *slot = force;
+        for (i, slot) in rhs.iter_mut().enumerate() {
+            *slot = (0..n).fold(at(load, i), |force, j| {
+                force
+                    + at(m, i * n + j) * (b * at(u, j) + d * at(v, j) + at(a, j))
+                    + at(c, i * n + j) * (e * at(u, j) + at(v, j))
+            });
         }
         mdof_solve(effective, n, rhs);
         let (un, rest) = row.split_at_mut(n);
@@ -383,7 +365,6 @@ pub fn newmark_mdof<T: Float>(
     }
     Ok(())
 }
-
 fn mdof_input<T: Float>(name: &'static str, a: &[T], len: usize) -> Result<(), Error<T>> {
     if a.len() != len {
         return Err(invalid(name, "incorrect length"));
@@ -393,10 +374,10 @@ fn mdof_input<T: Float>(name: &'static str, a: &[T], len: usize) -> Result<(), E
     }
     Ok(())
 }
-fn mdof_get<T: Float>(a: &[T], i: usize) -> T {
+fn at<T: Float>(a: &[T], i: usize) -> T {
     a.get(i).copied().unwrap_or(T::ZERO)
 }
-fn mdof_put<T: Float>(a: &mut [T], i: usize, value: T) {
+fn put<T: Float>(a: &mut [T], i: usize, value: T) {
     if let Some(slot) = a.get_mut(i) {
         *slot = value;
     }
@@ -406,18 +387,18 @@ fn mdof_factor<T: Float>(a: &mut [T], n: usize) -> Result<(), Error<T>> {
         for i in j..n {
             let mut sum = T::ZERO;
             for r in 0..j {
-                sum = sum + mdof_get(a, i * n + r) * mdof_get(a, j * n + r);
+                sum = sum + at(a, i * n + r) * at(a, j * n + r);
             }
-            let value = mdof_get(a, i * n + j) - sum;
+            let value = at(a, i * n + j) - sum;
             let value = if i == j {
                 if value <= T::ZERO || value.is_nan() {
                     return Err(Error::NotPositiveDefinite { column: j });
                 }
                 value.sqrt()
             } else {
-                value / mdof_get(a, j * n + j)
+                value / at(a, j * n + j)
             };
-            mdof_put(a, i * n + j, value);
+            put(a, i * n + j, value);
         }
     }
     Ok(())
@@ -429,9 +410,27 @@ fn mdof_solve<T: Float>(a: &[T], n: usize, x: &mut [T]) {
             let range = if backward { i + 1..n } else { 0..i };
             let sum = range.fold(T::ZERO, |sum, j| {
                 let index = if backward { j * n + i } else { i * n + j };
-                sum + mdof_get(a, index) * mdof_get(x, j)
+                sum + at(a, index) * at(x, j)
             });
-            mdof_put(x, i, (mdof_get(x, i) - sum) / mdof_get(a, i * n + i));
+            put(x, i, (at(x, i) - sum) / at(a, i * n + i));
         }
     }
+}
+fn mdof_matrices<T: Float>(
+    matrices: MdofMatrices<'_, T>,
+    nn: usize,
+    n: usize,
+) -> Result<(), Error<T>> {
+    let MdofMatrices { m, c, k } = matrices;
+    for (name, matrix) in [("m", m), ("c", c), ("k", k)] {
+        mdof_input(name, matrix, nn)?;
+        for (i, row) in matrix.chunks_exact(n).enumerate() {
+            for (j, &value) in row.iter().enumerate().take(i) {
+                if value != at(matrix, j * n + i) {
+                    return Err(invalid(name, "must be symmetric"));
+                }
+            }
+        }
+    }
+    Ok(())
 }
