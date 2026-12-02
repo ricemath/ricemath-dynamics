@@ -235,8 +235,7 @@ pub fn response_spectrum_total<T: Float>(
 /// # Examples
 /// ```
 /// use ricemath_dynamics::{Sdof, spectrum::ductility_demand};
-/// let mu = ductility_demand(&Sdof::new(2.0, 0.05)?, 1.0, 0.0,
-///     0.01, &[0.0, 0.0], &mut [[0.0; 4]; 2])?;
+/// let mu = ductility_demand(&Sdof::new(2.0, 0.05)?, 1.0, 0.0, 0.01, &[0.0; 2], &mut [[0.0; 4]; 2])?;
 /// assert_eq!(mu, 0.0);
 /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
 /// ```
@@ -271,8 +270,7 @@ pub fn ductility_demand<T: Float>(
 /// # Examples
 /// ```
 /// use ricemath_dynamics::{Sdof, spectrum::yield_strength_for_ductility};
-/// let fy = yield_strength_for_ductility(&Sdof::new(2.0, 0.05)?, 1.0,
-///     0.0, 0.01, &[0.0, 1.0, 0.0], &mut [[0.0; 4]; 3])?;
+/// let fy = yield_strength_for_ductility(&Sdof::new(2.0, 0.05)?, 1.0, 0.0, 0.01, &[1.0; 3], &mut [[0.0; 4]; 3])?;
 /// assert!(fy > 0.0);
 /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
 /// ```
@@ -333,8 +331,7 @@ pub fn yield_strength_for_ductility<T: Float>(
 /// ```
 /// use ricemath_dynamics::spectrum::constant_ductility_spectrum;
 /// let mut out = [[0.0; 3]; 1];
-/// constant_ductility_spectrum(&[0.0_f64, 1.0, 0.0], 0.01, 0.05,
-///     1.0, 0.0, &[1.0], &mut [[0.0; 4]; 3], &mut out)?;
+/// constant_ductility_spectrum(&[1.0_f64; 3], 0.01, 0.05, 1.0, 0.0, &[1.0], &mut [[0.0; 4]; 3], &mut out)?;
 /// assert_eq!(out[0][2], 1.0);
 /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
 /// ```

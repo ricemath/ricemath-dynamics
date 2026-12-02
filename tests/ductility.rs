@@ -89,7 +89,8 @@ fn oracle_rows_f64_and_f32() {
 fn errors_and_buffers() {
     let sys = Sdof::new(3.0_f64, 0.05).unwrap();
     let mut work = [[123.0; 4]; 3];
-    for (solve, name) in [(strength as Solve<f64>, "mu"), (demand, "yield_force")] {
+    let solvers: [(Solve<f64>, &str); 2] = [(strength, "mu"), (demand, "yield_force")];
+    for (solve, name) in solvers {
         for value in [0.0, -1.0, f64::NAN, f64::INFINITY] {
             let result = solve(&sys, value, 0.0, 0.01, &[1.0], &mut work);
             assert!(matches!(result, Err(Error::InvalidInput { name: got, .. }) if got == name));
