@@ -4,9 +4,12 @@ from __future__ import annotations
 import importlib
 import pathlib
 import sys
-from typing import Any
+from typing import TYPE_CHECKING
 
 import numpy as np
+
+if TYPE_CHECKING:
+    from gen_fixtures import Writer
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 helpers = importlib.import_module("gen_fixtures")
@@ -36,13 +39,12 @@ def ode(time: float, y: np.ndarray, system: tuple) -> np.ndarray:
     n = len(m)
     load = [np.interp(time, t, p[:, j]) for j in range(n)]
     return np.r_[y[n:], np.linalg.solve(m, load-c@y[n:]-k@y[:n])]
-def errors(writer: Any) -> None:
+def errors(writer: Writer) -> None:
     """Generate dimensional, finite, symmetry, pivot, and precedence errors."""
     for field, value, error in ((4, 3, "m"), (4, 2, "m"), (5, 3, "c"), (6, 3, "k"),
-                               (10, np.nan, "m"), (15, 1, "c"), (19, 1, "k"), (0, 0, "n"),
-                               (0, 2**64, "n"),
-                               (1, 0, "dt"), (1, np.nan, "dt"), (9, 0, "p"), (27, np.nan, "p"),
-                               (9, 5, "p"), (7, 1, "u0"), (24, np.nan, "v0"), (2, 11, "work"),
+                               (15, 1, "c"), (19, 1, "k"), (0, 2**64, "n"),
+                               (1, np.nan, "dt"), (9, 0, "p"), (9, 5, "p"),
+                               (7, 1, "u0"), (2, 11, "work"),
                                (3, 17, "out"), (13, 0, "NotPositiveDefinite:1"),
                                (21, -1e9, "NotPositiveDefinite:1")):
         a = [2, .01, 12, 18, 4, 4, 4, 2, 2, 6, 2, 0, 0, 3,
@@ -55,15 +57,13 @@ def errors(writer: Any) -> None:
             del a[start+int(value):start+([4, 4, 4, 2, 2, 6][field-4])]
         expected = error if ":" in error else f"InvalidInput:{error}"
         writer.error_row(("newmark_mdof", "-", f"bad_{field}_{value}", "-"), a, expected)
-    names = ("n", "m", "c", "k", "dt", "p", "u0", "v0", "work", "out")
-    for first, name in enumerate(names):
-        # All later arguments are invalid too, proving the first error wins.
-        args = [1, .01, 4, 3, 1, 1, 1, 1, 1, 1, 1, 0, 4, 0, 0, 1]
-        values = (0, np.nan, np.nan, np.nan, 0, np.nan, np.nan, np.nan, 0, 0)
-        for field, value in zip((0, 10, 11, 12, 1, 15, 13, 14, 2, 3)[first:],
-                                values[first:], strict=True):
-            args[field] = value
+    args = [0, 0, 0, 0, 1, 1, 1, 1, 1, 1, *([np.nan]*6)]
+    # Repair one argument per row; all later arguments remain invalid.
+    for name, field, value in (("n", 0, 1), ("m", 10, 1), ("c", 11, 0), ("k", 12, 4),
+                               ("dt", 1, .01), ("p", 15, 1), ("u0", 13, 0), ("v0", 14, 0),
+                               ("work", 2, 4), ("out", 3, 3)):
         writer.error_row(("newmark_mdof", "-", f"order_{name}", "-"), args, f"InvalidInput:{name}")
+        args[field] = value
     for m, k in ((-1, 4), (1, -5)):
         args = [1, 1, 4, 3, 1, 1, 1, 1, 1, 1, m, 0, k, 0, 0, 1]
         writer.error_row(("newmark_mdof", "-", f"pivot_{m}", "-"), args, "NotPositiveDefinite:0")
