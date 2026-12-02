@@ -11,18 +11,9 @@ summary: "MDOF average-acceleration Newmark with caller memory and Cholesky solv
 fixture: ../data/newmark_mdof.tsv newmark_mdof
 formula: "a0 = M^-1(p0-Cv0-Ku0); Kh = K+2C/dt+4M/dt^2; Kh u1 = p1+M(4u/dt^2+4v/dt+a)+C(2u/dt+v); v1=2(u1-u)/dt-v; a1=4(u1-u)/dt^2-4v/dt-a"
 range_note: "n positive without size overflow; m,c,k exactly n*n finite symmetric; dt positive finite; p nonempty finite complete rows; u0,v0 exactly n finite; work >= 2*n*n+2*n, out >= 3*p.len(); errors leave output unchanged; nonpositive/NaN pivots give NotPositiveDefinite column"
-citations:
-  - source: "Newmark (1959); Chopra, Dynamics of Structures"
-    locator: missing
-    read: none
+citations: [{source: "Newmark (1959); Chopra, Dynamics of Structures", locator: missing, read: none}]
 validation:
-  - route: O
-    what: "mpmath cholesky_solve at 60 digits; float-mirror bound k eps scale; scale maximum |u|, |v| or |a| over all DOFs/history"
-    test: tests/newmark_mdof.rs
-  - route: X
-    what: "scipy solve_ivp of full system with interpolated loads, coarse 0.001 scale"
-    test: tests/newmark_mdof.rs
-  - route: P
-    what: "scalar equivalence; undamped energy; Rayleigh modal history; error rows and output preservation"
-    test: tests/newmark_mdof.rs
+  - {route: O, what: "mpmath Cholesky 60 digits; float mirror k eps scale", test: tests/newmark_mdof.rs}
+  - {route: X, what: "scipy solve_ivp full system; .001 scale", test: tests/newmark_mdof.rs}
+  - {route: P, what: "scalar equivalence; energy; Rayleigh modal history; errors preserve output", test: tests/newmark_mdof.rs}
 types: [f32, f64]
