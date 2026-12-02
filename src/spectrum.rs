@@ -228,7 +228,7 @@ pub fn response_spectrum_total<T: Float>(
 /// Peak displacement divided by yield displacement `yield_force / omega²`.
 /// # Usage
 /// Pass forces per unit mass, hardening in `[0,1]`, and `ag` sampled every `dt`.
-/// Supply `ag.len()` scratch rows; extra rows remain unchanged. Starts from rest.
+/// Supply `ag.len()` scratch rows; starts from rest.
 /// # Errors
 /// `InvalidInput` for nonpositive/nonfinite yield force or step, invalid hardening,
 /// empty/nonfinite `ag`, or short `work`. Checks precede writes.
@@ -258,7 +258,6 @@ pub fn ductility_demand<T: Float>(
         .fold(T::ZERO, |p, &[u, ..]| p.max(u.abs()));
     Ok(peak / (yield_force / (sys.omega * sys.omega)))
 }
-
 /// Yield force per unit mass for target ductility `mu >= 1`.
 /// # Usage
 /// Let `f0=omega²*elastic_peak`. Returns `f0` for `mu=1`; otherwise scans
@@ -317,16 +316,13 @@ pub fn yield_strength_for_ductility<T: Float>(
     }
     Err(Error::NotConverged { sweeps: 199 })
 }
-
 /// Constant-ductility spectrum `[fy, fy/omega², f0/fy]` for each period.
 /// # Usage
-/// Supply `ag.len()` scratch rows and `periods.len()` output rows. Extra rows
-/// remain unchanged. Uses [`yield_strength_for_ductility`]; no allocation.
+/// Supply `ag.len()` scratch rows and `periods.len()` output rows; no allocation.
 /// # Errors
 /// `InvalidInput` for empty/nonfinite `ag`, nonpositive/nonfinite `dt` or
 /// periods, negative/nonfinite `zeta`, invalid `mu` or hardening, empty periods,
-/// or short buffers. `NotConverged` if a strength cannot be found; output may
-/// contain completed periods when a later period fails to converge.
+/// or short buffers. `NotConverged` may leave completed periods in `out`.
 /// # Examples
 /// ```
 /// use ricemath_dynamics::spectrum::constant_ductility_spectrum;
@@ -373,7 +369,6 @@ pub fn constant_ductility_spectrum<T: Float>(
     }
     Ok(())
 }
-
 fn check_ductility<T: Float>(h: T, dt: T, ag: &[T], work: &[[T; 4]]) -> Result<(), Error<T>> {
     check_finite("hardening", h)?;
     if h < T::ZERO || h > T::ONE {
