@@ -33,8 +33,7 @@ fn call(k: usize) -> (i32, Vec<u64>, Detail) {
                 };
                 let t = if k == 4 { -1.0 } else { 0.25 + x / 10.0 };
                 let mut out = [MARK; 3];
-            // SAFETY: valid inputs, output buffers of the stated sizes and detail.
-                let c = unsafe { fr(&raw const sys, 1.0 + x / 16.0, x / 32.0, t, &raw mut out, d);
+                let c = fr(&raw const sys, 1.0 + x / 16.0, x / 32.0, t, &raw mut out, d);
                 (c, out.to_vec())
             }
             1 => {
@@ -50,8 +49,7 @@ fn call(k: usize) -> (i32, Vec<u64>, Detail) {
                 let init = [0.1 + x / 100.0, 0.0];
                 let init = if k == 6 { null() } else { &raw const init };
                 let mut out = [[MARK; 3]; 8];
-            // SAFETY: valid inputs, output buffers of the stated sizes and detail.
-                let c = unsafe { cd(
+                let c = cd(
                     &raw const sys,
                     0.01,
                     p.as_ptr(),
@@ -73,8 +71,7 @@ fn call(k: usize) -> (i32, Vec<u64>, Detail) {
                 let (mut w2, mut phi, mut work) = ([MARK; 2], [MARK; 4], [MARK; 12]);
                 let (m, k_) = (mass.as_ptr(), stiff.as_ptr());
                 let n = if k == 7 { 0 } else { 2 };
-            // SAFETY: valid inputs, output buffers of the stated sizes and detail.
-                let c = unsafe { md(
+                let c = md(
                     k_,
                     m,
                     n,
