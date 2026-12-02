@@ -291,7 +291,10 @@ pub fn yield_strength_for_ductility<T: Float>(
         return Err(invalid("mu", "must be at least 1"));
     }
     check_ductility(hardening, dt, ag, work)?;
-    let f0 = elastic_strength(sys, dt, ag, work)?;
+    let f0 = ductility_demand(sys, T::ONE, T::ONE, dt, ag, work)?;
+    if f0 <= T::ZERO || !f0.is_finite() {
+        return Err(Error::NotConverged { sweeps: 0 });
+    }
     if mu == T::ONE {
         return Ok(f0);
     }
@@ -368,7 +371,7 @@ pub fn constant_ductility_spectrum<T: Float>(
     for (&period, row) in periods.iter().zip(out.iter_mut()) {
         let sys = Sdof::from_period(period, zeta)?;
         let fy = yield_strength_for_ductility(&sys, mu, hardening, dt, ag, work)?;
-        let f0 = elastic_strength(&sys, dt, ag, work)?;
+        let f0 = ductility_demand(&sys, T::ONE, T::ONE, dt, ag, work)?;
         *row = [fy, fy / (sys.omega * sys.omega), f0 / fy];
     }
     Ok(())
@@ -385,18 +388,4 @@ fn check_ductility<T: Float>(h: T, dt: T, ag: &[T], work: &[[T; 4]]) -> Result<(
         return Err(invalid("work", "must have one row per sample"));
     }
     Ok(())
-}
-
-fn elastic_strength<T: Float>(
-    sys: &Sdof<T>,
-    dt: T,
-    ag: &[T],
-    work: &mut [[T; 4]],
-) -> Result<T, Error<T>> {
-    let f0 = ductility_demand(sys, T::ONE, T::ONE, dt, ag, work)?;
-    if f0 > T::ZERO && f0.is_finite() {
-        Ok(f0)
-    } else {
-        Err(Error::NotConverged { sweeps: 0 })
-    }
 }
