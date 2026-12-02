@@ -126,16 +126,7 @@ func readReplay[T Float](t replayReporter) []replayCase[T] {
 		}
 		c.index = int(index)
 		c.rec = recs[c.recordName]
-		if c.recordName != "-" && len(c.rec) == 0 {
-			t.Fatalf("no record %s", c.recordName)
-		}
-		if c.want == "-" {
-			if !(c.k >= 16 && c.scale > 0 && isFinite(c.o)) {
-				t.Fatalf("bad bound: %v", r)
-			}
-		} else if !math.IsNaN(c.o) || !math.IsNaN(c.k) || c.hasX {
-			t.Fatalf("bad error row: %v", r)
-		}
+		checkReplayCase(t, &c, r)
 		_ = c.arg(0)
 		_ = c.args(1)
 		_ = c.record(c.count(0))
@@ -149,6 +140,19 @@ func readReplay[T Float](t replayReporter) []replayCase[T] {
 		}
 	}
 	return cases
+}
+
+func checkReplayCase[T Float](t replayReporter, c *replayCase[T], r []string) {
+	if c.recordName != "-" && len(c.rec) == 0 {
+		t.Fatalf("no record %s", c.recordName)
+	}
+	if c.want == "-" {
+		if !(c.k >= 16 && c.scale > 0 && isFinite(c.o)) {
+			t.Fatalf("bad bound: %v", r)
+		}
+	} else if !math.IsNaN(c.o) || !math.IsNaN(c.k) || c.hasX {
+		t.Fatalf("bad error row: %v", r)
+	}
 }
 
 func errorMatches(want string, e error) bool {
