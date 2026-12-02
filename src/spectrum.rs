@@ -224,7 +224,6 @@ pub fn response_spectrum_total<T: Float>(
     }
     Ok(())
 }
-
 /// Peak displacement divided by yield displacement `yield_force / omega²`.
 /// # Usage
 /// Pass forces per unit mass, hardening in `[0,1]`, and `ag` sampled every `dt`.
