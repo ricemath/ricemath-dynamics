@@ -1,10 +1,13 @@
 """Generate MDOF Newmark references: oracle Python -I this-file --date YYYY-MM-DD."""
 from __future__ import annotations
+
 import argparse
 import importlib
 import pathlib
 import sys
+
 import numpy as np
+
 mp = importlib.import_module("mpmath")
 scipy = importlib.import_module("scipy")
 solve_ivp = importlib.import_module("scipy.integrate").solve_ivp
