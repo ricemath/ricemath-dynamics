@@ -32,6 +32,7 @@ func CentralDifference[T Float](sys *Sdof[T], dt T, p []T, init [2]T, out [][3]T
 	march(sys, dt, p, init, out)
 	return nil
 }
+
 func march[T Float](sys *Sdof[T], dt T, p []T, init [2]T, out [][3]T) {
 	s, w2 := sys.Zeta*sys.Omega, sys.Omega*sys.Omega
 	u, v := init[0], init[1]

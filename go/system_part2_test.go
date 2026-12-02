@@ -11,6 +11,7 @@ func TestReplaySdofFreeResponseCentralDifference(t *testing.T) {
 	replayPart2[float64](t)
 	replayPart2[float32](t)
 }
+
 func replayPart2[T Float](t *testing.T) {
 	t.Helper()
 	for _, spec := range []struct {
@@ -45,6 +46,7 @@ func replayPart2[T Float](t *testing.T) {
 		}
 	}
 }
+
 func TestSdofConstructorsAndChecks(t *testing.T) {
 	s, e := SdofFromPeriod(0.5, 0.05)
 	if e != nil || math.Abs(s.Period()-0.5) >= 1e-16 {
@@ -86,6 +88,7 @@ func TestSdofConstructorsAndChecks(t *testing.T) {
 		}
 	}
 }
+
 func TestFreeResponseEnergyContinuityAndBranches(t *testing.T) {
 	s := &Sdof[float64]{Omega: 3}
 	e0 := 0.5*4 + 0.5*9*0.4*0.4
@@ -130,6 +133,7 @@ func TestFreeResponseEnergyContinuityAndBranches(t *testing.T) {
 		}
 	}
 }
+
 func TestCentralDifferenceStaticDeflection(t *testing.T) {
 	s := &Sdof[float64]{2 * math.Pi, 0.05}
 	p := make([]float64, 6001)
@@ -144,10 +148,12 @@ func TestCentralDifferenceStaticDeflection(t *testing.T) {
 		t.Fatal(out[6000])
 	}
 }
+
 func TestCentralDifferenceStabilityAndArgumentOrder(t *testing.T) {
 	centralChecks[float64](t)
 	centralChecks[float32](t)
 }
+
 func centralChecks[T Float](t *testing.T) {
 	t.Helper()
 	s := &Sdof[T]{2, T(0.05)}
@@ -178,6 +184,7 @@ func centralChecks[T Float](t *testing.T) {
 		t.Fatal(extra, e)
 	}
 }
+
 func wantInput(t *testing.T, e error, name string) {
 	t.Helper()
 	var v *InvalidInputError
@@ -185,6 +192,7 @@ func wantInput(t *testing.T, e error, name string) {
 		t.Fatalf("want %s, got %v", name, e)
 	}
 }
+
 func TestReplayRejectsWrongResults(t *testing.T) {
 	for _, factor := range []float64{1 + 1e-6, 1 + math.Ldexp(1, -40)} {
 		sink := &replaySink{}

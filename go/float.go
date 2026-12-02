@@ -7,6 +7,7 @@ import "math"
 // Go algorithms rather than libm, with float32 evaluated in float64 then rounded.
 // Their results agree within the unchanged shared fixture tolerances.
 func is32[T Float]() bool { return T(1+0x1p-30) == 1 }
+
 func epsilon[T Float]() T {
 	if is32[T]() {
 		return 0x1p-23
@@ -22,6 +23,7 @@ func fmin[T Float](x, y T) T {
 	}
 	return y
 }
+
 func fmax[T Float](x, y T) T {
 	if x > y {
 		return x
@@ -44,12 +46,14 @@ func checkFinite[T Float](name string, v T) error {
 	}
 	return nil
 }
+
 func checkPositive[T Float](name string, v T) error {
 	if !isFinite(v) || v <= 0 {
 		return &InvalidInputError{name, "must be finite and greater than 0"}
 	}
 	return nil
 }
+
 func checkNonnegative[T Float](name string, v T) error {
 	if !isFinite(v) || v < 0 {
 		return &InvalidInputError{name, "must be finite and not negative"}
