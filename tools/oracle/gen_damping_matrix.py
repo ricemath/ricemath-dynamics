@@ -1,12 +1,14 @@
 """Generate damping matrix O/X fixtures; run with --date YYYY-MM-DD."""
 import argparse
+import importlib
 import math
 import pathlib
 import platform
 
-import mpmath as mp
 import numpy as np
-import scipy
+
+mp = importlib.import_module("mpmath")
+scipy = importlib.import_module("scipy")
 
 
 def values(f: type, n: int) -> tuple:
@@ -67,7 +69,6 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    mp.mp.dps = 60
     for f, suffix in ((np.float64, ""), (np.float32, "_f32")):
         header = (f"# gen_damping_matrix.py v1; {date}; Python {platform.python_version()}; "
                   f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
@@ -79,4 +80,5 @@ def main() -> None:
         (path/f"damping_matrix{suffix}.tsv").write_text(
             text+"\n".join("\t".join(row) for row in rows(f))+"\n")
 if __name__ == "__main__":
-    main()
+    with mp.workdps(60):
+        main()
