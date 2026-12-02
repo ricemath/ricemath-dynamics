@@ -11,3 +11,4 @@ Workspace clippy now passes without exceptions. Added edge coverage for ordered 
 Both precisions pass with default features disabled; full gate passed static checks and is building workspace tests. Final review confirms null-before-length-before-read ordering and unchanged part-1 export lines.
 Workspace default-feature tests passed. Consolidated edge checks into the existing test table to keep the complete change within the line budget; waiting for no_std and rustdoc gate checks.
 The gate passed both workspace test modes, then rustdoc rejected bracketed buffer layouts as unresolved links. Marked those layouts as code and restarted the final gate.
+Completed: tools/gate.sh exited 0 with GATE GREEN; default/no_std tests, clippy, rustdoc and the microcontroller build passed. Added nine f64/f32 export pairs and modes_work_len, with 25 generic export lines total and no lint exceptions.
