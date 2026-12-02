@@ -319,14 +319,12 @@ pub fn modal_damping_ratios<T: Float>(
     Ok(())
 }
 fn matrix_size<T>(n: usize) -> Result<usize, Error<T>> {
-    n.checked_mul(n)
-        .filter(|_| n > 0)
-        .ok_or_else(|| invalid("n", "invalid order"))
+    let size = n.checked_mul(n).filter(|_| n > 0);
+    size.ok_or_else(|| invalid("n", "invalid order"))
 }
 fn buffer_len<T>(a: &[T], size: usize, name: &'static str) -> Result<(), Error<T>> {
-    if a.len() < size {
-        return Err(invalid(name, "slice is too short"));
-    }
+    a.get(..size)
+        .ok_or_else(|| invalid(name, "slice is too short"))?;
     Ok(())
 }
 type Check<T> = fn(&'static str, T) -> Result<(), Error<T>>;
