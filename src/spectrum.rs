@@ -286,7 +286,10 @@ pub fn yield_strength_for_ductility<T: Float>(
     ag: &[T],
     work: &mut [[T; 4]],
 ) -> Result<T, Error<T>> {
-    check_mu(mu)?;
+    check_finite("mu", mu)?;
+    if mu < T::ONE {
+        return Err(invalid("mu", "must be at least 1"));
+    }
     check_ductility(hardening, dt, ag, work)?;
     let f0 = elastic_strength(sys, dt, ag, work)?;
     if mu == T::ONE {
@@ -347,7 +350,10 @@ pub fn constant_ductility_spectrum<T: Float>(
     check_ag(ag)?;
     check_positive("dt", dt)?;
     check_nonnegative("zeta", zeta)?;
-    check_mu(mu)?;
+    check_finite("mu", mu)?;
+    if mu < T::ONE {
+        return Err(invalid("mu", "must be at least 1"));
+    }
     check_finite("hardening", hardening)?;
     if hardening < T::ZERO || hardening > T::ONE {
         return Err(invalid("hardening", "must be in [0, 1]"));
@@ -364,14 +370,6 @@ pub fn constant_ductility_spectrum<T: Float>(
         let fy = yield_strength_for_ductility(&sys, mu, hardening, dt, ag, work)?;
         let f0 = elastic_strength(&sys, dt, ag, work)?;
         *row = [fy, fy / (sys.omega * sys.omega), f0 / fy];
-    }
-    Ok(())
-}
-
-fn check_mu<T: Float>(mu: T) -> Result<(), Error<T>> {
-    check_finite("mu", mu)?;
-    if mu < T::ONE {
-        return Err(invalid("mu", "must be at least 1"));
     }
     Ok(())
 }
