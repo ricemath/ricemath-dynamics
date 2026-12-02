@@ -18,6 +18,6 @@ fn scalar_matches_average_acceleration() {
         newmark(&Sdof::new(2.0, 0.05).unwrap(), 0.5, 0.25, dt, &p, [0.1, -0.2], &mut scalar).unwrap();
         let mut out = vec![0.0; p.len() * 3];
         newmark_mdof(MdofMatrices { m: &[2.0], c: &[0.4], k: &[8.0] }, 1, dt, &p, [&[0.1], &[-0.2]], &mut vec![0.0; newmark_mdof_work_len(1)], &mut out).unwrap();
-        for (a, b) in out.iter().zip(scalar.iter().flatten()) { assert!((a-b).abs() < 1e-10); }
+        for (a, b) in out.iter().zip(scalar.iter().flatten()) { assert!((a-b).abs() < 1e-10, "dt {dt} mdof {a} scalar {b}"); }
     }
 }
