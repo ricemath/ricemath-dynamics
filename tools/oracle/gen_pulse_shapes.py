@@ -9,22 +9,23 @@ are read only.
 from __future__ import annotations
 
 import argparse
+import functools
 import importlib
 import math
 import pathlib
 import platform
 import sys
 
-import mpmath as mp
 import numpy as np
-import scipy
-from scipy import integrate
 
 ORACLE = pathlib.Path(__file__).resolve().parent
 ROOT = ORACLE.parent.parent
 sys.path.insert(0, str(ORACLE))
 fo = importlib.import_module("formulas")
 mirror = importlib.import_module("mirror")
+mp = fo.mp
+scipy = importlib.import_module("scipy")
+integrate = importlib.import_module("scipy.integrate")
 
 OMEGA = 3.0
 COMBOS = ((0, 0.1), (0, 0.5), (0, 1.5), (0.05, 0.1), (0.05, 0.5), (0.05, 1.5), (1, 0.5), (2, 1.5))
@@ -65,24 +66,20 @@ def triangle_o(w: mp.mpf, z: mp.mpf, td: mp.mpf, t: mp.mpf) -> list:
     return [1 + b * s - k + f[0], b + f[1]]
 
 
-def load_of(kind: str, td: mp.mpf) -> object:
-    """Return the load shape of a pulse as a function of time."""
+def shape(kind: str, td: float, x: float) -> object:
+    """Return the unit load shape of a pulse at time x (mpmath number)."""
+    x, td = mp.mpf(x), mp.mpf(td)
+    if x > td:
+        return mp.mpf(0)
     if kind == "half_sine_pulse_response":
-        return lambda x: mp.sin(mp.pi * x / td) if x <= td else mp.mpf(0)
-    return lambda x: (2 * x / td if x <= td / 2 else 2 - 2 * x / td) if x <= td else mp.mpf(0)
+        return mp.sin(mp.pi * x / td)
+    return 2 * x / td if x <= td / 2 else 2 - 2 * x / td
 
 
 def route_x(kind: str, w: float, z: float, td: float, t: float) -> list:
     """Return u, v by scipy solve_ivp, one segment per load piece."""
-    def shape(x: float) -> float:
-        if x > td:
-            return 0.0
-        if kind == "half_sine_pulse_response":
-            return math.sin(math.pi * x / td)
-        return 2 * x / td if x <= td / 2 else 2 - 2 * x / td
-
     def rhs(x: float, y: np.ndarray) -> list:
-        return [y[1], w * w * shape(x) - 2 * z * w * y[1] - w * w * y[0]]
+        return [y[1], w * w * float(shape(kind, td, x)) - 2 * z * w * y[1] - w * w * y[0]]
 
     y, a = [0.0, 0.0], 0.0
     for b in sorted({c for c in (td / 2, td, t) if 0 < c <= t}):
@@ -91,7 +88,7 @@ def route_x(kind: str, w: float, z: float, td: float, t: float) -> list:
     return y
 
 
-def mirror_of(m: mirror.Mirror, kind: str, args: tuple) -> list:
+def mirror_of(m: object, kind: str, args: tuple) -> list:
     """Return u, v from the float mirror of the Rust method."""
     f = m.f
     w, z, td, t = (f(v) for v in args)
@@ -158,7 +155,7 @@ def write(dtype: type, date: str) -> None:
                 err = max(abs(float(x) - float(y)) for x, y in
                           zip(mirror_of(m, kind, (w, z, td, t)), o, strict=True)) / (eps * scale)
                 k = 2 ** math.ceil(math.log2(max(16.0, 4 * err)))
-                s_ = fo.duhamel(a[0], a[1], load_of(kind, a[2]), a[3], [a[2] / 2, a[2]])
+                s_ = fo.duhamel(a[0], a[1], functools.partial(shape, kind, a[2]), a[3], [a[2] / 2, a[2]])
                 diff_s = max(abs(x - y) for x, y in zip(s_, o, strict=True)) / scale
                 diff_x = max(abs(x - float(y)) for x, y in
                              zip(route_x(kind, w, z, td, t), o, strict=True)) / scale
