@@ -306,13 +306,7 @@ pub fn newmark_mdof<T: Float>(
     let work = work
         .get_mut(..newmark_mdof_work_len(n))
         .ok_or_else(|| invalid("work", "too short"))?;
-    let len = p
-        .len()
-        .checked_mul(3)
-        .ok_or_else(|| invalid("out", "too large"))?;
-    let out = out
-        .get_mut(..len)
-        .ok_or_else(|| invalid("out", "too short"))?;
+    let out = out.get_mut(..p.len()*3).ok_or_else(|| invalid("out", "too short"))?;
     let (mass, rest) = work.split_at_mut(nn);
     let (effective, rest) = rest.split_at_mut(nn);
     let (rhs, acc) = rest.split_at_mut(n);
@@ -335,11 +329,8 @@ pub fn newmark_mdof<T: Float>(
         *slot = value;
     }
     let mut previous: &[T] = first;
-    for (load, row) in p
-        .chunks_exact(n)
-        .skip(1)
-        .zip(remaining.chunks_exact_mut(3 * n))
-    {
+    let loads = p.chunks_exact(n).skip(1);
+    for (load, row) in loads.zip(remaining.chunks_exact_mut(3*n)) {
         let (u, rest) = previous.split_at(n);
         let (v, a) = rest.split_at(n);
         for (i, slot) in rhs.iter_mut().enumerate() {
@@ -353,9 +344,10 @@ pub fn newmark_mdof<T: Float>(
         let (un, rest) = row.split_at_mut(n);
         let (vn, an) = rest.split_at_mut(n);
         un.copy_from_slice(rhs);
-        for (((((&un, &u), &v), &a), vn), an) in un.iter().zip(u).zip(v).zip(a).zip(vn).zip(an) {
-            *vn = e * (un - u) - v;
-            *an = b * (un - u) - d * v - a;
+        for j in 0..n {
+            let delta = at(un,j)-at(u,j);
+            put(vn,j,e*delta-at(v,j));
+            put(an,j,b*delta-d*at(v,j)-at(a,j));
         }
         previous = row;
     }
@@ -410,11 +402,9 @@ fn mdof_matrices<T: Float>(matrices: MdofMatrices<'_, T>, n: usize) -> Result<()
     let MdofMatrices { m, c, k } = matrices;
     for (name, matrix) in [("m", m), ("c", c), ("k", k)] {
         mdof_input(name, matrix, n * n)?;
-        for (i, row) in matrix.chunks_exact(n).enumerate() {
-            for (j, &value) in row.iter().enumerate().take(i) {
-                if value != at(matrix, j * n + i) {
-                    return Err(invalid(name, "must be symmetric"));
-                }
+        for (i, &value) in matrix.iter().enumerate() {
+            if value != at(matrix, (i%n)*n+i/n) {
+                return Err(invalid(name, "must be symmetric"));
             }
         }
     }
