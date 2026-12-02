@@ -74,13 +74,49 @@ def evaluate(args: list, loads: list, dtype: type | None) -> tuple:
     return (demand, high, high/(w*w), f0/high, f0), interval
 
 
+def rows(case: tuple, dtype: type) -> list[str]:
+    """Compute one case with type-rounded inputs and measured component bounds."""
+    r, t, period, mu, force = case
+    args = [float(dtype(v)) for v in
+            (dtype(2*math.pi)/dtype(period), (.02, .05)[t % 2], mu, (0, .05)[r % 2], .005)]
+    loads = [float(dtype(v)) for v in force]
+    exact, interval = evaluate(args, loads, None)
+    measured, other = evaluate(args, loads, dtype)
+    if interval < 0 or interval != other:
+        return []
+    fy = float(dtype(float(exact[4])/2))
+    params = [*args[:2], fy, *args[3:]]
+    demand = peak(params, loads)/(mp.mpf(fy)/mp.mpf(args[0])**2)
+    mirror = max(abs(BILINEAR.mirror(params, loads, dtype)[:, 0])) / (
+        dtype(fy)/(dtype(args[0])*dtype(args[0])))
+    xpeak = max(abs(BILINEAR.continuous([*args[:2], float(exact[1]), *args[3:]], loads)[:, 0]))
+    x = xpeak/(float(exact[1])/(args[0]*args[0]))
+    result = []
+    for function, values, mirrors in (
+        ("ductility_demand", [demand], [mirror]),
+        ("yield_strength_for_ductility", [exact[1]], [measured[1]]),
+        ("constant_ductility_spectrum", exact[1:4], measured[1:4])):
+        inputs = [*args, *loads, fy]
+        if function == "constant_ductility_spectrum":
+            inputs[0] = float(dtype(period))
+        for index, (o, m) in enumerate(zip(values, mirrors, strict=True)):
+            scale = abs(float(o))+float(exact[4])
+            error = abs(float(m)-float(o))/(np.finfo(dtype).eps*scale)
+            k = 2**math.ceil(math.log2(max(16, 4*error)))
+            other_x = repr(float(x)) if function == "yield_strength_for_ductility" else "-"
+            result.append("\t".join(map(str, (function, "-", f"r{r}_t{t}_mu{mu}",
+                          ",".join(map(repr, inputs)), "-", index, "-", float(o), scale, k, other_x))))
+    return result
+
+
 def write(dtype: type, date: str) -> None:
-    """Write three synthetic records, measured bounds, coarse ODE checks and errors."""
+    """Write synthetic records, measured bounds, coarse ODE checks and errors."""
     lines = [(f"# gen_ductility.py 1.0; date {date}; Python {platform.python_version()}; "
-              f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; 60 dps"),
+              f"mpmath {mp.__version__}; numpy {np.__version__}; "
+              f"scipy {scipy.__version__}; 60 dps"),
              "# O: k power of two >= max(16,4*mirror error/(eps*scale)); scale=abs(o)+f0.",
-             "# Drop differing first grid intervals. X: solve_ivp at found strength; coarse 0.1 scale.",
-             "# args: omega,zeta,mu,hardening,dt,loads...; demand uses fy=f0/2.",
+             "# Drop differing grid intervals. X: solve_ivp demand at found strength, within 0.1 mu.",
+             "# args: omega (period for spectrum),zeta,mu,hardening,dt,loads...,fy (demand only).",
              "function\tmethod\tcase\targs\trecord\tindex\terror\to\tscale\tk\tx"]
     records = [[math.sin(i*.19) for i in range(81)],
                [1.0 if i < 25 else 0.0 for i in range(81)],
@@ -88,37 +124,9 @@ def write(dtype: type, date: str) -> None:
     for r, force in enumerate(records):
         for t, period in enumerate((.1, .2, .4, .8, 1.2, 2.0, 3.0)):
             for mu in (1, 2, 4, 6):
-                args = list(map(lambda v: float(dtype(v)),
-                                (2*math.pi/period, (.02, .05)[t % 2], mu, (0, .05)[r % 2], .005)))
-                loads = [float(dtype(v)) for v in force]
-                exact, interval = evaluate(args, loads, None)
-                measured, other = evaluate(args, loads, dtype)
-                if interval < 0 or interval != other:
-                    continue
-                fy = float(exact[1])
-                xpeak = max(abs(BILINEAR.continuous([*args[:2], fy, *args[3:]], loads)[:, 0]))
-                x = xpeak/(fy/(args[0]*args[0]))
-                for function, values, mirrors in (
-                    ("ductility_demand", [exact[0]], [measured[0]]),
-                    ("yield_strength_for_ductility", [exact[1]], [measured[1]]),
-                    ("constant_ductility_spectrum", exact[1:4], measured[1:4])):
-                    # Demand input strength is independently rounded, not reconstructed by Rust.
-                    input_args = [*args, *loads, float(dtype(float(exact[4])/2))]
-                    if function == "ductility_demand":
-                        params = [*args[:2], input_args[-1], *args[3:]]
-                        values = [peak(params, loads)/(mp.mpf(input_args[-1])/mp.mpf(args[0])**2)]
-                        mirrors = [max(abs(BILINEAR.mirror(params, loads, dtype)[:, 0])) /
-                                   (dtype(input_args[-1])/(dtype(args[0])*dtype(args[0])))]
-                    for index, (o, m) in enumerate(zip(values, mirrors, strict=True)):
-                        scale = abs(float(o))+float(exact[4])
-                        error = abs(float(m)-float(o))/(np.finfo(dtype).eps*scale)
-                        k = 2**math.ceil(math.log2(max(16, 4*error)))
-                        # Route X is a demand check at the found strength, stored on inverse rows.
-                        other_x = repr(x) if function == "yield_strength_for_ductility" else "-"
-                        lines.append("\t".join(map(str, (function, "-", f"r{r}_t{t}_mu{mu}",
-                                     ",".join(map(repr, input_args)), "-", index, "-",
-                                     float(o), scale, k, other_x))))
-    for function in ("ductility_demand", "yield_strength_for_ductility", "constant_ductility_spectrum"):
+                lines.extend(rows((r, t, period, mu, force), dtype))
+    for function in ("ductility_demand", "yield_strength_for_ductility",
+                     "constant_ductility_spectrum"):
         for label, pos, value, error in (("bad_mu", 2, .5, "mu"),
                                         ("bad_h", 3, 1.1, "hardening"),
                                         ("bad_dt", 4, 0, "dt")):
