@@ -292,6 +292,20 @@ fn buffer<T>(factors: &[usize], name: &'static str) -> Result<usize, Fail<T>> {
             })
         })
 }
+macro_rules! view {
+    ($p:ident) => {{
+        // SAFETY: boundary checked nonnull; caller guarantees one aligned readable value.
+        unsafe { &*$p }
+    }};
+    ($p:ident, $n:expr) => {{
+        // SAFETY: boundary checked nonnull and size; caller guarantees aligned readable memory.
+        unsafe { core::slice::from_raw_parts($p, $n) }
+    }};
+    (mut $p:ident, $n:expr) => {{
+        // SAFETY: boundary checked nonnull and size; caller guarantees aligned exclusive writable memory.
+        unsafe { core::slice::from_raw_parts_mut($p, $n) }
+    }};
+}
 unsafe fn history<T: Float>(
     sys: *const RmDynamicsSdof<T>,
     p: *const T,
@@ -305,16 +319,8 @@ unsafe fn history<T: Float>(
     not_null(init, "init")?;
     not_null(out, "out")?;
     buffer::<T>(&[n, 3], "n")?;
-    // SAFETY: checked nonnull pointers and sizes; the caller guarantees validity and no output overlap.
-    unsafe {
-        let sys = build(&*sys)?;
-        f(
-            &sys,
-            core::slice::from_raw_parts(p, n),
-            *init,
-            core::slice::from_raw_parts_mut(out, n),
-        )?;
-    }
+    let sys = build(view!(sys))?;
+    f(&sys, view!(p, n), *view!(init), view!(mut out, n))?;
     Ok(())
 }
 unsafe fn newmark<T: Float>(
@@ -375,11 +381,10 @@ unsafe fn peak<T: Float>(
     not_null(p, "p")?;
     not_null(out, "out")?;
     buffer::<T>(&[n], "n")?;
-    // SAFETY: checked nonnull pointers and size; caller guarantees valid, disjoint output memory.
+    let sys = build(view!(sys))?;
+    let result = ricemath_dynamics::piecewise_peak(&sys, dt, view!(p, n))?;
+    // SAFETY: caller guarantees one aligned writable result, disjoint from inputs.
     unsafe {
-        let sys = build(&*sys)?;
-        let result =
-            ricemath_dynamics::piecewise_peak(&sys, dt, core::slice::from_raw_parts(p, n))?;
         out.write(result);
     }
     Ok(())
@@ -398,16 +403,13 @@ unsafe fn spectrum<T: Float>(
     not_null(out, "out")?;
     buffer::<T>(&[ag_len], "ag_len")?;
     buffer::<T>(&[periods_len, 3], "periods_len")?;
-    // SAFETY: checked nonnull pointers and sizes; caller guarantees valid, disjoint output memory.
-    unsafe {
-        ricemath_dynamics::response_spectrum(
-            core::slice::from_raw_parts(ag, ag_len),
-            dt,
-            zeta,
-            core::slice::from_raw_parts(periods, periods_len),
-            core::slice::from_raw_parts_mut(out, periods_len),
-        )?;
-    }
+    ricemath_dynamics::response_spectrum(
+        view!(ag, ag_len),
+        dt,
+        zeta,
+        view!(periods, periods_len),
+        view!(mut out, periods_len),
+    )?;
     Ok(())
 }
 unsafe fn modes<T: Float>(
@@ -425,17 +427,14 @@ unsafe fn modes<T: Float>(
     not_null(work, "work")?;
     let nw = buffer::<T>(&[n, n, 3], "n")?;
     let nn = nw / 3;
-    // SAFETY: checked nonnull pointers and sizes; caller guarantees valid, mutually disjoint outputs.
-    unsafe {
-        ricemath_dynamics::modes(
-            core::slice::from_raw_parts(k, nn),
-            core::slice::from_raw_parts(m, nn),
-            n,
-            core::slice::from_raw_parts_mut(omega2, n),
-            core::slice::from_raw_parts_mut(phi, nn),
-            core::slice::from_raw_parts_mut(work, nw),
-        )?;
-    }
+    ricemath_dynamics::modes(
+        view!(k, nn),
+        view!(m, nn),
+        n,
+        view!(mut omega2, n),
+        view!(mut phi, nn),
+        view!(mut work, nw),
+    )?;
     Ok(())
 }
 unsafe fn participation<T: Float>(
@@ -450,14 +449,9 @@ unsafe fn participation<T: Float>(
     not_null(iota, "iota")?;
     not_null(out, "out")?;
     let nn = buffer::<T>(&[n, n], "n")?;
-    // SAFETY: checked nonnull pointers and sizes; caller guarantees valid, disjoint output memory.
+    let result = modal::participation(view!(m, nn), n, view!(phi, n), view!(iota, n))?;
+    // SAFETY: caller guarantees one aligned writable result, disjoint from inputs.
     unsafe {
-        let result = modal::participation(
-            core::slice::from_raw_parts(m, nn),
-            n,
-            core::slice::from_raw_parts(phi, n),
-            core::slice::from_raw_parts(iota, n),
-        )?;
         out.write(result);
     }
     Ok(())
@@ -466,9 +460,10 @@ unsafe fn srss<T: Float>(r: *const T, n: usize, out: *mut T) -> Result<(), Fail<
     not_null(r, "r")?;
     not_null(out, "out")?;
     buffer::<T>(&[n], "n")?;
-    // SAFETY: checked nonnull pointers and size; caller guarantees valid, disjoint output memory.
+    let result = modal::srss(view!(r, n))?;
+    // SAFETY: caller guarantees one aligned writable result, disjoint from inputs.
     unsafe {
-        out.write(modal::srss(core::slice::from_raw_parts(r, n))?);
+        out.write(result);
     }
     Ok(())
 }
@@ -485,13 +480,9 @@ unsafe fn cqc<T: Float>(
     not_null(out, "out")?;
     buffer::<T>(&[r_len], "r_len")?;
     buffer::<T>(&[omega_len], "omega_len")?;
-    // SAFETY: checked nonnull pointers and sizes; caller guarantees valid, disjoint output memory.
+    let result = modal::cqc(view!(r, r_len), view!(omega, omega_len), zeta)?;
+    // SAFETY: caller guarantees one aligned writable result, disjoint from inputs.
     unsafe {
-        let result = modal::cqc(
-            core::slice::from_raw_parts(r, r_len),
-            core::slice::from_raw_parts(omega, omega_len),
-            zeta,
-        )?;
         out.write(result);
     }
     Ok(())
@@ -523,11 +514,11 @@ general! { "Newmark: p has n samples; init is [u0,v0]; out has n rows [u,v,a] in
 general! { "Central difference: p has n samples; init is [u0,v0]; out has n rows [u,v,a] in sample order.", rm_dynamics_central_difference, rm_dynamics_central_difference_f32, central, (sys: sdof_in, dt: real, p: slice, n: len, init: pair_in, out: rows_out) }
 general! { "Exact steps: p has n samples; init is [u0,v0]; out has n rows [u,v,a] in sample order.", rm_dynamics_piecewise_exact, rm_dynamics_piecewise_exact_f32, exact, (sys: sdof_in, dt: real, p: slice, n: len, init: pair_in, out: rows_out) }
 general! { "Peak: p has n samples in time order; out holds one peak displacement.", rm_dynamics_piecewise_peak, rm_dynamics_piecewise_peak_f32, peak, (sys: sdof_in, dt: real, p: slice, n: len, out: real_out) }
-general! { "Spectrum: ag has ag_len time samples; periods has periods_len values; out has periods_len rows [SD,PSV,PSA] in period order. Earlier rows remain written if a later computed omega overflows.", rm_dynamics_response_spectrum, rm_dynamics_response_spectrum_f32, spectrum, (ag: slice, ag_len: len, dt: real, zeta: real, periods: slice, periods_len: len, out: rows_out) }
-general! { "Modes: k,m are row-major n by n; omega2 holds n rising eigenvalues; phi holds n by n values, mode-major; work holds 3 n n scratch values. Work may change on NotPositiveDefinite or NotConverged.", rm_dynamics_modes, rm_dynamics_modes_f32, modes, (k: slice, m: slice, n: len, omega2: slice_out, phi: slice_out, work: slice_out) }
+general! { "Spectrum: ag has `ag_len` time samples; periods has `periods_len` values; out has `periods_len` rows [SD,PSV,PSA] in period order. Earlier rows remain written if a later computed omega overflows.", rm_dynamics_response_spectrum, rm_dynamics_response_spectrum_f32, spectrum, (ag: slice, ag_len: len, dt: real, zeta: real, periods: slice, periods_len: len, out: rows_out) }
+general! { "Modes: k,m are row-major n by n; omega2 holds n rising eigenvalues; phi holds n by n values, mode-major; work holds 3 n n scratch values. Work may change on `NotPositiveDefinite` or `NotConverged`.", rm_dynamics_modes, rm_dynamics_modes_f32, modes, (k: slice, m: slice, n: len, omega2: slice_out, phi: slice_out, work: slice_out) }
 general! { "Participation: m is row-major n by n; phi,iota hold n components in DOF order; out is [gamma,effective mass].", rm_dynamics_participation, rm_dynamics_participation_f32, participation, (m: slice, n: len, phi: slice, iota: slice, out: pair_out) }
 general! { "SRSS: r holds n responses in mode order; out holds one combined response.", rm_dynamics_srss, rm_dynamics_srss_f32, srss, (r: slice, n: len, out: real_out) }
-general! { "CQC: r holds r_len responses and omega holds omega_len frequencies in matching mode order; out holds one combined response.", rm_dynamics_cqc, rm_dynamics_cqc_f32, cqc, (r: slice, r_len: len, omega: slice, omega_len: len, zeta: real, out: real_out) }
+general! { "CQC: r holds `r_len` responses and omega holds `omega_len` frequencies in matching mode order; out holds one combined response.", rm_dynamics_cqc, rm_dynamics_cqc_f32, cqc, (r: slice, r_len: len, omega: slice, omega_len: len, zeta: real, out: real_out) }
 /// Returns the scratch length 3 n n, or zero if that product does not fit in usize.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_dynamics_modes_work_len(n: usize) -> usize {
@@ -1058,6 +1049,22 @@ mod tests {
                     slice_check! { $spectrum, (L.as_ptr(), 8, 0.01, 0.05, core::ptr::null(), 1), [[99.0; 3]; 1], 1285 }
                     check! { $srss, (core::ptr::null(), 0), 261, 99.0 }
                     assert_eq!(call!($srss(core::ptr::null(), 0, core::ptr::null_mut(), core::ptr::null_mut())), 261);
+                }
+                #[test]
+                fn overflow_lengths_and_partial_spectrum() {
+                    let mut d = dirty_detail();
+                    let mut out = [[99.0; 3]; 2];
+                    assert_eq!(call!($spectrum(L.as_ptr(), usize::MAX, 0.01, 0.05, L.as_ptr(), usize::MAX, out.as_mut_ptr(), &raw mut d)), 513);
+                    check_text(d.field, "ag_len");
+                    check_text(d.reason, "the buffer size does not fit in isize");
+                    assert_eq!(call!($spectrum(L.as_ptr(), 8, 0.01, 0.05, L.as_ptr(), usize::MAX, out.as_mut_ptr(), &raw mut d)), 1537);
+                    check_text(d.field, "periods_len");
+                    assert_eq!(out, [[99.0; 3]; 2]);
+                    let mut expected = [[0.0; 3]; 1];
+                    ricemath_dynamics::response_spectrum(&L, 0.01, 0.05, &[0.1], &mut expected).unwrap();
+                    assert_eq!(call!($spectrum(L.as_ptr(), 8, 0.01, 0.05, [0.1, <$t>::from_bits(1)].as_ptr(), 2, out.as_mut_ptr(), &raw mut d)), 1);
+                    assert_eq!(out[0].map(<$t>::to_bits), expected[0].map(<$t>::to_bits));
+                    assert_eq!(out[1], [99.0; 3]);
                 }
                 #[test]
                 fn slice_error_details() {
