@@ -17,16 +17,10 @@ func TestReplaySdofFreeResponseCentralDifference(t *testing.T) {
 
 func replayPart2[T Float](t *testing.T) {
 	t.Helper()
-	functions := map[string]func(*replayCase[T]) ([]T, error){
-		"sdof mks": func(c *replayCase[T]) ([]T, error) {
-			return systemValues(SdofFromMassStiffness(c.arg(0), c.arg(1), c.arg(2)))
-		},
-		"sdof period":     func(c *replayCase[T]) ([]T, error) { return systemValues(SdofFromPeriod(c.arg(0), c.arg(1))) },
-		"free_response -": freeCase[T](FreeResponse[T]), "central_difference -": centralCase[T](CentralDifference[T]),
-	}
+	functions := map[string]any{"sdof mks": SdofFromMassStiffness[T], "sdof period": SdofFromPeriod[T], "free_response -": FreeResponse[T], "central_difference -": CentralDifference[T]}
 	for key, f := range functions {
 		names := strings.Fields(key)
-		r := replay(t.Errorf, names[0], names[1], f)
+		r := replay[T](t.Errorf, names[0], names[1], f)
 		t.Logf("%s: %+v", key, r)
 		want := map[string][2]int{"sdof mks": {36, 4}, "sdof period": {6, 2}, "free_response -": {605, 5}, "central_difference -": {129, 3}}[key]
 		require(t, [2]int{r.rows, r.errorRows} == want && (names[0] != "free_response" || r.xRows == 600), r)
@@ -101,10 +95,10 @@ func TestReplayRejectsWrongResults(t *testing.T) {
 		message, calls := "", 0
 		capture := func(f string, a ...any) { message = fmt.Sprintf(f, a...); calls++ }
 		name := selectValue("absent", "free_response", factor == 1)
-		replay(capture, name, "-", freeCase(func(s *Sdof[float64], u, v, at float64) ([3]float64, error) {
+		replay[float64](capture, name, "-", func(s *Sdof[float64], u, v, at float64) ([3]float64, error) {
 			o, e := FreeResponse(s, u, v, at)
 			return [3]float64{o[0] * factor, o[1] * factor, o[2] * factor}, e
-		}))
+		})
 		require(t, calls == 1 && strings.HasPrefix(message, "failed rows"), message)
 	}
 }

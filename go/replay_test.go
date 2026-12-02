@@ -67,6 +67,7 @@ func readReplay[T Float]() []replayCase[T] {
 		o, k := number(r[7]), number(r[9])
 		demand(selectValue(k >= 16 && number(r[8]) > 0 && isFinite(o), isNaN(o) && isNaN(k) && r[10] == "-", r[6] == "-"), "bad fixture bound/error row")
 		demand(r[4] == "-" || len(c.rec) > 0, "no record "+r[4])
+		_, _, _ = c.args(1), c.arg(0), c.record(c.count(0))
 		cases = append(cases, c)
 	}
 	return cases
@@ -79,7 +80,7 @@ func errorMatches(want string, e error) bool {
 
 // replay preserves O: |y-o| <= k*eps*scale and X: |y-x| <= bound+|x-o|.
 // Closures return whole vectors; one diagnostic collects every failed row/check.
-func replay[T Float](errorf func(string, ...any), function, method string, f func(*replayCase[T]) ([]T, error)) replayReport {
+func replay[T Float](errorf func(string, ...any), function, method string, f any) replayReport {
 	var report replayReport
 	var failures []string
 	check := func(ok bool, at, message string) {
@@ -95,7 +96,7 @@ func replay[T Float](errorf func(string, ...any), function, method string, f fun
 		}
 		report.rows++
 		at := strings.Join(r[:3], " ") + " record=" + r[4] + " index=" + r[5]
-		values, e := f(&c)
+		values, e := callCase[T](&c, f)
 		if r[6] != "-" {
 			report.errorRows++
 			check(errorMatches(r[6], e), at, fmt.Sprintf("want %s, got %v", r[6], e))
@@ -124,32 +125,35 @@ func replay[T Float](errorf func(string, ...any), function, method string, f fun
 	return report
 }
 
-func freeCase[T Float](f func(*Sdof[T], T, T, T) ([3]T, error)) func(*replayCase[T]) ([]T, error) {
-	return responseCase(f, nil)
-}
-
-func centralCase[T Float](f func(*Sdof[T], T, []T, [2]T, [][3]T) error) func(*replayCase[T]) ([]T, error) {
-	return responseCase(nil, f)
-}
-
-func responseCase[T Float](free func(*Sdof[T], T, T, T) ([3]T, error), central func(*Sdof[T], T, []T, [2]T, [][3]T) error) func(*replayCase[T]) ([]T, error) {
-	return func(c *replayCase[T]) ([]T, error) {
-		s, e := NewSdof(c.arg(0), c.arg(1))
-		if e != nil {
-			return nil, e
-		}
-		if free != nil {
-			out, err := free(s, c.arg(2), c.arg(3), c.arg(4))
-			return out[:], err
-		}
+// callCase adapts constructors, scalar responses and sampled histories to whole vectors.
+func callCase[T Float](c *replayCase[T], function any) ([]T, error) {
+	switch f := function.(type) {
+	case func(T, T) (*Sdof[T], error):
+		return systemValues(f(c.arg(0), c.arg(1)))
+	case func(T, T, T) (*Sdof[T], error):
+		return systemValues(f(c.arg(0), c.arg(1), c.arg(2)))
+	case func(*replayCase[T]) ([]T, error):
+		return f(c)
+	}
+	s, e := NewSdof(c.arg(0), c.arg(1))
+	if e != nil {
+		return nil, e
+	}
+	switch f := function.(type) {
+	case func(*Sdof[T], T, T, T) ([3]T, error):
+		out, err := f(s, c.arg(2), c.arg(3), c.arg(4))
+		return out[:], err
+	case func(*Sdof[T], T, []T, [2]T, [][3]T) error:
 		n := c.count(5)
 		out := make([][3]T, selectValue(max(0, n-1), n, c.short()))
-		e = central(s, c.arg(2), c.record(n), [2]T{c.arg(3), c.arg(4)}, out)
+		e = f(s, c.arg(2), c.record(n), [2]T{c.arg(3), c.arg(4)}, out)
 		var flat []T
 		for _, row := range out {
 			flat = append(flat, row[:]...)
 		}
 		return flat, e
+	default:
+		panic("unsupported replay argument shape")
 	}
 }
 
