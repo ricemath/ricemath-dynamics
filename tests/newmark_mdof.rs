@@ -42,18 +42,12 @@ fn oracle_rows_and_errors() {
                 assert!((y - number(10)).abs() <= bound + (number(10) - o).abs());
             } else {
                 counts[1] += 1;
-                let (variant, value) = f[6].split_once(':').unwrap();
-                assert!(
-                    match got {
-                        Err(Error::InvalidInput { name, .. }) =>
-                            variant == "InvalidInput" && name == value,
-                        Err(Error::NotPositiveDefinite { column }) =>
-                            variant == "NotPositiveDefinite" && column.to_string() == value,
-                        _ => false,
-                    },
-                    "{}",
-                    f[2]
-                );
+                let error = match got.unwrap_err() {
+                    Error::InvalidInput { name, .. } => format!("InvalidInput:{name}"),
+                    Error::NotPositiveDefinite { column } => format!("NotPositiveDefinite:{column}"),
+                    other => panic!("unexpected {other:?}"),
+                };
+                assert_eq!(error, f[6], "{}", f[2]);
             }
         }
         assert_eq!(counts, [396, 19]);
