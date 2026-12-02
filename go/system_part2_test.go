@@ -30,6 +30,14 @@ func replayPart2[T Float](t *testing.T) {
 func TestSdofConstructorsAndChecks(t *testing.T) {
 	s := must(SdofFromPeriod(0.5, 0.05))
 	require(t, s.Omega == 4*math.Pi && math.Abs(s.Period()-0.5) < 1e-16 && *must(NewSdof(s.Omega, s.Zeta)) == *s, s)
+	for _, e := range []error{errorOnly(NewSdof(0.0, 0.1)), errorOnly(NewSdof(float32(1), -0.1)), errorOnly(SdofFromPeriod(math.NaN(), 0))} {
+		require(t, errors.Is(e, ErrInvalidInput), e)
+	}
+	m := must(SdofFromMassStiffness(1.0, 4.0, 2.0))
+	require(t, m.Omega == 2 && m.Zeta == 0.5, m)
+	for _, v := range [][2]float64{{0.6, 1.6}, {1, 0}, {3, 0}} {
+		require(t, math.Abs(must(NewSdof(2, v[0])).DampedOmega()-v[1]) < 1e-15, v)
+	}
 }
 
 func TestFreeResponseEnergyContinuityAndBranches(t *testing.T) {
@@ -54,6 +62,9 @@ func TestFreeResponseEnergyContinuityAndBranches(t *testing.T) {
 	}
 	o := must(FreeResponse(&Sdof[float32]{3, 1}, 2, 0, 0))
 	require(t, o == [3]float32{2, 0, -18} && math.Float32bits(o[1]) == 0, o)
+	for _, a := range [][3]float64{{math.NaN(), 0, 1}, {0, math.Inf(1), 1}, {0, 0, -1}} {
+		require(t, errorOnly(FreeResponse(s, a[0], a[1], a[2])) != nil, a)
+	}
 }
 
 func TestCentralDifferenceStaticDeflection(t *testing.T) {
@@ -74,6 +85,7 @@ func centralChecks[T Float](t *testing.T) {
 	for _, bad := range []T{0, -1, nan, inf, -inf} {
 		require(t, errorMatches("InvalidInput:dt", CentralDifference(s, bad, nil, [2]T{nan, nan}, nil)), bad)
 	}
+	require(t, errorMatches("InvalidInput:p", CentralDifference(s, 1, nil, [2]T{nan, 0}, out)), "empty p before init")
 	for name, e := range map[string]error{
 		"p":   CentralDifference(s, 1, []T{0, nan}, [2]T{nan, nan}, nil),
 		"u0":  CentralDifference(s, 1, p, [2]T{nan, nan}, nil),
@@ -115,4 +127,13 @@ func systemValues[T Float](s *Sdof[T], e error) ([]T, error) {
 		return nil, e
 	}
 	return []T{s.Omega, s.Zeta, s.Period(), s.DampedOmega()}, nil
+}
+
+func errorOnly[V any](_ V, e error) error { return e }
+func TestReplayFloatHelpers(t *testing.T) {
+	require(t, fromU32[float32](16777217) == 16777216 && toF64(float32(0.5)) == 0.5 && ln(1.0) == 0 && atan2(0.0, 1.0) == 0 && hypot(float32(3), 4) == 5, "float wrappers")
+	n, neg := math.NaN(), math.Copysign(0, -1)
+	require(t, fmin(1.0, 2.0) == 1 && fmax(1.0, 2.0) == 2 && fmin(n, 1) == 1 && fmax(n, 1) == 1 && isNaN(fmin(1, n)) && isNaN(fmax(1, n)) && math.Signbit(fmin(0.0, neg)) && !math.Signbit(abs(neg)), "comparison bits")
+	c := replayCase[float32]{raw: []float64{16777217, -1, 0.5, n, math.Inf(1)}}
+	require(t, c.count(0) == 16777217 && c.count(1) == 0 && c.count(2) == 0 && c.count(3) == 0 && c.count(4) == 0 && c.count(5) == 0, "raw counts")
 }
