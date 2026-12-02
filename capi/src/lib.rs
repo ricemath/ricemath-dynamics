@@ -369,6 +369,7 @@ mod tests {
         }};
     }
     macro_rules! bits {
+        (rows, $v:expr) => { $v.map(|r| r.map(|x| x.to_bits())) };
         (real, $v:expr) => {
             [$v.to_bits()]
         };
@@ -712,4 +713,112 @@ mod tests {
             }
         });
     }
+    macro_rules! slice_check {
+        ($f:ident, ($($arg:expr),*), $marker:expr, $expected:expr, $kind:ident) => {{
+            let mut out = $marker;
+            assert_eq!(call!($f($($arg,)* out.as_mut_ptr(), core::ptr::null_mut())), 0);
+            assert_eq!(bits!($kind, out), bits!($kind, $expected));
+        }};
+        ($f:ident, ($($arg:expr),*), $marker:expr, $code:literal) => {{
+            let mut out = $marker;
+            assert_eq!(call!($f($($arg,)* out.as_mut_ptr(), core::ptr::null_mut())), $code);
+            assert_eq!(out, $marker);
+        }};
+    }
+    macro_rules! slices_precision {
+        ($module:ident, $t:ty, $new:ident, $central:ident, $exact:ident, $peak:ident, $spectrum:ident, $modes:ident, $part:ident, $srss:ident, $cqc:ident) => {
+            mod $module {
+                use super::*;
+                const S: RmDynamicsSdof<$t> = RmDynamicsSdof { omega: 6.25, zeta: 0.05 };
+                const L: [$t; 8] = [0.0, 1.0, 0.0, -1.0, 0.0, 1.0, 0.0, -1.0];
+                const K: [$t; 4] = [2.0, -1.0, -1.0, 1.0];
+                const M: [$t; 4] = [1.0, 0.0, 0.0, 1.0];
+                #[test]
+                fn slice_bits_match_core() {
+                    let sys = build(&S).unwrap();
+                    let mut expected = [[0.0; 3]; 8];
+                    ricemath_dynamics::newmark(&sys, 0.5, 0.25, 0.01, &L, [0.1, 0.0], &mut expected).unwrap();
+                    slice_check! { $new, (&S, 0.5, 0.25, 0.01, L.as_ptr(), 8, &[0.1, 0.0]), [[99.0; 3]; 8], expected, rows }
+                    ricemath_dynamics::central_difference(&sys, 0.01, &L, [0.1, 0.0], &mut expected).unwrap();
+                    slice_check! { $central, (&S, 0.01, L.as_ptr(), 8, &[0.1, 0.0]), [[99.0; 3]; 8], expected, rows }
+                    ricemath_dynamics::piecewise_exact(&sys, 0.01, &L, [0.1, 0.0], &mut expected).unwrap();
+                    slice_check! { $exact, (&S, 0.01, L.as_ptr(), 8, &[0.1, 0.0]), [[99.0; 3]; 8], expected, rows }
+                    check! { $peak, (&S, 0.01, L.as_ptr(), 8), ricemath_dynamics::piecewise_peak(&sys, 0.01, &L).unwrap(), 99.0, real }
+                    let periods = [0.1, 0.5];
+                    let mut spectrum = [[0.0; 3]; 2];
+                    ricemath_dynamics::response_spectrum(&L, 0.01, 0.05, &periods, &mut spectrum).unwrap();
+                    slice_check! { $spectrum, (L.as_ptr(), 8, 0.01, 0.05, periods.as_ptr(), 2), [[99.0; 3]; 2], spectrum, rows }
+                    check! { $part, ([2.0, 0.0, 0.0, 1.0].as_ptr(), 2, [0.5, 0.5].as_ptr(), [1.0, 1.0].as_ptr()), modal::participation::<$t>(&[2.0, 0.0, 0.0, 1.0], 2, &[0.5, 0.5], &[1.0, 1.0]).unwrap(), [99.0; 2], array }
+                    check! { $srss, ([3.0, 4.0].as_ptr(), 2), modal::srss::<$t>(&[3.0, 4.0]).unwrap(), 99.0, real }
+                    check! { $cqc, ([1.0, 0.5].as_ptr(), 2, [1.0, 2.0].as_ptr(), 2, 0.05), modal::cqc::<$t>(&[1.0, 0.5], &[1.0, 2.0], 0.05).unwrap(), 99.0, real }
+                    let (mut e, mut phi, mut work) = ([99.0; 2], [99.0; 4], [0.0; 12]);
+                    let (mut ce, mut cp, mut cw) = (e, phi, work);
+                    ricemath_dynamics::modes(&K, &M, 2, &mut ce, &mut cp, &mut cw).unwrap();
+                    assert_eq!(call!($modes(K.as_ptr(), M.as_ptr(), 2, e.as_mut_ptr(), phi.as_mut_ptr(), work.as_mut_ptr(), core::ptr::null_mut())), 0);
+                    assert_eq!(e.map(<$t>::to_bits), ce.map(<$t>::to_bits));
+                    assert_eq!(phi.map(<$t>::to_bits), cp.map(<$t>::to_bits));
+                }
+                #[test]
+                fn slice_codes_and_nulls() {
+                    let bad = RmDynamicsSdof { zeta: -1.0, ..S };
+                    let unstable = RmDynamicsSdof { omega: 400.0, ..S };
+                    slice_check! { $new, (&S, -1.0, 0.25, 0.01, L.as_ptr(), 8, &[0.1, 0.0]), [[99.0; 3]; 8], 513 }
+                    slice_check! { $new, (&S, 0.5, 0.25, 0.01, L.as_ptr(), 0, &[0.1, 0.0]), [[99.0; 3]; 8], 1281 }
+                    slice_check! { $new, (&S, 0.5, 0.25, 0.01, L.as_ptr(), 8, &[<$t>::NAN, 0.0]), [[99.0; 3]; 8], 1793 }
+                    slice_check! { $new, (&bad, 0.5, 0.25, 0.01, L.as_ptr(), 8, &[0.1, 0.0]), [[99.0; 3]; 8], 257 }
+                    slice_check! { $central, (&unstable, 0.01, L.as_ptr(), 8, &[0.1, 0.0]), [[99.0; 3]; 8], 2 }
+                    slice_check! { $central, (&S, 0.01, L.as_ptr(), 8, &[0.0, <$t>::INFINITY]), [[99.0; 3]; 8], 1281 }
+                    check! { $peak, (&S, 0.01, L.as_ptr(), 0), 769, 99.0 }
+                    slice_check! { $spectrum, (L.as_ptr(), 8, 0.01, -1.0, [0.1].as_ptr(), 1), [[99.0; 3]; 1], 1025 }
+                    slice_check! { $spectrum, (L.as_ptr(), 8, 0.01, 0.05, [0.0].as_ptr(), 1), [[99.0; 3]; 1], 1281 }
+                    slice_check! { $spectrum, (L.as_ptr(), 8, 0.01, 0.05, [<$t>::from_bits(1)].as_ptr(), 1), [[99.0; 3]; 1], 1 }
+                    check! { $part, (M.as_ptr(), 0, L.as_ptr(), L.as_ptr()), 513, [99.0; 2] }
+                    check! { $part, (M.as_ptr(), 2, [0.0, 0.0].as_ptr(), L.as_ptr()), 769, [99.0; 2] }
+                    check! { $srss, (L.as_ptr(), 0), 257, 99.0 }
+                    check! { $srss, (L.as_ptr(), usize::MAX), 513, 99.0 }
+                    check! { $cqc, (L.as_ptr(), 2, L.as_ptr(), 1, 0.05), 769, 99.0 }
+                    slice_check! { $new, (core::ptr::null(), 0.5, 0.25, 0.01, L.as_ptr(), 8, &[0.0, 0.0]), [[99.0; 3]; 8], 261 }
+                    for n in [0, 8] {
+                        slice_check! { $new, (&S, 0.5, 0.25, 0.01, core::ptr::null(), n, &[0.0, 0.0]), [[99.0; 3]; 8], 1285 }
+                    }
+                    slice_check! { $new, (&S, 0.5, 0.25, 0.01, L.as_ptr(), 8, core::ptr::null()), [[99.0; 3]; 8], 1797 }
+                    assert_eq!(call!($new(&S, 0.5, 0.25, 0.01, L.as_ptr(), 8, &[0.0, 0.0], core::ptr::null_mut(), core::ptr::null_mut())), 2053);
+                    slice_check! { $spectrum, (L.as_ptr(), 8, 0.01, 0.05, core::ptr::null(), 1), [[99.0; 3]; 1], 1285 }
+                    check! { $srss, (core::ptr::null(), 0), 261, 99.0 }
+                    assert_eq!(call!($srss(core::ptr::null(), 0, core::ptr::null_mut(), core::ptr::null_mut())), 261);
+                }
+                #[test]
+                fn slice_error_details() {
+                    let mut d = dirty_detail();
+                    let mut out = [[99.0; 3]; 8];
+                    let sys = RmDynamicsSdof { omega: 400.0, ..S };
+                    assert_eq!(call!($central(&sys, 0.01, L.as_ptr(), 8, &[0.0, 0.0], out.as_mut_ptr(), &raw mut d)), 2);
+                    assert_eq!(d, RmDynamicsErrorDetail { code: 2, set: RM_DYNAMICS_DETAIL_EXPECTED_VALUE, expected_value: (2.0 as $t / 400.0).to_f64(), ..EMPTY_DETAIL });
+                    assert_eq!(out, [[99.0; 3]; 8]);
+                    assert_eq!(call!($new(&S, 0.5, 0.25, 0.01, L.as_ptr(), 8, &[<$t>::NAN, 0.0], out.as_mut_ptr(), &raw mut d)), 1793);
+                    assert_eq!(d.set, 0);
+                    check_text(d.field, "u0");
+                    check_text(d.reason, "must be finite");
+                    assert_eq!(out, [[99.0; 3]; 8]);
+                    let (mut e, mut phi, mut work) = ([99.0; 2], [99.0; 4], [0.0; 12]);
+                    for (n, m, code) in [(2, [1.0, 2.0, 2.0, 1.0], 3), (0, M, 769), (usize::MAX / 2, M, 769)] {
+                        assert_eq!(call!($modes(K.as_ptr(), m.as_ptr(), n, e.as_mut_ptr(), phi.as_mut_ptr(), work.as_mut_ptr(), &raw mut d)), code);
+                        if code == 3 { assert_eq!(d, RmDynamicsErrorDetail { code: 3, set: RM_DYNAMICS_DETAIL_INDEX, index: 1, ..EMPTY_DETAIL }); }
+                        assert_eq!(call!($modes(K.as_ptr(), m.as_ptr(), n, e.as_mut_ptr(), phi.as_mut_ptr(), work.as_mut_ptr(), core::ptr::null_mut())), code);
+                        assert_eq!(e, [99.0; 2]);
+                        assert_eq!(phi, [99.0; 4]);
+                    }
+                    assert_eq!(call!($modes(K.as_ptr(), M.as_ptr(), 2, e.as_mut_ptr(), phi.as_mut_ptr(), core::ptr::null_mut(), &raw mut d)), 1541);
+                }
+            }
+        };
+    }
+    slices_precision! { slices_double, f64, rm_dynamics_newmark, rm_dynamics_central_difference, rm_dynamics_piecewise_exact, rm_dynamics_piecewise_peak, rm_dynamics_response_spectrum, rm_dynamics_modes, rm_dynamics_participation, rm_dynamics_srss, rm_dynamics_cqc }
+    slices_precision! { slices_single, f32, rm_dynamics_newmark_f32, rm_dynamics_central_difference_f32, rm_dynamics_piecewise_exact_f32, rm_dynamics_piecewise_peak_f32, rm_dynamics_response_spectrum_f32, rm_dynamics_modes_f32, rm_dynamics_participation_f32, rm_dynamics_srss_f32, rm_dynamics_cqc_f32 }
+    #[test]
+    fn checked_modes_work_length() {
+        assert_eq!(rm_dynamics_modes_work_len(3), 27);
+        assert_eq!(rm_dynamics_modes_work_len(usize::MAX), 0);
+    }
+
 }
