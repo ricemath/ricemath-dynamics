@@ -8,7 +8,7 @@ signatures: |
   pub fn energy_history<T: Float>(sys: &Sdof<T>, dt: T, ag: &[T], out: &mut [[T; 4]]) -> Result<(), Error<T>>
   pub fn input_energy_spectrum<T: Float>(ag: &[T], dt: T, zeta: T, periods: &[T], out: &mut [[T; 2]]) -> Result<(), Error<T>>
 summary: "the relative energy balance history of a system under a ground record, and the peak input energy of a record per period"
-fixture: ../data/energy.tsv input_energy_spectrum
+fixture: ../data/energy.tsv input_energy_spectrum quake_0.0_0.05
 formula: "E_K = v^2 / 2, E_S = omega^2 u^2 / 2, E_D(i) = E_D(i-1) + dt (d_(i-1) + d_i) / 2 with d = 2 zeta omega v^2, E_I(i) = E_I(i-1) - dt (ag_(i-1) v_(i-1) + ag_i v_i) / 2; spectrum row = [max E_I, sqrt(2 max E_I)]"
 range_note: "dt finite and > 0; ag not empty and finite; zeta finite and >= 0; periods finite and > 0; response from rest to the load -ag by the piecewise exact step"
 citations:

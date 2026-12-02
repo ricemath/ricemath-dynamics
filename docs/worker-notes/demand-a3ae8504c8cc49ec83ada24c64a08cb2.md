@@ -4,3 +4,5 @@ Preserve the numerical methods and acceptance criteria; validate energy and piec
 Run tools/gate.sh and record its final result before handing the work back.
 Reproduced check_specs failure: both tests/data/energy fixtures are absent; the spec path correctly resolves from tests/fixtures. Regenerate using the existing approved oracle rather than changing the spec or typing values.
 Oracle generation is running in the approved Python environment at low priority. Existing energy code and replay tests are present; neither missing fixture is ignored by git. Next run focused Rust tests and the full gate.
+Generated both fixtures: 157 rows each, no route X rows dropped. A focused test started before generation finished reproduced the missing f32 fixture compile failure; rerunning now that both files exist.
+Focused energy and piecewise suites pass (14 tests). The gate then exposed a fixture-key mismatch: the checker uses the second TSV column as its optional key. Updated energy spec to name the existing quake_0.0_0.05 spectrum case; rerunning the gate.
