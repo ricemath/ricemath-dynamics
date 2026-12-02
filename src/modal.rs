@@ -392,13 +392,12 @@ fn prefix<'a, T: Float>(
 
 /// Writes complex displacement amplitudes for a force proportional to `exp(i w t)`.
 /// Modes are mass-normalized as `phi[j*n+i]`; sums use increasing mode order.
-/// Only the first `n` output pairs are changed.
 /// # Usage
 /// Supply squared natural frequencies, modal shapes, a force vector and common damping ratio.
 /// # Errors
 /// Returns `InvalidInput`: `n` for zero; short slices; nonpositive or nonfinite `omega2`;
 /// nonfinite `phi` or `force`; negative or nonfinite `zeta` or `w`; `w` at undamped resonance.
-/// Checks follow this order. Output is unchanged on error.
+/// Checks follow this order; errors leave output unchanged; only `n` pairs are written.
 /// # Examples
 /// ```
 /// use ricemath_dynamics::modal::modal_force_frf;
@@ -424,26 +423,15 @@ pub fn modal_force_frf<T: Float>(
         n,
         gamma: force,
     };
-    check_frf(basis, zeta, w, out.len(), "force")?;
-    out.iter_mut().take(n).for_each(|v| *v = [T::ZERO; 2]);
-    for (&eigenvalue, shape) in omega2.iter().take(n).zip(phi.chunks_exact(n)) {
-        let load = shape
-            .iter()
-            .zip(force)
-            .fold(T::ZERO, |s, (&p, &f)| s + p * f);
-        add_frf(shape, load, eigenvalue, zeta, w, out);
-    }
-    Ok(())
+    run_frf(basis, zeta, w, out, false)
 }
-
 /// Writes displacement relative to the ground per unit harmonic ground acceleration.
 /// The convention is `exp(i w t)`, with `out = -sum_j phi_j gamma_j H_j`.
-/// Only the first `basis.n` output pairs are changed.
 /// # Usage
 /// Give mass-normalized modes and participation factors in the order of [`ModalBasis`].
 /// # Errors
 /// Returns `InvalidInput` in the order of [`modal_force_frf`], with `gamma` replacing `force`.
-/// Output is unchanged on error, including undamped resonance of any mode.
+/// Errors leave output unchanged; only `basis.n` pairs are written.
 /// # Examples
 /// ```
 /// use ricemath_dynamics::modal::{ModalBasis, modal_ground_frf};
@@ -461,27 +449,16 @@ pub fn modal_ground_frf<T: Float>(
     w: T,
     out: &mut [[T; 2]],
 ) -> Result<(), Error<T>> {
-    check_frf(basis, zeta, w, out.len(), "gamma")?;
-    out.iter_mut().take(basis.n).for_each(|v| *v = [T::ZERO; 2]);
-    for ((&eigenvalue, shape), &gamma) in basis
-        .omega2
-        .iter()
-        .take(basis.n)
-        .zip(basis.phi.chunks_exact(basis.n))
-        .zip(basis.gamma)
-    {
-        add_frf(shape, -gamma, eigenvalue, zeta, w, out);
-    }
-    Ok(())
+    run_frf(basis, zeta, w, out, true)
 }
-
-fn check_frf<T: Float>(
+fn run_frf<T: Float>(
     b: ModalBasis<'_, T>,
     z: T,
     w: T,
-    len: usize,
-    load: &'static str,
+    out: &mut [[T; 2]],
+    ground: bool,
 ) -> Result<(), Error<T>> {
+    let load = if ground { "gamma" } else { "force" };
     if b.n == 0 {
         return Err(invalid("n", "must be at least 1"));
     }
@@ -491,7 +468,7 @@ fn check_frf<T: Float>(
     let omega2 = prefix("omega2", b.omega2, b.n)?;
     let phi = prefix("phi", b.phi, nn)?;
     let gamma = prefix(load, b.gamma, b.n)?;
-    if len < b.n {
+    if out.len() < b.n {
         return Err(invalid("out", "slice too short"));
     }
     for &v in omega2 {
@@ -515,17 +492,25 @@ fn check_frf<T: Float>(
             "undamped resonance has no finite steady state",
         ));
     }
-    Ok(())
-}
-
-fn add_frf<T: Float>(shape: &[T], load: T, eigenvalue: T, z: T, w: T, out: &mut [[T; 2]]) {
-    let wj = eigenvalue.sqrt();
-    let d = (wj - w) * (wj + w);
-    let q = T::TWO * z * wj * w;
-    let s = T::ONE / d.hypot(q);
-    let (re, im) = (d * s * s, -q * s * s);
-    for (&p, [real, imag]) in shape.iter().zip(out) {
-        *real = *real + p * load * re;
-        *imag = *imag + p * load * im;
+    out.iter_mut().take(b.n).for_each(|v| *v = [T::ZERO; 2]);
+    for ((&eigenvalue, shape), &gamma) in omega2.iter().zip(phi.chunks_exact(b.n)).zip(gamma) {
+        let load = if ground {
+            -gamma
+        } else {
+            shape
+                .iter()
+                .zip(b.gamma)
+                .fold(T::ZERO, |s, (&p, &f)| s + p * f)
+        };
+        let wj = eigenvalue.sqrt();
+        let d = (wj - w) * (wj + w);
+        let q = T::TWO * z * wj * w;
+        let s = T::ONE / d.hypot(q);
+        let (re, im) = (d * s * s, -q * s * s);
+        for (&p, [real, imag]) in shape.iter().zip(out.iter_mut()) {
+            *real = *real + p * load * re;
+            *imag = *imag + p * load * im;
+        }
     }
+    Ok(())
 }
