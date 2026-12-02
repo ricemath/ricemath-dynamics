@@ -12,47 +12,19 @@ mp, np, scipy, solve_ivp = helpers.mp, helpers.np, helpers.scipy, helpers.solve_
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
-def dot(a: list, b: list) -> object:
-    """Sum products in ascending order."""
-    return sum((x*y for x, y in zip(a, b, strict=True)), 0)
-
-
-def solve(a: list, rhs: list, dtype: type | None) -> list:
-    """Independent Cholesky oracle or scalar rounded Cholesky mirror."""
-    if dtype is None:
-        return list(mp.cholesky_solve(mp.matrix(a), mp.matrix(rhs)))
-    n, x = len(a), rhs.copy()
-    lower = [[dtype(0)]*n for _ in a]
-    for j in range(n):
-        for i in range(j, n):
-            z = a[i][j]-dot(lower[i][:j], lower[j][:j])
-            lower[i][j] = dtype(np.sqrt(z)) if i == j else z/lower[j][j]
-    for backward in (False, True):
-        for r in range(n):
-            i = n-1-r if backward else r
-            terms = ((lower[j][i]*x[j] for j in range(i+1, n)) if backward
-                     else (lower[i][j]*x[j] for j in range(i)))
-            x[i] = (x[i]-sum(terms, 0))/lower[i][i]
-    return x
-
-
-
 def history(system: tuple, inputs: tuple, dtype: type | None = None) -> np.ndarray:
     """Apply the recurrence at 60 digits or with rounded scalar operations."""
     f = mp.mpf if dtype is None else dtype
     m, c, k = (np.array([[f(x) for x in row] for row in a]) for a in system)
     dt, p, u, v = inputs
     dt, u, v = f(dt), np.array(list(map(f, u))), np.array(list(map(f, v)))
-    n = len(u)
     b, d, e = f(4)/(dt*dt), f(4)/dt, f(2)/dt
-    a = np.array(solve(m, [f(p[0][i])-dot(c[i], v)-dot(k[i], u) for i in range(n)], dtype))
+    solve = (lambda a, b: np.array(list(mp.cholesky_solve(mp.matrix(a.tolist()), mp.matrix(b.tolist()))))
+             if dtype is None else np.linalg.solve(a, b))
+    a = solve(m, np.array(list(map(f, p[0])))-c@v-k@u)
     kh, out = k+e*c+b*m, [np.r_[u, v, a]]
     for load in p[1:]:
-        rhs = list(map(f, load))
-        for i in range(n):
-            for j in range(n):
-                rhs[i] = rhs[i]+m[i][j]*(b*u[j]+d*v[j]+a[j])+c[i][j]*(e*u[j]+v[j])
-        un = np.array(solve(kh, rhs, dtype))
+        un = solve(kh, np.array(list(map(f, load)))+m@(b*u+d*v+a)+c@(e*u+v))
         vn, a = e*(un-u)-v, b*(un-u)-d*v-a
         u, v = un, vn
         out.append(np.r_[u, v, a])

@@ -6,16 +6,8 @@ fn compute<T: Float>(inputs: [&[T]; 6], dt: T, sizes: [usize; 3]) -> Result<Vec<
     let [m, c, k, u, v, p] = inputs;
     let [n, w, o] = sizes;
     let (mut work, mut out) = (vec![T::ZERO; w], vec![T::ONE; o]);
-    let f = newmark_mdof;
-    let result = f(
-        MdofMatrices { m, c, k },
-        n,
-        dt,
-        p,
-        [u, v],
-        &mut work,
-        &mut out,
-    );
+    let (s, init, w, o) = (MdofMatrices { m, c, k }, [u, v], &mut work, &mut out);
+    let result = newmark_mdof(s, n, dt, p, init, w, o);
     if result.is_err() {
         assert!(out.iter().all(|&x| x == T::ONE));
     }
@@ -72,16 +64,9 @@ fn scalar_equivalence() {
         let step = newmark;
         let (g, b, dt, init) = (c.arg(2), c.arg(3), c.arg(4), [c.arg(5), c.arg(6)]);
         step(&sys, g, b, dt, &p, init, &mut scalar)?;
-        let damping = [T::TWO * sys.zeta * sys.omega];
-        let stiffness = [sys.omega * sys.omega];
-        let inputs = [
-            &[T::ONE][..],
-            &damping,
-            &stiffness,
-            &init[..1],
-            &init[1..],
-            &p,
-        ];
+        let (m, c, k) = (T::ONE, T::TWO * sys.zeta * sys.omega, sys.omega * sys.omega);
+        let (u, v) = (init[0], init[1]);
+        let inputs = [&[m][..], &[c], &[k], &[u], &[v], &p];
         let out = compute(inputs, dt, [1, 4, 3 * p.len()])?;
         for (x, y) in out.iter().zip(scalar.iter().flatten()) {
             assert!((x.to_f64() - y.to_f64()).abs() < 1e-7 * (1.0 + y.to_f64().abs()));
@@ -98,7 +83,7 @@ fn energy_and_rayleigh_modal_history() {
         let c = [0.08 * f64::from(damped), 0.0, 0.0, 0.16 * f64::from(damped)];
         let p: Vec<_> = ag
             .iter()
-            .flat_map(|x| if damped { [-x, -x] } else { [0.0; 2] })
+            .flat_map(|x| [-x * f64::from(damped); 2])
             .collect();
         let init = if damped { [0.0; 2] } else { [0.2, -0.1] };
         let m = &[1.0, 0.0, 0.0, 1.0][..];
