@@ -391,9 +391,8 @@ fn prefix<'a, T: Float>(
 }
 
 /// Writes complex displacement amplitudes for a force proportional to `exp(i w t)`.
-/// Modes are mass-normalized as `phi[j*n+i]`; sums use increasing mode order.
 /// # Usage
-/// Supply squared natural frequencies, modal shapes, a force vector and common damping ratio.
+/// Supply mass-normalized modes as `phi[j*n+i]`; sums use increasing mode order.
 /// # Errors
 /// Returns `InvalidInput`: `n` for zero; short slices; nonpositive or nonfinite `omega2`;
 /// nonfinite `phi` or `force`; negative or nonfinite `zeta` or `w`; `w` at undamped resonance.
@@ -424,9 +423,8 @@ pub fn modal_force_frf<T: Float>(
     run_frf(basis, zeta, w, out, false)
 }
 /// Writes displacement relative to the ground per unit harmonic ground acceleration.
-/// The convention is `exp(i w t)`, with `out = -sum_j phi_j gamma_j H_j`.
 /// # Usage
-/// Give mass-normalized modes and participation factors in the order of [`ModalBasis`].
+/// For `exp(i w t)`, gives `-sum_j phi_j gamma_j H_j` from mass-normalized [`ModalBasis`].
 /// # Errors
 /// Returns `InvalidInput` in the order of [`modal_force_frf`], with `gamma` replacing `force`.
 /// Errors leave output unchanged; only `basis.n` pairs are written.
@@ -461,28 +459,25 @@ fn run_frf<T: Float>(
     let nn =
         b.n.checked_mul(b.n)
             .ok_or_else(|| invalid("phi", "matrix too large"))?;
-    let omega2 = prefix("omega2", b.omega2, b.n)?;
+    let e = prefix("omega2", b.omega2, b.n)?;
     let phi = prefix("phi", b.phi, nn)?;
     let gamma = prefix(load, b.gamma, b.n)?;
     if out.len() < b.n {
         return Err(invalid("out", "slice too short"));
     }
-    omega2
-        .iter()
-        .try_for_each(|&v| check_positive("omega2", v))?;
+    e.iter().try_for_each(|&v| check_positive("omega2", v))?;
     phi.iter().try_for_each(|&v| check_finite("phi", v))?;
     gamma.iter().try_for_each(|&v| check_finite(load, v))?;
     check_nonnegative("zeta", z)?;
     check_nonnegative("w", w)?;
     if z == T::ZERO
-        && omega2
-            .iter()
+        && e.iter()
             .any(|&v| (v.sqrt() - w) * (v.sqrt() + w) == T::ZERO)
     {
         return Err(invalid("w", "undamped resonance"));
     }
     out.iter_mut().take(b.n).for_each(|v| *v = [T::ZERO; 2]);
-    for ((&eigenvalue, shape), &gamma) in omega2.iter().zip(phi.chunks_exact(b.n)).zip(gamma) {
+    for ((&eigenvalue, shape), &gamma) in e.iter().zip(phi.chunks_exact(b.n)).zip(gamma) {
         let load = if ground {
             -gamma
         } else {
