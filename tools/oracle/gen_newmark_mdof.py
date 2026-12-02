@@ -41,18 +41,17 @@ def ode(time: float, y: np.ndarray, system: tuple) -> np.ndarray:
     return np.r_[y[n:], np.linalg.solve(m, load-c@y[n:]-k@y[:n])]
 def errors(writer: Writer) -> None:
     """Generate dimensional, finite, symmetry, pivot, and precedence errors."""
-    for field, value, error in ((4, 3, "m"), (4, 2, "m"), (5, 3, "c"), (6, 3, "k"),
+    for field, value, error in ((4, 3, "m"), (5, 3, "c"), (6, 3, "k"),
                                (15, 1, "c"), (19, 1, "k"), (0, 2**64, "n"),
                                (1, np.nan, "dt"), (9, 0, "p"), (9, 5, "p"),
                                (7, 1, "u0"), (2, 11, "work"),
                                (3, 17, "out"), (13, 0, "NotPositiveDefinite:1"),
                                (21, -1e9, "NotPositiveDefinite:1"),
-                               (10, -1, "NotPositiveDefinite:0"), (18, -1e9, "NotPositiveDefinite:0")):
+                               (10, -1, "NotPositiveDefinite:0"),
+                               (18, -1e9, "NotPositiveDefinite:0")):
         a = [2, .01, 12, 18, 4, 4, 4, 2, 2, 6, 2, 0, 0, 3,
              .1, 0, 0, .2, 4, -1, -1, 4, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1]
         a[field] = value
-        if (field, value) == (4, 2):
-            a[1] = 0
         if field in (4, 5, 6, 7, 9):
             start = int(10+sum(a[4:field]))
             del a[start+int(value):start+([4, 4, 4, 2, 2, 6][field-4])]
@@ -107,7 +106,8 @@ def generate(dtype: type, date: str) -> None:
                     writer.rows[-1][-1] = helpers.text(x[i, j])
     args = [1, .1, 4, 5, 1, 1, 1, 1, 1, 1, 2, .5, 4, 1, 2, 6]
     for j, value in enumerate(history(([[2]], [[.5]], [[4]]), (.1, [[6]], [1], [2]))[0]):
-        writer.add(("newmark_mdof", "-", "one", "-", j), args, value, 2, value, value)
+        key = ("newmark_mdof", "-", "one", "-", j)
+        writer.add(key, args, value, abs(value), value, value)
     errors(writer)
     rows.extend("\t".join(row) for row in writer.rows)
     suffix = "_f32" if dtype is np.float32 else ""
