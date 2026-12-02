@@ -223,14 +223,14 @@ fn go<T: Num>(
 ) {
     let marker = [T::from_f64(MARK); SLOTS];
     let (mut out, mut detail) = (marker, DIRTY);
-    let code = call(&raw mut out, &raw mut detail);
+    let status = call(&raw mut out, &raw mut detail);
     let got = bits_of(&out);
     let mut bad = |what: String| diffs.push(format!("{at}: {what}"));
     match core {
         Ok(v) => {
-            if error_column != "-" || code != 0 || detail != ZERO || got != bits_of(&v) {
+            if error_column != "-" || status != 0 || detail != ZERO || got != bits_of(&v) {
                 bad(format!(
-                    "value: code {code}, bits {got:?}, want {:?}",
+                    "value: status {status}, bits {got:?}, want {:?}",
                     bits_of(&v)
                 ));
             }
@@ -243,8 +243,8 @@ fn go<T: Num>(
                 ));
             }
             match expected(key, &e) {
-                Ok(want) if want == code => {}
-                other => bad(format!("code {code}, table {other:?}")),
+                Ok(want) if want == status => {}
+                other => bad(format!("status {status}, table {other:?}")),
             }
             if got != bits_of::<T>(&[]) {
                 bad("the output lost its marker".into());
@@ -253,10 +253,10 @@ fn go<T: Num>(
                 bad("detail differs from the fault of the core".into());
             }
             let mut again = marker;
-            if call(&raw mut again, core::ptr::null_mut()) != code
+            if call(&raw mut again, core::ptr::null_mut()) != status
                 || bits_of(&again) != bits_of::<T>(&[])
             {
-                bad("a null detail changes the code or the output".into());
+                bad("a null detail changes the status or the output".into());
             }
         }
     }
