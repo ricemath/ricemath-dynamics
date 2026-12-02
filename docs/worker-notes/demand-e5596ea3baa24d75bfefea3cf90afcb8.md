@@ -6,3 +6,4 @@ Run the focused C crate tests and tools/gate.sh; record findings here.
 Confirmed the named core APIs and error-detail boundary; newer core APIs remain outside this row. Adding precision-paired tests before exports.
 - 2026-12-02T10:25:24Z launcher: no commit for 60 s; 182 s elapsed. Files changed so far: capi/src/lib.rs, docs/worker-notes/demand-e5596ea3baa24d75bfefea3cf90afcb8.md.
 Tests first failed for missing exports, as intended. Implemented nine paired exports plus checked modes_work_len; all 21 focused C crate tests pass in 0.00 seconds. Running the full gate next.
+The first gate reached clippy and found documentation formatting and closure-style lints. Correcting these without adding exceptions, then rerunning the gate.
