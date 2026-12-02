@@ -410,13 +410,27 @@ fn prefix<'a, T: Float>(
 /// # See also
 /// [`modal_ground_frf`], [`crate::harmonic_response`].
 pub fn modal_force_frf<T: Float>(
-    omega2: &[T], phi: &[T], n: usize, zeta: T, force: &[T], w: T, out: &mut [[T; 2]],
+    omega2: &[T],
+    phi: &[T],
+    n: usize,
+    zeta: T,
+    force: &[T],
+    w: T,
+    out: &mut [[T; 2]],
 ) -> Result<(), Error<T>> {
-    let basis = ModalBasis { omega2, phi, n, gamma: force };
+    let basis = ModalBasis {
+        omega2,
+        phi,
+        n,
+        gamma: force,
+    };
     check_frf(basis, zeta, w, out.len(), "force")?;
     out.iter_mut().take(n).for_each(|v| *v = [T::ZERO; 2]);
     for (&eigenvalue, shape) in omega2.iter().take(n).zip(phi.chunks_exact(n)) {
-        let load = shape.iter().zip(force).fold(T::ZERO, |s, (&p, &f)| s + p * f);
+        let load = shape
+            .iter()
+            .zip(force)
+            .fold(T::ZERO, |s, (&p, &f)| s + p * f);
         add_frf(shape, load, eigenvalue, zeta, w, out);
     }
     Ok(())
@@ -442,32 +456,64 @@ pub fn modal_force_frf<T: Float>(
 /// # See also
 /// [`modal_force_frf`], [`modal_time_history`].
 pub fn modal_ground_frf<T: Float>(
-    basis: ModalBasis<'_, T>, zeta: T, w: T, out: &mut [[T; 2]],
+    basis: ModalBasis<'_, T>,
+    zeta: T,
+    w: T,
+    out: &mut [[T; 2]],
 ) -> Result<(), Error<T>> {
     check_frf(basis, zeta, w, out.len(), "gamma")?;
     out.iter_mut().take(basis.n).for_each(|v| *v = [T::ZERO; 2]);
-    for ((&eigenvalue, shape), &gamma) in basis.omega2.iter().take(basis.n)
-        .zip(basis.phi.chunks_exact(basis.n)).zip(basis.gamma) {
+    for ((&eigenvalue, shape), &gamma) in basis
+        .omega2
+        .iter()
+        .take(basis.n)
+        .zip(basis.phi.chunks_exact(basis.n))
+        .zip(basis.gamma)
+    {
         add_frf(shape, -gamma, eigenvalue, zeta, w, out);
     }
     Ok(())
 }
 
-fn check_frf<T: Float>(b: ModalBasis<'_, T>, z: T, w: T, len: usize, load: &'static str)
-    -> Result<(), Error<T>> {
-    if b.n == 0 { return Err(invalid("n", "must be at least 1")); }
-    let nn = b.n.checked_mul(b.n).ok_or_else(|| invalid("phi", "matrix too large"))?;
+fn check_frf<T: Float>(
+    b: ModalBasis<'_, T>,
+    z: T,
+    w: T,
+    len: usize,
+    load: &'static str,
+) -> Result<(), Error<T>> {
+    if b.n == 0 {
+        return Err(invalid("n", "must be at least 1"));
+    }
+    let nn =
+        b.n.checked_mul(b.n)
+            .ok_or_else(|| invalid("phi", "matrix too large"))?;
     let omega2 = prefix("omega2", b.omega2, b.n)?;
     let phi = prefix("phi", b.phi, nn)?;
     let gamma = prefix(load, b.gamma, b.n)?;
-    if len < b.n { return Err(invalid("out", "slice too short")); }
-    for &v in omega2 { check_positive("omega2", v)?; }
-    for &v in phi { check_finite("phi", v)?; }
-    for &v in gamma { check_finite(load, v)?; }
+    if len < b.n {
+        return Err(invalid("out", "slice too short"));
+    }
+    for &v in omega2 {
+        check_positive("omega2", v)?;
+    }
+    for &v in phi {
+        check_finite("phi", v)?;
+    }
+    for &v in gamma {
+        check_finite(load, v)?;
+    }
     check_nonnegative("zeta", z)?;
     check_nonnegative("w", w)?;
-    if z == T::ZERO && omega2.iter().any(|&v| (v.sqrt() - w) * (v.sqrt() + w) == T::ZERO) {
-        return Err(invalid("w", "undamped resonance has no finite steady state"));
+    if z == T::ZERO
+        && omega2
+            .iter()
+            .any(|&v| (v.sqrt() - w) * (v.sqrt() + w) == T::ZERO)
+    {
+        return Err(invalid(
+            "w",
+            "undamped resonance has no finite steady state",
+        ));
     }
     Ok(())
 }

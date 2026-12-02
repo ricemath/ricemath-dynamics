@@ -1,0 +1,27 @@
+name: modal_frf
+module: modal
+status: implemented
+row: MODAL-FREQUENCY-RESPONSE
+items: [modal_force_frf, modal_ground_frf]
+signatures: |
+  pub fn modal_force_frf<T: Float>(omega2: &[T], phi: &[T], n: usize, zeta: T, force: &[T], w: T, out: &mut [[T; 2]]) -> Result<(), Error<T>>
+  pub fn modal_ground_frf<T: Float>(basis: ModalBasis<'_, T>, zeta: T, w: T, out: &mut [[T; 2]]) -> Result<(), Error<T>>
+summary: "Complex steady-state displacement for classically damped mass-normalized modes."
+fixture: ../data/modal_frf.tsv modal_force_frf
+formula: "H_j = 1/(omega2_j-w*w+i*2*zeta*sqrt(omega2_j)*w); force sum phi_j*(phi_j^T force)*H_j; ground sum -phi_j*gamma_j*H_j, j rising."
+range_note: "n > 0; finite positive omega2; finite phi, gamma, force; finite nonnegative zeta,w; no undamped resonance; output unchanged on error; only n output pairs used."
+citations:
+  - source: "mpmath and numpy, BSD-3-Clause; reference values only"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath modal sum of type-rounded inputs; scale=max_i |out_i|; k is smallest power of two >=4*mirror_error/(eps*scale), at least 16."
+    test: tests/modal_frf.rs
+  - route: X
+    what: "numpy.linalg.solve of full dynamic stiffness; C=M Phi diag(2 zeta omega) Phi^T M; within 0.001 scale of O."
+    test: tests/modal_frf.rs
+  - route: P
+    what: "Single-mode magnitude and phase match harmonic_response; static imaginary part zero; ground equals negative unit force; unchanged buffers on errors."
+    test: tests/modal_frf.rs
+types: [f32, f64]
