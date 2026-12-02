@@ -3,3 +3,4 @@ Write failing Go tests first, preserving the existing fixtures and Rust API.
 Add the five Go gate steps and the authorized Go quality rule.
 Run focused Go checks and the full project gate; record added gate time.
 Tests failed before module creation as expected; implemented the six Go files and added the gate steps and quality rule. Race tests and lint checks are next.
+Fixed an initial format-verb quoting error; sandbox blocks the default linter cache, so validation uses a writable temporary cache.
