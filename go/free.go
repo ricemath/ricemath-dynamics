@@ -9,11 +9,8 @@ func transition[T Float](sys *Sdof[T], t T) (T, T) {
 	if abs(b2)*t*t < fromF64[T](0.0625) {
 		e, y := exp(-(s * t)), -(b2 * t * t)
 		cs, ss := T(1), T(1)
-		for _, d := range [...]float64{182, 132, 90, 56, 30, 12, 2} {
-			cs = 1 + T(y/fromF64[T](d)*cs)
-		}
-		for _, d := range [...]float64{210, 156, 110, 72, 42, 20, 6} {
-			ss = 1 + T(y/fromF64[T](d)*ss)
+		for _, d := range [...][2]float64{{182, 210}, {132, 156}, {90, 110}, {56, 72}, {30, 42}, {12, 20}, {2, 6}} {
+			cs, ss = 1+T(y/fromF64[T](d[0])*cs), 1+T(y/fromF64[T](d[1])*ss)
 		}
 		return e * cs, e * (t * ss)
 	}
@@ -27,11 +24,9 @@ func transition[T Float](sys *Sdof[T], t T) (T, T) {
 	return (es + ef) / 2, (es - ef) / (2 * b)
 }
 
-// FreeResponse returns [u,v,a] in length, length/time, length/time² for
-// u = EC*u0 + ES*(v0 + Zeta*Omega*u0), v its derivative, a = -2*s*v-w²*u.
-// EC,ES use a series near critical damping and stable exponentials above it.
-// InvalidInputError checks finite u0,v0, nonnegative finite time t, then finite
-// response (named t), in order. sys must come from a valid constructor.
+// FreeResponse returns [u,v,a] (length, length/time, length/time²): u=EC*u0+ES*(v0+Zeta*Omega*u0), a=-2*s*v-w²*u.
+// EC,ES use a near-critical series and stable overdamped exponentials; sys must be valid.
+// InvalidInputError checks finite u0,v0, nonnegative finite t, then finite response (named t), in order.
 func FreeResponse[T Float](sys *Sdof[T], u0, v0, t T) ([3]T, error) {
 	if e := cmp.Or(checkFinite("u0", u0), checkFinite("v0", v0), checkNonnegative("t", t)); e != nil {
 		return [3]T{}, e
@@ -41,8 +36,6 @@ func FreeResponse[T Float](sys *Sdof[T], u0, v0, t T) ([3]T, error) {
 	u := T(ec*u0) + T(es*(v0+T(s*u0)))
 	v := T(ec*v0) - T(es*(T(s*v0)+T(w*w*u0)))
 	a := -T(2*s*v) - T(w*w*u)
-	if !isFinite(u) || !isFinite(v) || !isFinite(a) {
-		return [3]T{}, &InvalidInputError{"t", "the response is not finite in the type"}
-	}
-	return [3]T{u, v, a}, nil
+	e := inputCheck("t", "the response is not finite in the type", isFinite(u) && isFinite(v) && isFinite(a))
+	return selectValue([3]T{u, v, a}, [3]T{}, e == nil), e
 }

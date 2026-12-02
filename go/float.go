@@ -2,10 +2,9 @@ package dynamics
 
 import "math"
 
-// Abs and the comparisons preserve Rust/libm bits; sqrt is correctly rounded
-// (float32 uses a float64 intermediate). Log, atan2, hypot, exp, sin and cos use
-// Go algorithms rather than libm, with float32 evaluated in float64 then rounded.
-// Their results agree within the unchanged shared fixture tolerances.
+// Abs/comparisons preserve libm bits; sqrt is correctly rounded, including float32.
+// Other math wrappers use Go algorithms (float64 intermediates for float32),
+// agreeing with Rust/libm within the unchanged fixture tolerances.
 func is32[T Float]() bool          { return T(1+0x1p-30) == 1 }
 func epsilon[T Float]() T          { return selectValue[T](0x1p-23, 0x1p-52, is32[T]()) }
 func fromF64[T Float](v float64) T { return T(v) }
@@ -30,10 +29,7 @@ func cos[T Float](x T) T         { return T(math.Cos(float64(x))) }
 func isNaN[T Float](x T) bool    { return math.IsNaN(float64(x)) }
 func isFinite[T Float](x T) bool { return !isNaN(x) && !math.IsInf(float64(x), 0) }
 func inputCheck(name, reason string, valid bool) error {
-	if valid {
-		return nil
-	}
-	return &InvalidInputError{name, reason}
+	return selectValue[error](nil, &InvalidInputError{name, reason}, valid)
 }
 
 func checkFinite[T Float](name string, v T) error {
