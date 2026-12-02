@@ -15,17 +15,8 @@ const MARK: f64 = 1234.5;
 const ERRORS: [i32; 7] = [257, 1025, 513, 2, 1285, 3, 769];
 
 fn dirty() -> Detail {
-    Detail {
-        code: 99,
-        set: 0xff,
-        expected: u64::MAX,
-        found: 77,
-        index: 88,
-        expected_value: 1.5,
-        found_value: 2.5,
-        field: [0x55; 32],
-        reason: [0x66; 128],
-    }
+    // SAFETY: the detail holds only integers and floats; every byte pattern is valid.
+    unsafe { core::mem::transmute([0x55u8; size_of::<Detail>()]) }
 }
 fn bits(v: &[f64]) -> Vec<u64> {
     v.iter().map(|x| x.to_bits()).collect()
