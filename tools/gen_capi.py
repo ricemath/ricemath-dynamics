@@ -93,6 +93,8 @@ def structures(source: str) -> list[str]:
         fail("repr(C) struct declaration")
     for match in matches:
         name = lookup(STRUCTS, match[1], match[0])
+        if bool(match[2]) != (match[1] == "RmDynamicsSdof"):
+            fail(match[0])
         fields = []
         for line in match[3].splitlines():
             if not line.strip() or line.strip().startswith("///"):
@@ -114,7 +116,7 @@ def check_shapes(source: str) -> None:
         block = re.search(rf"macro_rules! {shape} \{{(.*?)^\}}", source, re.DOTALL | re.MULTILINE)
         signature = re.search(r'pub unsafe extern "C" fn \$name\(([^\n]+)\) -> i32',
                               block[1] if block else "")
-        if signature is None or not signature[1].endswith("detail: *mut RmDynamicsErrorDetail"):
+        if signature is None or not re.search(r"\bdetail: \*mut RmDynamicsErrorDetail$", signature[1]):
             fail(f"{shape}: last parameter must be detail: *mut RmDynamicsErrorDetail")
 
 
