@@ -1,9 +1,11 @@
 """Generate MDOF Newmark references: oracle Python -I this-file --date YYYY-MM-DD."""
 from __future__ import annotations
+
 import argparse
 import importlib
 import pathlib
 import sys
+
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 helpers = importlib.import_module("gen_fixtures")
 mp, np, scipy, solve_ivp = helpers.mp, helpers.np, helpers.scipy, helpers.solve_ivp
