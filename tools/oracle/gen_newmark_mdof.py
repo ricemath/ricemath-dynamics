@@ -119,8 +119,8 @@ def generate(dtype: type, date: str) -> None:
              .1, 0, 0, .2, 4, -1, -1, 4, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1]
         a[field] = value
         if field in (4, 5, 6, 7, 9):
-            start = 10+sum(a[4:field])
-            del a[start+value:start+([4, 4, 4, 2, 2, 6][field-4])]
+            start = int(10+sum(a[4:field]))
+            del a[start+int(value):start+([4, 4, 4, 2, 2, 6][field-4])]
         expected = error if ":" in error else f"InvalidInput:{error}"
         rows.append("\t".join(["newmark_mdof", "-", f"bad_{field}_{value}",
                                ",".join(map(helpers.text, a)), "-", "0", expected,

@@ -9,14 +9,7 @@ fn compute<T: Float>(a: &[T], n: usize, dt: T, parts: &[usize]) -> Result<Vec<T>
         input = tail;
         head
     };
-    let (m, c, k, u, v, p) = (
-        take(parts[2]),
-        take(parts[3]),
-        take(parts[4]),
-        take(parts[5]),
-        take(parts[6]),
-        take(parts[7]),
-    );
+    let [m, c, k, u, v, p] = core::array::from_fn(|i| take(parts[i + 2]));
     let mut out = vec![T::ONE; parts[1]];
     let mut work = vec![T::ZERO; parts[0]];
     let step = newmark_mdof;
@@ -44,7 +37,7 @@ fn oracle_rows_and_errors() {
                 .split(',')
                 .map(|s| T::from_f64(s.parse().unwrap()))
                 .collect();
-            let count = |i| a[i].to_f64().to_string().parse().unwrap_or(usize::MAX);
+            let count = |i: usize| a[i].to_f64().to_string().parse().unwrap_or(usize::MAX);
             let parts: Vec<_> = (2..10).map(count).collect();
             let got = compute(&a[10..], count(0), a[1], &parts);
             if f[6] != "-" {
@@ -81,15 +74,9 @@ fn scalar_equivalence() {
         let sys = Sdof::new(c.arg(0), c.arg(1))?;
         let p = c.record(c.count(7));
         let mut scalar = vec![[T::ZERO; 3]; p.len() - usize::from(c.short())];
-        newmark(
-            &sys,
-            c.arg(2),
-            c.arg(3),
-            c.arg(4),
-            &p,
-            [c.arg(5), c.arg(6)],
-            &mut scalar,
-        )?;
+        let step = newmark;
+        let (g, b, dt, init) = (c.arg(2), c.arg(3), c.arg(4), [c.arg(5), c.arg(6)]);
+        step(&sys, g, b, dt, &p, init, &mut scalar)?;
         let matrices = MdofMatrices {
             m: &[T::ONE],
             c: &[T::TWO * sys.zeta * sys.omega],
@@ -111,11 +98,7 @@ fn energy_and_rayleigh_modal_history() {
     use ricemath_dynamics::modal::{ModalBasis, modal_time_history};
     let ag: Vec<f64> = (0..200).map(|i| (f64::from(i) * 0.003).sin()).collect();
     for damped in [false, true] {
-        let c = if damped {
-            [0.08, 0.0, 0.0, 0.16]
-        } else {
-            [0.0; 4]
-        };
+        let c = [0.08 * f64::from(damped), 0.0, 0.0, 0.16 * f64::from(damped)];
         let p: Vec<_> = ag
             .iter()
             .flat_map(|x| if damped { [-x, -x] } else { [0.0; 2] })
