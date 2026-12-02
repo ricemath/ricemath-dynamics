@@ -15,10 +15,7 @@ type replayCase[T Float] struct {
 	raw, rec []float64
 }
 
-func must[V any](v V, e error) V {
-	demand(e == nil, fmt.Sprint(e))
-	return v
-}
+func must[V any](v V, e error) V { demand(e == nil, fmt.Sprint(e)); return v }
 
 func number(text string) float64 {
 	v, present, e := fixture.Float(text)
