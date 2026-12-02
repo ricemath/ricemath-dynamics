@@ -1,4 +1,4 @@
-# gen_damping_matrix.py v1; 2026-12-01; Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; precision 60 digits
+# gen_damping_matrix.py v1; 2026-12-01; Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; precision 60 digits
 # O: rounded inputs; X: numpy float64 matmul; scale=max abs C (zero:1), ratios=max zeta+1; k=power2 >= max(16,4 mirror error/(eps scale))
 function	method	case	args	record	index	error	o	scale	k	x
 rayleigh_damping_matrix	-	1	-0.10000000149011612,0.029999999329447746,2.0,5.0	-	0	-	-0.05000000633299351	0.05000000633299351	16	-0.05000000633299351

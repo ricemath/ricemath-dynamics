@@ -34,9 +34,10 @@ def values(f: type, n: int) -> tuple:
 
 
 def mirror(
-    f: type, m: np.ndarray, p: np.ndarray, w: np.ndarray, z: np.ndarray, state: tuple
+    f: type, inputs: tuple, state: tuple
 ) -> tuple:
     """Evaluate ordered scalar products in the target type."""
+    m, p, w, z = inputs
     mirrors, oracle = state
     n = len(w)
     work = np.zeros((n, n), dtype=f)
@@ -49,15 +50,6 @@ def mirror(
             for j in range(n):
                 mirrors[1][i, col] += work[i, j] * (f(2) * z[j] * np.sqrt(w[j])) * work[col, j]
     mirrors[1] = (mirrors[1] + mirrors[1].T) / f(2)
-    cross = [
-        float(a) * m.astype(float) + float(b) * k.astype(float),
-        m.astype(float)
-        @ p.astype(float)
-        @ np.diag(2 * z.astype(float) * np.sqrt(w.astype(float)))
-        @ p.astype(float).T
-        @ m.astype(float).T,
-    ]
-    oracle.append(pp.T * oracle[1] * pp)
     ratios = []
     for j in range(n):
         total = f(0)
@@ -83,7 +75,15 @@ def generate(f: type) -> list:
         )
         oracle = [mp.mpf(float(a)) * mm + mp.mpf(float(b)) * kk, mm * pp * d * pp.T * mm.T]
         mirrors = [a * m + b * k, np.zeros((n, n), dtype=f)]
-        mirrors, ratios = mirror(f, m, p, w, z, (mirrors, oracle))
+        mirrors, ratios = mirror(f, (m, p, w, z), (mirrors, oracle))
+        cross = [
+            float(a) * m.astype(float) + float(b) * k.astype(float),
+            m.astype(float)
+            @ p.astype(float)
+            @ np.diag(2 * z.astype(float) * np.sqrt(w.astype(float)))
+            @ p.astype(float).T
+            @ m.astype(float).T,
+        ]
         ratio_c = np.array(oracle[1].tolist(), dtype=f)
         # Ratios use the rounded damping matrix as input, independently evaluated at 60 digits.
         ratio_o = pp.T * mp.matrix(ratio_c.astype(float).tolist()) * pp
@@ -99,7 +99,7 @@ def generate(f: type) -> list:
                 if t == 2
                 else list(oracle[t])
             )
-            mirror = ratios if t == 2 else list(mirrors[t].flat)
+            measured = ratios if t == 2 else list(mirrors[t].flat)
             x = (
                 list(
                     np.diag(p.astype(float).T @ ratio_c.astype(float) @ p.astype(float))
@@ -109,7 +109,7 @@ def generate(f: type) -> list:
                 else list(cross[t].flat)
             )
             scale = float(max(z) + 1) if t == 2 else max(float(abs(v)) for v in out) or 1.0
-            err = max(abs(float(v) - float(o)) for v, o in zip(mirror, out, strict=True)) / (
+            err = max(abs(float(v) - float(o)) for v, o in zip(measured, out, strict=True)) / (
                 np.finfo(f).eps * scale
             )
             bound = max(16, 2 ** math.ceil(math.log2(4 * err))) if err else 16
@@ -141,8 +141,11 @@ def main() -> None:
     mp.mp.dps = 60
     root = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
     for f, suffix in ((np.float64, ""), (np.float32, "_f32")):
-        header = f"# gen_damping_matrix.py v1; {date}; Python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; precision 60 digits\n"
-        header += "# O: rounded inputs; X: numpy float64 matmul; scale=max abs C (zero:1), ratios=max zeta+1; k=power2 >= max(16,4 mirror error/(eps scale))\n"
+        header = (f"# gen_damping_matrix.py v1; {date}; Python {platform.python_version()}; "
+                  f"mpmath {mp.__version__}; numpy {np.__version__}; "
+                  f"scipy {scipy.__version__}; precision 60 digits\n")
+        header += ("# O: rounded inputs; X: numpy float64 matmul; scale=max abs C (zero:1), "
+                   "ratios=max zeta+1; k=power2 >= max(16,4 mirror error/(eps scale))\n")
         text = header + "function\tmethod\tcase\targs\trecord\tindex\terror\to\tscale\tk\tx\n"
         (root / f"damping_matrix{suffix}.tsv").write_text(
             text + "\n".join("\t".join(row) for row in generate(f)) + "\n"
