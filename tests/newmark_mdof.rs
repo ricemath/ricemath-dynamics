@@ -44,7 +44,9 @@ fn oracle_rows_and_errors() {
                 counts[1] += 1;
                 let error = match got.unwrap_err() {
                     Error::InvalidInput { name, .. } => format!("InvalidInput:{name}"),
-                    Error::NotPositiveDefinite { column } => format!("NotPositiveDefinite:{column}"),
+                    Error::NotPositiveDefinite { column } => {
+                        format!("NotPositiveDefinite:{column}")
+                    }
                     other => panic!("unexpected {other:?}"),
                 };
                 assert_eq!(error, f[6], "{}", f[2]);

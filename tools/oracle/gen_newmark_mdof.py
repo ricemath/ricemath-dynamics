@@ -22,16 +22,11 @@ def dot(a: list, b: list) -> object:
 
 
 def solve(a: list, rhs: list, dtype: type | None) -> list:
-    """Independent Cholesky oracle or rounded numpy Cholesky mirror."""
+    """Independent Cholesky oracle or rounded numpy solve mirror."""
     if dtype is None:
         return list(mp.cholesky_solve(mp.matrix(a), mp.matrix(rhs)))
-    n, x = len(a), rhs.copy()
-    lower = np.linalg.cholesky(np.array(a, dtype=dtype))
-    for i in range(n):
-        x[i] = (x[i]-dot(lower[i][:i], x[:i]))/lower[i][i]
-    for i in reversed(range(n)):
-        x[i] = (x[i]-sum((lower[j][i]*x[j] for j in range(i+1, n)), 0))/lower[i][i]
-    return x
+    return list(np.linalg.solve(np.array(a, dtype=dtype), np.array(rhs, dtype=dtype)))
+
 
 
 def history(system: tuple, inputs: tuple, dtype: type | None = None) -> np.ndarray:
