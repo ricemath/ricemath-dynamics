@@ -11,3 +11,4 @@ Verified the scoped diff: only the requested manifest/lock/AGENTS changes, C API
 - 2026-12-02T09:09:45Z launcher: no commit for 60 s; 906 s elapsed. Files changed so far: AGENTS.md, Cargo.lock, Cargo.toml, capi/Cargo.toml, capi/src/lib.rs, docs/worker-notes/demand-25e1de2ed6264d3fbf9695c0d1ec93bb.md.
 - 2026-12-02T09:10:46Z launcher: no commit for 60 s; 967 s elapsed. Files changed so far: AGENTS.md, Cargo.lock, Cargo.toml, capi/Cargo.toml, capi/src/lib.rs, docs/worker-notes/demand-25e1de2ed6264d3fbf9695c0d1ec93bb.md.
 - 2026-12-02T09:11:48Z launcher: no commit for 61 s; 1029 s elapsed. Files changed so far: AGENTS.md, Cargo.lock, Cargo.toml, capi/Cargo.toml, capi/src/lib.rs, docs/worker-notes/demand-25e1de2ed6264d3fbf9695c0d1ec93bb.md.
+Finished: seven C API tests pass, firmware no_std staticlib passes with -D warnings, and tools/gate.sh exits 0 with final line GATE GREEN; no lint exceptions or core signature changes.
