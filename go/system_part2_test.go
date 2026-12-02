@@ -156,3 +156,11 @@ func systemValues[T Float](s *Sdof[T], e error) ([]T, error) {
 	}
 	return []T{s.Omega, s.Zeta, s.Period(), s.DampedOmega()}, nil
 }
+
+func TestReplayFloatHelpers(t *testing.T) {
+	require(t, fromU32[float32](16777217) == 16777216 && toF64(float32(0.5)) == 0.5 && ln(1.0) == 0 && atan2(0.0, 1.0) == 0 && hypot(float32(3), 4) == 5, "float wrappers")
+	n, neg := math.NaN(), math.Copysign(0, -1)
+	require(t, fmin(1.0, 2.0) == 1 && fmax(1.0, 2.0) == 2 && fmin(n, 1) == 1 && fmax(n, 1) == 1 && math.IsNaN(fmin(1, n)) && math.IsNaN(fmax(1, n)) && math.Signbit(fmin(0.0, neg)) && !math.Signbit(abs(neg)), "comparison bits")
+	c := replayCase[float32]{raw: []float64{16777217, -1, 0.5, n, math.Inf(1)}}
+	require(t, c.count(0) == 16777217 && c.count(1) == 0 && c.count(2) == 0 && c.count(3) == 0 && c.count(4) == 0 && c.count(5) == 0, "raw count")
+}
