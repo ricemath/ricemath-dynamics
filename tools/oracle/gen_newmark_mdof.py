@@ -109,8 +109,9 @@ def generate(dtype: type, date: str) -> None:
                     key = ("newmark_mdof", "-", f"n{n}_load{kind}", "-", i*3*n+j)
                     writer.add(key, args, exact, scale, mirror[i, j])
                     writer.rows[-1][-1] = helpers.text(x[i, j])
-    for field, value, error in ((4, 3, "m"), (4, 2, "m"), (5, 3, "c"), (6, 3, "k"), (10, np.nan, "m"),
-                               (15, 1, "c"), (19, 1, "k"), (0, 0, "n"), (0, 2**64, "n"),
+    for field, value, error in ((4, 3, "m"), (4, 2, "m"), (5, 3, "c"), (6, 3, "k"),
+                               (10, np.nan, "m"), (15, 1, "c"), (19, 1, "k"), (0, 0, "n"),
+                               (0, 2**64, "n"),
                                (1, 0, "dt"), (1, np.nan, "dt"), (9, 0, "p"), (27, np.nan, "p"),
                                (9, 5, "p"), (7, 1, "u0"), (24, np.nan, "v0"), (2, 11, "work"),
                                (3, 17, "out"), (13, 0, "NotPositiveDefinite:1"),
