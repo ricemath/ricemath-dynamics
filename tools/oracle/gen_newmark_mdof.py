@@ -9,7 +9,6 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 helpers = importlib.import_module("gen_fixtures")
 mp, np, scipy, solve_ivp = helpers.mp, helpers.np, helpers.scipy, helpers.solve_ivp
-ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
 def history(system: tuple, inputs: tuple, dtype: type | None = None) -> np.ndarray:
@@ -45,7 +44,7 @@ def ode(time: float, y: np.ndarray, system: tuple) -> np.ndarray:
 def generate(dtype: type, date: str) -> None:
     """Write rounded arguments, all history components, bounds, and invalid inputs."""
     writer = helpers.Writer(dtype)
-    rows = [f"# gen_newmark_mdof.py v2; Python {sys.version.split()[0]}; date {date}; 60 digits",
+    rows = [f"# gen_newmark_mdof.py v3; Python {sys.version.split()[0]}; date {date}; 60 digits",
             f"# mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}",
             "# O: cholesky_solve; k power of 2 >= max(16, 4x group max mirror error/(eps scale)).",
             "# scale: max magnitude over history per u/v/a group. X: solve_ivp <= .001 scale.",
@@ -99,7 +98,7 @@ def generate(dtype: type, date: str) -> None:
         writer.error_row(("newmark_mdof", "-", f"bad_{field}_{value}", "-"), a, expected)
     rows.extend("\t".join(row) for row in writer.rows)
     suffix = "_f32" if dtype is np.float32 else ""
-    (ROOT/"tests/data"/f"newmark_mdof{suffix}.tsv").write_text("\n".join(rows)+"\n")
+    (helpers.ROOT/"tests/data"/f"newmark_mdof{suffix}.tsv").write_text("\n".join(rows)+"\n")
 
 
 if __name__ == "__main__":
