@@ -19,8 +19,11 @@ def history(system: tuple, inputs: tuple, dtype: type | None = None) -> np.ndarr
     dt, p, u, v = inputs
     dt, u, v = f(dt), np.array(list(map(f, u))), np.array(list(map(f, v)))
     b, d, e = f(4)/(dt*dt), f(4)/dt, f(2)/dt
-    solve = (lambda a, b: np.array(list(mp.cholesky_solve(mp.matrix(a.tolist()), mp.matrix(b.tolist()))))
-             if dtype is None else np.linalg.solve(a, b))
+    def solve(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+        """Use independent high-precision Cholesky or a numpy float solve."""
+        return (np.array(list(mp.cholesky_solve(mp.matrix(a.tolist()), mp.matrix(b.tolist()))))
+                if dtype is None else np.linalg.solve(a, b))
+
     a = solve(m, np.array(list(map(f, p[0])))-c@v-k@u)
     kh, out = k+e*c+b*m, [np.r_[u, v, a]]
     for load in p[1:]:
@@ -44,7 +47,7 @@ def generate(dtype: type, date: str) -> None:
     writer = helpers.Writer(dtype)
     rows = [f"# gen_newmark_mdof.py v2; Python {sys.version.split()[0]}; date {date}; 60 digits",
             f"# mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}",
-            "# O: cholesky_solve; k power of 2 >= max(16, 4x mirror error/(eps scale)).",
+            "# O: cholesky_solve; k power of 2 >= max(16, 4x group max mirror error/(eps scale)).",
             "# scale: max magnitude over history per u/v/a group. X: solve_ivp <= .001 scale.",
             "# args: n,dt,work_len,out_len,len(m,c,k,u0,v0,p), then m,c,k,u0,v0,p.",
             "\t".join(helpers.COLUMNS)]
@@ -73,7 +76,9 @@ def generate(dtype: type, date: str) -> None:
                     exact = float(o[i, j])
                     assert abs(x[i, j]-exact) <= .001*scale
                     key = ("newmark_mdof", "-", f"n{n}_load{kind}", "-", i*3*n+j)
-                    writer.add(key, args, exact, scale, mirror[i, j])
+                    group = slice(j//n*n, (j//n+1)*n)
+                    error = np.max(np.abs(mirror[:, group]-o[:, group].astype(float)))
+                    writer.add(key, args, exact, scale, exact+error)
                     writer.rows[-1][-1] = helpers.text(x[i, j])
     for field, value, error in ((4, 3, "m"), (4, 2, "m"), (5, 3, "c"), (6, 3, "k"),
                                (10, np.nan, "m"), (15, 1, "c"), (19, 1, "k"), (0, 0, "n"),
