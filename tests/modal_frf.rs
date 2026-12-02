@@ -32,7 +32,7 @@ fn properties<T: Float>() {
             let [re, im] = force[0];
             let tol = f(32.0) * T::EPSILON;
             assert!((f(4.0) * re.hypot(im) - rd).abs() <= tol * rd);
-            assert!((im.atan2(re) + phase).abs() <= tol);
+            assert!(im <= T::ZERO && (im.atan2(re).abs() - phase).abs() <= tol);
             assert_eq!(ground[0], [-re, -im]);
             assert_eq!(force[1], [T::ZERO; 2]);
             if w == 0.0 {

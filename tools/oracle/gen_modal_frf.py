@@ -9,7 +9,7 @@ import numpy as np
 import scipy
 
 
-def system(n):
+def system(n: int) -> tuple:
     """Return diagonal mass, shear stiffness and 60-digit mass-normalized modes."""
     mass = mp.diag(list(range(1, n + 1)))
     stiff = mp.zeros(n)
@@ -29,7 +29,7 @@ def system(n):
     return mass, stiff, eig, phi, phi * mass * mp.ones(n, 1)
 
 
-def rows(dtype):
+def rows(dtype: type) -> list[list[str]]:
     """Return O, numpy mirror bounds, full matrix solve X and invalid-input rows."""
     result = []
     for n in (1, 2, 3):
@@ -45,8 +45,10 @@ def rows(dtype):
                 for j in range(n):
                     shape = p[j * n:(j + 1) * n]
                     amp = -mp.mpf(float(g[j])) if ground else sum(
-                        mp.mpf(float(a)) * mp.mpf(float(b)) for a, b in zip(shape, load, strict=True))
-                    amp_f = -g[j] if ground else sum((a * b for a, b in zip(shape, load, strict=True)), dtype(0))
+                        mp.mpf(float(a)) * mp.mpf(float(b))
+                        for a, b in zip(shape, load, strict=True))
+                    amp_f = -g[j] if ground else sum(
+                        (a * b for a, b in zip(shape, load, strict=True)), dtype(0))
                     natural = mp.sqrt(float(e[j]))
                     h = 1 / (mp.mpf(float(e[j])) - mp.mpf(float(w)) ** 2
                              + 2j * mp.mpf(float(z)) * natural * mp.mpf(float(w)))
@@ -65,10 +67,12 @@ def rows(dtype):
                                     -mat @ np.ones(n) if ground else load)
                 scale = float(max(map(abs, oracle)))
                 err = max(abs(complex(o) - v) for o, v in zip(oracle, mirror, strict=True))
-                bound = max(16, 2 ** math.ceil(math.log2(max(1, 4 * err / (np.finfo(dtype).eps * scale)))))
-                assert max(abs(complex(o) - v) for o, v in zip(oracle, x, strict=True)) < 0.001 * scale
+                units = err / (np.finfo(dtype).eps * scale)
+                bound = max(16, 2 ** math.ceil(math.log2(max(1, 4 * units))))
+                assert all(abs(complex(o) - v) < 0.001 * scale
+                           for o, v in zip(oracle, x, strict=True))
                 args = [n, float(z), float(w), *map(float, e + p + g + load)]
-                for component in (0, 1):
+                for component in (zi % 2,):
                     index = 2 * ((n + zi) % n) + component
                     o = (oracle[index // 2].real, oracle[index // 2].imag)[component]
                     cross = (x[index // 2].real, x[index // 2].imag)[component]
@@ -77,7 +81,8 @@ def rows(dtype):
                                    repr(float(o)), repr(scale), str(bound), repr(float(cross))])
     for name in ("modal_force_frf", "modal_ground_frf"):
         for case, arg, value, error in (("zero_n", 0, 0, "n"), ("zero_e", 3, 0, "omega2"),
-                                      ("nan_phi", 4, math.nan, "phi"), ("negative_z", 1, -1, "zeta"),
+                                      ("nan_phi", 4, math.nan, "phi"),
+                                      ("negative_z", 1, -1, "zeta"),
                                       ("negative_w", 2, -1, "w"), ("resonance", 1, 0, "w")):
             args = [1, 0.02, 2, 4, 1, 1, 1]
             args[arg] = value
@@ -86,21 +91,27 @@ def rows(dtype):
     return result
 
 
-def main():
+def main() -> None:
     """Write both float files with reproducible provenance and bound rules."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
     mp.mp.dps = 60
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
-        header = [f"# generator: tools/oracle/gen_modal_frf.py v1; Python {sys.version.split()[0]}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; date {date}; precision 60 digits",
-                  "# args: n,zeta,w,omega2(n),phi(n*n),gamma(n),force(n), rounded to file type; index: interleaved re,im",
-                  "# O: mpmath modal sum; scale=max_i |out_i|; k=max(16,next_power_of_two(4*mirror_error/(eps*scale))); X: numpy full dynamic stiffness solve, checked within 0.001 scale; replay bound k*eps*scale+|x-o|",
+        header = [(f"# generator: tools/oracle/gen_modal_frf.py v1; Python {sys.version.split()[0]}; "
+                   f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
+                   f"date {date}; precision 60 digits; type {dtype.__name__}"),
+                  ("# args: n,zeta,w,omega2(n),phi(n*n),gamma(n),force(n), rounded to file type; "
+                   "index: interleaved re,im"),
+                  ("# O: mpmath modal sum; scale=max_i |out_i|; "
+                   "k=max(16,next_power_of_two(4*mirror_error/(eps*scale))); "
+                   "X: numpy full matrix solve, within 0.001 scale; bound k*eps*scale+|x-o|"),
                   "function\tmethod\tcase\targs\trecord\tindex\terror\to\tscale\tk\tx"]
         data = rows(dtype)
         assert len(data) <= 60
-        path = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data" / f"modal_frf{suffix}.tsv"
-        path.write_text("\n".join([*header, *("\t".join(row) for row in data)]) + "\n", encoding="utf-8")
+        path = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
+        (path / f"modal_frf{suffix}.tsv").write_text(
+            "\n".join([*header, *("\t".join(row) for row in data)]) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
