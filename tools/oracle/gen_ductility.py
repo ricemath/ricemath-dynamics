@@ -105,7 +105,8 @@ def rows(case: tuple, dtype: type) -> list[str]:
             k = 2**math.ceil(math.log2(max(16, 4*error)))
             other_x = repr(float(x)) if function == "yield_strength_for_ductility" else "-"
             result.append("\t".join(map(str, (function, "-", f"r{r}_t{t}_mu{mu}",
-                          ",".join(map(repr, inputs)), "-", index, "-", float(o), scale, k, other_x))))
+                          ",".join(map(repr, inputs)), "-", index, "-",
+                          float(o), scale, k, other_x))))
     return result
 
 
@@ -115,7 +116,7 @@ def write(dtype: type, date: str) -> None:
               f"mpmath {mp.__version__}; numpy {np.__version__}; "
               f"scipy {scipy.__version__}; 60 dps"),
              "# O: k power of two >= max(16,4*mirror error/(eps*scale)); scale=abs(o)+f0.",
-             "# Drop differing grid intervals. X: solve_ivp demand at found strength, within 0.1 mu.",
+             "# Drop differing grid intervals. X: solve_ivp demand at found strength; bound 0.1 mu.",
              "# args: omega (period for spectrum),zeta,mu,hardening,dt,loads...,fy (demand only).",
              "function\tmethod\tcase\targs\trecord\tindex\terror\to\tscale\tk\tx"]
     records = [[math.sin(i*.19) for i in range(81)],
