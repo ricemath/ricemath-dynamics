@@ -12,9 +12,17 @@ fixture: ../data/ductility.tsv yield_strength_for_ductility
 formula: "uy=fy/omega^2; demand=max(abs(u))/uy; f0=omega^2*elastic peak. Scan f0*(1-j/200), j=1..199, then bisect first demand>=mu crossing, 60 halvings or width<=4 eps f0. mu=1 returns f0; spectrum=[fy,uy,f0/fy]."
 range_note: "mu finite >=1; fy finite >0; hardening finite in [0,1]; dt positive finite; ag nonempty finite; work at least ag.len(); spectrum zeta nonnegative finite, periods positive finite nonempty, out at least periods.len(); zero response or no crossing gives NotConverged"
 citations:
-  - {source: "Chopra, Dynamics of Structures; Newmark (1959)", locator: missing, read: none}
+  - source: "Chopra, Dynamics of Structures; Newmark (1959)"
+    locator: "missing"
+    read: none
 validation:
-  - {route: O, what: "mpmath 60 digits, independent predictor equations and same scan; numpy mirror sets power-of-two k>=max(16,4*error/(eps*scale)); scale=abs(o)+f0; drop different grid intervals", test: tests/ductility.rs}
-  - {route: X, what: "scipy solve_ivp at found yield strength; demand within 0.1 mu of Newmark demand", test: tests/ductility.rs}
-  - {route: P, what: "mu=1 gives R=1; found strength gives target demand; R>=1; tail preservation; invalid inputs and unattainable demands", test: tests/ductility.rs}
+  - route: O
+    what: "mpmath 60 digits, independent predictor equations and same scan; numpy mirror sets power-of-two k>=max(16,4*error/(eps*scale)); scale=abs(o)+f0; drop different grid intervals"
+    test: tests/ductility.rs
+  - route: X
+    what: "scipy solve_ivp at found yield strength; demand within 0.1 mu of Newmark demand"
+    test: tests/ductility.rs
+  - route: P
+    what: "mu=1 gives R=1; found strength gives target demand; R>=1; tail preservation; invalid inputs and unattainable demands"
+    test: tests/ductility.rs
 types: [f32, f64]
