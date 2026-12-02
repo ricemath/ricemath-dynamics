@@ -41,9 +41,8 @@ def rows(f: type) -> list:
         work = product(m, p)
         mirror_c = np.array([[sum((work[i,j]*(f(2)*z[j]*np.sqrt(w[j]))*work[col,j]
                                   for j in range(n)), f(0)) for col in range(n)] for i in range(n)])
-        projected_mirror = product(p.T, product(c, p))
         mirrors = [a*m+b*k, (mirror_c+mirror_c.T)/f(2),
-                   np.diag(projected_mirror)/(f(2)*np.sqrt(w))]
+                   np.diag(product(p.T, product(c, p)))/(f(2)*np.sqrt(w))]
         mf, kf, pf, cf = (x.astype(float) for x in (m, k, p, c))
         cross = [float(a)*mf+float(b)*kf,
                  mf@pf@np.diag(2*z.astype(float)*np.sqrt(w.astype(float)))@pf.T@mf.T,
@@ -72,7 +71,7 @@ def main() -> None:
     for f, suffix in ((np.float64, ""), (np.float32, "_f32")):
         header = (f"# gen_damping_matrix.py v1; {date}; Python {platform.python_version()}; "
                   f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
-                  "precision 60 digits\n# O: rounded inputs; X: float64 matmul; "
+                  "precision 60 digits; O: rounded inputs; X: float64 matmul; "
                   "scale=max abs C, ratios=max zeta+1; "
                   "k=power2>=max(16,4 mirror error/(eps scale))\n")
         text = header+"function\tmethod\tcase\targs\trecord\tindex\terror\to\tscale\tk\tx\n"
