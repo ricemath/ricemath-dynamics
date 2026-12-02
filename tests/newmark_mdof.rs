@@ -61,17 +61,21 @@ fn scalar_equivalence() {
         let inputs = [&[m][..], &[d], &[k], &[u], &[v], &p];
         let out = compute(inputs, dt, [1, 4, 3 * p.len()])?;
         for (x, y) in out.iter().zip(scalar.iter().flatten()) {
-            assert!((x.to_f64() - y.to_f64()).abs() < 1e-7 * (1.0 + y.to_f64().abs()));
+            assert!(
+                (x.to_f64() - y.to_f64()).abs()
+                    < 1e-7_f64.max(4096.0 * T::EPSILON.to_f64()) * (1.0 + y.to_f64().abs())
+            );
         }
         if sys.zeta == T::ZERO && p.iter().all(|&x| x == T::ZERO) {
             let energy = |r: &[T]| (k * r[0] * r[0] + r[1] * r[1]).to_f64();
             for row in out.chunks_exact(3) {
-                assert!((energy(row) - energy(&out)).abs() < 1e-9);
+                assert!((energy(row) - energy(&out)).abs() < 4096.0 * T::EPSILON.to_f64());
             }
         }
         Ok(scalar.into_iter().flatten().collect())
     }
     common::replay::<f64, _>("newmark", "average", run::<f64>);
+    common::replay::<f32, _>("newmark", "average", run::<f32>);
 }
 #[test]
 fn rayleigh_modal_history() {
@@ -136,4 +140,64 @@ fn coupled_undamped_energy() {
     }
     run::<f64>();
     run::<f32>();
+}
+
+#[test]
+fn one_sample_and_work_tails() {
+    let matrices = MdofMatrices {
+        m: &[2.0],
+        c: &[0.5],
+        k: &[4.0],
+    };
+    let mut work = [123.0; 6];
+    let mut out = [123.0; 5];
+    newmark_mdof(
+        matrices,
+        1,
+        0.1,
+        &[6.0],
+        [&[1.0], &[2.0]],
+        &mut work,
+        &mut out,
+    )
+    .unwrap();
+    assert_eq!(&out[..2], &[1.0, 2.0]);
+    assert!((out[2] - 0.5_f64).abs() <= f64::EPSILON);
+    assert_eq!(&out[3..], &[123.0; 2]);
+    assert_eq!(&work[4..], &[123.0; 2]);
+    assert_eq!(newmark_mdof_work_len(0), 0);
+    assert_eq!(newmark_mdof_work_len(usize::MAX), usize::MAX);
+}
+
+#[test]
+fn validation_order_and_first_pivots() {
+    let good = &[1.0][..];
+    let bad = &[f64::NAN][..];
+    let empty = &[][..];
+    for (inputs, dt, sizes, name) in [
+        ([bad, bad, bad, bad, bad, bad], 0.0, [1, 0, 0], "m"),
+        ([good, bad, bad, bad, bad, bad], 0.0, [1, 0, 0], "c"),
+        ([good, good, bad, bad, bad, bad], 0.0, [1, 0, 0], "k"),
+        ([good, good, good, bad, bad, bad], 0.0, [1, 0, 0], "dt"),
+        ([good, good, good, bad, bad, bad], 0.1, [1, 0, 0], "p"),
+        ([good, good, good, bad, bad, good], 0.1, [1, 0, 0], "u0"),
+        ([good, good, good, good, bad, good], 0.1, [1, 0, 0], "v0"),
+        ([good; 6], 0.1, [1, 0, 0], "work"),
+        ([good; 6], 0.1, [1, 4, 0], "out"),
+        ([empty; 6], 0.1, [0, 0, 0], "n"),
+        ([empty; 6], 0.1, [usize::MAX, 0, 0], "n"),
+    ] {
+        assert!(
+            matches!(compute(inputs, dt, sizes), Err(Error::InvalidInput { name: got, .. }) if got == name)
+        );
+    }
+    for inputs in [
+        [&[-1.0][..], good, good, good, good, good],
+        [good, &[0.0][..], &[-5.0][..], good, good, good],
+    ] {
+        assert!(matches!(
+            compute(inputs, 1.0, [1, 4, 3]),
+            Err(Error::NotPositiveDefinite { column: 0 })
+        ));
+    }
 }
