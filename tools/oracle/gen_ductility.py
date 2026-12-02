@@ -12,7 +12,6 @@ import sys
 
 import numpy as np
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 BILINEAR = importlib.import_module("gen_elastoplastic")
 mp = BILINEAR.mp
@@ -78,7 +77,7 @@ def write(dtype: type, date: str) -> None:
         fy = float(dtype(float(exact[3])/2))
         params = [*args[:2], fy, *args[3:]]
         demand = peak(tuple(params), tuple(loads))/(mp.mpf(fy)/mp.mpf(args[0])**2)
-        mirror = peak(tuple(params), tuple(loads), dtype)/(dtype(fy)/(dtype(args[0])**2))
+        mirror = peak(tuple(params), tuple(loads), dtype)/(dtype(fy)/((dtype(args[0])*dtype(args[0]))))
         x = max(abs(BILINEAR.continuous([*args[:2], float(exact[0]), *args[3:]], loads)[:, 0]))
         x /= float(exact[0])/(args[0]*args[0])
         for function, values, mirrors in (
@@ -109,7 +108,7 @@ def write(dtype: type, date: str) -> None:
             lines.append("\t".join((function, "-", label, ",".join(map(repr, args)), "-", "0",
                                     f"InvalidInput:{error}", "nan", "nan", "nan", "-")))
     suffix = "_f32" if dtype is np.float32 else ""
-    (ROOT/f"tests/data/ductility{suffix}.tsv").write_text("\n".join(lines)+"\n")
+    (BILINEAR.ROOT/f"tests/data/ductility{suffix}.tsv").write_text("\n".join(lines)+"\n")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
