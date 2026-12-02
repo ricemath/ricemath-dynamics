@@ -2,8 +2,7 @@
 //! details, so the library has no hidden shared state.
 #![cfg(test)]
 
-use core::ptr::null;
-use std::thread;
+use std::{ptr::null, thread};
 
 use ricemath_dynamics_capi::{
     RmDynamicsErrorDetail as Detail, RmDynamicsSdof as Sdof, rm_dynamics_central_difference as cd,
@@ -11,14 +10,11 @@ use ricemath_dynamics_capi::{
 };
 
 const MARK: f64 = 1234.5;
-/// The codes of the seven error calls of `call`.
 const ERRORS: [i32; 7] = [257, 1025, 513, 2, 1285, 3, 769];
-
 fn text(chars: &[core::ffi::c_char]) -> String {
     let s = chars.iter().take_while(|c| **c != 0);
     s.map(|c| char::from(c.to_ne_bytes()[0])).collect()
 }
-
 /// Call `k` (0 to 63): the code, the bits of the result buffers (not of `work`) and the detail.
 fn call(k: usize) -> (i32, Vec<u64>, Detail) {
     let x = f64::from(u32::try_from(k).unwrap_or(0));
@@ -92,33 +88,23 @@ fn call(k: usize) -> (i32, Vec<u64>, Detail) {
     };
     (code, out.iter().map(|v| v.to_bits()).collect(), detail)
 }
-
 #[test]
 fn four_threads_match_one_thread() {
     let single: Vec<_> = (0..64).map(call).collect();
     for code in ERRORS {
-        assert!(
-            single.iter().any(|c| c.0 == code),
-            "no call gives code {code}"
-        );
+        assert!(single.iter().any(|c| c.0 == code), "no code {code}");
     }
     assert_eq!(single.iter().filter(|c| c.0 != 0).count(), ERRORS.len());
     let (code, out, detail) = &single[6];
     let found = (*code, text(&detail.field), text(&detail.reason));
     assert_eq!(found, (1285, "init".into(), "the pointer is null".into()));
-    assert!(
-        out.iter().all(|b| *b == MARK.to_bits()),
-        "an error call changed its output"
-    );
+    assert!(out.iter().all(|b| *b == MARK.to_bits()), "output changed");
     thread::scope(|s| {
         for start in [0, 16, 32, 48] {
             let single = &single;
             s.spawn(move || {
                 for k in (0..3 * 64).map(|i| (start + i) % 64) {
-                    assert!(
-                        call(k) == single[k],
-                        "call {k} differs from the single thread"
-                    );
+                    assert!(call(k) == single[k], "call {k} differs");
                 }
             });
         }

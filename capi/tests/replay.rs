@@ -11,7 +11,6 @@ const F64_ROWS: &str = include_str!("../../tests/fixtures/cases.tsv");
 const F32_ROWS: &str = include_str!("../../tests/fixtures/cases_f32.tsv");
 const COLUMNS: &str = "function\tmethod\tcase\targs\trecord\tindex\terror\to\tscale\tk\tx";
 const MARK: f64 = 1234.5;
-/// Slots of the output buffer: the longest result has five values.
 const SLOTS: usize = 5;
 
 /// Per function: the error names with the 0-based position in the C parameter list (`name:position`)
@@ -65,36 +64,31 @@ fn rows(text: &str) -> Vec<Row> {
 fn a<T: Float>(r: &Row, i: usize) -> T {
     T::from_f64(r.args.get(i).copied().unwrap_or(f64::NAN))
 }
-fn n<T>(r: &Row, i: usize) -> u32 {
-    let v = r.args.get(i).copied().unwrap_or(0.0);
+fn n<T: Float>(r: &Row, i: usize) -> u32 {
+    let v = a::<T>(r, i).to_f64();
     u32::try_from(format!("{v}").parse::<usize>().unwrap_or(0)).unwrap_or(0)
 }
-
 /// A detail filled with `byte` in every byte (0x55: other data than zero, so a call that leaves it
 /// alone is seen).
 fn filled(byte: u8) -> Detail {
     // SAFETY: the detail holds only integers and floats; every byte pattern is valid.
     unsafe { core::mem::transmute([byte; size_of::<Detail>()]) }
 }
-
 /// The error name as the `error` column writes it, and the code that the table gives (not the
 /// lookup of the library).
 fn expected<T>(key: &str, e: &Error<T>) -> (String, Result<i32, String>) {
     let kind = |name: &str, code| (name.to_string(), Ok(code));
     match e {
         Error::InvalidInput { name, .. } => {
-            let find = |t: &&(&str, &str, usize, usize)| t.0 == key;
-            let pos = TABLE.iter().find(find).and_then(|t| {
-                t.1.split(' ')
-                    .find_map(|e| e.strip_prefix(name)?.strip_prefix(':'))
-            });
+            let names = TABLE.iter().find(|t| t.0 == key).map_or("", |t| t.1);
+            let pos = names
+                .split(' ')
+                .find_map(|e| e.strip_prefix(name)?.strip_prefix(':'));
             let code = pos
                 .and_then(|p| p.parse::<i32>().ok())
                 .map(|p| 1 + 256 * (p + 1));
-            (
-                format!("InvalidInput:{name}"),
-                code.ok_or(format!("{name} is not in the table")),
-            )
+            let missing = format!("{name} is not in the table");
+            (format!("InvalidInput:{name}"), code.ok_or(missing))
         }
         Error::Unstable { .. } => kind("Unstable", 2),
         Error::NotPositiveDefinite { .. } => kind("NotPositiveDefinite", 3),
@@ -103,18 +97,17 @@ fn expected<T>(key: &str, e: &Error<T>) -> (String, Result<i32, String>) {
     }
 }
 fn bits_of<T: Float>(v: &[T]) -> Vec<u64> {
-    let at = |i| {
+    let w = |i| {
         v.get(i)
             .copied()
             .unwrap_or(T::from_f64(MARK))
             .to_f64()
             .to_bits()
     };
-    (0..SLOTS).map(at).collect()
+    (0..SLOTS).map(w).collect()
 }
 
-/// Calls the C function through `call` and compares it with the core result `core`. Each
-/// difference goes to `diffs`.
+/// Calls the C function through `call`, compares it with `core`, and pushes each difference.
 fn go<T: Float>(
     (at, key, names, error_column): (&str, &str, &[&str], &str),
     core: Result<Vec<T>, Error<T>>,
@@ -139,7 +132,7 @@ fn go<T: Float>(
             let (name, want) = expected(key, &e);
             if name != error_column {
                 bad(format!(
-                    "core error {name} differs from the column {error_column}"
+                    "core error {name} is not the column {error_column}"
                 ));
             }
             if want != Ok(status) {
@@ -159,7 +152,6 @@ fn go<T: Float>(
         }
     }
 }
-
 type Make<T> = unsafe extern "C" fn(T, T, T, *mut CSdof<T>, *mut Detail) -> i32;
 type Get<T> = unsafe extern "C" fn(*const CSdof<T>, *mut T, *mut Detail) -> i32;
 /// `sdof mks`: three C calls (the system, its period, its damped omega).
@@ -185,7 +177,6 @@ fn mks<T: Float>(r: &Row, at: &str, d: &mut Vec<String>, make: Make<T>, gets: [G
         go(id, Ok(vec![v]), d, call);
     }
 }
-
 macro_rules! pick {
     (f64, $x:ident, $y:ident) => {
         ricemath_dynamics_capi::$x
@@ -248,9 +239,7 @@ ops! {
     "zeta_from_half_power" => direct [damping::zeta_from_half_power, rm_dynamics_zeta_from_half_power rm_dynamics_zeta_from_half_power_f32, ["f1", "f2", "out"], [a 0, a 1], |v| vec![v]];
     "cqc_correlation" => direct [modal::cqc_correlation, rm_dynamics_cqc_correlation rm_dynamics_cqc_correlation_f32, ["beta", "zeta", "out"], [a 0, a 1], |v| vec![v]];
 }
-
 type Run = fn(&Row, &str, &mut Vec<String>) -> bool;
-
 #[test]
 fn replay_scalar_rows() {
     let (r64, r32): (Run, Run) = (run_f64, run_f32);
