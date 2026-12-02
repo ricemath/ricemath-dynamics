@@ -6,13 +6,9 @@ import importlib
 import pathlib
 import sys
 
-import numpy as np
-
-mp = importlib.import_module("mpmath")
-scipy = importlib.import_module("scipy")
-solve_ivp = importlib.import_module("scipy.integrate").solve_ivp
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 helpers = importlib.import_module("gen_fixtures")
+mp, np, scipy, solve_ivp = helpers.mp, helpers.np, helpers.scipy, helpers.solve_ivp
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
@@ -81,7 +77,7 @@ def generate(dtype: type, date: str) -> None:
             "# O: cholesky_solve; k power of 2 >= max(16, 4x mirror error/(eps scale)).",
             "# scale: max magnitude over history per u/v/a group. X: solve_ivp <= .001 scale.",
             "# args: n,dt,work_len,out_len,len(m,c,k,u0,v0,p), then m,c,k,u0,v0,p.",
-            "function\tmethod\tcase\targs\trecord\tindex\terror\to\tscale\tk\tx"]
+            "\t".join(helpers.COLUMNS)]
     for n in (1, 2, 3, 5):
         for kind in range(3):
             m = np.diag(np.arange(n)+2.0)+0.1*np.ones((n, n))
