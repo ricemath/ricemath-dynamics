@@ -294,7 +294,16 @@ pub fn newmark_mdof<T: Float>(
         .filter(|_| n > 0 && newmark_mdof_work_len(n) < usize::MAX)
         .ok_or_else(|| invalid("n", "invalid matrix order"))?;
     let MdofMatrices { m, c, k } = matrices;
-    mdof_matrices(matrices, n)?;
+    for (name, matrix) in [("m", m), ("c", c), ("k", k)] {
+        mdof_input(name, matrix, nn)?;
+        if matrix
+            .iter()
+            .enumerate()
+            .any(|(i, &v)| v != at(matrix, (i % n) * n + i / n))
+        {
+            return Err(invalid(name, "must be symmetric"));
+        }
+    }
     check_positive("dt", dt)?;
     if p.is_empty() || p.len() % n != 0 {
         return Err(invalid("p", "must contain complete nonempty rows"));
@@ -327,12 +336,16 @@ pub fn newmark_mdof<T: Float>(
     }
     mdof_solve(mass, n, acc);
     let (first, remaining) = out.split_at_mut(3 * n);
-    for (slot, &value) in first.iter_mut().zip(u0.iter().chain(v0).chain(acc.iter())) {
-        *slot = value;
-    }
+    first
+        .iter_mut()
+        .zip(u0.iter().chain(v0).chain(acc.iter()))
+        .for_each(|(x, y)| *x = *y);
     let mut previous: &[T] = first;
-    let loads = p.chunks_exact(n).skip(1);
-    for (load, row) in loads.zip(remaining.chunks_exact_mut(3 * n)) {
+    for (load, row) in p
+        .chunks_exact(n)
+        .skip(1)
+        .zip(remaining.chunks_exact_mut(3 * n))
+    {
         let (u, rest) = previous.split_at(n);
         let (v, a) = rest.split_at(n);
         for (i, slot) in rhs.iter_mut().enumerate() {
@@ -399,16 +412,4 @@ fn mdof_solve<T: Float>(a: &[T], n: usize, x: &mut [T]) {
             put(x, i, (at(x, i) - sum) / at(a, i * n + i));
         }
     }
-}
-fn mdof_matrices<T: Float>(matrices: MdofMatrices<'_, T>, n: usize) -> Result<(), Error<T>> {
-    let MdofMatrices { m, c, k } = matrices;
-    for (name, matrix) in [("m", m), ("c", c), ("k", k)] {
-        mdof_input(name, matrix, n * n)?;
-        for (i, &value) in matrix.iter().enumerate() {
-            if value != at(matrix, (i % n) * n + i / n) {
-                return Err(invalid(name, "must be symmetric"));
-            }
-        }
-    }
-    Ok(())
 }
