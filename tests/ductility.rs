@@ -166,6 +166,19 @@ fn errors_and_buffers() {
         ductility_demand(&sys, 1.0, 0.0, 0.01, &[1.0; 4], &mut work),
         Err(Error::InvalidInput { name: "work", .. })
     ));
+    for (zeta, period, len, name) in [
+        (-1.0, 1.0, 1, "zeta"),
+        (0.05, 0.0, 1, "periods"),
+        (0.05, 1.0, 0, "out"),
+    ] {
+        let mut out = vec![[123.0; 3]; len];
+        assert!(
+            matches!(constant_ductility_spectrum(&[0.0, 1.0], 0.01, zeta,
+            2.0, 0.0, &[period], &mut work, &mut out),
+            Err(Error::InvalidInput { name: got, .. }) if got == name)
+        );
+        assert_eq!(out, vec![[123.0; 3]; len]);
+    }
     for (ag, mu) in [([0.0; 3], 1.0), ([1.0; 3], 1000.0)] {
         assert!(matches!(
             yield_strength_for_ductility(&sys, mu, 1.0, 0.01, &ag, &mut work),
