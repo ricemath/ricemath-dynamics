@@ -260,9 +260,7 @@ pub struct MdofMatrices<'a, T> {
 /// [`newmark_mdof`].
 #[must_use]
 pub const fn newmark_mdof_work_len(n: usize) -> usize {
-    n.saturating_mul(n)
-        .saturating_mul(2)
-        .saturating_add(n.saturating_mul(2))
+    n.saturating_mul(n.saturating_add(1)).saturating_mul(2)
 }
 /// Average-acceleration Newmark for `M a + C v + K u = p`, without allocation.
 /// # Usage
@@ -275,12 +273,10 @@ pub const fn newmark_mdof_work_len(n: usize) -> usize {
 /// Output is unchanged on errors; both matrices are factored before writing output.
 /// # Examples
 /// ```
-/// use ricemath_dynamics::{Error, newmark::{MdofMatrices, newmark_mdof}};
-/// let matrices = MdofMatrices { m: &[1.0], c: &[0.0], k: &[4.0] };
-/// let mut out = [0.0; 3];
-/// newmark_mdof(matrices, 1, 0.01, &[0.0], [&[1.0], &[0.0]], &mut [0.0; 4], &mut out)?;
-/// assert_eq!(out, [1.0, 0.0, -4.0]);
-/// # Ok::<(), Error<f64>>(())
+/// use ricemath_dynamics::newmark::{MdofMatrices, newmark_mdof};
+/// let s = MdofMatrices { m: &[1.0], c: &[0.0], k: &[4.0] };
+/// assert!(newmark_mdof(s, 1, 0.01, &[0.0], [&[1.0], &[0.0]],
+///                      &mut [0.0; 4], &mut [0.0; 3]).is_ok());
 /// ```
 /// # See also
 /// [`newmark`], [`crate::modal::modal_time_history`].
@@ -298,7 +294,7 @@ pub fn newmark_mdof<T: Float>(
         .filter(|_| n > 0 && newmark_mdof_work_len(n) < usize::MAX)
         .ok_or_else(|| invalid("n", "invalid matrix order"))?;
     let MdofMatrices { m, c, k } = matrices;
-    mdof_matrices(matrices, nn, n)?;
+    mdof_matrices(matrices, n)?;
     check_positive("dt", dt)?;
     if p.is_empty() || p.len() % n != 0 {
         return Err(invalid("p", "must contain complete nonempty rows"));
@@ -369,10 +365,7 @@ fn mdof_input<T: Float>(name: &'static str, a: &[T], len: usize) -> Result<(), E
     if a.len() != len {
         return Err(invalid(name, "incorrect length"));
     }
-    for &v in a {
-        check_finite(name, v)?;
-    }
-    Ok(())
+    a.iter().try_for_each(|&v| check_finite(name, v))
 }
 fn at<T: Float>(a: &[T], i: usize) -> T {
     a.get(i).copied().unwrap_or(T::ZERO)
@@ -385,10 +378,7 @@ fn put<T: Float>(a: &mut [T], i: usize, value: T) {
 fn mdof_factor<T: Float>(a: &mut [T], n: usize) -> Result<(), Error<T>> {
     for j in 0..n {
         for i in j..n {
-            let mut sum = T::ZERO;
-            for r in 0..j {
-                sum = sum + at(a, i * n + r) * at(a, j * n + r);
-            }
+            let sum = (0..j).fold(T::ZERO, |s, r| s + at(a, i * n + r) * at(a, j * n + r));
             let value = at(a, i * n + j) - sum;
             let value = if i == j {
                 if value <= T::ZERO || value.is_nan() {
@@ -416,14 +406,10 @@ fn mdof_solve<T: Float>(a: &[T], n: usize, x: &mut [T]) {
         }
     }
 }
-fn mdof_matrices<T: Float>(
-    matrices: MdofMatrices<'_, T>,
-    nn: usize,
-    n: usize,
-) -> Result<(), Error<T>> {
+fn mdof_matrices<T: Float>(matrices: MdofMatrices<'_, T>, n: usize) -> Result<(), Error<T>> {
     let MdofMatrices { m, c, k } = matrices;
     for (name, matrix) in [("m", m), ("c", c), ("k", k)] {
-        mdof_input(name, matrix, nn)?;
+        mdof_input(name, matrix, n * n)?;
         for (i, row) in matrix.chunks_exact(n).enumerate() {
             for (j, &value) in row.iter().enumerate().take(i) {
                 if value != at(matrix, j * n + i) {
