@@ -5,14 +5,30 @@ use ricemath_dynamics::{Error, Float, Sdof, newmark};
 fn compute<T: Float>(inputs: [&[T]; 6], dt: T, sizes: [usize; 3]) -> Result<Vec<T>, Error<T>> {
     let [m, c, k, u, v, p] = inputs;
     let [n, w, o] = sizes;
-    let (mut work, mut out) = (vec![T::ZERO; w], vec![T::ONE; o]);
-    let (s, init, w, o) = (MdofMatrices { m, c, k }, [u, v], &mut work, &mut out);
-    let result = newmark_mdof(s, n, dt, p, init, w, o);
+    let (mut work, mut out) = (vec![T::ONE; w + 2], vec![T::ONE; o]);
+    let len = if w == newmark_mdof_work_len(n) {
+        w + 2
+    } else {
+        w
+    };
+    let result = newmark_mdof(
+        MdofMatrices { m, c, k },
+        n,
+        dt,
+        p,
+        [u, v],
+        &mut work[..len],
+        &mut out,
+    );
+    assert!(work[w..].iter().all(|&x| x == T::ONE));
+    assert!(out.iter().skip(3 * p.len()).all(|&x| x == T::ONE));
     assert!(result.is_ok() || out.iter().all(|&x| x == T::ONE));
     result.map(|()| out)
 }
 #[test]
 fn oracle_rows_and_errors() {
+    assert_eq!(newmark_mdof_work_len(0), 0);
+    assert_eq!(newmark_mdof_work_len(usize::MAX), usize::MAX);
     fn replay<T: Float>(text: &str) {
         for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
             let f: Vec<_> = line.split('\t').collect();
@@ -120,21 +136,4 @@ fn coupled_undamped_energy() {
     }
     run::<f64>();
     run::<f32>();
-}
-
-#[test]
-fn one_sample_and_work_tails() {
-    let s = MdofMatrices {
-        m: &[2.0],
-        c: &[0.5],
-        k: &[4.0],
-    };
-    let (mut w, mut out) = ([123.0; 6], [123.0; 5]);
-    newmark_mdof(s, 1, 0.1, &[6.0], [&[1.0], &[2.0]], &mut w, &mut out).unwrap();
-    assert_eq!(&out[..2], &[1.0, 2.0]);
-    assert!((out[2] - 0.5_f64).abs() <= f64::EPSILON);
-    assert_eq!(&out[3..], &[123.0; 2]);
-    assert_eq!(&w[4..], &[123.0; 2]);
-    assert_eq!(newmark_mdof_work_len(0), 0);
-    assert_eq!(newmark_mdof_work_len(usize::MAX), usize::MAX);
 }
