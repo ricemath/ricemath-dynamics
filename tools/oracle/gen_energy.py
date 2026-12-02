@@ -109,19 +109,21 @@ def cases(f: type, stats: dict) -> list[list[str]]:
                 picks.append(("energy_history", [float(w_t), z, dt, n], 4 * i + c,
                               (oracle[i][c], mirror[i][c], x[i][c], unit)))
             sargs = [z, dt, n, float(f(period))]
-            picks.append(("input_energy_spectrum", sargs, 0, (peak, mpeak, xpeak, unit)))
-            picks.append(("input_energy_spectrum", sargs, 1,
-                          (mp.sqrt(2 * peak), np.sqrt(f(2) * mpeak),
-                           math.sqrt(2 * max(xpeak, 0.0)), usp)))
+            picks.extend((
+                ("input_energy_spectrum", sargs, 0, (peak, mpeak, xpeak, unit)),
+                ("input_energy_spectrum", sargs, 1,
+                 (mp.sqrt(2 * peak), np.sqrt(f(2) * mpeak),
+                  math.sqrt(2 * max(xpeak, 0.0)), usp)),
+            ))
             for function, args, index, (o, m, xv, u) in picks:
                 err = abs(float(m) - float(o)) / (eps * u)
                 stats["worst"] = max(stats["worst"], err)
                 k = max(16.0, 2.0 ** math.ceil(math.log2(4 * err))) if err > 0 else 16.0
-                ok = abs(float(xv) - float(o)) <= X_LIMIT * u
+                ok = abs(xv - float(o)) <= X_LIMIT * u
                 stats["dropped"] += not ok
                 rows.append([function, name, ",".join(map(modal.text, args)), record, str(index),
                              "-", modal.text(float(o)), modal.text(u), modal.text(k),
-                             modal.text(float(xv)) if ok else "-"])
+                             modal.text(xv) if ok else "-"])
             seq += 1
     return rows
 
