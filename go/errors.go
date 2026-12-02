@@ -28,7 +28,7 @@ type UnstableError[T Float] struct{ Limit T }
 
 func (e *UnstableError[T]) Error() string {
 	v := float64(e.Limit)
-	text := strconv.FormatFloat(v, f, -1, reflect.TypeOf(e.Limit).Bits())
+	text := strconv.FormatFloat(v, 'f', -1, reflect.TypeOf(e.Limit).Bits())
 	if math.IsInf(v, 1) {
 		text = "inf"
 	}
