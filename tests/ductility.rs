@@ -107,34 +107,27 @@ fn oracle_rows_f64_and_f32() {
 fn errors_and_buffers() {
     let sys = Sdof::new(3.0_f64, 0.05).unwrap();
     let mut work = [[123.0; 4]; 3];
-    for mu in [0.0, 0.99, f64::NAN, f64::INFINITY] {
-        assert!(matches!(
-            yield_strength_for_ductility(&sys, mu, 0.0, 0.01, &[1.0], &mut work),
-            Err(Error::InvalidInput { name: "mu", .. })
-        ));
+    for (mu, fy, ag, name) in [
+        (0.0, 1.0, &[1.0][..], "mu"),
+        (0.99, 1.0, &[1.0], "mu"),
+        (f64::NAN, 1.0, &[1.0], "mu"),
+        (f64::INFINITY, 1.0, &[1.0], "mu"),
+        (1.0, 0.0, &[1.0], "yield_force"),
+        (1.0, -1.0, &[1.0], "yield_force"),
+        (1.0, f64::NAN, &[1.0], "yield_force"),
+        (1.0, f64::INFINITY, &[1.0], "yield_force"),
+        (1.0, 1.0, &[], "ag"),
+        (1.0, 1.0, &[f64::NAN], "ag"),
+        (1.0, 1.0, &[1.0; 4], "work"),
+    ] {
+        let result = if name == "mu" {
+            yield_strength_for_ductility(&sys, mu, 0.0, 0.01, ag, &mut work)
+        } else {
+            ductility_demand(&sys, fy, 0.0, 0.01, ag, &mut work)
+        };
+        assert!(matches!(result, Err(Error::InvalidInput { name: got, .. }) if got == name));
         assert_eq!(work, [[123.0; 4]; 3]);
     }
-    for fy in [0.0, -1.0, f64::NAN, f64::INFINITY] {
-        assert!(matches!(
-            ductility_demand(&sys, fy, 0.0, 0.01, &[1.0], &mut work),
-            Err(Error::InvalidInput {
-                name: "yield_force",
-                ..
-            })
-        ));
-    }
-    assert!(matches!(
-        ductility_demand(&sys, 1.0, 0.0, 0.01, &[], &mut work),
-        Err(Error::InvalidInput { name: "ag", .. })
-    ));
-    assert!(matches!(
-        ductility_demand(&sys, 1.0, 0.0, 0.01, &[f64::NAN], &mut work),
-        Err(Error::InvalidInput { name: "ag", .. })
-    ));
-    assert!(matches!(
-        ductility_demand(&sys, 1.0, 0.0, 0.01, &[1.0; 4], &mut work),
-        Err(Error::InvalidInput { name: "work", .. })
-    ));
 }
 
 #[test]
