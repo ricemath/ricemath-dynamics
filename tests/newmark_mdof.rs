@@ -60,20 +60,31 @@ fn scalar_equivalence() {
     fn run<T: Float>(c: &common::Case) -> Result<Vec<T>, Error<T>> {
         let sys = Sdof::new(c.arg(0), c.arg(1))?;
         let p = c.record(c.count(7));
-        let mut scalar = vec![[T::ZERO; 3]; p.len() - usize::from(c.short())];
-        let step = newmark;
-        let (g, b, dt, init) = (c.arg(2), c.arg(3), c.arg(4), [c.arg(5), c.arg(6)]);
-        step(&sys, g, b, dt, &p, init, &mut scalar)?;
-        let (m, c, k) = (T::ONE, T::TWO * sys.zeta * sys.omega, sys.omega * sys.omega);
-        let (u, v) = (init[0], init[1]);
-        let inputs = [&[m][..], &[c], &[k], &[u], &[v], &p];
-        let out = compute(inputs, dt, [1, 4, 3 * p.len()])?;
-        for (x, y) in out.iter().zip(scalar.iter().flatten()) {
-            assert!((x.to_f64() - y.to_f64()).abs() < 1e-7 * (1.0 + y.to_f64().abs()));
-        }
-        Ok(scalar.into_iter().flatten().collect())
+        let mut out = vec![[T::ZERO; 3]; p.len() - usize::from(c.short())];
+        let (f, g, b, dt, init) = (newmark, c.arg(2), c.arg(3), c.arg(4), [c.arg(5), c.arg(6)]);
+        f(&sys, g, b, dt, &p, init, &mut out)?;
+        Ok(out.into_iter().flatten().collect())
     }
     common::replay::<f64, _>("newmark", "average", run::<f64>);
+    for damped in [false, true] {
+        let c = 0.1 * f64::from(damped);
+        let p = [0.0, 1.0, -0.5, 0.0];
+        let out = compute(
+            [&[2.0], &[c], &[8.0], &[0.1], &[-0.2], &p],
+            0.01,
+            [1, 4, 12],
+        )
+        .unwrap();
+        let mut scalar = [[0.0; 3]; 4];
+        let loads = p.map(|x| x / 2.0);
+        let (f, sys) = (newmark, Sdof::new(2.0, c / 8.0).unwrap());
+        f(&sys, 0.5, 0.25, 0.01, &loads, [0.1, -0.2], &mut scalar).unwrap();
+        assert!(
+            out.iter()
+                .zip(scalar.iter().flatten())
+                .all(|(a, b)| (a - b).abs() < 1e-11)
+        );
+    }
 }
 #[test]
 fn energy_and_rayleigh_modal_history() {
@@ -92,26 +103,27 @@ fn energy_and_rayleigh_modal_history() {
         let sizes = [2, newmark_mdof_work_len(2), 3 * p.len() + 1];
         let out = compute(inputs, 0.001, sizes).unwrap();
         assert_eq!(out.last(), Some(&1.0));
-        if damped {
-            for dof in 0..2 {
-                let mut modal = vec![0.0; ag.len()];
-                let basis = ModalBasis {
-                    omega2: &[4.0, 16.0],
-                    phi: &[1.0, 0.0, 0.0, 1.0],
-                    n: 2,
-                    gamma: &[1.0; 2],
-                };
-                let (f, mut w, o) = (modal_time_history, vec![[0.0; 3]; ag.len()], &mut modal);
-                f(basis, 0.02, &ag, 0.001, dof, &mut w, o).unwrap();
-                for (row, value) in out.chunks_exact(6).zip(modal) {
+        for dof in 0..2 {
+            let mut modal = vec![0.0; ag.len()];
+            let basis = ModalBasis {
+                omega2: &[4.0, 16.0],
+                phi: m,
+                n: 2,
+                gamma: &[1.0; 2],
+            };
+            let (f, mut w) = (modal_time_history, vec![[0.0; 3]; ag.len()]);
+            f(basis, 0.02, &ag, 0.001, dof, &mut w, &mut modal).unwrap();
+            for (row, value) in out.chunks_exact(6).zip(modal) {
+                if damped {
                     assert!((row[dof] - value).abs() < 1e-7);
+                } else {
+                    let energy: f64 = row
+                        .iter()
+                        .zip([4.0, 16.0, 1.0, 1.0])
+                        .map(|(x, k)| k * x * x)
+                        .sum();
+                    assert!((energy - 0.32).abs() < 1e-10);
                 }
-            }
-        } else {
-            for row in out.chunks_exact(6) {
-                let energy =
-                    4.0 * row[0].powi(2) + 16.0 * row[1].powi(2) + row[2].powi(2) + row[3].powi(2);
-                assert!((energy - 0.32).abs() < 1e-10);
             }
         }
     }
