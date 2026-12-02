@@ -306,16 +306,7 @@ pub fn newmark_mdof<T: Float>(
         .filter(|_| n > 0 && newmark_mdof_work_len(n) < usize::MAX)
         .ok_or_else(|| invalid("n", "invalid matrix order"))?;
     let MdofMatrices { m, c, k } = matrices;
-    for (name, matrix) in [("m", m), ("c", c), ("k", k)] {
-        mdof_input(name, matrix, nn)?;
-        for (i, row) in matrix.chunks_exact(n).enumerate() {
-            for (j, &value) in row.iter().enumerate().take(i) {
-                if value != mdof_get(matrix, j * n + i) {
-                    return Err(invalid(name, "must be symmetric"));
-                }
-            }
-        }
-    }
+    mdof_matrices(matrices, nn, n)?;
     check_positive("dt", dt)?;
     if p.is_empty() || p.len() % n != 0 {
         return Err(invalid("p", "must contain complete nonempty rows"));
@@ -390,6 +381,25 @@ pub fn newmark_mdof<T: Float>(
             *an = b * (un - u) - d * v - a;
         }
         previous = row;
+    }
+    Ok(())
+}
+
+fn mdof_matrices<T: Float>(
+    matrices: MdofMatrices<'_, T>,
+    nn: usize,
+    n: usize,
+) -> Result<(), Error<T>> {
+    let MdofMatrices { m, c, k } = matrices;
+    for (name, matrix) in [("m", m), ("c", c), ("k", k)] {
+        mdof_input(name, matrix, nn)?;
+        for (i, row) in matrix.chunks_exact(n).enumerate() {
+            for (j, &value) in row.iter().enumerate().take(i) {
+                if value != mdof_get(matrix, j * n + i) {
+                    return Err(invalid(name, "must be symmetric"));
+                }
+            }
+        }
     }
     Ok(())
 }
