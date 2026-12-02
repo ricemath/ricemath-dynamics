@@ -116,7 +116,9 @@ def check_shapes(source: str) -> None:
         block = re.search(rf"macro_rules! {shape} \{{(.*?)^\}}", source, re.DOTALL | re.MULTILINE)
         signature = re.search(r'pub unsafe extern "C" fn \$name\(([^\n]+)\) -> i32',
                               block[1] if block else "")
-        if signature is None or not re.search(r"\bdetail: \*mut RmDynamicsErrorDetail$", signature[1]):
+        if signature is None or not re.search(
+            r"\bdetail: \*mut RmDynamicsErrorDetail$", signature[1]
+        ):
             fail(f"{shape}: last parameter must be detail: *mut RmDynamicsErrorDetail")
 
 
