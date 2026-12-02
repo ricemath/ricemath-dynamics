@@ -34,42 +34,38 @@ const TABLE: [(&str, &str, usize, usize); 13] = [
     ("cqc_correlation", "beta:0 zeta:1", 20, 2),
 ];
 
-/// One fixture row (the columns that this test uses).
+/// One fixture row (the columns that this test uses); `id` is the case and the index.
 struct Row {
     key: String,
-    case: String,
-    index: String,
+    id: String,
     error: String,
     args: Vec<f64>,
 }
 fn rows(text: &str) -> Vec<Row> {
     let mut lines = text.lines().filter(|l| !l.starts_with('#'));
     assert_eq!(lines.next(), Some(COLUMNS), "the columns changed");
-    lines
-        .map(|l| {
-            let f: Vec<&str> = l.split('\t').collect();
-            let key = if f[0] == "sdof" {
-                format!("sdof {}", f[1])
-            } else {
-                f[0].to_string()
-            };
-            let args = f[3].split(',').filter(|s| !s.is_empty());
-            let args = args.map(|s| s.parse().unwrap_or_else(|e| panic!("{s}: {e}")));
-            let (case, index, error) = (f[2].into(), f[5].into(), f[6].into());
-            Row {
-                key,
-                case,
-                index,
-                error,
-                args: args.collect(),
-            }
-        })
-        .collect()
+    let row = |l: &str| {
+        let f: Vec<&str> = l.split('\t').collect();
+        let key = if f[0] == "sdof" {
+            format!("sdof {}", f[1])
+        } else {
+            f[0].into()
+        };
+        let args = f[3].split(',').filter(|s| !s.is_empty());
+        let args = args.map(|s| s.parse().unwrap_or_else(|e| panic!("{s}: {e}")));
+        Row {
+            key,
+            id: format!("{} {}", f[2], f[5]),
+            error: f[6].into(),
+            args: args.collect(),
+        }
+    };
+    lines.map(row).collect()
 }
 fn a<T: Float>(r: &Row, i: usize) -> T {
     T::from_f64(r.args.get(i).copied().unwrap_or(f64::NAN))
 }
-fn n(r: &Row, i: usize) -> u32 {
+fn n<T>(r: &Row, i: usize) -> u32 {
     let v = r.args.get(i).copied().unwrap_or(0.0);
     u32::try_from(format!("{v}").parse::<usize>().unwrap_or(0)).unwrap_or(0)
 }
@@ -170,10 +166,8 @@ type Get<T> = unsafe extern "C" fn(*const CSdof<T>, *mut T, *mut Detail) -> i32;
 fn mks<T: Float>(r: &Row, at: &str, d: &mut Vec<String>, make: Make<T>, gets: [Get<T>; 2]) {
     let (m, k, c) = (a::<T>(r, 0), a::<T>(r, 1), a::<T>(r, 2));
     let sys = Sdof::from_mass_stiffness(m, k, c);
-    let all = sys
-        .as_ref()
-        .ok()
-        .map(|s| (s.omega, s.zeta, [s.period(), s.damped_omega()]));
+    let ok = sys.as_ref().ok();
+    let all = ok.map(|s| (s.omega, s.zeta, [s.period(), s.damped_omega()]));
     let core = sys.map(|s| vec![s.omega, s.zeta]);
     let names = ["m", "k", "c", "out"];
     go((at, "sdof mks", &names, &r.error), core, d, |o, dp| {
@@ -187,9 +181,8 @@ fn mks<T: Float>(r: &Row, at: &str, d: &mut Vec<String>, make: Make<T>, gets: [G
     for (get, v) in gets.into_iter().zip(values) {
         let id = (at, "sdof mks", &["sys", "out"][..], "-");
         // SAFETY: valid system, output buffer and detail.
-        go(id, Ok(vec![v]), d, |o, p| unsafe {
-            get(&raw const s, o.cast(), p)
-        });
+        let call = |o: *mut [T; SLOTS], p| unsafe { get(&raw const s, o.cast(), p) };
+        go(id, Ok(vec![v]), d, call);
     }
 }
 
@@ -199,14 +192,6 @@ macro_rules! pick {
     };
     (f32, $x:ident, $y:ident) => {
         ricemath_dynamics_capi::$y
-    };
-}
-macro_rules! arg {
-    (a, $t:ident, $r:ident, $i:literal) => {
-        a::<$t>($r, $i)
-    };
-    (n, $t:ident, $r:ident, $i:literal) => {
-        n($r, $i)
     };
 }
 /// The core path and the two C names of each function are written once, here.
@@ -230,10 +215,10 @@ macro_rules! ops {
     };
     (@direct $t:ident, $r:ident, $at:ident, $d:ident, $key:literal, $core:path, $c:ident $cb:ident,
         $names:expr, [$($k:ident $i:literal),*], $wrap:expr) => {{
-        let core = $core($(arg!($k, $t, $r, $i)),*).map($wrap);
+        let core = $core($($k::<$t>($r, $i)),*).map($wrap);
         go(($at, $key, &$names, &$r.error), core, $d, |o, dp| {
             // SAFETY: valid output buffer and detail.
-            unsafe { pick!($t, $c, $cb)($(arg!($k, $t, $r, $i),)* o.cast(), dp) }
+            unsafe { pick!($t, $c, $cb)($($k::<$t>($r, $i),)* o.cast(), dp) }
         });
     }};
     (@system $t:ident, $r:ident, $at:ident, $d:ident, $key:literal, $core:path, $c:ident $cb:ident,
@@ -249,53 +234,36 @@ macro_rules! ops {
 }
 ops! {
     "sdof mks" => mks [rm_dynamics_sdof_from_mass_stiffness rm_dynamics_sdof_from_mass_stiffness_f32
-        rm_dynamics_sdof_period rm_dynamics_sdof_period_f32
-        rm_dynamics_sdof_damped_omega rm_dynamics_sdof_damped_omega_f32];
-    "sdof period" => direct [Sdof::from_period, rm_dynamics_sdof_from_period rm_dynamics_sdof_from_period_f32,
-        ["period", "zeta", "out"], [a 0, a 1], |s| vec![s.omega, s.zeta]];
-    "free_response" => system [free_response, rm_dynamics_free_response rm_dynamics_free_response_f32,
-        ["sys", "u0", "v0", "t", "out"], [2, 3, 4], |v| v.to_vec()];
-    "step_response" => system [pulse::step_response, rm_dynamics_step_response rm_dynamics_step_response_f32,
-        ["sys", "t", "out"], [2], |v| v.to_vec()];
-    "rectangular_pulse_response" => system [pulse::rectangular_pulse_response,
-        rm_dynamics_rectangular_pulse_response rm_dynamics_rectangular_pulse_response_f32,
-        ["sys", "td", "t", "out"], [2, 3], |v| v.to_vec()];
-    "ramp_step_response" => system [pulse::ramp_step_response,
-        rm_dynamics_ramp_step_response rm_dynamics_ramp_step_response_f32,
-        ["sys", "tr", "t", "out"], [2, 3], |v| v.to_vec()];
-    "harmonic_response" => direct [harmonic::harmonic_response,
-        rm_dynamics_harmonic_response rm_dynamics_harmonic_response_f32,
-        ["zeta", "r", "out"], [a 0, a 1], |v| v.to_vec()];
-    "resonance_peak" => direct [harmonic::resonance_peak,
-        rm_dynamics_resonance_peak rm_dynamics_resonance_peak_f32, ["zeta", "out"], [a 0], |v| v.to_vec()];
-    "rayleigh_coefficients" => direct [damping::rayleigh_coefficients,
-        rm_dynamics_rayleigh_coefficients rm_dynamics_rayleigh_coefficients_f32,
-        ["omega_i", "omega_j", "zeta_i", "zeta_j", "out"], [a 0, a 1, a 2, a 3], |v| v.to_vec()];
-    "rayleigh_ratio" => direct [damping::rayleigh_ratio, rm_dynamics_rayleigh_ratio rm_dynamics_rayleigh_ratio_f32,
-        ["a0", "a1", "omega", "out"], [a 0, a 1, a 2], |v| vec![v]];
-    "zeta_from_decay" => direct [damping::zeta_from_decay, rm_dynamics_zeta_from_decay rm_dynamics_zeta_from_decay_f32,
-        ["u_first", "u_last", "cycles", "out"], [a 0, a 1, n 2], |v| vec![v]];
-    "zeta_from_half_power" => direct [damping::zeta_from_half_power,
-        rm_dynamics_zeta_from_half_power rm_dynamics_zeta_from_half_power_f32,
-        ["f1", "f2", "out"], [a 0, a 1], |v| vec![v]];
-    "cqc_correlation" => direct [modal::cqc_correlation,
-        rm_dynamics_cqc_correlation rm_dynamics_cqc_correlation_f32, ["beta", "zeta", "out"], [a 0, a 1], |v| vec![v]];
+        rm_dynamics_sdof_period rm_dynamics_sdof_period_f32 rm_dynamics_sdof_damped_omega rm_dynamics_sdof_damped_omega_f32];
+    "sdof period" => direct [Sdof::from_period, rm_dynamics_sdof_from_period rm_dynamics_sdof_from_period_f32, ["period", "zeta", "out"], [a 0, a 1], |s| vec![s.omega, s.zeta]];
+    "free_response" => system [free_response, rm_dynamics_free_response rm_dynamics_free_response_f32, ["sys", "u0", "v0", "t", "out"], [2, 3, 4], |v| v.to_vec()];
+    "step_response" => system [pulse::step_response, rm_dynamics_step_response rm_dynamics_step_response_f32, ["sys", "t", "out"], [2], |v| v.to_vec()];
+    "rectangular_pulse_response" => system [pulse::rectangular_pulse_response, rm_dynamics_rectangular_pulse_response rm_dynamics_rectangular_pulse_response_f32, ["sys", "td", "t", "out"], [2, 3], |v| v.to_vec()];
+    "ramp_step_response" => system [pulse::ramp_step_response, rm_dynamics_ramp_step_response rm_dynamics_ramp_step_response_f32, ["sys", "tr", "t", "out"], [2, 3], |v| v.to_vec()];
+    "harmonic_response" => direct [harmonic::harmonic_response, rm_dynamics_harmonic_response rm_dynamics_harmonic_response_f32, ["zeta", "r", "out"], [a 0, a 1], |v| v.to_vec()];
+    "resonance_peak" => direct [harmonic::resonance_peak, rm_dynamics_resonance_peak rm_dynamics_resonance_peak_f32, ["zeta", "out"], [a 0], |v| v.to_vec()];
+    "rayleigh_coefficients" => direct [damping::rayleigh_coefficients, rm_dynamics_rayleigh_coefficients rm_dynamics_rayleigh_coefficients_f32, ["omega_i", "omega_j", "zeta_i", "zeta_j", "out"], [a 0, a 1, a 2, a 3], |v| v.to_vec()];
+    "rayleigh_ratio" => direct [damping::rayleigh_ratio, rm_dynamics_rayleigh_ratio rm_dynamics_rayleigh_ratio_f32, ["a0", "a1", "omega", "out"], [a 0, a 1, a 2], |v| vec![v]];
+    "zeta_from_decay" => direct [damping::zeta_from_decay, rm_dynamics_zeta_from_decay rm_dynamics_zeta_from_decay_f32, ["u_first", "u_last", "cycles", "out"], [a 0, a 1, n 2], |v| vec![v]];
+    "zeta_from_half_power" => direct [damping::zeta_from_half_power, rm_dynamics_zeta_from_half_power rm_dynamics_zeta_from_half_power_f32, ["f1", "f2", "out"], [a 0, a 1], |v| vec![v]];
+    "cqc_correlation" => direct [modal::cqc_correlation, rm_dynamics_cqc_correlation rm_dynamics_cqc_correlation_f32, ["beta", "zeta", "out"], [a 0, a 1], |v| vec![v]];
 }
 
 type Run = fn(&Row, &str, &mut Vec<String>) -> bool;
 
 #[test]
 fn replay_scalar_rows() {
+    let (r64, r32): (Run, Run) = (run_f64, run_f32);
     let files = [
-        ("cases.tsv", F64_ROWS, run_f64 as Run),
-        ("cases_f32.tsv", F32_ROWS, run_f32),
+        ("cases.tsv", F64_ROWS, r64),
+        ("cases_f32.tsv", F32_ROWS, r32),
     ];
     let mut diffs = Vec::new();
     for (file, text, run) in files {
         let mut counts: BTreeMap<String, (usize, usize)> = BTreeMap::new();
         let mut skipped = 0;
         for r in rows(text) {
-            let at = format!("{file} {} {} {}", r.key, r.case, r.index);
+            let at = format!("{file} {} {}", r.key, r.id);
             if run(&r, &at, &mut diffs) {
                 let e = counts.entry(r.key.clone()).or_default();
                 *e = (e.0 + 1, e.1 + usize::from(r.error != "-"));
