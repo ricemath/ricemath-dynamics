@@ -10,7 +10,10 @@ fn replay<T: Float>(text: &str) {
     let (mut rows, mut errors) = (0, 0);
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let f: Vec<_> = line.split('\t').collect();
-        let a: Vec<T> = f[3].split(',').map(|s| T::from_f64(s.parse().unwrap())).collect();
+        let a: Vec<T> = f[3]
+            .split(',')
+            .map(|s| T::from_f64(s.parse().unwrap()))
+            .collect();
         let solve: Pulse<T> = match f[0] {
             "half_sine_pulse_response" => half_sine,
             "triangular_pulse_response" => triangle,
@@ -52,15 +55,21 @@ fn properties() {
     let near = |x: f64, y: f64| (x - y).abs() <= 1e-9 * (1.0 + y.abs());
     for zeta in [0.0, 0.05, 1.0, 2.0] {
         let sys = Sdof::new(3.0_f64, zeta).unwrap();
-        for td in [0.2, 1.0, std::f64::consts::PI / 3.0, 3.0] {
+        for td in [0.2, 1.0, core::f64::consts::PI / 3.0, 3.0] {
             let fns: [Pulse<f64>; 2] = [half_sine, triangle];
             for f in fns {
                 assert_eq!(f(&sys, td, 0.0).unwrap(), [0.0, 0.0]);
-                let (a, b) = (f(&sys, td, td).unwrap(), f(&sys, td, td * (1.0 + 1e-12)).unwrap());
+                let (a, b) = (
+                    f(&sys, td, td).unwrap(),
+                    f(&sys, td, td * (1.0 + 1e-12)).unwrap(),
+                );
                 assert!(near(a[0], b[0]) && near(a[1], b[1]));
             }
             for t in [0.0, 0.3 * td, 0.5 * td] {
-                assert_eq!(triangle(&sys, td, t).unwrap(), ramp(&sys, 0.5 * td, t).unwrap());
+                assert_eq!(
+                    triangle(&sys, td, t).unwrap(),
+                    ramp(&sys, 0.5 * td, t).unwrap()
+                );
             }
             if zeta == 0.0 {
                 let e = |t: f64| {

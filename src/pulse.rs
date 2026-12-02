@@ -244,11 +244,7 @@ fn half_sine_forced<T: Float>(sys: &Sdof<T>, td: T, t: T) -> Result<[T; 2], Erro
 ///
 /// - [`triangular_pulse_response`]: a symmetric triangular pulse.
 /// - [`rectangular_pulse_response`]: a constant load that ends.
-pub fn half_sine_pulse_response<T: Float>(
-    sys: &Sdof<T>,
-    td: T,
-    t: T,
-) -> Result<[T; 2], Error<T>> {
+pub fn half_sine_pulse_response<T: Float>(sys: &Sdof<T>, td: T, t: T) -> Result<[T; 2], Error<T>> {
     check_positive("td", td)?;
     check_nonnegative("t", t)?;
     let [u1, v1] = half_sine_forced(sys, td, t.min(td))?;
@@ -289,11 +285,7 @@ pub fn half_sine_pulse_response<T: Float>(
 ///
 /// - [`half_sine_pulse_response`]: a half-sine pulse.
 /// - [`ramp_step_response`]: the rising half, held.
-pub fn triangular_pulse_response<T: Float>(
-    sys: &Sdof<T>,
-    td: T,
-    t: T,
-) -> Result<[T; 2], Error<T>> {
+pub fn triangular_pulse_response<T: Float>(sys: &Sdof<T>, td: T, t: T) -> Result<[T; 2], Error<T>> {
     check_positive("td", td)?;
     check_nonnegative("t", t)?;
     let h = td * T::HALF;
