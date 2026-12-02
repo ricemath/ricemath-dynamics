@@ -1,6 +1,9 @@
 //! Stateless C interface to `ricemath-dynamics`; outputs are written as each function says.
 //! Returned texts are static. An error leaves the output unchanged.
 #![cfg_attr(not(feature = "std"), no_std)]
+// Host C artifacts need the platform panic runtime; firmware supplies the handler below.
+#[cfg(all(not(feature = "std"), not(target_os = "none")))]
+extern crate std;
 use core::ffi::c_char;
 use ricemath_dynamics::{Error, Float, Sdof, damping, free_response, harmonic, modal, pulse};
 // The core functions return errors and do not panic. A static library is the last Rust
@@ -492,17 +495,7 @@ mod tests {
         text! { rm_dynamics_version(), ricemath_dynamics::VERSION }
     }
     fn zero_detail() -> RmDynamicsErrorDetail {
-        RmDynamicsErrorDetail {
-            code: 0,
-            set: 0,
-            expected: 0,
-            found: 0,
-            index: 0,
-            expected_value: 0.0,
-            found_value: 0.0,
-            field: [0; 32],
-            reason: [0; 128],
-        }
+        EMPTY_DETAIL
     }
     fn dirty_detail() -> RmDynamicsErrorDetail {
         RmDynamicsErrorDetail {
@@ -645,46 +638,47 @@ mod tests {
     );
     fn numeric_details<T: Float>() {
         let inputs = ["sys", "dt", "p", "n", "init", "out"];
-        let cases = [
-            (
-                Error::Unstable { limit: T::HALF },
-                RmDynamicsErrorDetail {
-                    code: 2,
-                    set: RM_DYNAMICS_DETAIL_EXPECTED_VALUE,
-                    expected_value: 0.5,
-                    ..zero_detail()
-                },
-            ),
-            (
-                Error::NotPositiveDefinite { column: 1 },
-                RmDynamicsErrorDetail {
-                    code: 3,
-                    set: RM_DYNAMICS_DETAIL_INDEX,
-                    index: 1,
-                    ..zero_detail()
-                },
-            ),
-            (
-                Error::NotPositiveDefinite { column: 0 },
-                RmDynamicsErrorDetail {
-                    code: 3,
-                    set: RM_DYNAMICS_DETAIL_INDEX,
-                    ..zero_detail()
-                },
-            ),
-            (
-                Error::NotConverged { sweeps: 30 },
-                RmDynamicsErrorDetail {
-                    code: 4,
-                    set: RM_DYNAMICS_DETAIL_FOUND,
-                    found: 30,
-                    ..zero_detail()
-                },
-            ),
-        ];
-        for (error, expected) in cases {
-            assert_eq!(fault_of(&error, &inputs).detail(), expected);
+        macro_rules! numeric {
+            ($error:expr, $code:expr, $bit:expr, $field:ident, $value:expr) => {
+                assert_eq!(
+                    fault_of(&$error, &inputs).detail(),
+                    RmDynamicsErrorDetail {
+                        code: $code,
+                        set: $bit,
+                        $field: $value,
+                        ..zero_detail()
+                    }
+                );
+            };
         }
+        numeric!(
+            Error::Unstable { limit: T::HALF },
+            2,
+            RM_DYNAMICS_DETAIL_EXPECTED_VALUE,
+            expected_value,
+            0.5
+        );
+        numeric!(
+            Error::<T>::NotPositiveDefinite { column: 1 },
+            3,
+            RM_DYNAMICS_DETAIL_INDEX,
+            index,
+            1
+        );
+        numeric!(
+            Error::<T>::NotPositiveDefinite { column: 0 },
+            3,
+            RM_DYNAMICS_DETAIL_INDEX,
+            index,
+            0
+        );
+        numeric!(
+            Error::<T>::NotConverged { sweeps: 30 },
+            4,
+            RM_DYNAMICS_DETAIL_FOUND,
+            found,
+            30
+        );
         let d = fault_of(
             &Error::<T>::InvalidInput {
                 name: "zeta",
@@ -761,7 +755,7 @@ mod tests {
         std::thread::scope(|scope| {
             macro_rules! spawn {
                 ($f:ident, ($($arg:expr),*), $marker:expr, $code:expr) => {
-                    scope.spawn(|| {
+                    scope.spawn(move || {
                         let mut d = dirty_detail();
                         let mut out = $marker;
                         assert_eq!(call!($f($($arg,)* &raw mut out, &raw mut d)), $code);
