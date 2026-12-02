@@ -1,10 +1,8 @@
 //! Stateless C interface to `ricemath-dynamics`; outputs are written as each function says.
 //! Returned texts are static. An error leaves the output unchanged.
 #![cfg_attr(not(feature = "std"), no_std)]
-
 use core::ffi::c_char;
 use ricemath_dynamics::{Error, Float, Sdof, damping, free_response, harmonic, modal, pulse};
-
 // The core functions return errors and do not panic. A static library is the last Rust
 // artifact of a firmware image, so it must hold the handler; firmware links one Rust static library only.
 #[cfg(all(not(feature = "std"), target_os = "none"))]
@@ -14,7 +12,6 @@ fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
         core::hint::spin_loop();
     }
 }
-
 /// Success.
 pub const RM_DYNAMICS_OK: i32 = 0;
 /// Invalid input.
@@ -31,7 +28,6 @@ pub const RM_DYNAMICS_NULL_POINTER: i32 = 5;
 pub const RM_DYNAMICS_PANIC: i32 = 6;
 /// Unknown core error variant.
 pub const RM_DYNAMICS_UNKNOWN_ERROR: i32 = 7;
-
 /// Plain C system in consistent units.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -41,7 +37,6 @@ pub struct RmDynamicsSdof<T> {
     /// Damping ratio.
     pub zeta: T,
 }
-
 /// Builds a checked core system.
 /// # Errors
 /// Returns the input error of `Sdof::new`.
@@ -55,7 +50,6 @@ pub fn sdof_of<T: Float>(s: &Sdof<T>) -> RmDynamicsSdof<T> {
         zeta: s.zeta,
     }
 }
-
 const ALIASES: [(&str, &str); 2] = [("omega", "sys"), ("zeta", "sys")];
 enum Fail<T> {
     Null(&'static str),
@@ -194,7 +188,6 @@ system! { "Returns free vibration [u, v, a] at time t.", rm_dynamics_free_respon
 system! { "Returns step response [u, v] per unit static deflection.", rm_dynamics_step_response, rm_dynamics_step_response_f32, pulse::step_response, (t: real) -> pair }
 system! { "Returns rectangular pulse response [u, v] per unit static deflection.", rm_dynamics_rectangular_pulse_response, rm_dynamics_rectangular_pulse_response_f32, pulse::rectangular_pulse_response, (td: real, t: real) -> pair }
 system! { "Returns ramp step response [u, v] per unit static deflection.", rm_dynamics_ramp_step_response, rm_dynamics_ramp_step_response_f32, pulse::ramp_step_response, (tr: real, t: real) -> pair }
-
 /// Returns the kind from a full error code.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_dynamics_error_kind(code: i32) -> i32 {
@@ -221,7 +214,6 @@ pub extern "C" fn rm_dynamics_error_kind_name(code: i32) -> *const c_char {
 pub extern "C" fn rm_dynamics_version() -> *const c_char {
     concat!(env!("CARGO_PKG_VERSION"), "\0").as_ptr().cast()
 }
-
 #[cfg(test)]
 mod tests {
     use super::*;
