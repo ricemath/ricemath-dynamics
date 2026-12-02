@@ -1,6 +1,9 @@
 package dynamics
 
-import "math"
+import (
+	"cmp"
+	"math"
+)
 
 // Sdof describes u” + 2 Zeta Omega u' + Omega² u = p, in consistent units.
 // Omega is radians per time, Zeta dimensionless. Use constructors to validate inputs.
@@ -12,17 +15,17 @@ func NewSdof[T Float](omega, zeta T) (*Sdof[T], error) { return checkedSdof(omeg
 
 // SdofFromPeriod uses omega=2*pi/period (time units); invalid period/zeta or overflow returns InvalidInputError.
 func SdofFromPeriod[T Float](period, zeta T) (*Sdof[T], error) {
-	return checkedSdof(fromF64[T](2*math.Pi)/period, zeta, firstError(checkPositive("period", period), checkNonnegative("zeta", zeta)))
+	return checkedSdof(fromF64[T](2*math.Pi)/period, zeta, cmp.Or(checkPositive("period", period), checkNonnegative("zeta", zeta)))
 }
 
 // SdofFromMassStiffness uses omega=sqrt(k/m), zeta=c/(2*sqrt(k)*sqrt(m)).
 // Units: mass, force/length, force*time/length; InvalidInputError checks m,k,c then computed omega,zeta.
 func SdofFromMassStiffness[T Float](m, k, c T) (*Sdof[T], error) {
-	return checkedSdof(sqrt(k/m), c/(2*(sqrt(k)*sqrt(m))), firstError(checkPositive("m", m), checkPositive("k", k), checkNonnegative("c", c)))
+	return checkedSdof(sqrt(k/m), c/(2*(sqrt(k)*sqrt(m))), cmp.Or(checkPositive("m", m), checkPositive("k", k), checkNonnegative("c", c)))
 }
 
 func checkedSdof[T Float](omega, zeta T, prior error) (*Sdof[T], error) {
-	if e := firstError(prior, checkPositive("omega", omega), checkNonnegative("zeta", zeta)); e != nil {
+	if e := cmp.Or(prior, checkPositive("omega", omega), checkNonnegative("zeta", zeta)); e != nil {
 		return nil, e
 	}
 	return &Sdof[T]{omega, zeta}, nil
