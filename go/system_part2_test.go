@@ -95,10 +95,9 @@ func centralChecks[T Float](t *testing.T) {
 		require(t, errorMatches("InvalidInput:dt", CentralDifference(s, bad, nil, [2]T{nan, nan}, nil)), bad)
 	}
 	for name, e := range map[string]error{
-		"p":  CentralDifference(s, 1, []T{0, nan}, [2]T{nan, nan}, nil),
-		"u0": CentralDifference(s, 1, p, [2]T{nan, nan}, nil),
-		"v0": CentralDifference(s, 1, p, [2]T{0, nan}, nil),
-
+		"p":   CentralDifference(s, 1, []T{0, nan}, [2]T{nan, nan}, nil),
+		"u0":  CentralDifference(s, 1, p, [2]T{nan, nan}, nil),
+		"v0":  CentralDifference(s, 1, p, [2]T{0, nan}, nil),
 		"out": CentralDifference(&Sdof[T]{1000, 0}, 1, p, [2]T{}, out[:1]),
 	} {
 		require(t, errorMatches("InvalidInput:"+name, e), name, e)
@@ -115,10 +114,7 @@ func TestReplayRejectsWrongResults(t *testing.T) {
 	for _, factor := range []float64{1 + 1e-6, 1 + math.Ldexp(1, -40), 1} {
 		message, calls := "", 0
 		capture := func(f string, a ...any) { message = fmt.Sprintf(f, a...); calls++ }
-		name := "free_response"
-		if factor == 1 {
-			name = "absent"
-		}
+		name := selectValue("absent", "free_response", factor == 1)
 		replay(capture, name, "-", freeCase(func(s *Sdof[float64], u, v, at float64) ([3]float64, error) {
 			o, e := FreeResponse(s, u, v, at)
 			return [3]float64{o[0] * factor, o[1] * factor, o[2] * factor}, e

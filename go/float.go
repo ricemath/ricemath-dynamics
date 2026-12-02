@@ -28,18 +28,13 @@ func sin[T Float](x T) T         { return T(math.Sin(float64(x))) }
 func cos[T Float](x T) T         { return T(math.Cos(float64(x))) }
 func isNaN[T Float](x T) bool    { return math.IsNaN(float64(x)) }
 func isFinite[T Float](x T) bool { return !isNaN(x) && !math.IsInf(float64(x), 0) }
-func inputCheck(name, reason string, valid bool) error {
-	return selectValue[error](nil, &InvalidInputError{name, reason}, valid)
+func inputCheck(n, reason string, valid bool) error {
+	return selectValue[error](nil, &InvalidInputError{n, reason}, valid)
 }
 
-func checkFinite[T Float](name string, v T) error {
-	return inputCheck(name, "must be finite", isFinite(v))
-}
-
-func checkPositive[T Float](name string, v T) error {
-	return inputCheck(name, "must be finite and greater than 0", isFinite(v) && v > 0)
-}
-
-func checkNonnegative[T Float](name string, v T) error {
-	return inputCheck(name, "must be finite and not negative", isFinite(v) && v >= 0)
+func checkFinite[T Float](n string, v T) error      { return inputCheck(n, "must be finite", isFinite(v)) }
+func checkPositive[T Float](n string, v T) error    { return checkBound(n, v, true) }
+func checkNonnegative[T Float](n string, v T) error { return checkBound(n, v, false) }
+func checkBound[T Float](n string, v T, positive bool) error {
+	return inputCheck(n, selectValue("must be finite and greater than 0", "must be finite and not negative", positive), isFinite(v) && selectValue(v > 0, v >= 0, positive))
 }

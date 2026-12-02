@@ -95,6 +95,11 @@ func errorMatches(want string, e error) bool {
 func replay[T Float](errorf func(string, ...any), function, method string, f func(*replayCase[T]) ([]T, error)) replayReport {
 	var report replayReport
 	var failures []string
+	check := func(ok bool, at, message string) {
+		if !ok {
+			failures = append(failures, at+": "+message)
+		}
+	}
 	eps := float64(epsilon[T]())
 	for _, c := range readReplay[T]() {
 		r := c.fields
@@ -102,36 +107,30 @@ func replay[T Float](errorf func(string, ...any), function, method string, f fun
 			continue
 		}
 		report.rows++
-		check := func(ok bool, message string) {
-			if !ok {
-				failures = append(failures, strings.Join(r[:3], " ")+" record="+r[4]+" index="+r[5]+": "+message)
-			}
-		}
+		at := strings.Join(r[:3], " ") + " record=" + r[4] + " index=" + r[5]
 		values, e := f(&c)
 		if r[6] != "-" {
 			report.errorRows++
-			check(errorMatches(r[6], e), fmt.Sprintf("want %s, got %v", r[6], e))
+			check(errorMatches(r[6], e), at, fmt.Sprintf("want %s, got %v", r[6], e))
 			continue
 		}
 		index := int(number(r[5]))
 		if e != nil || index >= len(values) {
-			check(false, fmt.Sprintf("missing value or error %v", e))
+			check(false, at, fmt.Sprintf("missing value or error %v", e))
 			continue
 		}
 		y, o, scale, k := float64(values[index]), number(r[7]), number(r[8]), number(r[9])
 		bound := k * eps * scale
 		delta := math.Abs(y - o)
 		report.worst = math.Max(report.worst, delta/(eps*scale))
-		check(delta <= bound && !math.IsNaN(y), fmt.Sprintf("route O got %g oracle %g error %g bound %g", y, o, delta, bound))
+		check(delta <= bound && !math.IsNaN(y), at, fmt.Sprintf("route O got %g oracle %g error %g bound %g", y, o, delta, bound))
 		if r[10] != "-" {
 			report.xRows++
 			x := number(r[10])
-			check(math.Abs(y-x) <= bound+math.Abs(x-o), fmt.Sprintf("route X got %g x %g", y, x))
+			check(math.Abs(y-x) <= bound+math.Abs(x-o), at, fmt.Sprintf("route X got %g x %g", y, x))
 		}
 	}
-	if report.rows == 0 {
-		failures = append(failures, "no rows of "+function+" "+method)
-	}
+	check(report.rows > 0, function+" "+method, "no rows")
 	if len(failures) > 0 {
 		errorf("failed rows (%d):\n%s", len(failures), strings.Join(failures, "\n"))
 	}
