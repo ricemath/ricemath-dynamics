@@ -23,13 +23,14 @@ static void check(int ok, const char *name)
 static void name##_finite(const T *a, size_t n) \
 { \
     size_t j; \
-    for (j = 0; j < n; ++j) { CHECK(isfinite(a[j])); } \
+    for (j = 0; j < n; ++j) { check(isfinite(a[j]), #name " finite output"); } \
 } \
 static void name##_scalar(void) \
 { \
     S sys = {2, (T)0.05}; \
     T out[5] = {0}; \
     CHECK(F(sdof_new, suffix)(2, (T)0.05, &sys, NULL) == 0); \
+    CHECK(isfinite(sys.omega) && isfinite(sys.zeta)); \
     CHECK(F(sdof_from_period, suffix)(1, (T)0.05, &sys, NULL) == 0); \
     CHECK(isfinite(sys.omega) && isfinite(sys.zeta)); \
     CHECK(F(sdof_from_mass_stiffness, suffix)(2, 800, 4, &sys, NULL) == 0); \
