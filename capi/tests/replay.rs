@@ -14,59 +14,34 @@ const MARK: f64 = 1234.5;
 /// Slots of the output buffer: the longest result has five values.
 const SLOTS: usize = 5;
 
-/// Error names of each function with the 0-based position in the C parameter list (`name:position`;
-/// no position: a computed value that belongs to no argument). Kind numbers: `InvalidInput` 1,
+/// Per function: the error names with the 0-based position in the C parameter list (`name:position`)
+/// and the minimum rows and error rows, the same in both files. Kind numbers: `InvalidInput` 1,
 /// `Unstable` 2, `NotPositiveDefinite` 3, `NotConverged` 4; a position adds `256 * (position + 1)`.
-const TABLE: [(&str, &str); 13] = [
-    ("sdof mks", "m:0 k:1 c:2"),
-    ("sdof period", "period:0 zeta:1"),
-    ("free_response", "omega:0 zeta:0 u0:1 v0:2 t:3"),
-    ("step_response", "omega:0 zeta:0 t:1"),
-    ("rectangular_pulse_response", "omega:0 zeta:0 td:1 t:2"),
-    ("ramp_step_response", "omega:0 zeta:0 tr:1 t:2"),
-    ("harmonic_response", "zeta:0 r:1"),
-    ("resonance_peak", "zeta:0"),
+const TABLE: [(&str, &str, usize, usize); 13] = [
+    ("sdof mks", "m:0 k:1 c:2", 36, 4),
+    ("sdof period", "period:0 zeta:1", 6, 2),
+    ("free_response", "omega:0 zeta:0 u0:1 v0:2 t:3", 605, 5),
+    ("harmonic_response", "zeta:0 r:1", 279, 4),
+    ("resonance_peak", "zeta:0", 15, 1),
+    ("step_response", "omega:0 zeta:0 t:1", 49, 1),
+    (
+        "rectangular_pulse_response",
+        "omega:0 zeta:0 td:1 t:2",
+        97,
+        1,
+    ),
+    ("ramp_step_response", "omega:0 zeta:0 tr:1 t:2", 97, 1),
     (
         "rayleigh_coefficients",
         "omega_i:0 omega_j:1 zeta_i:2 zeta_j:3",
+        14,
+        4,
     ),
-    ("rayleigh_ratio", "a0:0 a1:1 omega:2"),
-    ("zeta_from_decay", "u_first:0 u_last:1 cycles:2"),
-    ("zeta_from_half_power", "f1:0 f2:1"),
-    ("cqc_correlation", "beta:0 zeta:1"),
+    ("rayleigh_ratio", "a0:0 a1:1 omega:2", 4, 1),
+    ("zeta_from_decay", "u_first:0 u_last:1 cycles:2", 8, 3),
+    ("zeta_from_half_power", "f1:0 f2:1", 7, 3),
+    ("cqc_correlation", "beta:0 zeta:1", 20, 2),
 ];
-/// Minimum rows and error rows of each pair, the same in both files.
-const MINIMUM: [(&str, usize, usize); 13] = [
-    ("sdof mks", 36, 4),
-    ("sdof period", 6, 2),
-    ("free_response", 605, 5),
-    ("harmonic_response", 279, 4),
-    ("resonance_peak", 15, 1),
-    ("step_response", 49, 1),
-    ("rectangular_pulse_response", 97, 1),
-    ("ramp_step_response", 97, 1),
-    ("rayleigh_coefficients", 14, 4),
-    ("rayleigh_ratio", 4, 1),
-    ("zeta_from_decay", 8, 3),
-    ("zeta_from_half_power", 7, 3),
-    ("cqc_correlation", 20, 2),
-];
-
-/// A float type with the bits of its value.
-trait Num: Float {
-    /// The bits, widened to 64.
-    fn bits(self) -> u64;
-}
-impl Num for f64 {
-    fn bits(self) -> u64 {
-        self.to_bits()
-    }
-}
-impl Num for f32 {
-    fn bits(self) -> u64 {
-        u64::from(self.to_bits())
-    }
-}
 
 /// One fixture row (the columns that this test uses).
 struct Row {
@@ -82,25 +57,25 @@ fn rows(text: &str) -> Vec<Row> {
     lines
         .map(|l| {
             let f: Vec<&str> = l.split('\t').collect();
-            let args = f[3].split(',').filter(|s| !s.is_empty());
             let key = if f[0] == "sdof" {
                 format!("sdof {}", f[1])
             } else {
                 f[0].to_string()
             };
+            let args = f[3].split(',').filter(|s| !s.is_empty());
+            let args = args.map(|s| s.parse().unwrap_or_else(|e| panic!("{s}: {e}")));
+            let (case, index, error) = (f[2].into(), f[5].into(), f[6].into());
             Row {
                 key,
-                case: f[2].to_string(),
-                index: f[5].to_string(),
-                error: f[6].to_string(),
-                args: args
-                    .map(|s| s.parse().unwrap_or_else(|e| panic!("{s}: {e}")))
-                    .collect(),
+                case,
+                index,
+                error,
+                args: args.collect(),
             }
         })
         .collect()
 }
-fn a<T: Num>(r: &Row, i: usize) -> T {
+fn a<T: Float>(r: &Row, i: usize) -> T {
     T::from_f64(r.args.get(i).copied().unwrap_or(f64::NAN))
 }
 fn n(r: &Row, i: usize) -> u32 {
@@ -108,85 +83,67 @@ fn n(r: &Row, i: usize) -> u32 {
     u32::try_from(format!("{v}").parse::<usize>().unwrap_or(0)).unwrap_or(0)
 }
 
-const ZERO: Detail = Detail {
-    code: 0,
-    set: 0,
-    expected: 0,
-    found: 0,
-    index: 0,
-    expected_value: 0.0,
-    found_value: 0.0,
-    field: [0; 32],
-    reason: [0; 128],
-};
-/// A detail that holds other data than zero, so a call that leaves it alone is seen.
-const DIRTY: Detail = Detail {
-    code: 99,
-    set: 0xff,
-    expected: u64::MAX,
-    found: 77,
-    index: 88,
-    expected_value: 1.5,
-    found_value: 2.5,
-    field: [0x55; 32],
-    reason: [0x66; 128],
-};
+/// A detail filled with other data than zero, so a call that leaves it alone is seen.
+fn dirty() -> Detail {
+    // SAFETY: the detail holds only integers and floats; every byte pattern is valid.
+    unsafe { core::mem::transmute([0x55u8; size_of::<Detail>()]) }
+}
+fn zero() -> Detail {
+    // SAFETY: the detail holds only integers and floats; all zero is valid.
+    unsafe { core::mem::zeroed() }
+}
 
-/// The name of the error as the `error` column writes it.
-fn error_name<T>(e: &Error<T>) -> String {
+/// The error name as the `error` column writes it, and the code that the table gives (not the
+/// lookup of the library).
+fn expected<T>(key: &str, e: &Error<T>) -> (String, Result<i32, String>) {
     match e {
-        Error::InvalidInput { name, .. } => format!("InvalidInput:{name}"),
-        Error::Unstable { .. } => "Unstable".into(),
-        Error::NotPositiveDefinite { .. } => "NotPositiveDefinite".into(),
-        Error::NotConverged { .. } => "NotConverged".into(),
-        _ => "unknown".into(),
-    }
-}
-/// The code that the table gives, not the lookup of the library.
-fn expected<T>(key: &str, e: &Error<T>) -> Result<i32, String> {
-    match e {
-        Error::InvalidInput { name, .. } => TABLE
-            .iter()
-            .find(|(k, _)| *k == key)
-            .and_then(|(_, names)| {
-                names
-                    .split(' ')
+        Error::InvalidInput { name, .. } => {
+            let pos = TABLE.iter().find(|t| t.0 == key).and_then(|t| {
+                t.1.split(' ')
                     .find_map(|e| e.strip_prefix(name)?.strip_prefix(':'))
-            })
-            .and_then(|p| p.parse::<i32>().ok())
-            .map(|p| 1 + 256 * (p + 1))
-            .ok_or_else(|| format!("the error name {name} is not in the table")),
-        Error::Unstable { .. } => Ok(2),
-        Error::NotPositiveDefinite { .. } => Ok(3),
-        Error::NotConverged { .. } => Ok(4),
-        _ => Err("an unknown error variant".into()),
+            });
+            let code = pos
+                .and_then(|p| p.parse::<i32>().ok())
+                .map(|p| 1 + 256 * (p + 1));
+            (
+                format!("InvalidInput:{name}"),
+                code.ok_or(format!("the name {name} is not in the table")),
+            )
+        }
+        Error::Unstable { .. } => ("Unstable".into(), Ok(2)),
+        Error::NotPositiveDefinite { .. } => ("NotPositiveDefinite".into(), Ok(3)),
+        Error::NotConverged { .. } => ("NotConverged".into(), Ok(4)),
+        _ => ("unknown".into(), Err("an unknown error variant".into())),
     }
 }
-fn bits_of<T: Num>(v: &[T]) -> Vec<u64> {
+fn bits_of<T: Float>(v: &[T]) -> Vec<u64> {
     (0..SLOTS)
-        .map(|i| v.get(i).map_or(T::from_f64(MARK).bits(), |x| x.bits()))
+        .map(|i| {
+            v.get(i)
+                .copied()
+                .unwrap_or(T::from_f64(MARK))
+                .to_f64()
+                .to_bits()
+        })
         .collect()
 }
 
 /// Calls the C function through `call` and compares it with the core result `core`. Each
-/// difference goes to `diffs`. Gives the values of an `Ok` row.
-fn go<T: Num>(
-    at: &str,
-    key: &str,
-    names: &[&str],
+/// difference goes to `diffs`.
+fn go<T: Float>(
+    (at, key, names, error_column): (&str, &str, &[&str], &str),
     core: Result<Vec<T>, Error<T>>,
     diffs: &mut Vec<String>,
     call: impl Fn(*mut [T; SLOTS], *mut Detail) -> i32,
-    error_column: &str,
 ) {
     let marker = [T::from_f64(MARK); SLOTS];
-    let (mut out, mut detail) = (marker, DIRTY);
+    let (mut out, mut detail) = (marker, dirty());
     let status = call(&raw mut out, &raw mut detail);
     let got = bits_of(&out);
     let mut bad = |what: String| diffs.push(format!("{at}: {what}"));
     match core {
         Ok(v) => {
-            if error_column != "-" || status != 0 || detail != ZERO || got != bits_of(&v) {
+            if error_column != "-" || status != 0 || detail != zero() || got != bits_of(&v) {
                 bad(format!(
                     "value: status {status}, bits {got:?}, want {:?}",
                     bits_of(&v)
@@ -194,15 +151,14 @@ fn go<T: Num>(
             }
         }
         Err(e) => {
-            if error_name(&e) != error_column {
+            let (name, want) = expected(key, &e);
+            if name != error_column {
                 bad(format!(
-                    "the core error {} differs from the column {error_column}",
-                    error_name(&e)
+                    "the core error {name} differs from the column {error_column}"
                 ));
             }
-            match expected(key, &e) {
-                Ok(want) if want == status => {}
-                other => bad(format!("status {status}, table {other:?}")),
+            if want != Ok(status) {
+                bad(format!("status {status}, table {want:?}"));
             }
             if got != bits_of::<T>(&[]) {
                 bad("the output lost its marker".into());
@@ -223,62 +179,34 @@ fn go<T: Num>(
 type Make<T> = unsafe extern "C" fn(T, T, T, *mut CSdof<T>, *mut Detail) -> i32;
 type Get<T> = unsafe extern "C" fn(*const CSdof<T>, *mut T, *mut Detail) -> i32;
 /// `sdof mks`: three C calls (the system, its period, its damped omega).
-fn mks<T: Num>(
-    r: &Row,
-    at: &str,
-    d: &mut Vec<String>,
-    make: Make<T>,
-    period: Get<T>,
-    damped: Get<T>,
-) {
+fn mks<T: Float>(r: &Row, at: &str, d: &mut Vec<String>, make: Make<T>, gets: [Get<T>; 2]) {
     let (m, k, c) = (a::<T>(r, 0), a::<T>(r, 1), a::<T>(r, 2));
     let sys = Sdof::from_mass_stiffness(m, k, c);
     let all = sys
         .as_ref()
         .ok()
-        .map(|s| (s.omega, s.zeta, s.period(), s.damped_omega()));
+        .map(|s| (s.omega, s.zeta, [s.period(), s.damped_omega()]));
     let core = sys.map(|s| vec![s.omega, s.zeta]);
-    go(
-        at,
-        "sdof mks",
-        &["m", "k", "c", "out"],
-        core,
-        d,
-        |o, dp| {
-            // SAFETY: valid output buffer of five values and a valid detail.
-            unsafe { make(m, k, c, o.cast(), dp) }
-        },
-        &r.error,
-    );
-    let Some((omega, zeta, p, w)) = all else {
+    let names = ["m", "k", "c", "out"];
+    go((at, "sdof mks", &names, &r.error), core, d, |o, dp| {
+        // SAFETY: valid output buffer of five values and a valid detail.
+        unsafe { make(m, k, c, o.cast(), dp) }
+    });
+    let Some((omega, zeta, values)) = all else {
         return;
     };
     let s = CSdof { omega, zeta };
-    let names = ["sys", "out"];
-    go(
-        at,
-        "sdof mks",
-        &names,
-        Ok(vec![p]),
-        d,
-        |o, dp| {
-            // SAFETY: valid system, output buffer and detail.
-            unsafe { period(&raw const s, o.cast(), dp) }
-        },
-        "-",
-    );
-    go(
-        at,
-        "sdof mks",
-        &names,
-        Ok(vec![w]),
-        d,
-        |o, dp| {
-            // SAFETY: valid system, output buffer and detail.
-            unsafe { damped(&raw const s, o.cast(), dp) }
-        },
-        "-",
-    );
+    for (get, v) in gets.into_iter().zip(values) {
+        go(
+            (at, "sdof mks", &["sys", "out"], "-"),
+            Ok(vec![v]),
+            d,
+            |o, dp| {
+                // SAFETY: valid system, output buffer and detail.
+                unsafe { get(&raw const s, o.cast(), dp) }
+            },
+        );
+    }
 }
 
 macro_rules! pick {
@@ -314,32 +242,32 @@ macro_rules! ops {
     };
     (@mks $t:ident, $r:ident, $at:ident, $d:ident, $key:literal,
         $c1:ident $c1b:ident $c2:ident $c2b:ident $c3:ident $c3b:ident) => {
-        mks::<$t>($r, $at, $d, pick!($t, $c1, $c1b), pick!($t, $c2, $c2b), pick!($t, $c3, $c3b))
+        mks::<$t>($r, $at, $d, pick!($t, $c1, $c1b), [pick!($t, $c2, $c2b), pick!($t, $c3, $c3b)])
     };
     (@period $t:ident, $r:ident, $at:ident, $d:ident, $key:literal, $c:ident $cb:ident) => {{
         let core = Sdof::from_period(a::<$t>($r, 0), a::<$t>($r, 1)).map(|s| vec![s.omega, s.zeta]);
-        go($at, $key, &["period", "zeta", "out"], core, $d, |o, dp| {
+        go(($at, $key, &["period", "zeta", "out"], &$r.error), core, $d, |o, dp| {
             // SAFETY: valid output buffer and detail.
             unsafe { pick!($t, $c, $cb)(a::<$t>($r, 0), a::<$t>($r, 1), o.cast(), dp) }
-        }, &$r.error);
+        });
     }};
     (@direct $t:ident, $r:ident, $at:ident, $d:ident, $key:literal, $core:path, $c:ident $cb:ident,
         $names:expr, [$($k:ident $i:literal),*], $wrap:expr) => {{
         let core = $core($(arg!($k, $t, $r, $i)),*).map($wrap);
-        go($at, $key, &$names, core, $d, |o, dp| {
+        go(($at, $key, &$names, &$r.error), core, $d, |o, dp| {
             // SAFETY: valid output buffer and detail.
             unsafe { pick!($t, $c, $cb)($(arg!($k, $t, $r, $i),)* o.cast(), dp) }
-        }, &$r.error);
+        });
     }};
     (@system $t:ident, $r:ident, $at:ident, $d:ident, $key:literal, $core:path, $c:ident $cb:ident,
         $names:expr, [$($i:literal),*], $wrap:expr) => {{
         let core = Sdof::new(a::<$t>($r, 0), a::<$t>($r, 1))
             .and_then(|s| $core(&s, $(a::<$t>($r, $i)),*)).map($wrap);
         let s = CSdof { omega: a::<$t>($r, 0), zeta: a::<$t>($r, 1) };
-        go($at, $key, &$names, core, $d, |o, dp| {
+        go(($at, $key, &$names, &$r.error), core, $d, |o, dp| {
             // SAFETY: valid system, output buffer and detail.
             unsafe { pick!($t, $c, $cb)(&raw const s, $(a::<$t>($r, $i),)* o.cast(), dp) }
-        }, &$r.error);
+        });
     }};
 }
 ops! {
@@ -397,7 +325,7 @@ fn replay_scalar_rows() {
                 skipped += 1;
             }
         }
-        for (key, rows_min, errors_min) in MINIMUM {
+        for (key, _, rows_min, errors_min) in TABLE {
             let (rows_got, errors_got) = counts.get(key).copied().unwrap_or_default();
             if rows_got < rows_min || errors_got < errors_min {
                 diffs.push(format!("{file} {key}: rows {rows_got} (min {rows_min}), error rows {errors_got} (min {errors_min})"));
@@ -412,15 +340,11 @@ fn replay_scalar_rows() {
             diffs.push(format!("{file}: sums {sums:?} are below (1237, 32)"));
         }
     }
+    let first: Vec<_> = diffs.iter().take(20).cloned().collect();
     assert!(
         diffs.is_empty(),
         "{} differences, first 20:\n{}",
         diffs.len(),
-        diffs
-            .iter()
-            .take(20)
-            .cloned()
-            .collect::<Vec<_>>()
-            .join("\n")
+        first.join("\n")
     );
 }
