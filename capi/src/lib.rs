@@ -28,6 +28,130 @@ pub const RM_DYNAMICS_NULL_POINTER: i32 = 5;
 pub const RM_DYNAMICS_PANIC: i32 = 6;
 /// Unknown core error variant.
 pub const RM_DYNAMICS_UNKNOWN_ERROR: i32 = 7;
+/// Presence bit for the expected integer.
+pub const RM_DYNAMICS_DETAIL_EXPECTED: u32 = 1;
+/// Presence bit for the found integer.
+pub const RM_DYNAMICS_DETAIL_FOUND: u32 = 2;
+/// Presence bit for the index.
+pub const RM_DYNAMICS_DETAIL_INDEX: u32 = 4;
+/// Presence bit for the expected real value.
+pub const RM_DYNAMICS_DETAIL_EXPECTED_VALUE: u32 = 8;
+/// Presence bit for the found real value.
+pub const RM_DYNAMICS_DETAIL_FOUND_VALUE: u32 = 16;
+/// Caller-owned error information, shared by both floating-point precisions.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmDynamicsErrorDetail {
+    /// Full error code, including the C argument position.
+    pub code: i32,
+    /// Presence bits for numeric fields.
+    pub set: u32,
+    /// Expected integer, when present.
+    pub expected: u64,
+    /// Found integer, when present.
+    pub found: u64,
+    /// Zero-based index, when present.
+    pub index: u64,
+    /// Expected real value, when present.
+    pub expected_value: f64,
+    /// Found real value, when present.
+    pub found_value: f64,
+    /// Core field name as zero-terminated UTF-8.
+    pub field: [c_char; 32],
+    /// Core reason as zero-terminated UTF-8.
+    pub reason: [c_char; 128],
+}
+const EMPTY_DETAIL: RmDynamicsErrorDetail = RmDynamicsErrorDetail {
+    code: 0,
+    set: 0,
+    expected: 0,
+    found: 0,
+    index: 0,
+    expected_value: 0.0,
+    found_value: 0.0,
+    field: [0; 32],
+    reason: [0; 128],
+};
+/// Compact boundary failure, expanded only when writing caller-owned details.
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+    found: Option<u64>,
+    index: Option<u64>,
+    expected_value: Option<f64>,
+}
+impl Fault {
+    /// Expands this fault into a fully initialized C detail struct.
+    #[must_use]
+    pub fn detail(&self) -> RmDynamicsErrorDetail {
+        let mut d = RmDynamicsErrorDetail {
+            code: self.code,
+            ..EMPTY_DETAIL
+        };
+        if let Some(n) = self.found {
+            d.found = n;
+            d.set |= RM_DYNAMICS_DETAIL_FOUND;
+        }
+        if let Some(n) = self.index {
+            d.index = n;
+            d.set |= RM_DYNAMICS_DETAIL_INDEX;
+        }
+        if let Some(n) = self.expected_value {
+            d.expected_value = n;
+            d.set |= RM_DYNAMICS_DETAIL_EXPECTED_VALUE;
+        }
+        copy_text(self.field, &mut d.field);
+        copy_text(self.reason, &mut d.reason);
+        d
+    }
+}
+fn copy_text(text: &str, out: &mut [c_char]) {
+    let mut end = text.len().min(out.len().saturating_sub(1));
+    while !text.is_char_boundary(end) {
+        end -= 1;
+    }
+    for (dst, byte) in out.iter_mut().zip(text.bytes().take(end)) {
+        *dst = c_char::from_ne_bytes([byte]);
+    }
+}
+/// Converts a core error without changing its C error code or core field name.
+#[must_use]
+pub fn fault_of<T: Float>(e: &Error<T>, inputs: &[&str]) -> Fault {
+    let mut fault = Fault {
+        code: error_code(e, inputs),
+        field: "",
+        reason: "",
+        found: None,
+        index: None,
+        expected_value: None,
+    };
+    match e {
+        Error::InvalidInput { name, reason } => {
+            fault.field = name;
+            fault.reason = reason;
+        }
+        Error::Unstable { limit } => fault.expected_value = Some(limit.to_f64()),
+        Error::NotPositiveDefinite { column } => fault.index = u64::try_from(*column).ok(),
+        Error::NotConverged { sweeps } => fault.found = Some(u64::from(*sweeps)),
+        _ => {}
+    }
+    fault
+}
+fn finish(result: Result<(), Fault>, detail: *mut RmDynamicsErrorDetail) -> i32 {
+    let (code, value) = match result {
+        Ok(()) => (0, EMPTY_DETAIL),
+        Err(fault) => (fault.code, fault.detail()),
+    };
+    if !detail.is_null() {
+        // SAFETY: the C caller supplies an aligned writable detail that overlaps no other argument.
+        unsafe {
+            detail.write(value);
+        }
+    }
+    code
+}
 /// Plain C system in consistent units.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -82,16 +206,30 @@ pub fn error_code<T>(e: &Error<T>, params: &[&str]) -> i32 {
         _ => RM_DYNAMICS_UNKNOWN_ERROR,
     }
 }
-fn guard<T>(params: &[&str], f: impl FnOnce() -> Result<(), Fail<T>>) -> i32 {
+fn guard<T: Float>(params: &[&str], f: impl FnOnce() -> Result<(), Fail<T>>) -> Result<(), Fault> {
     #[cfg(feature = "std")]
     let result = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f));
     #[cfg(not(feature = "std"))]
     let result = Ok::<_, core::convert::Infallible>(f());
     match result {
-        Ok(Ok(())) => RM_DYNAMICS_OK,
-        Ok(Err(Fail::Null(name))) => at(RM_DYNAMICS_NULL_POINTER, name, params),
-        Ok(Err(Fail::Core(e))) => error_code(&e, params),
-        Err(_) => RM_DYNAMICS_PANIC,
+        Ok(Ok(())) => Ok(()),
+        Ok(Err(Fail::Null(name))) => Err(Fault {
+            code: at(RM_DYNAMICS_NULL_POINTER, name, params),
+            field: name,
+            reason: "the pointer is null",
+            found: None,
+            index: None,
+            expected_value: None,
+        }),
+        Ok(Err(Fail::Core(e))) => Err(fault_of(&e, params)),
+        Err(_) => Err(Fault {
+            code: RM_DYNAMICS_PANIC,
+            field: "",
+            reason: "the library had an internal error",
+            found: None,
+            index: None,
+            expected_value: None,
+        }),
     }
 }
 fn not_null<T, P>(p: *const P, name: &'static str) -> Result<(), Fail<T>> {
@@ -133,16 +271,18 @@ macro_rules! direct {
         #[doc = $doc]
         /// Writes one result to `out` on success only.
         /// # Safety
+        /// `detail` may be null, or aligned and writable for one detail struct, overlapping
+        /// no other argument. Each call in progress must use its own detail struct.
         /// A nonnull `out` must be aligned and writable for one result of its type.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name($($arg: kind!($kind, $t),)* out: *mut kind!($out, $t)) -> i32 {
-            guard(&[$(stringify!($arg),)* "out"], || {
+        pub unsafe extern "C" fn $name($($arg: kind!($kind, $t),)* out: *mut kind!($out, $t), detail: *mut RmDynamicsErrorDetail) -> i32 {
+            finish(guard(&[$(stringify!($arg),)* "out"], || {
                 not_null(out, "out")?;
                 let result = $path($($arg),*)?;
                 // SAFETY: the caller provides writable aligned output; null was checked above.
                 unsafe { out.write(result); }
                 Ok(())
-            })
+            }), detail)
         }
     };
 }
@@ -155,11 +295,13 @@ macro_rules! system {
         #[doc = $doc]
         /// Writes one result to `out` on success only.
         /// # Safety
+        /// `detail` may be null, or aligned and writable for one detail struct, overlapping
+        /// no other argument. Each call in progress must use its own detail struct.
         /// Nonnull pointers must be aligned and valid for one value of their types;
         /// `sys` must be readable and `out` writable, with no concurrent conflicting access.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name(sys: *const RmDynamicsSdof<$t>, $($arg: kind!($kind, $t),)* out: *mut kind!($out, $t)) -> i32 {
-            guard(&["sys", $(stringify!($arg),)* "out"], || {
+        pub unsafe extern "C" fn $name(sys: *const RmDynamicsSdof<$t>, $($arg: kind!($kind, $t),)* out: *mut kind!($out, $t), detail: *mut RmDynamicsErrorDetail) -> i32 {
+            finish(guard(&["sys", $(stringify!($arg),)* "out"], || {
                 not_null(sys, "sys")?;
                 not_null(out, "out")?;
                 // SAFETY: the caller provides a readable aligned system; null was checked above.
@@ -168,7 +310,7 @@ macro_rules! system {
                 // SAFETY: the caller provides writable aligned output; null was checked above.
                 unsafe { out.write(result); }
                 Ok(())
-            })
+            }), detail)
         }
     };
 }
@@ -238,13 +380,13 @@ mod tests {
     macro_rules! check {
         ($f:ident, ($($a:expr),*), $expected:expr, $marker:expr, $kind:ident) => {{
             let mut out = $marker;
-            assert_eq!(call!($f($($a,)* &raw mut out)), 0);
+            assert_eq!(call!($f($($a,)* &raw mut out, core::ptr::null_mut())), 0);
             assert_eq!(bits!($kind, out), bits!($kind, $expected));
         }};
         ($f:ident, ($($a:expr),*), $code:literal, $marker:expr) => {{
             let marker = $marker;
             let mut out = marker;
-            assert_eq!(call!($f($($a,)* &raw mut out)), $code);
+            assert_eq!(call!($f($($a,)* &raw mut out, core::ptr::null_mut())), $code);
             assert_eq!(out, marker);
         }};
     }
@@ -302,11 +444,11 @@ mod tests {
                 fn null_precedence() {
                     let bad = RmDynamicsSdof { omega: 0.0, ..S };
                     check! { $free, (core::ptr::null(), 1.0, 0.0, 0.5), 261, [99.0; 3] }
-                    assert_eq!(call!($free(core::ptr::null(), 1.0, 0.0, 0.5, core::ptr::null_mut())), 261);
-                    assert_eq!(call!($free(&S, 1.0, 0.0, 0.5, core::ptr::null_mut())), 1285);
-                    assert_eq!(call!($free(&bad, 1.0, 0.0, 0.5, core::ptr::null_mut())), 1285);
-                    assert_eq!(call!($new(2.0, 0.05, core::ptr::null_mut())), 773);
-                    assert_eq!(call!($sp(&S, core::ptr::null_mut())), 517);
+                    assert_eq!(call!($free(core::ptr::null(), 1.0, 0.0, 0.5, core::ptr::null_mut(), core::ptr::null_mut())), 261);
+                    assert_eq!(call!($free(&S, 1.0, 0.0, 0.5, core::ptr::null_mut(), core::ptr::null_mut())), 1285);
+                    assert_eq!(call!($free(&bad, 1.0, 0.0, 0.5, core::ptr::null_mut(), core::ptr::null_mut())), 1285);
+                    assert_eq!(call!($new(2.0, 0.05, core::ptr::null_mut(), core::ptr::null_mut())), 773);
+                    assert_eq!(call!($sp(&S, core::ptr::null_mut(), core::ptr::null_mut())), 517);
                 }
             }
         };
@@ -350,36 +492,63 @@ mod tests {
         text! { rm_dynamics_version(), ricemath_dynamics::VERSION }
     }
     fn zero_detail() -> RmDynamicsErrorDetail {
-        RmDynamicsErrorDetail { code: 0, set: 0, expected: 0, found: 0, index: 0,
-            expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] }
+        RmDynamicsErrorDetail {
+            code: 0,
+            set: 0,
+            expected: 0,
+            found: 0,
+            index: 0,
+            expected_value: 0.0,
+            found_value: 0.0,
+            field: [0; 32],
+            reason: [0; 128],
+        }
     }
     fn dirty_detail() -> RmDynamicsErrorDetail {
-        RmDynamicsErrorDetail { code: 99, set: 31, expected: 99, found: 99, index: 99,
-            expected_value: 99.0, found_value: 99.0, field: [99; 32], reason: [99; 128] }
+        RmDynamicsErrorDetail {
+            code: 99,
+            set: 31,
+            expected: 99,
+            found: 99,
+            index: 99,
+            expected_value: 99.0,
+            found_value: 99.0,
+            field: [99; 32],
+            reason: [99; 128],
+        }
     }
     fn check_text<const N: usize>(text: [c_char; N], expected: &str) {
-        let bytes = text.map(|c| c.to_ne_bytes()[0]);
+        let bytes = text.map(|c| {
+            let [b] = c.to_ne_bytes();
+            b
+        });
         let end = bytes.iter().position(|b| *b == 0).unwrap();
-        assert_eq!(core::str::from_utf8(bytes.get(..end).unwrap()).unwrap(), expected);
+        assert_eq!(
+            core::str::from_utf8(bytes.get(..end).unwrap()).unwrap(),
+            expected
+        );
         assert!(bytes.iter().skip(end).all(|b| *b == 0));
     }
     #[test]
     fn detail_layout() {
         use core::mem::offset_of;
         assert_eq!(size_of::<RmDynamicsErrorDetail>(), 208);
-        assert_eq!([offset_of!(RmDynamicsErrorDetail, code), offset_of!(RmDynamicsErrorDetail, set),
-            offset_of!(RmDynamicsErrorDetail, expected), offset_of!(RmDynamicsErrorDetail, found),
-            offset_of!(RmDynamicsErrorDetail, index), offset_of!(RmDynamicsErrorDetail, expected_value),
-            offset_of!(RmDynamicsErrorDetail, found_value), offset_of!(RmDynamicsErrorDetail, field),
-            offset_of!(RmDynamicsErrorDetail, reason)], [0, 4, 8, 16, 24, 32, 40, 48, 80]);
+        assert_eq!(
+            [
+                offset_of!(RmDynamicsErrorDetail, code),
+                offset_of!(RmDynamicsErrorDetail, set),
+                offset_of!(RmDynamicsErrorDetail, expected),
+                offset_of!(RmDynamicsErrorDetail, found),
+                offset_of!(RmDynamicsErrorDetail, index),
+                offset_of!(RmDynamicsErrorDetail, expected_value),
+                offset_of!(RmDynamicsErrorDetail, found_value),
+                offset_of!(RmDynamicsErrorDetail, field),
+                offset_of!(RmDynamicsErrorDetail, reason)
+            ],
+            [0, 4, 8, 16, 24, 32, 40, 48, 80]
+        );
     }
-    macro_rules! detail_precision {
-        ($test:ident, $t:ty, $new:ident, $free:ident, $decay:ident) => {
-            #[test]
-            fn $test() {
-                let sys = RmDynamicsSdof { omega: 2.0, zeta: 0.05 };
-                let bad = RmDynamicsSdof { omega: 0.0, ..sys };
-                macro_rules! failed {
+    macro_rules! failed {
                     ($f:ident, ($($arg:expr),*), $marker:expr, $code:expr, $field:expr, $reason:expr) => {{
                         let mut detail = dirty_detail();
                         let marker = $marker;
@@ -394,42 +563,136 @@ mod tests {
                         assert_eq!(out, marker);
                     }};
                 }
-                failed!($new, (-1.0, 0.05), RmDynamicsSdof::<$t> { omega: 99.0, zeta: 99.0 },
-                    257, "omega", "must be finite and greater than 0");
-                failed!($free, (&bad, 1.0, 0.0, 0.5), [99.0; 3],
-                    257, "omega", "must be finite and greater than 0");
-                failed!($free, (&sys, 1.0, 0.0, -1.0), [99.0; 3],
-                    1025, "t", "must be finite and not negative");
-                failed!($decay, (1.0, 0.5, 0), 99.0,
-                    769, "cycles", "must be at least 1");
-                failed!($free, (core::ptr::null(), 1.0, 0.0, 0.5), [99.0; 3],
-                    261, "sys", "the pointer is null");
+    macro_rules! detail_precision {
+        ($test:ident, $t:ty, $new:ident, $free:ident, $decay:ident) => {
+            #[test]
+            fn $test() {
+                let sys = RmDynamicsSdof {
+                    omega: 2.0,
+                    zeta: 0.05,
+                };
+                let bad = RmDynamicsSdof { omega: 0.0, ..sys };
+                failed!(
+                    $new,
+                    (-1.0, 0.05),
+                    RmDynamicsSdof::<$t> {
+                        omega: 99.0,
+                        zeta: 99.0
+                    },
+                    257,
+                    "omega",
+                    "must be finite and greater than 0"
+                );
+                failed!(
+                    $free,
+                    (&bad, 1.0, 0.0, 0.5),
+                    [99.0; 3],
+                    257,
+                    "omega",
+                    "must be finite and greater than 0"
+                );
+                failed!(
+                    $free,
+                    (&sys, 1.0, 0.0, -1.0),
+                    [99.0; 3],
+                    1025,
+                    "t",
+                    "must be finite and not negative"
+                );
+                failed!(
+                    $decay,
+                    (1.0, 0.5, 0),
+                    99.0,
+                    769,
+                    "cycles",
+                    "must be at least 1"
+                );
+                failed!(
+                    $free,
+                    (core::ptr::null(), 1.0, 0.0, 0.5),
+                    [99.0; 3],
+                    261,
+                    "sys",
+                    "the pointer is null"
+                );
                 let mut detail = dirty_detail();
                 let mut out = [99.0; 3];
-                assert_eq!(call!($free(&sys, 1.0, 0.0, -1.0, &raw mut out, &raw mut detail)), 1025);
-                assert_eq!(call!($free(&sys, 1.0, 0.0, 0.5, &raw mut out, &raw mut detail)), 0);
+                assert_eq!(
+                    call!($free(&sys, 1.0, 0.0, -1.0, &raw mut out, &raw mut detail)),
+                    1025
+                );
+                assert_eq!(
+                    call!($free(&sys, 1.0, 0.0, 0.5, &raw mut out, &raw mut detail)),
+                    0
+                );
                 assert_eq!(detail, zero_detail());
             }
         };
     }
-    detail_precision!(details_double, f64, rm_dynamics_sdof_new, rm_dynamics_free_response, rm_dynamics_zeta_from_decay);
-    detail_precision!(details_single, f32, rm_dynamics_sdof_new_f32, rm_dynamics_free_response_f32, rm_dynamics_zeta_from_decay_f32);
+    detail_precision!(
+        details_double,
+        f64,
+        rm_dynamics_sdof_new,
+        rm_dynamics_free_response,
+        rm_dynamics_zeta_from_decay
+    );
+    detail_precision!(
+        details_single,
+        f32,
+        rm_dynamics_sdof_new_f32,
+        rm_dynamics_free_response_f32,
+        rm_dynamics_zeta_from_decay_f32
+    );
     fn numeric_details<T: Float>() {
         let inputs = ["sys", "dt", "p", "n", "init", "out"];
         let cases = [
-            (Error::Unstable { limit: T::HALF }, RmDynamicsErrorDetail {
-                code: 2, set: RM_DYNAMICS_DETAIL_EXPECTED_VALUE, expected_value: 0.5, ..zero_detail() }),
-            (Error::NotPositiveDefinite { column: 1 }, RmDynamicsErrorDetail {
-                code: 3, set: RM_DYNAMICS_DETAIL_INDEX, index: 1, ..zero_detail() }),
-            (Error::NotPositiveDefinite { column: 0 }, RmDynamicsErrorDetail {
-                code: 3, set: RM_DYNAMICS_DETAIL_INDEX, ..zero_detail() }),
-            (Error::NotConverged { sweeps: 30 }, RmDynamicsErrorDetail {
-                code: 4, set: RM_DYNAMICS_DETAIL_FOUND, found: 30, ..zero_detail() }),
+            (
+                Error::Unstable { limit: T::HALF },
+                RmDynamicsErrorDetail {
+                    code: 2,
+                    set: RM_DYNAMICS_DETAIL_EXPECTED_VALUE,
+                    expected_value: 0.5,
+                    ..zero_detail()
+                },
+            ),
+            (
+                Error::NotPositiveDefinite { column: 1 },
+                RmDynamicsErrorDetail {
+                    code: 3,
+                    set: RM_DYNAMICS_DETAIL_INDEX,
+                    index: 1,
+                    ..zero_detail()
+                },
+            ),
+            (
+                Error::NotPositiveDefinite { column: 0 },
+                RmDynamicsErrorDetail {
+                    code: 3,
+                    set: RM_DYNAMICS_DETAIL_INDEX,
+                    ..zero_detail()
+                },
+            ),
+            (
+                Error::NotConverged { sweeps: 30 },
+                RmDynamicsErrorDetail {
+                    code: 4,
+                    set: RM_DYNAMICS_DETAIL_FOUND,
+                    found: 30,
+                    ..zero_detail()
+                },
+            ),
         ];
         for (error, expected) in cases {
             assert_eq!(fault_of(&error, &inputs).detail(), expected);
         }
-        let d = fault_of(&Error::<T>::InvalidInput { name: "zeta", reason: "bad" }, &inputs).detail();
+        let d = fault_of(
+            &Error::<T>::InvalidInput {
+                name: "zeta",
+                reason: "bad",
+            },
+            &inputs,
+        )
+        .detail();
         assert_eq!(d.code, 257);
         check_text(d.field, "zeta");
         check_text(d.reason, "bad");
@@ -442,21 +705,54 @@ mod tests {
     #[test]
     fn detail_text_boundaries() {
         for (text, expected) in [
-            ("1234567890123456789012345678901", "1234567890123456789012345678901"),
-            ("12345678901234567890123456789012", "1234567890123456789012345678901"),
-            ("1234567890123456789012345678901234567890", "1234567890123456789012345678901"),
-            ("123456789012345678901234567890é", "123456789012345678901234567890"),
+            (
+                "1234567890123456789012345678901",
+                "1234567890123456789012345678901",
+            ),
+            (
+                "12345678901234567890123456789012",
+                "1234567890123456789012345678901",
+            ),
+            (
+                "1234567890123456789012345678901234567890",
+                "1234567890123456789012345678901",
+            ),
+            (
+                "123456789012345678901234567890é",
+                "123456789012345678901234567890",
+            ),
         ] {
-            let d = fault_of(&Error::<f64>::InvalidInput { name: text, reason: text }, &[]).detail();
+            let d = fault_of(
+                &Error::<f64>::InvalidInput {
+                    name: text,
+                    reason: text,
+                },
+                &[],
+            )
+            .detail();
             check_text(d.field, expected);
             check_text(d.reason, text);
         }
-        let d = fault_of(&Error::<f64>::InvalidInput { name: "", reason: concat!(
-            "1234567890123456789012345678901234567890123456789012345678901234",
-            "1234567890123456789012345678901234567890123456789012345678901234", "123é") }, &[]).detail();
-        check_text(d.reason, concat!(
-            "1234567890123456789012345678901234567890123456789012345678901234",
-            "1234567890123456789012345678901234567890123456789012345678901234", "123"));
+        let d = fault_of(
+            &Error::<f64>::InvalidInput {
+                name: "",
+                reason: concat!(
+                    "1234567890123456789012345678901234567890123456789012345678901234",
+                    "1234567890123456789012345678901234567890123456789012345678901234",
+                    "123é"
+                ),
+            },
+            &[],
+        )
+        .detail();
+        check_text(
+            d.reason,
+            concat!(
+                "1234567890123456789012345678901234567890123456789012345678901234",
+                "1234567890123456789012345678901234567890123456789012345678901234",
+                "123"
+            ),
+        );
     }
     #[cfg(feature = "std")]
     #[test]
@@ -474,36 +770,78 @@ mod tests {
         std::thread::scope(|scope| {
             let a = scope.spawn(|| {
                 let mut d = dirty_detail();
-                let mut out = RmDynamicsSdof { omega: 99.0, zeta: 99.0 };
-                assert_eq!(call!(rm_dynamics_sdof_new(-1.0, 0.05, &raw mut out, &raw mut d)), 257);
+                let mut out = RmDynamicsSdof {
+                    omega: 99.0,
+                    zeta: 99.0,
+                };
+                assert_eq!(
+                    call!(rm_dynamics_sdof_new(-1.0, 0.05, &raw mut out, &raw mut d)),
+                    257
+                );
                 d
             });
             let b = scope.spawn(|| {
                 let mut d = dirty_detail();
-                let mut out = RmDynamicsSdof { omega: 99.0, zeta: 99.0 };
-                assert_eq!(call!(rm_dynamics_sdof_new_f32(2.0, -1.0, &raw mut out, &raw mut d)), 513);
+                let mut out = RmDynamicsSdof {
+                    omega: 99.0,
+                    zeta: 99.0,
+                };
+                assert_eq!(
+                    call!(rm_dynamics_sdof_new_f32(
+                        2.0,
+                        -1.0,
+                        &raw mut out,
+                        &raw mut d
+                    )),
+                    513
+                );
                 d
             });
             let c = scope.spawn(|| {
                 let mut d = dirty_detail();
                 let mut out = 99.0;
-                assert_eq!(call!(rm_dynamics_zeta_from_decay(1.0, 0.5, 0, &raw mut out, &raw mut d)), 769);
+                assert_eq!(
+                    call!(rm_dynamics_zeta_from_decay(
+                        1.0,
+                        0.5,
+                        0,
+                        &raw mut out,
+                        &raw mut d
+                    )),
+                    769
+                );
                 d
             });
             let d = scope.spawn(|| {
                 let mut d = dirty_detail();
                 let mut out = [99.0; 3];
-                let sys = RmDynamicsSdof { omega: 2.0, zeta: 0.05 };
-                assert_eq!(call!(rm_dynamics_free_response_f32(&sys, 1.0, 0.0, -1.0, &raw mut out, &raw mut d)), 1025);
+                let sys = RmDynamicsSdof {
+                    omega: 2.0,
+                    zeta: 0.05,
+                };
+                assert_eq!(
+                    call!(rm_dynamics_free_response_f32(
+                        &sys,
+                        1.0,
+                        0.0,
+                        -1.0,
+                        &raw mut out,
+                        &raw mut d
+                    )),
+                    1025
+                );
                 d
             });
-            for (result, code, field) in [(a.join(), 257, "omega"), (b.join(), 513, "zeta"),
-                (c.join(), 769, "cycles"), (d.join(), 1025, "t")] {
+            for (result, code, field) in [
+                (a.join(), 257, "omega"),
+                (b.join(), 513, "zeta"),
+                (c.join(), 769, "cycles"),
+                (d.join(), 1025, "t"),
+            ] {
                 let detail = result.unwrap();
                 assert_eq!(detail.code, code);
                 check_text(detail.field, field);
             }
         });
     }
-
 }
