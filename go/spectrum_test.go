@@ -226,8 +226,14 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	}
 	pub := regexp.MustCompile(`(?m)^pub (?:const )?fn (\w+)`)
 	found := map[string]bool{}
-	for _, file := range strings.Fields("central damping free harmonic modal modes newmark piecewise pulse spectrum") {
-		text := string(must(os.ReadFile("../src/" + file + ".rs")))
+	for _, source := range [][]byte{
+		must(os.ReadFile("../src/central.rs")), must(os.ReadFile("../src/damping.rs")),
+		must(os.ReadFile("../src/free.rs")), must(os.ReadFile("../src/harmonic.rs")),
+		must(os.ReadFile("../src/modal.rs")), must(os.ReadFile("../src/modes.rs")),
+		must(os.ReadFile("../src/newmark.rs")), must(os.ReadFile("../src/piecewise.rs")),
+		must(os.ReadFile("../src/pulse.rs")), must(os.ReadFile("../src/spectrum.rs")),
+	} {
+		text := string(source)
 		text, _, _ = strings.Cut(text, "#[cfg(test)]")
 		for _, m := range pub.FindAllStringSubmatch(text, -1) {
 			found[m[1]] = true

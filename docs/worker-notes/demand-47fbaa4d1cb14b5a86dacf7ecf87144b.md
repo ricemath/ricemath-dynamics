@@ -6,3 +6,4 @@ Reproduced formatter differences in the three reviewed files and applied gofumpt
 Focused Go race tests passed, including the 38-function port check; formatter and whitespace checks are clean. Full gate has passed lint checks and is running Rust tests.
 Rust standard/no_std tests and C checks passed; microcontroller target checks were skipped because that target is not installed. The gate is now checking Go build, vet, formatting, lint, and tests.
 Gate passed Go formatting but staticcheck could not write its default cache (read-only filesystem). Rerun with XDG and golangci-lint caches in the task's writable /tmp directory; no project settings changed.
+Writable caches exposed gosec G304 in the existing Rust coverage test. Replaced constructed paths with literal reads of the same ten Rust modules, preserving the full 38-function check without a lint exception; rerun tests and gate next.
