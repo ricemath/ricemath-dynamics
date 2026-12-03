@@ -310,15 +310,16 @@ func benchmark(b *testing.B, key string, cgo bool) {
 		if r[0] == key && r[6] == "-" {
 			a := must(fixture.Floats(r[3], ","))
 			s := &dynamics.Sdof[float64]{Omega: a[0], Zeta: a[1]}
+			var run func() error
+			switch fn := f.(type) {
+			case func(*dynamics.Sdof[float64], float64) ([2]float64, error):
+				run = func() error { _, e := fn(s, a[2]); return e }
+			case func(*dynamics.Sdof[float64], float64, float64, float64) ([3]float64, error):
+				run = func() error { _, e := fn(s, a[2], a[3], a[4]); return e }
+			}
 			b.ResetTimer()
 			for range b.N {
-				var e error
-				if key == "step_response" {
-					_, e = f.(func(*dynamics.Sdof[float64], float64) ([2]float64, error))(s, a[2])
-				} else {
-					_, e = f.(func(*dynamics.Sdof[float64], float64, float64, float64) ([3]float64, error))(s, a[2], a[3], a[4])
-				}
-				if e != nil {
+				if e := run(); e != nil {
 					b.Fatal(e)
 				}
 			}
