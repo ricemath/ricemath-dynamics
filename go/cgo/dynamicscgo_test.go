@@ -64,10 +64,7 @@ func records() map[string][]float64 {
 }
 
 func rows(single bool) [][]string {
-	name := "cases.tsv"
-	if single {
-		name = "cases_f32.tsv"
-	}
+	name := choose(single, "cases.tsv", "cases_f32.tsv").(string)
 	return must(fixture.Read("../../tests/fixtures/" + name)).Rows
 }
 

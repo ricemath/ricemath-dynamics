@@ -274,10 +274,10 @@ One run of `cd go && go test -run '^$' -bench . -benchtime 1x ./cgo/`, on an
 
 | Benchmark | ns/op |
 |---|---:|
-| StepResponseGo | 8167 |
-| StepResponseCgo | 18053 |
-| FreeResponseGo | 2014 |
-| FreeResponseCgo | 4093 |
+| StepResponseGo | 6548 |
+| StepResponseCgo | 10446 |
+| FreeResponseGo | 1695 |
+| FreeResponseCgo | 2812 |
 
 These single-iteration timings include cold-call effects and are not stable
 performance estimates. The benchmarks use the first successful fixture row
