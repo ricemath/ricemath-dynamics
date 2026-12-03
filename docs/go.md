@@ -14,7 +14,7 @@ The pure Go package ports every public function of the Rust crate. It is not pub
 | 6 | Damping, modes, modal combination and response | Done |
 | 7 | Pulses and spectra | Done |
 | 8 | This document, checked examples, README link | Done |
-| 9 | cgo package | Planned |
+| 9 | cgo package | Done |
 
 ## Use
 
@@ -250,3 +250,38 @@ invalid input: true
 t: must be finite and not negative
 invalid input t: must be finite and not negative
 ```
+
+## cgo package
+
+Import `github.com/ricemath/ricemath-dynamics-rust/go/cgo` as `dynamicscgo` to
+obtain the Rust results through the C library. Build the static library from
+the repository root before building Go code that imports this package:
+
+```sh
+cargo build --release -p ricemath-dynamics-capi
+```
+
+This optional package requires cgo and a C compiler. It shares `dynamics.Sdof`
+and the concrete error types with pure Go. Functions use float64; an `F32`
+suffix selects float32. `SdofPeriod` and `SdofDampedOmega` expose C's system
+queries as functions. See the package comment for the functions available
+only in pure Go. Buffers must not overlap. Each call owns its error detail,
+so concurrent calls with separate buffers are independent. With
+`CGO_ENABLED=0`, only the package documentation is built.
+
+One run of `cd go && go test -run '^$' -bench . -benchtime 1x ./cgo/`, on an
+11th Gen Intel Core i7-11850H CPU, produced these results:
+
+| Benchmark | ns/op |
+|---|---:|
+| StepResponseGo | 8167 |
+| StepResponseCgo | 18053 |
+| FreeResponseGo | 2014 |
+| FreeResponseCgo | 4093 |
+
+These single-iteration timings include cold-call effects and are not stable
+performance estimates. The benchmarks use the first successful fixture row
+for each function. Choose pure Go by default for portability and simple
+builds. Choose cgo when the Rust numerical results are required and the C
+build dependency is acceptable. Agreement tests cover both fixture precisions,
+including error types and fields, and report how many value rows have equal bits.
