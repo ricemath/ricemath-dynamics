@@ -19,7 +19,9 @@ func ExampleFreeResponse() {
 	}
 	fmt.Printf("u=%.10g v=%.10g a=%.10g\n", state[0], state[1], state[2])
 	// docs:end
+
 	// Output:
+	// u=1 v=0 a=-39.4784176
 }
 
 func ExampleRayleighCoefficients() {
@@ -29,6 +31,7 @@ func ExampleRayleighCoefficients() {
 	}
 	fmt.Printf("a0=%.10g a1=%.10g\n", coeff[0], coeff[1])
 	// Output:
+	// a0=0.471238898 a1=0.003978873577
 }
 
 func ExampleNewmark() {
@@ -44,6 +47,7 @@ func ExampleNewmark() {
 	last := out[len(out)-1]
 	fmt.Printf("u=%.10g v=%.10g a=%.10g\n", last[0], last[1], last[2])
 	// Output:
+	// u=0.9999658579 v=0.05192018155 a=-39.47706973
 }
 
 func ExamplePiecewiseExact() {
@@ -59,6 +63,7 @@ func ExamplePiecewiseExact() {
 	last := out[len(out)-1]
 	fmt.Printf("u=%.10g v=%.10g a=%.10g\n", last[0], last[1], last[2])
 	// Output:
+	// u=1 v=2.886579864e-15 a=-39.4784176
 }
 
 func Example_errors() {
@@ -75,5 +80,9 @@ func Example_errors() {
 	}
 	fmt.Printf("%v\n", err)
 	// docs:end
+
 	// Output:
+	// invalid input: true
+	// t: must be finite and not negative
+	// invalid input t: must be finite and not negative
 }
