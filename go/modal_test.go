@@ -273,8 +273,12 @@ func TestParticipationSrssCqcInputErrorsAndValidationOrder(t *testing.T) {
 		m, p, i []float64
 		name    string
 	}{
-		{0, nil, nil, nil, "n"}, {-1, nil, nil, nil, "n"}, {int(^uint(0) >> 1), nil, nil, nil, "m"},
-		{1, nil, nil, nil, "m"}, {1, []float64{1}, nil, nil, "phi"}, {1, []float64{1}, []float64{1}, nil, "iota"},
+		{0, nil, nil, nil, "n"},
+		{-1, nil, nil, nil, "n"},
+		{int(^uint(0) >> 1), nil, nil, nil, "m"},
+		{1, nil, nil, nil, "m"},
+		{1, []float64{1}, nil, nil, "phi"},
+		{1, []float64{1}, []float64{1}, nil, "iota"},
 		{1, []float64{-1}, []float64{1}, []float64{1}, "phi"},
 	} {
 		_, e := Participation(c.m, c.n, c.p, c.i)
