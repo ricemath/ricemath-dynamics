@@ -128,7 +128,7 @@ class Writer:
         scale = float(scale)
         if not scale > 0:
             scale = 1.0
-        err = abs(float(mirror) - of) / (self.eps * scale)
+        err = abs(float(mirror or 0.0) - of) / (self.eps * scale)
         if not math.isfinite(err):
             msg = f"mirror not finite: {key} {mirror}"
             raise ValueError(msg)

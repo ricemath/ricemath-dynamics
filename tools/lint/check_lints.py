@@ -231,9 +231,10 @@ def check_r5(root: pathlib.Path) -> list[str]:
             return [f"tools/lint/ruff-baseline.toml: bad line {ln}"]
         listed |= {(m.group(1), c.strip().strip('"')) for c in m.group(2).split(",") if c.strip()}
     py = [p for p in files(root, (".py",)) if p.relative_to(root).parts[0] in ("tools", "tests")]
-    if not shutil.which("ruff") or not py:
+    ruff = shutil.which("ruff")
+    if not ruff or not py:
         return []
-    run = subprocess.run(["ruff", "check", "--config", "tools/lint/ruff.toml", "--output-format",
+    run = subprocess.run([ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format",
                           "json", "--exit-zero", "tools", "tests"], cwd=root,
                          capture_output=True, text=True, check=False)
     if run.returncode != 0:
