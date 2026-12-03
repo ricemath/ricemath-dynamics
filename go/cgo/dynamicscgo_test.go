@@ -24,31 +24,32 @@ func must[V any](v V, e error) V {
 func number(s string) float64 { v, _, e := fixture.Float(s); return must(v, e) }
 func functions[T dynamics.Float](single bool) map[string][2]any {
 	return map[string][2]any{
-		"NewSdof":                  {dynamics.NewSdof[T], choose(single, NewSdof, NewSdofF32)},
-		"SdofFromPeriod":           {dynamics.SdofFromPeriod[T], choose(single, SdofFromPeriod, SdofFromPeriodF32)},
-		"SdofFromMassStiffness":    {dynamics.SdofFromMassStiffness[T], choose(single, SdofFromMassStiffness, SdofFromMassStiffnessF32)},
-		"FreeResponse":             {dynamics.FreeResponse[T], choose(single, FreeResponse, FreeResponseF32)},
-		"HarmonicResponse":         {dynamics.HarmonicResponse[T], choose(single, HarmonicResponse, HarmonicResponseF32)},
-		"ResonancePeak":            {dynamics.ResonancePeak[T], choose(single, ResonancePeak, ResonancePeakF32)},
-		"StepResponse":             {dynamics.StepResponse[T], choose(single, StepResponse, StepResponseF32)},
-		"RectangularPulseResponse": {dynamics.RectangularPulseResponse[T], choose(single, RectangularPulseResponse, RectangularPulseResponseF32)},
-		"RampStepResponse":         {dynamics.RampStepResponse[T], choose(single, RampStepResponse, RampStepResponseF32)},
-		"Newmark":                  {dynamics.Newmark[T], choose(single, Newmark, NewmarkF32)},
-		"CentralDifference":        {dynamics.CentralDifference[T], choose(single, CentralDifference, CentralDifferenceF32)},
-		"PiecewiseExact":           {dynamics.PiecewiseExact[T], choose(single, PiecewiseExact, PiecewiseExactF32)},
-		"PiecewisePeak":            {dynamics.PiecewisePeak[T], choose(single, PiecewisePeak, PiecewisePeakF32)},
-		"ResponseSpectrum":         {dynamics.ResponseSpectrum[T], choose(single, ResponseSpectrum, ResponseSpectrumF32)},
-		"RayleighCoefficients":     {dynamics.RayleighCoefficients[T], choose(single, RayleighCoefficients, RayleighCoefficientsF32)},
-		"RayleighRatio":            {dynamics.RayleighRatio[T], choose(single, RayleighRatio, RayleighRatioF32)},
-		"ZetaFromDecay":            {dynamics.ZetaFromDecay[T], choose(single, ZetaFromDecay, ZetaFromDecayF32)},
-		"ZetaFromHalfPower":        {dynamics.ZetaFromHalfPower[T], choose(single, ZetaFromHalfPower, ZetaFromHalfPowerF32)},
-		"Modes":                    {dynamics.Modes[T], choose(single, Modes, ModesF32)},
-		"Participation":            {dynamics.Participation[T], choose(single, Participation, ParticipationF32)},
-		"Srss":                     {dynamics.Srss[T], choose(single, Srss, SrssF32)},
-		"CqcCorrelation":           {dynamics.CqcCorrelation[T], choose(single, CqcCorrelation, CqcCorrelationF32)},
-		"Cqc":                      {dynamics.Cqc[T], choose(single, Cqc, CqcF32)},
+		"new_sdof":                   {dynamics.NewSdof[T], choose(single, NewSdof, NewSdofF32)},
+		"sdof_from_period":           {dynamics.SdofFromPeriod[T], choose(single, SdofFromPeriod, SdofFromPeriodF32)},
+		"sdof_from_mass_stiffness":   {dynamics.SdofFromMassStiffness[T], choose(single, SdofFromMassStiffness, SdofFromMassStiffnessF32)},
+		"free_response":              {dynamics.FreeResponse[T], choose(single, FreeResponse, FreeResponseF32)},
+		"harmonic_response":          {dynamics.HarmonicResponse[T], choose(single, HarmonicResponse, HarmonicResponseF32)},
+		"resonance_peak":             {dynamics.ResonancePeak[T], choose(single, ResonancePeak, ResonancePeakF32)},
+		"step_response":              {dynamics.StepResponse[T], choose(single, StepResponse, StepResponseF32)},
+		"rectangular_pulse_response": {dynamics.RectangularPulseResponse[T], choose(single, RectangularPulseResponse, RectangularPulseResponseF32)},
+		"ramp_step_response":         {dynamics.RampStepResponse[T], choose(single, RampStepResponse, RampStepResponseF32)},
+		"newmark":                    {dynamics.Newmark[T], choose(single, Newmark, NewmarkF32)},
+		"central_difference":         {dynamics.CentralDifference[T], choose(single, CentralDifference, CentralDifferenceF32)},
+		"piecewise_exact":            {dynamics.PiecewiseExact[T], choose(single, PiecewiseExact, PiecewiseExactF32)},
+		"piecewise_peak":             {dynamics.PiecewisePeak[T], choose(single, PiecewisePeak, PiecewisePeakF32)},
+		"response_spectrum":          {dynamics.ResponseSpectrum[T], choose(single, ResponseSpectrum, ResponseSpectrumF32)},
+		"rayleigh_coefficients":      {dynamics.RayleighCoefficients[T], choose(single, RayleighCoefficients, RayleighCoefficientsF32)},
+		"rayleigh_ratio":             {dynamics.RayleighRatio[T], choose(single, RayleighRatio, RayleighRatioF32)},
+		"zeta_from_decay":            {dynamics.ZetaFromDecay[T], choose(single, ZetaFromDecay, ZetaFromDecayF32)},
+		"zeta_from_half_power":       {dynamics.ZetaFromHalfPower[T], choose(single, ZetaFromHalfPower, ZetaFromHalfPowerF32)},
+		"modes":                      {dynamics.Modes[T], choose(single, Modes, ModesF32)},
+		"participation":              {dynamics.Participation[T], choose(single, Participation, ParticipationF32)},
+		"srss":                       {dynamics.Srss[T], choose(single, Srss, SrssF32)},
+		"cqc_correlation":            {dynamics.CqcCorrelation[T], choose(single, CqcCorrelation, CqcCorrelationF32)},
+		"cqc":                        {dynamics.Cqc[T], choose(single, Cqc, CqcF32)},
 	}
 }
+
 func choose(single bool, a, b any) any {
 	if single {
 		return b
@@ -176,7 +177,16 @@ func invokeScalar[T dynamics.Float](f any, arg func(int) T) ([]T, error) {
 		return nil, result[1].Interface().(error)
 	}
 	if s, ok := result[0].Interface().(*dynamics.Sdof[T]); ok {
-		return []T{s.Omega, s.Zeta, s.Period(), s.DampedOmega()}, nil
+		period, damped := s.Period(), s.DampedOmega()
+		switch q := any(s).(type) {
+		case *dynamics.Sdof[float64]:
+			period = T(must(SdofPeriod(q)))
+			damped = T(must(SdofDampedOmega(q)))
+		case *dynamics.Sdof[float32]:
+			period = T(must(SdofPeriodF32(q)))
+			damped = T(must(SdofDampedOmegaF32(q)))
+		}
+		return []T{s.Omega, s.Zeta, period, damped}, nil
 	}
 	if v, ok := result[0].Interface().(T); ok {
 		return []T{v}, nil
@@ -197,7 +207,7 @@ func errorKind(e error) string {
 	if errors.As(e, &v) {
 		return "InvalidInput:" + v.Name
 	}
-	for name, sentinel := range map[string]error{"Unstable": dynamics.ErrUnstable, "NotPositiveDefinite": dynamics.ErrNotPositiveDefinite, "NotConverged": dynamics.ErrNotConverged} {
+	for name, sentinel := range map[string]error{"unstable": dynamics.ErrUnstable, "not_positive_definite": dynamics.ErrNotPositiveDefinite, "not_converged": dynamics.ErrNotConverged} {
 		if errors.Is(e, sentinel) {
 			return name
 		}
@@ -205,16 +215,11 @@ func errorKind(e error) string {
 	return e.Error()
 }
 
-func title(s string) string {
-	p := strings.Split(s, "_")
-	for i, v := range p {
-		p[i] = strings.ToUpper(v[:1]) + v[1:]
-	}
-	return strings.Join(p, "")
-}
-
 func agreement[T dynamics.Float](t *testing.T, single bool) {
 	t.Helper()
+	if ModesWorkLen(3) != dynamics.ModesWorkLen(3) {
+		t.Fatal("workspace length")
+	}
 	fs := functions[T](single)
 	rec := records()
 	equal, total := 0, 0
@@ -223,11 +228,11 @@ func agreement[T dynamics.Float](t *testing.T, single bool) {
 		eps = 0x1p-23
 	}
 	for _, r := range rows(single) {
-		name := strings.ReplaceAll(title(r[0]), " ", "")
+		name := r[0]
 		if r[0] == "sdof" {
-			name = "SdofFromPeriod"
+			name = "sdof_from_period"
 			if r[1] == "mks" {
-				name = "SdofFromMassStiffness"
+				name = "sdof_from_mass_stiffness"
 			}
 		}
 		pair, ok := fs[name]
@@ -242,6 +247,9 @@ func agreement[T dynamics.Float](t *testing.T, single bool) {
 			continue
 		}
 		if e != nil {
+			if !reflect.DeepEqual(e, ce) {
+				t.Errorf("%s: error fields differ: %v / %v", at, e, ce)
+			}
 			continue
 		}
 		i := int(number(r[5]))
@@ -286,7 +294,11 @@ func TestConcurrentCalls(t *testing.T) {
 }
 
 func benchmark(b *testing.B, name string, cgo bool) {
-	pair := functions[float64](false)[name]
+	key := "step_response"
+	if name == "FreeResponse" {
+		key = "free_response"
+	}
+	pair := functions[float64](false)[key]
 	f := pair[0]
 	if cgo {
 		f = pair[1]
