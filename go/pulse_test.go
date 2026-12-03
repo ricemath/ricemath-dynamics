@@ -156,7 +156,7 @@ func TestPulseShapeProperties(t *testing.T) {
 	near := func(x, y float64) bool { return math.Abs(x-y) <= 1e-9*(1+math.Abs(y)) }
 	for _, z := range []float64{0, 0.05, 1, 2} {
 		s := must(NewSdof(3.0, z))
-		for _, td := range []float64{0.2, 1, math.Pi / 3, 3} {
+		for _, td := range []float64{0.2, 1, fromF64[float64](math.Pi) / 3, 3} {
 			for _, f := range []pulseFn[float64]{HalfSinePulseResponse[float64], TriangularPulseResponse[float64]} {
 				a, b := must(f(s, td, td)), must(f(s, td, td*(1+1e-12)))
 				start := must(f(s, td, 0))
