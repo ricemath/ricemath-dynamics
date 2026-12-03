@@ -10,3 +10,4 @@ Writable caches exposed gosec G304 in the existing Rust coverage test. Replaced 
 Literal-path coverage test passes with all 38 functions; focused race tests pass again. Gate now reports zero Go lint issues and is running the full Go race suite and cross builds.
 Full race suite exposed a half-sine initial-rest residual of 1.4e-17. Added exact zero-time rest after the existing internal checks and improved property failure diagnostics; rerun the property and full gate.
 Diagnostics identified the triangular pulse: Go's untyped Pi/3 test constant differed from Rust's f64 Pi then division. Removed the attempted response special case and matched the Rust test input with an explicit f64 conversion; TestPulseShapeProperties now passes with no formula changes.
+Full Go race suite and benchmark step passed; Go lint reports zero issues. Cross builds are still running, followed by the remaining gate steps.
