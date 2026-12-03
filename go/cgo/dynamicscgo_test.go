@@ -48,12 +48,7 @@ func functions[T dynamics.Float](single bool) map[string][2]any {
 	}
 }
 
-func choose(single bool, a, b any) any {
-	if single {
-		return b
-	}
-	return a
-}
+func choose(single bool, a, b any) any { return map[bool]any{false: a, true: b}[single] }
 
 func records() map[string][]float64 {
 	r := map[string][]float64{}
@@ -196,19 +191,20 @@ func invokeScalar[T dynamics.Float](f any, arg func(int) T) ([]T, error) {
 }
 
 func errorKind(e error) string {
-	if e == nil {
+	switch v := e.(type) {
+	case nil:
 		return "-"
-	}
-	var v *dynamics.InvalidInputError
-	if errors.As(e, &v) {
+	case *dynamics.InvalidInputError:
 		return "InvalidInput:" + v.Name
+	case *dynamics.UnstableError[float64], *dynamics.UnstableError[float32]:
+		return "Unstable"
+	case *dynamics.NotPositiveDefiniteError:
+		return "NotPositiveDefinite"
+	case *dynamics.NotConvergedError:
+		return "NotConverged"
+	default:
+		return e.Error()
 	}
-	for name, sentinel := range map[string]error{"Unstable": dynamics.ErrUnstable, "NotPositiveDefinite": dynamics.ErrNotPositiveDefinite, "NotConverged": dynamics.ErrNotConverged} {
-		if errors.Is(e, sentinel) {
-			return name
-		}
-	}
-	return e.Error()
 }
 
 func agreement[T dynamics.Float](t *testing.T, single bool) {
