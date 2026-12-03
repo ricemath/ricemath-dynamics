@@ -239,7 +239,9 @@ def check_r5(root: pathlib.Path) -> list[str]:
                           "json", "--exit-zero", *py], cwd=root, capture_output=True, text=True,
                          check=False)
     if run.returncode != 0:
-        return [f"ruff: execution failed ({run.returncode}): {run.stderr.strip()[:200]}"]
+        faults = [f"ruff: execution failed ({run.returncode}): {run.stderr.strip()[:200]}"]
+    else:
+        faults = []
     try:
         found = {(str(pathlib.Path(d["filename"]).resolve().relative_to(root.resolve())), d["code"])
                  for d in json.loads(run.stdout)}
@@ -248,7 +250,7 @@ def check_r5(root: pathlib.Path) -> list[str]:
     if found != listed:
         return [(f"tools/lint/ruff-baseline.toml: pairs differ from ruff: extra "
                  f"{sorted(listed - found)}, missing {sorted(found - listed)}")]
-    return []
+    return faults
 
 
 def check(root: pathlib.Path) -> tuple[list[str], int]:

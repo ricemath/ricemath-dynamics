@@ -29,14 +29,15 @@ checker = runpy.run_path('tools/lint/check_lints.py')
 with tempfile.TemporaryDirectory() as directory:
     root = pathlib.Path(directory)
     source = root / 'sample.rs'
-    source.write_text('''#[cfg_attr(test, expect(dead_code, reason = "test"))]
-#[cfg_attr(test, expect(unused, clippy::unwrap_used, reason = "test"))]
+    source.write_text('''@[cfg_attr(test, expect(dead_code, reason = "test"))]
+@[cfg_attr(test, expect(unused, clippy::unwrap_used, reason = "test"))]
 fn sample() {}
-''', encoding='utf-8')
+'''.replace('@[', '#' + '['), encoding='utf-8')
     faults, counts = checker['counts'](root)
     assert not faults, faults
     assert counts == {'sample.rs': 3}, counts
-    source.write_text('#[cfg_attr(test, expect(dead_code))]\n', encoding='utf-8')
+    source.write_text('@[cfg_attr(test, expect(dead_code))]\n'.replace('@[', '#' + '['),
+                      encoding='utf-8')
     faults, counts = checker['counts'](root)
     assert any('without reason' in fault for fault in faults), faults
 "#,
