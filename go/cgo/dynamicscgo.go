@@ -12,6 +12,7 @@ import "C"
 import (
 	"fmt"
 	"strings"
+	"unsafe"
 
 	dynamics "github.com/ricemath/ricemath-dynamics-rust/go"
 )
@@ -43,6 +44,14 @@ func failure[T dynamics.Float](code C.int32_t, d *C.rm_dynamics_error_detail, na
 	}
 }
 
+// pointer supplies a non-null, pointer-free element even for empty slices, as C requires.
+// C uses each pointer only during the call; it never retains Go memory.
+func pointer[T any, U any](s []T) *U {
+	if len(s) == 0 {
+		s = make([]T, 1)
+	}
+	return (*U)(unsafe.Pointer(unsafe.SliceData(s)))
+}
 func matrixFits(n int) bool { return n > 0 && n <= int(^uint(0)>>1)/n/3 }
 
 // ModesWorkLen returns the scalar workspace length, following dynamics.ModesWorkLen.
