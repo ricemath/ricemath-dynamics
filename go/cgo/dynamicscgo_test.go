@@ -4,7 +4,6 @@ package dynamicscgo
 
 import (
 	"errors"
-	"fmt"
 	"math"
 	"reflect"
 	"strings"
@@ -24,7 +23,6 @@ func must[V any](v V, e error) V {
 func number(s string) float64 { v, _, e := fixture.Float(s); return must(v, e) }
 func functions[T dynamics.Float](single bool) map[string][2]any {
 	return map[string][2]any{
-		"new_sdof":                   {dynamics.NewSdof[T], choose(single, NewSdof, NewSdofF32)},
 		"sdof_from_period":           {dynamics.SdofFromPeriod[T], choose(single, SdofFromPeriod, SdofFromPeriodF32)},
 		"sdof_from_mass_stiffness":   {dynamics.SdofFromMassStiffness[T], choose(single, SdofFromMassStiffness, SdofFromMassStiffnessF32)},
 		"free_response":              {dynamics.FreeResponse[T], choose(single, FreeResponse, FreeResponseF32)},
@@ -144,6 +142,12 @@ func invokeShape[T dynamics.Float](f any, a []T, arg func(int) T, record func(in
 		out := make([][3]T, 1-short)
 		e := fn(record(int(arg(2))), arg(0), arg(1), []T{arg(3)}, out)
 		return flat(out), e
+	}
+	return invokeMatrix(f, a, arg, short)
+}
+
+func invokeMatrix[T dynamics.Float](f any, a []T, arg func(int) T, short int) ([]T, error) {
+	switch fn := f.(type) {
 	case func([]T, []T, int, []T, []T, []T) error:
 		n := int(arg(0))
 		size := n * n
@@ -306,12 +310,8 @@ func benchmark(b *testing.B, name string, cgo bool) {
 	if cgo {
 		f = pair[1]
 	}
-	target := "step_response"
-	if name == "FreeResponse" {
-		target = "free_response"
-	}
 	for _, r := range rows(false) {
-		if r[0] == target && r[6] == "-" {
+		if r[0] == key && r[6] == "-" {
 			a := must(fixture.Floats(r[3], ","))
 			s := &dynamics.Sdof[float64]{Omega: a[0], Zeta: a[1]}
 			b.ResetTimer()
@@ -329,7 +329,7 @@ func benchmark(b *testing.B, name string, cgo bool) {
 			return
 		}
 	}
-	b.Fatal(fmt.Sprint("missing benchmark fixture ", target))
+	b.Fatal("missing benchmark fixture ", key)
 }
 func BenchmarkStepResponseGo(b *testing.B)  { benchmark(b, "StepResponse", false) }
 func BenchmarkStepResponseCgo(b *testing.B) { benchmark(b, "StepResponse", true) }
