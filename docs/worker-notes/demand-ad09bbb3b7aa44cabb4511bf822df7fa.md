@@ -1,0 +1,4 @@
+Will strengthen tests for the 21 named mutations without changing production code.
+Will classify equivalent mutations from code facts and check surviving mutations manually if cargo-mutants is unavailable.
+Will run focused Rust tests and the declared project gate.
+Session instructions forbid reading ~/.codex, so personal skill files there are not read.
