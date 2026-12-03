@@ -114,7 +114,7 @@ func TestNegatedRecordMatchesBitForBit(t *testing.T) {
 	left, right := make([][3]float64, 2), make([][3]float64, 2)
 	periods := []float64{0.2, 1.5}
 	require(t, ResponseSpectrum(ag, 0.01, 0.05, periods, left) == nil && ResponseSpectrum(neg, 0.01, 0.05, periods, right) == nil)
-	require(t, left == [2][3]float64(right), left, right)
+	require(t, [2][3]float64(left) == [2][3]float64(right), left, right)
 }
 
 func TestSpectrumTotalFixtureAndUndampedAcceleration(t *testing.T) {
