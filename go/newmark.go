@@ -147,7 +147,10 @@ func NewmarkMdof[T Float](matrices MdofMatrices[T], n int, dt T, p []T, init [2]
 	for i := range effective {
 		effective[i] = k[i] + T(e*c[i]) + T(b*m[i])
 	}
-	if err := cmp.Or(mdofFactor(mass, n), mdofFactor(effective, n)); err != nil {
+	if err := mdofFactor(mass, n); err != nil {
+		return err
+	}
+	if err := mdofFactor(effective, n); err != nil {
 		return err
 	}
 	for i := range acc {
