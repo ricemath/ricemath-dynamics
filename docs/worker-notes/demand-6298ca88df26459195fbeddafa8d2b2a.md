@@ -11,3 +11,4 @@ Gate stopped at staticcheck because its default /home/kevin/.cache/staticcheck c
 Rerun with writable cache passed the Rust/C/lint stages again and is processing Go static analysis. The sandbox cache adjustment is confined to the gate process environment.
 Go static analysis now passes (0 issues) with the writable cache. Gate is running race tests, benchmarks and cross builds; no further code changes are pending.
 Go race tests and benchmarks passed. The remaining cross-platform build checks are still running without failures; waiting for the final gate result.
+Completed: the full declared gate ended with GATE GREEN, including all five lint stages, both Rust modes, fixture/report checks, C/embedded checks, Go analysis/race tests and cross builds. Baseline total: 1 exception, unchanged. Two new Rust regressions passed after demonstrating failures before the checker fixes; fixtures, Cargo.lock and numerical code were not changed.
