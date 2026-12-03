@@ -16,3 +16,4 @@ The final mutation selection now contains exactly the 21 original expressions, w
 Final mutation run is building its restricted targets; no further code changes planned pending results.
 Final restricted baseline passes; damped_omega comparison survives as predicted. Go checks continue without a failure reported.
 Final mutation run catches the series boundary mutant. Gate failed only at staticcheck cache writes outside writable paths; rerunning unchanged gate with XDG_CACHE_HOME under target/.
+Monitoring final mutation checks and cache-redirected gate; no source changes while verification runs.
