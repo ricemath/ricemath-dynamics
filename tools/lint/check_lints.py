@@ -230,14 +230,12 @@ def check_r5(root: pathlib.Path) -> list[str]:
         if not m:
             return [f"tools/lint/ruff-baseline.toml: bad line {ln}"]
         listed |= {(m.group(1), c.strip().strip('"')) for c in m.group(2).split(",") if c.strip()}
-    ruff = shutil.which("ruff")
-    py = [str(p.relative_to(root)) for p in files(root, (".py",))
-          if p.relative_to(root).parts[0] in ("tools", "tests")]
-    if not ruff or not py:
+    py = [p for p in files(root, (".py",)) if p.relative_to(root).parts[0] in ("tools", "tests")]
+    if not shutil.which("ruff") or not py:
         return []
-    run = subprocess.run([ruff, "check",  # noqa: S603 - fixed argument list, no shell "--config", "tools/lint/ruff.toml", "--output-format",
-                          "json", "--exit-zero", *py], cwd=root, capture_output=True, text=True,
-                         check=False)
+    run = subprocess.run(["ruff", "check", "--config", "tools/lint/ruff.toml", "--output-format",
+                          "json", "--exit-zero", "tools", "tests"], cwd=root,
+                         capture_output=True, text=True, check=False)
     if run.returncode != 0:
         faults = [f"ruff: execution failed ({run.returncode}): {run.stderr.strip()[:200]}"]
     else:
