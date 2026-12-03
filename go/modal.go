@@ -27,19 +27,19 @@ func modalSize(n int, name string) (int, error) {
 // effective mass=gamma*(phi^T*M*iota). M is row-major; gamma follows the shape
 // normalization and effective mass has mass units. InvalidInputError checks n,
 // matrix size, finite prefixes m, phi, iota, then positive modal mass (name phi).
-func Participation[T Float](m []T, n int, phi []T, iota []T) ([2]T, error) {
+func Participation[T Float](m []T, n int, phi []T, influence []T) ([2]T, error) {
 	nn, e := modalSize(n, "m")
 	if e != nil {
 		return [2]T{}, e
 	}
-	if e = cmp.Or(matrixInput(m, nn, "m", checkFinite[T]), matrixInput(phi, n, "phi", checkFinite[T]), matrixInput(iota, n, "iota", checkFinite[T])); e != nil {
+	if e = cmp.Or(matrixInput(m, nn, "m", checkFinite[T]), matrixInput(phi, n, "phi", checkFinite[T]), matrixInput(influence, n, "iota", checkFinite[T])); e != nil {
 		return [2]T{}, e
 	}
 	ln, mn := T(0), T(0)
 	for i := 0; i < n; i++ {
 		mi, mf := T(0), T(0)
 		for j := 0; j < n; j++ {
-			mi += T(m[i*n+j] * iota[j])
+			mi += T(m[i*n+j] * influence[j])
 			mf += T(m[i*n+j] * phi[j])
 		}
 		ln += T(phi[i] * mi)
