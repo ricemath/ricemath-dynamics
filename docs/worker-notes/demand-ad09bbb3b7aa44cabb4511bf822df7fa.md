@@ -3,3 +3,4 @@ Will classify equivalent mutations from code facts and check surviving mutations
 Will run focused Rust tests and the declared project gate.
 Session instructions forbid reading ~/.codex, so personal skill files there are not read.
 Baseline mutation run started (961 candidates), using two jobs for the project CPU limit; CodeGraph returned no symbols from its empty index.
+Added public regression tests for dense mass matrices, stable equal-mode ordering, nonunit influence, and overflow rejection; next check focused tests and exact branch boundaries.
