@@ -280,3 +280,52 @@ func TestEnergyHistoryInputEnergySpectrumOutUnchangedOnError(t *testing.T) {
 	namedError(t, InputEnergySpectrum([]float64{1}, .01, -1, []float64{.5}, spec), "zeta")
 	require(t, spec[0] == [2]float64{7, 7}, spec)
 }
+
+func energyValidation[T Float](t *testing.T) {
+	t.Helper()
+	nan, inf := T(math.NaN()), T(math.Inf(1))
+	for _, c := range []struct {
+		ag       []T
+		dt, zeta T
+		periods  []T
+		name     string
+	}{
+		{nil, 0, -1, nil, "ag"},
+		{[]T{0, nan}, 0, -1, nil, "ag"},
+		{[]T{inf}, 0, -1, nil, "ag"},
+		{[]T{0}, 0, -1, nil, "dt"},
+		{[]T{0}, 1, nan, nil, "zeta"},
+		{[]T{0}, 1, 0, nil, "periods"},
+		{[]T{0}, 1, 0, []T{1, 0}, "periods"},
+		{[]T{0}, 1, 0, []T{nan}, "periods"},
+		{[]T{0}, 1, 0, []T{inf}, "periods"},
+		{[]T{0}, 1, 0, []T{1, 2}, "out"},
+	} {
+		out := [][2]T{{7, 7}}
+		namedError(t, InputEnergySpectrum(c.ag, c.dt, c.zeta, c.periods, out), c.name)
+		require(t, out[0] == [2]T{7, 7}, out)
+	}
+	tiny := T(math.SmallestNonzeroFloat64)
+	if is32[T]() {
+		tiny = T(math.SmallestNonzeroFloat32)
+	}
+	out := [][2]T{{7, 7}, {7, 7}}
+	namedError(t, InputEnergySpectrum([]T{0}, 1, 0, []T{1, tiny}, out), "omega")
+	require(t, out[0] == [2]T{} && out[1] == [2]T{7, 7}, out)
+	for _, c := range []struct {
+		dt   T
+		ag   []T
+		name string
+	}{
+		{0, nil, "dt"}, {1, nil, "ag"}, {1, []T{nan}, "ag"}, {1, []T{inf}, "ag"}, {1, []T{0, 0}, "out"},
+	} {
+		rows := [][4]T{{7, 7, 7, 7}}
+		namedError(t, EnergyHistory(must(NewSdof[T](2, 0)), c.dt, c.ag, rows), c.name)
+		require(t, rows[0] == [4]T{7, 7, 7, 7}, rows)
+	}
+}
+
+func TestEnergyHistoryInputEnergySpectrumValidationOrderAndFrequencyOverflow(t *testing.T) {
+	energyValidation[float64](t)
+	energyValidation[float32](t)
+}

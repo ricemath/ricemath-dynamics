@@ -33,7 +33,7 @@ func PiecewisePeak[T Float](sys *Sdof[T], dt T, p []T) (T, error) {
 	u, v, peak := T(0), T(0), T(0)
 	for i := 1; i < len(p); i++ {
 		u, v = step.advance(p[i-1], p[i], u, v)
-		peak = max(peak, abs(u))
+		peak = fmax(peak, abs(u))
 	}
 	return peak, nil
 }
@@ -69,7 +69,7 @@ func InputEnergySpectrum[T Float](ag []T, dt T, zeta T, periods []T, out [][2]T)
 			return e
 		}
 		peak := T(0)
-		energyWalk(sys, dt, ag, func(row [4]T) { peak = max(peak, row[3]) })
+		energyWalk(sys, dt, ag, func(row [4]T) { peak = fmax(peak, row[3]) })
 		out[i] = [2]T{peak, sqrt(2 * peak)}
 	}
 	return nil
