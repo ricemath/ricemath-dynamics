@@ -111,3 +111,12 @@ fn equality_at_positive_and_negative_yield_keeps_the_elastic_state() {
         assert_eq!(out[1].map(f64::to_bits), [sign * 3.5; 4].map(f64::to_bits));
     }
 }
+
+#[test]
+fn overdamped_fast_eigenmotion_at_the_series_boundary() {
+    // Characteristic roots are exactly -1/2 and -2. Initial velocity -2
+    // selects the pure fast motion u(t)=exp(-2t), independently of transition.
+    let sys = Sdof::new(1.0_f64, 1.25).unwrap();
+    let [u, _, _] = free_response(&sys, 1.0, -2.0, 1.0 / 3.0).unwrap();
+    assert_eq!(u.to_bits(), libm::exp(-2.0 / 3.0).to_bits());
+}
