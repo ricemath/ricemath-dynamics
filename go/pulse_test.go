@@ -159,7 +159,8 @@ func TestPulseShapeProperties(t *testing.T) {
 		for _, td := range []float64{0.2, 1, math.Pi / 3, 3} {
 			for _, f := range []pulseFn[float64]{HalfSinePulseResponse[float64], TriangularPulseResponse[float64]} {
 				a, b := must(f(s, td, td)), must(f(s, td, td*(1+1e-12)))
-				require(t, must(f(s, td, 0)) == [2]float64{} && near(a[0], b[0]) && near(a[1], b[1]), z, td)
+				start := must(f(s, td, 0))
+				require(t, start == [2]float64{} && near(a[0], b[0]) && near(a[1], b[1]), z, td, start, a, b)
 				if z == 0 {
 					e := func(t float64) float64 { p := must(f(s, td, t)); return p[1]*p[1] + 9*p[0]*p[0] }
 					require(t, near(e(td*1.5), e(td*4)), z, td)
