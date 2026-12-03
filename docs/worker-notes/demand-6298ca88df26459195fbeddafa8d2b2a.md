@@ -10,3 +10,4 @@ Fresh gate passed lint stages, standard/no_std Rust tests, validation report com
 Gate stopped at staticcheck because its default /home/kevin/.cache/staticcheck cache is read-only in this sandbox. Rerun with XDG_CACHE_HOME under target/lint-cache and retain the existing Go build cache; no check is disabled.
 Rerun with writable cache passed the Rust/C/lint stages again and is processing Go static analysis. The sandbox cache adjustment is confined to the gate process environment.
 Go static analysis now passes (0 issues) with the writable cache. Gate is running race tests, benchmarks and cross builds; no further code changes are pending.
+Go race tests and benchmarks passed. The remaining cross-platform build checks are still running without failures; waiting for the final gate result.
