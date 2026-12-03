@@ -17,7 +17,7 @@ func modeCase[T Float](c *replayCase[T]) ([]T, error) {
 	if len(a) >= 2*size {
 		m = a[size : 2*size]
 	}
-	values, phi := make([]T, n), make([]T, size)
+	values, phi := make([]T, n, n+size), make([]T, size)
 	work := make([]T, ModesWorkLen(n)-selectValue(1, 0, c.short()))
 	e := Modes(k, m, n, values, phi, work)
 	if e == nil && c.fields[2] == "shear3" && !is32[T]() {

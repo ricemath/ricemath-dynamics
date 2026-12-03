@@ -34,7 +34,7 @@ func dampingReplay[T Float](t *testing.T) {
 		}},
 		{"zeta_from_decay", 8, 3, 5, func(c *replayCase[T]) ([]T, error) {
 			count := c.count(2)
-			if uint64(count) > math.MaxUint32 {
+			if int64(count) > math.MaxUint32 {
 				count = 0
 			}
 			v, e := ZetaFromDecay(c.arg(0), c.arg(1), uint32(count))
@@ -116,6 +116,9 @@ func TestRayleighCoefficientsInputErrorsAndArgumentOrder(t *testing.T) {
 		_, e = RayleighRatio(0.1, bad, 1)
 		namedError(t, e, "a1")
 	}
+}
+
+func TestRayleighCoefficientsArgumentOrder(t *testing.T) {
 	_, e := RayleighCoefficients(1.0, 1, math.NaN(), 0.1)
 	namedError(t, e, "omega_j")
 	_, e = RayleighCoefficients(1.0, 2, -1, -1)
