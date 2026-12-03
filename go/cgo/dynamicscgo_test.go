@@ -103,7 +103,11 @@ func flat[T dynamics.Float](out [][3]T) []T {
 
 // invoke adapts fixture argument shapes without sharing numerical code with either implementation.
 func invoke[T dynamics.Float](r []string, rec map[string][]float64, f any) ([]T, error) {
-	raw := must(fixture.Floats(r[3], ","))
+	argsText := r[3]
+	if argsText == "" {
+		argsText = "-"
+	}
+	raw := must(fixture.Floats(argsText, ","))
 	a := make([]T, len(raw))
 	for i, v := range raw {
 		a[i] = T(v)
@@ -125,7 +129,10 @@ func invoke[T dynamics.Float](r []string, rec map[string][]float64, f any) ([]T,
 	if r[2] == "short_out" || r[2] == "short_work" {
 		short = 1
 	}
-	s := &dynamics.Sdof[T]{Omega: arg(0), Zeta: arg(1)}
+	s, e := dynamics.NewSdof(arg(0), arg(1))
+	if reflect.TypeOf(f).In(0) == reflect.TypeOf(s) && e != nil {
+		return nil, e
+	}
 	switch fn := f.(type) {
 	case func(*dynamics.Sdof[T], T, T, T) ([3]T, error):
 		v, e := fn(s, arg(2), arg(3), arg(4))
