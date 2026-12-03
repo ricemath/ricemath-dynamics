@@ -103,7 +103,7 @@ func ResonancePeak(zeta float64) ([2]float64, error) {
 func RayleighCoefficients(omegaI float64, omegaJ float64, zetaI float64, zetaJ float64) ([2]float64, error) {
 	out, detail := [2]float64{}, C.rm_dynamics_error_detail{}
 	code := C.rm_dynamics_rayleigh_coefficients(C.double(omegaI), C.double(omegaJ), C.double(zetaI), C.double(zetaJ), pointer[float64, C.double](out[:]), &detail)
-	return out, failure[float64](code, &detail, "omegaI omegaJ zetaI zetaJ out")
+	return out, failure[float64](code, &detail, "omega_i omega_j zeta_i zeta_j out")
 }
 
 // RayleighRatio calls the Rust rayleigh_ratio function through C.
@@ -117,7 +117,7 @@ func RayleighRatio(a0 float64, a1 float64, omega float64) (float64, error) {
 func ZetaFromDecay(uFirst float64, uLast float64, cycles uint32) (float64, error) {
 	out, detail := [1]float64{}, C.rm_dynamics_error_detail{}
 	code := C.rm_dynamics_zeta_from_decay(C.double(uFirst), C.double(uLast), C.uint32_t(cycles), pointer[float64, C.double](out[:]), &detail)
-	return out[0], failure[float64](code, &detail, "uFirst uLast cycles out")
+	return out[0], failure[float64](code, &detail, "u_first u_last cycles out")
 }
 
 // ZetaFromHalfPower calls the Rust zeta_from_half_power function through C.
@@ -181,9 +181,8 @@ func Newmark(sys *dynamics.Sdof[float64], gamma float64, beta float64, dt float6
 	if len(out) < len(p) {
 		return dynamics.Newmark(sys, gamma, beta, dt, p, init, out)
 	}
-	ss := system(sys)
 	var detail C.rm_dynamics_error_detail
-	code := C.rm_dynamics_newmark(ss, C.double(gamma), C.double(beta), C.double(dt), pointer[float64, C.double](p), C.size_t(len(p)), pointer[float64, C.double](init[:]), pointer[[3]float64, C.double](out), &detail)
+	code := C.rm_dynamics_newmark(system(sys), C.double(gamma), C.double(beta), C.double(dt), pointer[float64, C.double](p), C.size_t(len(p)), pointer[float64, C.double](init[:]), pointer[[3]float64, C.double](out), &detail)
 	return failure[float64](code, &detail, "sys gamma beta dt p n init out")
 }
 
@@ -192,9 +191,8 @@ func CentralDifference(sys *dynamics.Sdof[float64], dt float64, p []float64, ini
 	if len(out) < len(p) {
 		return dynamics.CentralDifference(sys, dt, p, init, out)
 	}
-	ss := system(sys)
 	var detail C.rm_dynamics_error_detail
-	code := C.rm_dynamics_central_difference(ss, C.double(dt), pointer[float64, C.double](p), C.size_t(len(p)), pointer[float64, C.double](init[:]), pointer[[3]float64, C.double](out), &detail)
+	code := C.rm_dynamics_central_difference(system(sys), C.double(dt), pointer[float64, C.double](p), C.size_t(len(p)), pointer[float64, C.double](init[:]), pointer[[3]float64, C.double](out), &detail)
 	return failure[float64](code, &detail, "sys dt p n init out")
 }
 
@@ -203,9 +201,8 @@ func PiecewiseExact(sys *dynamics.Sdof[float64], dt float64, p []float64, init [
 	if len(out) < len(p) {
 		return dynamics.PiecewiseExact(sys, dt, p, init, out)
 	}
-	ss := system(sys)
 	var detail C.rm_dynamics_error_detail
-	code := C.rm_dynamics_piecewise_exact(ss, C.double(dt), pointer[float64, C.double](p), C.size_t(len(p)), pointer[float64, C.double](init[:]), pointer[[3]float64, C.double](out), &detail)
+	code := C.rm_dynamics_piecewise_exact(system(sys), C.double(dt), pointer[float64, C.double](p), C.size_t(len(p)), pointer[float64, C.double](init[:]), pointer[[3]float64, C.double](out), &detail)
 	return failure[float64](code, &detail, "sys dt p n init out")
 }
 
@@ -221,9 +218,8 @@ func ResponseSpectrum(ag []float64, dt, zeta float64, periods []float64, out [][
 	if len(out) < len(periods) {
 		return dynamics.ResponseSpectrum(ag, dt, zeta, periods, out)
 	}
-	n := C.size_t(len(periods))
 	var detail C.rm_dynamics_error_detail
-	code := C.rm_dynamics_response_spectrum(pointer[float64, C.double](ag), C.size_t(len(ag)), C.double(dt), C.double(zeta), pointer[float64, C.double](periods), n, pointer[[3]float64, C.double](out), &detail)
+	code := C.rm_dynamics_response_spectrum(pointer[float64, C.double](ag), C.size_t(len(ag)), C.double(dt), C.double(zeta), pointer[float64, C.double](periods), C.size_t(len(periods)), pointer[[3]float64, C.double](out), &detail)
 	return failure[float64](code, &detail, "ag ag_len dt zeta periods periods_len out")
 }
 
@@ -246,9 +242,8 @@ func Modes(k, m []float64, n int, omega2, phi, work []float64) error {
 	if !matrixFits(n) || len(k) < n*n || len(m) < n*n || len(omega2) < n || len(phi) < n*n || len(work) < 3*n*n {
 		return dynamics.Modes(k, m, n, omega2, phi, work)
 	}
-	order := C.size_t(n)
 	var detail C.rm_dynamics_error_detail
-	code := C.rm_dynamics_modes(pointer[float64, C.double](k), pointer[float64, C.double](m), order, pointer[float64, C.double](omega2), pointer[float64, C.double](phi), pointer[float64, C.double](work), &detail)
+	code := C.rm_dynamics_modes(pointer[float64, C.double](k), pointer[float64, C.double](m), C.size_t(n), pointer[float64, C.double](omega2), pointer[float64, C.double](phi), pointer[float64, C.double](work), &detail)
 	return failure[float64](code, &detail, "k m n omega2 phi work")
 }
 
@@ -308,7 +303,7 @@ func ResonancePeakF32(zeta float32) ([2]float32, error) {
 func RayleighCoefficientsF32(omegaI float32, omegaJ float32, zetaI float32, zetaJ float32) ([2]float32, error) {
 	out, detail := [2]float32{}, C.rm_dynamics_error_detail{}
 	code := C.rm_dynamics_rayleigh_coefficients_f32(C.float(omegaI), C.float(omegaJ), C.float(zetaI), C.float(zetaJ), pointer[float32, C.float](out[:]), &detail)
-	return out, failure[float32](code, &detail, "omegaI omegaJ zetaI zetaJ out")
+	return out, failure[float32](code, &detail, "omega_i omega_j zeta_i zeta_j out")
 }
 
 // RayleighRatioF32 calls the Rust rayleigh_ratio function through C.
@@ -322,7 +317,7 @@ func RayleighRatioF32(a0 float32, a1 float32, omega float32) (float32, error) {
 func ZetaFromDecayF32(uFirst float32, uLast float32, cycles uint32) (float32, error) {
 	out, detail := [1]float32{}, C.rm_dynamics_error_detail{}
 	code := C.rm_dynamics_zeta_from_decay_f32(C.float(uFirst), C.float(uLast), C.uint32_t(cycles), pointer[float32, C.float](out[:]), &detail)
-	return out[0], failure[float32](code, &detail, "uFirst uLast cycles out")
+	return out[0], failure[float32](code, &detail, "u_first u_last cycles out")
 }
 
 // ZetaFromHalfPowerF32 calls the Rust zeta_from_half_power function through C.
@@ -386,9 +381,8 @@ func NewmarkF32(sys *dynamics.Sdof[float32], gamma float32, beta float32, dt flo
 	if len(out) < len(p) {
 		return dynamics.Newmark(sys, gamma, beta, dt, p, init, out)
 	}
-	ss := systemF32(sys)
 	var detail C.rm_dynamics_error_detail
-	code := C.rm_dynamics_newmark_f32(ss, C.float(gamma), C.float(beta), C.float(dt), pointer[float32, C.float](p), C.size_t(len(p)), pointer[float32, C.float](init[:]), pointer[[3]float32, C.float](out), &detail)
+	code := C.rm_dynamics_newmark_f32(systemF32(sys), C.float(gamma), C.float(beta), C.float(dt), pointer[float32, C.float](p), C.size_t(len(p)), pointer[float32, C.float](init[:]), pointer[[3]float32, C.float](out), &detail)
 	return failure[float32](code, &detail, "sys gamma beta dt p n init out")
 }
 
@@ -397,9 +391,8 @@ func CentralDifferenceF32(sys *dynamics.Sdof[float32], dt float32, p []float32, 
 	if len(out) < len(p) {
 		return dynamics.CentralDifference(sys, dt, p, init, out)
 	}
-	ss := systemF32(sys)
 	var detail C.rm_dynamics_error_detail
-	code := C.rm_dynamics_central_difference_f32(ss, C.float(dt), pointer[float32, C.float](p), C.size_t(len(p)), pointer[float32, C.float](init[:]), pointer[[3]float32, C.float](out), &detail)
+	code := C.rm_dynamics_central_difference_f32(systemF32(sys), C.float(dt), pointer[float32, C.float](p), C.size_t(len(p)), pointer[float32, C.float](init[:]), pointer[[3]float32, C.float](out), &detail)
 	return failure[float32](code, &detail, "sys dt p n init out")
 }
 
@@ -408,9 +401,8 @@ func PiecewiseExactF32(sys *dynamics.Sdof[float32], dt float32, p []float32, ini
 	if len(out) < len(p) {
 		return dynamics.PiecewiseExact(sys, dt, p, init, out)
 	}
-	ss := systemF32(sys)
 	var detail C.rm_dynamics_error_detail
-	code := C.rm_dynamics_piecewise_exact_f32(ss, C.float(dt), pointer[float32, C.float](p), C.size_t(len(p)), pointer[float32, C.float](init[:]), pointer[[3]float32, C.float](out), &detail)
+	code := C.rm_dynamics_piecewise_exact_f32(systemF32(sys), C.float(dt), pointer[float32, C.float](p), C.size_t(len(p)), pointer[float32, C.float](init[:]), pointer[[3]float32, C.float](out), &detail)
 	return failure[float32](code, &detail, "sys dt p n init out")
 }
 
@@ -426,9 +418,8 @@ func ResponseSpectrumF32(ag []float32, dt, zeta float32, periods []float32, out 
 	if len(out) < len(periods) {
 		return dynamics.ResponseSpectrum(ag, dt, zeta, periods, out)
 	}
-	n := C.size_t(len(periods))
 	var detail C.rm_dynamics_error_detail
-	code := C.rm_dynamics_response_spectrum_f32(pointer[float32, C.float](ag), C.size_t(len(ag)), C.float(dt), C.float(zeta), pointer[float32, C.float](periods), n, pointer[[3]float32, C.float](out), &detail)
+	code := C.rm_dynamics_response_spectrum_f32(pointer[float32, C.float](ag), C.size_t(len(ag)), C.float(dt), C.float(zeta), pointer[float32, C.float](periods), C.size_t(len(periods)), pointer[[3]float32, C.float](out), &detail)
 	return failure[float32](code, &detail, "ag ag_len dt zeta periods periods_len out")
 }
 
@@ -451,9 +442,8 @@ func ModesF32(k, m []float32, n int, omega2, phi, work []float32) error {
 	if !matrixFits(n) || len(k) < n*n || len(m) < n*n || len(omega2) < n || len(phi) < n*n || len(work) < 3*n*n {
 		return dynamics.Modes(k, m, n, omega2, phi, work)
 	}
-	order := C.size_t(n)
 	var detail C.rm_dynamics_error_detail
-	code := C.rm_dynamics_modes_f32(pointer[float32, C.float](k), pointer[float32, C.float](m), order, pointer[float32, C.float](omega2), pointer[float32, C.float](phi), pointer[float32, C.float](work), &detail)
+	code := C.rm_dynamics_modes_f32(pointer[float32, C.float](k), pointer[float32, C.float](m), C.size_t(n), pointer[float32, C.float](omega2), pointer[float32, C.float](phi), pointer[float32, C.float](work), &detail)
 	return failure[float32](code, &detail, "k m n omega2 phi work")
 }
 
