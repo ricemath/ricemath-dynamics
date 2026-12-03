@@ -30,4 +30,17 @@ helper tests are in the `#[cfg(test)]` module of `src/modes.rs`.
 The zero-column test exercises the finishing helper directly; a normalized
 public mode is nonzero, so this particular sign-bit distinction is internal.
 
-Validation results will be recorded after the mutation and gate runs finish.
+Validation with cargo-mutants 27.1.0 selected the 21 original mutations by
+current location and replacement, and ran `--lib --test mutants_1_modes_free`:
+**17 caught, 4 missed (the equivalent comparisons above), 0 timeouts**.
+All ten new tests pass; the integration target finishes in 0.04 seconds and
+the private tests finish below the timer resolution. The final all-target
+Clippy check passes. The project gate exits zero with final line `GATE GREEN`;
+`XDG_CACHE_HOME` was set under `target/cache` to keep Go tool caches writable.
+
+The broader six-file command discovers 961 mutants in the current checkout.
+Its initial run was interrupted after 36 results (26 caught, 9 unviable,
+1 equivalent survivor), so this row does **not** establish a completed full
+six-file mutation sweep. That verification remains outstanding; only the
+original 21 mutations have been completely checked. Mutation output and caches
+remain under ignored `target/` and are not part of the change.
