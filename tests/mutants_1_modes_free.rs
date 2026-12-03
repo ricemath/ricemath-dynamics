@@ -98,3 +98,16 @@ fn repeated_eigenvalues_preserve_coordinate_order() {
     assert_eq!(values, [1.0; 3]);
     assert_eq!(phi, identity);
 }
+
+#[test]
+fn equality_at_positive_and_negative_yield_keeps_the_elastic_state() {
+    use ricemath_dynamics::newmark::newmark_bilinear;
+    let sys = Sdof::new(1.0_f64, 0.0).unwrap();
+    for sign in [-1.0, 1.0] {
+        let mut out = [[0.0; 4]; 3];
+        // With dt=2 the first displacement is load/2: exactly at yield.
+        // The exact state is u=fs=7/2, v=7/2, a=7/2, with the load's sign.
+        newmark_bilinear(&sys, 3.5, 0.3, 2.0, &[0.0, sign * 7.0, 0.0], &mut out).unwrap();
+        assert_eq!(out[1].map(f64::to_bits), [sign * 3.5; 4].map(f64::to_bits));
+    }
+}
