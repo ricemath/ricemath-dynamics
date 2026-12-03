@@ -14,8 +14,8 @@ func checkRecord[T Float](name string, v []T, check func(string, T) error) error
 	return nil
 }
 
-func checkAg[T Float](ag []T) error      { return checkRecord("ag", ag, checkFinite[T]) }
-func checkPeriods[T Float](p []T) error  { return checkRecord("periods", p, checkPositive[T]) }
+func checkAg[T Float](ag []T) error     { return checkRecord("ag", ag, checkFinite[T]) }
+func checkPeriods[T Float](p []T) error { return checkRecord("periods", p, checkPositive[T]) }
 func hasRows[T any](name string, n int, rows []T) error {
 	return inputCheck(name, "must have at least one row per "+selectValue("sample", "period", name == "out"), len(rows) >= n)
 }
