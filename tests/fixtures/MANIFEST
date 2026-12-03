@@ -2,6 +2,6 @@
 7d568d891293abb71d2cefbd21621bb4a2863cf7823270806375351407642063  1935  tests/fixtures/cases.tsv
 3d19cc1d5d5740ee6dd603041af45aa4d4c75177ed53d0002e91a6eb8a55f04f  1935  tests/fixtures/cases_f32.tsv
 e8cb292540e1968b4c0e6c68b5e69bd5830a573e02989f19a5dfd68a0ddf419d  4  tests/fixtures/records.tsv
-be774e8fa7c0523795636a181649b87d8ef8f38308db6cae22c5cff38521846c  0  tools/oracle/formulas.py
-a4c2d67211f34766e6b47a2d959cc0a408c4526ef164225026541fa22f0ac13f  0  tools/oracle/mirror.py
-9214d0c131637ac8e6813c158384a5e2a6082cf433c3f21df94171c0a28d7942  0  tools/oracle/gen_fixtures.py
+cdf66d249a37e476584a3dabb5016eb9a3d48866f25be41a9c52bf7cedd87e4e  0  tools/oracle/formulas.py
+60c0bae52e3301b756a5090f153593e73f715c723b9dc392349de7d67b9fbace  0  tools/oracle/mirror.py
+c36b52e07e13d85d4620d7ff4bb603158b50abb5da285a2775478a8dcd49e01f  0  tools/oracle/gen_fixtures.py
