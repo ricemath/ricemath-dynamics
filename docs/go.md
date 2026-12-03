@@ -38,7 +38,7 @@ replace github.com/ricemath/ricemath-dynamics-rust/go => ../ricemath-dynamics-ru
 Import it with:
 
 ```go
-import "github.com/ricemath/ricemath-dynamics-rust/go"
+import dynamics "github.com/ricemath/ricemath-dynamics-rust/go"
 ```
 
 Construct a system with `NewSdof`, `SdofFromPeriod`, or `SdofFromMassStiffness`
