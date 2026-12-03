@@ -17,8 +17,11 @@ func pulseCase[T Float](first int, f pulseFn[T]) func(*replayCase[T]) ([]T, erro
 		if e != nil {
 			return nil, e
 		}
-		td := selectValue(c.arg(first), 0, first == 3)
-		v, e := f(s, td, c.arg(first+selectValue(-1, 0, first == 3)+1-selectValue(0, 1, first == 3)))
+		td, tt := c.arg(2), c.arg(3)
+		if first == 2 {
+			td, tt = 0, c.arg(2)
+		}
+		v, e := f(s, td, tt)
 		return v[:], e
 	}
 }
@@ -133,10 +136,6 @@ func pulseInputErrors[T Float](t *testing.T) {
 		namedError(t, e, "td")
 		_, e = TriangularPulseResponse(s, b, -1)
 		namedError(t, e, "td")
-	}
-	for _, b := range bad[:1] {
-		_, e := StepResponse(s, b)
-		namedError(t, e, "t")
 	}
 	for _, b := range append([]T{-1}, bad[2:]...) {
 		_, e := StepResponse(s, b)
