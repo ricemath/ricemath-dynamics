@@ -7,3 +7,4 @@ Added public regression tests for dense mass matrices, stable equal-mode orderin
 Four public regressions pass in 0.02 seconds; added private Jacobi tolerance and mode-sign tests. Investigating branch equivalence and bilinear yield rounding.
 Private tests pass. The complete 961-mutant scan advances too slowly for this session; will preserve its partial results and prioritize the original 21 with cargo-mutants filtering.
 Seven regression tests now pass, including signed exact-yield states; scoped cargo-mutants run started for the original operator locations.
+- 2026-12-03T10:06:00Z launcher: no commit for 60 s; 332 s elapsed. Files changed so far: docs/worker-notes/demand-ad09bbb3b7aa44cabb4511bf822df7fa.md, src/modes.rs, tests/mutants_1_modes_free.rs.
