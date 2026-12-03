@@ -3,8 +3,6 @@ package dynamics_test
 import (
 	"errors"
 	"fmt"
-
-	"github.com/ricemath/ricemath-dynamics-rust/go"
 )
 
 func ExampleFreeResponse() {

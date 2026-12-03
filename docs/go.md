@@ -170,12 +170,12 @@ rounding rule applies to products feeding subtraction and accumulated sums.
 ## Tests
 
 The tests replay `tests/fixtures/cases.tsv` and `cases_f32.tsv`, with the sample
-records in `records.tsv`. They also replay the paired f64/f32 tables
-`damping_matrices.tsv`, `damping_matrices_f32.tsv`, `energy.tsv`, `energy_f32.tsv`,
-`modal_frf.tsv`, `modal_frf_f32.tsv`, `modal_time.tsv`, `modal_time_f32.tsv`,
-`newmark_bilinear.tsv`, `newmark_bilinear_f32.tsv`, `newmark_mdof.tsv`,
+records in `records.tsv`. They also replay the paired f64/f32 tables in `tests/data/`:
+`damping_matrix.tsv`, `damping_matrix_f32.tsv`, `energy.tsv`, `energy_f32.tsv`,
+`modal_frf.tsv`, `modal_frf_f32.tsv`, `modal_history.tsv`, `modal_history_f32.tsv`,
+`elastoplastic.tsv`, `elastoplastic_f32.tsv`, `newmark_mdof.tsv`,
 `newmark_mdof_f32.tsv`, `pulse_shapes.tsv`, `pulse_shapes_f32.tsv`,
-`spectrum_ductility.tsv`, `spectrum_ductility_f32.tsv`, `spectrum_total.tsv`, and
+`ductility.tsv`, `ductility_f32.tsv`, `spectrum_total.tsv`, and
 `spectrum_total_f32.tsv`. The fixture files and generators remain shared with Rust.
 Tests cover both precisions, invalid inputs, buffer preservation, and mathematical properties.
 
