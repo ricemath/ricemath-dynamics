@@ -27,12 +27,12 @@ func modalSize(n int, name string) (int, error) {
 // effective mass=gamma*(phi^T*M*iota). M is row-major; gamma follows the shape
 // normalization and effective mass has mass units. InvalidInputError checks n,
 // matrix size, finite prefixes m, phi, iota, then positive modal mass (name phi).
-func Participation[T Float](m []T, n int, phi []T, influence []T) ([2]T, error) {
+func Participation[T Float](m []T, n int, phi, influence []T) ([2]T, error) {
 	nn, e := modalSize(n, "m")
 	if e != nil {
 		return [2]T{}, e
 	}
-	if e = cmp.Or(matrixInput(m, nn, "m", checkFinite[T]), matrixInput(phi, n, "phi", checkFinite[T]), matrixInput(influence, n, "iota", checkFinite[T])); e != nil {
+	if e := cmp.Or(matrixInput(m, nn, "m", checkFinite[T]), matrixInput(phi, n, "phi", checkFinite[T]), matrixInput(influence, n, "iota", checkFinite[T])); e != nil {
 		return [2]T{}, e
 	}
 	ln, mn := T(0), T(0)
@@ -90,7 +90,7 @@ func modalCorrelation[T Float](b, z T) T {
 // CqcCorrelation returns dimensionless 8*zeta^2*(1+beta)*beta^1.5 /
 // ((1-beta^2)^2+4*zeta^2*beta*(1+beta)^2), beta=omega_j/omega_i.
 // InvalidInputError checks finite positive beta, then finite positive zeta.
-func CqcCorrelation[T Float](beta T, zeta T) (T, error) {
+func CqcCorrelation[T Float](beta, zeta T) (T, error) {
 	if e := cmp.Or(checkPositive("beta", beta), checkPositive("zeta", zeta)); e != nil {
 		return 0, e
 	}
@@ -101,7 +101,7 @@ func CqcCorrelation[T Float](beta T, zeta T) (T, error) {
 // scaling before squaring. Omega is circular frequency in radians/time.
 // InvalidInputError checks nonempty finite r, matching positive finite omega,
 // then positive finite dimensionless zeta, including for all-zero responses.
-func Cqc[T Float](r []T, omega []T, zeta T) (T, error) {
+func Cqc[T Float](r, omega []T, zeta T) (T, error) {
 	big, e := modalResponseScale(r)
 	if e != nil {
 		return 0, e
@@ -110,11 +110,11 @@ func Cqc[T Float](r []T, omega []T, zeta T) (T, error) {
 		return 0, &InvalidInputError{"omega", "length must equal r length"}
 	}
 	for _, w := range omega {
-		if e = checkPositive("omega", w); e != nil {
+		if e := checkPositive("omega", w); e != nil {
 			return 0, e
 		}
 	}
-	if e = checkPositive("zeta", zeta); e != nil {
+	if e := checkPositive("zeta", zeta); e != nil {
 		return 0, e
 	}
 	if big == 0 {
@@ -143,10 +143,10 @@ func modalHistoryChecks[T Float](b ModalBasis[T], z T, ag []T, dt T, dof int, wo
 	if e != nil {
 		return e
 	}
-	if e = cmp.Or(bufferLen(b.Phi, nn, "phi"), bufferLen(b.Gamma, b.N, "gamma"), inputCheck("ag", "must not be empty", len(ag) > 0), inputCheck("work", "must have at least one row per sample", len(work) >= len(ag)), bufferLen(out, len(ag), "out")); e != nil {
+	if e := cmp.Or(bufferLen(b.Phi, nn, "phi"), bufferLen(b.Gamma, b.N, "gamma"), inputCheck("ag", "must not be empty", len(ag) > 0), inputCheck("work", "must have at least one row per sample", len(work) >= len(ag)), bufferLen(out, len(ag), "out")); e != nil {
 		return e
 	}
-	if e = matrixInput(b.Omega2, b.N, "omega2", checkPositive[T]); e != nil {
+	if e := matrixInput(b.Omega2, b.N, "omega2", checkPositive[T]); e != nil {
 		return e
 	}
 	if dof < 0 || dof >= b.N {
@@ -171,7 +171,7 @@ func ModalTimeHistory[T Float](basis ModalBasis[T], zeta T, ag []T, dt T, dof in
 		if e != nil {
 			return e
 		}
-		if e = PiecewiseExact(sys, dt, ag, [2]T{}, work); e != nil {
+		if e := PiecewiseExact(sys, dt, ag, [2]T{}, work); e != nil {
 			return e
 		}
 		factor := basis.Phi[j*basis.N+dof] * basis.Gamma[j]
@@ -187,7 +187,7 @@ func ModalTimeHistory[T Float](basis ModalBasis[T], zeta T, ag []T, dt T, dof in
 // out is displacement. InvalidInputError checks n, matrix size, omega2/phi/force
 // and out lengths, positive finite omega2, finite phi/force, nonnegative finite
 // zeta and w, then undamped resonance (w). Errors preserve out; tails remain.
-func ModalForceFrf[T Float](omega2 []T, phi []T, n int, zeta T, force []T, w T, out [][2]T) error {
+func ModalForceFrf[T Float](omega2, phi []T, n int, zeta T, force []T, w T, out [][2]T) error {
 	return modalRunFrf(ModalBasis[T]{omega2, phi, n, force}, zeta, w, out, false)
 }
 
@@ -196,7 +196,7 @@ func ModalForceFrf[T Float](omega2 []T, phi []T, n int, zeta T, force []T, w T, 
 // W is radians/time. InvalidInputError checks n, matrix size, omega2/phi/gamma
 // and out lengths, positive finite omega2, finite phi/gamma, nonnegative finite
 // zeta and w, then undamped resonance (w). Errors preserve out; tails remain.
-func ModalGroundFrf[T Float](basis ModalBasis[T], zeta T, w T, out [][2]T) error {
+func ModalGroundFrf[T Float](basis ModalBasis[T], zeta, w T, out [][2]T) error {
 	return modalRunFrf(basis, zeta, w, out, true)
 }
 
@@ -205,10 +205,10 @@ func modalFrfChecks[T Float](b ModalBasis[T], z, w T, out [][2]T, load string) e
 	if e != nil {
 		return e
 	}
-	if e = cmp.Or(bufferLen(b.Omega2, b.N, "omega2"), bufferLen(b.Phi, nn, "phi"), bufferLen(b.Gamma, b.N, load), inputCheck("out", "slice too short", len(out) >= b.N)); e != nil {
+	if e := cmp.Or(bufferLen(b.Omega2, b.N, "omega2"), bufferLen(b.Phi, nn, "phi"), bufferLen(b.Gamma, b.N, load), inputCheck("out", "slice too short", len(out) >= b.N)); e != nil {
 		return e
 	}
-	if e = cmp.Or(matrixInput(b.Omega2, b.N, "omega2", checkPositive[T]), matrixInput(b.Phi, nn, "phi", checkFinite[T]), matrixInput(b.Gamma, b.N, load, checkFinite[T]), checkNonnegative("zeta", z), checkNonnegative("w", w)); e != nil {
+	if e := cmp.Or(matrixInput(b.Omega2, b.N, "omega2", checkPositive[T]), matrixInput(b.Phi, nn, "phi", checkFinite[T]), matrixInput(b.Gamma, b.N, load, checkFinite[T]), checkNonnegative("zeta", z), checkNonnegative("w", w)); e != nil {
 		return e
 	}
 	for _, v := range b.Omega2[:b.N] {

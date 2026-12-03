@@ -12,7 +12,6 @@ import "C"
 import (
 	"fmt"
 	"strings"
-	"unsafe"
 
 	dynamics "github.com/ricemath/ricemath-dynamics-rust/go"
 )
@@ -44,14 +43,6 @@ func failure[T dynamics.Float](code C.int32_t, d *C.rm_dynamics_error_detail, na
 	}
 }
 
-// pointer supplies a non-null, pointer-free element even for empty slices, as C requires.
-// C uses each pointer only during the call; it never retains Go memory.
-func pointer[T any, U any](s []T) *U {
-	if len(s) == 0 {
-		s = make([]T, 1)
-	}
-	return (*U)(unsafe.Pointer(unsafe.SliceData(s)))
-}
 func matrixFits(n int) bool { return n > 0 && n <= int(^uint(0)>>1)/n/3 }
 
 // ModesWorkLen returns the scalar workspace length, following dynamics.ModesWorkLen.
@@ -65,28 +56,28 @@ func system(s *dynamics.Sdof[float64]) *C.rm_dynamics_sdof {
 }
 
 // NewSdof calls the Rust sdof_new function through C.
-func NewSdof(omega float64, zeta float64) (*dynamics.Sdof[float64], error) {
+func NewSdof(omega, zeta float64) (*dynamics.Sdof[float64], error) {
 	out, detail := C.rm_dynamics_sdof{}, C.rm_dynamics_error_detail{}
 	code := C.rm_dynamics_sdof_new(C.double(omega), C.double(zeta), &out, &detail)
 	return &dynamics.Sdof[float64]{Omega: float64(out.omega), Zeta: float64(out.zeta)}, failure[float64](code, &detail, "omega zeta out")
 }
 
 // SdofFromPeriod calls the Rust sdof_from_period function through C.
-func SdofFromPeriod(period float64, zeta float64) (*dynamics.Sdof[float64], error) {
+func SdofFromPeriod(period, zeta float64) (*dynamics.Sdof[float64], error) {
 	out, detail := C.rm_dynamics_sdof{}, C.rm_dynamics_error_detail{}
 	code := C.rm_dynamics_sdof_from_period(C.double(period), C.double(zeta), &out, &detail)
 	return &dynamics.Sdof[float64]{Omega: float64(out.omega), Zeta: float64(out.zeta)}, failure[float64](code, &detail, "period zeta out")
 }
 
 // SdofFromMassStiffness calls the Rust sdof_from_mass_stiffness function through C.
-func SdofFromMassStiffness(m float64, k float64, c float64) (*dynamics.Sdof[float64], error) {
+func SdofFromMassStiffness(m, k, c float64) (*dynamics.Sdof[float64], error) {
 	out, detail := C.rm_dynamics_sdof{}, C.rm_dynamics_error_detail{}
 	code := C.rm_dynamics_sdof_from_mass_stiffness(C.double(m), C.double(k), C.double(c), &out, &detail)
 	return &dynamics.Sdof[float64]{Omega: float64(out.omega), Zeta: float64(out.zeta)}, failure[float64](code, &detail, "m k c out")
 }
 
 // HarmonicResponse calls the Rust harmonic_response function through C.
-func HarmonicResponse(zeta float64, r float64) ([5]float64, error) {
+func HarmonicResponse(zeta, r float64) ([5]float64, error) {
 	out, detail := [5]float64{}, C.rm_dynamics_error_detail{}
 	code := C.rm_dynamics_harmonic_response(C.double(zeta), C.double(r), pointer[float64, C.double](out[:]), &detail)
 	return out, failure[float64](code, &detail, "zeta r out")
@@ -100,42 +91,42 @@ func ResonancePeak(zeta float64) ([2]float64, error) {
 }
 
 // RayleighCoefficients calls the Rust rayleigh_coefficients function through C.
-func RayleighCoefficients(omegaI float64, omegaJ float64, zetaI float64, zetaJ float64) ([2]float64, error) {
+func RayleighCoefficients(omegaI, omegaJ, zetaI, zetaJ float64) ([2]float64, error) {
 	out, detail := [2]float64{}, C.rm_dynamics_error_detail{}
 	code := C.rm_dynamics_rayleigh_coefficients(C.double(omegaI), C.double(omegaJ), C.double(zetaI), C.double(zetaJ), pointer[float64, C.double](out[:]), &detail)
 	return out, failure[float64](code, &detail, "omega_i omega_j zeta_i zeta_j out")
 }
 
 // RayleighRatio calls the Rust rayleigh_ratio function through C.
-func RayleighRatio(a0 float64, a1 float64, omega float64) (float64, error) {
+func RayleighRatio(a0, a1, omega float64) (float64, error) {
 	out, detail := [1]float64{}, C.rm_dynamics_error_detail{}
 	code := C.rm_dynamics_rayleigh_ratio(C.double(a0), C.double(a1), C.double(omega), pointer[float64, C.double](out[:]), &detail)
 	return out[0], failure[float64](code, &detail, "a0 a1 omega out")
 }
 
 // ZetaFromDecay calls the Rust zeta_from_decay function through C.
-func ZetaFromDecay(uFirst float64, uLast float64, cycles uint32) (float64, error) {
+func ZetaFromDecay(uFirst, uLast float64, cycles uint32) (float64, error) {
 	out, detail := [1]float64{}, C.rm_dynamics_error_detail{}
 	code := C.rm_dynamics_zeta_from_decay(C.double(uFirst), C.double(uLast), C.uint32_t(cycles), pointer[float64, C.double](out[:]), &detail)
 	return out[0], failure[float64](code, &detail, "u_first u_last cycles out")
 }
 
 // ZetaFromHalfPower calls the Rust zeta_from_half_power function through C.
-func ZetaFromHalfPower(f1 float64, f2 float64) (float64, error) {
+func ZetaFromHalfPower(f1, f2 float64) (float64, error) {
 	out, detail := [1]float64{}, C.rm_dynamics_error_detail{}
 	code := C.rm_dynamics_zeta_from_half_power(C.double(f1), C.double(f2), pointer[float64, C.double](out[:]), &detail)
 	return out[0], failure[float64](code, &detail, "f1 f2 out")
 }
 
 // CqcCorrelation calls the Rust cqc_correlation function through C.
-func CqcCorrelation(beta float64, zeta float64) (float64, error) {
+func CqcCorrelation(beta, zeta float64) (float64, error) {
 	out, detail := [1]float64{}, C.rm_dynamics_error_detail{}
 	code := C.rm_dynamics_cqc_correlation(C.double(beta), C.double(zeta), pointer[float64, C.double](out[:]), &detail)
 	return out[0], failure[float64](code, &detail, "beta zeta out")
 }
 
 // FreeResponse calls the Rust free_response function through C.
-func FreeResponse(sys *dynamics.Sdof[float64], u0 float64, v0 float64, t float64) ([3]float64, error) {
+func FreeResponse(sys *dynamics.Sdof[float64], u0, v0, t float64) ([3]float64, error) {
 	out, detail := [3]float64{}, C.rm_dynamics_error_detail{}
 	code := C.rm_dynamics_free_response(system(sys), C.double(u0), C.double(v0), C.double(t), pointer[float64, C.double](out[:]), &detail)
 	return out, failure[float64](code, &detail, "sys u0 v0 t out")
@@ -149,14 +140,14 @@ func StepResponse(sys *dynamics.Sdof[float64], t float64) ([2]float64, error) {
 }
 
 // RectangularPulseResponse calls the Rust rectangular_pulse_response function through C.
-func RectangularPulseResponse(sys *dynamics.Sdof[float64], td float64, t float64) ([2]float64, error) {
+func RectangularPulseResponse(sys *dynamics.Sdof[float64], td, t float64) ([2]float64, error) {
 	out, detail := [2]float64{}, C.rm_dynamics_error_detail{}
 	code := C.rm_dynamics_rectangular_pulse_response(system(sys), C.double(td), C.double(t), pointer[float64, C.double](out[:]), &detail)
 	return out, failure[float64](code, &detail, "sys td t out")
 }
 
 // RampStepResponse calls the Rust ramp_step_response function through C.
-func RampStepResponse(sys *dynamics.Sdof[float64], tr float64, t float64) ([2]float64, error) {
+func RampStepResponse(sys *dynamics.Sdof[float64], tr, t float64) ([2]float64, error) {
 	out, detail := [2]float64{}, C.rm_dynamics_error_detail{}
 	code := C.rm_dynamics_ramp_step_response(system(sys), C.double(tr), C.double(t), pointer[float64, C.double](out[:]), &detail)
 	return out, failure[float64](code, &detail, "sys tr t out")
@@ -177,7 +168,7 @@ func SdofDampedOmega(sys *dynamics.Sdof[float64]) (float64, error) {
 }
 
 // Newmark calls the Rust newmark function through C.
-func Newmark(sys *dynamics.Sdof[float64], gamma float64, beta float64, dt float64, p []float64, init [2]float64, out [][3]float64) error {
+func Newmark(sys *dynamics.Sdof[float64], gamma, beta, dt float64, p []float64, init [2]float64, out [][3]float64) error {
 	if len(out) < len(p) {
 		return dynamics.Newmark(sys, gamma, beta, dt, p, init, out)
 	}
@@ -265,28 +256,28 @@ func systemF32(s *dynamics.Sdof[float32]) *C.rm_dynamics_sdof_f32 {
 }
 
 // NewSdofF32 calls the Rust sdof_new function through C.
-func NewSdofF32(omega float32, zeta float32) (*dynamics.Sdof[float32], error) {
+func NewSdofF32(omega, zeta float32) (*dynamics.Sdof[float32], error) {
 	out, detail := C.rm_dynamics_sdof_f32{}, C.rm_dynamics_error_detail{}
 	code := C.rm_dynamics_sdof_new_f32(C.float(omega), C.float(zeta), &out, &detail)
 	return &dynamics.Sdof[float32]{Omega: float32(out.omega), Zeta: float32(out.zeta)}, failure[float32](code, &detail, "omega zeta out")
 }
 
 // SdofFromPeriodF32 calls the Rust sdof_from_period function through C.
-func SdofFromPeriodF32(period float32, zeta float32) (*dynamics.Sdof[float32], error) {
+func SdofFromPeriodF32(period, zeta float32) (*dynamics.Sdof[float32], error) {
 	out, detail := C.rm_dynamics_sdof_f32{}, C.rm_dynamics_error_detail{}
 	code := C.rm_dynamics_sdof_from_period_f32(C.float(period), C.float(zeta), &out, &detail)
 	return &dynamics.Sdof[float32]{Omega: float32(out.omega), Zeta: float32(out.zeta)}, failure[float32](code, &detail, "period zeta out")
 }
 
 // SdofFromMassStiffnessF32 calls the Rust sdof_from_mass_stiffness function through C.
-func SdofFromMassStiffnessF32(m float32, k float32, c float32) (*dynamics.Sdof[float32], error) {
+func SdofFromMassStiffnessF32(m, k, c float32) (*dynamics.Sdof[float32], error) {
 	out, detail := C.rm_dynamics_sdof_f32{}, C.rm_dynamics_error_detail{}
 	code := C.rm_dynamics_sdof_from_mass_stiffness_f32(C.float(m), C.float(k), C.float(c), &out, &detail)
 	return &dynamics.Sdof[float32]{Omega: float32(out.omega), Zeta: float32(out.zeta)}, failure[float32](code, &detail, "m k c out")
 }
 
 // HarmonicResponseF32 calls the Rust harmonic_response function through C.
-func HarmonicResponseF32(zeta float32, r float32) ([5]float32, error) {
+func HarmonicResponseF32(zeta, r float32) ([5]float32, error) {
 	out, detail := [5]float32{}, C.rm_dynamics_error_detail{}
 	code := C.rm_dynamics_harmonic_response_f32(C.float(zeta), C.float(r), pointer[float32, C.float](out[:]), &detail)
 	return out, failure[float32](code, &detail, "zeta r out")
@@ -300,42 +291,42 @@ func ResonancePeakF32(zeta float32) ([2]float32, error) {
 }
 
 // RayleighCoefficientsF32 calls the Rust rayleigh_coefficients function through C.
-func RayleighCoefficientsF32(omegaI float32, omegaJ float32, zetaI float32, zetaJ float32) ([2]float32, error) {
+func RayleighCoefficientsF32(omegaI, omegaJ, zetaI, zetaJ float32) ([2]float32, error) {
 	out, detail := [2]float32{}, C.rm_dynamics_error_detail{}
 	code := C.rm_dynamics_rayleigh_coefficients_f32(C.float(omegaI), C.float(omegaJ), C.float(zetaI), C.float(zetaJ), pointer[float32, C.float](out[:]), &detail)
 	return out, failure[float32](code, &detail, "omega_i omega_j zeta_i zeta_j out")
 }
 
 // RayleighRatioF32 calls the Rust rayleigh_ratio function through C.
-func RayleighRatioF32(a0 float32, a1 float32, omega float32) (float32, error) {
+func RayleighRatioF32(a0, a1, omega float32) (float32, error) {
 	out, detail := [1]float32{}, C.rm_dynamics_error_detail{}
 	code := C.rm_dynamics_rayleigh_ratio_f32(C.float(a0), C.float(a1), C.float(omega), pointer[float32, C.float](out[:]), &detail)
 	return out[0], failure[float32](code, &detail, "a0 a1 omega out")
 }
 
 // ZetaFromDecayF32 calls the Rust zeta_from_decay function through C.
-func ZetaFromDecayF32(uFirst float32, uLast float32, cycles uint32) (float32, error) {
+func ZetaFromDecayF32(uFirst, uLast float32, cycles uint32) (float32, error) {
 	out, detail := [1]float32{}, C.rm_dynamics_error_detail{}
 	code := C.rm_dynamics_zeta_from_decay_f32(C.float(uFirst), C.float(uLast), C.uint32_t(cycles), pointer[float32, C.float](out[:]), &detail)
 	return out[0], failure[float32](code, &detail, "u_first u_last cycles out")
 }
 
 // ZetaFromHalfPowerF32 calls the Rust zeta_from_half_power function through C.
-func ZetaFromHalfPowerF32(f1 float32, f2 float32) (float32, error) {
+func ZetaFromHalfPowerF32(f1, f2 float32) (float32, error) {
 	out, detail := [1]float32{}, C.rm_dynamics_error_detail{}
 	code := C.rm_dynamics_zeta_from_half_power_f32(C.float(f1), C.float(f2), pointer[float32, C.float](out[:]), &detail)
 	return out[0], failure[float32](code, &detail, "f1 f2 out")
 }
 
 // CqcCorrelationF32 calls the Rust cqc_correlation function through C.
-func CqcCorrelationF32(beta float32, zeta float32) (float32, error) {
+func CqcCorrelationF32(beta, zeta float32) (float32, error) {
 	out, detail := [1]float32{}, C.rm_dynamics_error_detail{}
 	code := C.rm_dynamics_cqc_correlation_f32(C.float(beta), C.float(zeta), pointer[float32, C.float](out[:]), &detail)
 	return out[0], failure[float32](code, &detail, "beta zeta out")
 }
 
 // FreeResponseF32 calls the Rust free_response function through C.
-func FreeResponseF32(sys *dynamics.Sdof[float32], u0 float32, v0 float32, t float32) ([3]float32, error) {
+func FreeResponseF32(sys *dynamics.Sdof[float32], u0, v0, t float32) ([3]float32, error) {
 	out, detail := [3]float32{}, C.rm_dynamics_error_detail{}
 	code := C.rm_dynamics_free_response_f32(systemF32(sys), C.float(u0), C.float(v0), C.float(t), pointer[float32, C.float](out[:]), &detail)
 	return out, failure[float32](code, &detail, "sys u0 v0 t out")
@@ -349,14 +340,14 @@ func StepResponseF32(sys *dynamics.Sdof[float32], t float32) ([2]float32, error)
 }
 
 // RectangularPulseResponseF32 calls the Rust rectangular_pulse_response function through C.
-func RectangularPulseResponseF32(sys *dynamics.Sdof[float32], td float32, t float32) ([2]float32, error) {
+func RectangularPulseResponseF32(sys *dynamics.Sdof[float32], td, t float32) ([2]float32, error) {
 	out, detail := [2]float32{}, C.rm_dynamics_error_detail{}
 	code := C.rm_dynamics_rectangular_pulse_response_f32(systemF32(sys), C.float(td), C.float(t), pointer[float32, C.float](out[:]), &detail)
 	return out, failure[float32](code, &detail, "sys td t out")
 }
 
 // RampStepResponseF32 calls the Rust ramp_step_response function through C.
-func RampStepResponseF32(sys *dynamics.Sdof[float32], tr float32, t float32) ([2]float32, error) {
+func RampStepResponseF32(sys *dynamics.Sdof[float32], tr, t float32) ([2]float32, error) {
 	out, detail := [2]float32{}, C.rm_dynamics_error_detail{}
 	code := C.rm_dynamics_ramp_step_response_f32(systemF32(sys), C.float(tr), C.float(t), pointer[float32, C.float](out[:]), &detail)
 	return out, failure[float32](code, &detail, "sys tr t out")
@@ -377,7 +368,7 @@ func SdofDampedOmegaF32(sys *dynamics.Sdof[float32]) (float32, error) {
 }
 
 // NewmarkF32 calls the Rust newmark function through C.
-func NewmarkF32(sys *dynamics.Sdof[float32], gamma float32, beta float32, dt float32, p []float32, init [2]float32, out [][3]float32) error {
+func NewmarkF32(sys *dynamics.Sdof[float32], gamma, beta, dt float32, p []float32, init [2]float32, out [][3]float32) error {
 	if len(out) < len(p) {
 		return dynamics.Newmark(sys, gamma, beta, dt, p, init, out)
 	}
