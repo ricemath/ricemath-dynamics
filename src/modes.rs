@@ -346,4 +346,14 @@ mod mutation_tests {
             assert_eq!(got.to_bits(), want.to_bits());
         }
     }
+
+    #[test]
+    fn zero_shape_components_keep_their_sign_bits() {
+        // Back substitution of a zero column through the identity is zero;
+        // zero is not negative and must not trigger a sign reversal.
+        let mut values = [0.0_f64];
+        let mut phi = [1.0];
+        finish(&[1.0], &[0.0], 1, &mut values, &mut phi);
+        assert_eq!(phi.first().copied().unwrap().to_bits(), 0);
+    }
 }
