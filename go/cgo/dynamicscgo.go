@@ -100,10 +100,10 @@ func ResonancePeak(zeta float64) ([2]float64, error) {
 }
 
 // RayleighCoefficients calls the Rust rayleigh_coefficients function through C.
-func RayleighCoefficients(omega_i float64, omega_j float64, zeta_i float64, zeta_j float64) ([2]float64, error) {
+func RayleighCoefficients(omegaI float64, omegaJ float64, zetaI float64, zetaJ float64) ([2]float64, error) {
 	out, detail := [2]float64{}, C.rm_dynamics_error_detail{}
-	code := C.rm_dynamics_rayleigh_coefficients(C.double(omega_i), C.double(omega_j), C.double(zeta_i), C.double(zeta_j), pointer[float64, C.double](out[:]), &detail)
-	return out, failure[float64](code, &detail, "omega_i omega_j zeta_i zeta_j out")
+	code := C.rm_dynamics_rayleigh_coefficients(C.double(omegaI), C.double(omegaJ), C.double(zetaI), C.double(zetaJ), pointer[float64, C.double](out[:]), &detail)
+	return out, failure[float64](code, &detail, "omegaI omegaJ zetaI zetaJ out")
 }
 
 // RayleighRatio calls the Rust rayleigh_ratio function through C.
@@ -114,10 +114,10 @@ func RayleighRatio(a0 float64, a1 float64, omega float64) (float64, error) {
 }
 
 // ZetaFromDecay calls the Rust zeta_from_decay function through C.
-func ZetaFromDecay(u_first float64, u_last float64, cycles uint32) (float64, error) {
+func ZetaFromDecay(uFirst float64, uLast float64, cycles uint32) (float64, error) {
 	out, detail := [1]float64{}, C.rm_dynamics_error_detail{}
-	code := C.rm_dynamics_zeta_from_decay(C.double(u_first), C.double(u_last), C.uint32_t(cycles), pointer[float64, C.double](out[:]), &detail)
-	return out[0], failure[float64](code, &detail, "u_first u_last cycles out")
+	code := C.rm_dynamics_zeta_from_decay(C.double(uFirst), C.double(uLast), C.uint32_t(cycles), pointer[float64, C.double](out[:]), &detail)
+	return out[0], failure[float64](code, &detail, "uFirst uLast cycles out")
 }
 
 // ZetaFromHalfPower calls the Rust zeta_from_half_power function through C.
@@ -305,10 +305,10 @@ func ResonancePeakF32(zeta float32) ([2]float32, error) {
 }
 
 // RayleighCoefficientsF32 calls the Rust rayleigh_coefficients function through C.
-func RayleighCoefficientsF32(omega_i float32, omega_j float32, zeta_i float32, zeta_j float32) ([2]float32, error) {
+func RayleighCoefficientsF32(omegaI float32, omegaJ float32, zetaI float32, zetaJ float32) ([2]float32, error) {
 	out, detail := [2]float32{}, C.rm_dynamics_error_detail{}
-	code := C.rm_dynamics_rayleigh_coefficients_f32(C.float(omega_i), C.float(omega_j), C.float(zeta_i), C.float(zeta_j), pointer[float32, C.float](out[:]), &detail)
-	return out, failure[float32](code, &detail, "omega_i omega_j zeta_i zeta_j out")
+	code := C.rm_dynamics_rayleigh_coefficients_f32(C.float(omegaI), C.float(omegaJ), C.float(zetaI), C.float(zetaJ), pointer[float32, C.float](out[:]), &detail)
+	return out, failure[float32](code, &detail, "omegaI omegaJ zetaI zetaJ out")
 }
 
 // RayleighRatioF32 calls the Rust rayleigh_ratio function through C.
@@ -319,10 +319,10 @@ func RayleighRatioF32(a0 float32, a1 float32, omega float32) (float32, error) {
 }
 
 // ZetaFromDecayF32 calls the Rust zeta_from_decay function through C.
-func ZetaFromDecayF32(u_first float32, u_last float32, cycles uint32) (float32, error) {
+func ZetaFromDecayF32(uFirst float32, uLast float32, cycles uint32) (float32, error) {
 	out, detail := [1]float32{}, C.rm_dynamics_error_detail{}
-	code := C.rm_dynamics_zeta_from_decay_f32(C.float(u_first), C.float(u_last), C.uint32_t(cycles), pointer[float32, C.float](out[:]), &detail)
-	return out[0], failure[float32](code, &detail, "u_first u_last cycles out")
+	code := C.rm_dynamics_zeta_from_decay_f32(C.float(uFirst), C.float(uLast), C.uint32_t(cycles), pointer[float32, C.float](out[:]), &detail)
+	return out[0], failure[float32](code, &detail, "uFirst uLast cycles out")
 }
 
 // ZetaFromHalfPowerF32 calls the Rust zeta_from_half_power function through C.
