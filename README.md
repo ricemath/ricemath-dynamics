@@ -2,6 +2,8 @@
 
 Compute linear structural dynamics in Rust for engineers and scientists: SDOF vibration, Newmark-beta time histories, elastic response spectra, and SRSS/CQC modal combinations in consistent units.
 
+A pure Go port of every function is in `go/` (package `dynamics`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+
 ## What you can compute
 
 The [guide index](docs/guide/index.md) maps common questions to these pages.
