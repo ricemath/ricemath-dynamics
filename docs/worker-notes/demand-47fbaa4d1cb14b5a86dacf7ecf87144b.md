@@ -8,3 +8,4 @@ Rust standard/no_std tests and C checks passed; microcontroller target checks we
 Gate passed Go formatting but staticcheck could not write its default cache (read-only filesystem). Rerun with XDG and golangci-lint caches in the task's writable /tmp directory; no project settings changed.
 Writable caches exposed gosec G304 in the existing Rust coverage test. Replaced constructed paths with literal reads of the same ten Rust modules, preserving the full 38-function check without a lint exception; rerun tests and gate next.
 Literal-path coverage test passes with all 38 functions; focused race tests pass again. Gate now reports zero Go lint issues and is running the full Go race suite and cross builds.
+Full race suite exposed a half-sine initial-rest residual of 1.4e-17. Added exact zero-time rest after the existing internal checks and improved property failure diagnostics; rerun the property and full gate.
