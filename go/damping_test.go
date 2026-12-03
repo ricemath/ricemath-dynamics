@@ -3,6 +3,7 @@ package dynamics
 import (
  "errors"
  "math"
+ "strings"
  "testing"
 
  "github.com/ricemath/ricemath-dynamics-rust/go/internal/fixture"
@@ -82,8 +83,8 @@ func dampingMatrixReplay[T Float](t *testing.T) {
  name:=selectValue("damping_matrix_f32.tsv","damping_matrix.tsv",is32[T]())
  table:=must(fixture.Read("../tests/data/"+name));errorsCount:=0
  for _,f:=range table.Rows {
-  n:=int(number(f[2]));raw:=must(fixture.Groups(f[3]))
-  a:=make([][]T,len(raw));for i,v:=range raw {a[i]=convert[T](v)}
+  n:=int(number(f[2]));groups:=strings.Split(f[3],";")
+  a:=make([][]T,len(groups));for i,v:=range groups {a[i]=convert[T](must(fixture.Floats(v,",")))}
   out,work:=make([]T,n*n+1),make([]T,n*n+1)
   e:=dampingMatrixCall(f[0],a,n,work,out)
   if f[6]!="-" {require(t,errorMatches(f[6],e),f,e);errorsCount++;continue}
