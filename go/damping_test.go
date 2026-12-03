@@ -238,3 +238,28 @@ func TestModalDampingMatrixModalDampingRatiosErrorsPreserveBuffers(t *testing.T)
 	namedError(t, RayleighDampingMatrix(0.0, 0, []float64{1}, []float64{1}, 1, nil), "c")
 	require(t, out[0] == 123, "buffer")
 }
+
+func dampingMatrixTails[T Float](t *testing.T) {
+	t.Helper()
+	// Active entries are valid; nonfinite input tails must not enter validation.
+	mass, stiffness := []T{4, T(math.NaN())}, []T{36, T(math.Inf(1))}
+	phi, w2, z := []T{0.5, T(math.NaN())}, []T{9, T(math.NaN())}, []T{0.05, T(math.NaN())}
+	out, work, ratios := []T{0, 17}, []T{0, 19}, []T{0, 23}
+	require(t, RayleighDampingMatrix(T(0.1), T(0.02), mass, stiffness, 1, out) == nil, "rayleigh input tails")
+	require(t, out[1] == 17, "rayleigh output tail")
+	require(t, ModalDampingMatrix(mass, phi, w2, z, 1, work, out) == nil, "modal input tails")
+	require(t, out[1] == 17 && work[1] == 19, "modal output tails")
+	require(t, ModalDampingRatios(out, phi, w2, 1, ratios) == nil, "ratio input tails")
+	require(t, abs(ratios[0]-z[0]) < 64*epsilon[T]() && ratios[1] == 23, "ratio output tail")
+	// Invalid dimensions take precedence even when all slices are absent.
+	for _, n := range []int{-1, 0, int(^uint(0) >> 1)} {
+		namedError(t, RayleighDampingMatrix(T(math.NaN()), T(math.NaN()), nil, nil, n, nil), "n")
+		namedError(t, ModalDampingMatrix[T](nil, nil, nil, nil, n, nil, nil), "n")
+		namedError(t, ModalDampingRatios[T](nil, nil, nil, n, nil), "n")
+	}
+}
+
+func TestRayleighDampingMatrixModalDampingMatrixModalDampingRatiosTailsAndDimensions(t *testing.T) {
+	dampingMatrixTails[float64](t)
+	dampingMatrixTails[float32](t)
+}
