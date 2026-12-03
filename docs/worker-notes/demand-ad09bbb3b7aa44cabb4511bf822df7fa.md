@@ -18,3 +18,4 @@ Final restricted baseline passes; damped_omega comparison survives as predicted.
 Final mutation run catches the series boundary mutant. Gate failed only at staticcheck cache writes outside writable paths; rerunning unchanged gate with XDG_CACHE_HOME under target/.
 Monitoring final mutation checks and cache-redirected gate; no source changes while verification runs.
 Mutation run exposed a survivor in the symmetrization loop bound; added an exact scalar MAX eigenvalue test to detect accidental diagonal symmetrization and overflow.
+The 21-mutant run finished: 16 caught, four equivalent comparisons, and the transform-loop survivor now covered by the passing scalar MAX test. Rerunning all 21 with the final test set.
