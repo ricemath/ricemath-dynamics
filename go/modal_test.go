@@ -301,3 +301,91 @@ func TestParticipationSrssCqcInputErrorsAndValidationOrder(t *testing.T) {
 		namedError(t, e, "zeta")
 	}
 }
+
+func modalHistoryProperties[T Float](t *testing.T) {
+	t.Helper()
+	b := ModalBasis[T]{[]T{30, 210}, []T{0.6, 1, 1, -0.6}, 2, []T{1.2, 0.3}}
+	ag := make([]T, 60)
+	for i := range ag {
+		ag[i] = T(math.Sin(float64(i) * 0.1))
+	}
+	work, out := make([][3]T, len(ag)+1), make([]T, len(ag)+1)
+	work[len(ag)] = [3]T{7, 8, 9}
+	out[len(ag)] = 11
+	scaled := make([]T, len(ag))
+	doubled := make([]T, len(ag))
+	for i, v := range ag {
+		doubled[i] = 2 * v
+	}
+	for dof := 0; dof < 2; dof++ {
+		require(t, ModalTimeHistory(b, T(0.02), ag, T(0.01), dof, work, out) == nil, "history")
+		require(t, ModalTimeHistory(b, T(0.02), doubled, T(0.01), dof, work, scaled) == nil, "scaled history")
+		peak, sum := T(0), T(0)
+		for i, y := range out[:len(ag)] {
+			peak = fmax(peak, abs(y))
+			require(t, abs(2*y-scaled[i]) <= 64*epsilon[T]()*abs(scaled[i]), y, scaled[i])
+		}
+		for j := 0; j < 2; j++ {
+			sys := must(NewSdof(sqrt(b.Omega2[j]), T(0.02)))
+			sum += abs(b.Phi[j*2+dof]*b.Gamma[j]) * must(PiecewisePeak(sys, T(0.01), ag))
+		}
+		require(t, peak > 0 && peak <= sum*(1+64*epsilon[T]()), peak, sum)
+		require(t, out[len(ag)] == 11 && work[len(ag)] == [3]T{7, 8, 9}, "history tails")
+	}
+	b = ModalBasis[T]{[]T{30, T(math.NaN())}, []T{0.5, T(math.NaN())}, 1, []T{2.5, T(math.NaN())}}
+	require(t, ModalTimeHistory(b, T(0.05), ag, T(0.01), 0, work, out) == nil, "one mode")
+	sys := must(NewSdof(sqrt(T(30)), T(0.05)))
+	require(t, PiecewiseExact(sys, T(0.01), ag, [2]T{}, work) == nil, "one oscillator")
+	for i, y := range out[:len(ag)] {
+		require(t, abs(y+T(1.25*work[i][0])) <= 8*epsilon[T]()*abs(y), y, work[i])
+	}
+}
+
+func TestModalBasisModalTimeHistorySuperpositionAndTails(t *testing.T) {
+	modalHistoryProperties[float64](t)
+	modalHistoryProperties[float32](t)
+}
+
+func TestModalBasisModalTimeHistoryModalForceFrfValidationOrder(t *testing.T) {
+	b := ModalBasis[float64]{[]float64{4}, []float64{1}, 1, []float64{1}}
+	work, out := [][3]float64{{7, 8, 9}}, []float64{11}
+	for _, c := range []struct {
+		name string
+		edit func(*ModalBasis[float64])
+	}{
+		{"n", func(b *ModalBasis[float64]) { b.N = 0 }},
+		{"omega2", func(b *ModalBasis[float64]) { b.Omega2 = nil }},
+		{"phi", func(b *ModalBasis[float64]) { b.Phi = nil }},
+		{"gamma", func(b *ModalBasis[float64]) { b.Gamma = nil }},
+	} {
+		bad := b
+		c.edit(&bad)
+		namedError(t, ModalTimeHistory(bad, -1, nil, 0, 2, nil, nil), c.name)
+	}
+	namedError(t, ModalTimeHistory(b, -1, nil, 0, 2, nil, nil), "ag")
+	namedError(t, ModalTimeHistory(b, -1, []float64{math.NaN()}, 0, 2, nil, nil), "work")
+	namedError(t, ModalTimeHistory(b, -1, []float64{math.NaN()}, 0, 2, work, nil), "out")
+	bad := b
+	bad.Omega2 = []float64{0}
+	namedError(t, ModalTimeHistory(bad, -1, []float64{math.NaN()}, 0, 2, work, out), "omega2")
+	namedError(t, ModalTimeHistory(b, -1, []float64{math.NaN()}, 0, 2, work, out), "dof")
+	namedError(t, ModalTimeHistory(b, -1, []float64{math.NaN()}, 0, 0, work, out), "zeta")
+	namedError(t, ModalTimeHistory(b, 0, []float64{math.NaN()}, 0, 0, work, out), "ag")
+	namedError(t, ModalTimeHistory(b, 0, []float64{0}, 0, 0, work, out), "dt")
+	require(t, out[0] == 11 && work[0] == [3]float64{7, 8, 9}, "errors preserve history buffers")
+	frf := [][2]float64{{13, 17}, {19, 23}}
+	bad = b
+	bad.N = int(^uint(0) >> 1)
+	namedError(t, ModalForceFrf(bad.Omega2, bad.Phi, bad.N, -1, nil, -1, frf), "phi")
+	namedError(t, ModalTimeHistory(bad, -1, nil, 0, 0, nil, nil), "omega2")
+	namedError(t, ModalForceFrf(b.Omega2, b.Phi, 1, -1, nil, -1, frf), "force")
+	namedError(t, ModalGroundFrf(b, 0, 2, frf), "w")
+	require(t, frf[0] == [2]float64{13, 17} && frf[1] == [2]float64{19, 23}, "FRF error preserves buffer")
+	b.Omega2 = append(b.Omega2, math.NaN())
+	b.Phi = append(b.Phi, math.NaN())
+	b.Gamma = append(b.Gamma, math.NaN())
+	require(t, ModalForceFrf(b.Omega2, b.Phi, 1, 0, b.Gamma, 0, frf) == nil, "FRF finite prefixes")
+	require(t, frf[0] == [2]float64{0.25, 0} && frf[1] == [2]float64{19, 23}, "FRF tail")
+	p := must(Participation([]float64{2, math.NaN()}, 1, []float64{1, math.NaN()}, []float64{1, math.NaN()}))
+	require(t, p == [2]float64{1, 2}, p)
+}
