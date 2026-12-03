@@ -12,3 +12,4 @@ Found an exact fast eigenmotion at the series boundary; added its bit comparison
 Waiting for scoped mutation results and the gate; investigating whether the surviving comparisons are equivalent on validated f32/f64 inputs.
 All nine new tests pass; drafted four equivalence explanations and test-to-mutation coverage. Only src/modes.rs test code changes production-tree content.
 Stopped the earlier scoped run because it predated the final two tests; rebuilding the exact current 21-mutant selection with only the new integration target and library tests.
+The final mutation selection now contains exactly the 21 original expressions, with shifted modal/newmark lines corrected. Gate passed no_std host tests, documentation, microcontroller builds, and C checks; Go checks remain.
