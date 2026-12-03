@@ -4,3 +4,5 @@ Apply only the formatting corrections needed, then run focused Go tests and tool
 Keep the required worker record here; the launcher handles commits.
 Reproduced formatter differences in the three reviewed files and applied gofumpt/goimports; focused race tests are running, followed by the full gate.
 Focused Go race tests passed, including the 38-function port check; formatter and whitespace checks are clean. Full gate has passed lint checks and is running Rust tests.
+Rust standard/no_std tests and C checks passed; microcontroller target checks were skipped because that target is not installed. The gate is now checking Go build, vet, formatting, lint, and tests.
+Gate passed Go formatting but staticcheck could not write its default cache (read-only filesystem). Rerun with XDG and golangci-lint caches in the task's writable /tmp directory; no project settings changed.
