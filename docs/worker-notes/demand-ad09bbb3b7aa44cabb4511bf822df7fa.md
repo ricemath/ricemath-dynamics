@@ -15,3 +15,4 @@ Stopped the earlier scoped run because it predated the final two tests; rebuildi
 The final mutation selection now contains exactly the 21 original expressions, with shifted modal/newmark lines corrected. Gate passed no_std host tests, documentation, microcontroller builds, and C checks; Go checks remain.
 Final mutation run is building its restricted targets; no further code changes planned pending results.
 Final restricted baseline passes; damped_omega comparison survives as predicted. Go checks continue without a failure reported.
+Final mutation run catches the series boundary mutant. Gate failed only at staticcheck cache writes outside writable paths; rerunning unchanged gate with XDG_CACHE_HOME under target/.
