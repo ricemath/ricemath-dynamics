@@ -9,3 +9,4 @@ Private tests pass. The complete 961-mutant scan advances too slowly for this se
 Seven regression tests now pass, including signed exact-yield states; scoped cargo-mutants run started for the original operator locations.
 - 2026-12-03T10:06:00Z launcher: no commit for 60 s; 332 s elapsed. Files changed so far: docs/worker-notes/demand-ad09bbb3b7aa44cabb4511bf822df7fa.md, src/modes.rs, tests/mutants_1_modes_free.rs.
 Found an exact fast eigenmotion at the series boundary; added its bit comparison and a private zero-column sign-bit regression. Gate has passed format, clippy, lint and fixture checks so far.
+Waiting for scoped mutation results and the gate; investigating whether the surviving comparisons are equivalent on validated f32/f64 inputs.
