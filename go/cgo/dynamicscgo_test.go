@@ -76,6 +76,7 @@ func functions[T dynamics.Float](single bool) map[string][2]any {
 		"Cqc":                      {dynamics.Cqc[float64], Cqc},
 	}
 }
+
 func records() map[string][]float64 {
 	r := map[string][]float64{}
 	for _, row := range must(fixture.Read("../../tests/fixtures/records.tsv")).Rows {
@@ -83,6 +84,7 @@ func records() map[string][]float64 {
 	}
 	return r
 }
+
 func rows(single bool) [][]string {
 	name := "cases.tsv"
 	if single {
@@ -90,6 +92,7 @@ func rows(single bool) [][]string {
 	}
 	return must(fixture.Read("../../tests/fixtures/" + name)).Rows
 }
+
 func flat[T dynamics.Float](out [][3]T) []T {
 	a := make([]T, 0, 3*len(out))
 	for _, r := range out {
@@ -195,6 +198,7 @@ func invoke[T dynamics.Float](r []string, rec map[string][]float64, f any) ([]T,
 	}
 	return out, nil
 }
+
 func errorKind(e error) string {
 	if e == nil {
 		return "-"
@@ -210,6 +214,15 @@ func errorKind(e error) string {
 	}
 	return e.Error()
 }
+
+func title(s string) string {
+	p := strings.Split(s, "_")
+	for i, v := range p {
+		p[i] = strings.ToUpper(v[:1]) + v[1:]
+	}
+	return strings.Join(p, "")
+}
+
 func agreement[T dynamics.Float](t *testing.T, single bool) {
 	t.Helper()
 	fs := functions[T](single)
@@ -220,7 +233,7 @@ func agreement[T dynamics.Float](t *testing.T, single bool) {
 		eps = 0x1p-23
 	}
 	for _, r := range rows(single) {
-		name := strings.ReplaceAll(strings.Title(strings.ReplaceAll(r[0], "_", " ")), " ", "")
+		name := strings.ReplaceAll(title(r[0]), " ", "")
 		if r[0] == "sdof" {
 			name = "SdofFromPeriod"
 			if r[1] == "mks" {
@@ -254,7 +267,9 @@ func agreement[T dynamics.Float](t *testing.T, single bool) {
 	}
 	t.Logf("single=%t: equal bits %d/%d value rows", single, equal, total)
 }
+
 func TestFixtureAgreement(t *testing.T) { agreement[float64](t, false); agreement[float32](t, true) }
+
 func TestConcurrentCalls(t *testing.T) {
 	var wg sync.WaitGroup
 	for i := range 8 {
@@ -279,13 +294,13 @@ func TestConcurrentCalls(t *testing.T) {
 	}
 	wg.Wait()
 }
+
 func benchmark(b *testing.B, name string, cgo bool) {
 	pair := functions[float64](false)[name]
 	f := pair[0]
 	if cgo {
 		f = pair[1]
 	}
-	rec := records()
 	target := "step_response"
 	if name == "FreeResponse" {
 		target = "free_response"
