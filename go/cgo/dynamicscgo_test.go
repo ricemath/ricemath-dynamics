@@ -300,11 +300,7 @@ func TestConcurrentCalls(t *testing.T) {
 	wg.Wait()
 }
 
-func benchmark(b *testing.B, name string, cgo bool) {
-	key := "step_response"
-	if name == "FreeResponse" {
-		key = "free_response"
-	}
+func benchmark(b *testing.B, key string, cgo bool) {
 	pair := functions[float64](false)[key]
 	f := pair[0]
 	if cgo {
@@ -317,7 +313,7 @@ func benchmark(b *testing.B, name string, cgo bool) {
 			b.ResetTimer()
 			for range b.N {
 				var e error
-				if name == "StepResponse" {
+				if key == "step_response" {
 					_, e = f.(func(*dynamics.Sdof[float64], float64) ([2]float64, error))(s, a[2])
 				} else {
 					_, e = f.(func(*dynamics.Sdof[float64], float64, float64, float64) ([3]float64, error))(s, a[2], a[3], a[4])
@@ -331,7 +327,7 @@ func benchmark(b *testing.B, name string, cgo bool) {
 	}
 	b.Fatal("missing benchmark fixture ", key)
 }
-func BenchmarkStepResponseGo(b *testing.B)  { benchmark(b, "StepResponse", false) }
-func BenchmarkStepResponseCgo(b *testing.B) { benchmark(b, "StepResponse", true) }
-func BenchmarkFreeResponseGo(b *testing.B)  { benchmark(b, "FreeResponse", false) }
-func BenchmarkFreeResponseCgo(b *testing.B) { benchmark(b, "FreeResponse", true) }
+func BenchmarkStepResponseGo(b *testing.B)  { benchmark(b, "step_response", false) }
+func BenchmarkStepResponseCgo(b *testing.B) { benchmark(b, "step_response", true) }
+func BenchmarkFreeResponseGo(b *testing.B)  { benchmark(b, "free_response", false) }
+func BenchmarkFreeResponseCgo(b *testing.B) { benchmark(b, "free_response", true) }
