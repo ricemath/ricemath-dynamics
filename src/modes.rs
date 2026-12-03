@@ -313,3 +313,37 @@ pub fn modes<T: Float>(
     finish(l, v, n, omega2, phi);
     Ok(())
 }
+
+#[cfg(test)]
+mod mutation_tests {
+    use super::{finish, jacobi};
+    #[test]
+    fn jacobi_stops_at_relative_squared_norm_boundary() {
+        // An off-diagonal epsilon has squared norm below 2 epsilon^2;
+        // twice epsilon is above it. Rotating equal diagonals changes V.
+        for (scale, rotates) in [(1.0_f64, false), (2.0, true)] {
+            let x = scale * f64::EPSILON;
+            let mut a = [1.0, x, x, 1.0];
+            let mut v = [0.0; 4];
+            jacobi(&mut a, &mut v, 2).unwrap();
+            let diagonal = v.first().copied().unwrap();
+            if rotates {
+                assert!(diagonal < 0.75);
+            } else {
+                assert_eq!(diagonal.to_bits(), 1.0_f64.to_bits());
+            }
+        }
+    }
+
+    #[test]
+    fn sign_rule_skips_components_smaller_than_half_the_maximum() {
+        let l = [1.0_f64, 0.0, 0.0, 1.0];
+        let v = [-0.25, 1.0, 1.0, 0.0];
+        let mut values = [1.0, 2.0];
+        let mut phi = [0.0; 4];
+        finish(&l, &v, 2, &mut values, &mut phi);
+        for (got, want) in phi.iter().zip([-0.25_f64, 1.0, 1.0, 0.0]) {
+            assert_eq!(got.to_bits(), want.to_bits());
+        }
+    }
+}
