@@ -75,7 +75,7 @@ func spectrumInputErrors[T Float](t *testing.T) {
 	check("ag", ResponseSpectrum(nil, dt, zeta, periods, out))
 	check("ag", ResponseSpectrum([]T{1, nan}, dt, zeta, periods, out))
 	check("ag", ResponseSpectrum([]T{inf, 1}, dt, zeta, periods, out))
-	check("ag", ResponseSpectrum(nil, 0, -1, nil, nil))
+	check("ag", ResponseSpectrum[T](nil, 0, -1, nil, nil))
 	for _, b := range []T{0, -1, nan, inf, -inf} {
 		check("dt", ResponseSpectrum(ag, b, zeta, periods, out))
 		check("periods", ResponseSpectrum(ag, dt, zeta, []T{b}, out))
