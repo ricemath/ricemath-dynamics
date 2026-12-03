@@ -55,7 +55,10 @@ func severalPeriods[T Float](t *testing.T) {
 	}
 }
 
-func TestSeveralPeriodsMatchOnePeriodCalls(t *testing.T) { severalPeriods[float64](t); severalPeriods[float32](t) }
+func TestSeveralPeriodsMatchOnePeriodCalls(t *testing.T) {
+	severalPeriods[float64](t)
+	severalPeriods[float32](t)
+}
 
 func TestShortPeriodPsaNearPeakGroundAcceleration(t *testing.T) {
 	ag, pga := piecewiseRecords[float64]()["quake"], 0.0
@@ -182,7 +185,9 @@ func TestDuctilityOracleRows(t *testing.T) { ductilityReplay[float64](t); ductil
 
 func TestDuctilityErrorsAndBuffers(t *testing.T) {
 	sys := must(NewSdof(3.0, 0.05))
-	filled := func() [][4]float64 { return [][4]float64{{123, 123, 123, 123}, {123, 123, 123, 123}, {123, 123, 123, 123}} }
+	filled := func() [][4]float64 {
+		return [][4]float64{{123, 123, 123, 123}, {123, 123, 123, 123}, {123, 123, 123, 123}}
+	}
 	work := filled()
 	for _, v := range []float64{0, -1, math.NaN(), math.Inf(1)} {
 		_, e := YieldStrengthForDuctility(sys, v, 0, 0.01, []float64{1}, work)

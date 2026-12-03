@@ -88,7 +88,7 @@ func halfSineForced[T Float](sys *Sdof[T], td T, t T) ([2]T, error) {
 	a, b := T(om*(r+1))*0.5, T(om*(r-1))*0.5
 	sb := sin(b * t)
 	u := (T(T(2*cos(a*t))*sb)/(1-r) + sin(om*t)) / (1 + r)
-	v := T(T(T(2*r)*om)*sin(a*t))
+	v := T(T(T(2*r)*om) * sin(a*t))
 	return [2]T{u, T(v*sb) / T((r-1)*(1+r))}, nil
 }
 
