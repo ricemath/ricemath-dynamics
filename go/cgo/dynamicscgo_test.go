@@ -191,20 +191,19 @@ func invokeScalar[T dynamics.Float](f any, arg func(int) T) ([]T, error) {
 }
 
 func errorKind(e error) string {
-	switch v := e.(type) {
-	case nil:
+	if e == nil {
 		return "-"
-	case *dynamics.InvalidInputError:
-		return "InvalidInput:" + v.Name
-	case *dynamics.UnstableError[float64], *dynamics.UnstableError[float32]:
-		return "Unstable"
-	case *dynamics.NotPositiveDefiniteError:
-		return "NotPositiveDefinite"
-	case *dynamics.NotConvergedError:
-		return "NotConverged"
-	default:
-		return e.Error()
 	}
+	var v *dynamics.InvalidInputError
+	if errors.As(e, &v) {
+		return "InvalidInput:" + v.Name
+	}
+	for name, sentinel := range map[string]error{"Unstable": dynamics.ErrUnstable, "NotPositiveDefinite": dynamics.ErrNotPositiveDefinite, "NotConverged": dynamics.ErrNotConverged} {
+		if errors.Is(e, sentinel) {
+			return name
+		}
+	}
+	return e.Error()
 }
 
 func agreement[T dynamics.Float](t *testing.T, single bool) {
