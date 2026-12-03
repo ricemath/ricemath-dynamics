@@ -11,3 +11,4 @@ Seven regression tests now pass, including signed exact-yield states; scoped car
 Found an exact fast eigenmotion at the series boundary; added its bit comparison and a private zero-column sign-bit regression. Gate has passed format, clippy, lint and fixture checks so far.
 Waiting for scoped mutation results and the gate; investigating whether the surviving comparisons are equivalent on validated f32/f64 inputs.
 All nine new tests pass; drafted four equivalence explanations and test-to-mutation coverage. Only src/modes.rs test code changes production-tree content.
+Stopped the earlier scoped run because it predated the final two tests; rebuilding the exact current 21-mutant selection with only the new integration target and library tests.
