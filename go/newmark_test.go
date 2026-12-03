@@ -165,3 +165,164 @@ func TestNewmarkMdofWorkLen(t *testing.T) {
 		require(t, NewmarkMdofWorkLen(c[0]) == c[1], c)
 	}
 }
+
+func TestNewmarkAverageAccelerationConservesUndampedEnergy(t *testing.T) {
+	omega := 2 * math.Pi
+	sys := must(NewSdof(omega, 0))
+	out := make([][3]float64, 1001)
+	require(t, Newmark(sys, .5, .25, .01, make([]float64, len(out)), [2]float64{1, 0}, out) == nil, "newmark")
+	initial := omega * omega / 2
+	for _, r := range out {
+		energy := .5*r[1]*r[1] + .5*omega*omega*r[0]*r[0]
+		require(t, math.Abs(energy-initial) <= 1e-12*initial, energy)
+	}
+}
+
+func TestNewmarkDisplacementErrorIsSecondOrder(t *testing.T) {
+	sys := must(NewSdof(3.0, .05))
+	exact := must(FreeResponse(sys, 1, 0, 1))[0]
+	for _, beta := range []float64{.25, 1.0 / 6} {
+		errorAt := func(dt float64, n int) float64 {
+			out := make([][3]float64, n)
+			require(t, Newmark(sys, .5, beta, dt, make([]float64, n), [2]float64{1, 0}, out) == nil, "newmark")
+			return math.Abs(out[n-1][0] - exact)
+		}
+		ratio := errorAt(.02, 51) / errorAt(.01, 101)
+		require(t, ratio >= 3.5 && ratio <= 4.5, ratio)
+	}
+}
+
+func TestNewmarkInvalidInputsAreCheckedBeforeOutputIsWritten(t *testing.T) {
+	sys := must(NewSdof(2.0, .1))
+	cases := []struct {
+		gamma, beta, dt float64
+		p               []float64
+		init            [2]float64
+		size            int
+		name            string
+	}{
+		{.5, .25, .01, nil, [2]float64{}, 1, "p"},
+		{.5, .25, .01, []float64{0}, [2]float64{}, 0, "out"},
+		{.5, 0, .01, []float64{0}, [2]float64{}, 1, "beta"},
+		{math.NaN(), 0, 0, nil, [2]float64{math.NaN(), math.NaN()}, 0, "gamma"},
+		{.5, math.Inf(1), 0, nil, [2]float64{}, 0, "beta"},
+		{.5, .25, -.01, []float64{0}, [2]float64{}, 1, "dt"},
+		{.5, .25, .01, []float64{0, math.NaN()}, [2]float64{}, 2, "p"},
+		{.5, .25, .01, []float64{0}, [2]float64{math.Inf(1), 0}, 1, "u0"},
+		{.5, .25, .01, []float64{0}, [2]float64{0, math.NaN()}, 1, "v0"},
+	}
+	for _, c := range cases {
+		out := make([][3]float64, c.size)
+		for i := range out {
+			out[i] = [3]float64{123, 123, 123}
+		}
+		namedError(t, Newmark(sys, c.gamma, c.beta, c.dt, c.p, c.init, out), c.name)
+		for _, r := range out {
+			require(t, r == [3]float64{123, 123, 123}, r)
+		}
+	}
+}
+
+func TestNewmarkOneSampleInitializesStateAndPreservesOutputTail(t *testing.T) {
+	sys := must(NewSdof(2.0, .25))
+	out := [][3]float64{{99, 99, 99}, {99, 99, 99}}
+	require(t, Newmark(sys, .5, .25, .01, []float64{7}, [2]float64{1, 2}, out) == nil, "newmark")
+	require(t, out[0] == [3]float64{1, 2, 1} && out[1] == [3]float64{99, 99, 99}, out)
+	bilinear := [][4]float32{{99, 99, 99, 99}, {99, 99, 99, 99}}
+	require(t, NewmarkBilinear(must(NewSdof[float32](2, .25)), 1, 0, .01, []float32{7}, bilinear) == nil, "bilinear")
+	require(t, bilinear[0] == [4]float32{0, 0, 7, 0} && bilinear[1] == [4]float32{99, 99, 99, 99}, bilinear)
+}
+
+func TestNewmarkBilinearElasticLimitsMatchLinearNewmark(t *testing.T) {
+	sys := must(NewSdof(3.0, .05))
+	p := make([]float64, 301)
+	for i := range p {
+		p[i] = math.Sin(float64(i) * .07)
+	}
+	linear := make([][3]float64, len(p))
+	require(t, Newmark(sys, .5, .25, .01, p, [2]float64{}, linear) == nil, "newmark")
+	for _, pair := range [][2]float64{{100, 0}, {.01, 1}} {
+		out := make([][4]float64, len(p))
+		require(t, NewmarkBilinear(sys, pair[0], pair[1], .01, p, out) == nil, "bilinear")
+		for i, row := range out {
+			for j, want := range linear[i] {
+				require(t, math.Abs(row[j]-want) < 1e-9, []float64{row[j], want})
+			}
+		}
+	}
+}
+
+func newmarkYieldBranches[T Float](t *testing.T) {
+	t.Helper()
+	sys := must(NewSdof[T](2, 0))
+	for _, sign := range []float64{-1, 1} {
+		for _, c := range [][3]float64{{2, .25, 1}, {4, 7.0 / 12, 5.0 / 3}} {
+			out := make([][4]T, 2)
+			require(t, NewmarkBilinear(sys, 1, .5, 1, []T{0, T(sign * c[0])}, out) == nil, "bilinear")
+			for i, want := range []float64{c[1], 2 * c[1], 4 * c[1], c[2]} {
+				require(t, math.Abs(float64(out[1][i])-sign*want) <= 8*float64(epsilon[T]()), out)
+			}
+		}
+	}
+}
+
+func TestNewmarkBilinearExactYieldTieAndSignedBranchSolutions(t *testing.T) {
+	newmarkYieldBranches[float64](t)
+	newmarkYieldBranches[float32](t)
+}
+
+func TestNewmarkBilinearReversedCyclesDissipateAndObeyEquilibrium(t *testing.T) {
+	sys := must(NewSdof(3.0, .05))
+	p := make([]float64, 2001)
+	for i := range p {
+		p[i] = 2 * math.Sin(float64(i)*.025)
+	}
+	for _, h := range []float64{0, .05, .5} {
+		out := make([][4]float64, len(p))
+		require(t, NewmarkBilinear(sys, .12, h, .01, p, out) == nil, "bilinear")
+		work, previousPlastic, dissipation := 0.0, 0.0, 0.0
+		for i, r := range out {
+			u, v, a, fs := r[0], r[1], r[2], r[3]
+			require(t, math.Abs(a+.3*v+fs-p[i]) < 1e-8, r)
+			q := (fs - h*9*u) / (1 - h)
+			require(t, math.Abs(q) <= .12+1e-12, q)
+			plastic := u - q/9
+			increment := (1 - h) * q * (plastic - previousPlastic)
+			require(t, increment >= -1e-12, increment)
+			dissipation += increment
+			previousPlastic = plastic
+			if i > 0 {
+				prev := out[i-1]
+				require(t, math.Abs(u-prev[0]-.005*(v+prev[1])) < 1e-10, r)
+				require(t, math.Abs(v-prev[1]-.005*(a+prev[2])) < 1e-10, r)
+				work += (fs + prev[3]) / 2 * (u - prev[0])
+			}
+		}
+		require(t, dissipation > .01 && work >= 0, []float64{dissipation, work})
+	}
+}
+
+func newmarkScalarCase(c *replayCase[float64]) ([]float64, error) {
+	scalar, err := newmarkCase(c)
+	if err != nil {
+		return nil, err
+	}
+	sys := must(NewSdof(c.arg(0), c.arg(1)))
+	p := c.record(c.count(7))
+	out := make([]float64, 3*len(p))
+	matrices := MdofMatrices[float64]{[]float64{1}, []float64{2 * sys.Zeta * sys.Omega}, []float64{sys.Omega * sys.Omega}}
+	err = NewmarkMdof(matrices, 1, c.arg(4), p, [2][]float64{{c.arg(5)}, {c.arg(6)}}, make([]float64, 4), out)
+	if err != nil {
+		return nil, err
+	}
+	for i, x := range out {
+		demand(math.Abs(x-scalar[i]) < 1e-7*(1+math.Abs(scalar[i])), "scalar equivalence")
+	}
+	return scalar, nil
+}
+
+func TestNewmarkMdofScalarEquivalence(t *testing.T) {
+	report := replay[float64](t.Errorf, "newmark", "average", newmarkScalarCase)
+	require(t, report.rows == 132 && report.errorRows == 6, report)
+	t.Logf("scalar equivalence: %+v", report)
+}
