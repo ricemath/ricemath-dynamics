@@ -17,7 +17,8 @@ The regression coverage is:
 | `free.rs:51`, `<` to `<=` | `overdamped_fast_eigenmotion_at_the_series_boundary` checks the exact fast characteristic solution at the branch boundary. |
 | Both `free.rs:117` conjunctions | `overflow_is_an_error_even_when_displacement_and_velocity_are_finite` checks the error when only part of the computed state is finite. |
 | `modal.rs:107` (now `110`), `*` to `/` | `participation_fixtures_and_nonunit_influence` checks exact effective mass with a nonunit influence and unnormalized shape. |
-| `modes.rs:117` (two), `119`, `145`, `212` | `dense_mass_preserves_eigen_equations_and_mass_orthogonality` checks independent eigen and mass identities with a full mass matrix in both float types. |
+| `modes.rs:117` (two), `119`, `212` | `dense_mass_preserves_eigen_equations_and_mass_orthogonality` checks independent eigen and mass identities with a full mass matrix in both float types. |
+| `modes.rs:145` | `scalar_stiffness_near_the_type_limit_stays_finite` checks that symmetrization does not visit and overflow a diagonal entry. |
 | `modes.rs:167` (two), `176` | `jacobi_stops_at_relative_squared_norm_boundary` checks unchanged coordinates below tolerance and rotation above tolerance. |
 | `modes.rs:220` | `repeated_eigenvalues_preserve_coordinate_order` checks every component for a repeated eigenvalue. |
 | Both `modes.rs:232` multiplications | `sign_rule_skips_components_smaller_than_half_the_maximum` checks a small negative component before a large positive component. |

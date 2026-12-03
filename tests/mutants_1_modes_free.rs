@@ -120,3 +120,13 @@ fn overdamped_fast_eigenmotion_at_the_series_boundary() {
     let [u, _, _] = free_response(&sys, 1.0, -2.0, 1.0 / 3.0).unwrap();
     assert_eq!(u.to_bits(), libm::exp(-2.0 / 3.0).to_bits());
 }
+
+#[test]
+fn scalar_stiffness_near_the_type_limit_stays_finite() {
+    // A unit mass has eigenvalue K itself. A one-by-one matrix needs no
+    // off-diagonal symmetrization, which would overflow if applied to K.
+    let (mut values, mut phi, mut work) = ([0.0_f64], [0.0], [0.0; 3]);
+    modes(&[f64::MAX], &[1.0], 1, &mut values, &mut phi, &mut work).unwrap();
+    assert_eq!(values[0].to_bits(), f64::MAX.to_bits());
+    assert_eq!(phi[0].to_bits(), 1.0_f64.to_bits());
+}
