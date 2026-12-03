@@ -10,7 +10,7 @@ func cholesky[T Float](m, l []T, n int) error {
 		sum := T(0)
 		for r := 0; r < j; r++ {
 			v := l[j*n+r]
-			sum = T(v*v) + sum
+			sum = sum + T(v*v)
 		}
 		d := m[j*n+j] - sum
 		if d <= 0 || isNaN(d) {
@@ -21,7 +21,7 @@ func cholesky[T Float](m, l []T, n int) error {
 		for i := j + 1; i < n; i++ {
 			sum = T(0)
 			for r := 0; r < j; r++ {
-				sum = T(l[i*n+r]*l[j*n+r]) + sum
+				sum = sum + T(l[i*n+r]*l[j*n+r])
 			}
 			l[i*n+j] = (m[i*n+j] - sum) / pivot
 		}
@@ -44,7 +44,7 @@ func transform[T Float](l, a []T, n int) {
 		for i := 0; i < n; i++ {
 			sum := T(0)
 			for r := 0; r < i; r++ {
-				sum = T(l[i*n+r]*a[r*n+j]) + sum
+				sum = sum + T(l[i*n+r]*a[r*n+j])
 			}
 			a[i*n+j] = (a[i*n+j] - sum) / l[i*n+i]
 		}
@@ -53,7 +53,7 @@ func transform[T Float](l, a []T, n int) {
 		for j := 0; j < n; j++ {
 			sum := T(0)
 			for r := 0; r < j; r++ {
-				sum = T(a[i*n+r]*l[j*n+r]) + sum
+				sum = sum + T(a[i*n+r]*l[j*n+r])
 			}
 			a[i*n+j] = (a[i*n+j] - sum) / l[j*n+j]
 		}
@@ -96,14 +96,14 @@ func jacobi[T Float](a, v []T, n int) error {
 	}
 	norm2 := T(0)
 	for _, x := range a {
-		norm2 = T(x*x) + norm2
+		norm2 = norm2 + T(x*x)
 	}
 	for sweep := 0; sweep < 30; sweep++ {
 		off := T(0)
 		for p := 0; p < n; p++ {
 			for q := p + 1; q < n; q++ {
 				x := a[p*n+q]
-				off = T(x*x) + off
+				off = off + T(x*x)
 			}
 		}
 		if off <= T(epsilon[T]()*epsilon[T]())*norm2 {
@@ -125,7 +125,7 @@ func finishModes[T Float](l, v []T, n int, omega2, phi []T) {
 		for i := n - 1; i >= 0; i-- {
 			sum := T(0)
 			for r := i + 1; r < n; r++ {
-				sum = T(l[r*n+i]*phi[j*n+r]) + sum
+				sum = sum + T(l[r*n+i]*phi[j*n+r])
 			}
 			phi[j*n+i] = (v[i*n+j] - sum) / l[i*n+i]
 		}

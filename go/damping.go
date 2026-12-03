@@ -168,7 +168,7 @@ func ModalDampingMatrix[T Float](m []T, phi []T, omega2 []T, zeta []T, n int, wo
 		for j := 0; j < n; j++ {
 			sum := T(0)
 			for r := 0; r < n; r++ {
-				sum = T(m[i*n+r]*phi[j*n+r]) + sum
+				sum = sum + T(m[i*n+r]*phi[j*n+r])
 			}
 			work[i*n+j] = sum
 		}
@@ -177,7 +177,7 @@ func ModalDampingMatrix[T Float](m []T, phi []T, omega2 []T, zeta []T, n int, wo
 		for l := 0; l < n; l++ {
 			sum := T(0)
 			for j := 0; j < n; j++ {
-				sum = T(T(work[i*n+j]*T(T(2*zeta[j])*sqrt(omega2[j])))*work[l*n+j]) + sum
+				sum = sum + T(T(work[i*n+j]*T(T(2*zeta[j])*sqrt(omega2[j])))*work[l*n+j])
 			}
 			c[i*n+l] = sum
 		}
@@ -212,9 +212,9 @@ func ModalDampingRatios[T Float](c []T, phi []T, omega2 []T, n int, zeta []T) er
 		for i := 0; i < n; i++ {
 			cp := T(0)
 			for l := 0; l < n; l++ {
-				cp = T(c[i*n+l]*phi[j*n+l]) + cp
+				cp = cp + T(c[i*n+l]*phi[j*n+l])
 			}
-			sum = T(phi[j*n+i]*cp) + sum
+			sum = sum + T(phi[j*n+i]*cp)
 		}
 		zeta[j] = sum / T(2*sqrt(omega2[j]))
 	}
