@@ -109,6 +109,10 @@ func invoke[T dynamics.Float](r []string, rec map[string][]float64, f any) ([]T,
 	if r[2] == "short_out" || r[2] == "short_work" {
 		short = 1
 	}
+	return invokeShape(f, a, arg, record, short)
+}
+
+func invokeShape[T dynamics.Float](f any, a []T, arg func(int) T, record func(int) []T, short int) ([]T, error) {
 	s, e := dynamics.NewSdof(arg(0), arg(1))
 	if reflect.TypeOf(f).In(0) == reflect.TypeOf(s) && e != nil {
 		return nil, e
@@ -177,16 +181,7 @@ func invokeScalar[T dynamics.Float](f any, arg func(int) T) ([]T, error) {
 		return nil, result[1].Interface().(error)
 	}
 	if s, ok := result[0].Interface().(*dynamics.Sdof[T]); ok {
-		period, damped := s.Period(), s.DampedOmega()
-		switch q := any(s).(type) {
-		case *dynamics.Sdof[float64]:
-			period = T(must(SdofPeriod(q)))
-			damped = T(must(SdofDampedOmega(q)))
-		case *dynamics.Sdof[float32]:
-			period = T(must(SdofPeriodF32(q)))
-			damped = T(must(SdofDampedOmegaF32(q)))
-		}
-		return []T{s.Omega, s.Zeta, period, damped}, nil
+		return []T{s.Omega, s.Zeta, s.Period(), s.DampedOmega()}, nil
 	}
 	if v, ok := result[0].Interface().(T); ok {
 		return []T{v}, nil
@@ -207,7 +202,7 @@ func errorKind(e error) string {
 	if errors.As(e, &v) {
 		return "InvalidInput:" + v.Name
 	}
-	for name, sentinel := range map[string]error{"unstable": dynamics.ErrUnstable, "not_positive_definite": dynamics.ErrNotPositiveDefinite, "not_converged": dynamics.ErrNotConverged} {
+	for name, sentinel := range map[string]error{"Unstable": dynamics.ErrUnstable, "NotPositiveDefinite": dynamics.ErrNotPositiveDefinite, "NotConverged": dynamics.ErrNotConverged} {
 		if errors.Is(e, sentinel) {
 			return name
 		}
@@ -275,6 +270,14 @@ func TestConcurrentCalls(t *testing.T) {
 		go func() {
 			defer wg.Done()
 			s := &dynamics.Sdof[float64]{Omega: float64(i + 1), Zeta: 0.05}
+			actual := must(NewSdof(s.Omega, s.Zeta))
+			if *actual != *s || math.Abs(must(SdofPeriod(s))-s.Period()) > 1e-14 || math.Abs(must(SdofDampedOmega(s))-s.DampedOmega()) > 1e-14 {
+				t.Error("system queries")
+			}
+			small := must(NewSdofF32(float32(s.Omega), float32(s.Zeta)))
+			if math.Abs(float64(must(SdofPeriodF32(small))-small.Period())) > 1e-6 || math.Abs(float64(must(SdofDampedOmegaF32(small))-small.DampedOmega())) > 1e-6 {
+				t.Error("f32 system queries")
+			}
 			for j := range 50 {
 				tt := float64(j) / 10
 				want, we := dynamics.FreeResponse(s, 1, 0, tt)
