@@ -189,7 +189,7 @@ sub run {
         chomp $line;
         croak 'END must be last' if defined $report->{end};
         if ( $line =~ /\AEND[ ]([0-9]+)\z/xms ) { $report->{end} = 0 + $1 }
-        else                                  { check_row( $report, $line ) }
+        else                                    { check_row( $report, $line ) }
     }
     close $stream or croak "Cannot close RICEMATH_DYNAMICS_RESULTS=$path: $!";
     croak 'Missing END in RICEMATH_DYNAMICS_RESULTS' if !defined $report->{end};
