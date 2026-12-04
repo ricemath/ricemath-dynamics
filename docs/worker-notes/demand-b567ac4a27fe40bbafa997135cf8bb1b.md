@@ -10,3 +10,4 @@ Focused checks match Rust values and error fields; generating the supplementary 
 The 17 functions now have two distinct inputs per precision; part-3 tests pass. The gate is running; the prior part-2 export-table assertion is the known remaining scope conflict.
 Added edge coverage for FRF short outputs and preserved tails, CQC unequal slice lengths, pulse null systems, and all new exports. Focused suite passes 308 assertions in under one second of CPU time.
 Perlcritic and perltidy are clean for changed Perl files. Full gate passed fixture/spec/lint checks and is compiling the workspace tests; waiting for its complete result.
+Full Perl prove run confirms the protected part-2 test still fails its exact export assertion; part-3 remains green. Full gate has passed the standard Rust workspace tests and is running no_std checks.
