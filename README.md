@@ -129,6 +129,11 @@ The private JavaScript package in `wasm/js/` calls the WebAssembly module in f64
 See [docs/wasm.md](docs/wasm.md) for build commands, Node usage, rules and an example whose output the gate checks.
 The Perl binding `Math::RiceMath::Dynamics` uses FFI::Platypus and the C library; see [docs/perl.md](docs/perl.md).
 
+## Python
+
+The repository package `ricemath_dynamics` uses standard-library ctypes to call the C library in f64 and f32; it is not published and has no wheel.
+See [docs/python.md](docs/python.md) for setup, the API, thread rules and a checked example.
+
 ## Citations and licence
 
 [The specs](spec/) record these method citations with `read: none` and `locator: missing` (no source text was read):
