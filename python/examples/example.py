@@ -42,7 +42,11 @@ def main() -> None:
     sys.stdout.write(f"free_f32: u={u:.6g} v={v:.6g} a={a:.6g}\n")
     try:
         dynamics.central_difference(
-            dynamics.Sdof(400.0, 0.05), 0.01, ag[:2], [0.01, 0.0], [0.0] * 6
+            dynamics.Sdof(400.0, 0.05),
+            0.01,
+            ag[:2],
+            [0.01, 0.0],
+            [0.0] * 6,
         )
     except dynamics.UnstableError as error:
         error_line(error)
