@@ -7,13 +7,37 @@ It has one numbered call export for f64 and one for f32, and it calls 38 functio
 | --- | --- | --- |
 | 1 | Crate `wasm/` with the call exports for all functions | done |
 | 2 | JavaScript wrapper and types in `wasm/js/` | done |
-| 3 | Checks of the wrapper in the gate | open |
+| 3 | Checks of the wrapper in the gate | done |
+| 4 | Documentation and Node example checked by the gate | done |
+
+## Build
+
+From the repository root, build with the installed Rust toolchain. Installing the
+WebAssembly target is an owner step (the gate never installs it):
+
+```sh
+rustup target add wasm32-unknown-unknown
+```
 
 Build the module:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-dynamics-wasm --release --target wasm32-unknown-unknown
 ```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_dynamics_wasm.wasm`.
+
+## Use from Node
+
+Use Node 22 or later. From the repository root, run the complete example:
+
+```sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_dynamics_wasm.wasm
+```
+
+Read the bytes with `readFile` from `node:fs/promises`, pass them to `load` from
+`wasm/js/dynamics.js`, and call a member of `f64` or `f32` on the returned object.
+The `.mjs` extension selects ES modules in Node; no package installation is needed.
 
 ## JavaScript wrapper
 
@@ -76,21 +100,6 @@ the others give a `Float64Array`.
 | `yieldStrengthForDuctility` | `yield_strength_for_ductility` | number |
 | `constantDuctilitySpectrum` | `constant_ductility_spectrum` | list |
 
-Example:
-
-```js
-import { readFile } from 'node:fs/promises';
-import { load, DynamicsError } from './wasm/js/dynamics.js';
-
-const m = await load(await readFile('target/wasm32-unknown-unknown/release/ricemath_dynamics_wasm.wasm'));
-console.log(m.f64.resonancePeak(0.05));
-try {
-  m.f64.stepResponse(-1, 0.05, 1);
-} catch (e) {
-  if (e instanceof DynamicsError) console.log(e.status, e.code, e.input, e.reason);
-}
-```
-
 Focused checks (Node 22, from the repository root):
 
 ```sh
@@ -138,3 +147,59 @@ Raw `call` accepts a function name and an array-like list of scalar or list argu
 The named members use the argument order in the wrapper table; counts precede lists
 where needed to separate two variable-length inputs. Returned arrays are copies, so
 later calls and memory growth do not change earlier results.
+
+## Tests and proof of equal bits
+
+The gate builds the module when Node and `wasm32-unknown-unknown` are installed;
+otherwise it prints `SKIPPED:`. `check-types.mjs` compares runtime exports,
+declarations and precision members and checks the private, dependency-free package.
+`fixture_results` includes all 20 fixture tables and the four input records, checks
+expected errors, and emits 7,486 `R` lines followed by `END 7486`. Four lines exercise
+the two work-length helpers, which have no standalone fixture. Each `R` line holds
+the precision, function number, source case, argument bits, result bits, full error
+code and detail field (`-` when empty); numbers use 16 hex digits of f64 `to_bits`.
+The f32 calls round inputs and widen results exactly as the module does.
+
+The native check lists and enforces 156 skipped rows: 94 constructors/short buffers
+in the main tables, 2 elastoplastic, 4 energy, 8 frequency response, 12 modal history,
+and 36 MDOF rows with slice lengths or counts the protocol cannot express.
+`replay.mjs` requires no imports, equal status, fields and every result bit (including
+NaNs), complete counts and coverage of every function in both precisions. It also
+compares three named members with `call`; at most 20 differences are printed.
+Run the commands in the WebAssembly fixture replay step of `tools/gate.sh` for a focused check.
+
+## Rules
+
+- Use one module instance per thread (one `load` call per worker). Calls use
+  instance-owned argument, result and error buffers; do not share an instance
+  between calls in progress. Separate instances keep their state separate.
+- The WebAssembly import list is empty: `WebAssembly.Module.imports(module)`
+  returns `[]`. The wrapper instantiates it with `{}` and needs no WASI imports.
+- JavaScript numbers and the ABI buffers are f64. The `f32` calls round inputs to
+  f32 before computation and widen f32 results to JavaScript numbers. Counts must
+  remain exact whole numbers after rounding. Returned lists are `Float64Array`
+  copies in both precisions.
+- The value limit is 16,777,216 scalar values per list; derived buffer sizes must
+  also fit this limit. Oversized lists or invalid call shapes give `BAD_CALL`
+  (status 100); allocation can still fail below the limit if memory is exhausted.
+- Core validation failures throw `DynamicsError`. A panic traps and surfaces as
+  `WebAssembly.RuntimeError`; it is not converted to `DynamicsError`.
+- The package `@ricemath/dynamics` is private and is not published. Build and use
+  the files from this checkout.
+
+## Example
+
+[`wasm/js/example.mjs`](../wasm/js/example.mjs) calls free vibration, harmonic
+response, Rayleigh damping, a step response and f32 modal combination, then prints
+one input error. Every result number comes from the module. The gate runs this
+example and compares its output with the following block.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+free: {"u":-0.003332489860805094,"v":-0.16494745589282336,"a":1.6628908561076843}
+harmonic: {"rd":10,"phase":1.5707963267948966,"rv":10,"ra":10,"tr":10.04987562112089}
+rayleigh: {"a0":0.6666666666666666,"a1":0.0033333333333333335}
+step: {"u":1.3332489860805095,"v":16.494745589282335}
+srss_f32: 5
+error: status=1 code=invalid_input input=omega reason=must be finite and greater than 0
+```

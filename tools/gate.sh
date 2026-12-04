@@ -167,4 +167,33 @@ else
   echo "SKIPPED: cc is not installed; C library example"
 fi
 
+step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
+if ! command -v node >/dev/null 2>&1; then
+  echo "SKIPPED: node is not installed; WebAssembly replay"
+elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
+  echo "SKIPPED: rust target wasm32-unknown-unknown is not installed; WebAssembly replay"
+else
+  cargo build --offline --locked $J --release -p ricemath-dynamics-wasm --target wasm32-unknown-unknown
+  mkdir -p target/wasm
+  cp target/wasm32-unknown-unknown/release/ricemath_dynamics_wasm.wasm target/wasm/
+  node wasm/tests/check-types.mjs target/wasm/ricemath_dynamics_wasm.wasm
+  cargo run --offline --locked $J --quiet -p ricemath-dynamics-wasm --example fixture_results > target/wasm/fixture_results.tsv
+  node wasm/tests/replay.mjs target/wasm/ricemath_dynamics_wasm.wasm target/wasm/fixture_results.tsv
+fi
+
+step "WebAssembly: example of docs/wasm.md, output as in the document"
+if ! command -v node >/dev/null 2>&1; then
+  echo "SKIPPED: node is not installed; WebAssembly example"
+elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
+  echo "SKIPPED: rust target wasm32-unknown-unknown is not installed; WebAssembly example"
+else
+  node wasm/js/example.mjs target/wasm/ricemath_dynamics_wasm.wasm > target/wasm/example.actual
+  awk '/^<!-- expected output of wasm\/js\/example.mjs -->$/ {marker=1; next}
+       marker && /^```text$/ {block=1; marker=0; next}
+       block && /^```$/ {exit}
+       block {print}' docs/wasm.md > target/wasm/example.expected
+  test -s target/wasm/example.expected
+  diff -u target/wasm/example.expected target/wasm/example.actual
+fi
+
 printf '\nGATE GREEN\n'
