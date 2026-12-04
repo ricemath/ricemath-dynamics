@@ -58,7 +58,7 @@ export interface Functions {
   participation(n: Arg, m: Arg, phi: Arg, iota: Arg): Participation;
   srss(r: Arg): number;
   cqcCorrelation(beta: Arg, zeta: Arg): number;
-  cqc(zeta: Arg, k: Arg, gamma: Arg, r: Arg): number;
+  cqc(zeta: Arg, count: Arg, r: Arg, omega: Arg): number;
   modalTimeHistory(zeta: Arg, dt: Arg, n: Arg, dof: Arg, omega2: Arg, phi: Arg, gamma: Arg, ag: Arg): Float64Array;
   modalForceFrf(zeta: Arg, w: Arg, n: Arg, omega2: Arg, phi: Arg, force: Arg): Float64Array;
   modalGroundFrf(zeta: Arg, w: Arg, n: Arg, omega2: Arg, phi: Arg, gamma: Arg): Float64Array;

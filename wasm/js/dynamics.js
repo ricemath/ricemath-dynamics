@@ -68,7 +68,7 @@ const TABLE = [
   ['participation', 'participation', 'n m phi iota', ['gamma', 'mEff']],
   ['srss', 'srss', 'r', 'value'],
   ['cqcCorrelation', 'cqc_correlation', 'beta zeta', 'value'],
-  ['cqc', 'cqc', 'zeta k gamma r', 'value'],
+  ['cqc', 'cqc', 'zeta count r omega', 'value'],
   ['modalTimeHistory', 'modal_time_history', 'zeta dt n dof omega2 phi gamma ag', null],
   ['modalForceFrf', 'modal_force_frf', 'zeta w n omega2 phi force', null],
   ['modalGroundFrf', 'modal_ground_frf', 'zeta w n omega2 phi gamma', null],
