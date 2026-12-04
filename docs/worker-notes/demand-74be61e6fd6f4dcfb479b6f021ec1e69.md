@@ -7,3 +7,4 @@ Ruff lint and format now pass. Initial pytest collection needed the unbuilt rele
 All 93 Python tests passed in 0.26 seconds; full gate has passed fixture/spec checks, formatting, clippy and language lint stages and is compiling the Rust test suites.
 Full gate passed the standard Rust suites and 44 doctests; the no_std test build is underway. The only functional fix remains the Python test package marker.
 Both Rust modes and documentation checks passed; C smoke reported 707 checks. Gate is now running Go and the remaining language checks; no additional fixes are indicated.
+Gate stopped at Staticcheck because its default cache is read-only in this sandbox. Rerun the declared gate with XDG_CACHE_HOME under /tmp, without changing repository configuration.
