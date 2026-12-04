@@ -19,3 +19,4 @@ Gate rerun uses /tmp for tool caches; no source edits since the passing focused 
 Temporary cache resolved staticcheck; golangci-lint reports zero issues. Gate continues through Go race tests and cross builds.
 Go race tests passed; cross-platform builds are in progress. Final validation still uses the unchanged gate command with a writable temporary cache.
 Gate reached Perl after Go, WebAssembly and Python checks passed, then podchecker rejected Replay.pm because it lacked POD. Added module documentation in the allowed helper file; rerun the full gate.
+- 2026-12-04T15:46:11Z launcher: no commit for 60 s; 637 s elapsed. Files changed so far: docs/worker-notes/demand-d30cd53a07ed4e4f8826aa0f6d8a90bd.md, perl/t/10-replay.t, perl/t/lib/Replay.pm, wasm/src/lib.rs.
