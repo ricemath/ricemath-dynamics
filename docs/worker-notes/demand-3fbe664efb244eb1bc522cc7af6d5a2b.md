@@ -10,3 +10,4 @@ Verified missing-variable behavior separately: replay tests fail explicitly nami
 Gate is still compiling workspace tests; no failures reported. Retaining inherited replay and wrapper unchanged because the full focused suite already passes all requested comparisons.
 Workspace Rust tests and documentation tests passed, including C argument-position regressions. Gate is compiling the no_std test suite next; no source changes needed.
 Gate passed no_std host tests, documentation, microcontroller builds, generated C header/symbol checks, and all 707 C smoke checks. Continuing with language bindings and the final Python gate step.
+Gate stopped on Staticcheck cache writes to a read-only home cache. Rerunning with XDG_CACHE_HOME, STATICCHECK_CACHE and GOLANGCI_LINT_CACHE inside target/cache; this changes only process environment and build artifacts.
