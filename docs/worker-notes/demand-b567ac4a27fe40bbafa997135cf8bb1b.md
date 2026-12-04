@@ -13,3 +13,4 @@ Perlcritic and perltidy are clean for changed Perl files. Full gate passed fixtu
 Full Perl prove run confirms the protected part-2 test still fails its exact export assertion; part-3 remains green. Full gate has passed the standard Rust workspace tests and is running no_std checks.
 The all-Perl run caught a scalar/array name collision for omega in the shared size calculation; fixed it by counting only array references. Re-running all existing Perl tests to verify prior bindings.
 All Perl tests now complete: 622 of 623 assertions pass; the only failure is the unchanged protected export-list assertion. Waiting for full gate completion and the requested owner decision.
+Full gate continues through platform builds; no new implementation changes are needed. Owner approval is still required to update the old exact export-table expectation.
