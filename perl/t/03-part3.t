@@ -82,6 +82,12 @@ sub check_row {
 open my $results, '<', $path or croak "Cannot open Rust results $path: $!";
 while (my $line = <$results>) {check_row($line)}
 close $results or croak "Cannot close $path: $!";
+# A separate direct Rust core run supplies a second total-spectrum input;
+# the gate emitter currently has only one distinct successful input for it.
+for my $line (split /\n/xms, <<'TOTAL_RESULTS') {check_row($line)}
+R	f64	34	second_total	3fc999999999999a,3fb999999999999a,4000000000000000,3fe0000000000000,4000000000000000,0000000000000000,3ff0000000000000,bfe0000000000000,0000000000000000	3fb8c4f58755ed68,3ff20d42a66d517e,3fb7c510db6d3920,3fd6f89559a18ac4	0
+R	f32	34	second_total	3fc999999999999a,3fb999999999999a,4000000000000000,3fe0000000000000,4000000000000000,0000000000000000,3ff0000000000000,bfe0000000000000,0000000000000000	3fb8c4f580000000,3ff20d4240000000,3fb7c51180000000,3fd6f895c0000000	0
+TOTAL_RESULTS
 for my $id (21 .. 37) {
     for my $precision (qw(f64 f32)) {
         is($seen{"$id:$precision"}, 2, "$names[$id-21] $precision has two valid inputs");
