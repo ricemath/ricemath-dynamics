@@ -54,9 +54,9 @@ static void name##_scalar(void) \
 static void name##_slices(void) \
 { \
     S sys = {2, (T)0.05}; \
-    T p[3] = {0, 0, 0}; T init[2] = {1, 0}; T out[9] = {0}; \
-    T r[2] = {3, 4}; T omega[2] = {1, 2}; T one[1] = {1}; T m[1] = {2}; T k[1] = {8}; \
-    T values[1] = {0}; T phi[1] = {0}; T work[3] = {0}; T periods[1] = {1}; \
+    const T p[3] = {0, 0, 0}; T init[2] = {1, 0}; T out[9] = {0}; \
+    const T r[2] = {3, 4}; const T omega[2] = {1, 2}; const T one[1] = {1}; const T m[1] = {2}; const T k[1] = {8}; \
+    T values[1] = {0}; T phi[1] = {0}; T work[3] = {0}; const T periods[1] = {1}; \
     CHECK(F(newmark, suffix)(&sys, (T)0.5, (T)0.25, (T)0.01, p, 3, init, out, NULL) == 0); \
     CHECK(out[0] == 1 && out[1] == 0 && out[2] == -4); name##_finite(out, 9); \
     sys.omega = 1; sys.zeta = 0; \
@@ -74,8 +74,8 @@ static void name##_slices(void) \
 static void name##_errors(void) \
 { \
     S sys = {1, (T)0.05}; S saved; \
-    T out[9]; T p[3] = {0, 0, 0}; T init[2] = {1, 0}; \
-    T k[4] = {2, -1, -1, 1}; T m[4] = {1, 2, 2, 1}; T work[12] = {0}; \
+    T out[9]; const T p[3] = {0, 0, 0}; T init[2] = {1, 0}; \
+    const T k[4] = {2, -1, -1, 1}; const T m[4] = {1, 2, 2, 1}; T work[12] = {0}; \
     T values[2] = {99, 99}; T phi[4] = {99, 99, 99, 99}; \
     size_t j; \
     saved = sys; \
@@ -105,11 +105,48 @@ static void name##_errors(void) \
 BOTH(double, rm_dynamics_sdof, , double_checks, 1e-14)
 BOTH(float, rm_dynamics_sdof_f32, _f32, float_checks, 1e-6)
 
+static void error_details(void)
+{
+    rm_dynamics_error_detail detail;
+    rm_dynamics_sdof sys = {0, 0.05};
+    const double p[2] = {0, 0};
+    const double init[2] = {1, 0};
+    double out[6] = {0};
+    const double k[4] = {2, -1, -1, 1};
+    const double m[4] = {1, 2, 2, 1};
+    double omega2[2] = {0};
+    double phi[4] = {0};
+    double work[12] = {0};
+    const unsigned char *bytes = (const unsigned char *)&detail;
+    size_t j;
+    CHECK(sizeof(rm_dynamics_error_detail) == 208);
+    CHECK(offsetof(rm_dynamics_error_detail, code) == 0);
+    CHECK(offsetof(rm_dynamics_error_detail, set) == 4);
+    CHECK(offsetof(rm_dynamics_error_detail, expected) == 8);
+    CHECK(offsetof(rm_dynamics_error_detail, found) == 16);
+    CHECK(offsetof(rm_dynamics_error_detail, index) == 24);
+    CHECK(offsetof(rm_dynamics_error_detail, expected_value) == 32);
+    CHECK(offsetof(rm_dynamics_error_detail, found_value) == 40);
+    CHECK(offsetof(rm_dynamics_error_detail, field) == 48);
+    CHECK(offsetof(rm_dynamics_error_detail, reason) == 80);
+    CHECK(rm_dynamics_free_response(&sys, 1, 0, 0, out, &detail) == 257);
+    CHECK(detail.code == 257 && detail.set == 0);
+    CHECK(strcmp(detail.field, "omega") == 0 && detail.reason[0] != '\0');
+    sys.omega = 1;
+    CHECK(rm_dynamics_central_difference(&sys, 2, p, 2, init, out, &detail) == 2);
+    CHECK(detail.code == 2 && detail.set == 8 && detail.expected_value == 2);
+    CHECK(rm_dynamics_modes(k, m, 2, omega2, phi, work, &detail) == 3);
+    CHECK(detail.code == 3 && detail.index == 1 && detail.set == 4);
+    CHECK(rm_dynamics_free_response(&sys, 1, 0, 0, out, &detail) == 0);
+    for (j = 0; j < sizeof(detail); ++j) { CHECK(bytes[j] == 0); }
+}
+
 int main(void)
 {
     const char *names[8] = {"ok", "invalid_input", "unstable", "not_positive_definite",
                             "not_converged", "null_pointer", "panic", "unknown_error"};
     int32_t i;
+    error_details();
     CHECK(sizeof(rm_dynamics_sdof) == 16);
     CHECK(offsetof(rm_dynamics_sdof, zeta) == 8);
     CHECK(sizeof(rm_dynamics_sdof_f32) == 8);
