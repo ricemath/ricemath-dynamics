@@ -44,4 +44,7 @@ Validation:
 - All six regression tests pass (0.38 seconds for the complete test binary).
   `exact_yield_keeps_the_elastic_state` covers the outer yield boundary at line
   221; the reported equivalent mutation is the inner sign comparison at line 222.
-- Project gate result pending.
+- `tools/gate.sh` exited 0 and ended with `GATE GREEN`, including standard and
+  no_std Rust tests, C checks, Go race tests and cross builds. The first attempt
+  stopped at staticcheck's read-only default cache; the successful invocation was
+  `XDG_CACHE_HOME="$PWD/target/gate-cache" GOLANGCI_LINT_CACHE="$PWD/target/gate-cache/golangci-lint" nice -n 10 tools/gate.sh`.

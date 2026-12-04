@@ -25,3 +25,4 @@ Full gate rerun continues with writable target-local tool caches; regression and
 Full gate rerun continues with writable target-local tool caches; regression and mutation results remain unchanged.
 Full gate rerun continues with writable target-local tool caches; regression and mutation results remain unchanged.
 Full gate rerun continues with writable target-local tool caches; regression and mutation results remain unchanged.
+Finished: gate exited 0 with GATE GREEN using writable tool caches; eight targeted mutations verified (4 caught, 4 equivalent), six regressions pass, production source unchanged. Full 909-mutation sweep was interrupted and is documented.
