@@ -15,3 +15,4 @@ Gate rerun is progressing with writable tool caches; repeated Rust and lint stag
 Writable cache configuration resolved the gate failure: Staticcheck and GolangCI passed with 0 issues. Go race tests are in progress; inherited source remains unchanged.
 Go race tests and one-shot benchmarks passed. Gate is building Go cross targets before WebAssembly and Python; continuing the declared gate without source edits.
 Go cross builds and C documentation examples passed. Gate is building WebAssembly and will replay its fixture stream under Node before rerunning the Python suite.
+WebAssembly replay passed all 7,486 rows with equal bits; documentation example and Python Ruff checks passed. The final Python gate test run is in progress.
