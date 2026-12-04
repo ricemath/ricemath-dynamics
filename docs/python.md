@@ -130,7 +130,8 @@ arrays and its own error detail struct. `ctypes.CDLL` releases the Python lock
 during a native call. Calls can run concurrently; give each call separate mutable
 output and work sequences, and do not mutate inputs while a call reads them.
 `python/tests/test_threads.py` uses eight workers to run every R-line fixture call
-in both precisions four times. It checks serial result bits and exception classes
+in both precisions four times (identical calls repeated for fixture components
+are grouped by their argument bits). It checks serial result bits and exception classes
 and copied fields (including `status` and `name`), with a 20-second bound.
 
 ## Equal bits
