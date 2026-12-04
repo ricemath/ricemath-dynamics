@@ -19,3 +19,5 @@ Prepared NEEDS_OWNER.json with the minimal scope extension and an alternative th
 Cache-adjusted gate is running. Focused part-3 results remain green; waiting to confirm the final gate failure is limited to the protected assertion.
 Go staticcheck and golangci-lint pass with the temporary cache. Gate continues through race tests and remaining language checks; no protected test has been changed.
 Waiting for the Go race-test stage of the unchanged gate; all requested Perl code, documentation, and tests are on disk, with the scope question recorded for the owner.
+Go race tests and benchmarks passed. The gate is checking cross builds; the only known functional failure remains the protected export assertion.
+Final handoff: all 17 bindings and both precisions are implemented; 308 focused assertions pass, with POD, perlcritic, and perltidy clean. The full gate reaches Perl tests; the unchanged part-2 exact export assertion requires the owner scope decision in NEEDS_OWNER.json.
