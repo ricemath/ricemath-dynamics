@@ -1,0 +1,4 @@
+Will inspect existing Python replay and the Rust reference line format.
+Will keep changes within the named replay test and authorized Python function fixes.
+Will verify equal bits, error details, complete coverage, and missing-variable failure.
+Will run focused Python checks and the declared project gate; record counts and timing here for the launcher commit.
