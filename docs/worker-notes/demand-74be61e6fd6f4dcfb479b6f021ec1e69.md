@@ -10,3 +10,4 @@ Both Rust modes and documentation checks passed; C smoke reported 707 checks. Ga
 Gate stopped at Staticcheck because its default cache is read-only in this sandbox. Rerun the declared gate with XDG_CACHE_HOME under /tmp, without changing repository configuration.
 The cache-adjusted gate again passed Rust and C checks and reached Staticcheck; waiting for the fresh writable cache to populate.
 Staticcheck and golangci-lint completed with zero issues after the cache adjustment; Go race tests and benchmarks are running.
+Go race tests and one-shot benchmarks passed; gate is cross-building the supported Go targets before the remaining wrapper checks.
