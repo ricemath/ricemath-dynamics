@@ -4,3 +4,4 @@ Apply the smallest permitted correction, preserving function behavior and accept
 Run focused Python validation and the full project gate; report the results.
 Reproduced both INP001 findings; added python/tests/__init__.py as the minimal package-marker fix without changing lint settings or existing tests.
 Ruff lint and format now pass. Initial pytest collection needed the unbuilt release C library; built it offline with two jobs and reran the Python suite.
+All 93 Python tests passed in 0.26 seconds; full gate has passed fixture/spec checks, formatting, clippy and language lint stages and is compiling the Rust test suites.
