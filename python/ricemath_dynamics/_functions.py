@@ -3,7 +3,7 @@
 
 import ctypes as ct
 import inspect
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import make_dataclass
 
 from ._errors import check
@@ -56,15 +56,26 @@ ductility_demand sys yield_force hardening dt ag work
 yield_strength_for_ductility sys mu hardening dt ag work
 constant_ductility_spectrum ag dt zeta mu hardening periods work out
 """
-C_PARAMS = dict(line.split(" ", 1) for line in DECLARATIONS.splitlines() if line)
+C_PARAMS: dict[str, str] = {
+    line.split(" ", 1)[0]: line.split(" ", 1)[1]
+    for line in DECLARATIONS.splitlines()
+    if line
+}
 
 
-def buffers(name: str, values: dict) -> dict:
+def buffers(name: str, values: dict) -> dict[str, int]:
     """Determine safe native buffer extents before crossing the C boundary."""
+    if "matrices" in values:
+        values.update((p, getattr(values["matrices"], p)) for p in ("m", "c", "k"))
+        values["u0"], values["v0"] = values["init"]
+    if "basis" in values:
+        values.update((p, getattr(values["basis"], p)) for p in ("omega2", "phi", "n", "gamma"))
+    if name == "srss":
+        values["n"] = len(values["r"])
     n = values.get("n", len(values.get("p", values.get("ag", ()))))
     square = n * n
     history = len(values.get("p", values.get("ag", ())))
-    sizes = dict.fromkeys(("m", "c", "k", "phi"), square)
+    sizes: dict[str, int] = dict.fromkeys(("m", "c", "k", "phi"), square)
     sizes.update(
         omega2=n,
         zeta=n,
@@ -122,17 +133,6 @@ def buffers(name: str, values: dict) -> dict:
     return sizes
 
 
-def expand(values: dict, name: str) -> None:
-    """Expand compound core inputs to the flat native arguments."""
-    if "matrices" in values:
-        values.update((p, getattr(values["matrices"], p)) for p in ("m", "c", "k"))
-        values["u0"], values["v0"] = values["init"]
-    if "basis" in values:
-        values.update((p, getattr(values["basis"], p)) for p in ("omega2", "phi", "n", "gamma"))
-    if name == "srss":
-        values["n"] = len(values["r"])
-
-
 def integer(kind: str, field: str, values: dict) -> int:
     """Validate a size or count before entering native code."""
     source = {"periods_len": "periods", "r_len": "r", "omega_len": "omega"}.get(
@@ -154,7 +154,6 @@ def invoke(name: str, precision: int, values: dict) -> object:
     if name.endswith("work_len"):
         return getattr(LIB, "rm_dynamics_" + name)(values["n"])
     values = values.copy()
-    expand(values, name)
     sizes = buffers(name, values)
     scalar, system = (ct.c_double, ct.c_float)[precision], SYSTEMS[precision]
     arrays, args, outputs = {}, [], []
@@ -185,11 +184,6 @@ def invoke(name: str, precision: int, values: dict) -> object:
         ),
         detail,
     )
-    return copy_outputs(values, sizes, arrays, outputs)
-
-
-def copy_outputs(values: dict, sizes: dict, arrays: dict, outputs: list) -> object:
-    """Copy successful native outputs to caller storage or a return value."""
     for field in outputs:
         if field in values:
             values[field][: sizes.get(field, 1)] = arrays[field][: sizes.get(field, 1)]
@@ -199,7 +193,7 @@ def copy_outputs(values: dict, sizes: dict, arrays: dict, outputs: list) -> obje
     return None
 
 
-def factory(name: str, parameters: list[str], precision: int) -> Callable[..., object]:
+def factory(name: str, parameters: Sequence[str], precision: int) -> Callable[..., object]:
     """Create one wrapper with an inspectable core signature."""
     signature = inspect.Signature(
         [inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD) for p in parameters],

@@ -6,6 +6,7 @@ import struct
 
 import pytest
 import ricemath_dynamics as dynamics
+from ricemath_dynamics._native import LIB, PROTOTYPES
 
 # Hex bit patterns from one direct Rust core run, independently of the C wrappers.
 # f32 comparison rounds Python values with struct.pack("<f", value).
@@ -156,7 +157,15 @@ def inputs(name: str, case: int) -> dict:
 def test_core_bits(row: tuple, case: int, precision: int) -> None:
     """Given two valid inputs, when each twin runs, then match direct core bits."""
     name, *expected = row
-    params = inspect.signature(getattr(dynamics, name)).parameters
+    function = getattr(dynamics, name + ("_f32" if precision else ""))
+    assert function.__name__ in dynamics.__all__
+    assert function.__doc__ and name in function.__doc__
+    assert function.__signature__ == inspect.signature(function)
+    native = getattr(LIB, "rm_dynamics_" + function.__name__)
+    result_type, arguments = PROTOTYPES[function.__name__]
+    assert native.restype == result_type
+    assert native.argtypes == arguments
+    params = inspect.signature(function).parameters
     values = inputs(name, case)
     result = getattr(dynamics, name + ("_f32" if precision else ""))(
         **{key: values[key] for key in params},
