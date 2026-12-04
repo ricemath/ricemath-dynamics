@@ -62,7 +62,7 @@ sub binding {
     my ( $name, $args, $wire, $fields, $single ) = @_; my @args   = split /[ ]/xms, $args;
     my @wire   = split /[ ]/xms, $wire;
     my ($real, $pack) = $single ? ('float','f*') : ('double','d*');
-    my %type   = ( sys => 'opaque', n => 'size_t', cycles => 'uint32' );
+    my %type   = ( sys => 'opaque', n => 'size_t', dof => 'size_t', cycles => 'uint32' );
     my @types  = map { /^\#/xms ? 'size_t' : /:/xms ? 'opaque' : $type{$_} // $real } @wire;
     my $helper = $name =~ /_work_len\z/xms;
     push @types, 'record(Math::RiceMath::Dynamics::FFI::Detail)*' if !$helper; my $native;
@@ -75,11 +75,16 @@ sub binding {
             @v{qw(m c k)} = @{ $v{matrices} }{qw(m c k)};
             @v{qw(u0 v0)} = @{ $v{init} };
         }
+        if ( $v{basis} ) {
+            @v{qw(omega2 phi n gamma)} = @{ $v{basis} }{qw(omega2 phi n gamma)};
+        }
         my $n    = $v{n} // 0;
-        my %size = (n=>$n, nn=>$n*$n, modes=>3*$n*$n, mdof=>2*$n*$n+2*$n, pair=>2);
-        for my $key (qw(p ag periods)) { $size{$key} = scalar @{ $v{$key} // [] } }
+        my %size = (n=>$n, nn=>$n*$n, modes=>3*$n*$n, mdof=>2*$n*$n+2*$n, pair=>2, n2=>2*$n);
+        for my $key (qw(p ag periods r omega)) { $size{$key} = scalar @{ $v{$key} // [] } }
         $size{p3}       = 3 * $size{p};
         $size{p4}       = 4 * $size{p};
+        $size{ag3}      = 3 * $size{ag};
+        $size{periods3} = 3 * $size{periods};
         $size{ag4}      = 4 * $size{ag};
         $size{periods2} = 2 * $size{periods}; my @fields = split /[ ]/xms, $fields;
         $size{result} = scalar @fields;
@@ -90,7 +95,7 @@ sub binding {
         my $status = $native->call( @{$call}, $detail );
         for my $item ( @{$copy} ) {
             my ( $array, $i, $key ) = @{$item};
-            next if $status && $key ne 'work' && $name !~ /input_energy_spectrum/xms;
+            next if $status && $key ne 'work' && $name !~ /(?:input_energy|response|constant_ductility)_spectrum/xms;
             my @values = unpack( $pack, $buffers->[$i] );
             @{$array} = @values[ 0 .. $#{$array} ];
         }
