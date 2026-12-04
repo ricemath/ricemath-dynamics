@@ -163,3 +163,32 @@ fn check_ductility_rules_and_order() {
     assert_eq!(name_of(r), "work");
     assert_eq!(work, [[7.0; 4]; 2]);
 }
+
+fn initial_rest<T: Float>() {
+    // Given one nonzero ground sample, there is no elapsed time to respond.
+    let ground = T::from_f64(3.0);
+    let sentinel = T::from_f64(7.0);
+    let mut work = [[sentinel; 3]; 2];
+    let mut out = [[sentinel; 2]; 2];
+    response_spectrum_total(
+        &[ground],
+        T::HALF,
+        T::from_f64(0.2),
+        &[T::TWO],
+        &mut work,
+        &mut out,
+    )
+    .unwrap();
+    // Then initial relative acceleration balances the ground, peaks are zero,
+    // and oversized caller buffers retain their unused rows.
+    assert_eq!(work[0], [T::ZERO, T::ZERO, -ground]);
+    assert_eq!(out[0], [T::ZERO; 2]);
+    assert_eq!(work[1], [sentinel; 3]);
+    assert_eq!(out[1], [sentinel; 2]);
+}
+
+#[test]
+fn total_spectrum_starts_at_rest_and_preserves_buffer_tails() {
+    initial_rest::<f32>();
+    initial_rest::<f64>();
+}
