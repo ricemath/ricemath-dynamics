@@ -11,3 +11,4 @@ Remaining status differences come from C ABI versus core argument positions. Exi
 Ruff still passes after all buffer fixes. Started the full declared gate with the generated results environment explicitly set.
 Focused Python suite: 95 passed, 1 failed in 19.03 s. All 7,486 rows now match result bits and detail fields; only 76 status argument-position differences remain.
 Concrete conflict: response_spectrum(dt=0) returns C status 769 (required by test_part2.py), while the Rust stream requires core status 513. Neither existing tests nor the Rust emitter is in scope to change.
+All 93 existing Python part-1/part-2 tests pass in 0.36 s after the product fixes. Awaiting full gate completion and owner decision on incompatible status numbering.
