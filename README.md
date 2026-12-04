@@ -128,6 +128,8 @@ The C library is not published.
 The private JavaScript package in `wasm/js/` calls the WebAssembly module in f64 and f32; it is not published.
 See [docs/wasm.md](docs/wasm.md) for build commands, Node usage, rules and an example whose output the gate checks.
 
+The Perl binding `Math::RiceMath::Dynamics` uses FFI::Platypus and the C library; see [docs/perl.md](docs/perl.md).
+
 ## Citations and licence
 
 [The specs](spec/) record these method citations with `read: none` and `locator: missing` (no source text was read):
