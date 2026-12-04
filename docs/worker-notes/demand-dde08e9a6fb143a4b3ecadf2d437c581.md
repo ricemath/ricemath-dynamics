@@ -8,3 +8,4 @@ Recorded NEEDS_OWNER.json with API-extension versus explicitly reduced-coverage 
 Gate passed fixture checks, spec checks, formatting, Clippy, and language lint steps; Rust workspace tests are building. The remaining replay work requires the owner scope decision.
 - 2026-12-04T04:21:35Z launcher: no commit for 60 s; 182 s elapsed. Files changed so far: docs/worker-notes/demand-dde08e9a6fb143a4b3ecadf2d437c581.md, wasm/tests/check-types.mjs.
 Workspace tests and no_std tests passed; rustdoc and microcontroller builds passed; C smoke passed 707 checks. Gate now runs Go checks. No native replay or gate-step changes were made because the required API scope is unresolved.
+First full gate stopped at Go staticcheck because its default cache is read-only in this sandbox. Rerun with XDG_CACHE_HOME under /tmp; no source workaround or lint change.
