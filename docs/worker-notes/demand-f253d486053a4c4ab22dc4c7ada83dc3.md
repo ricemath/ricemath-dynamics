@@ -15,3 +15,5 @@ Validation continues: waiting for focused mutation outcomes and the full gate; n
 Focused mutation run found 4 caught and 4 missed; the Newmark operator still survives, so I am checking its precise site before claiming completion.
 Corrected Newmark classification: line 222 is the inner sign test, whose zero case is excluded by the positive-yield guard. Final result: 4 killed and 4 equivalent, all verified.
 Validation continues: waiting for focused mutation outcomes and the full gate; no production code was edited.
+Validation continues: waiting for focused mutation outcomes and the full gate; no production code was edited.
+Validation continues: waiting for focused mutation outcomes and the full gate; no production code was edited.
