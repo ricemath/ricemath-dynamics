@@ -9,6 +9,10 @@ from pathlib import Path
 
 import ricemath_dynamics as dynamics
 
+FIELD_COUNT = 8
+HEX_WIDTH = 16
+DIFFERENCE_LIMIT = 10
+
 # In Rust FUNCTION_NAMES order: public function, integer positions, wire layout,
 # caller buffers. Buffer extents use n (dimension), h (history), q (period count).
 CALLS = {
@@ -136,40 +140,46 @@ class Row:
     field: str
 
 
+def require(condition: object, message: str) -> None:
+    """Fail a replay invariant with a concise diagnostic."""
+    if not condition:
+        raise AssertionError(message)
+
+
 def decode_line(line: str) -> Row:
     """Decode one R line; retain expected bits without float conversion."""
     fields = line.rstrip("\n").split("\t")
-    assert len(fields) == 8, f"Expected eight fields: {line!r}"
+    require(len(fields) == FIELD_COUNT, f"Expected eight fields: {line!r}")
     tag, precision, number, label, args, expected, status, field = fields
-    assert tag == "R" and precision in ("f64", "f32"), f"Invalid row: {line!r}"
+    require(tag == "R" and precision in ("f64", "f32"), f"Invalid row: {line!r}")
     values = () if args == "-" else tuple(decode_bits(value) for value in args.split(","))
     return Row(precision, int(number), label, values, expected, int(status), field)
 
 
 def decode_bits(value: str) -> float:
     """Decode exactly sixteen hexadecimal digits as an IEEE binary64 value."""
-    assert len(value) == 16 and all(c in "0123456789abcdef" for c in value), value
+    require(len(value) == HEX_WIDTH and all(c in "0123456789abcdef" for c in value), value)
     return struct.unpack(">d", bytes.fromhex(value))[0]
 
 
 def read_results() -> tuple[list[Row], int]:
     """Require an explicit fixture stream and one terminal END count."""
     path = os.environ.get("RICEMATH_DYNAMICS_RESULTS")
-    assert path, "RICEMATH_DYNAMICS_RESULTS must name the Rust fixture results"
+    require(path, "RICEMATH_DYNAMICS_RESULTS must name the Rust fixture results")
     rows = []
     end = None
     with Path(path).open(encoding="utf-8") as stream:
         for line in stream:
-            assert end is None, "END must be the last line"
+            require(end is None, "END must be the last line")
             if line.startswith("END "):
                 end = int(line[4:])
             else:
                 rows.append(decode_line(line))
-    assert end is not None, "Missing END count"
+    require(end is not None, "Missing END count")
     return rows, end
 
 
-def extent(token: str, values: dict) -> int:
+def extent(descriptor: str, values: dict) -> int:
     """Resolve a protocol extent independently of the binding's buffer sizing."""
     n = values.get("n", 0)
     h = len(values.get("p", values.get("ag", ())))
@@ -180,11 +190,11 @@ def extent(token: str, values: dict) -> int:
             f"{factor}{key}": factor * size
             for key, size in sizes.copy().items()
             for factor in (2, 3, 4)
-        }
+        },
     )
-    if token == "mdof":
+    if descriptor == "mdof":
         return dynamics.newmark_mdof_work_len(n)
-    return sizes[token]
+    return sizes[descriptor]
 
 
 def call_arguments(row: Row) -> tuple[Callable, dict, list[str]]:
@@ -192,12 +202,12 @@ def call_arguments(row: Row) -> tuple[Callable, dict, list[str]]:
     function, integers, layout, buffers = list(CALLS.values())[row.number]
     args = list(row.args)
     for position in integers:
-        assert args[position].is_integer(), f"Noninteger count: {row.label}"
+        require(args[position].is_integer(), f"Noninteger count: {row.label}")
         args[position] = int(args[position])
     values = {}
     offset = 0
-    for token in layout.split():
-        name, _, size = token.partition(":")
+    for descriptor in layout.split():
+        name, _, size = descriptor.partition(":")
         count = len(args) - offset if size == "*" else extent(size, values) if size else 1
         if name == "sys":
             values[name] = dynamics.Sdof(*args[offset : offset + 2])
@@ -205,10 +215,10 @@ def call_arguments(row: Row) -> tuple[Callable, dict, list[str]]:
         else:
             values[name] = args[offset : offset + count] if size else args[offset]
         offset += count
-    assert offset == len(args), f"Unused arguments: {row.label}"
+    require(offset == len(args), f"Unused arguments: {row.label}")
     outputs = []
-    for token in buffers.split():
-        name, size = token.split(":")
+    for descriptor in buffers.split():
+        name, size = descriptor.split(":")
         values[name] = [0.0] * extent(size, values)
         if name != "work":
             outputs.append(name)
@@ -217,7 +227,7 @@ def call_arguments(row: Row) -> tuple[Callable, dict, list[str]]:
         values["init"] = [values.pop("u0"), values.pop("v0")]
     if function in (dynamics.modal_time_history, dynamics.modal_ground_frf):
         values["basis"] = dynamics.ModalBasis(
-            *(values.pop(key) for key in ("omega2", "phi", "n", "gamma"))
+            *(values.pop(key) for key in ("omega2", "phi", "n", "gamma")),
         )
     if function is dynamics.cqc:
         values.pop("n")
@@ -260,18 +270,20 @@ def test_fixture_rows_replay() -> None:
         difference = compare_call(row)
         if difference is not None:
             count += 1
-            if len(differences) < 10:
+            if len(differences) < DIFFERENCE_LIMIT:
                 differences.append(difference)
-    assert count == 0, f"{count} fixture differences (first ten):\n" + "\n".join(differences)
+    require(count == 0, f"{count} fixture differences (first ten):\n" + "\n".join(differences))
 
 
 def test_every_function_covered() -> None:
     """Given the stream, when checked, then cover every twin and match END."""
     rows, end = read_results()
-    assert len(rows) == end, f"R count {len(rows)} != END {end}"
+    require(len(rows) == end, f"R count {len(rows)} != END {end}")
     seen = {(row.precision, row.number) for row in rows}
     expected = {(precision, number) for precision in ("f64", "f32") for number in range(len(CALLS))}
-    assert seen == expected, f"Missing/unknown function numbers: {seen ^ expected}"
+    require(seen == expected, f"Missing/unknown function numbers: {seen ^ expected}")
     for function, _, _, _ in CALLS.values():
-        assert callable(function)
-        assert callable(getattr(dynamics, function.__name__ + "_f32"))
+        require(callable(function), "Expected callable wrapper")
+        require(
+            callable(getattr(dynamics, function.__name__ + "_f32")), "Expected callable wrapper",
+        )
