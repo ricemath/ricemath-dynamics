@@ -5,9 +5,6 @@ use warnings;
 {
 
     package Math::RiceMath::Dynamics::FFI::System;    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records live in the assigned internal module.
-    use 5.020;
-    use strict;
-    use warnings;
     use FFI::Platypus::Record;
     record_layout_1( 'double' => 'omega', 'double' => 'zeta' );
 
@@ -17,17 +14,11 @@ use warnings;
 
     package Math::RiceMath::Dynamics::FFI::Detail;      ## no critic (Modules::ProhibitMultiplePackages) -- Caller-owned ABI error record.
     use FFI::Platypus::Record;
-    record_layout_1(
-        'sint32'      => 'code',
-        'uint32'      => 'set',
-        'uint64'      => 'expected',
-        'uint64'      => 'found',
-        'uint64'      => 'index',
-        'double'      => 'expected_value',
-        'double'      => 'found_value',
-        'string(32)'  => 'field',
-        'string(128)' => 'reason'
-    );
+    #<<< ABI fields stay in header order.
+    record_layout_1('sint32'=>'code', 'uint32'=>'set', 'uint64'=>'expected',
+        'uint64'=>'found', 'uint64'=>'index', 'double'=>'expected_value',
+        'double'=>'found_value', 'string(32)'=>'field', 'string(128)'=>'reason');
+    #>>>
 }
 use FFI::Platypus;
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
@@ -81,17 +72,12 @@ sub marshal {
 
 sub binding {
     my ( $name, $args, $wire, $fields, $single ) = @_;
-    my @args  = split /[ ]/xms, $args;
-    my @wire  = split /[ ]/xms, $wire;
-    my $real  = $single ? 'float' : 'double';
-    my $pack  = $single ? 'f*'    : 'd*';
-    my @types = map {
-              /[:#]/xms || $_ eq 'sys' ? 'opaque'
-            : $_ eq 'n'                ? 'size_t'
-            : $_ eq 'cycles'           ? 'uint32'
-            : $real
-    } @wire;
-    for my $i ( 0 .. $#wire ) { $types[$i] = 'size_t' if $wire[$i] =~ /^\#/xms }
+    my @args   = split /[ ]/xms, $args;
+    my @wire   = split /[ ]/xms, $wire;
+    my $real   = $single ? 'float' : 'double';
+    my $pack   = $single ? 'f*'    : 'd*';
+    my %type   = ( sys => 'opaque', n => 'size_t', cycles => 'uint32' );
+    my @types  = map { /^\#/xms ? 'size_t' : /:/xms ? 'opaque' : $type{$_} // $real } @wire;
     my $helper = $name =~ /_work_len\z/xms;
     push @types, 'record(Math::RiceMath::Dynamics::FFI::Detail)*' if !$helper;
     my $native;
@@ -104,17 +90,12 @@ sub binding {
             @v{qw(m c k)} = @{ $v{matrices} }{qw(m c k)};
             @v{qw(u0 v0)} = @{ $v{init} };
         }
-        my $n    = $v{n} // 0;
-        my %size = (
-            n       => $n,
-            nn      => $n * $n,
-            modes   => 3 * $n * $n,
-            mdof    => 2 * $n * $n + 2 * $n,
-            pair    => 2,
-            p       => scalar @{ $v{p}       // [] },
-            ag      => scalar @{ $v{ag}      // [] },
-            periods => scalar @{ $v{periods} // [] }
-        );
+        my $n = $v{n} // 0;
+        #<<< Buffer shape table.
+        my %size = (n=>$n, nn=>$n*$n, modes=>3*$n*$n, mdof=>2*$n*$n+2*$n, pair=>2,
+            p=>scalar @{$v{p}//[]}, ag=>scalar @{$v{ag}//[]},
+            periods=>scalar @{$v{periods}//[]});
+        #>>>
         $size{p3}       = 3 * $size{p};
         $size{p4}       = 4 * $size{p};
         $size{ag4}      = 4 * $size{ag};
@@ -145,11 +126,5 @@ __END__
 =head1 NAME
 
 Math::RiceMath::Dynamics::FFI - Internal C library loader and records
-
-=head1 DESCRIPTION
-
-Internal table binding and caller-buffer marshalling. The loader uses
-RICEMATH_DYNAMICS_LIB when set, otherwise the repository release library.
-System and error-detail records follow the C header field order and types.
 
 =cut

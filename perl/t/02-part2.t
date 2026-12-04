@@ -26,7 +26,7 @@ for my $name (@names) {
     isa_ok( $error, ['Math::RiceMath::Dynamics::Error::LibraryNotFound'] );
     like( "$error", qr/missing-library.*target\/release/xms, 'loader describes both locations' );
 }
-my @recipes = map { [split /;/xms, $_, -1] } split /\n/xms, <<'RECIPES';
+my @recipes = map { [ split /;/xms, $_, -1 ] } split /\n/xms, <<'RECIPES';
 sys u0 v0 t;sys u0 v0 t;u v a;;
 sys dt init:pair p:rest;sys dt p init out;;out:p3;out
 omega_i omega_j zeta_i zeta_j;omega_i omega_j zeta_i zeta_j;a0 a1;;
@@ -49,31 +49,48 @@ sys dt p:rest;sys dt p;;;
 sys dt ag:rest;sys dt ag out;;out:ag4;out
 dt zeta np periods:np ag:rest;ag dt zeta periods out;;out:periods2;out
 RECIPES
+
 sub size_of {
-    my ($shape, $v, $a) = @_;
-    my $n = $v->{n} // 0;
-    my %sizes = (pair=>2, n=>$n, nn=>$n*$n, modes=>3*$n*$n, mdof=>2*$n*$n+2*$n,
-        np=>$v->{np}, rest=>scalar @{$a});
+    my ( $shape, $v, $a ) = @_;
+    my $n     = $v->{n} // 0;
+    my %sizes = (
+        pair  => 2,
+        n     => $n,
+        nn    => $n * $n,
+        modes => 3 * $n * $n,
+        mdof  => 2 * $n * $n + 2 * $n,
+        np    => $v->{np},
+        rest  => scalar @{$a}
+    );
     return $sizes{$shape} if exists $sizes{$shape};
-    my ($key, $factor) = $shape =~ /([a-z]+)([0-9])/xms;
+    my ( $key, $factor ) = $shape =~ /([a-z]+)([0-9])/xms;
     return $factor * @{ $v->{$key} };
 }
+
 sub adapt {
-    my ($id, $a) = @_;
-    my ($read, $public, $fields, $outputs, $returned) = @{ $recipes[$id] };
+    my ( $id, $a ) = @_;
+    my ( $read, $public, $fields, $outputs, $returned ) = @{ $recipes[$id] };
     my %v;
-    for my $token (split /[ ]/xms, $read) {
-        my ($key, $shape) = split /:/xms, $token;
-        if ($key eq 'sys') { $v{$key} = {omega=>shift @{$a}, zeta=>shift @{$a}} }
-        else { $v{$key} = $shape ? [splice @{$a}, 0, size_of($shape, \%v, $a)] : shift @{$a} }
+    for my $token ( split /[ ]/xms, $read ) {
+        my ( $key, $shape ) = split /:/xms, $token;
+        if ( $key eq 'sys' ) { $v{$key} = { omega => shift @{$a}, zeta => shift @{$a} } }
+        else { $v{$key} = $shape ? [ splice @{$a}, 0, size_of( $shape, \%v, $a ) ] : shift @{$a} }
     }
-    for my $token (split /[ ]/xms, $outputs) {
-        my ($key, $shape) = split /:/xms, $token;
-        $v{$key} = [(0) x size_of($shape, \%v, $a)];
+    for my $token ( split /[ ]/xms, $outputs ) {
+        my ( $key, $shape ) = split /:/xms, $token;
+        $v{$key} = [ (0) x size_of( $shape, \%v, $a ) ];
     }
-    if ($id == 16) { $v{matrices} = {map { $_=>$v{$_} } qw(m c k)}; $v{init} = [@v{qw(u0 v0)}] }
-    return ([@v{split /[ ]/xms, $public}], [@v{split /[ ]/xms, $returned}], [split /[ ]/xms, $fields]);
+    if ( $id == 16 ) {
+        $v{matrices} = { map { $_ => $v{$_} } qw(m c k) };
+        $v{init}     = [ @v{qw(u0 v0)} ];
+    }
+    return (
+        [ @v{ split /[ ]/xms, $public } ],
+        [ @v{ split /[ ]/xms, $returned } ],
+        [ split /[ ]/xms, $fields ]
+    );
 }
+
 # Given direct Rust results from one gate run, when both precisions run, then bits agree.
 # This stream is made by wasm/examples/fixture_results.rs, calling the Rust core.
 my $path = $ENV{RICEMATH_DYNAMICS_RESULTS} // "$Bin/../../target/perl/fixture_results.tsv";
@@ -122,22 +139,16 @@ for my $id ( 0 .. 20 ) {
 
 # Given invalid inputs in each module, when called, then C classes and details survive.
 sub errors {
+    #<<< One error per module, in public argument order.
     for my $case (
-        [   'free_response', [ { omega => 0, zeta => 0 }, 1, 0, 0 ], 'InvalidInput', 257, 'omega',
-            0
-        ],
-        [   'central_difference', [ { omega => 2, zeta => 0 }, 2, [0], [ 0, 0 ], [ 0, 0, 0 ] ],
-            'Unstable', 2, q{}, undef
-        ],
-        [ 'rayleigh_ratio',    [ 1, 1, 0 ],                 'InvalidInput', 769,      'omega', 2 ],
-        [ 'harmonic_response', [ -1, 1 ],                   'InvalidInput', 257,      'zeta',  0 ],
-        [ 'modes', [ [1], [-1], 1, [0], [0], [ 0, 0, 0 ] ], 'NotPositiveDefinite', 3, q{}, undef ],
-        [   'newmark', [ { omega => 2, zeta => 0 }, 0.5, 0.25, 0, [0], [ 0, 0 ], [ 0, 0, 0 ] ],
-            'InvalidInput', 1025, 'dt', 3
-        ],
-        [ 'piecewise_peak', [ { omega => 2, zeta => 0 }, 0, [0] ], 'InvalidInput', 513, 'dt', 1 ]
-        )
-    {
+        ['free_response', [{omega=>0,zeta=>0},1,0,0], 'InvalidInput',257,'omega',0],
+        ['central_difference', [{omega=>2,zeta=>0},2,[0],[0,0],[0,0,0]], 'Unstable',2,q{},undef],
+        ['rayleigh_ratio', [1,1,0], 'InvalidInput',769,'omega',2],
+        ['harmonic_response', [-1,1], 'InvalidInput',257,'zeta',0],
+        ['modes', [[1],[-1],1,[0],[0],[0,0,0]], 'NotPositiveDefinite',3,q{},undef],
+        ['newmark', [{omega=>2,zeta=>0},0.5,0.25,0,[0],[0,0],[0,0,0]], 'InvalidInput',1025,'dt',3],
+        ['piecewise_peak', [{omega=>2,zeta=>0},0,[0]], 'InvalidInput',513,'dt',1]) {
+    #>>>
         my ( $name, $args, $kind, $status, $field, $position ) = @{$case};
         for my $suffix ( q{}, '_f32' ) {
             my $f = Math::RiceMath::Dynamics->can("$name$suffix");
