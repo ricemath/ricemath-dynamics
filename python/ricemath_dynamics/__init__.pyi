@@ -1,5 +1,4 @@
 # Copyright (C) 2026 Kevin J. Rice
-
 from collections.abc import MutableSequence, Sequence
 from dataclasses import dataclass
 from typing import TypeAlias
@@ -8,98 +7,53 @@ from ._errors import DynamicsError as DynamicsError
 from ._errors import ErrorKind as ErrorKind
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
-_In: TypeAlias = Sequence[float]
-_Out: TypeAlias = MutableSequence[float]
+_F: TypeAlias = float
+_I: TypeAlias = Sequence[_F]
+_O: TypeAlias = MutableSequence[_F]
 
 @dataclass(frozen=True)
 class Sdof:
-    omega: float
-    zeta: float
+    omega: _F
+    zeta: _F
 
 @dataclass(frozen=True)
 class MdofMatrices:
-    m: _In
-    c: _In
-    k: _In
+    m: _I
+    c: _I
+    k: _I
 
 @dataclass(frozen=True)
 class ModalBasis:
-    omega2: _In
-    phi: _In
+    omega2: _I
+    phi: _I
     n: int
-    gamma: _In
+    gamma: _I
 
 __version__: str
 
-def participation(m: _In, n: int, phi: _In, iota: _In) -> tuple[float, float]: ...
-def srss(r: _In) -> float: ...
-def cqc_correlation(beta: float, zeta: float) -> float: ...
-def cqc(r: _In, omega: _In, zeta: float) -> float: ...
+def participation(m: _I, n: int, phi: _I, iota: _I) -> tuple[_F, _F]: ...
+def srss(r: _I) -> _F: ...
+def cqc_correlation(beta: _F, zeta: _F) -> _F: ...
+def cqc(r: _I, omega: _I, zeta: _F) -> _F: ...
 def modal_time_history(
-    basis: ModalBasis,
-    zeta: float,
-    ag: _In,
-    dt: float,
-    dof: int,
-    work: _Out,
-    out: _Out,
+    basis: ModalBasis, zeta: _F, ag: _I, dt: _F, dof: int, work: _O, out: _O,
 ) -> None: ...
-def modal_force_frf(
-    omega2: _In,
-    phi: _In,
-    n: int,
-    zeta: float,
-    force: _In,
-    w: float,
-    out: _Out,
-) -> None: ...
-def modal_ground_frf(basis: ModalBasis, zeta: float, w: float, out: _Out) -> None: ...
-def response_spectrum(
-    ag: _In,
-    dt: float,
-    zeta: float,
-    periods: _In,
-    out: _Out,
-) -> None: ...
-def response_spectrum_total(
-    ag: _In,
-    dt: float,
-    zeta: float,
-    periods: _In,
-    work: _Out,
-    out: _Out,
-) -> None: ...
+def modal_force_frf(omega2: _I, phi: _I, n: int, zeta: _F, force: _I, w: _F, out: _O) -> None: ...
+def modal_ground_frf(basis: ModalBasis, zeta: _F, w: _F, out: _O) -> None: ...
+def response_spectrum(ag: _I, dt: _F, zeta: _F, periods: _I, out: _O) -> None: ...
+def response_spectrum_total(ag: _I, dt: _F, zeta: _F, periods: _I, work: _O, out: _O) -> None: ...
 def constant_ductility_spectrum(
-    ag: _In,
-    dt: float,
-    zeta: float,
-    mu: float,
-    hardening: float,
-    periods: _In,
-    work: _Out,
-    out: _Out,
+    ag: _I, dt: _F, zeta: _F, mu: _F, hardening: _F, periods: _I, work: _O, out: _O,
 ) -> None: ...
-def step_response(sys: Sdof, t: float) -> tuple[float, float]: ...
-def rectangular_pulse_response(sys: Sdof, td: float, t: float) -> tuple[float, float]: ...
-def ramp_step_response(sys: Sdof, tr: float, t: float) -> tuple[float, float]: ...
-def half_sine_pulse_response(sys: Sdof, td: float, t: float) -> tuple[float, float]: ...
-def triangular_pulse_response(sys: Sdof, td: float, t: float) -> tuple[float, float]: ...
-def ductility_demand(
-    sys: Sdof,
-    yield_force: float,
-    hardening: float,
-    dt: float,
-    ag: _In,
-    work: _Out,
-) -> float: ...
+def step_response(sys: Sdof, t: _F) -> tuple[_F, _F]: ...
+def rectangular_pulse_response(sys: Sdof, td: _F, t: _F) -> tuple[_F, _F]: ...
+def ramp_step_response(sys: Sdof, tr: _F, t: _F) -> tuple[_F, _F]: ...
+def half_sine_pulse_response(sys: Sdof, td: _F, t: _F) -> tuple[_F, _F]: ...
+def triangular_pulse_response(sys: Sdof, td: _F, t: _F) -> tuple[_F, _F]: ...
+def ductility_demand(sys: Sdof, yield_force: _F, hardening: _F, dt: _F, ag: _I, work: _O) -> _F: ...
 def yield_strength_for_ductility(
-    sys: Sdof,
-    mu: float,
-    hardening: float,
-    dt: float,
-    ag: _In,
-    work: _Out,
-) -> float: ...
+    sys: Sdof, mu: _F, hardening: _F, dt: _F, ag: _I, work: _O,
+) -> _F: ...
 
 participation_f32 = participation
 srss_f32 = srss
