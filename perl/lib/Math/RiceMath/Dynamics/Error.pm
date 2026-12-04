@@ -22,7 +22,8 @@ sub from_detail {
         $bit *= 2;
     }
     $fields{message} = "$fields{kind_name}: $fields{field} $fields{reason}";
-    return $class . q{::} . $kinds[$kind] . q{}->throw(%fields);
+    my $subclass = $class . q{::} . $kinds[$kind];
+    return $subclass->throw(%fields);
 }
 {
     no strict 'refs'; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install fixed error classes and accessors.

@@ -66,12 +66,12 @@ sub binding {
                     message => "$key: buffer too short", field => $key, reason => 'too short' )
                     if defined $array && @{$array} < $size{$shape};
                 push @buffers, defined $array ? pack($pack, @{$array}, 0) : undef;
-                push @call, defined $array ? scalar_to_buffer($buffers[-1]) : undef;
+                push @call, defined $array ? (scalar_to_buffer($buffers[-1]))[0] : undef;
                 push @copy, [ $array, $#buffers ] if defined $array;
             } elsif ($key eq 'sys') {
                 my $class = __PACKAGE__ . ($single ? '::System32' : '::System');
                 push @buffers, defined $v{sys} ? $class->new($v{sys}) : undef;
-                push @call, defined $v{sys} ? scalar_to_buffer(${ $buffers[-1] }) : undef;
+                push @call, defined $v{sys} ? (scalar_to_buffer(${ $buffers[-1] }))[0] : undef;
             } elsif ($key =~ /^#(.*)/xms) { push @call, scalar @{ $v{$1} } }
             else { push @call, $v{$key} }
         }
