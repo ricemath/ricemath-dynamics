@@ -1,4 +1,5 @@
 """Check the ctypes package against independent native Rust results."""
+
 import ricemath_dynamics as dynamics
 
 
