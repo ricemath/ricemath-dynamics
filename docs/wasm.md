@@ -7,7 +7,7 @@ It has one numbered call export for f64 and one for f32, and it calls 38 functio
 | --- | --- | --- |
 | 1 | Crate `wasm/` with the call exports for all functions | done |
 | 2 | JavaScript wrapper and types in `wasm/js/` | done |
-| 3 | Checks of the wrapper in the gate | open |
+| 3 | Checks of the wrapper in the gate | done |
 
 Build the module:
 
@@ -138,3 +138,23 @@ Raw `call` accepts a function name and an array-like list of scalar or list argu
 The named members use the argument order in the wrapper table; counts precede lists
 where needed to separate two variable-length inputs. Returned arrays are copies, so
 later calls and memory growth do not change earlier results.
+
+## Tests and proof of equal bits
+
+The gate builds the module when Node and `wasm32-unknown-unknown` are installed;
+otherwise it prints `SKIPPED:`. `check-types.mjs` compares runtime exports,
+declarations and precision members and checks the private, dependency-free package.
+`fixture_results` includes all 20 fixture tables and the four input records, checks
+expected errors, and emits 7,486 `R` lines followed by `END 7486`. Four lines exercise
+the two work-length helpers, which have no standalone fixture. Each `R` line holds
+the precision, function number, source case, argument bits, result bits, full error
+code and detail field (`-` when empty); numbers use 16 hex digits of f64 `to_bits`.
+The f32 calls round inputs and widen results exactly as the module does.
+
+The native check lists and enforces 156 skipped rows: 94 constructors/short buffers
+in the main tables, 2 elastoplastic, 4 energy, 8 frequency response, 12 modal history,
+and 36 MDOF rows with slice lengths or counts the protocol cannot express.
+`replay.mjs` requires no imports, equal status, fields and every result bit (including
+NaNs), complete counts and coverage of every function in both precisions. It also
+compares three named members with `call`; at most 20 differences are printed.
+Run the commands in the final WebAssembly step of `tools/gate.sh` for a focused check.
