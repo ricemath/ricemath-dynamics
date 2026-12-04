@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Private Python ctypes package in f64 and f32, with equal-bit fixture and thread tests, documentation and a checked example (`docs/python.md`); not published, no wheel.
+
 - Private WebAssembly module and JavaScript wrapper in f64 and f32, with build and usage documentation and a Node example checked by the gate (`docs/wasm.md`); not published.
 - C library `capi/` (stateless, static and shared library, `no_std` static library, generated header `capi/include/ricemath_dynamics.h`, caller-owned error details, the functions listed in `docs/c-api.md` in f64 and f32, not published).
 
