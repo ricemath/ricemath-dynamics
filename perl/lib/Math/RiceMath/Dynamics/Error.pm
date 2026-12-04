@@ -18,14 +18,11 @@ sub from_detail {
     my ( $class, $detail ) = @_;
     my $status = $detail->code;
     my $kind   = $status % 256;
-    my %fields = (
-        status    => $status,
-        kind      => $kind,
-        kind_name => $names[$kind],
-        field     => $detail->field,
-        reason    => $detail->reason,
-        position  => $status >= 256 ? int( $status / 256 ) - 1 : undef
-    );
+    #<<< C detail fields and position decoding.
+    my %fields = (status=>$status, kind=>$kind, kind_name=>$names[$kind],
+        field=>$detail->field, reason=>$detail->reason,
+        position=>$status >= 256 ? int($status/256)-1 : undef);
+    #>>>
     $fields{field}  =~ s/\0.*\z//xms;
     $fields{reason} =~ s/\0.*\z//xms;
     my $bit = 1;
