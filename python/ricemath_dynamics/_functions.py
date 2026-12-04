@@ -102,7 +102,7 @@ def buffers(name: str, values: dict) -> dict[str, int]:
         "response_spectrum_total": 2 * sizes["periods"],
     }.get(name, 3 * history)
     sizes.update(
-        r=len(values.get("r", ())),
+        r=len(values["r"]) if name in ("srss", "cqc") else 0,
         omega=len(values.get("omega", ())),
         iota=n,
         gamma=n,
