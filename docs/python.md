@@ -75,7 +75,7 @@ All functions with explicit output buffers return `None`; scalar functions retur
 | `piecewise_exact`, `piecewise_exact_f32` | `piecewise_exact`, `piecewise_exact_f32` | out: 3h (u, v, a) |
 | `piecewise_peak`, `piecewise_peak_f32` | `piecewise_peak`, `piecewise_peak_f32` | float sampled absolute displacement peak |
 | `energy_history`, `energy_history_f32` | `energy_history`, `energy_history_f32` | out: 4h (input, kinetic, damping, strain energy) |
-| `input_energy_spectrum`, `input_energy_spectrum_f32` | `input_energy_spectrum`, `input_energy_spectrum_f32` | out: 2q (final input energy, maximum input energy) |
+| `input_energy_spectrum`, `input_energy_spectrum_f32` | `input_energy_spectrum`, `input_energy_spectrum_f32` | out: 2q (maximum input energy, equivalent velocity sqrt(2*maximum energy)) |
 | `participation`, `participation_f32` | `participation`, `participation_f32` | tuple (gamma, effective_mass) |
 | `srss`, `srss_f32` | `srss`, `srss_f32` | float combined peak |
 | `cqc_correlation`, `cqc_correlation_f32` | `cqc_correlation`, `cqc_correlation_f32` | float correlation |
@@ -89,10 +89,10 @@ All functions with explicit output buffers return `None`; scalar functions retur
 | `half_sine_pulse_response`, `half_sine_pulse_response_f32` | `half_sine_pulse_response`, `half_sine_pulse_response_f32` | tuple normalized (u, v) |
 | `triangular_pulse_response`, `triangular_pulse_response_f32` | `triangular_pulse_response`, `triangular_pulse_response_f32` | tuple normalized (u, v) |
 | `response_spectrum`, `response_spectrum_f32` | `response_spectrum`, `response_spectrum_f32` | out: 3q (SD, PSV, PSA) |
-| `response_spectrum_total`, `response_spectrum_total_f32` | `response_spectrum_total`, `response_spectrum_total_f32` | out: 2q (absolute acceleration, relative velocity); work: 3h |
+| `response_spectrum_total`, `response_spectrum_total_f32` | `response_spectrum_total`, `response_spectrum_total_f32` | out: 2q (relative velocity SV, absolute acceleration SA); work: 3h |
 | `ductility_demand`, `ductility_demand_f32` | `ductility_demand`, `ductility_demand_f32` | float ductility; work: 4h |
 | `yield_strength_for_ductility`, `yield_strength_for_ductility_f32` | `yield_strength_for_ductility`, `yield_strength_for_ductility_f32` | float yield strength; work: 4h |
-| `constant_ductility_spectrum`, `constant_ductility_spectrum_f32` | `constant_ductility_spectrum`, `constant_ductility_spectrum_f32` | out: 3q (yield strength, displacement, ductility); work: 4h |
+| `constant_ductility_spectrum`, `constant_ductility_spectrum_f32` | `constant_ductility_spectrum`, `constant_ductility_spectrum_f32` | out: 3q (yield strength fy, yield displacement fy/omega², reduction factor f0/fy); work: 4h |
 
 The remaining public names describe data, errors and the library version:
 
