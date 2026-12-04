@@ -1,4 +1,7 @@
 package Math::RiceMath::Dynamics::FFI;
+use 5.020;
+use strict;
+use warnings;
 {
 package Math::RiceMath::Dynamics::FFI::System; ## no critic (Modules::ProhibitMultiplePackages) -- ABI records live in the assigned internal module.
 use 5.020;
