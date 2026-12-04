@@ -9,105 +9,8 @@ import ricemath_dynamics as dynamics
 
 # Hex bit patterns from one direct Rust core run, independently of the C wrappers.
 # f32 comparison rounds Python values with struct.pack("<f", value).
-CASES = [
-    (
-        "participation",
-        (
-            "4000000000000000 4000000000000000 / 3ff1c71c71c71c72 400638e38e38e38e / 40000000 "
-            "40000000 / 3f8e38e4 4031c71d"
-        ),
-    ),
-    ("srss", ("4014000000000000 / 4415af1d78b58c40 / 40a00000 / 60ad78ec")),
-    ("cqc_correlation", ("3fc5338446a121fa / 3ff0000000000000 / 3e299c25 / 3f800000")),
-    ("cqc", ("40142d3b8534306c / 4415af1d78b58c40 / 40a169dc / 60ad78ec")),
-    (
-        "modal_time_history",
-        (
-            "0 bf54373608b54600 bf5d1e58374562c0 bf65b9530681f8d8 / 0 3f6d44dd2db00ac0 "
-            "3f5014177435df80 3f590c6e0006d660 bf595e8402a8c8f0 / 0 baa1ba00 bae8f300 bb2dcad0 / "
-            "0 3b6a2700 3a80a100 3ac86380 bacaf440"
-        ),
-    ),
-    (
-        "modal_force_frf",
-        (
-            "3fe53d2b0b53d2b2 bfa6a7a5616a7a58 / bfc3eac153eac153 bfa53eac153eac15 "
-            "bfc8e0048c700246 bfc10ea408875205 / 3f29e958 bd353d2c / be1f560b bd29f561 be470023 "
-            "be08751f"
-        ),
-    ),
-    (
-        "modal_ground_frf",
-        (
-            "bfc53d2b0b53d2b2 3f86a7a5616a7a58 / 3fa3eac153eac153 3f853eac153eac15 "
-            "3fa8e0048c700246 3fa10ea408875205 / be29e958 3c353d2c / 3d1f560b 3c29f561 3d470023 "
-            "3d08751f"
-        ),
-    ),
-    (
-        "response_spectrum",
-        (
-            "3f64a0d15892666f 3f90338b68d1de14 3fb972f2a13ebcd6 / 3f776ef800fa041c "
-            "3fb267943ca2d48a 3fece8ee5a4f297c 3f7cfd78b0a3c890 3f96c4cf5ef7e766 "
-            "3fb1e1efcbbb4fff / 3b250691 3c819c60 3dcb979d / 3bbb77c0 3d933ca2 3f674773 3be7eb90 "
-            "3cb62651 3d8f0f5e"
-        ),
-    ),
-    (
-        "response_spectrum_total",
-        (
-            "3f941007c3379400 3fbaa6be114de4b8 / 3fa8a14d503d8b9f 3ff097d63b6e928a "
-            "3fb121d06535a742 3fbe69ce0cc671d8 / 3ca08040 3dd535e8 / 3d450a6c 3f84beb2 3d890e7e "
-            "3df34e80"
-        ),
-    ),
-    (
-        "constant_ductility_spectrum",
-        (
-            "3fbacca70e6bb192 3f65b90916f5876d 3ff0000000000000 / 3fc07adedbaf4e10 "
-            "3f4ab76014243c13 3ff89f0e820fbd07 3f915d5ac98fd48c 3f5c2689997c6435 "
-            "3ffbfea73ebf8ab4 / 3dd66534 3b2dc844 3f800000 / 3e03d6f8 3a55bb02 3fc4f871 3c8aeadc "
-            "3ae13455 3fdff535"
-        ),
-    ),
-    (
-        "step_response",
-        (
-            "3f9446c9976190c0 3fd92d542ba843d5 / 3ff3055f14e0ec4d 3ffc73233329bcf0 / 3ca23660 "
-            "3ec96aa2 / 3f982af9 3fe39918"
-        ),
-    ),
-    (
-        "rectangular_pulse_response",
-        (
-            "3f9446c9976190c0 3fd92d542ba843d5 / 3feb3f02c0f2c0ce bfc91673e162fd40 / 3ca23660 "
-            "3ec96aa2 / 3f59f816 be48b398"
-        ),
-    ),
-    (
-        "ramp_step_response",
-        (
-            "3f5b1dd1881279c0 3fa9587bfd39f4c0 / 3fe8a90004ab4a35 40010761b897b880 / 3ad8ee40 "
-            "3d4ac400 / 3f4547fe 40083b0f"
-        ),
-    ),
-    (
-        "half_sine_pulse_response",
-        (
-            "3f74a5eff93a5178 3fc2e63948181136 / 3fe1cb1d6964d1d6 bfc2a0b80e93c4d0 / 3ba52f80 "
-            "3e1731c6 / 3f0e58eb be1505bc"
-        ),
-    ),
-    (
-        "triangular_pulse_response",
-        (
-            "3f6b1dd1881279c0 3fb9587bfd39f4c0 / 3fdc0fdf0d3233f8 bfbdee52e9b7d860 / 3b58ee40 "
-            "3dcac400 / 3ee07efb bdef7248"
-        ),
-    ),
-    ("ductility_demand", ("3fd794f61b03b022 / 3fe1e681b46de06b / 3ebca7af / 3f0f340f")),
-    ("yield_strength_for_ductility", ("3f92dd91af362682 / 3f908c8acfde9108 / 3c96ec8c / 3c84644e")),
-]
+BITS = ["participation", "00000000000000400000000000000040", "721cc7711cc7f13f8ee3388ee3380640", "0000004000000040", "e4388e3f1dc73140", "srss", "0000000000001440", "408cb5781daf1544", "0000a040", "ec78ad60", "cqc_correlation", "fa21a1468433c53f", "000000000000f03f", "259c293e", "0000803f", "cqc", "6c3034853b2d1440", "408cb5781daf1544", "dc69a140", "ec78ad60", "modal_time_history", "00000000000000000046b508363754bfc0624537581e5dbfd8f8810653b965bf", "0000000000000000c00ab02ddd446d3f80df35741714503f60d606006e0c593ff0c8a802845e59bf", "0000000000baa1ba00f3e8bad0ca2dbb", "0000000000276a3b00a1803a8063c83a40f4caba", "modal_force_frf", "b2d2530b2b3de53f587a6a61a5a7a6bf", "53c1ea53c1eac3bf15ac3e15ac3ea5bf4602708c04e0c8bf05528708a40ec1bf", "58e9293f2c3d35bd", "0b561fbe61f529bd230047be1f7508be", "modal_ground_frf", "b2d2530b2b3dc5bf587a6a61a5a7863f", "53c1ea53c1eaa33f15ac3e15ac3e853f4602708c04e0a83f05528708a40ea13f", "58e929be2c3d353c", "0b561f3d61f5293c2300473d1f75083d", "response_spectrum", "6f669258d1a0643f14ded1688b33903fd6bc3ea1f272b93f", "1c04fa00f86e773f8ad4a23c9467b23f7c294f5aeee8ec3f90c8a3b078fd7c3f66e7f75ecfc4963fff4fbbcbefe1b13f", "9106253b609c813c9d97cb3d", "c077bb3ba23c933d7347673f90ebe73b5126b63c5e0f8f3d", "response_spectrum_total", "009437c30710943fb8e44d11bea6ba3f", "9f8b3d504da1a83f8a926e3bd697f03f42a73565d021b13fd871c60cce69be3f", "4080a03ce835d53d", "6c0a453db2be843f7e0e893d804ef33d", "constant_ductility_spectrum", "92b16b0ea7ccba3f6d87f51609b9653f000000000000f03f", "104eafdbde7ac03f133c241460b74a3f07bd0f820e9ff83f8cd48fc95a5d913f35647c9989265c3fb48abf3ea7fefb3f", "3465d63d44c82d3b0000803f", "f8d6033e02bb553a71f8c43fdcea8a3c5534e13a35f5df3f", "step_response", "c0906197c946943fd543a82b542dd93f", "4dece0145f05f33ff0bc29332373fc3f", "6036a23ca26ac93e", "f92a983f1899e33f", "rectangular_pulse_response", "c0906197c946943fd543a82b542dd93f", "cec0f2c0023feb3f40fd62e17316c9bf", "6036a23ca26ac93e", "16f8593f98b348be", "ramp_step_response", "c0791288d11d5b3fc0f439fd7b58a93f", "354aab0400a9e83f80b897b861070140", "40eed83a00c44a3d", "fe47453f0f3b0840", "half_sine_pulse_response", "78513af9efa5743f3611184839e6c23f", "d6d164691dcbe13fd0c4930eb8a0c2bf", "802fa53bc631173e", "eb580e3fbc0515be", "triangular_pulse_response", "c0791288d11d6b3fc0f439fd7b58b93f", "f833320ddf0fdc3f60d8b7e952eebdbf", "40ee583b00c4ca3d", "fb7ee03e4872efbd", "ductility_demand", "22b0031bf694d73f", "6be06db481e6e13f", "afa7bc3e", "0f340f3f", "yield_strength_for_ductility", "822636af91dd923f", "0891decf8a8c903f", "8cec963c", "4e64843c"]
+CASES = list(zip(*[iter(BITS)] * 5, strict=True))
 
 
 def inputs(name: str, case: int) -> dict:
@@ -166,7 +69,7 @@ def inputs(name: str, case: int) -> dict:
 @pytest.mark.parametrize("precision", [0, 1])
 def test_core_bits(row: tuple, case: int, precision: int) -> None:
     """Given two valid inputs, when each twin runs, then match direct core bits."""
-    name, expected = row
+    name, *expected = row
     params = inspect.signature(getattr(dynamics, name)).parameters
     values = inputs(name, case)
     result = getattr(dynamics, name + ("_f32" if precision else ""))(
@@ -175,8 +78,8 @@ def test_core_bits(row: tuple, case: int, precision: int) -> None:
     result = values["out"] if "out" in params else result
     result = result if isinstance(result, (tuple, list)) else [result]
     packed = "<f" if precision else "<d"
-    actual = [int.from_bytes(struct.pack(packed, value), "little") for value in result]
-    wanted = [int(value, 16) for value in expected.split("/")[2 * precision + case].split()]
+    actual = "".join(struct.pack(packed, value).hex() for value in result)
+    wanted = expected[2 * precision + case]
     if actual != wanted:
         pytest.fail(f"{name}: {actual!r} != {wanted!r}")
 
