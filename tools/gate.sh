@@ -208,4 +208,64 @@ else
   echo "SKIPPED: pytest is not installed; Python package tests"
 fi
 
+PATH="$PATH:$HOME/perl5/bin"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort)
+step "Perl: perl -c and podchecker (perl/)"
+for f in $PERL_FILES; do
+  if [[ "$f" == *.t ]] && ! perl -MTest2::V0 -e1 2>/dev/null; then
+    echo "SKIPPED: Test2::V0 is not installed; perl -c $f"
+  else
+    perl -Iperl/lib -c "$f"
+  fi
+  case "$f" in
+    *.pm)
+      if pod_output=$(podchecker -warnings -warnings "$f" 2>&1); then
+        printf '%s\n' "$pod_output"
+        if printf '%s\n' "$pod_output" | grep -Eq '^\*\*\* (ERROR|WARNING)'; then exit 1; fi
+      else
+        printf '%s\n' "$pod_output"
+        exit 1
+      fi
+      ;;
+  esac
+done
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+python3 -I - <<'PERL_CRITIC_CHECK'
+from pathlib import Path
+import re
+
+exception = re.compile(
+    r"##\s*no\s+critic\s+\(\s*[A-Za-z]\w*(?:::\w+)+"
+    r"(?:\s*,\s*[A-Za-z]\w*(?:::\w+)+)*\s*\)\s+--\s+\S.*$"
+)
+for path in sorted(Path("perl").rglob("*")):
+    if not path.is_file():
+        continue
+    for number, line in enumerate(path.read_text().splitlines(), 1):
+        if re.search(r"##\s*no\s+critic\b", line) and not exception.search(line):
+            raise SystemExit(f"{path}:{number}: no critic needs a named policy and -- reason")
+PERL_CRITIC_CHECK
+if have perlcritic; then perlcritic --profile perl/.perlcriticrc $PERL_FILES; fi
+
+step "Perl: perltidy -st shows no change"
+if have perltidy; then
+  for f in $PERL_FILES; do
+    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+  done
+fi
+
+step "Perl: tests under prove"
+if ! perl -MFFI::Platypus=2.00 -e1; then
+  echo "SKIPPED: FFI::Platypus 2.00 is not installed; Perl tests"
+elif ! perl -MTest2::V0 -e1; then
+  echo "SKIPPED: Test2::V0 is not installed; Perl tests"
+else
+  cargo build --offline --locked $J --release -p ricemath-dynamics-capi
+  mkdir -p target/perl
+  cargo run --offline --locked $J --quiet -p ricemath-dynamics-wasm --example fixture_results > target/perl/fixture_results.tsv
+  RICEMATH_DYNAMICS_LIB="$PWD/target/release/libricemath_dynamics_capi.so" RICEMATH_DYNAMICS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+fi
+
 printf '\nGATE GREEN\n'
