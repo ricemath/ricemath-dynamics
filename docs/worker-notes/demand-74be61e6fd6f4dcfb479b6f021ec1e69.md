@@ -3,3 +3,5 @@ Read the repository plan and provenance rules before changing implementation fil
 Apply the smallest required fix, preserve acceptance coverage, and run focused Python checks plus the project gate.
 The retained tests/__init__.py resolves the earlier namespace finding; all 93 Python tests pass in 0.21 s, Ruff lint/format pass, and refurb python exits 0 with no findings. No source fix is needed so far; the full project gate is running.
 The first gate run passed Rust/C checks, then staticcheck could not write its default cache under the read-only home directory. Rerun the unchanged gate with XDG_CACHE_HOME redirected to writable /tmp.
+Rerun continues through the full Rust suite with no failures; targeted Refurb also exits 0. Preserve the implementation and wait for remaining language binding checks.
+With the writable cache, Go lint reports zero issues and the gate has reached Go race tests and benchmarks; no implementation changes are required.
