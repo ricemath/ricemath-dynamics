@@ -123,6 +123,11 @@ The stateless C library `capi/` exposes the functions listed in [docs/c-api.md](
 It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
 The C library is not published.
 
+## JavaScript and WebAssembly
+
+The private JavaScript package in `wasm/js/` calls the WebAssembly module in f64 and f32; it is not published.
+See [docs/wasm.md](docs/wasm.md) for build commands, Node usage, rules and an example whose output the gate checks.
+
 ## Citations and licence
 
 [The specs](spec/) record these method citations with `read: none` and `locator: missing` (no source text was read):
