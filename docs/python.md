@@ -74,7 +74,7 @@ All functions with explicit output buffers return `None`; scalar functions retur
 | `newmark_mdof`, `newmark_mdof_f32` | `newmark_mdof`, `newmark_mdof_f32` | out: 3 scalars per scalar load; work: newmark_mdof_work_len(n) |
 | `piecewise_exact`, `piecewise_exact_f32` | `piecewise_exact`, `piecewise_exact_f32` | out: 3h (u, v, a) |
 | `piecewise_peak`, `piecewise_peak_f32` | `piecewise_peak`, `piecewise_peak_f32` | float sampled absolute displacement peak |
-| `energy_history`, `energy_history_f32` | `energy_history`, `energy_history_f32` | out: 4h (input, kinetic, damping, strain energy) |
+| `energy_history`, `energy_history_f32` | `energy_history`, `energy_history_f32` | out: 4h (kinetic, damping, strain, input energy) |
 | `input_energy_spectrum`, `input_energy_spectrum_f32` | `input_energy_spectrum`, `input_energy_spectrum_f32` | out: 2q (maximum input energy, equivalent velocity sqrt(2*maximum energy)) |
 | `participation`, `participation_f32` | `participation`, `participation_f32` | tuple (gamma, effective_mass) |
 | `srss`, `srss_f32` | `srss`, `srss_f32` | float combined peak |
