@@ -1,9 +1,8 @@
 # Copyright (C) 2026 Kevin J. Rice
 """Structural dynamics through the repository's native C library."""
 
-from ._errors import ERRORS, DynamicsError, ErrorKind
 from ._functions import EXPORTS, MdofMatrices, ModalBasis, Sdof
-from ._native import LIB, LibraryNotFoundError
+from ._native import ERRORS, LIB, DynamicsError, ErrorKind, LibraryNotFoundError
 
 __version__ = LIB.rm_dynamics_version().decode()
 globals().update(EXPORTS)
