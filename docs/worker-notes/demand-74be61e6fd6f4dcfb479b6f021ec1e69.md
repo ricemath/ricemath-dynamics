@@ -5,3 +5,4 @@ Run focused Python validation and the full project gate; report the results.
 Reproduced both INP001 findings; added python/tests/__init__.py as the minimal package-marker fix without changing lint settings or existing tests.
 Ruff lint and format now pass. Initial pytest collection needed the unbuilt release C library; built it offline with two jobs and reran the Python suite.
 All 93 Python tests passed in 0.26 seconds; full gate has passed fixture/spec checks, formatting, clippy and language lint stages and is compiling the Rust test suites.
+Full gate passed the standard Rust suites and 44 doctests; the no_std test build is underway. The only functional fix remains the Python test package marker.
