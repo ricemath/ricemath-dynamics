@@ -1,3 +1,4 @@
+#<<<
 package main;
 use 5.020;
 use strict;
@@ -6,14 +7,12 @@ use Test2::V0;
 use Carp                     qw(croak);
 use FindBin                  qw($Bin);
 use Math::RiceMath::Dynamics ();
-
 # Given the public API, when loaded, then every requested precision is exported.
 my @names = qw(free_response central_difference rayleigh_coefficients rayleigh_ratio
     zeta_from_decay zeta_from_half_power rayleigh_damping_matrix modal_damping_matrix
     modal_damping_ratios harmonic_response resonance_peak modes_work_len modes newmark
     newmark_bilinear newmark_mdof_work_len newmark_mdof piecewise_exact piecewise_peak
     energy_history input_energy_spectrum);
-
 # Given no library at the override, when called, then the loader names both paths.
 {
     local $ENV{RICEMATH_DYNAMICS_LIB} = "$Bin/missing-library";
@@ -44,11 +43,8 @@ sys dt p:rest;sys dt p;;;
 sys dt ag:rest;sys dt ag out;;out:ag4;out
 dt zeta np periods:np ag:rest;ag dt zeta periods out;;out:periods2;out
 RECIPES
-
 sub size_of {
-    my ( $shape, $v, $a ) = @_;
-    my $n     = $v->{n} // 0;
-    my %sizes = (
+    my ( $shape, $v, $a ) = @_; my $n     = $v->{n} // 0; my %sizes = (
         pair  => 2,
         n     => $n,
         nn    => $n * $n,
@@ -61,10 +57,8 @@ sub size_of {
     my ( $key, $factor ) = $shape =~ /([a-z]+)([0-9])/xms;
     return $factor * @{ $v->{$key} };
 }
-
 sub adapt {
-    my ( $id, $a ) = @_;
-    my ( $read, $public, $fields, $outputs, $returned ) = @{ $recipes[$id] };
+    my ( $id, $a ) = @_; my ( $read, $public, $fields, $outputs, $returned ) = @{ $recipes[$id] };
     my %v;
     for my $token ( split /[ ]/xms, $read ) {
         my ( $key, $shape ) = split /:/xms, $token;
@@ -85,20 +79,17 @@ sub adapt {
         [ split /[ ]/xms, $fields ]
     );
 }
-
 # Given direct Rust results from one gate run, when both precisions run, then bits agree.
 # This stream is made by wasm/examples/fixture_results.rs, calling the Rust core.
 my $path = $ENV{RICEMATH_DYNAMICS_RESULTS} // "$Bin/../../target/perl/fixture_results.tsv";
 my %seen;
-
 sub check_row {
     my ($line) = @_;
     chomp $line;
     my ( $tag, $precision, $id, $label, $input, $expected, $status ) = split /\t/xms, $line;
     return if $tag ne 'R' || $id > 20 || $status || ( $seen{"$id:$precision"} // 0 ) >= 2;
     my @a = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $input;
-    my ( $args, $out, $fields ) = adapt( $id, \@a );
-    my $function
+    my ( $args, $out, $fields ) = adapt( $id, \@a ); my $function
         = Math::RiceMath::Dynamics->can( $names[$id] . ( $precision eq 'f32' ? '_f32' : q{} ) );
     my $value = $function->( @{$args} );
     my @got   = @{$out} ? map { @{$_} } @{$out} : @{$fields} ? @{$value}{ @{$fields} } : ($value);
@@ -108,7 +99,6 @@ sub check_row {
     ++$seen{"$id:$precision"};
     return;
 }
-
 sub replay {
     open my $results, '<', $path or croak "Cannot open Rust results $path: $!";
     while ( my $line = <$results> ) { check_row($line) }
@@ -116,7 +106,6 @@ sub replay {
     return;
 }
 replay();
-
 # Work counts at n=1: independently evaluated by the Rust helpers in a native run.
 for my $id ( 11, 15 ) {
     for my $precision (qw(f64 f32)) {
@@ -131,7 +120,6 @@ for my $id ( 0 .. 20 ) {
         is( $seen{"$id:$precision"}, 2, "$names[$id] $precision has two valid inputs" );
     }
 }
-
 # Given invalid inputs in each module, when called, then C classes and details survive.
 sub errors {
     my @cases = split /\n/xms, <<'ERRORS';
@@ -171,3 +159,4 @@ for my $name (@Math::RiceMath::Dynamics::EXPORT_OK) {
 }
 done_testing;
 1;
+#>>>

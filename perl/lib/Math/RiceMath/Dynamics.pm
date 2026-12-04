@@ -7,27 +7,27 @@ use Math::RiceMath::Dynamics::FFI;
 our $VERSION = '0.1.0';
 our @EXPORT_OK;
 my @functions = map { [ split /;/xms, $_, -1 ] } split /\n/xms, <<'FUNCTIONS';
-free_response;sys u0 v0 t;sys u0 v0 t result:result;u v a
-central_difference;sys dt p init out;sys dt p:p #p init:pair out:p3;
-rayleigh_coefficients;omega_i omega_j zeta_i zeta_j;omega_i omega_j zeta_i zeta_j result:result;a0 a1
-rayleigh_ratio;a0 a1 omega;a0 a1 omega result:result;value
-zeta_from_decay;u_first u_last cycles;u_first u_last cycles result:result;value
-zeta_from_half_power;f1 f2;f1 f2 result:result;value
-rayleigh_damping_matrix;a0 a1 m k n c;a0 a1 m:nn k:nn n c:nn;
-modal_damping_matrix;m phi omega2 zeta n work c;m:nn phi:nn omega2:n zeta:n n work:nn c:nn;
-modal_damping_ratios;c phi omega2 n zeta;c:nn phi:nn omega2:n n zeta:n;
-harmonic_response;zeta r;zeta r result:result;rd phase rv ra tr
-resonance_peak;zeta;zeta result:result;r_peak rd_peak
+free_response;sys u0 v0 t;sys u0 v0 t +result:result;u v a
+central_difference;sys dt p init out;sys dt p:p #p init:pair +out:p3;
+rayleigh_coefficients;omega_i omega_j zeta_i zeta_j;omega_i omega_j zeta_i zeta_j +result:result;a0 a1
+rayleigh_ratio;a0 a1 omega;a0 a1 omega +result:result;value
+zeta_from_decay;u_first u_last cycles;u_first u_last cycles +result:result;value
+zeta_from_half_power;f1 f2;f1 f2 +result:result;value
+rayleigh_damping_matrix;a0 a1 m k n c;a0 a1 m:nn k:nn n +c:nn;
+modal_damping_matrix;m phi omega2 zeta n work c;m:nn phi:nn omega2:n zeta:n n +work:nn +c:nn;
+modal_damping_ratios;c phi omega2 n zeta;c:nn phi:nn omega2:n n +zeta:n;
+harmonic_response;zeta r;zeta r +result:result;rd phase rv ra tr
+resonance_peak;zeta;zeta +result:result;r_peak rd_peak
 modes_work_len;n;n;value
-modes;k m n omega2 phi work;k:nn m:nn n omega2:n phi:nn work:modes;
-newmark;sys gamma beta dt p init out;sys gamma beta dt p:p #p init:pair out:p3;
-newmark_bilinear;sys yield_force hardening dt p out;sys yield_force hardening dt p:p #p out:p4;
+modes;k m n omega2 phi work;k:nn m:nn n +omega2:n +phi:nn +work:modes;
+newmark;sys gamma beta dt p init out;sys gamma beta dt p:p #p init:pair +out:p3;
+newmark_bilinear;sys yield_force hardening dt p out;sys yield_force hardening dt p:p #p +out:p4;
 newmark_mdof_work_len;n;n;value
-newmark_mdof;matrices n dt p init work out;m:nn c:nn k:nn n dt p:p #p u0:n v0:n work:mdof out:p3;
-piecewise_exact;sys dt p init out;sys dt p:p #p init:pair out:p3;
-piecewise_peak;sys dt p;sys dt p:p #p result:result;value
-energy_history;sys dt ag out;sys dt ag:ag #ag out:ag4;
-input_energy_spectrum;ag dt zeta periods out;ag:ag #ag dt zeta periods:periods #periods out:periods2;
+newmark_mdof;matrices n dt p init work out;m:nn c:nn k:nn n dt p:p #p u0:n v0:n +work:mdof +out:p3;
+piecewise_exact;sys dt p init out;sys dt p:p #p init:pair +out:p3;
+piecewise_peak;sys dt p;sys dt p:p #p +result:result;value
+energy_history;sys dt ag out;sys dt ag:ag #ag +out:ag4;
+input_energy_spectrum;ag dt zeta periods out;ag:ag #ag dt zeta periods:periods #periods +out:periods2;
 FUNCTIONS
 
 for my $row (@functions) {
