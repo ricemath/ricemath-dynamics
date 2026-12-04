@@ -216,7 +216,8 @@ def call_arguments(row: Row) -> tuple[Callable, dict, list[str]]:
         else:
             values[name] = args[offset : offset + count] if size else args[offset]
         offset += count
-    require(offset == len(args), f"Unused arguments: {row.label}")
+    # Core errors return before the wire dispatcher checks unused arguments.
+    require(row.status != 0 or offset == len(args), f"Unused arguments: {row.label}")
     outputs = []
     for descriptor in buffers.split():
         name, size = descriptor.split(":")
