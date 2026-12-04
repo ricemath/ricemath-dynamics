@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 import ricemath_dynamics as dynamics
+
 from .test_replay import require
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -25,7 +26,7 @@ def test_example_matches_python_and_c_docs() -> None:
     document = (ROOT / "docs/python.md").read_text(encoding="utf-8")
     expected = expected_output(document, "python/examples/example.py")
     result = subprocess.run(
-        [sys.executable, str(ROOT / "python/examples/example.py")],
+        [sys.executable, "python/examples/example.py"],
         cwd=ROOT,
         check=True,
         capture_output=True,

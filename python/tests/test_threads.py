@@ -6,7 +6,10 @@ from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
 
 import ricemath_dynamics as dynamics
+
 from .test_replay import CALLS, Row, call_arguments, read_results, require
+
+TIME_LIMIT = 20
 
 
 def snapshot(row: Row) -> tuple:
@@ -40,4 +43,4 @@ def test_threads_equal_serial_bits() -> None:
             row = rows[index % len(rows)]
             require(actual == serial[index % len(rows)], f"Concurrent mismatch: {row}")
     elapsed = monotonic() - started
-    require(elapsed < 20, f"Concurrent replay took {elapsed:.3f} s (limit 20 s)")
+    require(elapsed < TIME_LIMIT, f"Concurrent replay took {elapsed:.3f} s (limit 20 s)")
