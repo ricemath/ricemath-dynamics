@@ -4,3 +4,4 @@ I will verify the targeted mutations and run tools/gate.sh before handing in the
 Initial mutation sweep is running (909 mutations); identified workspace-sign observability and diagonal averaging overflow as test targets.
 Added focused tests for workspace sign, diagonal overflow, exact yield and both resonance-guard arithmetic mutations; the division mutation exposes a pre-existing underflow false positive.
 Focused regression suite passes (6 tests, 0.09 s); checking lint and mutation throughput before the final sweep.
+Interrupted the 909-mutation sweep after observing rebuilds up to 80 s; validating the eight reported mutations with an exact filter and capped build concurrency.
