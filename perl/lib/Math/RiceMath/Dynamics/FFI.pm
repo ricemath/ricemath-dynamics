@@ -80,7 +80,9 @@ sub binding {
         }
         my $n    = $v{n} // 0;
         my %size = (n=>$n, nn=>$n*$n, modes=>3*$n*$n, mdof=>2*$n*$n+2*$n, pair=>2, n2=>2*$n);
-        for my $key (qw(p ag periods r omega)) { $size{$key} = scalar @{ $v{$key} // [] } }
+        for my $key (qw(p ag periods r omega)) {
+            $size{$key} = ref $v{$key} eq 'ARRAY' ? scalar @{ $v{$key} } : 0;
+        }
         $size{p3}       = 3 * $size{p};
         $size{p4}       = 4 * $size{p};
         $size{ag3}      = 3 * $size{ag};
