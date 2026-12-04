@@ -1,9 +1,8 @@
 //! Emit native call results for every fixture operation expressible by the call protocol.
-use core::ffi::CStr;
 use ricemath_dynamics::Float;
 use ricemath_dynamics_wasm::{FUNCTION_NAMES, Fault, call};
 use std::io::{self, Write};
-type ResultOf<T> = Result<T, Box<dyn std::error::Error>>;
+type ResultOf<T> = Result<T, Box<dyn core::error::Error>>;
 const RECORDS: &str = include_str!("../../tests/fixtures/records.tsv");
 macro_rules! tables {
     ($($name:literal),*) => { [$(($name, include_str!(concat!("../../tests/", $name)))),*] };
@@ -20,7 +19,7 @@ const TABLES: [(&str, &str); 20] = tables![
     "data/pulse_shapes.tsv", "data/pulse_shapes_f32.tsv",
     "data/spectrum_total.tsv", "data/spectrum_total_f32.tsv"
 ];
-fn at<'a, T>(s: &'a [T], i: usize) -> ResultOf<&'a T> {
+fn at<T>(s: &[T], i: usize) -> ResultOf<&T> {
     s.get(i).ok_or_else(|| format!("missing item {i}").into())
 }
 fn tail(s: &[f64], i: usize) -> &[f64] { s.get(i..).unwrap_or_default() }
