@@ -5,3 +5,4 @@ I will run focused tests and the declared project gate before handing back the w
 The merged tests contain an unverified 25/25 claim and duplicate the bisection formula; cargo-mutants is installed, so I am checking the claim and replacing that duplicate with observable convergence checks.
 The initial five focused tests passed; mutation baseline failed because /tmp filled, and subsequent sandbox commands cannot start. I am attempting scratch relocation within target/.
 Scratch relocation succeeded. Replaced the copied inverse algorithm with an exact single-step crossing test for f32/f64, added required fixture replay, and all six focused tests pass in 0.08 seconds; full spectrum mutation run is building.
+Focused clippy passes with warnings denied; production source has no diff. Started the complete project gate while the relocated full mutation run proceeds.
