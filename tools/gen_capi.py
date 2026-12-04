@@ -13,7 +13,7 @@ PARAMS = {
     "real": "{r} {a}", "count": "uint32_t {a}", "len": "size_t {a}",
     "sdof_in": "const rm_dynamics_sdof{s} *{a}", "slice": "const {r} *{a}",
     "pair_in": "const {r} {a}[2]", "real_out": "{r} *{a}",
-    "slice_out": "{r} *{a}", "rows_out": "{r} *{a}", "pair_out": "{r} {a}[2]",
+    "slice_out": "{r} *{a}", "rows_out": "{r} *{a}", "quads_out": "{r} *{a}", "pair_out": "{r} {a}[2]",
 }
 OUTPUTS = {
     "real": "{r} *out", "pair": "{r} out[2]", "triple": "{r} out[3]",
@@ -25,6 +25,7 @@ FIELDS = {"T": "{r} {a}", "i32": "int32_t {a}", "u32": "uint32_t {a}",
           "u64": "uint64_t {a}", "f64": "double {a}",
           "[c_char; 32]": "char {a}[32]", "[c_char; 128]": "char {a}[128]"}
 FIXED = {
+    "rm_dynamics_newmark_mdof_work_len": "size_t rm_dynamics_newmark_mdof_work_len(size_t n);",
     "rm_dynamics_modes_work_len": "size_t rm_dynamics_modes_work_len(size_t n);",
     "rm_dynamics_error_kind": "int32_t rm_dynamics_error_kind(int32_t code);",
     "rm_dynamics_error_kind_name": "const char *rm_dynamics_error_kind_name(int32_t code);",
