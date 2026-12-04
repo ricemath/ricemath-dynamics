@@ -6,3 +6,4 @@ Read the plan, native wrapper, replay helpers and C example; added tests first a
 The example runs with output identical to the C document; initial test collection exposed package-relative helper imports, corrected before the documentation checks.
 Added the Python guide and API tables plus the three requested index entries; recorded example output from an actual run, and resolved strict lint import, subprocess and script-layout findings.
 Strict Python lint and formatting now pass. The full gate stops before tests because thumbv7em-none-eabihf is not installed; continue focused checks without changing gate prerequisites.
+Verified numerical output layouts against Rust docs and corrected energy/spectrum descriptions. All Python checks except the still-running thread test have completed successfully so far; Rust documentation examples are also being checked.
