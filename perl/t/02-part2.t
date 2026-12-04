@@ -13,6 +13,8 @@ my @names = qw(free_response central_difference rayleigh_coefficients rayleigh_r
     modal_damping_ratios harmonic_response resonance_peak modes_work_len modes newmark
     newmark_bilinear newmark_mdof_work_len newmark_mdof piecewise_exact piecewise_peak
     energy_history input_energy_spectrum);
+is([sort @Math::RiceMath::Dynamics::EXPORT_OK],
+    [sort map {($_, "${_}_f32")} @names], 'complete export table');
 # Given no library at the override, when called, then the loader names both paths.
 {
     local $ENV{RICEMATH_DYNAMICS_LIB} = "$Bin/missing-library";
@@ -150,6 +152,11 @@ ERRORS
     return;
 }
 errors();
+my $short = dies { Math::RiceMath::Dynamics::rayleigh_damping_matrix(1,1,[1],[1],1,[]) };
+is([$short->expected, $short->found, $short->index], [1,0,undef], 'short buffer presence bits');
+my $null = dies { Math::RiceMath::Dynamics::free_response(undef,1,0,0) };
+isa_ok($null, ['Math::RiceMath::Dynamics::Error::NullPointer']);
+is([$null->status, $null->kind_name, $null->field], [261,'null_pointer','sys'], 'null detail');
 open my $pod, '<', "$Bin/../lib/Math/RiceMath/Dynamics.pm" or croak "Cannot open POD: $!";
 my $text = do { local $/ = undef; <$pod> };
 close $pod or croak "Cannot close POD: $!";
