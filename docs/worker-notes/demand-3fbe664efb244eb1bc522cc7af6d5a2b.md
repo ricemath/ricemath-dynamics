@@ -13,3 +13,4 @@ Gate passed no_std host tests, documentation, microcontroller builds, generated 
 Gate stopped on Staticcheck cache writes to a read-only home cache. Rerunning with XDG_CACHE_HOME, STATICCHECK_CACHE and GOLANGCI_LINT_CACHE inside target/cache; this changes only process environment and build artifacts.
 Gate rerun is progressing with writable tool caches; repeated Rust and lint stages remain green. Native replay count and Python timing are recorded above for the launcher commit message.
 Writable cache configuration resolved the gate failure: Staticcheck and GolangCI passed with 0 issues. Go race tests are in progress; inherited source remains unchanged.
+Go race tests and one-shot benchmarks passed. Gate is building Go cross targets before WebAssembly and Python; continuing the declared gate without source edits.
