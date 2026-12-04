@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- C library `capi/` (stateless, static and shared library, `no_std` static library, generated header `capi/include/ricemath_dynamics.h`, caller-owned error details, the functions listed in `docs/c-api.md` in f64 and f32, not published).
+
 ## 0.1.0 (not yet published)
 
 - Shared API: sealed `Float` for f32/f64 through libm, `Error`, `Sdof` constructors and helpers,

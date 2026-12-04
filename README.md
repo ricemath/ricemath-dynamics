@@ -117,6 +117,12 @@ Route X uses scipy/numpy float64 as a coarse check; route P tests mathematical p
 The report's `worst` is route O error divided by `eps * scale`, not relative error; each fixture supplies its own `k` for the bound `|y - o| <= k * eps * scale`.
 These are fixture measurements, not accuracy guarantees for every input; the report does not count route S or P checks.
 
+## C library
+
+The stateless C library `capi/` exposes the functions listed in [docs/c-api.md](docs/c-api.md) with the bits of the Rust result and builds without `std`.
+It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
+The C library is not published.
+
 ## Citations and licence
 
 [The specs](spec/) record these method citations with `read: none` and `locator: missing` (no source text was read):
