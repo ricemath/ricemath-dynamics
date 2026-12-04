@@ -33,6 +33,7 @@ export type Participation = Readonly<{ gamma: number; mEff: number }>;
 export type PulseState = Readonly<{ u: number; v: number }>;
 
 export interface Functions {
+  call(name: string, args: ArrayLike<Arg>): Float64Array;
   freeResponse(omega: Arg, zeta: Arg, u0: Arg, v0: Arg, t: Arg): FreeState;
   centralDifference(omega: Arg, zeta: Arg, dt: Arg, u0: Arg, v0: Arg, p: Arg): Float64Array;
   rayleighCoefficients(omegaI: Arg, omegaJ: Arg, zetaI: Arg, zetaJ: Arg): Rayleigh;
@@ -73,9 +74,7 @@ export interface Functions {
   constantDuctilitySpectrum(dt: Arg, zeta: Arg, mu: Arg, hardening: Arg, count: Arg, periods: Arg, ag: Arg): Float64Array;
 }
 
-export interface Precision extends Functions {
-  call(name: string, args: ArrayLike<number>): Float64Array;
-}
+export type Precision = Functions;
 
 export interface Dynamics {
   readonly version: string;
