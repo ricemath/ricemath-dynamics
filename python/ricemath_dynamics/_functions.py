@@ -6,8 +6,7 @@ import inspect
 from collections.abc import Callable, Sequence
 from dataclasses import make_dataclass
 
-from ._errors import check
-from ._native import DECLARATIONS, LIB, SYSTEMS, Detail
+from ._native import DECLARATIONS, LIB, SYSTEMS, Detail, check
 
 Sdof = make_dataclass("Sdof", [("omega", float), ("zeta", float)], frozen=True)
 MdofMatrices = make_dataclass("MdofMatrices", [(p, object) for p in ("m", "c", "k")], frozen=True)
