@@ -17,7 +17,9 @@ def expected_output(document: str, example: str) -> str:
     """Extract the nonempty text block immediately after the example marker."""
     marker = f"<!-- expected output of {example} -->"
     match = re.search(re.escape(marker) + r"\s*```text\n([^`]+)```", document)
-    require(match is not None, f"Missing nonempty output block for {example}")
+    if match is None:
+        message = f"Missing nonempty output block for {example}"
+        raise AssertionError(message)
     require(match.group(1).strip(), f"Empty output block for {example}")
     return match.group(1)
 
@@ -52,4 +54,5 @@ def test_document_sections_and_public_api() -> None:
         if line.startswith("| ")
         for name in re.findall(r"`([^`]+)`", line.split("|", 2)[1])
     }
-    require(set(dynamics.__all__) == names, f"API table differs: {set(dynamics.__all__) ^ names}")
+    exports = set(vars(dynamics)["__all__"])
+    require(exports == names, f"API table differs: {exports ^ names}")
