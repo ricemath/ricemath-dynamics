@@ -304,4 +304,5 @@ def test_results_environment_required() -> None:
         except AssertionError as error:
             require("RICEMATH_DYNAMICS_RESULTS" in str(error), str(error))
         else:
-            require(False, "Missing RICEMATH_DYNAMICS_RESULTS must fail")
+            message = "Missing RICEMATH_DYNAMICS_RESULTS must fail"
+            raise AssertionError(message)
