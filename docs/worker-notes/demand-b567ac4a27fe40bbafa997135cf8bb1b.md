@@ -6,3 +6,5 @@ Read the C ABI and existing table-driven wrappers; the native Rust result emitte
 Found an existing exact export-list assertion that needs owner approval for a one-line scope extension; implementation work can proceed independently.
 Wrote part-3 replay tests before wrappers and ran prove on the base; it fails as required because the requested functions are absent.
 All wrappers are written. First focused run matched every result but found only one distinct total-spectrum input in the existing Rust stream; added generated bits from a separate direct Rust core run for a second input.
+Focused checks match Rust values and error fields; generating the supplementary Rust row required locating the build output in Cargo artifact directories.
+The 17 functions now have two distinct inputs per precision; part-3 tests pass. The gate is running; the prior part-2 export-table assertion is the known remaining scope conflict.
