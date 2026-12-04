@@ -1,12 +1,15 @@
 # Copyright (C) 2026 Kevin J. Rice
-"""Typed public modal, pulse and spectrum bindings."""
 
 from collections.abc import MutableSequence, Sequence
 from dataclasses import dataclass
+from typing import TypeAlias
 
 from ._errors import DynamicsError as DynamicsError
 from ._errors import ErrorKind as ErrorKind
 from ._native import LibraryNotFoundError as LibraryNotFoundError
+
+_In: TypeAlias = Sequence[float]
+_Out: TypeAlias = MutableSequence[float]
 
 @dataclass(frozen=True)
 class Sdof:
@@ -15,122 +18,114 @@ class Sdof:
 
 @dataclass(frozen=True)
 class MdofMatrices:
-    m: Sequence[float]
-    c: Sequence[float]
-    k: Sequence[float]
+    m: _In
+    c: _In
+    k: _In
 
 @dataclass(frozen=True)
 class ModalBasis:
-    omega2: Sequence[float]
-    phi: Sequence[float]
+    omega2: _In
+    phi: _In
     n: int
-    gamma: Sequence[float]
+    gamma: _In
 
 __version__: str
 
-def participation(
-    m: Sequence[float], n: int, phi: Sequence[float], iota: Sequence[float]
-) -> tuple[float, float]: ...
-def participation_f32(
-    m: Sequence[float], n: int, phi: Sequence[float], iota: Sequence[float]
-) -> tuple[float, float]: ...
-def srss(r: Sequence[float]) -> float: ...
-def srss_f32(r: Sequence[float]) -> float: ...
+def participation(m: _In, n: int, phi: _In, iota: _In) -> tuple[float, float]: ...
+def participation_f32(m: _In, n: int, phi: _In, iota: _In) -> tuple[float, float]: ...
+def srss(r: _In) -> float: ...
+def srss_f32(r: _In) -> float: ...
 def cqc_correlation(beta: float, zeta: float) -> float: ...
 def cqc_correlation_f32(beta: float, zeta: float) -> float: ...
-def cqc(r: Sequence[float], omega: Sequence[float], zeta: float) -> float: ...
-def cqc_f32(r: Sequence[float], omega: Sequence[float], zeta: float) -> float: ...
+def cqc(r: _In, omega: _In, zeta: float) -> float: ...
+def cqc_f32(r: _In, omega: _In, zeta: float) -> float: ...
 def modal_time_history(
     basis: ModalBasis,
     zeta: float,
-    ag: Sequence[float],
+    ag: _In,
     dt: float,
     dof: int,
-    work: MutableSequence[float],
-    out: MutableSequence[float],
+    work: _Out,
+    out: _Out,
 ) -> None: ...
 def modal_time_history_f32(
     basis: ModalBasis,
     zeta: float,
-    ag: Sequence[float],
+    ag: _In,
     dt: float,
     dof: int,
-    work: MutableSequence[float],
-    out: MutableSequence[float],
+    work: _Out,
+    out: _Out,
 ) -> None: ...
 def modal_force_frf(
-    omega2: Sequence[float],
-    phi: Sequence[float],
+    omega2: _In,
+    phi: _In,
     n: int,
     zeta: float,
-    force: Sequence[float],
+    force: _In,
     w: float,
-    out: MutableSequence[float],
+    out: _Out,
 ) -> None: ...
 def modal_force_frf_f32(
-    omega2: Sequence[float],
-    phi: Sequence[float],
+    omega2: _In,
+    phi: _In,
     n: int,
     zeta: float,
-    force: Sequence[float],
+    force: _In,
     w: float,
-    out: MutableSequence[float],
+    out: _Out,
 ) -> None: ...
-def modal_ground_frf(
-    basis: ModalBasis, zeta: float, w: float, out: MutableSequence[float]
-) -> None: ...
-def modal_ground_frf_f32(
-    basis: ModalBasis, zeta: float, w: float, out: MutableSequence[float]
-) -> None: ...
+def modal_ground_frf(basis: ModalBasis, zeta: float, w: float, out: _Out) -> None: ...
+def modal_ground_frf_f32(basis: ModalBasis, zeta: float, w: float, out: _Out) -> None: ...
 def response_spectrum(
-    ag: Sequence[float],
+    ag: _In,
     dt: float,
     zeta: float,
-    periods: Sequence[float],
-    out: MutableSequence[float],
+    periods: _In,
+    out: _Out,
 ) -> None: ...
 def response_spectrum_f32(
-    ag: Sequence[float],
+    ag: _In,
     dt: float,
     zeta: float,
-    periods: Sequence[float],
-    out: MutableSequence[float],
+    periods: _In,
+    out: _Out,
 ) -> None: ...
 def response_spectrum_total(
-    ag: Sequence[float],
+    ag: _In,
     dt: float,
     zeta: float,
-    periods: Sequence[float],
-    work: MutableSequence[float],
-    out: MutableSequence[float],
+    periods: _In,
+    work: _Out,
+    out: _Out,
 ) -> None: ...
 def response_spectrum_total_f32(
-    ag: Sequence[float],
+    ag: _In,
     dt: float,
     zeta: float,
-    periods: Sequence[float],
-    work: MutableSequence[float],
-    out: MutableSequence[float],
+    periods: _In,
+    work: _Out,
+    out: _Out,
 ) -> None: ...
 def constant_ductility_spectrum(
-    ag: Sequence[float],
+    ag: _In,
     dt: float,
     zeta: float,
     mu: float,
     hardening: float,
-    periods: Sequence[float],
-    work: MutableSequence[float],
-    out: MutableSequence[float],
+    periods: _In,
+    work: _Out,
+    out: _Out,
 ) -> None: ...
 def constant_ductility_spectrum_f32(
-    ag: Sequence[float],
+    ag: _In,
     dt: float,
     zeta: float,
     mu: float,
     hardening: float,
-    periods: Sequence[float],
-    work: MutableSequence[float],
-    out: MutableSequence[float],
+    periods: _In,
+    work: _Out,
+    out: _Out,
 ) -> None: ...
 def step_response(sys: Sdof, t: float) -> tuple[float, float]: ...
 def step_response_f32(sys: Sdof, t: float) -> tuple[float, float]: ...
@@ -147,30 +142,30 @@ def ductility_demand(
     yield_force: float,
     hardening: float,
     dt: float,
-    ag: Sequence[float],
-    work: MutableSequence[float],
+    ag: _In,
+    work: _Out,
 ) -> float: ...
 def ductility_demand_f32(
     sys: Sdof,
     yield_force: float,
     hardening: float,
     dt: float,
-    ag: Sequence[float],
-    work: MutableSequence[float],
+    ag: _In,
+    work: _Out,
 ) -> float: ...
 def yield_strength_for_ductility(
     sys: Sdof,
     mu: float,
     hardening: float,
     dt: float,
-    ag: Sequence[float],
-    work: MutableSequence[float],
+    ag: _In,
+    work: _Out,
 ) -> float: ...
 def yield_strength_for_ductility_f32(
     sys: Sdof,
     mu: float,
     hardening: float,
     dt: float,
-    ag: Sequence[float],
-    work: MutableSequence[float],
+    ag: _In,
+    work: _Out,
 ) -> float: ...
