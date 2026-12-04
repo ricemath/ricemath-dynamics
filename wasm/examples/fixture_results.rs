@@ -59,6 +59,30 @@ fn record(name: &str, n: usize, nan: bool) -> ResultOf<Vec<f64>> {
     }
     Ok(r)
 }
+fn frf(name: &str, a: &[f64]) -> ResultOf<Vec<f64>> {
+    let x = |i| at(a, i).copied();
+    let n = |i| count(x(i)?);
+    Ok(if n(0)? == 0 {
+        vec![0.0, 0.0, 0.0]
+    } else {
+        let k = n(0)?;
+        let phi_end = 3 + k + k * k;
+        let end = if name == "modal_force_frf" {
+            phi_end + 2 * k
+        } else {
+            phi_end + k
+        };
+        let input = if name == "modal_force_frf" {
+            cat(&[
+                a.get(3..phi_end).ok_or("FRF shape")?,
+                a.get(phi_end + k..end).ok_or("FRF force")?,
+            ])
+        } else {
+            a.get(3..end).ok_or("FRF basis")?.to_vec()
+        };
+        cat(&[&[x(1)?, x(2)?, x(0)?], &input])
+    })
+}
 // None means the protocol cannot express this constructor, slice length or count.
 fn arguments(
     file: &str,
@@ -84,26 +108,7 @@ fn arguments(
             _ => cat(&[&[k], g(6)?, g(3)?, g(4)?]),
         }
     } else if file.contains("modal_frf") {
-        if n(0)? == 0 {
-            vec![0.0, 0.0, 0.0]
-        } else {
-            let k = n(0)?;
-            let phi_end = 3 + k + k * k;
-            let end = if name == "modal_force_frf" {
-                phi_end + 2 * k
-            } else {
-                phi_end + k
-            };
-            let input = if name == "modal_force_frf" {
-                cat(&[
-                    a.get(3..phi_end).ok_or("FRF shape")?,
-                    a.get(phi_end + k..end).ok_or("FRF force")?,
-                ])
-            } else {
-                a.get(3..end).ok_or("FRF basis")?.to_vec()
-            };
-            cat(&[&[x(1)?, x(2)?, x(0)?], &input])
-        }
+        frf(name, &a)?
     } else if file.contains("modal_history") {
         let stored = (1..16)
             .find(|m| m * (m + 2) == a.len().saturating_sub(5))
@@ -185,6 +190,11 @@ fn emit<T: Float>(
         Err(Fault::BadCall(why)) => return Err(format!("{label}: BadCall: {why}").into()),
         Err(Fault::Core(fault)) => {
             let d = fault.detail();
+            if let Some(index) = want.strip_prefix("NotPositiveDefinite:") {
+                if d.index != index.parse::<u64>()? {
+                    return Err(format!("{label}: wrong error index").into());
+                }
+            }
             let mut field: String = d
                 .field
                 .iter()
@@ -223,8 +233,7 @@ fn emit<T: Float>(
     )?;
     Ok(())
 }
-fn run() -> ResultOf<()> {
-    let mut w = io::BufWriter::new(io::stdout().lock());
+fn run(mut w: impl Write, mut skipped_output: impl Write) -> ResultOf<()> {
     let mut total = 0;
     let mut skipped = 0;
     for (file, text) in TABLES {
@@ -253,7 +262,7 @@ fn run() -> ResultOf<()> {
                 col("record").unwrap_or("-"),
             )?
             else {
-                writeln!(io::stderr().lock(), "SKIPPED: {label} ({name})")?;
+                writeln!(skipped_output, "SKIPPED: {label} ({name})")?;
                 skipped += 1;
                 continue;
             };
@@ -284,5 +293,10 @@ fn run() -> ResultOf<()> {
     Ok(())
 }
 fn main() -> ResultOf<()> {
-    run()
+    run(io::BufWriter::new(io::stdout().lock()), io::stderr().lock())
+}
+
+#[test]
+fn fixture_rows_and_fixed_protocol_skips() -> ResultOf<()> {
+    run(io::sink(), io::sink())
 }
