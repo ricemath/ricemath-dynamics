@@ -1,0 +1,95 @@
+# Python bindings
+
+## Status
+
+The repository package `ricemath_dynamics` is not published. No wheel is built or
+provided. It uses the native C library from this checkout; it does not compile
+Rust at import time. The package has no third-party runtime dependency.
+
+## Why ctypes
+
+Python's standard-library `ctypes` calls the same C exports as a C application.
+The numerical methods remain in Rust, including f32 arithmetic and `libm`, and the
+binding copies each call's error details into a Python exception. There is no
+second Python implementation of the numerical methods.
+
+## Setup
+
+From the repository root, build the shared C library and expose the Python package:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-dynamics-capi
+PYTHONPATH=python python3 python/examples/example.py
+```
+
+By default the loader looks in `target/release/` for
+`libricemath_dynamics_capi.so` on Linux, `libricemath_dynamics_capi.dylib` on macOS,
+or `ricemath_dynamics_capi.dll` on Windows. Set `RICEMATH_DYNAMICS_LIB` to the
+shared library's path to override that location (it does not replace `PYTHONPATH`):
+
+```sh
+PYTHONPATH=python RICEMATH_DYNAMICS_LIB=/absolute/path/libricemath_dynamics_capi.so python3 python/examples/example.py
+```
+
+Use the matching platform's library. A missing or unloadable library raises
+`LibraryNotFoundError` with the requested and repository paths.
+
+## API
+
+Import with `import ricemath_dynamics as dynamics`. Unsuffixed numerical functions
+use f64. Each `_f32` function rounds inputs and computes in f32, then returns Python
+floats representing the f32 values exactly. The C column below omits the common
+`rm_dynamics_` prefix. C functions have the same precision suffix, except the
+integer work-length helpers: both Python twins call the unsuffixed C helper.
+See [the C API](c-api.md) for native signatures and validation rules, and
+[the specs](../spec/) for the mathematical definitions.
+
+Functions accept positional or named arguments with the Rust core parameter names.
+Input sequences and caller-owned mutable output/work sequences are flat scalar
+arrays. Matrices are row-major; `phi[j*n+i]` is component i of mode j. Time-history
+outputs are sample-major. Use one consistent unit system, radians, and omega in
+radians per time unit. `p` is force per unit mass; `ag` is ground acceleration.
+The counts below use n for matrix order, h for sample count and q for period count.
+All functions with explicit output buffers return `None`; scalar functions return
+`float`, vector functions return tuples, and work-length functions return `int`.
+
+| Python function (f64 / f32) | C function (f64 / f32) | Result or buffers written |
+| --- | --- | --- |
+| `free_response`, `free_response_f32` | `free_response`, `free_response_f32` | tuple (u, v, a) |
+| `central_difference`, `central_difference_f32` | `central_difference`, `central_difference_f32` | out: 3h (u, v, a) |
+| `rayleigh_coefficients`, `rayleigh_coefficients_f32` | `rayleigh_coefficients`, `rayleigh_coefficients_f32` | tuple (a0, a1) |
+| `rayleigh_ratio`, `rayleigh_ratio_f32` | `rayleigh_ratio`, `rayleigh_ratio_f32` | float damping ratio |
+| `zeta_from_decay`, `zeta_from_decay_f32` | `zeta_from_decay`, `zeta_from_decay_f32` | float damping ratio |
+| `zeta_from_half_power`, `zeta_from_half_power_f32` | `zeta_from_half_power`, `zeta_from_half_power_f32` | float damping ratio |
+| `rayleigh_damping_matrix`, `rayleigh_damping_matrix_f32` | `rayleigh_damping_matrix`, `rayleigh_damping_matrix_f32` | c: n*n |
+| `modal_damping_matrix`, `modal_damping_matrix_f32` | `modal_damping_matrix`, `modal_damping_matrix_f32` | c: n*n; work: n*n |
+| `modal_damping_ratios`, `modal_damping_ratios_f32` | `modal_damping_ratios`, `modal_damping_ratios_f32` | zeta: n |
+| `harmonic_response`, `harmonic_response_f32` | `harmonic_response`, `harmonic_response_f32` | tuple (rd, phase, rv, ra, tr) |
+| `resonance_peak`, `resonance_peak_f32` | `resonance_peak`, `resonance_peak_f32` | tuple (r_peak, rd_peak) |
+| `modes_work_len`, `modes_work_len_f32` | `modes_work_len`, `modes_work_len` | int work length (3*n*n) |
+| `modes`, `modes_f32` | `modes`, `modes_f32` | omega2: n; phi: n*n; work: 3*n*n |
+| `newmark`, `newmark_f32` | `newmark`, `newmark_f32` | out: 3h (u, v, a) |
+| `newmark_bilinear`, `newmark_bilinear_f32` | `newmark_bilinear`, `newmark_bilinear_f32` | out: 4h (u, v, a, restoring force) |
+| `newmark_mdof_work_len`, `newmark_mdof_work_len_f32` | `newmark_mdof_work_len`, `newmark_mdof_work_len` | int work length |
+| `newmark_mdof`, `newmark_mdof_f32` | `newmark_mdof`, `newmark_mdof_f32` | out: 3 scalars per scalar load; work: newmark_mdof_work_len(n) |
+| `piecewise_exact`, `piecewise_exact_f32` | `piecewise_exact`, `piecewise_exact_f32` | out: 3h (u, v, a) |
+| `piecewise_peak`, `piecewise_peak_f32` | `piecewise_peak`, `piecewise_peak_f32` | float sampled absolute displacement peak |
+| `energy_history`, `energy_history_f32` | `energy_history`, `energy_history_f32` | out: 4h (input, kinetic, damping, strain energy) |
+| `input_energy_spectrum`, `input_energy_spectrum_f32` | `input_energy_spectrum`, `input_energy_spectrum_f32` | out: 2q (final input energy, maximum input energy) |
+| `participation`, `participation_f32` | `participation`, `participation_f32` | tuple (gamma, effective_mass) |
+| `srss`, `srss_f32` | `srss`, `srss_f32` | float combined peak |
+| `cqc_correlation`, `cqc_correlation_f32` | `cqc_correlation`, `cqc_correlation_f32` | float correlation |
+| `cqc`, `cqc_f32` | `cqc`, `cqc_f32` | float combined peak |
+| `modal_time_history`, `modal_time_history_f32` | `modal_time_history`, `modal_time_history_f32` | out: h displacement at dof; work: 3h |
+| `modal_force_frf`, `modal_force_frf_f32` | `modal_force_frf`, `modal_force_frf_f32` | out: 2n interleaved real/imaginary values |
+| `modal_ground_frf`, `modal_ground_frf_f32` | `modal_ground_frf`, `modal_ground_frf_f32` | out: 2n interleaved real/imaginary values |
+| `step_response`, `step_response_f32` | `step_response`, `step_response_f32` | tuple normalized (u, v) |
+| `rectangular_pulse_response`, `rectangular_pulse_response_f32` | `rectangular_pulse_response`, `rectangular_pulse_response_f32` | tuple normalized (u, v) |
+| `ramp_step_response`, `ramp_step_response_f32` | `ramp_step_response`, `ramp_step_response_f32` | tuple normalized (u, v) |
+| `half_sine_pulse_response`, `half_sine_pulse_response_f32` | `half_sine_pulse_response`, `half_sine_pulse_response_f32` | tuple normalized (u, v) |
+| `triangular_pulse_response`, `triangular_pulse_response_f32` | `triangular_pulse_response`, `triangular_pulse_response_f32` | tuple normalized (u, v) |
+| `response_spectrum`, `response_spectrum_f32` | `response_spectrum`, `response_spectrum_f32` | out: 3q (SD, PSV, PSA) |
+| `response_spectrum_total`, `response_spectrum_total_f32` | `response_spectrum_total`, `response_spectrum_total_f32` | out: 2q (absolute acceleration, relative velocity); work: 3h |
+| `ductility_demand`, `ductility_demand_f32` | `ductility_demand`, `ductility_demand_f32` | float ductility; work: 4h |
+| `yield_strength_for_ductility`, `yield_strength_for_ductility_f32` | `yield_strength_for_ductility`, `yield_strength_for_ductility_f32` | float yield strength; work: 4h |
+| `constant_ductility_spectrum`, `constant_ductility_spectrum_f32` | `constant_ductility_spectrum`, `constant_ductility_spectrum_f32` | out: 3q (yield strength, displacement, ductility); work: 4h |
