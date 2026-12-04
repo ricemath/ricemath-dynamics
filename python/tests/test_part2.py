@@ -158,13 +158,17 @@ def test_core_bits(row: tuple, case: int, precision: int) -> None:
     """Given two valid inputs, when each twin runs, then match direct core bits."""
     name, *expected = row
     function = getattr(dynamics, name + ("_f32" if precision else ""))
-    assert function.__name__ in dynamics.__all__
-    assert function.__doc__ and name in function.__doc__
-    assert function.__signature__ == inspect.signature(function)
     native = getattr(LIB, "rm_dynamics_" + function.__name__)
     result_type, arguments = PROTOTYPES[function.__name__]
-    assert native.restype == result_type
-    assert native.argtypes == arguments
+    metadata = (
+        function.__name__ in dynamics.__all__,
+        name in (function.__doc__ or ""),
+        function.__signature__,
+        native.restype,
+        native.argtypes,
+    )
+    if metadata != (True, True, inspect.signature(function), result_type, arguments):
+        pytest.fail(f"Incorrect wrapper or ABI metadata for {function.__name__}")
     params = inspect.signature(function).parameters
     values = inputs(name, case)
     result = getattr(dynamics, name + ("_f32" if precision else ""))(

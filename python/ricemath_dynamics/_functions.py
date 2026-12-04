@@ -57,9 +57,7 @@ yield_strength_for_ductility sys mu hardening dt ag work
 constant_ductility_spectrum ag dt zeta mu hardening periods work out
 """
 C_PARAMS: dict[str, str] = {
-    line.split(" ", 1)[0]: line.split(" ", 1)[1]
-    for line in DECLARATIONS.splitlines()
-    if line
+    line.split(" ", 1)[0]: line.split(" ", 1)[1] for line in DECLARATIONS.splitlines() if line
 }
 
 
@@ -99,6 +97,10 @@ def buffers(name: str, values: dict) -> dict[str, int]:
         "newmark_bilinear": 4 * history,
         "energy_history": 4 * history,
         "input_energy_spectrum": 2 * sizes["periods"],
+        "modal_time_history": history,
+        "response_spectrum": 3 * sizes["periods"],
+        "constant_ductility_spectrum": 3 * sizes["periods"],
+        "response_spectrum_total": 2 * sizes["periods"],
     }.get(name, 3 * history)
     sizes.update(
         r=len(values.get("r", ())),
@@ -121,12 +123,7 @@ def buffers(name: str, values: dict) -> dict[str, int]:
         sizes["out"] = 2
     if name in ("modal_force_frf", "modal_ground_frf"):
         sizes["out"] = 2 * n
-    if name == "modal_time_history":
-        sizes["out"], sizes["work"] = history, 3 * history
-    if name in ("response_spectrum", "constant_ductility_spectrum"):
-        sizes["out"] = 3 * sizes["periods"]
-    if name == "response_spectrum_total":
-        sizes["out"] = 2 * sizes["periods"]
+    if name in ("modal_time_history", "response_spectrum_total"):
         sizes["work"] = 3 * history
     if name in ("ductility_demand", "yield_strength_for_ductility", "constant_ductility_spectrum"):
         sizes["work"] = 4 * history
@@ -184,9 +181,8 @@ def invoke(name: str, precision: int, values: dict) -> object:
         ),
         detail,
     )
-    for field in outputs:
-        if field in values:
-            values[field][: sizes.get(field, 1)] = arrays[field][: sizes.get(field, 1)]
+    for field in (field for field in outputs if field in values):
+        values[field][: sizes.get(field, 1)] = arrays[field][: sizes.get(field, 1)]
     if "out" not in values and "out" in arrays:
         result = tuple(arrays["out"][: sizes.get("out", 1)])
         return result[0] if len(result) == 1 else result
