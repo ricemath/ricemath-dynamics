@@ -25,7 +25,7 @@ function stub(bin, name, body) {
 }
 
 // Build a temporary tree and run the gate in it. Options: missingTool, missingTarget,
-// rustupFails, missingPerlModule, missingPython, workflow (text of a workflow file).
+// rustupFails, missingPerlModule, localPerlModules, perl5lib, missingPython, workflow.
 function runGate(opts = {}) {
   const root = mkdtempSync(join(tmpdir(), "gate-prereq-"));
   const bin = join(root, "bin");
@@ -56,7 +56,9 @@ function runGate(opts = {}) {
       "perl",
       opts.missingPerlModule
         ? `case "$*" in *-M${opts.missingPerlModule}*) exit 2;; esac\nexit 0`
-        : "exit 0",
+        : opts.localPerlModules
+          ? '[ "${PERL5LIB-}" = "$GATE_EXPECTED_PERL5LIB" ]'
+          : "exit 0",
     );
   }
   if (opts.missingTool !== "python3") {
@@ -67,7 +69,12 @@ function runGate(opts = {}) {
     writeFileSync(join(root, ".github", "workflows", "ci.yml"), opts.workflow);
   }
   const r = spawnSync("/bin/bash", [join(root, "tools", "gate.sh")], {
-    env: { HOME: root, PATH: bin },
+    env: {
+      HOME: root,
+      PATH: bin,
+      ...(opts.perl5lib !== undefined ? { PERL5LIB: opts.perl5lib } : {}),
+      GATE_EXPECTED_PERL5LIB: `${root}/perl5/lib/perl5${opts.perl5lib ? `:${opts.perl5lib}` : ""}`,
+    },
     encoding: "utf8",
   });
   return { status: r.status, out: `${r.stdout}${r.stderr}` };
@@ -123,3 +130,13 @@ test("pinned workflow action passes the pin step", () => {
   assert.ok(r.out.includes("== workflow actions are pinned by full commit hash"), r.out);
   assert.equal(r.status, 73, r.out); // the stub cargo stops the gate right after the pin step
 });
+
+for (const perl5lib of [undefined, "", "/extra/perl/lib:/another/perl/lib"]) {
+  test(`local Perl modules with PERL5LIB ${JSON.stringify(perl5lib)}`, () => {
+    // Given local Perl modules, when prerequisites run, then the local and inherited paths are ready.
+    const r = runGate({ localPerlModules: true, perl5lib });
+    assert.equal(r.status, 73, r.out);
+    assert.ok(r.out.includes("unexpected cargo invocation"), r.out);
+    assert.ok(!r.out.includes("required Perl module"), r.out);
+  });
+}
