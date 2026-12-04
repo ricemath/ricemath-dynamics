@@ -299,7 +299,7 @@ pub fn yield_strength_for_ductility<T: Float>(
         let mut low = f0 * (T::ONE - T::from_u32(j) / T::from_f64(200.0));
         if ductility_demand(sys, low, hardening, dt, ag, work)? >= mu {
             for _ in 0..60 {
-                if high + low <= T::from_f64(4.0) * T::EPSILON * f0 {
+                if high - low <= T::from_f64(4.0) * T::EPSILON * f0 {
                     break;
                 }
                 let mid = low + (high - low) * T::HALF;
