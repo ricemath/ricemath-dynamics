@@ -303,7 +303,7 @@ fn dispatch_b<T: Float>(f: u32, r: &mut Rd<'_, T>) -> Res<T> {
         21 => {
             let n = r.n()?;
             let nn = size::<T>(n, n)?;
-            modal::participation(r.take(nn)?, n, r.take(nn)?, r.take(n)?)?.to_vec()
+            modal::participation(r.take(nn)?, n, r.take(n)?, r.take(n)?)?.to_vec()
         }
         22 => vec![modal::srss(r.rest())?],
         23 => vec![modal::cqc_correlation(r.s()?, r.s()?)?],
@@ -573,7 +573,7 @@ mod tests {
             16 => cat(&[&[2.0, 0.1], &M, &C, &K, &[0.0; 4], &[1.0; 4]]),
             18 | 19 => cat(&[s, &[0.1], p]),
             20 | 33 | 34 => cat(&[&[0.1, 0.05, 2.0], per, p]),
-            21 => cat(&[&[2.0], &M, &PHI, &[1.0, 1.0]]),
+            21 => cat(&[&[2.0], &M, &[0.5, 0.1], &[1.0, 1.0]]),
             22 => vec![3.0, 4.0],
             23 => vec![0.9, 0.05],
             24 => cat(&[&[0.05, 2.0], &G, &[3.0, 4.0]]),
