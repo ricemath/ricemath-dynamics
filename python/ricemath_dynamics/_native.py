@@ -1,4 +1,5 @@
 """Private ctypes ABI declarations; no shared mutable call storage."""
+
 import ctypes as ct
 import os
 import sys
@@ -9,13 +10,27 @@ class LibraryNotFoundError(OSError):
     """The requested or repository native library could not be loaded."""
 
 
-Detail = type("Detail", (ct.Structure,), {"_fields_": [
-    ("code", ct.c_int32), ("set", ct.c_uint32), ("expected", ct.c_uint64),
-    ("found", ct.c_uint64), ("index", ct.c_uint64), ("expected_value", ct.c_double),
-    ("found_value", ct.c_double), ("field", ct.c_char * 32), ("reason", ct.c_char * 128),
-]})
-SYSTEMS = tuple(type("System", (ct.Structure,), {"_fields_": [("omega", t), ("zeta", t)]})
-                for t in (ct.c_double, ct.c_float))
+Detail = type(
+    "Detail",
+    (ct.Structure,),
+    {
+        "_fields_": [
+            ("code", ct.c_int32),
+            ("set", ct.c_uint32),
+            ("expected", ct.c_uint64),
+            ("found", ct.c_uint64),
+            ("index", ct.c_uint64),
+            ("expected_value", ct.c_double),
+            ("found_value", ct.c_double),
+            ("field", ct.c_char * 32),
+            ("reason", ct.c_char * 128),
+        ]
+    },
+)
+SYSTEMS = tuple(
+    type("System", (ct.Structure,), {"_fields_": [("omega", t), ("zeta", t)]})
+    for t in (ct.c_double, ct.c_float)
+)
 # C export order, paired precisions; r=real, s=system, p=input, o=output, n=size, i=u32.
 DECLARATIONS = """
 newmark s:sys r:gamma r:beta r:dt p:p n:n p:init o:out
@@ -66,14 +81,23 @@ for declaration in DECLARATIONS.splitlines():
         continue
     name, *params = declaration.split()
     for precision, scalar in enumerate((ct.c_double, ct.c_float)):
-        kinds = {"r": scalar, "s": ct.POINTER(SYSTEMS[precision]), "p": ct.POINTER(scalar),
-                 "o": ct.POINTER(scalar), "n": ct.c_size_t, "i": ct.c_uint32}
+        kinds = {
+            "r": scalar,
+            "s": ct.POINTER(SYSTEMS[precision]),
+            "p": ct.POINTER(scalar),
+            "o": ct.POINTER(scalar),
+            "n": ct.c_size_t,
+            "i": ct.c_uint32,
+        }
         key = name + ("_f32" if precision else "")
         PROTOTYPES[key] = (ct.c_int32, [kinds[p[0]] for p in params] + [ct.POINTER(Detail)])
 for name in ("modes_work_len", "newmark_mdof_work_len"):
     PROTOTYPES[name] = (ct.c_size_t, [ct.c_size_t])
-PROTOTYPES.update(error_kind=(ct.c_int32, [ct.c_int32]),
-                  error_kind_name=(ct.c_char_p, [ct.c_int32]), version=(ct.c_char_p, []))
+PROTOTYPES.update(
+    error_kind=(ct.c_int32, [ct.c_int32]),
+    error_kind_name=(ct.c_char_p, [ct.c_int32]),
+    version=(ct.c_char_p, []),
+)
 
 
 def load() -> ct.CDLL:

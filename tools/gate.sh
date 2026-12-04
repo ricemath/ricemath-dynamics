@@ -196,4 +196,16 @@ else
   diff -u target/wasm/example.expected target/wasm/example.actual
 fi
 
-printf '\nGATE GREEN\n'
+step "Python package: lint and format"
+if have ruff; then
+  ruff check --config tools/lint/ruff.toml --select ALL python
+  ruff format --config tools/lint/ruff.toml --check python
+fi
+step "Python package: pytest against the release C library"
+if python3 -c 'import pytest' >/dev/null 2>&1; then
+  PYTHONPATH=python python3 -m pytest -q python/tests
+else
+  echo "SKIPPED: pytest is not installed; Python package tests"
+fi
+
+printf '\nGATE GREEN\n' 
