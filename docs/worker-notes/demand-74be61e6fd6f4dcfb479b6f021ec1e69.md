@@ -3,3 +3,4 @@ Read repository rules and inspect the current Python package and declared gate.
 Apply the smallest permitted correction, preserving function behavior and acceptance tests.
 Run focused Python validation and the full project gate; report the results.
 Reproduced both INP001 findings; added python/tests/__init__.py as the minimal package-marker fix without changing lint settings or existing tests.
+Ruff lint and format now pass. Initial pytest collection needed the unbuilt release C library; built it offline with two jobs and reran the Python suite.
