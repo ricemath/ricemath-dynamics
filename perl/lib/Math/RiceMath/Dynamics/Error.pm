@@ -27,10 +27,8 @@ sub from_detail {
 }
 {
     no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install fixed error classes and accessors.
-    for my $key (
-        qw(status kind kind_name field reason position expected found index expected_value found_value)
-        )
-    {
+    for my $key (qw(status kind kind_name field reason position
+        expected found index expected_value found_value)) {
         *{$key} = sub { return $_[0]->{$key} };
     }
     for my $kind ( @kinds, 'LibraryNotFound' ) {
@@ -46,11 +44,9 @@ Math::RiceMath::Dynamics::Error - Per-call C error details
 
 =head1 DESCRIPTION
 
-Errors stringify to their message. Accessors: status, kind, kind_name, field,
-reason, position (C argument or undef), expected, found, index, expected_value,
-found_value. Numeric fields are undef unless marked present. C kinds map to
-InvalidInput, Unstable, NotPositiveDefinite, NotConverged, NullPointer, Panic,
-UnknownError; LibraryNotFound reports loader paths. throw takes named fields;
-from_detail throws the matching subclass.
+Errors stringify to their message. Accessors: status, kind, kind_name, field, reason,
+position (C argument or undef), expected, found, index, expected_value, found_value.
+Numeric fields are undef unless present. Subclasses match C kinds; LibraryNotFound
+reports loader paths. throw takes named fields; from_detail throws the matching class.
 
 =cut
