@@ -175,17 +175,9 @@ step "Python package: lint and format"
 ruff check --config tools/lint/ruff.toml --select ALL python
 ruff format --config tools/lint/ruff.toml --check python
 step "Python package: pytest against the release C library"
-<<<<<<< HEAD
-if python3 -c 'import pytest' >/dev/null 2>&1; then
-  mkdir -p target/python
-  cargo run --offline --locked $J --quiet -p ricemath-dynamics-wasm --example fixture_results > target/python/fixture_results.tsv
-  PYTHONPATH=python RICEMATH_DYNAMICS_LIB="$PWD/target/release/libricemath_dynamics_capi.so" RICEMATH_DYNAMICS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q python/tests
-else
-  echo "SKIPPED: pytest is not installed; Python package tests"
-fi
-=======
-PYTHONPATH=python python3 -m pytest -q python/tests
->>>>>>> origin/dev-001
+mkdir -p target/python
+cargo run --offline --locked $J --quiet -p ricemath-dynamics-wasm --example fixture_results > target/python/fixture_results.tsv
+PYTHONPATH=python RICEMATH_DYNAMICS_LIB="$PWD/target/release/libricemath_dynamics_capi.so" RICEMATH_DYNAMICS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q python/tests
 
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort)
 step "Perl: perl -c and podchecker (perl/)"
