@@ -1,0 +1,52 @@
+package Math::RiceMath::Dynamics::Error;
+use 5.020;
+use strict;
+use warnings;
+use overload q{""} => sub { return $_[0]->{message} }, fallback => 1;
+my @kinds = qw(Ok InvalidInput Unstable NotPositiveDefinite NotConverged NullPointer Panic UnknownError);
+my @names = qw(ok invalid_input unstable not_positive_definite not_converged null_pointer panic unknown_error);
+sub throw {
+    my ( $class, %fields ) = @_;
+    die bless \%fields, $class;
+}
+sub from_detail {
+    my ( $class, $detail ) = @_;
+    my $status = $detail->code;
+    my $kind = $status % 256;
+    my %fields = ( status => $status, kind => $kind, kind_name => $names[$kind],
+        field => $detail->field, reason => $detail->reason,
+        position => $status >= 256 ? int($status / 256) - 1 : undef );
+    my $bit = 1;
+    for my $key (qw(expected found index expected_value found_value)) {
+        $fields{$key} = $detail->$key if $detail->set & $bit;
+        $bit *= 2;
+    }
+    $fields{message} = "$fields{kind_name}: $fields{field} $fields{reason}";
+    return $class . q{::} . $kinds[$kind] . q{}->throw(%fields);
+}
+{
+    no strict 'refs'; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install fixed error classes and accessors.
+    for my $key (qw(status kind kind_name field reason position expected found index expected_value found_value)) {
+        *{$key} = sub { return $_[0]->{$key} };
+    }
+    for my $kind ( @kinds, 'LibraryNotFound' ) {
+        @{ __PACKAGE__ . "::${kind}::ISA" } = (__PACKAGE__);
+    }
+}
+1;
+__END__
+=head1 NAME
+
+Math::RiceMath::Dynamics::Error - Per-call C error details
+
+=head1 DESCRIPTION
+
+Errors stringify to their message. Accessors are status (full C code), kind,
+kind_name, field, reason, position (zero-based C argument, or undef), expected,
+found, index, expected_value and found_value. Numeric accessors return undef
+unless the detail set bit marks them present. C kinds map to InvalidInput,
+Unstable, NotPositiveDefinite, NotConverged, NullPointer, Panic and UnknownError
+subclasses. LibraryNotFound reports loader paths. The throw class method takes
+named fields; from_detail constructs and throws the matching C subclass.
+
+=cut
