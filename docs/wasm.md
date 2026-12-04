@@ -117,8 +117,20 @@ const types = await readFile('wasm/js/dynamics.d.ts', 'utf8');
 const body = types.match(/export interface Functions \{([\s\S]*?)\n\}/)[1];
 const members = [...body.matchAll(/^  (\w+)\(/gm)].map(x => x[1]);
 assert.deepEqual(members.sort(), Object.keys(m.f64).sort());
+for (const source of [await WebAssembly.compile(bytes),
+  bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
+  new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)]) {
+  assert.equal((await load(source)).f64.srss([3, 4]), 5);
+}
+assert.deepEqual([...m.f64.call('srss', {0: 3, 1: 4, length: 2})], [5]);
+const saved = m.f64.call('srss', [3, 4]);
+m.exports.memory.grow(1);
+assert.equal(m.f64.srss(new Float64Array(100000).fill(1)), Math.sqrt(100000));
+assert.deepEqual([...saved], [5]);
+assert.throws(() => m.f64.call('free_response', []),
+  e => e instanceof DynamicsError && e.status === STATUS.BAD_CALL);
 console.log(m.f64.freeResponse(2, 0.05, 1, 0, 0), m.f32.srss([3, 4]));
-console.log('errors and declarations: OK');
+console.log('errors, declarations, load sources and memory growth: OK');
 JS
 ```
 
