@@ -6,3 +6,5 @@ Existing replay covers all 38 operations; merged Rust producer now uses C argume
 Ruff check and format passed. Confirmed the inherited harmonic scalar fix and producer C ABI positions; focused Python suite is replaying the generated stream before deciding whether further fixes are needed.
 Native fixture generation completed with END 7486. Existing code appears complete after the merged producer correction; awaiting focused replay timing before running the full gate.
 Focused validation passed: 7,486 replay lines, 96 Python tests in 26.97 seconds. No further Python product fault found. Starting the declared gate with RICEMATH_DYNAMICS_RESULTS pointing to the completed native stream.
+Verified missing-variable behavior separately: replay tests fail explicitly naming RICEMATH_DYNAMICS_RESULTS (2 expected failures, 1 passed, 0.19 seconds). Gate has passed fixture integrity, specs, format, Clippy and lint checks and is running Rust tests.
+Gate is still compiling workspace tests; no failures reported. Retaining inherited replay and wrapper unchanged because the full focused suite already passes all requested comparisons.
