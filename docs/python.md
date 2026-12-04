@@ -93,3 +93,80 @@ All functions with explicit output buffers return `None`; scalar functions retur
 | `ductility_demand`, `ductility_demand_f32` | `ductility_demand`, `ductility_demand_f32` | float ductility; work: 4h |
 | `yield_strength_for_ductility`, `yield_strength_for_ductility_f32` | `yield_strength_for_ductility`, `yield_strength_for_ductility_f32` | float yield strength; work: 4h |
 | `constant_ductility_spectrum`, `constant_ductility_spectrum_f32` | `constant_ductility_spectrum`, `constant_ductility_spectrum_f32` | out: 3q (yield strength, displacement, ductility); work: 4h |
+
+The remaining public names describe data, errors and the library version:
+
+| Python name | C counterpart | Meaning |
+| --- | --- | --- |
+| `Sdof` | `rm_dynamics_sdof`, `rm_dynamics_sdof_f32` | Frozen data class with `omega`, `zeta`; construction stores values, native calls validate them. |
+| `MdofMatrices` | M, C, K input pointers | Frozen data class with `m`, `c`, `k` sequences for `newmark_mdof`. |
+| `ModalBasis` | Modal input pointers and n | Frozen data class with `omega2`, `phi`, `n`, `gamma` for `modal_time_history` and `modal_ground_frf`. |
+| `__version__` | `rm_dynamics_version` | Native library version string. |
+| `ErrorKind` | `rm_dynamics_error_kind` | Integer enum: OK, INVALID_INPUT, UNSTABLE, NOT_POSITIVE_DEFINITE, NOT_CONVERGED, NULL_POINTER, PANIC, UNKNOWN_ERROR (0 through 7). |
+| `DynamicsError` | C status and error detail | Base native exception; copied fields described below. |
+| `InvalidInputError` | kind 1 | Also a `ValueError`; input validation failed. |
+| `UnstableError` | kind 2 | Also an `ArithmeticError`; exclusive stable limit is `expected_value`. |
+| `NotPositiveDefiniteError` | kind 3 | Also an `ArithmeticError`; failing column is `index`. |
+| `NotConvergedError` | kind 4 | Also an `ArithmeticError`; sweep count is `found`. |
+| `NullPointerError` | kind 5 | Also a `ValueError`; required pointer was null. |
+| `PanicError` | kind 6 | Also an `ArithmeticError`; native panic captured with std. |
+| `UnknownError` | kind 7 or unrecognized kind | Also an `ArithmeticError`; unknown native failure. |
+| `LibraryNotFoundError` | Shared-library loader failure | Subclass of `OSError`; raised during import. |
+
+Every native exception has `status` (the complete C code), `kind` (low byte),
+`kind_name` (C kind text), `position` (zero-based C argument position or `None`),
+`name` (the core field before C argument aliasing), and `reason` (validation text).
+The optional fields `expected`, `found`, `index`, `expected_value`, `found_value`
+exist only when their presence bits are set in the native detail. Length errors
+use expected/found counts. Exceptions retain their copied details after later calls.
+Python signature and sequence checks can raise `TypeError`, `ValueError` or
+`OverflowError` before a native call. Outputs are copied back only on success;
+work buffers are scratch space and should not be used as numerical results.
+
+## Threads
+
+The C library has no state. Each call allocates separate ctypes input/output
+arrays and its own error detail struct. `ctypes.CDLL` releases the Python lock
+during a native call. Calls can run concurrently; give each call separate mutable
+output and work sequences, and do not mutate inputs while a call reads them.
+`python/tests/test_threads.py` uses eight workers to run every R-line fixture call
+in both precisions four times. It checks serial result bits and exception classes
+and copied fields (including `status` and `name`), with a 20-second bound.
+
+## Equal bits
+
+Python marshals arguments into the C library; Rust performs the arithmetic.
+`python/tests/test_replay.py` compares every fixture result with direct Rust
+results in `RICEMATH_DYNAMICS_RESULTS`, including errors. The f32 results widen
+exactly to Python's binary64 floats before bit comparison. This checks the
+committed fixture cases; it does not promise mathematical accuracy for arbitrary
+inputs beyond the methods' stated domains and bounds.
+
+The gate builds the library and the Rust fixture stream and runs all Python tests:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+## Example
+
+Run [python/examples/example.py](../python/examples/example.py) with the setup
+command above. It uses f64 responses, a caller-owned spectrum and modal buffers,
+an f32 response, and two native errors. `python/tests/test_example.py` runs it in a
+subprocess, compares stdout with this nonempty block and the C example's block in
+[docs/c-api.md](c-api.md), and checks every public export in the API tables.
+
+<!-- expected output of python/examples/example.py -->
+```text
+sdof: omega=20 zeta=0.05
+free: u=-0.00333248986080509 v=-0.164947455892823 a=1.66289085610768
+harmonic: rd=10 phase=1.5707963267949
+spectrum: T=0.1 SD=0.00012141831690971 PSV=0.00762893784829564 PSA=0.479340301977974
+spectrum: T=0.5 SD=0.000329124291036071 PSV=0.00413589781934748 PSA=0.0519732248210404
+modes: omega2=0.381966011250105 2.61803398874989
+srss: 5
+free_f32: u=-0.00333249 v=-0.164947 a=1.66289
+error: code=2 kind=2 name=unstable position=none
+stable limit: 0.005
+error: code=257 kind=1 name=invalid_input position=0
+```
