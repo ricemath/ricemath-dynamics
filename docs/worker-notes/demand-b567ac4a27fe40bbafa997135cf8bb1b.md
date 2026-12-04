@@ -5,3 +5,4 @@ Run the focused Perl tests and the declared gate; preserve the existing branch a
 Read the C ABI and existing table-driven wrappers; the native Rust result emitter already covers the remaining functions.
 Found an existing exact export-list assertion that needs owner approval for a one-line scope extension; implementation work can proceed independently.
 Wrote part-3 replay tests before wrappers and ran prove on the base; it fails as required because the requested functions are absent.
+All wrappers are written. First focused run matched every result but found only one distinct total-spectrum input in the existing Rust stream; added generated bits from a separate direct Rust core run for a second input.
