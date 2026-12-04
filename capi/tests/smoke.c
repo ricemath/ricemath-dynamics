@@ -71,6 +71,38 @@ static void name##_slices(void) \
     CHECK(F(srss, suffix)(r, 2, out, NULL) == 0); CHECK(out[0] == 5); \
     CHECK(F(cqc, suffix)(r, 2, omega, 2, (T)0.05, out, NULL) == 0); name##_finite(out, 1); \
 } \
+static void name##_extended(void) \
+{ \
+    S sys = {2, (T)0.05}; \
+    const T one[1] = {1}; const T w2[1] = {4}; const T damping[1] = {(T)0.2}; \
+    const T ag[3] = {0, 1, 0}; const T init[1] = {0}; \
+    T out[12] = {0}; T work[12] = {0}; rm_dynamics_error_detail detail; \
+    CHECK(F(half_sine_pulse_response, suffix)(&sys, 1, 0, out, &detail) == 0); CHECK(out[0] == 0); \
+    CHECK(F(triangular_pulse_response, suffix)(&sys, 1, 0, out, &detail) == 0); CHECK(out[0] == 0); \
+    CHECK(F(rayleigh_damping_matrix, suffix)(1, 1, one, w2, 1, out, &detail) == 0); CHECK(out[0] == 5); \
+    CHECK(F(modal_damping_matrix, suffix)(one, one, w2, damping, 1, work, out, &detail) == 0); \
+    CHECK(fabs((double)out[0] - 0.8) <= (eps)); \
+    CHECK(F(modal_damping_ratios, suffix)(damping, one, w2, 1, out, &detail) == 0); \
+    CHECK(fabs((double)out[0] - 0.05) <= (eps)); \
+    CHECK(F(newmark_bilinear, suffix)(&sys, 2, (T)0.1, (T)0.1, ag, 3, out, &detail) == 0); name##_finite(out, 12); \
+    CHECK(F(newmark_mdof, suffix)(one, damping, w2, 1, (T)0.1, ag, 3, init, init, work, out, &detail) == 0); name##_finite(out, 9); \
+    CHECK(F(energy_history, suffix)(&sys, (T)0.1, ag, 3, out, &detail) == 0); name##_finite(out, 12); \
+    CHECK(F(input_energy_spectrum, suffix)(ag, 3, (T)0.1, (T)0.05, one, 1, out, &detail) == 0); name##_finite(out, 2); \
+    CHECK(F(modal_time_history, suffix)(w2, one, 1, one, (T)0.05, ag, 3, (T)0.1, 0, work, out, &detail) == 0); name##_finite(out, 3); \
+    CHECK(F(modal_force_frf, suffix)(w2, one, 1, (T)0.05, one, 0, out, &detail) == 0); CHECK(out[0] == (T)0.25 && out[1] == 0); \
+    CHECK(F(modal_ground_frf, suffix)(w2, one, 1, one, (T)0.05, 0, out, &detail) == 0); CHECK(out[0] == (T)-0.25 && out[1] == 0); \
+    CHECK(F(response_spectrum_total, suffix)(ag, 3, (T)0.1, (T)0.05, one, 1, work, out, &detail) == 0); name##_finite(out, 2); \
+    CHECK(F(ductility_demand, suffix)(&sys, 2, (T)0.1, (T)0.1, ag, 3, work, out, &detail) == 0); name##_finite(out, 1); \
+    CHECK(F(yield_strength_for_ductility, suffix)(&sys, 1, (T)0.1, (T)0.1, ag, 3, work, out, &detail) == 0); name##_finite(out, 1); \
+    CHECK(F(constant_ductility_spectrum, suffix)(ag, 3, (T)0.1, (T)0.05, 1, (T)0.1, one, 1, work, out, &detail) == 0); name##_finite(out, 3); \
+    out[0] = 99; \
+    CHECK(F(ductility_demand, suffix)(&sys, -1, (T)0.1, (T)0.1, ag, 3, work, out, &detail) == 513); \
+    CHECK(detail.code == 513 && strcmp(detail.field, "yield_force") == 0 && out[0] == 99); \
+    CHECK(F(energy_history, suffix)(NULL, (T)0.1, NULL, SIZE_MAX, NULL, &detail) == 261); \
+    CHECK(strcmp(detail.field, "sys") == 0 && out[0] == 99); \
+    CHECK(F(modal_damping_matrix, suffix)(one, one, w2, damping, SIZE_MAX, work, out, &detail) != 0); \
+    CHECK(out[0] == 99); \
+} \
 static void name##_errors(void) \
 { \
     S sys = {1, (T)0.05}; S saved; \
@@ -154,6 +186,9 @@ int main(void)
     double_checks_scalar(); float_checks_scalar();
     double_checks_slices(); float_checks_slices();
     double_checks_errors(); float_checks_errors();
+    double_checks_extended(); float_checks_extended();
+    CHECK(rm_dynamics_newmark_mdof_work_len(2) == 12);
+    CHECK(rm_dynamics_newmark_mdof_work_len(SIZE_MAX) == SIZE_MAX);
     CHECK(rm_dynamics_modes_work_len(3) == 27);
     CHECK(rm_dynamics_error_kind(1793) == 1);
     for (i = 0; i < 8; ++i) { CHECK(strcmp(rm_dynamics_error_kind_name(i), names[i]) == 0); }

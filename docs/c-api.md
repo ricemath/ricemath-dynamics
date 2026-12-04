@@ -82,7 +82,7 @@ address space; check the work length before allocating it.
 
 ## Function table
 
-These are the 21 free functions and five `Sdof` items. Names omit `rm_dynamics_`;
+The original functions and five `Sdof` items are listed below; the added functions follow. Names omit `rm_dynamics_`;
 arguments omit the final `detail` of fallible calls. Every fallible call returns
 `int32_t`, zero on success, and writes the listed result through `out` (or the named
 mode outputs). All have `_f32` counterparts except `modes_work_len`.
@@ -212,3 +212,30 @@ error: code=2 kind=2 name=unstable position=none
 stable limit: 0.005
 error: code=257 kind=1 name=invalid_input position=0
 ```
+
+## Additional functions used by WebAssembly
+
+The header also exposes these functions in both precisions. Pointer lengths below
+are scalar counts; the generated header documents every buffer. All calls end in
+the optional error detail pointer and use the same error codes as the original API.
+
+| Functions | Buffers and results |
+| --- | --- |
+| `half_sine_pulse_response`, `triangular_pulse_response` | System, duration, time; two values `[u,v]` |
+| `rayleigh_damping_matrix` | Square mass and stiffness matrices; square damping output |
+| `modal_damping_matrix`, `modal_damping_ratios` | Square matrices, n eigenvalues and ratios; square work for the matrix call |
+| `newmark_bilinear` | One load per sample; four output values per sample |
+| `newmark_mdof` | Square M,C,K; n initial displacements and velocities; sample-major loads; three output values per load value |
+| `energy_history` | One ground acceleration per sample; four energies per sample |
+| `input_energy_spectrum` | Ground record and periods; peak input energy and equivalent velocity per period |
+| `modal_time_history` | Modal basis, ground record and DOF; three work values and one output per sample |
+| `modal_force_frf`, `modal_ground_frf` | Modal basis and excitation; real/imaginary pairs per DOF |
+| `response_spectrum_total` | Ground record and periods; three work values per sample, two outputs per period |
+| `ductility_demand`, `yield_strength_for_ductility` | System and ground record; four work values per sample, scalar output |
+| `constant_ductility_spectrum` | Ground record and periods; four work values per sample, three outputs per period |
+
+`rm_dynamics_newmark_mdof_work_len(n)` is precision independent and returns
+`2*n*(n+1)` scalar work elements, saturating at `SIZE_MAX` on overflow.
+Work arrays can change on errors. Spectrum calls can leave earlier period rows
+written if a later period fails. Callers must provide disjoint buffers, including
+work and outputs. Null checks precede size checks and system validation.

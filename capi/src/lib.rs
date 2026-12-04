@@ -271,6 +271,7 @@ macro_rules! kind {
     (slice_out, $t:ty) => { *mut $t };
     (pair_out, $t:ty) => { *mut [$t; 2] };
     (rows_out, $t:ty) => { *mut [$t; 3] };
+    (quads_out, $t:ty) => { *mut [$t; 4] };
     (real, $t:ty) => { $t };
     (count, $t:ty) => { u32 };
     (pair, $t:ty) => { [$t; 2] };
@@ -486,11 +487,16 @@ unsafe fn cqc<T: Float>(
     Ok(())
 }
 macro_rules! general {
-    ($doc:literal, $f64:ident, $f32:ident, $body:ident, ($($arg:ident: $kind:ident),*)) => {
+    ($doc:literal, $f64:ident, $f32:ident, added::$body:ident, ($($arg:ident: $kind:ident),*)) => {
+        general! { @tuple $doc, $f64, f64, added::$body, ($($arg: $kind),*) }
+        general! { @tuple $doc, $f32, f32, added::$body, ($($arg: $kind),*) }
+    };
+
+    ($doc:literal, $f64:ident, $f32:ident, $body:path, ($($arg:ident: $kind:ident),*)) => {
         general! { @one $doc, $f64, f64, $body, ($($arg: $kind),*) }
         general! { @one $doc, $f32, f32, $body, ($($arg: $kind),*) }
     };
-    (@one $doc:literal, $name:ident, $t:ty, $body:ident, ($($arg:ident: $kind:ident),*)) => {
+    (@one $doc:literal, $name:ident, $t:ty, $body:path, ($($arg:ident: $kind:ident),*)) => {
         #[doc = $doc]
         /// Errors leave result buffers unchanged except where stated above.
         /// # Safety
@@ -504,6 +510,23 @@ macro_rules! general {
             finish(guard(&[$(stringify!($arg)),*], || {
                 // SAFETY: caller guarantees the documented buffer contract; body checks nulls and sizes.
                 unsafe { $body($($arg),*) }
+            }), detail)
+        }
+    };
+    (@tuple $doc:literal, $name:ident, $t:ty, $body:path, ($($arg:ident: $kind:ident),*)) => {
+        #[doc = $doc]
+        /// Errors leave result buffers unchanged except where stated above.
+        /// # Safety
+        /// Nonnull pointers must be aligned and valid for the documented lengths, even at length zero.
+        /// Inputs must be readable, outputs writable, with no concurrent conflicting access.
+        /// Output buffers must not overlap any other buffer.
+        /// `detail` may be null, or writable for one detail struct overlapping no other argument.
+        /// Each call in progress must use its own detail struct.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($($arg: kind!($kind, $t),)* detail: *mut RmDynamicsErrorDetail) -> i32 {
+            finish(guard(&[$(stringify!($arg)),*], || {
+                // SAFETY: caller guarantees the documented buffer contract; body checks nulls and sizes.
+                unsafe { $body(($($arg,)*)) }
             }), detail)
         }
     };
@@ -592,6 +615,59 @@ system! { "Returns free vibration [u, v, a] at time t.", rm_dynamics_free_respon
 system! { "Returns step response [u, v] per unit static deflection.", rm_dynamics_step_response, rm_dynamics_step_response_f32, pulse::step_response, (t: real) -> pair }
 system! { "Returns rectangular pulse response [u, v] per unit static deflection.", rm_dynamics_rectangular_pulse_response, rm_dynamics_rectangular_pulse_response_f32, pulse::rectangular_pulse_response, (td: real, t: real) -> pair }
 system! { "Returns ramp step response [u, v] per unit static deflection.", rm_dynamics_ramp_step_response, rm_dynamics_ramp_step_response_f32, pulse::ramp_step_response, (tr: real, t: real) -> pair }
+
+mod added {
+    use super::{Fail, Float, RmDynamicsSdof, buffer, build, damping, modal, not_null};
+
+    macro_rules! adapter {
+    ($name:ident, ($($arg:ident: $kind:ident),*), [$($ptr:ident),*], |$system:ident| $body:block) => {
+        pub(super) unsafe fn $name<T: Float>(($($arg,)*): ($(kind!($kind, T),)*)) -> Result<(), Fail<T>> {
+            $(not_null($ptr, stringify!($ptr))?;)*
+            let $system = ();
+            $body
+        }
+    };
+}
+    adapter! { rayleigh_damping_matrix, (a0: real, a1: real, m: slice, k: slice, n: len, c: slice_out), [m, k, c], |_unit| { let nn = buffer::<T>(&[n, n], "n")?; damping::rayleigh_damping_matrix(a0, a1, view!(m, nn), view!(k, nn), n, view!(mut c, nn))?; Ok(()) } }
+    adapter! { modal_damping_matrix, (m: slice, phi: slice, omega2: slice, zeta: slice, n: len, work: slice_out, c: slice_out), [m, phi, omega2, zeta, work, c], |_unit| { let nn = buffer::<T>(&[n, n], "n")?; damping::modal_damping_matrix(view!(m, nn), view!(phi, nn), view!(omega2, n), view!(zeta, n), n, view!(mut work, nn), view!(mut c, nn))?; Ok(()) } }
+    adapter! { modal_damping_ratios, (c: slice, phi: slice, omega2: slice, n: len, zeta: slice_out), [c, phi, omega2, zeta], |_unit| { let nn = buffer::<T>(&[n, n], "n")?; damping::modal_damping_ratios(view!(c, nn), view!(phi, nn), view!(omega2, n), n, view!(mut zeta, n))?; Ok(()) } }
+    adapter! { newmark_bilinear, (sys: sdof_in, yield_force: real, hardening: real, dt: real, p: slice, samples: len, out: quads_out), [sys, p, out], |_unit| { buffer::<T>(&[samples, 4], "samples")?; let sys = build(view!(sys))?; ricemath_dynamics::newmark::newmark_bilinear(&sys, yield_force, hardening, dt, view!(p, samples), view!(mut out, samples))?; Ok(()) } }
+    adapter! { newmark_mdof, (m: slice, c: slice, k: slice, n: len, dt: real, p: slice, p_len: len, u0: slice, v0: slice, work: slice_out, out: slice_out), [m, c, k, p, u0, v0, work, out], |_unit| { let nn = buffer::<T>(&[n, n], "n")?; let nw = ricemath_dynamics::newmark::newmark_mdof_work_len(n); buffer::<T>(&[nw], "n")?; let no = buffer::<T>(&[p_len, 3], "p_len")?; ricemath_dynamics::newmark::newmark_mdof(ricemath_dynamics::newmark::MdofMatrices { m: view!(m, nn), c: view!(c, nn), k: view!(k, nn) }, n, dt, view!(p, p_len), [view!(u0, n), view!(v0, n)], view!(mut work, nw), view!(mut out, no))?; Ok(()) } }
+    adapter! { energy_history, (sys: sdof_in, dt: real, ag: slice, samples: len, out: quads_out), [sys, ag, out], |_unit| { buffer::<T>(&[samples, 4], "samples")?; let sys = build(view!(sys))?; ricemath_dynamics::piecewise::energy_history(&sys, dt, view!(ag, samples), view!(mut out, samples))?; Ok(()) } }
+    adapter! { input_energy_spectrum, (ag: slice, samples: len, dt: real, zeta: real, periods: slice, periods_len: len, out: pair_out), [ag, periods, out], |_unit| { buffer::<T>(&[samples], "samples")?; buffer::<T>(&[periods_len, 2], "periods_len")?; ricemath_dynamics::piecewise::input_energy_spectrum(view!(ag, samples), dt, zeta, view!(periods, periods_len), view!(mut out, periods_len))?; Ok(()) } }
+    adapter! { modal_time_history, (omega2: slice, phi: slice, n: len, gamma: slice, zeta: real, ag: slice, samples: len, dt: real, dof: len, work: rows_out, out: slice_out), [omega2, phi, gamma, ag, work, out], |_unit| { let nn = buffer::<T>(&[n, n], "n")?; buffer::<T>(&[samples, 3], "samples")?; modal::modal_time_history(modal::ModalBasis { omega2: view!(omega2, n), phi: view!(phi, nn), n, gamma: view!(gamma, n) }, zeta, view!(ag, samples), dt, dof, view!(mut work, samples), view!(mut out, samples))?; Ok(()) } }
+    adapter! { modal_force_frf, (omega2: slice, phi: slice, n: len, zeta: real, force: slice, w: real, out: pair_out), [omega2, phi, force, out], |_unit| { let nn = buffer::<T>(&[n, n], "n")?; buffer::<T>(&[n, 2], "n")?; modal::modal_force_frf(view!(omega2, n), view!(phi, nn), n, zeta, view!(force, n), w, view!(mut out, n))?; Ok(()) } }
+    adapter! { modal_ground_frf, (omega2: slice, phi: slice, n: len, gamma: slice, zeta: real, w: real, out: pair_out), [omega2, phi, gamma, out], |_unit| { let nn = buffer::<T>(&[n, n], "n")?; buffer::<T>(&[n, 2], "n")?; modal::modal_ground_frf(modal::ModalBasis { omega2: view!(omega2, n), phi: view!(phi, nn), n, gamma: view!(gamma, n) }, zeta, w, view!(mut out, n))?; Ok(()) } }
+    adapter! { response_spectrum_total, (ag: slice, samples: len, dt: real, zeta: real, periods: slice, periods_len: len, work: rows_out, out: pair_out), [ag, periods, work, out], |_unit| { buffer::<T>(&[samples, 3], "samples")?; buffer::<T>(&[periods_len, 2], "periods_len")?; ricemath_dynamics::spectrum::response_spectrum_total(view!(ag, samples), dt, zeta, view!(periods, periods_len), view!(mut work, samples), view!(mut out, periods_len))?; Ok(()) } }
+    adapter! { ductility_demand, (sys: sdof_in, yield_force: real, hardening: real, dt: real, ag: slice, samples: len, work: quads_out, out: real_out), [sys, ag, work, out], |_unit| { buffer::<T>(&[samples, 4], "samples")?; let sys = build(view!(sys))?; let result = ricemath_dynamics::spectrum::ductility_demand(&sys, yield_force, hardening, dt, view!(ag, samples), view!(mut work, samples))?;
+    // SAFETY: caller provides one writable aligned output, checked nonnull above.
+    unsafe { out.write(result); } Ok(()) } }
+    adapter! { yield_strength_for_ductility, (sys: sdof_in, mu: real, hardening: real, dt: real, ag: slice, samples: len, work: quads_out, out: real_out), [sys, ag, work, out], |_unit| { buffer::<T>(&[samples, 4], "samples")?; let sys = build(view!(sys))?; let result = ricemath_dynamics::spectrum::yield_strength_for_ductility(&sys, mu, hardening, dt, view!(ag, samples), view!(mut work, samples))?;
+    // SAFETY: caller provides one writable aligned output, checked nonnull above.
+    unsafe { out.write(result); } Ok(()) } }
+    adapter! { constant_ductility_spectrum, (ag: slice, samples: len, dt: real, zeta: real, mu: real, hardening: real, periods: slice, periods_len: len, work: quads_out, out: rows_out), [ag, periods, work, out], |_unit| { buffer::<T>(&[samples, 4], "samples")?; buffer::<T>(&[periods_len, 3], "periods_len")?; ricemath_dynamics::spectrum::constant_ductility_spectrum(view!(ag, samples), dt, zeta, mu, hardening, view!(periods, periods_len), view!(mut work, samples), view!(mut out, periods_len))?; Ok(()) } }
+}
+general! { "m,k,c have n n values.", rm_dynamics_rayleigh_damping_matrix, rm_dynamics_rayleigh_damping_matrix_f32, added::rayleigh_damping_matrix, (a0: real, a1: real, m: slice, k: slice, n: len, c: slice_out) }
+general! { "m,phi,work,c have n n values; omega2,zeta have n.", rm_dynamics_modal_damping_matrix, rm_dynamics_modal_damping_matrix_f32, added::modal_damping_matrix, (m: slice, phi: slice, omega2: slice, zeta: slice, n: len, work: slice_out, c: slice_out) }
+general! { "c,phi have n n values; omega2,zeta have n.", rm_dynamics_modal_damping_ratios, rm_dynamics_modal_damping_ratios_f32, added::modal_damping_ratios, (c: slice, phi: slice, omega2: slice, n: len, zeta: slice_out) }
+general! { "p has samples values; out has samples rows `[u,v,a,plastic displacement]`.", rm_dynamics_newmark_bilinear, rm_dynamics_newmark_bilinear_f32, added::newmark_bilinear, (sys: sdof_in, yield_force: real, hardening: real, dt: real, p: slice, samples: len, out: quads_out) }
+general! { "m,c,k have n n values; u0,v0 have n; p has `p_len` values (sample-major); out has 3 `p_len` values; work has `newmark_mdof_work_len(n)`. Work may change on error.", rm_dynamics_newmark_mdof, rm_dynamics_newmark_mdof_f32, added::newmark_mdof, (m: slice, c: slice, k: slice, n: len, dt: real, p: slice, p_len: len, u0: slice, v0: slice, work: slice_out, out: slice_out) }
+general! { "ag has samples values; out has samples rows `[kinetic,strain,damping,input]`.", rm_dynamics_energy_history, rm_dynamics_energy_history_f32, added::energy_history, (sys: sdof_in, dt: real, ag: slice, samples: len, out: quads_out) }
+general! { "ag has samples values; periods has `periods_len` values; out has `periods_len` pairs. Earlier rows may change on error.", rm_dynamics_input_energy_spectrum, rm_dynamics_input_energy_spectrum_f32, added::input_energy_spectrum, (ag: slice, samples: len, dt: real, zeta: real, periods: slice, periods_len: len, out: pair_out) }
+general! { "omega2,gamma have n values; phi has n n; ag,out have samples; work has samples triples. Work may change on error.", rm_dynamics_modal_time_history, rm_dynamics_modal_time_history_f32, added::modal_time_history, (omega2: slice, phi: slice, n: len, gamma: slice, zeta: real, ag: slice, samples: len, dt: real, dof: len, work: rows_out, out: slice_out) }
+general! { "omega2,force have n values; phi has n n; out has n `[real,imaginary]` pairs.", rm_dynamics_modal_force_frf, rm_dynamics_modal_force_frf_f32, added::modal_force_frf, (omega2: slice, phi: slice, n: len, zeta: real, force: slice, w: real, out: pair_out) }
+general! { "omega2,gamma have n values; phi has n n; out has n `[real,imaginary]` pairs.", rm_dynamics_modal_ground_frf, rm_dynamics_modal_ground_frf_f32, added::modal_ground_frf, (omega2: slice, phi: slice, n: len, gamma: slice, zeta: real, w: real, out: pair_out) }
+general! { "ag has samples values; periods has `periods_len` values; work has samples triples; out has `periods_len` `[SD,total acceleration]` pairs. Work and earlier rows may change on error.", rm_dynamics_response_spectrum_total, rm_dynamics_response_spectrum_total_f32, added::response_spectrum_total, (ag: slice, samples: len, dt: real, zeta: real, periods: slice, periods_len: len, work: rows_out, out: pair_out) }
+general! { "ag has samples values; work has samples quadruples; out holds one scalar. Work may change on error.", rm_dynamics_ductility_demand, rm_dynamics_ductility_demand_f32, added::ductility_demand, (sys: sdof_in, yield_force: real, hardening: real, dt: real, ag: slice, samples: len, work: quads_out, out: real_out) }
+general! { "ag has samples values; work has samples quadruples; out holds one scalar. Work may change on error.", rm_dynamics_yield_strength_for_ductility, rm_dynamics_yield_strength_for_ductility_f32, added::yield_strength_for_ductility, (sys: sdof_in, mu: real, hardening: real, dt: real, ag: slice, samples: len, work: quads_out, out: real_out) }
+general! { "ag has samples values; periods has `periods_len`; work has samples quadruples; out has `periods_len` `[yield force,SD,ductility]` triples. Work and earlier rows may change on error.", rm_dynamics_constant_ductility_spectrum, rm_dynamics_constant_ductility_spectrum_f32, added::constant_ductility_spectrum, (ag: slice, samples: len, dt: real, zeta: real, mu: real, hardening: real, periods: slice, periods_len: len, work: quads_out, out: rows_out) }
+system! { "Returns `half_sine_pulse_response` `[u,v]`.", rm_dynamics_half_sine_pulse_response, rm_dynamics_half_sine_pulse_response_f32, pulse::half_sine_pulse_response, (td: real, t: real) -> pair }
+system! { "Returns `triangular_pulse_response` `[u,v]`.", rm_dynamics_triangular_pulse_response, rm_dynamics_triangular_pulse_response_f32, pulse::triangular_pulse_response, (td: real, t: real) -> pair }
+/// Returns the MDOF scratch length, or `usize::MAX` if the size overflows.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_dynamics_newmark_mdof_work_len(n: usize) -> usize {
+    ricemath_dynamics::newmark::newmark_mdof_work_len(n)
+}
 /// Returns the kind from a full error code.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_dynamics_error_kind(code: i32) -> i32 {
