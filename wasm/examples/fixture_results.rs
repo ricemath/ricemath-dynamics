@@ -75,7 +75,7 @@ fn arguments(file: &str, name: &str, label: &str, text: &str, rec: &str) -> Resu
             if n(i+4)? != wanted { return Ok(None); }
         }
         let samples = n(9)?;
-        if k == 0 || samples % k != 0 || n(2)? < 3*k*k || n(3)? < 3*samples { return Ok(None); }
+        if k == 0 || samples % k != 0 || n(2)? < ricemath_dynamics::newmark::newmark_mdof_work_len(k) || n(3)? < 3*samples { return Ok(None); }
         cat(&[&[x(0)?, x(1)?], tail(&a, 10)])
     } else if file.contains("ductility") {
         let (&last, body) = a.split_last().ok_or("ductility shape")?;
@@ -132,7 +132,7 @@ fn run() -> ResultOf<()> {
             let col = |name| -> ResultOf<&str> { Ok(*at(&fields, header.iter().position(|&h| h == name).ok_or("missing column")?)?) };
             let name = col("function")?;
             let label = format!("{file}:{}:{}", i+1, col("case")?);
-            let Some(args) = arguments(file, name, col("case")?, col("args")?, col("record")?)? else {
+            let Some(args) = arguments(file, name, col("case")?, col("args")?, col("record").unwrap_or("-"))? else {
                 writeln!(io::stderr().lock(), "SKIPPED: {label} ({name})")?;
                 skipped += 1;
                 continue;
