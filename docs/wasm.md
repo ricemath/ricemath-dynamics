@@ -196,4 +196,10 @@ example and compares its output with the following block.
 
 <!-- expected output of wasm/js/example.mjs -->
 ```text
+free: {"u":-0.003332489860805094,"v":-0.16494745589282336,"a":1.6628908561076843}
+harmonic: {"rd":10,"phase":1.5707963267948966,"rv":10,"ra":10,"tr":10.04987562112089}
+rayleigh: {"a0":0.6666666666666666,"a1":0.0033333333333333335}
+step: {"u":1.3332489860805095,"v":16.494745589282335}
+srss_f32: 5
+error: status=1 code=invalid_input input=omega reason=must be finite and greater than 0
 ```
