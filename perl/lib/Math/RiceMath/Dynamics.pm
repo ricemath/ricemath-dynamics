@@ -54,16 +54,15 @@ Math::RiceMath::Dynamics - Structural dynamics through the RiceMath C library
 
 =head1 FUNCTIONS
 
-All functions also have an C<_f32> twin with the same arguments. Systems are
-hash references with omega and zeta. Buffers are flat array references, supplied
-by the caller with sufficient space; history rows contain u,v,a, with a fourth
-plastic-displacement component for bilinear response. Energy rows contain
-kinetic,strain,damping,input. Spectrum rows contain energy pairs. Matrices are
-row-major; phi is mode-major. MDOF matrices is a hash with m,c,k arrays; its init
-is [u0,v0] arrays and output rows contain n displacements, n velocities and n
-accelerations. Buffer functions modify the supplied arrays and return undef.
-Scalar functions return a number; fixed results return a hash with named fields.
-Work lengths are precision-independent. Buffers may not alias one another.
+Every function has an C<_f32> twin. Systems are {omega,zeta} hashes. All buffers
+are flat array references with caller-provided space. Matrices are row-major;
+phi is mode-major. History rows contain u,v,a (also plastic displacement for
+bilinear). Energy rows contain kinetic,strain,damping,input; spectrum rows are
+energy pairs. MDOF matrices is {m,c,k}, init is [u0,v0] arrays, and output rows
+contain n displacements, n velocities, n accelerations. Buffer functions write
+arrays and return undef. Scalars return numbers; fixed results return hashes:
+free={u,v,a}, harmonic={rd,phase,rv,ra,tr}, resonance={r_peak,rd_peak},
+coefficients={a0,a1}. Work lengths do not depend on precision. Buffers cannot alias.
 
 =head2 free_response(sys, u0, v0, t)
 
@@ -109,12 +108,9 @@ Work lengths are precision-independent. Buffers may not alias one another.
 
 =head1 ERRORS
 
-Failures throw Math::RiceMath::Dynamics::Error subclasses, with status, kind,
-kind_name, field, reason and position accessors. Numeric detail accessors exist
-only when their C set bits are present; otherwise they return undef. See
-L<Math::RiceMath::Dynamics::Error>. Each call owns a fresh detail record.
-Missing libraries throw LibraryNotFound naming the environment path and the
-repository fallback. Set RICEMATH_DYNAMICS_LIB to override the release library.
+Failures throw L<Math::RiceMath::Dynamics::Error> subclasses with a fresh C
+detail per call. Missing libraries throw LibraryNotFound naming both paths.
+RICEMATH_DYNAMICS_LIB overrides the repository release library.
 
 =head1 LICENSE
 

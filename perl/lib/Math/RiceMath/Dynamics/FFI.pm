@@ -14,7 +14,7 @@ use warnings;
 
     package Math::RiceMath::Dynamics::FFI::Detail;      ## no critic (Modules::ProhibitMultiplePackages) -- Caller-owned ABI error record.
     use FFI::Platypus::Record;
-    #<<< ABI fields stay in header order.
+    #<<<
     record_layout_1('sint32'=>'code', 'uint32'=>'set', 'uint64'=>'expected',
         'uint64'=>'found', 'uint64'=>'index', 'double'=>'expected_value',
         'double'=>'found_value', 'string(32)'=>'field', 'string(128)'=>'reason');
@@ -91,7 +91,7 @@ sub binding {
             @v{qw(u0 v0)} = @{ $v{init} };
         }
         my $n = $v{n} // 0;
-        #<<< Buffer shape table.
+        #<<<
         my %size = (n=>$n, nn=>$n*$n, modes=>3*$n*$n, mdof=>2*$n*$n+2*$n, pair=>2,
             p=>scalar @{$v{p}//[]}, ag=>scalar @{$v{ag}//[]},
             periods=>scalar @{$v{periods}//[]});

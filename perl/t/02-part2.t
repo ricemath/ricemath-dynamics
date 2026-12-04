@@ -139,7 +139,7 @@ for my $id ( 0 .. 20 ) {
 
 # Given invalid inputs in each module, when called, then C classes and details survive.
 sub errors {
-    #<<< One error per module, in public argument order.
+    #<<<
     for my $case (
         ['free_response', [{omega=>0,zeta=>0},1,0,0], 'InvalidInput',257,'omega',0],
         ['central_difference', [{omega=>2,zeta=>0},2,[0],[0,0],[0,0,0]], 'Unstable',2,q{},undef],
