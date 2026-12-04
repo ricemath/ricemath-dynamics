@@ -259,7 +259,7 @@ def compare_call(row: Row) -> str | None:
         actual = ",".join(struct.pack(">d", value).hex() for value in result) or "-"
     if (actual, status, field) != (row.expected, row.status, row.field):
         return (
-            f"{row.precision} {function.__name__} {row.label}: "
+            f"{row.precision} function {row.number} {row.label}: "
             f"status {status}/{row.status}, field {field}/{row.field}, "
             f"result bits equal: {actual == row.expected}"
         )
