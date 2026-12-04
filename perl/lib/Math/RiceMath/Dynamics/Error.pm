@@ -2,12 +2,13 @@ package Math::RiceMath::Dynamics::Error;
 use 5.020;
 use strict;
 use warnings;
+use Carp qw(croak);
 use overload q{""} => sub { return $_[0]->{message} }, fallback => 1;
 my @kinds = qw(Ok InvalidInput Unstable NotPositiveDefinite NotConverged NullPointer Panic UnknownError);
 my @names = qw(ok invalid_input unstable not_positive_definite not_converged null_pointer panic unknown_error);
 sub throw {
     my ( $class, %fields ) = @_;
-    die bless \%fields, $class;
+    croak bless \%fields, $class;
 }
 sub from_detail {
     my ( $class, $detail ) = @_;
@@ -16,6 +17,8 @@ sub from_detail {
     my %fields = ( status => $status, kind => $kind, kind_name => $names[$kind],
         field => $detail->field, reason => $detail->reason,
         position => $status >= 256 ? int($status / 256) - 1 : undef );
+    $fields{field} =~ s/\0.*\z//xms;
+    $fields{reason} =~ s/\0.*\z//xms;
     my $bit = 1;
     for my $key (qw(expected found index expected_value found_value)) {
         $fields{$key} = $detail->$key if $detail->set & $bit;
