@@ -13,7 +13,8 @@ PARAMS = {
     "real": "{r} {a}", "count": "uint32_t {a}", "len": "size_t {a}",
     "sdof_in": "const rm_dynamics_sdof{s} *{a}", "slice": "const {r} *{a}",
     "pair_in": "const {r} {a}[2]", "real_out": "{r} *{a}",
-    "slice_out": "{r} *{a}", "rows_out": "{r} *{a}", "quads_out": "{r} *{a}", "pair_out": "{r} {a}[2]",
+    "slice_out": "{r} *{a}", "rows_out": "{r} *{a}", "quads_out": "{r} *{a}",
+    "pair_out": "{r} {a}[2]",
 }
 OUTPUTS = {
     "real": "{r} *out", "pair": "{r} out[2]", "triple": "{r} out[3]",
