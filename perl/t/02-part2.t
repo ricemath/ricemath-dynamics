@@ -26,77 +26,54 @@ for my $name (@names) {
     isa_ok( $error, ['Math::RiceMath::Dynamics::Error::LibraryNotFound'] );
     like( "$error", qr/missing-library.*target\/release/xms, 'loader describes both locations' );
 }
-sub take       { my ( $a, $n ) = @_; return [ splice @{$a}, 0, $n ] }
-sub system_arg { my ($a) = @_; return { omega => shift @{$a}, zeta => shift @{$a} } }
-sub zeros      { my ($n) = @_; return [ (0) x $n ] }
-
-sub history_args {
-    my ( $id, $a ) = @_;
-    my $sys  = system_arg($a);
-    my $head = take( $a, $id == 13 || $id == 14 ? 3 : 1 );
-    my @init = $id == 1 || $id == 13 || $id == 17 ? ( take( $a, 2 ) ) : ();
-    my @out  = $id == 18 ? () : ( zeros( ( $id == 14 || $id == 19 ? 4 : 3 ) * @{$a} ) );
-    return ( [ $sys, @{$head}, $a, @init, @out ], \@out, [] );
+my @recipes = map { [split /;/xms, $_, -1] } split /\n/xms, <<'RECIPES';
+sys u0 v0 t;sys u0 v0 t;u v a;;
+sys dt init:pair p:rest;sys dt p init out;;out:p3;out
+omega_i omega_j zeta_i zeta_j;omega_i omega_j zeta_i zeta_j;a0 a1;;
+a0 a1 omega;a0 a1 omega;;;
+u_first u_last cycles;u_first u_last cycles;;;
+f1 f2;f1 f2;;;
+a0 a1 n m:nn k:nn;a0 a1 m k n c;;c:nn;c
+n m:nn phi:nn omega2:n zeta:n;m phi omega2 zeta n work c;;work:nn c:nn;c
+n c:nn phi:nn omega2:n;c phi omega2 n zeta;;zeta:n;zeta
+zeta r;zeta r;rd phase rv ra tr;;
+zeta;zeta;r_peak rd_peak;;
+n;n;;;
+n k:nn m:nn;k m n omega2 phi work;;omega2:n phi:nn work:modes;omega2 phi
+sys gamma beta dt init:pair p:rest;sys gamma beta dt p init out;;out:p3;out
+sys yield_force hardening dt p:rest;sys yield_force hardening dt p out;;out:p4;out
+n;n;;;
+n dt m:nn c:nn k:nn u0:n v0:n p:rest;matrices n dt p init work out;;work:mdof out:p3;out
+sys dt init:pair p:rest;sys dt p init out;;out:p3;out
+sys dt p:rest;sys dt p;;;
+sys dt ag:rest;sys dt ag out;;out:ag4;out
+dt zeta np periods:np ag:rest;ag dt zeta periods out;;out:periods2;out
+RECIPES
+sub size_of {
+    my ($shape, $v, $a) = @_;
+    my $n = $v->{n} // 0;
+    my %sizes = (pair=>2, n=>$n, nn=>$n*$n, modes=>3*$n*$n, mdof=>2*$n*$n+2*$n,
+        np=>$v->{np}, rest=>scalar @{$a});
+    return $sizes{$shape} if exists $sizes{$shape};
+    my ($key, $factor) = $shape =~ /([a-z]+)([0-9])/xms;
+    return $factor * @{ $v->{$key} };
 }
-
-sub matrix_args {
-    my ( $id, $a ) = @_;
-    my $head   = $id == 6 ? take( $a, 2 ) : [];
-    my $n      = shift @{$a};
-    my $first  = take( $a, $n * $n );
-    my $basis = take( $a, $n * $n );
-    my @out    = ( zeros( $id == 6 || $id == 7 ? $n * $n : $n ) );
-    my @args;
-    if    ( $id == 6 ) { @args = ( @{$head}, $first, $basis, $n, @out ) }
-    elsif ( $id == 12 ) {
-        push @out, zeros( $n * $n );
-        @args = ( $first, $basis, $n, @out, zeros( 3 * $n * $n ) );
-    }
-    else {
-        my $w = take( $a, $n );
-        @args = ( $first, $basis, $w );
-        push @args, $a if $id == 7;
-        push @args, $n;
-        push @args, zeros( $n * $n ) if $id == 7;
-        push @args, @out;
-    }
-    return ( \@args, \@out, [] );
-}
-
-sub mdof_args {
-    my ( $id, $a ) = @_;
-    my $n  = shift @{$a};
-    my $dt = shift @{$a};
-    my %m;
-    for my $key (qw(m c k)) { $m{$key} = take( $a, $n * $n ) }
-    my $init = [ take( $a, $n ), take( $a, $n ) ];
-    my $out  = zeros( 3 * @{$a} );
-    return ( [ \%m, $n, $dt, $a, $init, zeros( 2 * $n * $n + 2 * $n ), $out ], [$out], [] );
-}
-
-sub spectrum_args {
-    my ( $id, $a ) = @_;
-    my ( $dt, $z, $np ) = @{ take( $a, 3 ) };
-    my $periods = take( $a, $np );
-    my $out     = zeros( 2 * $np );
-    return ( [ $a, $dt, $z, $periods, $out ], [$out], [] );
-}
-
 sub adapt {
-    my ( $id, $a ) = @_;
-    my %adapters = ( map { $_ => \&history_args } ( 1, 13, 14, 17, 18, 19 ) );
-    @adapters{ 6, 7, 8, 12, 16, 20 } = ( ( \&matrix_args ) x 4, \&mdof_args, \&spectrum_args );
-    return $adapters{$id}->( $id, $a ) if exists $adapters{$id};
-    my %fields = (
-        0  => [qw(u v a)],
-        2  => [qw(a0 a1)],
-        9  => [qw(rd phase rv ra tr)],
-        10 => [qw(r_peak rd_peak)]
-    );
-    my @args = $id == 0 ? ( system_arg($a), @{$a} ) : @{$a};
-    return ( \@args, [], $fields{$id} // [] );
+    my ($id, $a) = @_;
+    my ($read, $public, $fields, $outputs, $returned) = @{ $recipes[$id] };
+    my %v;
+    for my $token (split /[ ]/xms, $read) {
+        my ($key, $shape) = split /:/xms, $token;
+        if ($key eq 'sys') { $v{$key} = {omega=>shift @{$a}, zeta=>shift @{$a}} }
+        else { $v{$key} = $shape ? [splice @{$a}, 0, size_of($shape, \%v, $a)] : shift @{$a} }
+    }
+    for my $token (split /[ ]/xms, $outputs) {
+        my ($key, $shape) = split /:/xms, $token;
+        $v{$key} = [(0) x size_of($shape, \%v, $a)];
+    }
+    if ($id == 16) { $v{matrices} = {map { $_=>$v{$_} } qw(m c k)}; $v{init} = [@v{qw(u0 v0)}] }
+    return ([@v{split /[ ]/xms, $public}], [@v{split /[ ]/xms, $returned}], [split /[ ]/xms, $fields]);
 }
-
 # Given direct Rust results from one gate run, when both precisions run, then bits agree.
 # This stream is made by wasm/examples/fixture_results.rs, calling the Rust core.
 my $path = $ENV{RICEMATH_DYNAMICS_RESULTS} // "$Bin/../../target/perl/fixture_results.tsv";
