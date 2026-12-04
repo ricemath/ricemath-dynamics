@@ -14,3 +14,4 @@ The gate caught clippy assert_is_empty in the new regression; changed the assert
 The gate has passed fixture/spec checks, formatting, Rust clippy, and lint-baseline checks; C lint is in progress. Scope review shows only the authorized wasm mapper/regression, the two replay files, and this required notes file.
 Full gate remains running through the C lint stage; no further source changes are needed after the clippy correction.
 Gate progressed past C/JavaScript/Python/shell lint and the workspace tests into no-default-features checks; focused Perl suite remains green.
+Gate stopped at Go staticcheck because its default cache is read-only in this sandbox. Rerun with XDG_CACHE_HOME in /tmp; no project configuration changes.
