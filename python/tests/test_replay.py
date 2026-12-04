@@ -199,6 +199,7 @@ def extent(descriptor: str, values: dict) -> int:
 
 def call_arguments(row: Row) -> tuple[Callable, dict, list[str]]:
     """Translate flat wire arguments to public structs, slices and caller buffers."""
+    require(0 <= row.number < len(CALLS), f"Unknown function number: {row.number}")
     function, integers, layout, buffers = list(CALLS.values())[row.number]
     args = list(row.args)
     for position in integers:
@@ -245,6 +246,8 @@ def compare_call(row: Row) -> str | None:
         result = function(**values)
     except dynamics.DynamicsError as error:
         status, field = error.status, error.name or "-"
+    except (TypeError, ValueError, OverflowError) as error:
+        return f"{row.precision} {function.__name__} {row.label}: {type(error).__name__}: {error}"
     else:
         if outputs:
             result = [value for name in outputs for value in values[name]]
@@ -285,5 +288,6 @@ def test_every_function_covered() -> None:
     for function, _, _, _ in CALLS.values():
         require(callable(function), "Expected callable wrapper")
         require(
-            callable(getattr(dynamics, function.__name__ + "_f32")), "Expected callable wrapper",
+            callable(getattr(dynamics, function.__name__ + "_f32")),
+            "Expected callable wrapper",
         )
