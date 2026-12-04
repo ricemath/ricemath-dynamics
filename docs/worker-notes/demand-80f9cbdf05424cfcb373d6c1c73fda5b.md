@@ -13,3 +13,4 @@ All 38 named JavaScript members now agree with raw calls in both f64 and f32 on 
 The final gate has passed formatting, lint, Rust workspace and no_std tests, rustdoc, microcontroller builds, generated-header/symbol checks, and all 707 C smoke checks. It is finishing the Go checks with the temporary cache.
 Go staticcheck and golangci-lint report 0 issues. Waiting for the gate’s remaining race tests, benchmarks, cross builds, and C documentation example comparison; no implementation changes remain.
 Go race tests pass for the main package and cgo package. The gate continues through its benchmark and cross-build steps; the wrapper and C additions remain unchanged.
+Go benchmarks complete successfully. Cross builds are running for the gate’s five target pairs; the last remaining check afterward is the C documentation example output.
