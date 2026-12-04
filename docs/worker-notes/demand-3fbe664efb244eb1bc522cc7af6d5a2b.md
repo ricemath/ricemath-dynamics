@@ -1,0 +1,4 @@
+Will inspect the fixture replay and Python wrapper against repository rules.
+Will keep changes within the authorized replay test and wrapper, plus this required note.
+Will retain C ABI error codes and compare normalized argument positions where required.
+Will run focused Python checks and tools/gate.sh, recording replay counts and timings.
