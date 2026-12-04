@@ -21,3 +21,4 @@ Gate passed Rust/C checks but staticcheck could not write its default cache in t
 Full gate rerun continues with writable target-local tool caches; regression and mutation results remain unchanged.
 Full gate rerun continues with writable target-local tool caches; regression and mutation results remain unchanged.
 Full gate rerun continues with writable target-local tool caches; regression and mutation results remain unchanged.
+Full gate rerun continues with writable target-local tool caches; regression and mutation results remain unchanged.
