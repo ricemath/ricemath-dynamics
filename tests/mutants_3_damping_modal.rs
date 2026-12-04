@@ -31,8 +31,16 @@ fn modal_workspace_retains_mass_times_shapes() {
 fn large_diagonal<T: Float>(zeta: T) {
     let mut work = [T::ZERO];
     let mut c = [T::ZERO];
-    modal_damping_matrix(&[T::ONE], &[T::ONE], &[T::ONE], &[zeta], 1, &mut work, &mut c)
-        .unwrap();
+    modal_damping_matrix(
+        &[T::ONE],
+        &[T::ONE],
+        &[T::ONE],
+        &[zeta],
+        1,
+        &mut work,
+        &mut c,
+    )
+    .unwrap();
     // Given C = 2*zeta exactly, when symmetrizing, then its diagonal stays finite.
     assert!(c[0].is_finite());
     assert_eq!(c[0], T::TWO * zeta);
@@ -51,7 +59,10 @@ fn exact_yield_keeps_the_elastic_state() {
     let sys = Sdof::new(4.0_f64, 0.0).unwrap();
     let mut out = [[0.0; 4]; 3];
     newmark_bilinear(&sys, 16.0, 0.1, 2.0, &[0.0, 17.0], &mut out).unwrap();
-    assert_eq!(out[1].map(f64::to_bits), [1.0, 1.0, 1.0, 16.0].map(f64::to_bits));
+    assert_eq!(
+        out[1].map(f64::to_bits),
+        [1.0, 1.0, 1.0, 16.0].map(f64::to_bits)
+    );
     assert_eq!(out[2].map(f64::to_bits), [0; 4]);
 }
 
@@ -64,7 +75,12 @@ fn nearby_undamped_frequency_is_not_resonance() {
     let mut out = [[7.0; 2]; 2];
     modal_force_frf(&[eigenvalue], &[1.0], 1, 0.0, &[1.0], w, &mut out).unwrap();
     assert_eq!(out[1].map(f64::to_bits), [7.0_f64.to_bits(); 2]);
-    let basis = ModalBasis { omega2: &[eigenvalue], phi: &[1.0], n: 1, gamma: &[1.0] };
+    let basis = ModalBasis {
+        omega2: &[eigenvalue],
+        phi: &[1.0],
+        n: 1,
+        gamma: &[1.0],
+    };
     modal_ground_frf(basis, 0.0, w, &mut out).unwrap();
     assert_eq!(out[1].map(f64::to_bits), [7.0_f64.to_bits(); 2]);
 }
