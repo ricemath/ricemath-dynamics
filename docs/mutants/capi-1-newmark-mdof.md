@@ -34,3 +34,7 @@ exit with status 3 because of that timeout. Mutation artifacts stay in ignored
 `target/` and are not part of this change.
 
 All three new tests pass together in 0.01 seconds in the workspace test run.
+The project gate exited zero with final line `GATE GREEN`, using
+`XDG_CACHE_HOME="$PWD/target/cache" nice -n 10 tools/gate.sh` so the Go lint
+cache stays writable. No production source, fixture, dependency, or gate
+configuration was changed.
