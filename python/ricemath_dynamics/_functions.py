@@ -1,3 +1,4 @@
+# Copyright (c) Kevin J. Rice
 """Table-driven wrappers retaining the core parameter names and caller buffers."""
 
 import ctypes as ct
@@ -116,11 +117,8 @@ def buffers(name: str, values: dict) -> dict:
     return sizes
 
 
-def invoke(name: str, precision: int, values: dict) -> object:
-    """Marshal independently owned buffers and copy successful outputs back."""
-    if name.endswith("work_len"):
-        return getattr(LIB, "rm_dynamics_" + name)(values["n"])
-    values = values.copy()
+def expand(values: dict, name: str) -> None:
+    """Expand compound core inputs to the flat native arguments."""
     if "matrices" in values:
         values.update((p, getattr(values["matrices"], p)) for p in ("m", "c", "k"))
         values["u0"], values["v0"] = values["init"]
@@ -128,22 +126,36 @@ def invoke(name: str, precision: int, values: dict) -> object:
         values.update((p, getattr(values["basis"], p)) for p in ("omega2", "phi", "n", "gamma"))
     if name == "srss":
         values["n"] = len(values["r"])
+
+
+def integer(kind: str, field: str, values: dict) -> int:
+    """Validate a size or count before entering native code."""
+    source = {"periods_len": "periods", "r_len": "r", "omega_len": "omega"}.get(
+        field, "p" if "p" in values else "ag"
+    )
+    value = values.get(field, len(values.get(source, ())))
+    if (
+        not isinstance(value, int)
+        or not 0 <= value <= (1 << (32 if kind == "i" else ct.sizeof(ct.c_size_t) * 8)) - 1
+    ):
+        message = f"{field} must fit its unsigned C integer type"
+        raise ValueError(message)
+    return value
+
+
+def invoke(name: str, precision: int, values: dict) -> object:
+    """Marshal independently owned buffers and copy successful outputs back."""
+    if name.endswith("work_len"):
+        return getattr(LIB, "rm_dynamics_" + name)(values["n"])
+    values = values.copy()
+    expand(values, name)
     sizes = buffers(name, values)
     scalar, system = (ct.c_double, ct.c_float)[precision], SYSTEMS[precision]
     arrays, args, outputs = {}, [], []
     for token in C_PARAMS[name].split():
         kind, field = token.split(":")
         if kind in ("n", "i"):
-            source = {"periods_len": "periods", "r_len": "r", "omega_len": "omega"}.get(
-                field, "p" if "p" in values else "ag"
-            )
-            value = values.get(field, len(values.get(source, ())))
-            if (
-                not isinstance(value, int)
-                or not 0 <= value <= (1 << (32 if kind == "i" else ct.sizeof(ct.c_size_t) * 8)) - 1
-            ):
-                message = f"{field} must fit its unsigned C integer type"
-                raise ValueError(message)
+            value = integer(kind, field, values)
             args.append(value)
         elif kind == "s":
             args.append(ct.byref(system(values[field].omega, values[field].zeta)))
