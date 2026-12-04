@@ -2,8 +2,8 @@ package Replay;
 use 5.020;
 use strict;
 use warnings;
-use Carp qw(croak);
-use Scalar::Util qw(blessed);
+use Carp                     qw(croak);
+use Scalar::Util             qw(blessed);
 use Math::RiceMath::Dynamics ();
 
 my @names = qw(free_response central_difference rayleigh_coefficients rayleigh_ratio
@@ -14,9 +14,10 @@ my @names = qw(free_response central_difference rayleigh_coefficients rayleigh_r
     modal_ground_frf step_response rectangular_pulse_response ramp_step_response
     half_sine_pulse_response triangular_pulse_response response_spectrum
     response_spectrum_total ductility_demand yield_strength_for_ductility constant_ductility_spectrum);
+
 # Each row describes protocol input, public arguments, result fields, buffers and outputs.
 # Integer input positions are named n, np, dof and cycles in the input column.
-my @recipes = map { [split /;/xms, $_, -1] } split /\n/xms, <<'RECIPES';
+my @recipes = map { [ split /;/xms, $_, -1 ] } split /\n/xms, <<'RECIPES';
 sys u0 v0 t;sys u0 v0 t;u v a;;
 sys dt init:pair p:rest;sys dt p init out;;out:p3;out
 omega_i omega_j zeta_i zeta_j;omega_i omega_j zeta_i zeta_j;a0 a1;;
@@ -76,84 +77,104 @@ sub single {
 }
 
 sub size_of {
-    my ($shape, $v, $a) = @_;
-    my $n = $v->{n} // 0;
-    my %sizes = (pair=>2, n=>$n, nn=>$n*$n, n2=>2*$n, modes=>3*$n*$n,
-        mdof=>2*$n*$n+2*$n, np=>$v->{np}, rest=>scalar @{$a});
+    my ( $shape, $v, $a ) = @_;
+    my $n     = $v->{n} // 0;
+    my %sizes = (
+        pair  => 2,
+        n     => $n,
+        nn    => $n * $n,
+        n2    => 2 * $n,
+        modes => 3 * $n * $n,
+        mdof  => 2 * $n * $n + 2 * $n,
+        np    => $v->{np},
+        rest  => scalar @{$a}
+    );
     return $sizes{$shape} if exists $sizes{$shape};
-    my ($key, $factor) = $shape =~ /\A([a-z]+)([0-9])?\z/xms;
+    my ( $key, $factor ) = $shape =~ /\A([a-z]+)([0-9])?\z/xms;
     croak "Unknown buffer shape: $shape" if !defined $key;
-    return ($factor // 1) * @{$v->{$key}};
+    return ( $factor // 1 ) * @{ $v->{$key} };
 }
 
 sub adapt {
-    my ($id, $a) = @_;
-    my ($read, $public, $fields, $outputs, $returned) = @{$recipes[$id]};
+    my ( $id, $a ) = @_;
+    my ( $read, $public, $fields, $outputs, $returned ) = @{ $recipes[$id] };
     my %v;
-    for my $token (split /[ ]/xms, $read) {
-        my ($key, $shape) = split /:/xms, $token;
-        if ($key eq 'sys') { $v{$key} = {omega=>shift @{$a}, zeta=>shift @{$a}} }
-        elsif ($shape) { $v{$key} = [splice @{$a}, 0, size_of($shape, \%v, $a)] }
+    for my $token ( split /[ ]/xms, $read ) {
+        my ( $key, $shape ) = split /:/xms, $token;
+        if    ( $key eq 'sys' ) { $v{$key} = { omega => shift @{$a}, zeta => shift @{$a} } }
+        elsif ($shape)          { $v{$key} = [ splice @{$a}, 0, size_of( $shape, \%v, $a ) ] }
         else {
             my $value = shift @{$a};
-            if ($key =~ /\A(?:n|np|dof|cycles)\z/xms) {
+            if ( $key =~ /\A(?:n|np|dof|cycles)\z/xms ) {
                 croak "Invalid integer argument: $key" if $value < 0 || int($value) != $value;
                 $value = int $value;
             }
             $v{$key} = $value;
         }
     }
-    croak 'Unused protocol arguments' if @{$a};
-    for my $token (split /[ ]/xms, $outputs) {
-        my ($key, $shape) = split /:/xms, $token;
-        $v{$key} = [(0) x size_of($shape, \%v, $a)];
+    croak "Unused protocol arguments for $names[$id]: " . scalar @{$a} if @{$a};
+    for my $token ( split /[ ]/xms, $outputs ) {
+        my ( $key, $shape ) = split /:/xms, $token;
+        $v{$key} = [ (0) x size_of( $shape, \%v, $a ) ];
     }
-    if ($id == 16) {
-        $v{matrices} = {map {$_=>$v{$_}} qw(m c k)};
-        $v{init} = [@v{qw(u0 v0)}];
+    if ( $id == 16 ) {
+        $v{matrices} = { map { $_ => $v{$_} } qw(m c k) };
+        $v{init}     = [ @v{qw(u0 v0)} ];
     }
-    $v{basis} = {map {$_=>$v{$_}} qw(omega2 phi n gamma)};
-    return ([@v{split /[ ]/xms, $public}], [@v{split /[ ]/xms, $returned}],
-        [split /[ ]/xms, $fields]);
+    $v{basis} = { map { $_ => $v{$_} } qw(omega2 phi n gamma) };
+    return (
+        [ @v{ split /[ ]/xms, $public } ],
+        [ @v{ split /[ ]/xms, $returned } ],
+        [ split /[ ]/xms, $fields ]
+    );
 }
 
 sub invoke {
-    my ($precision, $id, $input) = @_;
-    my @a = $input eq '-' ? () : map {decode($_)} split /,/xms, $input;
-    @a = map {single($_)} @a if $precision eq 'f32';
-    my ($args, $out, $fields) = adapt($id, \@a);
-    my $name = $names[$id] . ($precision eq 'f32' ? '_f32' : q{});
+    my ( $precision, $id, $input ) = @_;
+    my @values = $input eq '-' ? () : map { decode($_) } split /,/xms, $input;
+    @values = map { single($_) } @values if $precision eq 'f32';
+    my ( $args, $out, $fields ) = adapt( $id, \@values );
+    my $name     = $names[$id] . ( $precision eq 'f32' ? '_f32' : q{} );
     my $function = Math::RiceMath::Dynamics->can($name) or croak "Missing public sub: $name";
-    my ($value, $error);
+    my ( $value, $error );
     {
-        local $@;
-        my $ok = eval { $value = $function->(@{$args}); 1 };
+        local $@ = undef;
+        my $ok = eval { $value = $function->( @{$args} ); 1 };
         $error = $@ if !$ok;
     }
-    if (defined $error) {
+    if ( defined $error ) {
         croak $error if !blessed($error) || !$error->isa('Math::RiceMath::Dynamics::Error');
-        return ('-', $error->status, $error->field || '-');
+        return ( '-', $error->status, $error->field || '-' );
     }
-    my @got = @{$out} ? map {@{$_}} @{$out}
-        : @{$fields} ? @{$value}{@{$fields}} : ($value);
-    return ((join q{,}, map {bits($_)} @got) || '-', 0, '-');
+    my @got
+        = @{$out}    ? map { @{$_} } @{$out}
+        : @{$fields} ? @{$value}{ @{$fields} }
+        :              ($value);
+    return ( ( join q{,}, map { bits($_) } @got ) || '-', 0, '-' );
 }
 
 sub check_row {
-    my ($report, $line) = @_;
+    my ( $report, $line ) = @_;
     my @row = split /\t/xms, $line, -1;
     croak 'Expected eight R columns' if @row != 8;
-    my ($tag, $precision, $id, $label, $input, $expected, $status, $field) = @row;
-    croak 'Invalid R row' if $tag ne 'R' || $precision !~ /\Af(?:32|64)\z/xms
-        || $id !~ /\A[0-9]+\z/xms || $id >= @names || $status !~ /\A[0-9]+\z/xms;
-    my ($actual, $code, $detail) = invoke($precision, $id, $input);
+    my ( $tag, $precision, $id, $label, $input, $expected, $status, $field ) = @row;
+    croak 'Invalid R row'
+        if $tag ne 'R'
+        || $precision !~ /\Af(?:32|64)\z/xms
+        || $id        !~ /\A[0-9]+\z/xms
+        || $id >= @names
+        || $status !~ /\A[0-9]+\z/xms;
+    my ( $actual, $code, $detail ) = invoke( $precision, $id, $input );
     ++$report->{seen}{"$precision:$names[$id]"};
     ++$report->{count};
-    if ($actual ne $expected || $code != $status || $detail ne $field) {
+
+    if ( $actual ne $expected || $code != $status || $detail ne $field ) {
         ++$report->{differences};
-        if ($report->{differences} <= 10) {
-            push @{$report->{messages}}, "$precision $names[$id] $label: status $code/$status, "
-                . "field $detail/$field, bits equal: " . ($actual eq $expected ? 'yes' : 'no');
+        if ( $report->{differences} <= 10 ) {
+            push @{ $report->{messages} },
+                  "$precision $names[$id] $label: status $code/$status, "
+                . "field $detail/$field, bits equal: "
+                . ( $actual eq $expected ? 'yes' : 'no' );
         }
     }
     return;
@@ -164,12 +185,12 @@ sub run {
     croak 'RICEMATH_DYNAMICS_RESULTS must name the native fixture results file'
         if !defined $path || !length $path;
     open my $stream, '<', $path or croak "Cannot open RICEMATH_DYNAMICS_RESULTS=$path: $!";
-    my $report = {count=>0, differences=>0, messages=>[], seen=>{}};
-    while (my $line = <$stream>) {
+    my $report = { count => 0, differences => 0, messages => [], seen => {} };
+    while ( my $line = <$stream> ) {
         chomp $line;
         croak 'END must be last' if defined $report->{end};
-        if ($line =~ /\AEND ([0-9]+)\z/xms) { $report->{end} = 0 + $1 }
-        else { check_row($report, $line) }
+        if ( $line =~ /\AEND ([0-9]+)\z/xms ) { $report->{end} = 0 + $1 }
+        else                                  { check_row( $report, $line ) }
     }
     close $stream or croak "Cannot close RICEMATH_DYNAMICS_RESULTS=$path: $!";
     croak 'Missing END in RICEMATH_DYNAMICS_RESULTS' if !defined $report->{end};
