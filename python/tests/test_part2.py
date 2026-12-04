@@ -157,3 +157,42 @@ def test_core_bits(row: tuple, case: int, precision: int) -> None:
     wanted = [int(value, 16) for value in expected[2 * precision + case].split()]
     if actual != wanted:
         pytest.fail(f"{name}: {actual!r} != {wanted!r}")
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+@pytest.mark.parametrize(("name", "bad", "status", "field", "reason", "position"), [
+    ("cqc_correlation", {"beta": 0.0}, 257, "beta", "must be positive", 0),
+    ("step_response", {"t": -1.0}, 513, "t", "must be nonnegative", 1),
+    ("response_spectrum", {"dt": 0.0}, 769, "dt", "must be positive", 2),
+])
+def test_errors(suffix: str, name: str, bad: dict, status: int, field: str,
+                reason: str, position: int) -> None:
+    """Given each module's error, when called, then preserve C class and detail."""
+    params = next(row[1] for row in CASES if row[0] == name)
+    values = inputs(name, 0)
+    values.update(bad)
+    with pytest.raises(dynamics.InvalidInputError) as caught:
+        getattr(dynamics, name + suffix)(**{key: values[key] for key in params.split()})
+    error = caught.value
+    actual = (error.status, error.name, error.reason, error.position)
+    if actual != (status, field, reason, position):
+        pytest.fail(f"Unexpected C error detail: {actual!r}")
+    saved = actual
+    dynamics.cqc_correlation(1.0, 0.05)
+    if (error.status, error.name, error.reason, error.position) != saved:
+        pytest.fail("A later native call changed the saved error")
+
+
+@pytest.mark.parametrize("name", ["participation", "modal_time_history", "modal_force_frf",
+                                 "modal_ground_frf", "response_spectrum",
+                                 "response_spectrum_total", "ductility_demand",
+                                 "yield_strength_for_ductility", "constant_ductility_spectrum"])
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+def test_short_buffers(name: str, suffix: str) -> None:
+    """Given short caller storage, when invoked, then reject before entering C."""
+    params = next(row[1] for row in CASES if row[0] == name)
+    values = inputs(name, 1)
+    field = "work" if "work" in params.split() else "out" if "out" in params.split() else "phi"
+    values[field] = []
+    with pytest.raises(ValueError, match=field + " requires at least"):
+        getattr(dynamics, name + suffix)(**{key: values[key] for key in params.split()})
