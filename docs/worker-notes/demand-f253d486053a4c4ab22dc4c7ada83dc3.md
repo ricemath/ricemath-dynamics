@@ -7,3 +7,4 @@ Focused regression suite passes (6 tests, 0.09 s); checking lint and mutation th
 Interrupted the 909-mutation sweep after observing rebuilds up to 80 s; validating the eight reported mutations with an exact filter and capped build concurrency.
 Refined the near-resonance case to keep the exact response finite and assert its bits, avoiding reliance on overflowing amplitudes.
 All six finalized regressions pass in 0.38 s; final eight-mutation verification and the full project gate are running.
+Verified the adjacent f32/f64 damping bit patterns straddle sqrt(1/2), supporting the harmonic equivalence proof; gate is progressing through lint checks.
