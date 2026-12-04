@@ -133,6 +133,8 @@ ERRORS
             is( $e->expected_value, 1, 'unstable limit' )     if $id == 1;
             is( $e->index,          0, 'nonpositive column' ) if $id == 12;
             is($e->kind, $status % 256, 'C kind');
+            is($e->kind_name, lc($kind =~ s/([a-z])([A-Z])/$1_$2/gr), 'C kind name');
+            ok(defined $e->reason, 'C reason present');
             ok(length("$e"), 'error stringifies');
         }
     }
@@ -141,6 +143,10 @@ ERRORS
 errors();
 my $short = dies { Math::RiceMath::Dynamics::rayleigh_damping_matrix(1,1,[1],[1],1,[]) };
 is([$short->expected, $short->found, $short->index], [1,0,undef], 'short buffer presence bits');
+# Given a later success, when it runs, then the previous error retains its details.
+my @tail = (0, 91); Math::RiceMath::Dynamics::rayleigh_damping_matrix(1,1,[1],[1],1,\@tail);
+is(\@tail, [2,91], 'output tail preserved');
+is([$short->expected, $short->found], [1,0], 'error survives next call');
 my $null = dies { Math::RiceMath::Dynamics::free_response(undef,1,0,0) };
 isa_ok($null, ['Math::RiceMath::Dynamics::Error::NullPointer']);
 is([$null->status, $null->kind_name, $null->field], [261,'null_pointer','sys'], 'null detail');
