@@ -74,12 +74,13 @@ sub adapt {
 # Given direct Rust results from one gate run, when both precisions run, then bits agree.
 # This stream is made by wasm/examples/fixture_results.rs, calling the Rust core.
 my $path = $ENV{RICEMATH_DYNAMICS_RESULTS} // "$Bin/../../target/perl/fixture_results.tsv";
-my %seen;
+my (%seen, %inputs);
 sub check_row {
     my ($line) = @_;
     chomp $line;
     my ( $tag, $precision, $id, $label, $input, $expected, $status ) = split /\t/xms, $line;
     return if $tag ne 'R' || $id > 20 || $status || ( $seen{"$id:$precision"} // 0 ) >= 2;
+    return if $inputs{"$id:$precision:$input"}++;
     my @a = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $input;
     my ( $args, $out, $fields ) = adapt( $id, \@a ); my $function
         = Math::RiceMath::Dynamics->can( $names[$id] . ( $precision eq 'f32' ? '_f32' : q{} ) );
