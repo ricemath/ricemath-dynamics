@@ -138,6 +138,18 @@ for my $suffix (q{}, '_f32') {
     isa_ok($null, ['Math::RiceMath::Dynamics::Error::NullPointer']);
     is([$null->status, $null->field], [261,'sys'], 'pulse null system detail');
 }
+# Given a later overflowing period, when a spectrum fails, then earlier C rows survive.
+for my $suffix (q{}, '_f32') {
+    my $spectrum = Math::RiceMath::Dynamics->can("response_spectrum$suffix");
+    my @first = (0) x 3;
+    $spectrum->([0,1,0], 0.1, 0.05, [1], \@first);
+    my @partial = (17) x 7;
+    my $tiny = $suffix ? 1e-40 : 1e-310;
+    my $error = dies {$spectrum->([0,1,0], 0.1, 0.05, [1,$tiny], \@partial)};
+    isa_ok($error, ['Math::RiceMath::Dynamics::Error::InvalidInput']);
+    is($error->field, 'omega', 'computed frequency overflow reaches C detail');
+    is(\@partial, [@first, (17) x 4], 'earlier row copied; later row and tail preserved');
+}
 # Given all exports, when their POD is inspected, then every name has a signature.
 open my $pod, '<', "$Bin/../lib/Math/RiceMath/Dynamics.pm" or croak "Cannot open POD: $!";
 my $text = do {local $/ = undef; <$pod>};
