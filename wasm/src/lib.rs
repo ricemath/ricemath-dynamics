@@ -6,7 +6,7 @@ use ricemath_dynamics::newmark::{self, MdofMatrices};
 use ricemath_dynamics::{Error, Float, Sdof, damping, harmonic, modes, piecewise, pulse, spectrum};
 use ricemath_dynamics::{central_difference, free_response};
 use ricemath_dynamics_capi::{RmDynamicsErrorDetail, fault_of};
-use std::cell::RefCell;
+use core::cell::RefCell;
 
 /// Status of a call that the module itself refused.
 pub const RM_DYNAMICS_WASM_BAD_CALL: i32 = 100;
