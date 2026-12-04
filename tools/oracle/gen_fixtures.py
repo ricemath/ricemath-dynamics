@@ -109,14 +109,18 @@ class Writer:
             msg = f"routes O and S differ: {o} {s} (relative {d:.3e})"
             raise ValueError(msg)
 
-    def add(self, key: tuple, args: list[float], o: mp.mpf, scale: float, mirror: float,
-            x: float | None = None) -> None:
+    def add(self, key: tuple, args: list[float], o: mp.mpf, scale: float,
+            *rest: float | None) -> None:
         """Add one value row: key = (function, method, case, record, index).
+
+        rest is (mirror,) or (mirror, x): the mirror value, then the optional route X value.
 
         Route X is kept when |x - o| <= 1e-6 (scale + |o|); for newmark and central_difference
         (other methods than route X) when |x - o| <= 0.1 scale.
         """
         function, method, case, record, index = key
+        mirror = rest[0]
+        x = rest[1] if len(rest) > 1 else None
         of = float(o)
         if not math.isfinite(of):
             msg = f"oracle not finite: {key}"
@@ -124,7 +128,7 @@ class Writer:
         scale = float(scale)
         if not scale > 0:
             scale = 1.0
-        err = abs(float(mirror) - of) / (self.eps * scale)
+        err = abs(float(mirror or 0.0) - of) / (self.eps * scale)
         if not math.isfinite(err):
             msg = f"mirror not finite: {key} {mirror}"
             raise ValueError(msg)
@@ -352,9 +356,9 @@ EXTRA_EXACT = [("long", TAU / 10.0, 0.05, 0.0, 0.0, "quake", 600),
                ("over", 10.0, 1.5, 0.2, 0.0, "unit", 201)]
 
 
-def history_rows(w: Writer, fname: str, method: str, case: tuple, routes: tuple,
-                 args: list[float]) -> None:
+def history_rows(w: Writer, label: tuple, case: tuple, routes: tuple, args: list[float]) -> None:
     """Add the rows of one time history: SAMPLES, n/2 and n-1, each component."""
+    fname, method = label
     name, wv, _z, _u0, _v0, record, n = case
     o_route, s_route, mirror, xs = routes
     idx = sorted({*SAMPLES, n // 2, n - 1})
@@ -397,11 +401,11 @@ def gen_newmark(w: Writer) -> None:
             mpa = [fo.mpf(a) for a in args[:7]]
             p = w.rec(record, n)
             pm = [fo.mpf(v) for v in p]
-            o = fo.newmark(*mpa[:5], pm, (mpa[5], mpa[6]))
-            s = fo.newmark_s(*mpa[:5], pm, (mpa[5], mpa[6]))
-            mv = w.m.newmark(*args[:5], p, (args[5], args[6]))
+            o = fo.newmark(mpa[:4], mpa[4], pm, (mpa[5], mpa[6]))
+            s = fo.newmark_s(mpa[:4], mpa[4], pm, (mpa[5], mpa[6]))
+            mv = w.m.newmark(args[:4], args[4], p, (args[5], args[6]))
             xs = lsim(args[0], args[1], args[4], p, (args[5], args[6]))
-            history_rows(w, "newmark", method, (name, *case[1:]), (o, s, mv, xs), args)
+            history_rows(w, ("newmark", method), (name, *case[1:]), (o, s, mv, xs), args)
     base = [TAU, 0.05, 0.5, 0.25, DT, 0.0, 0.0, 10.0]
     for i, name, val in [(4, "dt", 0.0), (2, "gamma", -1.0), (3, "beta", 0.0),
                          (5, "u0", math.nan), (7, "p", 0.0)]:
@@ -424,7 +428,7 @@ def gen_central(w: Writer) -> None:
         s = fo.central_s(*mpa[:3], pm, (mpa[3], mpa[4]))
         mv = w.m.central(*args[:3], p, (args[3], args[4]))
         xs = lsim(args[0], args[1], args[2], p, (args[3], args[4]))
-        history_rows(w, "central_difference", "-", case, (o, s, mv, xs), args)
+        history_rows(w, ("central_difference", "-"), case, (o, s, mv, xs), args)
     w.error_row(("central_difference", "-", "unstable", "quake"),
                 [TAU / 0.005, 0.05, DT, 0.0, 0.0, 10.0], "Unstable")
     w.error_row(("central_difference", "-", "bad_dt", "quake"),
@@ -445,7 +449,7 @@ def gen_piecewise(w: Writer) -> None:
         s = fo.piecewise_s(*mpa[:3], pm, (mpa[3], mpa[4]))
         mv = w.m.piecewise(*args[:3], p, (args[3], args[4]))
         xs = lsim(args[0], args[1], args[2], p, (args[3], args[4]))
-        history_rows(w, "piecewise_exact", "-", case, (o, s, mv, xs), args)
+        history_rows(w, ("piecewise_exact", "-"), case, (o, s, mv, xs), args)
         if u0 == 0 and v0 == 0:
             pk = max(abs(r[0]) for r in o)
             mpk = max(abs(r[0]) for r in mv)

@@ -126,11 +126,11 @@ class Mirror:
 
     # ---- time stepping ---------------------------------------------------------------------
 
-    def newmark(self, w: float, z: float, g: float, be: float, dt: float, p: list,
-                init: tuple) -> list:
-        """Return the samples of newmark."""
+    def newmark(self, sysp: tuple, dt: float, p: list, init: tuple) -> list:
+        """Return the samples of newmark; sysp is (w, z, gamma, beta)."""
         f = self.f
-        w, z, g, be, dt = f(w), f(z), f(g), f(be), f(dt)
+        w, z, g, be = (f(x) for x in sysp)
+        dt = f(dt)
         p = [f(x) for x in p]
         s, w2 = z * w, w * w
         u, v = f(init[0]), f(init[1])
