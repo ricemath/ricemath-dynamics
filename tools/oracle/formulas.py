@@ -158,9 +158,12 @@ def duhamel(w: mp.mpf, z: mp.mpf, load: object, t: mp.mpf, cuts: list) -> list[m
 # ---- time stepping -------------------------------------------------------------------------
 
 
-def newmark(w: mp.mpf, z: mp.mpf, g: mp.mpf, be: mp.mpf, dt: mp.mpf, p: list,
-            init: tuple) -> list[list[mp.mpf]]:
-    """Return [u, v, a] at every sample by the Newmark method (route O: the stub operations)."""
+def newmark(sysp: tuple, dt: mp.mpf, p: list, init: tuple) -> list[list[mp.mpf]]:
+    """Return [u, v, a] at every sample by the Newmark method (route O: the stub operations).
+
+    sysp is (w, z, gamma, beta).
+    """
+    w, z, g, be = sysp
     s, w2 = z * w, w * w
     u, v = init
     a = p[0] - 2 * s * v - w2 * u
@@ -178,9 +181,12 @@ def newmark(w: mp.mpf, z: mp.mpf, g: mp.mpf, be: mp.mpf, dt: mp.mpf, p: list,
     return out
 
 
-def newmark_s(w: mp.mpf, z: mp.mpf, g: mp.mpf, be: mp.mpf, dt: mp.mpf, p: list,
-              init: tuple) -> list[list[mp.mpf]]:
-    """Return the Newmark samples by a 3 by 3 solve of the defining equations (route S)."""
+def newmark_s(sysp: tuple, dt: mp.mpf, p: list, init: tuple) -> list[list[mp.mpf]]:
+    """Return the Newmark samples by a 3 by 3 solve of the defining equations (route S).
+
+    sysp is (w, z, gamma, beta).
+    """
+    w, z, g, be = sysp
     s, w2 = z * w, w * w
     u, v = init
     a = p[0] - 2 * s * v - w2 * u
