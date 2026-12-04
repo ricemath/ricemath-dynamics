@@ -46,15 +46,8 @@ sys dt ag:rest;sys dt ag out;;out:ag4;out
 dt zeta np periods:np ag:rest;ag dt zeta periods out;;out:periods2;out
 RECIPES
 sub size_of {
-    my ( $shape, $v, $a ) = @_; my $n     = $v->{n} // 0; my %sizes = (
-        pair  => 2,
-        n     => $n,
-        nn    => $n * $n,
-        modes => 3 * $n * $n,
-        mdof  => 2 * $n * $n + 2 * $n,
-        np    => $v->{np},
-        rest  => scalar @{$a}
-    );
+    my ( $shape, $v, $a ) = @_; my $n     = $v->{n} // 0; my %sizes = (pair=>2, n=>$n, nn=>$n*$n, modes=>3*$n*$n,
+        mdof=>2*$n*$n+2*$n, np=>$v->{np}, rest=>scalar @{$a});
     return $sizes{$shape} if exists $sizes{$shape};
     my ( $key, $factor ) = $shape =~ /([a-z]+)([0-9])/xms;
     return $factor * @{ $v->{$key} };
@@ -75,11 +68,8 @@ sub adapt {
         $v{matrices} = { map { $_ => $v{$_} } qw(m c k) };
         $v{init}     = [ @v{qw(u0 v0)} ];
     }
-    return (
-        [ @v{ split /[ ]/xms, $public } ],
-        [ @v{ split /[ ]/xms, $returned } ],
-        [ split /[ ]/xms, $fields ]
-    );
+    return ([@v{split /[ ]/xms, $public}], [@v{split /[ ]/xms, $returned}],
+        [split /[ ]/xms, $fields]);
 }
 # Given direct Rust results from one gate run, when both precisions run, then bits agree.
 # This stream is made by wasm/examples/fixture_results.rs, calling the Rust core.
@@ -109,17 +99,13 @@ sub replay {
 }
 replay();
 # Work counts at n=1: independently evaluated by the Rust helpers in a native run.
-for my $id ( 11, 15 ) {
+for my $id (0 .. 20) {
     for my $precision (qw(f64 f32)) {
-        my $f
-            = Math::RiceMath::Dynamics->can( $names[$id] . ( $precision eq 'f32' ? '_f32' : q{} ) );
-        is( $f->(1), $id == 11 ? 3 : 4, "$names[$id] second input" );
-        ++$seen{"$id:$precision"};
-    }
-}
-for my $id ( 0 .. 20 ) {
-    for my $precision (qw(f64 f32)) {
-        is( $seen{"$id:$precision"}, 2, "$names[$id] $precision has two valid inputs" );
+        if ($id == 11 || $id == 15) {
+            my $f = Math::RiceMath::Dynamics->can($names[$id] . ($precision eq 'f32' ? '_f32' : q{}));
+            is($f->(1), $id == 11 ? 3 : 4, "$names[$id] second input"); ++$seen{"$id:$precision"};
+        }
+        is($seen{"$id:$precision"}, 2, "$names[$id] $precision has two valid inputs");
     }
 }
 # Given invalid inputs in each module, when called, then C classes and details survive.
@@ -146,7 +132,8 @@ ERRORS
             );
             is( $e->expected_value, 1, 'unstable limit' )     if $id == 1;
             is( $e->index,          0, 'nonpositive column' ) if $id == 12;
-            ok( length("$e"), 'error stringifies' );
+            is($e->kind, $status % 256, 'C kind');
+            ok(length("$e"), 'error stringifies');
         }
     }
     return;

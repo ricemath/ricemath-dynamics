@@ -12,11 +12,9 @@ use warnings;
     record_layout_1( 'float' => 'omega', 'float' => 'zeta' );
     package Math::RiceMath::Dynamics::FFI::Detail;      ## no critic (Modules::ProhibitMultiplePackages) -- Caller-owned ABI error record.
     use FFI::Platypus::Record;
-    record_layout_1(
-        split /[ ]/xms,
-        'sint32 code uint32 set uint64 expected uint64 found uint64 index '
-            . 'double expected_value double found_value string(32) field string(128) reason'
-    );
+    record_layout_1(split /[ ]/xms, 'sint32 code uint32 set uint64 expected uint64 found '
+        . 'uint64 index double expected_value double found_value string(32) field string(128) reason');
+
 }
 use FFI::Platypus;
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
@@ -26,7 +24,7 @@ use Cwd qw(abs_path);
 use Math::RiceMath::Dynamics::Error; my $ffi;
 sub library {
     return $ffi if $ffi;
-    my $root = dirname( dirname( dirname( dirname( dirname( dirname( abs_path(__FILE__) ) ) ) ) ) );
+    my $root = abs_path(dirname(__FILE__) . '/../../../../..');
     my $ext  = $^O eq 'darwin' ? 'dylib' : 'so'; my $fallback
         = File::Spec->catfile( $root, 'target', 'release', "libricemath_dynamics_capi.$ext" );
     my $path = $ENV{RICEMATH_DYNAMICS_LIB} // $fallback;
