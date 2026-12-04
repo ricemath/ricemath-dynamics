@@ -9,3 +9,4 @@ All wrappers are written. First focused run matched every result but found only 
 Focused checks match Rust values and error fields; generating the supplementary Rust row required locating the build output in Cargo artifact directories.
 The 17 functions now have two distinct inputs per precision; part-3 tests pass. The gate is running; the prior part-2 export-table assertion is the known remaining scope conflict.
 Added edge coverage for FRF short outputs and preserved tails, CQC unequal slice lengths, pulse null systems, and all new exports. Focused suite passes 308 assertions in under one second of CPU time.
+Perlcritic and perltidy are clean for changed Perl files. Full gate passed fixture/spec/lint checks and is compiling the workspace tests; waiting for its complete result.
