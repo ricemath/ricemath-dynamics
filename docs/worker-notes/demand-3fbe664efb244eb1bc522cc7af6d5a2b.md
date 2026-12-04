@@ -5,3 +5,4 @@ Will run focused Python checks and tools/gate.sh, recording replay counts and ti
 Existing replay covers all 38 operations; merged Rust producer now uses C argument positions. Building the release C library and native replay stream to establish current failures before edits.
 Ruff check and format passed. Confirmed the inherited harmonic scalar fix and producer C ABI positions; focused Python suite is replaying the generated stream before deciding whether further fixes are needed.
 Native fixture generation completed with END 7486. Existing code appears complete after the merged producer correction; awaiting focused replay timing before running the full gate.
+Focused validation passed: 7,486 replay lines, 96 Python tests in 26.97 seconds. No further Python product fault found. Starting the declared gate with RICEMATH_DYNAMICS_RESULTS pointing to the completed native stream.
