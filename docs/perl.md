@@ -164,6 +164,8 @@ use 5.020;
 use strict;
 use warnings;
 
+use Carp qw(croak);
+
 use Math::RiceMath::Dynamics qw(
     free_response harmonic_response newmark response_spectrum srss
 );
@@ -185,7 +187,7 @@ printf "srss: %.6f\n",                          srss( [ 3, 4 ] );
 my $ok = eval { free_response( { omega => 0, zeta => 0.05 }, 1, 0, 0.1 ); 1; };
 if ( !$ok ) {
     my $error = $@;
-    die $error if !ref $error || !$error->isa('Math::RiceMath::Dynamics::Error::InvalidInput');
+    croak $error if !ref $error || !$error->isa('Math::RiceMath::Dynamics::Error::InvalidInput');
     printf "error: %s field=%s position=%d\n", $error->kind_name, $error->field, $error->position;
 }
 

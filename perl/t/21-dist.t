@@ -5,7 +5,7 @@ use strict;
 use warnings;
 
 use Test2::V0;
-use Carp       qw(croak);
+use Carp qw(croak);
 use Config;
 use Cwd        qw(abs_path getcwd);
 use File::Copy qw(copy);
@@ -18,7 +18,7 @@ use IO::Select;
 use IPC::Open3 qw(open3);
 use Symbol     qw(gensym);
 
-my $make = $Config{make} || 'make';
+my $make   = $Config{make} || 'make';
 my @search = File::Spec->path;
 plan skip_all => 'make is not installed'
     if !grep { -x File::Spec->catfile( $_, $make ) } @search;
@@ -39,16 +39,17 @@ sub files {
         },
         $root,
     );
-    return sort @paths;
+    @paths = sort @paths;
+    return @paths;
 }
 
 sub run_command {
     my (@command) = @_;
-    my $error = gensym;
-    my $pid = open3( my $input, my $output, $error, @command );
+    my $error     = gensym;
+    my $pid       = open3( my $input, my $output, $error, @command );
     close $input or croak "Cannot close child input: $!";
     my $select = IO::Select->new( $output, $error );
-    my $text = q{};
+    my $text   = q{};
     while ( my @ready = $select->can_read ) {
         for my $handle (@ready) {
             my $count = sysread $handle, my $buffer, 8192;
@@ -76,7 +77,7 @@ for my $name (@before) {
 ok( -f "$temp/examples/example.pl", 'distribution includes the example' );
 my $cwd = getcwd;
 chdir $temp or croak "Cannot enter temporary dist: $!";
-run_command( $^X, 'Makefile.PL' );
+run_command( $^X,   'Makefile.PL' );
 run_command( $make, 'distcheck' );
 run_command( $make, 'dist' );
 my @tarballs = glob 'Math-RiceMath-Dynamics-*.tar.gz';
