@@ -1,0 +1,4 @@
+Implement the Python thread checks, executable example, and public documentation.
+Reuse the fixture replay helpers to compare concurrent results with serial bits and errors.
+Keep changes within the named task files and this required progress note.
+Run focused Python lint/tests and the declared project gate; leave git writes to the launcher.
