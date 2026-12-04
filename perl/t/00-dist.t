@@ -1,10 +1,11 @@
-package Math::RiceMath::Dynamics::Test::Dist;
+package main;
 
 use 5.020;
 use strict;
 use warnings;
 
 use Test2::V0;
+use Carp       qw(croak);
 use Cwd        qw(abs_path);
 use File::Find qw(find);
 use FindBin    qw($Bin);

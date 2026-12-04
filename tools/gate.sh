@@ -201,7 +201,11 @@ export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort)
 step "Perl: perl -c and podchecker (perl/)"
 for f in $PERL_FILES; do
-  perl -Iperl/lib -c "$f"
+  if [[ "$f" == *.t ]] && ! perl -MTest2::V0 -e1 2>/dev/null; then
+    echo "SKIPPED: Test2::V0 is not installed; perl -c $f"
+  else
+    perl -Iperl/lib -c "$f"
+  fi
   case "$f" in
     *.pm)
       if pod_output=$(podchecker -warnings -warnings "$f" 2>&1); then
