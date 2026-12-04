@@ -1,3 +1,6 @@
 Implement native fixture stream and Node replay/type checks, then wire the WebAssembly gate.
 Read repository rules and binding contracts before edits; preserve fixtures and dependencies.
 Verify negative probes, equal-bit replay, and full project gate; record counts and timings here.
+Confirmed 42 SDOF rows per precision and five short-buffer rows cannot be expressed by the current numbered call API; implement the independent type check while preparing the owner scope question.
+Added the independent Node type/export checker; the initial missing-script test failed as expected. Building the existing Wasm module for positive and declaration-removal checks.
+Type checker passed: 3 value exports and 39 members per precision. Removing srss from Functions failed as required; original declaration restored. Three checks took 0.358 seconds.
