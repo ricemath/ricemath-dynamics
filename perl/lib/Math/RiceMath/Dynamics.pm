@@ -64,48 +64,27 @@ arrays and return undef. Scalars return numbers; fixed results return hashes:
 free={u,v,a}, harmonic={rd,phase,rv,ra,tr}, resonance={r_peak,rd_peak},
 coefficients={a0,a1}. Work lengths do not depend on precision. Buffers cannot alias.
 
-=head2 free_response(sys, u0, v0, t)
-
-=head2 central_difference(sys, dt, p, init, out)
-
-=head2 rayleigh_coefficients(omega_i, omega_j, zeta_i, zeta_j)
-
-=head2 rayleigh_ratio(a0, a1, omega)
-
-=head2 zeta_from_decay(u_first, u_last, cycles)
-
-=head2 zeta_from_half_power(f1, f2)
-
-=head2 rayleigh_damping_matrix(a0, a1, m, k, n, c)
-
-=head2 modal_damping_matrix(m, phi, omega2, zeta, n, work, c)
-
-=head2 modal_damping_ratios(c, phi, omega2, n, zeta)
-
-=head2 harmonic_response(zeta, r)
-
-=head2 resonance_peak(zeta)
-
-=head2 modes_work_len(n)
-
-=head2 modes(k, m, n, omega2, phi, work)
-
-=head2 newmark(sys, gamma, beta, dt, p, init, out)
-
-=head2 newmark_bilinear(sys, yield_force, hardening, dt, p, out)
-
-=head2 newmark_mdof_work_len(n)
-
-=head2 newmark_mdof(matrices, n, dt, p, init, work, out)
-
-=head2 piecewise_exact(sys, dt, p, init, out)
-
-=head2 piecewise_peak(sys, dt, p)
-
-=head2 energy_history(sys, dt, ag, out)
-
-=head2 input_energy_spectrum(ag, dt, zeta, periods, out)
-
+C<free_response(sys, u0, v0, t)>
+C<central_difference(sys, dt, p, init, out)>
+C<rayleigh_coefficients(omega_i, omega_j, zeta_i, zeta_j)>
+C<rayleigh_ratio(a0, a1, omega)>
+C<zeta_from_decay(u_first, u_last, cycles)>
+C<zeta_from_half_power(f1, f2)>
+C<rayleigh_damping_matrix(a0, a1, m, k, n, c)>
+C<modal_damping_matrix(m, phi, omega2, zeta, n, work, c)>
+C<modal_damping_ratios(c, phi, omega2, n, zeta)>
+C<harmonic_response(zeta, r)>
+C<resonance_peak(zeta)>
+C<modes_work_len(n)>
+C<modes(k, m, n, omega2, phi, work)>
+C<newmark(sys, gamma, beta, dt, p, init, out)>
+C<newmark_bilinear(sys, yield_force, hardening, dt, p, out)>
+C<newmark_mdof_work_len(n)>
+C<newmark_mdof(matrices, n, dt, p, init, work, out)>
+C<piecewise_exact(sys, dt, p, init, out)>
+C<piecewise_peak(sys, dt, p)>
+C<energy_history(sys, dt, ag, out)>
+C<input_energy_spectrum(ag, dt, zeta, periods, out)>
 =head1 ERRORS
 
 Failures throw L<Math::RiceMath::Dynamics::Error> subclasses with a fresh C

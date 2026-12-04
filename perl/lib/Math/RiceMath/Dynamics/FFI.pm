@@ -14,11 +14,12 @@ use warnings;
 
     package Math::RiceMath::Dynamics::FFI::Detail;      ## no critic (Modules::ProhibitMultiplePackages) -- Caller-owned ABI error record.
     use FFI::Platypus::Record;
-    #<<<
-    record_layout_1('sint32'=>'code', 'uint32'=>'set', 'uint64'=>'expected',
-        'uint64'=>'found', 'uint64'=>'index', 'double'=>'expected_value',
-        'double'=>'found_value', 'string(32)'=>'field', 'string(128)'=>'reason');
-    #>>>
+    record_layout_1(
+        split /[ ]/xms,
+        'sint32 code uint32 set uint64 expected uint64 found uint64 index '
+            . 'double expected_value double found_value string(32) field string(128) reason'
+    );
+
 }
 use FFI::Platypus;
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
@@ -90,12 +91,15 @@ sub binding {
             @v{qw(m c k)} = @{ $v{matrices} }{qw(m c k)};
             @v{qw(u0 v0)} = @{ $v{init} };
         }
-        my $n = $v{n} // 0;
-        #<<<
-        my %size = (n=>$n, nn=>$n*$n, modes=>3*$n*$n, mdof=>2*$n*$n+2*$n, pair=>2,
-            p=>scalar @{$v{p}//[]}, ag=>scalar @{$v{ag}//[]},
-            periods=>scalar @{$v{periods}//[]});
-        #>>>
+        my $n    = $v{n} // 0;
+        my %size = (
+            n     => $n,
+            nn    => $n * $n,
+            modes => 3 * $n * $n,
+            mdof  => 2 * $n * $n + 2 * $n,
+            pair  => 2
+        );
+        for my $key (qw(p ag periods)) { $size{$key} = scalar @{ $v{$key} // [] } }
         $size{p3}       = 3 * $size{p};
         $size{p4}       = 4 * $size{p};
         $size{ag4}      = 4 * $size{ag};

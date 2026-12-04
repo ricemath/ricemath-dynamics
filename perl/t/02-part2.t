@@ -13,11 +13,6 @@ my @names = qw(free_response central_difference rayleigh_coefficients rayleigh_r
     modal_damping_ratios harmonic_response resonance_peak modes_work_len modes newmark
     newmark_bilinear newmark_mdof_work_len newmark_mdof piecewise_exact piecewise_peak
     energy_history input_energy_spectrum);
-for my $name (@names) {
-    for my $suffix ( q{}, '_f32' ) {
-        ok( Math::RiceMath::Dynamics->can("$name$suffix"), "$name$suffix exists" );
-    }
-}
 
 # Given no library at the override, when called, then the loader names both paths.
 {
@@ -139,27 +134,28 @@ for my $id ( 0 .. 20 ) {
 
 # Given invalid inputs in each module, when called, then C classes and details survive.
 sub errors {
-    #<<<
-    for my $case (
-        ['free_response', [{omega=>0,zeta=>0},1,0,0], 'InvalidInput',257,'omega',0],
-        ['central_difference', [{omega=>2,zeta=>0},2,[0],[0,0],[0,0,0]], 'Unstable',2,q{},undef],
-        ['rayleigh_ratio', [1,1,0], 'InvalidInput',769,'omega',2],
-        ['harmonic_response', [-1,1], 'InvalidInput',257,'zeta',0],
-        ['modes', [[1],[-1],1,[0],[0],[0,0,0]], 'NotPositiveDefinite',3,q{},undef],
-        ['newmark', [{omega=>2,zeta=>0},0.5,0.25,0,[0],[0,0],[0,0,0]], 'InvalidInput',1025,'dt',3],
-        ['piecewise_peak', [{omega=>2,zeta=>0},0,[0]], 'InvalidInput',513,'dt',1]) {
-    #>>>
-        my ( $name, $args, $kind, $status, $field, $position ) = @{$case};
+    my @cases = split /\n/xms, <<'ERRORS';
+0;0,0,1,0,0;InvalidInput;257;omega;0
+1;2,0,2,0,0,0;Unstable;2;;
+3;1,1,0;InvalidInput;769;omega;2
+9;-1,1;InvalidInput;257;zeta;0
+12;1,1,-1;NotPositiveDefinite;3;;
+13;2,0,0.5,0.25,0,0,0,0;InvalidInput;1025;dt;3
+18;2,0,0,0;InvalidInput;513;dt;1
+ERRORS
+    for my $case (@cases) {
+        my ( $id, $input, $kind, $status, $field, $position ) = split /;/xms, $case, -1;
+        my ($args) = adapt( $id, [ split /,/xms, $input ] );
         for my $suffix ( q{}, '_f32' ) {
-            my $f = Math::RiceMath::Dynamics->can("$name$suffix");
+            my $f = Math::RiceMath::Dynamics->can("$names[$id]$suffix");
             my $e = dies { $f->( @{$args} ) };
             isa_ok( $e, ["Math::RiceMath::Dynamics::Error::$kind"] );
-            is( [ $e->status, $e->field, $e->position ],
-                [ $status,    $field,    $position ],
-                "$name C detail"
+            is( [ $e->status,  $e->field, $e->position ],
+                [ $status + 0, $field,    length($position) ? $position + 0 : undef ],
+                "$names[$id] C detail"
             );
-            is( $e->expected_value, 1, 'unstable limit' )     if $kind eq 'Unstable';
-            is( $e->index,          0, 'nonpositive column' ) if $kind eq 'NotPositiveDefinite';
+            is( $e->expected_value, 1, 'unstable limit' )     if $id == 1;
+            is( $e->index,          0, 'nonpositive column' ) if $id == 12;
             ok( length("$e"), 'error stringifies' );
         }
     }
@@ -171,7 +167,7 @@ my $text = do { local $/ = undef; <$pod> };
 close $pod or croak "Cannot close POD: $!";
 for my $name (@Math::RiceMath::Dynamics::EXPORT_OK) {
     ( my $base = $name ) =~ s/_f32\z//xms;
-    like( $text, qr/=head2\s+\Q$base\E\(/xms, "$name has POD (including documented f32 twin)" );
+    like( $text, qr/C<\Q$base\E\(/xms, "$name has POD (including documented f32 twin)" );
 }
 done_testing;
 1;
