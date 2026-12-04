@@ -1,17 +1,15 @@
+#<<<
 package Math::RiceMath::Dynamics::FFI;
 use 5.020;
 use strict;
 use warnings;
 {
-
     package Math::RiceMath::Dynamics::FFI::System;    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records live in the assigned internal module.
     use FFI::Platypus::Record;
     record_layout_1( 'double' => 'omega', 'double' => 'zeta' );
-
     package Math::RiceMath::Dynamics::FFI::System32;    ## no critic (Modules::ProhibitMultiplePackages) -- Precision-specific ABI record.
     use FFI::Platypus::Record;
     record_layout_1( 'float' => 'omega', 'float' => 'zeta' );
-
     package Math::RiceMath::Dynamics::FFI::Detail;      ## no critic (Modules::ProhibitMultiplePackages) -- Caller-owned ABI error record.
     use FFI::Platypus::Record;
     record_layout_1(
@@ -19,21 +17,17 @@ use warnings;
         'sint32 code uint32 set uint64 expected uint64 found uint64 index '
             . 'double expected_value double found_value string(32) field string(128) reason'
     );
-
 }
 use FFI::Platypus;
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use File::Basename        qw(dirname);
 use File::Spec;
 use Cwd qw(abs_path);
-use Math::RiceMath::Dynamics::Error;
-my $ffi;
-
+use Math::RiceMath::Dynamics::Error; my $ffi;
 sub library {
     return $ffi if $ffi;
     my $root = dirname( dirname( dirname( dirname( dirname( dirname( abs_path(__FILE__) ) ) ) ) ) );
-    my $ext  = $^O eq 'darwin' ? 'dylib' : 'so';
-    my $fallback
+    my $ext  = $^O eq 'darwin' ? 'dylib' : 'so'; my $fallback
         = File::Spec->catfile( $root, 'target', 'release', "libricemath_dynamics_capi.$ext" );
     my $path = $ENV{RICEMATH_DYNAMICS_LIB} // $fallback;
     Math::RiceMath::Dynamics::Error::LibraryNotFound->throw(
@@ -43,22 +37,19 @@ sub library {
     $ffi->lib($path);
     return $ffi;
 }
-
 sub marshal {
-    my ( $wire, $v, $size, $pack, $single ) = @_;
-    my ( @call, @buffers, @copy );
+    my ( $wire, $v, $size, $pack, $single ) = @_; my ( @call, @buffers, @copy );
     for my $token ( @{$wire} ) {
-        my ( $key, $shape ) = split /:/xms, $token;
+        my ( $key, $shape ) = split /:/xms, $token; my $write = $key =~ s/^\+//xms;
         if ($shape) {
             my $array = $v->{$key};
-            Math::RiceMath::Dynamics::Error::InvalidInput->throw(
-                message => "$key: buffer too short",
-                field   => $key,
-                reason  => 'too short'
-            ) if defined $array && @{$array} < $size->{$shape};
+            Math::RiceMath::Dynamics::Error->from_detail(
+                Math::RiceMath::Dynamics::FFI::Detail->new({code=>1+256*(@call+1),
+                    field=>$key, reason=>'too short', set=>3,
+                    expected=>$size->{$shape}, found=>scalar @{$array}})) if defined $array && @{$array} < $size->{$shape};
             push @buffers, defined $array ? pack( $pack, @{$array}, 0 )             : undef;
             push @call,    defined $array ? ( scalar_to_buffer( $buffers[-1] ) )[0] : undef;
-            push @copy,    [ $array, $#buffers ] if defined $array;
+            push @copy, [ $array, $#buffers, $key ] if defined $array && $write;
         }
         elsif ( $key eq 'sys' ) {
             my $class = __PACKAGE__ . ( $single ? '::System32' : '::System' );
@@ -70,18 +61,14 @@ sub marshal {
     }
     return ( \@call, \@buffers, \@copy );
 }
-
 sub binding {
-    my ( $name, $args, $wire, $fields, $single ) = @_;
-    my @args   = split /[ ]/xms, $args;
+    my ( $name, $args, $wire, $fields, $single ) = @_; my @args   = split /[ ]/xms, $args;
     my @wire   = split /[ ]/xms, $wire;
-    my $real   = $single ? 'float' : 'double';
-    my $pack   = $single ? 'f*'    : 'd*';
+    my ($real, $pack) = $single ? ('float','f*') : ('double','d*');
     my %type   = ( sys => 'opaque', n => 'size_t', cycles => 'uint32' );
     my @types  = map { /^\#/xms ? 'size_t' : /:/xms ? 'opaque' : $type{$_} // $real } @wire;
     my $helper = $name =~ /_work_len\z/xms;
-    push @types, 'record(Math::RiceMath::Dynamics::FFI::Detail)*' if !$helper;
-    my $native;
+    push @types, 'record(Math::RiceMath::Dynamics::FFI::Detail)*' if !$helper; my $native;
     return sub {
         $native
             //= library()->function( "rm_dynamics_$name", \@types, $helper ? 'size_t' : 'sint32' );
@@ -92,40 +79,33 @@ sub binding {
             @v{qw(u0 v0)} = @{ $v{init} };
         }
         my $n    = $v{n} // 0;
-        my %size = (
-            n     => $n,
-            nn    => $n * $n,
-            modes => 3 * $n * $n,
-            mdof  => 2 * $n * $n + 2 * $n,
-            pair  => 2
-        );
+        my %size = (n=>$n, nn=>$n*$n, modes=>3*$n*$n, mdof=>2*$n*$n+2*$n, pair=>2);
         for my $key (qw(p ag periods)) { $size{$key} = scalar @{ $v{$key} // [] } }
         $size{p3}       = 3 * $size{p};
         $size{p4}       = 4 * $size{p};
         $size{ag4}      = 4 * $size{ag};
-        $size{periods2} = 2 * $size{periods};
-        my @fields = split /[ ]/xms, $fields;
+        $size{periods2} = 2 * $size{periods}; my @fields = split /[ ]/xms, $fields;
         $size{result} = scalar @fields;
         $v{result}    = [ (0) x @fields ];
         my ( $call, $buffers, $copy ) = marshal( \@wire, \%v, \%size, $pack, $single );
         return $native->call( @{$call} ) if $helper;
         my $detail = Math::RiceMath::Dynamics::FFI::Detail->new;
         my $status = $native->call( @{$call}, $detail );
-
         for my $item ( @{$copy} ) {
-            my ( $array, $i ) = @{$item};
+            my ( $array, $i, $key ) = @{$item};
+            next if $status && $key ne 'work' && $name !~ /input_energy_spectrum/xms;
             my @values = unpack( $pack, $buffers->[$i] );
             @{$array} = @values[ 0 .. $#{$array} ];
         }
         Math::RiceMath::Dynamics::Error->from_detail($detail) if $status;
         return                                                if !@fields;
-        return $v{result}[0]                                  if $fields eq 'value';
-        my %result;
+        return $v{result}[0]                                  if $fields eq 'value'; my %result;
         @result{@fields} = @{ $v{result} };
         return \%result;
     };
 }
 1;
+#>>>
 __END__
 =head1 NAME
 
