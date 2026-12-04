@@ -12,7 +12,7 @@ from .test_replay import CALLS, Row, call_arguments, read_results, require
 TIME_LIMIT = 20
 
 
-def snapshot(row: Row) -> tuple:
+def snapshot(row: Row) -> bytes | tuple:
     """Call with fresh buffers and retain all result bits or copied error fields."""
     try:
         function, values, outputs = call_arguments(row)
@@ -23,7 +23,7 @@ def snapshot(row: Row) -> tuple:
         result = [value for name in outputs for value in values[name]]
     elif not isinstance(result, (tuple, list)):
         result = [result]
-    return tuple(struct.pack(">d", value) for value in result)
+    return struct.pack(f">{len(result)}d", *result)
 
 
 def test_threads_equal_serial_bits() -> None:
@@ -41,6 +41,9 @@ def test_threads_equal_serial_bits() -> None:
     with ThreadPoolExecutor(max_workers=8) as pool:
         for index, actual in enumerate(pool.map(snapshot, rows * 4)):
             row = rows[index % len(rows)]
-            require(actual == serial[index % len(rows)], f"Concurrent mismatch: {row}")
+            require(
+                actual == serial[index % len(rows)],
+                f"Concurrent mismatch: {row.precision} {row.number} {row.label}",
+            )
     elapsed = monotonic() - started
     require(elapsed < TIME_LIMIT, f"Concurrent replay took {elapsed:.3f} s (limit 20 s)")

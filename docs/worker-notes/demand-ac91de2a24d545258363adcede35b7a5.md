@@ -7,3 +7,4 @@ The example runs with output identical to the C document; initial test collectio
 Added the Python guide and API tables plus the three requested index entries; recorded example output from an actual run, and resolved strict lint import, subprocess and script-layout findings.
 Strict Python lint and formatting now pass. The full gate stops before tests because thumbv7em-none-eabihf is not installed; continue focused checks without changing gate prerequisites.
 Verified numerical output layouts against Rust docs and corrected energy/spectrum descriptions. All Python checks except the still-running thread test have completed successfully so far; Rust documentation examples are also being checked.
+All 98 other Python tests and all 12 Rust document tests passed. Concurrent results matched, but eager large-row diagnostics and per-value bit packing exceeded 20 seconds; replaced these with concise diagnostics and a single bulk pack, then reran the thread test.
