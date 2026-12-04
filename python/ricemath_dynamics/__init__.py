@@ -1,3 +1,4 @@
+# Copyright (c) Kevin J. Rice
 """Structural dynamics through the repository's native C library."""
 
 from ._errors import ERRORS, DynamicsError, ErrorKind
@@ -15,6 +16,7 @@ __all__ = [
     "ModalBasis",
     "Sdof",
     "__version__",
-    *EXPORTS,
-    *(error.__name__ for error in ERRORS.values()),
 ]
+
+__all__.extend(EXPORTS)
+__all__.extend(error.__name__ for error in ERRORS.values())

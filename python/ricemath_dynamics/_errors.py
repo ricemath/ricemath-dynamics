@@ -1,3 +1,4 @@
+# Copyright (c) Kevin J. Rice
 """Per-call native error translation."""
 
 from enum import IntEnum
@@ -20,7 +21,7 @@ class DynamicsError(Exception):
         self.status, self.kind = status, status & 255
         self.kind_name = LIB.rm_dynamics_error_kind_name(status).decode()
         self.name, self.reason = detail.field.decode(), detail.reason.decode()
-        self.position = (status >> 8) - 1 if status >= 256 else None
+        self.position = (status >> 8) - 1 if status >> 8 else None
         for bit, field in enumerate(
             ("expected", "found", "index", "expected_value", "found_value")
         ):

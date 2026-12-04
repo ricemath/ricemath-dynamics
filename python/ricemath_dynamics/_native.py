@@ -1,3 +1,4 @@
+# Copyright (c) Kevin J. Rice
 """Private ctypes ABI declarations; no shared mutable call storage."""
 
 import ctypes as ct
@@ -71,7 +72,8 @@ modal_ground_frf p:omega2 p:phi n:n p:gamma r:zeta r:w o:out
 response_spectrum_total p:ag n:samples r:dt r:zeta p:periods n:periods_len o:work o:out
 ductility_demand s:sys r:yield_force r:hardening r:dt p:ag n:samples o:work o:out
 yield_strength_for_ductility s:sys r:mu r:hardening r:dt p:ag n:samples o:work o:out
-constant_ductility_spectrum p:ag n:samples r:dt r:zeta r:mu r:hardening p:periods n:periods_len o:work o:out
+constant_ductility_spectrum p:ag n:samples r:dt r:zeta r:mu r:hardening\
+ p:periods n:periods_len o:work o:out
 half_sine_pulse_response s:sys r:td r:t o:out
 triangular_pulse_response s:sys r:td r:t o:out
 """
