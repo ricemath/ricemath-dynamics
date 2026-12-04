@@ -11,6 +11,12 @@ my @names = qw(participation srss cqc_correlation cqc modal_time_history modal_f
     modal_ground_frf step_response rectangular_pulse_response ramp_step_response
     half_sine_pulse_response triangular_pulse_response response_spectrum
     response_spectrum_total ductility_demand yield_strength_for_ductility constant_ductility_spectrum);
+for my $name (@names) {
+    for my $suffix (q{}, '_f32') {
+        ok((scalar grep {$_ eq "$name$suffix"} @Math::RiceMath::Dynamics::EXPORT_OK),
+            "$name$suffix is exportable");
+    }
+}
 my @recipes = map { [split /;/xms, $_, -1] } split /\n/xms, <<'RECIPES';
 n m:nn phi:n iota:n;m n phi iota;gamma effective_mass;;
 r:rest;r;;;
@@ -110,6 +116,27 @@ for my $suffix (q{}, '_f32') {
         is([map {$e->$_} qw(status kind kind_name field position reason expected found index expected_value found_value)],
             [$status, 1, 'invalid_input', $field, $position, $reason, (undef) x 5], "$name$suffix C detail");
     }
+}
+# Given mismatched or short buffers, when called, then errors preserve the output.
+for my $suffix (q{}, '_f32') {
+    my $frf = Math::RiceMath::Dynamics->can("modal_ground_frf$suffix");
+    my $basis = {omega2=>[4], phi=>[1], n=>1, gamma=>[1]};
+    my @out = (17);
+    my $short = dies {$frf->($basis, 0.05, 1, \@out)};
+    isa_ok($short, ['Math::RiceMath::Dynamics::Error::InvalidInput']);
+    is([$short->field, $short->expected, $short->found], ['out',2,1], 'FRF short output');
+    is(\@out, [17], 'short output preserved');
+    @out = (0,0,91);
+    $frf->($basis, 0.05, 1, \@out);
+    is($out[2], 91, 'FRF output tail preserved');
+    my $cqc = Math::RiceMath::Dynamics->can("cqc$suffix");
+    my $mismatch = dies {$cqc->([1,2], [2], 0.05)};
+    isa_ok($mismatch, ['Math::RiceMath::Dynamics::Error::InvalidInput']);
+    is($mismatch->field, 'omega', 'CQC independent slice lengths reach core');
+    my $pulse = Math::RiceMath::Dynamics->can("step_response$suffix");
+    my $null = dies {$pulse->(undef, 0)};
+    isa_ok($null, ['Math::RiceMath::Dynamics::Error::NullPointer']);
+    is([$null->status, $null->field], [261,'sys'], 'pulse null system detail');
 }
 # Given all exports, when their POD is inspected, then every name has a signature.
 open my $pod, '<', "$Bin/../lib/Math/RiceMath/Dynamics.pm" or croak "Cannot open POD: $!";
