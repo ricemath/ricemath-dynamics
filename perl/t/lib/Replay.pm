@@ -197,3 +197,15 @@ sub run {
     return $report;
 }
 1;
+__END__
+=head1 NAME
+
+Replay - Compare Perl binding calls with native fixture results
+
+=head1 DESCRIPTION
+
+C<run> reads C<RICEMATH_DYNAMICS_RESULTS> and reports row counts, function
+coverage and the first ten differences in status, result bits or detail fields.
+The recipe table adapts the flat protocol to public Perl calls in both precisions.
+
+=cut

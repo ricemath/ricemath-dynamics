@@ -18,3 +18,4 @@ Gate stopped at Go staticcheck because its default cache is read-only in this sa
 Gate rerun uses /tmp for tool caches; no source edits since the passing focused checks and lint assertion fix.
 Temporary cache resolved staticcheck; golangci-lint reports zero issues. Gate continues through Go race tests and cross builds.
 Go race tests passed; cross-platform builds are in progress. Final validation still uses the unchanged gate command with a writable temporary cache.
+Gate reached Perl after Go, WebAssembly and Python checks passed, then podchecker rejected Replay.pm because it lacked POD. Added module documentation in the allowed helper file; rerun the full gate.
