@@ -11,3 +11,4 @@ Gate is still compiling workspace tests; no failures reported. Retaining inherit
 Workspace Rust tests and documentation tests passed, including C argument-position regressions. Gate is compiling the no_std test suite next; no source changes needed.
 Gate passed no_std host tests, documentation, microcontroller builds, generated C header/symbol checks, and all 707 C smoke checks. Continuing with language bindings and the final Python gate step.
 Gate stopped on Staticcheck cache writes to a read-only home cache. Rerunning with XDG_CACHE_HOME, STATICCHECK_CACHE and GOLANGCI_LINT_CACHE inside target/cache; this changes only process environment and build artifacts.
+Gate rerun is progressing with writable tool caches; repeated Rust and lint stages remain green. Native replay count and Python timing are recorded above for the launcher commit message.
