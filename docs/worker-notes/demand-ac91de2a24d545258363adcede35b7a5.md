@@ -3,3 +3,4 @@ Reuse the fixture replay helpers to compare concurrent results with serial bits 
 Keep changes within the named task files and this required progress note.
 Run focused Python lint/tests and the declared project gate; leave git writes to the launcher.
 Read the plan, native wrapper, replay helpers and C example; added tests first and started the release C library build.
+The example runs with output identical to the C document; initial test collection exposed package-relative helper imports, corrected before the documentation checks.
