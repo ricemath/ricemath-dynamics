@@ -173,8 +173,9 @@ fn zero<T: Float, const N: usize>(k: usize) -> Vec<[T; N]> {
     vec![[T::ZERO; N]; k]
 }
 fn usize_f64(v: usize) -> f64 {
+    let v = u64::try_from(v).unwrap_or(u64::MAX);
     let (hi, lo) = (v >> 32, v & 0xFFFF_FFFF);
-    let part = |x: usize| f64::from(u32::try_from(x).unwrap_or(u32::MAX));
+    let part = |x: u64| f64::from(u32::try_from(x).unwrap_or(u32::MAX));
     part(hi) * 4_294_967_296.0 + part(lo)
 }
 fn dispatch<T: Float>(f: u32, r: &mut Rd<'_, T>) -> Res<T> {
@@ -569,10 +570,8 @@ mod tests {
             11 | 15 => vec![3.0],
             12 => cat(&[&[2.0], &K, &M]),
             13 => cat(&[s, &[0.5, 0.25, 0.1, 0.0, 0.0], p]),
-            14 => cat(&[s, &[2.0, 0.1, 0.1], p]),
             16 => cat(&[&[2.0, 0.1], &M, &C, &K, &[0.0; 4], &[1.0; 4]]),
-            18 => cat(&[s, &[0.1], p]),
-            19 => cat(&[s, &[0.1], p]),
+            18 | 19 => cat(&[s, &[0.1], p]),
             20 | 33 | 34 => cat(&[&[0.1, 0.05, 2.0], per, p]),
             21 => cat(&[&[2.0], &M, &PHI, &[1.0, 1.0]]),
             22 => vec![3.0, 4.0],
@@ -582,30 +581,17 @@ mod tests {
             26 | 27 => cat(&[&[0.05, 1.0, 2.0], &W2, &PHI, &G]),
             28 => cat(&[s, &[1.0]]),
             29..=32 => cat(&[s, &[1.0, 0.7]]),
-            35 => cat(&[s, &[2.0, 0.1, 0.1], p]),
-            36 => cat(&[s, &[2.0, 0.1, 0.1], p]),
+            35 | 36 | 14 => cat(&[s, &[2.0, 0.1, 0.1], p]),
             _ => cat(&[&[0.1, 0.05, 2.0, 0.1, 2.0], per, p]),
         }
     }
-    fn direct<T: Float>(i: u32) -> Vec<T> {
+    fn direct_a<T: Float>(i: u32) -> Vec<T> {
         let t = T::from_f64;
         let v = |a: &[f64]| a.iter().map(|&x| t(x)).collect::<Vec<T>>();
         let sys = || Sdof::new(t(5.0), t(0.05)).unwrap();
-        let (p, m, k, c, w2, phi, g, per) =
-            (v(&P), v(&M), v(&K), v(&C), v(&W2), v(&PHI), v(&G), v(&PER));
-        let basis = || ModalBasis {
-            omega2: &w2,
-            phi: &phi,
-            n: 2,
-            gamma: &g,
-        };
+        let (p, m, k, c, w2, phi) = (v(&P), v(&M), v(&K), v(&C), v(&W2), v(&PHI));
         let f = |x: f64| vec![t(x)];
         let mut o3 = zero::<T, 3>(5);
-        let mut o4 = zero::<T, 4>(5);
-        let mut o2 = zero::<T, 2>(2);
-        let mut o32 = zero::<T, 3>(2);
-        let mut w3 = zero::<T, 3>(5);
-        let mut w4 = zero::<T, 4>(5);
         match i {
             0 => free_response(&sys(), t(0.01), t(0.2), t(1.5))
                 .unwrap()
@@ -647,6 +633,27 @@ mod tests {
                 a.extend(b);
                 a
             }
+            _ => Vec::new(),
+        }
+    }
+    fn direct_b<T: Float>(i: u32) -> Vec<T> {
+        let t = T::from_f64;
+        let v = |a: &[f64]| a.iter().map(|&x| t(x)).collect::<Vec<T>>();
+        let sys = || Sdof::new(t(5.0), t(0.05)).unwrap();
+        let (p, m, k, c, w2, phi, g, per) =
+            (v(&P), v(&M), v(&K), v(&C), v(&W2), v(&PHI), v(&G), v(&PER));
+        let basis = || ModalBasis {
+            omega2: &w2,
+            phi: &phi,
+            n: 2,
+            gamma: &g,
+        };
+        let f = |x: f64| vec![t(x)];
+        let mut o3 = zero::<T, 3>(5);
+        let mut o4 = zero::<T, 4>(5);
+        let mut o2 = zero::<T, 2>(2);
+        let mut w3 = zero::<T, 3>(5);
+        match i {
             13 => {
                 newmark::newmark(&sys(), t(0.5), t(0.25), t(0.1), &p, [t(0.0); 2], &mut o3)
                     .unwrap();
@@ -702,6 +709,19 @@ mod tests {
                 modal::modal_ground_frf(basis(), t(0.05), t(1.0), &mut o2).unwrap();
                 rows(&o2)
             }
+            _ => Vec::new(),
+        }
+    }
+    fn direct_c<T: Float>(i: u32) -> Vec<T> {
+        let t = T::from_f64;
+        let v = |a: &[f64]| a.iter().map(|&x| t(x)).collect::<Vec<T>>();
+        let sys = || Sdof::new(t(5.0), t(0.05)).unwrap();
+        let (p, per) = (v(&P), v(&PER));
+        let mut o2 = zero::<T, 2>(2);
+        let mut o32 = zero::<T, 3>(2);
+        let mut w3 = zero::<T, 3>(5);
+        let mut w4 = zero::<T, 4>(5);
+        match i {
             28 => pulse::step_response(&sys(), t(1.0)).unwrap().to_vec(),
             29 => pulse::rectangular_pulse_response(&sys(), t(1.0), t(0.7))
                 .unwrap()
@@ -747,6 +767,13 @@ mod tests {
             }
         }
     }
+    fn direct<T: Float>(i: u32) -> Vec<T> {
+        match i {
+            0..=12 => direct_a(i),
+            13..=27 => direct_b(i),
+            _ => direct_c(i),
+        }
+    }
     fn bits(a: &[f64]) -> Vec<u64> {
         a.iter().map(|x| x.to_bits()).collect()
     }
@@ -778,7 +805,7 @@ mod tests {
         let d = f.detail();
         assert_eq!(d.code, 1 + 256);
         assert_eq!(d.field[0], i8::try_from(b'z').unwrap());
-        assert!(out.is_empty());
+        assert_eq!(out.len(), 0);
         let Err(Fault::Core(f)) = call::<f64>(3, &[0.1, 0.01, -4.0], &mut out) else {
             panic!("no core error");
         };
@@ -799,7 +826,7 @@ mod tests {
                 matches!(r, Err(Fault::BadCall(_))) || f == 22 && r.is_err(),
                 "function {f}"
             );
-            assert!(out.is_empty());
+            assert_eq!(out.len(), 0);
         }
         let long = vec![0.0; LIMIT + 1];
         assert!(matches!(
