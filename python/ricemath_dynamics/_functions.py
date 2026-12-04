@@ -103,7 +103,7 @@ def buffers(name: str, values: dict) -> dict[str, int]:
     }.get(name, 3 * history)
     sizes.update(
         r=len(values["r"]) if name in ("srss", "cqc") else 0,
-        omega=len(values.get("omega", ())),
+        omega=len(values["omega"]) if name == "cqc" else 0,
         iota=n,
         gamma=n,
         force=n,
@@ -111,6 +111,10 @@ def buffers(name: str, values: dict) -> dict[str, int]:
     if name == "participation":
         sizes["phi"], sizes["out"] = n, 2
     if name in (
+        "piecewise_peak",
+        "rayleigh_ratio",
+        "zeta_from_decay",
+        "zeta_from_half_power",
         "srss",
         "cqc",
         "cqc_correlation",
