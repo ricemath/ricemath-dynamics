@@ -118,7 +118,6 @@ fixture bound, and the method used. The owner then decides on a new generator ru
 | RESPONSE-SPECTRUM | `spectrum`: `response_spectrum` | piecewise row |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `tests/validation_report.rs`, `docs/validation-report.json` | all rows above |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
-
 | C-LIBRARY-1 to -7 | C library `capi/` (stateless): C functions for the 21 functions named in the rows and the `Sdof` items in f64 and f32, error details, generated header, C test, fixture replay through C, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the
