@@ -18,3 +18,4 @@ Gate stopped at Go staticcheck because its default cache is read-only. Re-runnin
 Prepared NEEDS_OWNER.json with the minimal scope extension and an alternative that preserves scope. The four authorized Perl files contain the complete requested implementation and focused tests.
 Cache-adjusted gate is running. Focused part-3 results remain green; waiting to confirm the final gate failure is limited to the protected assertion.
 Go staticcheck and golangci-lint pass with the temporary cache. Gate continues through race tests and remaining language checks; no protected test has been changed.
+Waiting for the Go race-test stage of the unchanged gate; all requested Perl code, documentation, and tests are on disk, with the scope question recorded for the owner.
