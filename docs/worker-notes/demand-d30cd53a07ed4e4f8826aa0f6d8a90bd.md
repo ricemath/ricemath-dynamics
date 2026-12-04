@@ -13,3 +13,4 @@ Focused prove passes: 7,486 replay lines (7,242 success and 244 error), zero dif
 The gate caught clippy assert_is_empty in the new regression; changed the assertion to the existing assert_eq!(out.len(), 0) style and rerun the gate.
 The gate has passed fixture/spec checks, formatting, Rust clippy, and lint-baseline checks; C lint is in progress. Scope review shows only the authorized wasm mapper/regression, the two replay files, and this required notes file.
 Full gate remains running through the C lint stage; no further source changes are needed after the clippy correction.
+Gate progressed past C/JavaScript/Python/shell lint and the workspace tests into no-default-features checks; focused Perl suite remains green.
