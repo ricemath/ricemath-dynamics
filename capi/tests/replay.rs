@@ -1,4 +1,4 @@
-//! Replay of the scalar fixture rows through the exported C functions (f64 and f32): the bits
+//! Replay of the scalar and slice fixture rows through the exported C functions (f64 and f32): the bits
 //! must equal the core, and an error must give the code of an explicit table.
 #![cfg(test)]
 
@@ -17,7 +17,7 @@ const SLOTS: usize = 5;
 /// and the minimum rows and error rows, the same in both files. Kind numbers: `InvalidInput` 1,
 /// `Unstable` 2, `NotPositiveDefinite` 3, `NotConverged` 4; a position adds `256 * (position + 1)`.
 #[rustfmt::skip]
-const TABLE: [(&str, &str, usize, usize); 13] = [
+const TABLE: [(&str, &str, usize, usize); 23] = [
     ("sdof mks", "m:0 k:1 c:2", 36, 4),
     ("sdof period", "period:0 zeta:1", 6, 2),
     ("free_response", "omega:0 zeta:0 u0:1 v0:2 t:3", 605, 5),
@@ -31,6 +31,16 @@ const TABLE: [(&str, &str, usize, usize); 13] = [
     ("zeta_from_decay", "u_first:0 u_last:1 cycles:2", 8, 3),
     ("zeta_from_half_power", "f1:0 f2:1", 7, 3),
     ("cqc_correlation", "beta:0 zeta:1", 20, 2),
+    ("newmark average", "omega:0 zeta:0 gamma:1 beta:2 dt:3 p:4 u0:6 v0:6", 132, 6),
+    ("newmark linear", "omega:0 zeta:0 gamma:1 beta:2 dt:3 p:4 u0:6 v0:6", 108, 0),
+    ("central_difference", "omega:0 zeta:0 dt:1 p:2 u0:4 v0:4", 129, 3),
+    ("piecewise_exact", "omega:0 zeta:0 dt:1 p:2 u0:4 v0:4", 165, 3),
+    ("piecewise_peak", "omega:0 zeta:0 dt:1 p:2", 6, 1),
+    ("response_spectrum", "ag:0 dt:2 zeta:3 periods:4 omega:-1", 53, 5),
+    ("modes", "n:2", 66, 3),
+    ("participation", "n:1 phi:2", 24, 2),
+    ("srss", "r:0", 8, 2),
+    ("cqc", "r:0 omega:2 zeta:4", 7, 3),
 ];
 
 /// One fixture row (the columns that this test uses); `id` is the case and the index.
@@ -39,14 +49,15 @@ struct Row {
     id: String,
     error: String,
     args: Vec<f64>,
+    record: String,
 }
 fn rows(text: &str) -> Vec<Row> {
     let mut lines = text.lines().filter(|l| !l.starts_with('#'));
     assert_eq!(lines.next(), Some(COLUMNS), "the columns changed");
     let row = |l: &str| {
         let f: Vec<&str> = l.split('\t').collect();
-        let key = if f[0] == "sdof" {
-            format!("sdof {}", f[1])
+        let key = if matches!(f[0], "sdof" | "newmark") {
+            format!("{} {}", f[0], f[1])
         } else {
             f[0].into()
         };
@@ -54,6 +65,7 @@ fn rows(text: &str) -> Vec<Row> {
         let args = args.map(|s| s.parse().unwrap_or_else(|e| panic!("{s}: {e}")));
         Row {
             key,
+            record: f[4].into(),
             id: format!("{} {}", f[2], f[5]),
             error: f[6].into(),
             args: args.collect(),
@@ -97,14 +109,7 @@ fn expected<T>(key: &str, e: &Error<T>) -> (String, Result<i32, String>) {
     }
 }
 fn bits_of<T: Float>(v: &[T]) -> Vec<u64> {
-    let w = |i| {
-        v.get(i)
-            .copied()
-            .unwrap_or(T::from_f64(MARK))
-            .to_f64()
-            .to_bits()
-    };
-    (0..SLOTS).map(w).collect()
+    v.iter().map(|v| v.to_f64().to_bits()).collect()
 }
 
 /// Calls the C function through `call`, compares it with `core`, and pushes each difference.
@@ -114,13 +119,29 @@ fn go<T: Float>(
     diffs: &mut Vec<String>,
     call: impl Fn(*mut [T; SLOTS], *mut Detail) -> i32,
 ) {
-    let marker = [T::from_f64(MARK); SLOTS];
-    let (mut out, mut detail) = (marker, filled(0x55));
-    let status = call(&raw mut out, &raw mut detail);
+    go_sized(
+        (at, key, names, error_column),
+        core,
+        diffs,
+        SLOTS,
+        |o, dp| call(o.cast(), dp),
+    );
+}
+fn go_sized<T: Float>(
+    (at, key, names, error_column): (&str, &str, &[&str], &str),
+    core: Result<Vec<T>, Error<T>>,
+    diffs: &mut Vec<String>,
+    len: usize,
+    call: impl Fn(*mut T, *mut Detail) -> i32,
+) {
+    let marker = vec![T::from_f64(MARK); len];
+    let (mut out, mut detail) = (marker.clone(), filled(0x55));
+    let status = call(out.as_mut_ptr(), &raw mut detail);
     let got = bits_of(&out);
     let mut bad = |what: String| diffs.push(format!("{at}: {what}"));
     match core {
-        Ok(v) => {
+        Ok(mut v) => {
+            v.resize(len, T::from_f64(MARK));
             if error_column != "-" || status != 0 || detail != filled(0) || got != bits_of(&v) {
                 bad(format!(
                     "value: status {status}, bits {got:?}, want {:?}",
@@ -138,15 +159,15 @@ fn go<T: Float>(
             if want != Ok(status) {
                 bad(format!("status {status}, table {want:?}"));
             }
-            if got != bits_of::<T>(&[]) {
+            if got != bits_of(&marker) {
                 bad("the output lost its marker".into());
             }
             if detail != fault_of(&e, names).detail() {
                 bad("detail differs from the fault of the core".into());
             }
-            let mut again = marker;
-            let same = call(&raw mut again, core::ptr::null_mut()) == status;
-            if !same || bits_of(&again) != bits_of::<T>(&[]) {
+            let mut again = marker.clone();
+            let same = call(again.as_mut_ptr(), core::ptr::null_mut()) == status;
+            if !same || bits_of(&again) != bits_of(&marker) {
                 bad("a null detail changes the status or the output".into());
             }
         }
@@ -260,7 +281,7 @@ fn replay_scalar_rows() {
                 skipped += 1;
             }
         }
-        for (key, _, rows_min, errors_min) in TABLE {
+        for (key, _, rows_min, errors_min) in TABLE.into_iter().take(13) {
             let (rows_got, errors_got) = counts.get(key).copied().unwrap_or_default();
             if rows_got < rows_min || errors_got < errors_min {
                 diffs.push(format!(
@@ -285,3 +306,193 @@ fn replay_scalar_rows() {
         first.join("\n")
     );
 }
+
+fn count(r: &Row, i: usize) -> usize {
+    format!("{}", r.args.get(i).copied().unwrap_or(0.0))
+        .parse()
+        .unwrap_or(0)
+}
+
+fn record<T: Float>(r: &Row, n: usize) -> Vec<T> {
+    include_str!("../../tests/fixtures/records.tsv")
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+        .skip(1)
+        .find_map(|l| {
+            let (name, values) = l.split_once('\t')?;
+            (name == r.record).then(|| {
+                values
+                    .split(',')
+                    .take(n)
+                    .map(|s| T::from_f64(s.parse().unwrap()))
+                    .collect()
+            })
+        })
+        .unwrap_or_default()
+}
+macro_rules! check {
+    ($r:ident, $at:ident, $d:ident, $value:expr, $len:expr, $names:expr, |$o:ident, $dp:ident| $call:expr) => {{
+        let value = $value;
+        go_sized(
+            ($at, &$r.key, &$names, &$r.error),
+            value,
+            $d,
+            $len,
+            |$o, $dp| {
+                // SAFETY: inputs and output have the declared lengths; detail may be null.
+                unsafe { $call }
+            },
+        );
+    }};
+}
+#[rustfmt::skip]
+macro_rules! slices {
+    ($name:ident, $t:ident, $nm:ident, $cd:ident, $pe:ident, $pp:ident,
+        $rs:ident, $mo:ident, $pa:ident, $sr:ident, $cq:ident) => {
+        mod $name {
+            use super::*;
+            use ricemath_dynamics as core;
+            use ricemath_dynamics_capi::*;
+            pub(super) fn run(r: &Row, at: &str, d: &mut Vec<String>) {
+                match r.key.as_str() {
+                    "newmark average" | "newmark linear" | "central_difference" | "piecewise_exact" => history(r, at, d),
+                    "piecewise_peak" | "response_spectrum" => spectrum_peak(r, at, d),
+                    _ => combinations(r, at, d),
+                }
+            }
+            fn history(r: &Row, at: &str, d: &mut Vec<String>) {
+                let x = |i| a::<$t>(r, i);
+                let s = CSdof { omega: x(0), zeta: x(1) };
+                let sys = || Sdof::new(x(0), x(1));
+                let (ni, di, ii) = if r.key.starts_with("newmark") { (7, 4, 5) } else { (5, 2, 3) };
+                let dt = x(di);
+                let p = record::<$t>(r, count(r, ni));
+                let init = [x(ii), x(ii + 1)];
+                let mut out = vec![[<$t>::from_f64(MARK); 3]; p.len()];
+                if r.key.starts_with("newmark") {
+                    check!(r, at, d, sys().and_then(|s| core::newmark(&s, x(2), x(3), dt, &p, init, &mut out)).map(|()| out.into_iter().flatten().collect()), p.len()*3,
+                        ["sys", "gamma", "beta", "dt", "p", "n", "init", "out"], |o, dp| { let p = p.clone(); let initial = init; $nm(&s, x(2), x(3), dt, p.as_ptr(), p.len(), &initial, o.cast(), dp) });
+                } else {
+                    let (f, c): (HistoryCore<$t>, HistoryC<$t>) = if r.key == "central_difference" { (core::central_difference::<$t>, $cd) } else { (core::piecewise_exact::<$t>, $pe) };
+                    check!(r, at, d, sys().and_then(|s| f(&s, dt, &p, init, &mut out)).map(|()| out.into_iter().flatten().collect()), p.len()*3,
+                        ["sys", "dt", "p", "n", "init", "out"], |o, dp| { let p = p.clone(); let initial = init; c(&s, dt, p.as_ptr(), p.len(), &initial, o.cast(), dp) });
+                }
+            }
+            fn spectrum_peak(r: &Row, at: &str, d: &mut Vec<String>) {
+                let x = |i| a::<$t>(r, i);
+                let peak = r.key == "piecewise_peak";
+                let p = record::<$t>(r, count(r, if peak { 3 } else { 2 }));
+                if peak {
+                    let s = CSdof { omega: x(0), zeta: x(1) };
+                    check!(r, at, d, Sdof::new(x(0), x(1)).and_then(|s| core::piecewise_peak(&s, x(2), &p)).map(|v| vec![v]), 1,
+                        ["sys", "dt", "p", "n", "out"], |o, dp| { let p = p.clone(); $pp(&s, x(2), p.as_ptr(), p.len(), o, dp) });
+                } else {
+                    let periods = [x(3)]; let mut out = [[<$t>::ZERO; 3]];
+                    check!(r, at, d, core::response_spectrum(&p, x(0), x(1), &periods, &mut out).map(|()| out.into_iter().flatten().collect()), 3,
+                        ["ag", "ag_len", "dt", "zeta", "periods", "periods_len", "out"], |o, dp| { let p = p.clone(); let periods = [x(3)]; $rs(p.as_ptr(), p.len(), x(0), x(1), periods.as_ptr(), 1, o.cast(), dp) });
+                }
+            }
+            fn combinations(r: &Row, at: &str, d: &mut Vec<String>) {
+                let x = |i| a::<$t>(r, i);
+                let count = |i| count(r, i);
+                let args: Vec<$t> = r.args.iter().map(|v| <$t>::from_f64(*v)).collect();
+                match r.key.as_str() {
+                    "modes" => {
+                        let n = count(0); let nn = n*n; let k = &args[1..1+nn]; let m = &args[1+nn..];
+                        let mut values = vec![<$t>::ZERO; n]; let mut phi = vec![<$t>::ZERO; nn]; let mut work = vec![<$t>::ZERO; core::modes_work_len(n)];
+                        check!(r, at, d, core::modes(k, m, n, &mut values, &mut phi, &mut work).map(|()| { values.extend(phi); values }), n+nn,
+                            ["k", "m", "n", "omega2", "phi", "work"], |o, dp| {
+                                let k = k.to_vec(); let m = m.to_vec();
+                                let mut work = vec![<$t>::from_f64(MARK); core::modes_work_len(n)];
+                                $mo(k.as_ptr(), m.as_ptr(), n, o, o.add(n), work.as_mut_ptr(), dp)
+                            });
+                    }
+                    "participation" => {
+                        let n = count(0); let (m, rest) = args[1..].split_at(n*n); let (phi, iota) = rest.split_at(n);
+                        check!(r, at, d, core::participation(m, n, phi, iota).map(|v| v.to_vec()), 2,
+                            ["m", "n", "phi", "iota", "out"], |o, dp| { let m = m.to_vec(); let phi = phi.to_vec(); let iota = iota.to_vec(); $pa(m.as_ptr(), n, phi.as_ptr(), iota.as_ptr(), o.cast(), dp) });
+                    }
+                    "srss" => check!(r, at, d, core::srss(&args).map(|v| vec![v]), 1,
+                        ["r", "n", "out"], |o, dp| { let args = args.clone(); $sr(args.as_ptr(), args.len(), o, dp) }),
+                    "cqc" => {
+                        let (responses, omega) = args[2..].split_at(count(1));
+                        check!(r, at, d, core::cqc(responses, omega, x(0)).map(|v| vec![v]), 1,
+                            ["r", "r_len", "omega", "omega_len", "zeta", "out"], |o, dp| { let responses = responses.to_vec(); let omega = omega.to_vec(); $cq(responses.as_ptr(), responses.len(), omega.as_ptr(), omega.len(), x(0), o, dp) });
+                    }
+                    _ => unreachable!(),
+                }
+            }
+        }
+    };
+}
+
+#[rustfmt::skip]
+slices!( slices_f64, f64, rm_dynamics_newmark, rm_dynamics_central_difference, rm_dynamics_piecewise_exact, rm_dynamics_piecewise_peak, rm_dynamics_response_spectrum, rm_dynamics_modes, rm_dynamics_participation, rm_dynamics_srss, rm_dynamics_cqc);
+#[rustfmt::skip]
+slices!( slices_f32, f32, rm_dynamics_newmark_f32, rm_dynamics_central_difference_f32, rm_dynamics_piecewise_exact_f32, rm_dynamics_piecewise_peak_f32, rm_dynamics_response_spectrum_f32, rm_dynamics_modes_f32, rm_dynamics_participation_f32, rm_dynamics_srss_f32, rm_dynamics_cqc_f32);
+
+#[test]
+fn replay_slices_and_account_for_all_named_rows() {
+    let mut diffs = Vec::new();
+    let files: [(&str, &str, RunSlices); 2] = [
+        ("f64", F64_ROWS, slices_f64::run),
+        ("f32", F32_ROWS, slices_f32::run),
+    ];
+    for (file, text, run) in files {
+        let mut counts: BTreeMap<String, (usize, usize)> = BTreeMap::new();
+        let (mut skipped, mut replayed, mut errors, mut scalar) = (0, 0, 0, 0);
+        for r in rows(text) {
+            let Some(pos) = TABLE.iter().position(|t| t.0 == r.key) else {
+                continue;
+            };
+            if pos < 13 {
+                scalar += 1;
+                continue;
+            }
+            let e = counts.entry(r.key.clone()).or_default();
+            e.0 += 1;
+            e.1 += usize::from(r.error != "-");
+            if r.id.starts_with("short_") {
+                skipped += 1;
+                continue;
+            }
+            run(&r, &format!("{file} {} {}", r.key, r.id), &mut diffs);
+            replayed += 1;
+            errors += usize::from(r.error != "-");
+        }
+        for (key, _, min, err) in TABLE.into_iter().skip(13) {
+            let got = counts.get(key).copied().unwrap_or_default();
+            assert!(got.0 >= min && got.1 >= err, "{file} {key}: {got:?}");
+        }
+        let total: usize = counts.values().map(|c| c.0).sum();
+        assert_eq!(replayed + skipped, total);
+        assert!(replayed >= 693 && errors >= 23 && skipped >= 5 && scalar + replayed >= 1930);
+        eprintln!(
+            "{file}: slice rows {replayed}, error rows {errors}, short-buffer rows {skipped}, total replayed {}",
+            scalar + replayed
+        );
+    }
+    assert!(
+        diffs.is_empty(),
+        "{} differences:\n{}",
+        diffs.len(),
+        diffs
+            .iter()
+            .take(20)
+            .cloned()
+            .collect::<Vec<_>>()
+            .join("\n")
+    );
+}
+type RunSlices = fn(&Row, &str, &mut Vec<String>);
+
+type HistoryCore<T> = fn(&Sdof<T>, T, &[T], [T; 2], &mut [[T; 3]]) -> Result<(), Error<T>>;
+type HistoryC<T> = unsafe extern "C" fn(
+    *const CSdof<T>,
+    T,
+    *const T,
+    usize,
+    *const [T; 2],
+    *mut [T; 3],
+    *mut Detail,
+) -> i32;
