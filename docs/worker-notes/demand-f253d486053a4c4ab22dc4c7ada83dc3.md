@@ -11,3 +11,6 @@ Verified the adjacent f32/f64 damping bit patterns straddle sqrt(1/2), supportin
 Gate has passed Rust lint and release C compilation; focused mutation verification is still building its baseline.
 Validation continues: waiting for focused mutation outcomes and the full gate; no production code was edited.
 Validation continues: waiting for focused mutation outcomes and the full gate; no production code was edited.
+Validation continues: waiting for focused mutation outcomes and the full gate; no production code was edited.
+Focused mutation run found 4 caught and 4 missed; the Newmark operator still survives, so I am checking its precise site before claiming completion.
+Corrected Newmark classification: line 222 is the inner sign test, whose zero case is excluded by the positive-yield guard. Final result: 4 killed and 4 equivalent, all verified.
