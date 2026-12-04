@@ -16,3 +16,4 @@ Writable cache configuration resolved the gate failure: Staticcheck and GolangCI
 Go race tests and one-shot benchmarks passed. Gate is building Go cross targets before WebAssembly and Python; continuing the declared gate without source edits.
 Go cross builds and C documentation examples passed. Gate is building WebAssembly and will replay its fixture stream under Node before rerunning the Python suite.
 WebAssembly replay passed all 7,486 rows with equal bits; documentation example and Python Ruff checks passed. The final Python gate test run is in progress.
+Gate Python step passed: 96 tests in 26.36 seconds, including 7,486 equal-bit fixture replays and both-precision function coverage. Gate is completing Perl checks; use 7,486 rows / 26.36 seconds in the launcher commit message.
