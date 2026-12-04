@@ -37,7 +37,15 @@ class ModalBasis:
     n: int
     gamma: _I
 
-__all__: list[str]
+__all__ = [
+    "DynamicsError",
+    "ErrorKind",
+    "LibraryNotFoundError",
+    "MdofMatrices",
+    "ModalBasis",
+    "Sdof",
+    "__version__",
+]
 __version__: str
 
 def participation(m: _I, n: int, phi: _I, iota: _I) -> tuple[_F, _F]: ...
