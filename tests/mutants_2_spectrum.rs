@@ -5,21 +5,23 @@ use ricemath_dynamics::spectrum::{
 };
 use ricemath_dynamics::{Error, Float, Sdof, piecewise_exact};
 
-fn record<T: Float>(n: usize) -> Vec<T> {
+fn record<T: Float>(n: u32) -> Vec<T> {
     (0..n)
         .map(|i| {
-            let x = i as f64;
+            let x = f64::from(i);
             T::from_f64(0.4 + (0.37 * x).sin() + 0.5 * (1.3 * x).cos() * (0.05 * x).exp())
         })
         .collect()
 }
 
 fn name_of<T: Float, V>(r: Result<V, Error<T>>) -> &'static str {
-    match r {
+    let text = match &r {
         Err(Error::InvalidInput { name, .. }) => name,
         Err(_) => "other-error",
         Ok(_) => "ok",
-    }
+    };
+    drop(r);
+    text
 }
 
 #[test]
@@ -146,7 +148,7 @@ fn check_ductility_rules_and_order() {
     let sys = Sdof::new(3.0_f64, 0.05).unwrap();
     let ag = [0.0, 1.0, 0.5];
     let mut work = [[7.0; 4]; 3];
-    for h in [-0.5, -1e-9, 1.5, 1.000001, 2.0, f64::NAN, f64::INFINITY] {
+    for h in [-0.5, -1e-9, 1.5, 1.000_001, 2.0, f64::NAN, f64::INFINITY] {
         let r = ductility_demand(&sys, 1.0, h, 0.01, &ag, &mut work);
         assert_eq!(name_of(r), "hardening", "hardening {h}");
         let r = yield_strength_for_ductility(&sys, 2.0, h, 0.01, &ag, &mut work);
