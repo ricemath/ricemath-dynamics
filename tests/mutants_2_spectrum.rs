@@ -3,7 +3,7 @@ use ricemath_dynamics::spectrum::{
     constant_ductility_spectrum, ductility_demand, response_spectrum_total,
     yield_strength_for_ductility,
 };
-use ricemath_dynamics::{piecewise_exact, Error, Float, Sdof};
+use ricemath_dynamics::{Error, Float, Sdof, piecewise_exact};
 
 fn record<T: Float>(n: usize) -> Vec<T> {
     (0..n)
