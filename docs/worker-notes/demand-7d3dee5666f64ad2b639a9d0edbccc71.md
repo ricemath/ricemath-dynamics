@@ -4,3 +4,5 @@ Will verify equal bits, error details, complete coverage, and missing-variable f
 Will run focused Python checks and the declared project gate; record counts and timing here for the launcher commit.
 Inspection found the merged replay test already present; CodeGraph index has no symbols, so inspected named sources directly.
 Built the native reference stream and release C library; running the existing replay before fixes.
+Initial replay failed with 670 differences, including harmonic scalar r len(); fixed sizing only for vector r in srss/cqc.
+Ruff check and format pass. With the results variable unset, replay and coverage tests fail explicitly naming RICEMATH_DYNAMICS_RESULTS, as required.
