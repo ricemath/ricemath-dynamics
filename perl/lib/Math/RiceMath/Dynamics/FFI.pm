@@ -19,14 +19,13 @@ use warnings;
 use FFI::Platypus;
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use File::Basename        qw(dirname);
-use File::Spec;
 use Cwd qw(abs_path);
 use Math::RiceMath::Dynamics::Error; my $ffi;
 sub library {
     return $ffi if $ffi;
     my $root = abs_path(dirname(__FILE__) . '/../../../../..');
-    my $ext  = $^O eq 'darwin' ? 'dylib' : 'so'; my $fallback
-        = File::Spec->catfile( $root, 'target', 'release', "libricemath_dynamics_capi.$ext" );
+    my $ext = $^O eq 'darwin' ? 'dylib' : 'so';
+    my $fallback = "$root/target/release/libricemath_dynamics_capi.$ext";
     my $path = $ENV{RICEMATH_DYNAMICS_LIB} // $fallback;
     Math::RiceMath::Dynamics::Error::LibraryNotFound->throw(
         message => "Library not found: RICEMATH_DYNAMICS_LIB=$path; repository library=$fallback" )
