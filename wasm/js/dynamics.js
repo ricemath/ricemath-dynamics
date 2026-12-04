@@ -112,9 +112,9 @@ function precision(ex, callName, names) {
   };
   const flat = (values) => {
     const out = [];
-    for (const v of values) {
+    for (const v of Array.from(values)) {
       if (typeof v === 'number') out.push(v);
-      else if (v && typeof v.length === 'number') for (const x of v) out.push(Number(x));
+      else if (v && typeof v.length === 'number') for (const x of Array.from(v)) out.push(Number(x));
       else out.push(Number(v));
     }
     return out;
@@ -139,12 +139,13 @@ function precision(ex, callName, names) {
       );
     }
     const len = ex.rm_dynamics_wasm_result_len();
-    return Float64Array.from(new Float64Array(memory.buffer, ex.rm_dynamics_wasm_result_ptr(), len));
+    const result = ex.rm_dynamics_wasm_result_ptr();
+    return Float64Array.from(new Float64Array(memory.buffer, result, len));
   };
   const api = {
     /**
      * @param {string} name Function name.
-     * @param {ArrayLike<number> | number[]} args Values; lists are flattened in order.
+     * @param {ArrayLike<number | ArrayLike<number>>} args Values; lists are flattened in order.
      * @returns {Float64Array}
      */
     call: (name, args) => invoke(name, args),
