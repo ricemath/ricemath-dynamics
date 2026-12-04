@@ -5,9 +5,9 @@ use strict;
 use warnings;
 
 use Test2::V0;
-use Carp    qw(croak);
-use Cwd     qw(abs_path);
-use FindBin qw($Bin);
+use Carp                     qw(croak);
+use Cwd                      qw(abs_path);
+use FindBin                  qw($Bin);
 use Math::RiceMath::Dynamics ();
 
 my $dist = abs_path("$Bin/..");
@@ -24,8 +24,9 @@ sub read_text {
 my $doc = read_text("$dist/../docs/perl.md");
 my ($script) = $doc =~ /```perl\n(.*?)```/xms;
 is( $script, read_text("$dist/examples/example.pl"), 'document Perl block equals script' );
-my ($prefix, $expected)
-    = $doc =~ /\A(.*?<!--[ ]expected[ ]output[ ]of[ ]perl\/examples\/example.pl[ ]-->\n```text\n)(.*?)```/xms;
+my ( $prefix, $expected )
+    = $doc
+    =~ /\A(.*?<!--[ ]expected[ ]output[ ]of[ ]perl\/examples\/example.pl[ ]-->\n```text\n)(.*?)```/xms;
 ok( defined $expected, 'expected output marker and text block exist' );
 open my $child, '-|', $^X, "-I$dist/lib", "$dist/examples/example.pl"
     or croak "Cannot run example: $!";
@@ -34,6 +35,7 @@ ok( close($child), 'example exits successfully' );
 my @expected = split /(?<=\n)/xms, $expected // q{};
 is( scalar @actual, scalar @expected, 'example output line count' );
 my $line = 1 + ( ( $prefix // q{} ) =~ tr/\n/\n/ );
+
 for my $index ( 0 .. $#expected ) {
     is( $actual[$index], $expected[$index], 'docs/perl.md output line ' . ( $line + $index ) );
 }
