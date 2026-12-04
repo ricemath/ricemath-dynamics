@@ -18,6 +18,7 @@ def expected_output(document: str, example: str) -> str:
     marker = f"<!-- expected output of {example} -->"
     match = re.search(re.escape(marker) + r"\s*```text\n([^`]+)```", document)
     require(match is not None, f"Missing nonempty output block for {example}")
+    require(match.group(1).strip(), f"Empty output block for {example}")
     return match.group(1)
 
 
@@ -45,5 +46,10 @@ def test_document_sections_and_public_api() -> None:
     for heading in ("Status", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"):
         require(f"## {heading}\n" in document, f"Missing section: {heading}")
     api = document.split("## API\n", 1)[1].split("\n## ", 1)[0]
-    for name in dynamics.__all__:
-        require(f"`{name}`" in api, f"Missing API table entry: {name}")
+    names = {
+        name
+        for line in api.splitlines()
+        if line.startswith("| ")
+        for name in re.findall(r"`([^`]+)`", line.split("|", 2)[1])
+    }
+    require(set(dynamics.__all__) == names, f"API table differs: {set(dynamics.__all__) ^ names}")
