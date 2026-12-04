@@ -12,3 +12,4 @@ The gate passes Rust tests and no_std tests, then caught unquoted array labels i
 All 38 named JavaScript members now agree with raw calls in both f64 and f32 on valid sample inputs, with finite outputs. The documented reproducible Node checks also pass after the final wrapper edits; the final gate is running.
 The final gate has passed formatting, lint, Rust workspace and no_std tests, rustdoc, microcontroller builds, generated-header/symbol checks, and all 707 C smoke checks. It is finishing the Go checks with the temporary cache.
 Go staticcheck and golangci-lint report 0 issues. Waiting for the gate’s remaining race tests, benchmarks, cross builds, and C documentation example comparison; no implementation changes remain.
+Go race tests pass for the main package and cgo package. The gate continues through its benchmark and cross-build steps; the wrapper and C additions remain unchanged.
