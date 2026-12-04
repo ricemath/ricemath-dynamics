@@ -54,37 +54,22 @@ Math::RiceMath::Dynamics - Structural dynamics through the RiceMath C library
 
 =head1 FUNCTIONS
 
-Every function has an C<_f32> twin. Systems are {omega,zeta} hashes. All buffers
-are flat array references with caller-provided space. Matrices are row-major;
-phi is mode-major. History rows contain u,v,a (also plastic displacement for
-bilinear). Energy rows contain kinetic,strain,damping,input; spectrum rows are
-energy pairs. MDOF matrices is {m,c,k}, init is [u0,v0] arrays, and output rows
-contain n displacements, n velocities, n accelerations. Buffer functions write
-arrays and return undef. Scalars return numbers; fixed results return hashes:
-free={u,v,a}, harmonic={rd,phase,rv,ra,tr}, resonance={r_peak,rd_peak},
-coefficients={a0,a1}. Work lengths do not depend on precision. Buffers cannot alias.
+Each function has an C<_f32> twin. Systems are {omega,zeta}; buffers are caller-sized
+flat arrays. Matrices are row-major and phi is mode-major. Histories contain u,v,a
+(also plastic displacement for bilinear); energies contain kinetic,strain,damping,input.
+MDOF matrices is {m,c,k}, init is [u0,v0] arrays, and rows contain n values each of u,v,a.
+Buffer functions modify arrays and return undef. Fixed results are hashes:
+free={u,v,a}, harmonic={rd,phase,rv,ra,tr}, resonance={r_peak,rd_peak}, coefficients={a0,a1}.
+Others return scalars. Work lengths are precision-independent; buffers must not alias.
 
-C<free_response(sys, u0, v0, t)>
-C<central_difference(sys, dt, p, init, out)>
-C<rayleigh_coefficients(omega_i, omega_j, zeta_i, zeta_j)>
-C<rayleigh_ratio(a0, a1, omega)>
-C<zeta_from_decay(u_first, u_last, cycles)>
-C<zeta_from_half_power(f1, f2)>
-C<rayleigh_damping_matrix(a0, a1, m, k, n, c)>
-C<modal_damping_matrix(m, phi, omega2, zeta, n, work, c)>
-C<modal_damping_ratios(c, phi, omega2, n, zeta)>
-C<harmonic_response(zeta, r)>
-C<resonance_peak(zeta)>
-C<modes_work_len(n)>
-C<modes(k, m, n, omega2, phi, work)>
-C<newmark(sys, gamma, beta, dt, p, init, out)>
-C<newmark_bilinear(sys, yield_force, hardening, dt, p, out)>
-C<newmark_mdof_work_len(n)>
-C<newmark_mdof(matrices, n, dt, p, init, work, out)>
-C<piecewise_exact(sys, dt, p, init, out)>
-C<piecewise_peak(sys, dt, p)>
-C<energy_history(sys, dt, ag, out)>
-C<input_energy_spectrum(ag, dt, zeta, periods, out)>
+C<free_response(sys, u0, v0, t)> C<central_difference(sys, dt, p, init, out)> C<rayleigh_coefficients(omega_i, omega_j, zeta_i, zeta_j)>
+C<rayleigh_ratio(a0, a1, omega)> C<zeta_from_decay(u_first, u_last, cycles)> C<zeta_from_half_power(f1, f2)>
+C<rayleigh_damping_matrix(a0, a1, m, k, n, c)> C<modal_damping_matrix(m, phi, omega2, zeta, n, work, c)>
+C<modal_damping_ratios(c, phi, omega2, n, zeta)> C<harmonic_response(zeta, r)> C<resonance_peak(zeta)> C<modes_work_len(n)>
+C<modes(k, m, n, omega2, phi, work)> C<newmark(sys, gamma, beta, dt, p, init, out)>
+C<newmark_bilinear(sys, yield_force, hardening, dt, p, out)> C<newmark_mdof_work_len(n)>
+C<newmark_mdof(matrices, n, dt, p, init, work, out)> C<piecewise_exact(sys, dt, p, init, out)> C<piecewise_peak(sys, dt, p)>
+C<energy_history(sys, dt, ag, out)> C<input_energy_spectrum(ag, dt, zeta, periods, out)>
 =head1 ERRORS
 
 Failures throw L<Math::RiceMath::Dynamics::Error> subclasses with a fresh C
