@@ -29,7 +29,14 @@ def snapshot(row: Row) -> bytes | tuple:
 def test_threads_equal_serial_bits() -> None:
     """Given eight threads, when all rows run four times, then match serial in 20 s."""
     started = monotonic()
-    rows, _ = read_results()
+    fixture_rows, _ = read_results()
+    # Fixture components repeat full calls; retain every distinct argument bit pattern.
+    rows = list(
+        {
+            (row.precision, row.number, struct.pack(f">{len(row.args)}d", *row.args)): row
+            for row in fixture_rows
+        }.values(),
+    )
     require(
         {(row.precision, row.number) for row in rows}
         == {(precision, number) for precision in ("f64", "f32") for number in range(len(CALLS))},
