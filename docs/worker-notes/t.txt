@@ -1,0 +1,18 @@
+   Compiling ricemath-dynamics-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-75809-c3970cdeb86e4232a358bdfef24d103d/demand-cd06118f8bab4cf19e9c1b4d63a16177-20261203-203435/work/wasm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.93s
+     Running unittests src/lib.rs (target/debug/build/ricemath-dynamics-wasm/116447ea22064b1d/out/ricemath_dynamics_wasm-116447ea22064b1d)
+
+running 4 tests
+test tests::a_core_error_gives_its_c_code_and_detail ... ok
+test tests::a_wrong_call_gives_bad_call_and_an_empty_result ... ok
+test tests::the_names_are_the_functions ... ok
+test tests::every_function_gives_the_core_bits ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests ricemath_dynamics_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
