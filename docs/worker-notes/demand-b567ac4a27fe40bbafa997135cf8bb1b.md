@@ -16,3 +16,4 @@ All Perl tests now complete: 622 of 623 assertions pass; the only failure is the
 Full gate continues through platform builds; no new implementation changes are needed. Owner approval is still required to update the old exact export-table expectation.
 Gate stopped at Go staticcheck because its default cache is read-only. Re-running the unchanged gate with XDG_CACHE_HOME in /tmp; this changes only transient build cache placement.
 Prepared NEEDS_OWNER.json with the minimal scope extension and an alternative that preserves scope. The four authorized Perl files contain the complete requested implementation and focused tests.
+Cache-adjusted gate is running. Focused part-3 results remain green; waiting to confirm the final gate failure is limited to the protected assertion.
