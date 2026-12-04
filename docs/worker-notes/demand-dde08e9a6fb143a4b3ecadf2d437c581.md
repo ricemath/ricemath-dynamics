@@ -12,3 +12,4 @@ First full gate stopped at Go staticcheck because its default cache is read-only
 Rerun with writable cache again passed Rust workspace/no_std tests and documentation; waiting for Go tooling to finish. Focused Node syntax and git diff whitespace checks also pass.
 Go staticcheck and golangci-lint now pass with zero issues using the writable cache. Go race tests and benchmarks are running; no additional implementation changes.
 Go race tests and benchmarks passed. Gate is still performing its existing cross builds; waiting for the final C example check and GATE GREEN before handoff.
+STOP: Existing full project gate exited 0 with final line GATE GREEN using XDG_CACHE_HOME=/tmp/dyn-wasm-3-cache. Type checker passes and rejects the removed-member probe. Native fixture stream, Node bit replay, Wasm gate step, and replay documentation remain pending the owner decision in NEEDS_OWNER.json.
