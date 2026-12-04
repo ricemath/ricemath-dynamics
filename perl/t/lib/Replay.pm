@@ -166,6 +166,7 @@ sub check_row {
     my ( $actual, $code, $detail ) = invoke( $precision, $id, $input );
     ++$report->{seen}{"$precision:$names[$id]"};
     ++$report->{count};
+    ++$report->{statuses}{ $status == 0 ? 'success' : 'error' };
 
     if ( $actual ne $expected || $code != $status || $detail ne $field ) {
         ++$report->{differences};
