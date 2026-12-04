@@ -16,3 +16,4 @@ Full gate remains running through the C lint stage; no further source changes ar
 Gate progressed past C/JavaScript/Python/shell lint and the workspace tests into no-default-features checks; focused Perl suite remains green.
 Gate stopped at Go staticcheck because its default cache is read-only in this sandbox. Rerun with XDG_CACHE_HOME in /tmp; no project configuration changes.
 Gate rerun uses /tmp for tool caches; no source edits since the passing focused checks and lint assertion fix.
+Temporary cache resolved staticcheck; golangci-lint reports zero issues. Gate continues through Go race tests and cross builds.
