@@ -1,3 +1,4 @@
 I will inspect the plan and the eight reported mutations, then add focused regression tests.
 Production code and fixtures will remain unchanged; equivalent mutations will be justified from code.
 I will verify the targeted mutations and run tools/gate.sh before handing in the work.
+Initial mutation sweep is running (909 mutations); identified workspace-sign observability and diagonal averaging overflow as test targets.
