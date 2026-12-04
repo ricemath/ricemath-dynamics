@@ -12,7 +12,7 @@ It has one numbered call export for f64 and one for f32, and it calls 38 functio
 Build the module:
 
 ```sh
-cargo build -p ricemath-dynamics-wasm --release --target wasm32-unknown-unknown
+nice -n 10 cargo build --offline --locked -j 2 -p ricemath-dynamics-wasm --release --target wasm32-unknown-unknown
 ```
 
 ## JavaScript wrapper
@@ -90,3 +90,39 @@ try {
   if (e instanceof DynamicsError) console.log(e.status, e.code, e.input, e.reason);
 }
 ```
+
+Focused checks (Node 22, from the repository root):
+
+```sh
+node --input-type=module <<'JS'
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { load, STATUS, DynamicsError } from './wasm/js/dynamics.js';
+const bytes = await readFile('target/wasm32-unknown-unknown/release/ricemath_dynamics_wasm.wasm');
+const m = await load(bytes);
+assert.deepEqual(Object.keys(m), ['version', 'exports', 'functionNames', 'f64', 'f32']);
+for (const f of [m.f64, m.f32]) {
+  assert.deepEqual(f.freeResponse(2, 0.05, 1, 0, 0), {u: 1, v: 0, a: -4});
+  assert.equal(f.srss([3, 4]), 5);
+  assert(Object.isFrozen(f.stepResponse(2, 0.05, 0)));
+  assert.throws(() => f.stepResponse(-1, 0.05, 1),
+    e => e instanceof DynamicsError && e.status === STATUS.INVALID_INPUT &&
+      e.fullCode === 257 && e.code === 'invalid_input' && e.input === 'omega' && !!e.reason);
+  const before = m.exports.rm_dynamics_wasm_result_len();
+  assert.throws(() => f.call('unknown', []),
+    e => e instanceof DynamicsError && e.status === STATUS.BAD_CALL);
+  assert.equal(m.exports.rm_dynamics_wasm_result_len(), before);
+}
+const types = await readFile('wasm/js/dynamics.d.ts', 'utf8');
+const body = types.match(/export interface Functions \{([\s\S]*?)\n\}/)[1];
+const members = [...body.matchAll(/^  (\w+)\(/gm)].map(x => x[1]);
+assert.deepEqual(members.sort(), Object.keys(m.f64).sort());
+console.log(m.f64.freeResponse(2, 0.05, 1, 0, 0), m.f32.srss([3, 4]));
+console.log('errors and declarations: OK');
+JS
+```
+
+Raw `call` accepts a function name and an array-like list of scalar or list arguments.
+The named members use the argument order in the wrapper table; counts precede lists
+where needed to separate two variable-length inputs. Returned arrays are copies, so
+later calls and memory growth do not change earlier results.
