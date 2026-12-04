@@ -8,3 +8,6 @@ Initial replay failed with 670 differences, including harmonic scalar r len(); f
 Ruff check and format pass. With the results variable unset, replay and coverage tests fail explicitly naming RICEMATH_DYNAMICS_RESULTS, as required.
 Replay identified two more product faults: scalar omega sizing in rayleigh_ratio and non-scalar output extents for piecewise_peak and damping scalar helpers; fixed both in the authorized file.
 Remaining status differences come from C ABI versus core argument positions. Existing Python tests explicitly require C positions; asked owner which representation replay should compare.
+Ruff still passes after all buffer fixes. Started the full declared gate with the generated results environment explicitly set.
+Focused Python suite: 95 passed, 1 failed in 19.03 s. All 7,486 rows now match result bits and detail fields; only 76 status argument-position differences remain.
+Concrete conflict: response_spectrum(dt=0) returns C status 769 (required by test_part2.py), while the Rust stream requires core status 513. Neither existing tests nor the Rust emitter is in scope to change.
