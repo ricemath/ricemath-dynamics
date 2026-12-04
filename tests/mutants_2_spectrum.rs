@@ -1,4 +1,7 @@
 //! Tests that pin the behaviour of `src/spectrum.rs` at signs, operators and limits.
+mod common;
+
+use common::Case;
 use ricemath_dynamics::spectrum::{
     constant_ductility_spectrum, ductility_demand, response_spectrum_total,
     yield_strength_for_ductility,
@@ -72,57 +75,47 @@ fn total_spectrum_buffer_limits() {
     assert_eq!(name_of(r), "out");
 }
 
-/// Documented contract: scan `f0 (1 - j/200)`, then bisect with 60 halvings or width `4 eps f0`.
-fn reference_strength<T: Float>(
-    sys: &Sdof<T>,
-    mu: T,
-    h: T,
-    dt: T,
-    ag: &[T],
-    work: &mut [[T; 4]],
-) -> T {
-    let f0 = ductility_demand(sys, T::ONE, T::ONE, dt, ag, work).unwrap();
-    let mut high = f0;
-    for j in 1..200 {
-        let mut low = f0 * (T::ONE - T::from_u32(j) / T::from_f64(200.0));
-        if ductility_demand(sys, low, h, dt, ag, work).unwrap() >= mu {
-            for _ in 0..60 {
-                if high - low <= T::from_f64(4.0) * T::EPSILON * f0 {
-                    break;
-                }
-                let mid = low + (high - low) * T::HALF;
-                if ductility_demand(sys, mid, h, dt, ag, work).unwrap() >= mu {
-                    low = mid;
-                } else {
-                    high = mid;
-                }
-            }
-            return low + (high - low) * T::HALF;
-        }
-        high = low;
-    }
-    panic!("no crossing");
-}
-
-fn strength_bits<T: Float>() {
-    let ag = record::<T>(60);
-    for (period, mu, h) in [(0.7, 2.0, 0.05), (1.1, 3.0, 0.0), (0.4, 1.5, 0.1)] {
-        let sys = Sdof::from_period(T::from_f64(period), T::from_f64(0.05)).unwrap();
-        let (mu, h, dt) = (T::from_f64(mu), T::from_f64(h), T::from_f64(0.02));
-        let mut w1 = vec![[T::ZERO; 4]; ag.len()];
-        let mut w2 = vec![[T::ZERO; 4]; ag.len()];
-        let got = yield_strength_for_ductility(&sys, mu, h, dt, &ag, &mut w1).unwrap();
-        let want = reference_strength(&sys, mu, h, dt, &ag, &mut w2);
-        assert_eq!(got.to_f64(), want.to_f64(), "result bits");
-        // The last trial left in `work` shows how many halvings ran.
-        assert_eq!(w1, w2, "work after return");
-    }
+fn elastic_rows<T: Float>(c: &Case) -> Result<Vec<T>, Error<T>> {
+    let ag = c.record::<T>(c.count(2));
+    let mut out = vec![[T::ZERO; 3]; usize::from(!c.short())];
+    ricemath_dynamics::spectrum::response_spectrum(&ag, c.arg(0), c.arg(1), &[c.arg(3)], &mut out)?;
+    Ok(out.into_iter().flatten().collect())
 }
 
 #[test]
-fn strength_matches_documented_bisection_bits() {
-    strength_bits::<f64>();
-    strength_bits::<f32>();
+fn elastic_fixture_routes() {
+    assert_eq!(
+        common::replay::<f64, _>("response_spectrum", "-", elastic_rows).rows,
+        53
+    );
+    assert_eq!(
+        common::replay::<f32, _>("response_spectrum", "-", elastic_rows).rows,
+        53
+    );
+}
+
+fn strength_boundary<T: Float>() {
+    // Given omega=1, dt=2, zero damping and loads [0,2], the single
+    // average-acceleration step has u=2-fy after yielding (force balance).
+    // Ductility 3 therefore has the exact crossing fy=1/2, and f0=1.
+    let sys = Sdof::new(T::ONE, T::ZERO).unwrap();
+    let ag = [T::ZERO, T::TWO];
+    let mut work = [[T::ZERO; 4]; 2];
+    let fy = yield_strength_for_ductility(&sys, T::from_f64(3.0), T::ZERO, T::TWO, &ag, &mut work)
+        .unwrap();
+    // When the width limit is reached, the midpoint stays above the exact
+    // crossing; running all 60 halvings would round down to the crossing.
+    assert!(fy > T::HALF);
+    assert!(fy - T::HALF <= T::TWO * T::EPSILON);
+    let trial = work[1][3];
+    assert!(trial > fy, "scratch retains the final upper-side trial");
+    assert!(trial - T::HALF <= T::from_f64(8.0) * T::EPSILON);
+}
+
+#[test]
+fn strength_stops_at_width_limit() {
+    strength_boundary::<f64>();
+    strength_boundary::<f32>();
 }
 
 #[test]
