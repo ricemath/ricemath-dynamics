@@ -44,9 +44,9 @@ function runGate(opts = {}) {
     'if [ "$2" = "--version" ] && { [ "$1" = fmt ] || [ "$1" = clippy ]; }; then exit 0; fi\n' +
       "echo 'unexpected cargo invocation'\nexit 73",
   );
-  const installed = TARGETS.filter((t) => t !== opts.missingTarget).join("\\n");
+  const installed = TARGETS.filter((t) => t !== opts.missingTarget).join("\n");
   if (opts.missingTool !== "rustup") {
-    stub(bin, "rustup", opts.rustupFails ? "exit 9" : `printf '${installed}\\n'`);
+    stub(bin, "rustup", opts.rustupFails ? "exit 9" : `printf '${installed}\n'`);
   }
   if (opts.missingTool !== "perl") stub(
     bin,
