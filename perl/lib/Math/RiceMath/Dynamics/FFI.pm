@@ -73,7 +73,7 @@ sub marshal {
             push @buffers, defined $v->{sys} ? $class->new( $v->{sys} )                     : undef;
             push @call,    defined $v->{sys} ? ( scalar_to_buffer( ${ $buffers[-1] } ) )[0] : undef;
         }
-        elsif ( $key =~ /^\#(.*)/xms ) { push @call, scalar @{ $v->{$1} } }
+        elsif ( $key =~ /^\#(.*)/xms ) { push @call, scalar @{ $v->{$1} // [] } }
         else                           { push @call, $v->{$key} }
     }
     return ( \@call, \@buffers, \@copy );

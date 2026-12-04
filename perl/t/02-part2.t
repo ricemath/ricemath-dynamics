@@ -44,17 +44,17 @@ sub matrix_args {
     my $head   = $id == 6 ? take( $a, 2 ) : [];
     my $n      = shift @{$a};
     my $first  = take( $a, $n * $n );
-    my $second = take( $a, $n * $n );
+    my $basis = take( $a, $n * $n );
     my @out    = ( zeros( $id == 6 || $id == 7 ? $n * $n : $n ) );
     my @args;
-    if    ( $id == 6 ) { @args = ( @{$head}, $first, $second, $n, @out ) }
+    if    ( $id == 6 ) { @args = ( @{$head}, $first, $basis, $n, @out ) }
     elsif ( $id == 12 ) {
         push @out, zeros( $n * $n );
-        @args = ( $first, $second, $n, @out, zeros( 3 * $n * $n ) );
+        @args = ( $first, $basis, $n, @out, zeros( 3 * $n * $n ) );
     }
     else {
         my $w = take( $a, $n );
-        @args = ( $first, $second, $w );
+        @args = ( $first, $basis, $w );
         push @args, $a if $id == 7;
         push @args, $n;
         push @args, zeros( $n * $n ) if $id == 7;
