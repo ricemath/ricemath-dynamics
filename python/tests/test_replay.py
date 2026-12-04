@@ -17,110 +17,110 @@ DIFFERENCE_LIMIT = 10
 # In Rust FUNCTION_NAMES order: public function, integer positions, wire layout,
 # caller buffers. Buffer extents use n (dimension), h (history), q (period count).
 CALLS = {
-    "free_response": (dynamics.free_response, (), "sys u0 v0 t", ""),
-    "central_difference": (dynamics.central_difference, (), "sys dt init:2 p:*", "out:3h"),
+    "free_response": (getattr(dynamics, "free_response"), (), "sys u0 v0 t", ""),
+    "central_difference": (getattr(dynamics, "central_difference"), (), "sys dt init:2 p:*", "out:3h"),
     "rayleigh_coefficients": (
-        dynamics.rayleigh_coefficients,
+        getattr(dynamics, "rayleigh_coefficients"),
         (),
         "omega_i omega_j zeta_i zeta_j",
         "",
     ),
-    "rayleigh_ratio": (dynamics.rayleigh_ratio, (), "a0 a1 omega", ""),
-    "zeta_from_decay": (dynamics.zeta_from_decay, (2,), "u_first u_last cycles", ""),
-    "zeta_from_half_power": (dynamics.zeta_from_half_power, (), "f1 f2", ""),
+    "rayleigh_ratio": (getattr(dynamics, "rayleigh_ratio"), (), "a0 a1 omega", ""),
+    "zeta_from_decay": (getattr(dynamics, "zeta_from_decay"), (2,), "u_first u_last cycles", ""),
+    "zeta_from_half_power": (getattr(dynamics, "zeta_from_half_power"), (), "f1 f2", ""),
     "rayleigh_damping_matrix": (
-        dynamics.rayleigh_damping_matrix,
+        getattr(dynamics, "rayleigh_damping_matrix"),
         (2,),
         "a0 a1 n m:nn k:nn",
         "c:nn",
     ),
     "modal_damping_matrix": (
-        dynamics.modal_damping_matrix,
+        getattr(dynamics, "modal_damping_matrix"),
         (0,),
         "n m:nn phi:nn omega2:n zeta:n",
         "c:nn work:nn",
     ),
     "modal_damping_ratios": (
-        dynamics.modal_damping_ratios,
+        getattr(dynamics, "modal_damping_ratios"),
         (0,),
         "n c:nn phi:nn omega2:n",
         "zeta:n",
     ),
-    "harmonic_response": (dynamics.harmonic_response, (), "zeta r", ""),
-    "resonance_peak": (dynamics.resonance_peak, (), "zeta", ""),
-    "modes_work_len": (dynamics.modes_work_len, (0,), "n", ""),
-    "modes": (dynamics.modes, (0,), "n k:nn m:nn", "omega2:n phi:nn work:3nn"),
-    "newmark": (dynamics.newmark, (), "sys gamma beta dt init:2 p:*", "out:3h"),
+    "harmonic_response": (getattr(dynamics, "harmonic_response"), (), "zeta r", ""),
+    "resonance_peak": (getattr(dynamics, "resonance_peak"), (), "zeta", ""),
+    "modes_work_len": (getattr(dynamics, "modes_work_len"), (0,), "n", ""),
+    "modes": (getattr(dynamics, "modes"), (0,), "n k:nn m:nn", "omega2:n phi:nn work:3nn"),
+    "newmark": (getattr(dynamics, "newmark"), (), "sys gamma beta dt init:2 p:*", "out:3h"),
     "newmark_bilinear": (
-        dynamics.newmark_bilinear,
+        getattr(dynamics, "newmark_bilinear"),
         (),
         "sys yield_force hardening dt p:*",
         "out:4h",
     ),
-    "newmark_mdof_work_len": (dynamics.newmark_mdof_work_len, (0,), "n", ""),
+    "newmark_mdof_work_len": (getattr(dynamics, "newmark_mdof_work_len"), (0,), "n", ""),
     "newmark_mdof": (
-        dynamics.newmark_mdof,
+        getattr(dynamics, "newmark_mdof"),
         (0,),
         "n dt m:nn c:nn k:nn u0:n v0:n p:*",
         "out:3h work:mdof",
     ),
-    "piecewise_exact": (dynamics.piecewise_exact, (), "sys dt init:2 p:*", "out:3h"),
-    "piecewise_peak": (dynamics.piecewise_peak, (), "sys dt p:*", ""),
-    "energy_history": (dynamics.energy_history, (), "sys dt ag:*", "out:4h"),
+    "piecewise_exact": (getattr(dynamics, "piecewise_exact"), (), "sys dt init:2 p:*", "out:3h"),
+    "piecewise_peak": (getattr(dynamics, "piecewise_peak"), (), "sys dt p:*", ""),
+    "energy_history": (getattr(dynamics, "energy_history"), (), "sys dt ag:*", "out:4h"),
     "input_energy_spectrum": (
-        dynamics.input_energy_spectrum,
+        getattr(dynamics, "input_energy_spectrum"),
         (2,),
         "dt zeta q periods:q ag:*",
         "out:2q",
     ),
-    "participation": (dynamics.participation, (0,), "n m:nn phi:n iota:n", ""),
-    "srss": (dynamics.srss, (), "r:*", ""),
-    "cqc_correlation": (dynamics.cqc_correlation, (), "beta zeta", ""),
-    "cqc": (dynamics.cqc, (1,), "zeta n r:n omega:n", ""),
+    "participation": (getattr(dynamics, "participation"), (0,), "n m:nn phi:n iota:n", ""),
+    "srss": (getattr(dynamics, "srss"), (), "r:*", ""),
+    "cqc_correlation": (getattr(dynamics, "cqc_correlation"), (), "beta zeta", ""),
+    "cqc": (getattr(dynamics, "cqc"), (1,), "zeta n r:n omega:n", ""),
     "modal_time_history": (
-        dynamics.modal_time_history,
+        getattr(dynamics, "modal_time_history"),
         (2, 3),
         "zeta dt n dof omega2:n phi:nn gamma:n ag:*",
         "out:h work:3h",
     ),
     "modal_force_frf": (
-        dynamics.modal_force_frf,
+        getattr(dynamics, "modal_force_frf"),
         (2,),
         "zeta w n omega2:n phi:nn force:n",
         "out:2n",
     ),
     "modal_ground_frf": (
-        dynamics.modal_ground_frf,
+        getattr(dynamics, "modal_ground_frf"),
         (2,),
         "zeta w n omega2:n phi:nn gamma:n",
         "out:2n",
     ),
-    "step_response": (dynamics.step_response, (), "sys t", ""),
-    "rectangular_pulse_response": (dynamics.rectangular_pulse_response, (), "sys td t", ""),
-    "ramp_step_response": (dynamics.ramp_step_response, (), "sys tr t", ""),
-    "half_sine_pulse_response": (dynamics.half_sine_pulse_response, (), "sys td t", ""),
-    "triangular_pulse_response": (dynamics.triangular_pulse_response, (), "sys td t", ""),
-    "response_spectrum": (dynamics.response_spectrum, (2,), "dt zeta q periods:q ag:*", "out:3q"),
+    "step_response": (getattr(dynamics, "step_response"), (), "sys t", ""),
+    "rectangular_pulse_response": (getattr(dynamics, "rectangular_pulse_response"), (), "sys td t", ""),
+    "ramp_step_response": (getattr(dynamics, "ramp_step_response"), (), "sys tr t", ""),
+    "half_sine_pulse_response": (getattr(dynamics, "half_sine_pulse_response"), (), "sys td t", ""),
+    "triangular_pulse_response": (getattr(dynamics, "triangular_pulse_response"), (), "sys td t", ""),
+    "response_spectrum": (getattr(dynamics, "response_spectrum"), (2,), "dt zeta q periods:q ag:*", "out:3q"),
     "response_spectrum_total": (
-        dynamics.response_spectrum_total,
+        getattr(dynamics, "response_spectrum_total"),
         (2,),
         "dt zeta q periods:q ag:*",
         "out:2q work:3h",
     ),
     "ductility_demand": (
-        dynamics.ductility_demand,
+        getattr(dynamics, "ductility_demand"),
         (),
         "sys yield_force hardening dt ag:*",
         "work:4h",
     ),
     "yield_strength_for_ductility": (
-        dynamics.yield_strength_for_ductility,
+        getattr(dynamics, "yield_strength_for_ductility"),
         (),
         "sys mu hardening dt ag:*",
         "work:4h",
     ),
     "constant_ductility_spectrum": (
-        dynamics.constant_ductility_spectrum,
+        getattr(dynamics, "constant_ductility_spectrum"),
         (4,),
         "dt zeta mu hardening q periods:q ag:*",
         "out:3q work:4h",
@@ -166,7 +166,9 @@ def decode_bits(value: str) -> float:
 def read_results() -> tuple[list[Row], int]:
     """Require an explicit fixture stream and one terminal END count."""
     path = os.environ.get("RICEMATH_DYNAMICS_RESULTS")
-    require(path, "RICEMATH_DYNAMICS_RESULTS must name the Rust fixture results")
+    if not path:
+        message = "RICEMATH_DYNAMICS_RESULTS must name the Rust fixture results"
+        raise AssertionError(message)
     rows = []
     end = None
     with Path(path).open(encoding="utf-8") as stream:
@@ -176,7 +178,9 @@ def read_results() -> tuple[list[Row], int]:
                 end = int(line[4:])
             else:
                 rows.append(decode_line(line))
-    require(end is not None, "Missing END count")
+    if end is None:
+        message = "Missing END count"
+        raise AssertionError(message)
     return rows, end
 
 
@@ -194,7 +198,7 @@ def extent(descriptor: str, values: dict) -> int:
         },
     )
     if descriptor == "mdof":
-        return dynamics.newmark_mdof_work_len(n)
+        return getattr(dynamics, "newmark_mdof_work_len")(n)
     return sizes[descriptor]
 
 
@@ -225,14 +229,14 @@ def call_arguments(row: Row) -> tuple[Callable, dict, list[str]]:
         values[name] = [0.0] * extent(size, values)
         if name != "work":
             outputs.append(name)
-    if function is dynamics.newmark_mdof:
+    if function is getattr(dynamics, "newmark_mdof"):
         values["matrices"] = dynamics.MdofMatrices(*(values.pop(key) for key in ("m", "c", "k")))
         values["init"] = [values.pop("u0"), values.pop("v0")]
-    if function in (dynamics.modal_time_history, dynamics.modal_ground_frf):
+    if function in (getattr(dynamics, "modal_time_history"), getattr(dynamics, "modal_ground_frf")):
         values["basis"] = dynamics.ModalBasis(
             *(values.pop(key) for key in ("omega2", "phi", "n", "gamma")),
         )
-    if function is dynamics.cqc:
+    if function is getattr(dynamics, "cqc"):
         values.pop("n")
     values.pop("q", None)
     if row.precision == "f32":
