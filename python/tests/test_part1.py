@@ -2,7 +2,6 @@
 """Check the ctypes package against independent native Rust results."""
 
 import pytest
-
 import ricemath_dynamics as dynamics
 
 

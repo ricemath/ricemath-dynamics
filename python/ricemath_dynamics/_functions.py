@@ -12,7 +12,9 @@ from ._native import DECLARATIONS, LIB, SYSTEMS, Detail
 Sdof = make_dataclass("Sdof", [("omega", float), ("zeta", float)], frozen=True)
 MdofMatrices = make_dataclass("MdofMatrices", [(p, object) for p in ("m", "c", "k")], frozen=True)
 ModalBasis = make_dataclass(
-    "ModalBasis", [(p, object) for p in ("omega2", "phi", "n", "gamma")], frozen=True
+    "ModalBasis",
+    [(p, object) for p in ("omega2", "phi", "n", "gamma")],
+    frozen=True,
 )
 FUNCTIONS = """
 free_response sys u0 v0 t
@@ -88,7 +90,11 @@ def buffers(name: str, values: dict) -> dict:
         "input_energy_spectrum": 2 * sizes["periods"],
     }.get(name, 3 * history)
     sizes.update(
-        r=len(values.get("r", ())), omega=len(values.get("omega", ())), iota=n, gamma=n, force=n
+        r=len(values.get("r", ())),
+        omega=len(values.get("omega", ())),
+        iota=n,
+        gamma=n,
+        force=n,
     )
     if name == "participation":
         sizes["phi"], sizes["out"] = n, 2
@@ -130,7 +136,8 @@ def expand(values: dict, name: str) -> None:
 def integer(kind: str, field: str, values: dict) -> int:
     """Validate a size or count before entering native code."""
     source = {"periods_len": "periods", "r_len": "r", "omega_len": "omega"}.get(
-        field, "p" if "p" in values else "ag"
+        field,
+        "p" if "p" in values else "ag",
     )
     value = values.get(field, len(values.get(source, ())))
     if (
@@ -173,7 +180,8 @@ def invoke(name: str, precision: int, values: dict) -> object:
     detail = Detail()
     check(
         getattr(LIB, "rm_dynamics_" + name + ("_f32" if precision else ""))(
-            *args, ct.byref(detail)
+            *args,
+            ct.byref(detail),
         ),
         detail,
     )
@@ -194,7 +202,7 @@ def copy_outputs(values: dict, sizes: dict, arrays: dict, outputs: list) -> obje
 def factory(name: str, parameters: list[str], precision: int) -> Callable[..., object]:
     """Create one wrapper with an inspectable core signature."""
     signature = inspect.Signature(
-        [inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD) for p in parameters]
+        [inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD) for p in parameters],
     )
 
     def function(*args: object, **kwargs: object) -> object:
