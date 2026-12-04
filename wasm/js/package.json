@@ -1,0 +1,16 @@
+{
+  "name": "@ricemath/dynamics",
+  "version": "0.1.0",
+  "private": true,
+  "description": "JavaScript wrapper of the dynamics WebAssembly module",
+  "type": "module",
+  "main": "dynamics.js",
+  "types": "dynamics.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dynamics.d.ts",
+      "default": "./dynamics.js"
+    }
+  },
+  "license": "MIT OR Apache-2.0"
+}
