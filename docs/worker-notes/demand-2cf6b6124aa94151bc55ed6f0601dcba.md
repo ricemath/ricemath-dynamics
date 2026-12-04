@@ -3,3 +3,4 @@ I will verify the remaining mutants with cargo-mutants or temporary hand mutatio
 I will keep production code unchanged and document equivalent mutants with code-based reasons.
 I will run focused tests and the declared project gate before handing back the work.
 The merged tests contain an unverified 25/25 claim and duplicate the bisection formula; cargo-mutants is installed, so I am checking the claim and replacing that duplicate with observable convergence checks.
+The initial five focused tests passed; mutation baseline failed because /tmp filled, and subsequent sandbox commands cannot start. I am attempting scratch relocation within target/.
