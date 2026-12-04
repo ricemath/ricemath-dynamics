@@ -15,9 +15,9 @@ my @names = qw(free_response central_difference rayleigh_coefficients rayleigh_r
     energy_history input_energy_spectrum);
 is([sort @Math::RiceMath::Dynamics::EXPORT_OK],
     [sort map {($_, "${_}_f32")} @names], 'complete export table');
-is(Math::RiceMath::Dynamics::FFI::System->_ffi_record_size, 16, 'double system ABI');
-is(Math::RiceMath::Dynamics::FFI::System32->_ffi_record_size, 8, 'float system ABI');
-is(Math::RiceMath::Dynamics::FFI::Detail->_ffi_record_size, 208, 'detail ABI');
+is(length ${Math::RiceMath::Dynamics::FFI::System->new}, 16, 'double system ABI');
+is(length ${Math::RiceMath::Dynamics::FFI::System32->new}, 8, 'float system ABI');
+is(length ${Math::RiceMath::Dynamics::FFI::Detail->new}, 208, 'detail ABI');
 # Given no library at the override, when called, then the loader names both paths.
 {
     local $ENV{RICEMATH_DYNAMICS_LIB} = "$Bin/missing-library";
@@ -138,7 +138,8 @@ ERRORS
             is( $e->index,          0, 'nonpositive column' ) if $id == 12;
             is($e->kind, $status % 256, 'C kind');
             is($e->kind_name, lc($kind =~ s/([a-z])([A-Z])/$1_$2/gxmsr), 'C kind name');
-            ok(defined $e->reason, 'C reason present');
+            is($e->reason, $id == 1 || $id == 12 ? q{} : $id == 9
+                ? 'must be finite and not negative' : 'must be finite and greater than 0', 'C reason');
             ok(length("$e"), 'error stringifies');
         }
     }
