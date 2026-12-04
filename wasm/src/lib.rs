@@ -53,10 +53,10 @@ pub const FUNCTION_NAMES: [&CStr; 38] = [
     c"yield_strength_for_ductility",
     c"constant_ductility_spectrum",
 ];
-/// Parameter names of the core functions, for the position in an error code.
+/// C ABI parameter names, including slice lengths and expanded structures, for error positions.
 const PARAMS: [&str; 38] = [
     "sys,u0,v0,t",
-    "sys,dt,p,init,out",
+    "sys,dt,p,n,init,out",
     "omega_i,omega_j,zeta_i,zeta_j",
     "a0,a1,omega",
     "u_first,u_last,cycles",
@@ -68,31 +68,31 @@ const PARAMS: [&str; 38] = [
     "zeta",
     "n",
     "k,m,n,omega2,phi,work",
-    "sys,gamma,beta,dt,p,init,out",
-    "sys,yield_force,hardening,dt,p,out",
+    "sys,gamma,beta,dt,p,n,init,out",
+    "sys,yield_force,hardening,dt,p,samples,out",
     "n",
-    "matrices,n,dt,p,init,work,out",
-    "sys,dt,p,init,out",
-    "sys,dt,p",
-    "sys,dt,ag,out",
-    "ag,dt,zeta,periods,out",
+    "m,c,k,n,dt,p,p_len,u0,v0,work,out",
+    "sys,dt,p,n,init,out",
+    "sys,dt,p,n,out",
+    "sys,dt,ag,samples,out",
+    "ag,samples,dt,zeta,periods,periods_len,out",
     "m,n,phi,iota",
-    "r",
+    "r,n,out",
     "beta,zeta",
-    "r,omega,zeta",
-    "basis,zeta,ag,dt,dof,work,out",
+    "r,r_len,omega,omega_len,zeta,out",
+    "omega2,phi,n,gamma,zeta,ag,samples,dt,dof,work,out",
     "omega2,phi,n,zeta,force,w,out",
-    "basis,zeta,w,out",
+    "omega2,phi,n,gamma,zeta,w,out",
     "sys,t",
     "sys,td,t",
     "sys,tr,t",
     "sys,td,t",
     "sys,td,t",
-    "ag,dt,zeta,periods,out",
-    "ag,dt,zeta,periods,work,out",
-    "sys,yield_force,hardening,dt,ag,work",
-    "sys,mu,hardening,dt,ag,work",
-    "ag,dt,zeta,mu,hardening,periods,work,out",
+    "ag,ag_len,dt,zeta,periods,periods_len,out",
+    "ag,samples,dt,zeta,periods,periods_len,work,out",
+    "sys,yield_force,hardening,dt,ag,samples,work,out",
+    "sys,mu,hardening,dt,ag,samples,work,out",
+    "ag,samples,dt,zeta,mu,hardening,periods,periods_len,work,out",
 ];
 
 /// A refused call.
@@ -810,6 +810,33 @@ mod tests {
             panic!("no core error");
         };
         assert_eq!(f.detail().code, 1 + 256 * 3);
+    }
+    #[test]
+    fn errors_use_c_argument_positions_after_slice_lengths() {
+        for (function, input, expected) in [
+            (24, vec![-0.1, 1.0, 2.0, 3.0], 1 + 256 * 5),
+            (33, vec![0.1, -0.1, 1.0, 1.0, 0.0], 1 + 256 * 4),
+            (20, vec![0.1, -0.1, 1.0, 1.0, 0.0], 1 + 256 * 4),
+            (
+                25,
+                vec![-0.1, 0.1, 1.0, 0.0, 1.0, 1.0, 1.0, 0.0],
+                1 + 256 * 5,
+            ),
+        ] {
+            for single in [false, true] {
+                let mut out = Vec::new();
+                let result = if single {
+                    call::<f32>(function, &input, &mut out)
+                } else {
+                    call::<f64>(function, &input, &mut out)
+                };
+                let Err(Fault::Core(fault)) = result else {
+                    panic!("expected core error for function {function}");
+                };
+                assert_eq!(fault.detail().code, expected, "function {function}");
+                assert_eq!(out.len(), 0);
+            }
+        }
     }
     #[test]
     fn a_wrong_call_gives_bad_call_and_an_empty_result() {
