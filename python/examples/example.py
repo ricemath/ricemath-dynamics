@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (C) 2026 Kevin J. Rice
 """Compute the C example's responses through the public Python package."""
 
@@ -40,7 +41,9 @@ def main() -> None:
     u, v, a = dynamics.free_response_f32(system, 0.01, 0.0, 0.1)
     sys.stdout.write(f"free_f32: u={u:.6g} v={v:.6g} a={a:.6g}\n")
     try:
-        dynamics.central_difference(dynamics.Sdof(400.0, 0.05), 0.01, ag[:2], [0.01, 0.0], [0.0] * 6)
+        dynamics.central_difference(
+            dynamics.Sdof(400.0, 0.05), 0.01, ag[:2], [0.01, 0.0], [0.0] * 6
+        )
     except dynamics.UnstableError as error:
         error_line(error)
         sys.stdout.write(f"stable limit: {error.expected_value:.15g}\n")
