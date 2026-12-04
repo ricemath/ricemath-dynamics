@@ -9,3 +9,5 @@ Baseline prove failed with 76 mismatches in 15.75 seconds. The new Rust regressi
 Replaced Rust parameter lists with C ABI lists, retaining core error fields and exact full-code comparison.
 Producer comparison: exactly 76 of 7,486 R lines changed, status column only; bits and detail fields are unchanged. A diagnostic replay overlapped file regeneration, so rerun sequentially against the completed stream.
 The C-position regression passes for f32 and f64; added explicit success/error coverage counts to the Perl report and assertions.
+Focused prove passes: 7,486 replay lines (7,242 success and 244 error), zero differences, all 38 functions in both precisions; 712 assertions in 16.00 seconds. Full gate is running.
+The gate caught clippy assert_is_empty in the new regression; changed the assertion to the existing assert_eq!(out.len(), 0) style and rerun the gate.

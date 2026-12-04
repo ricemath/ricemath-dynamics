@@ -834,7 +834,7 @@ mod tests {
                     panic!("expected core error for function {function}");
                 };
                 assert_eq!(fault.detail().code, expected, "function {function}");
-                assert!(out.is_empty());
+                assert_eq!(out.len(), 0);
             }
         }
     }
