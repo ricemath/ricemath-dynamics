@@ -4,3 +4,5 @@ Verify negative probes, equal-bit replay, and full project gate; record counts a
 Confirmed 42 SDOF rows per precision and five short-buffer rows cannot be expressed by the current numbered call API; implement the independent type check while preparing the owner scope question.
 Added the independent Node type/export checker; the initial missing-script test failed as expected. Building the existing Wasm module for positive and declaration-removal checks.
 Type checker passed: 3 value exports and 39 members per precision. Removing srss from Functions failed as required; original declaration restored. Three checks took 0.358 seconds.
+Recorded NEEDS_OWNER.json with API-extension versus explicitly reduced-coverage options; no fixtures, binding contracts, or task plan changed. Existing project gate is running.
+Gate passed fixture checks, spec checks, formatting, Clippy, and language lint steps; Rust workspace tests are building. The remaining replay work requires the owner scope decision.
