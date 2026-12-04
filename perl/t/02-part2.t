@@ -14,7 +14,11 @@ my @names = qw(free_response central_difference rayleigh_coefficients rayleigh_r
     newmark_bilinear newmark_mdof_work_len newmark_mdof piecewise_exact piecewise_peak
     energy_history input_energy_spectrum);
 is([sort @Math::RiceMath::Dynamics::EXPORT_OK],
-    [sort map {($_, "${_}_f32")} @names], 'complete export table');
+    [sort map {($_, "${_}_f32")} (@names, qw(participation srss cqc_correlation cqc
+        modal_time_history modal_force_frf modal_ground_frf step_response
+        rectangular_pulse_response ramp_step_response half_sine_pulse_response
+        triangular_pulse_response response_spectrum response_spectrum_total
+        ductility_demand yield_strength_for_ductility constant_ductility_spectrum))], 'complete export table');
 is(length ${Math::RiceMath::Dynamics::FFI::System->new}, 16, 'double system ABI');
 is(length ${Math::RiceMath::Dynamics::FFI::System32->new}, 8, 'float system ABI');
 is(length ${Math::RiceMath::Dynamics::FFI::Detail->new}, 208, 'detail ABI');
