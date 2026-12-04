@@ -10,3 +10,4 @@ Gate passed fixture checks, spec checks, formatting, Clippy, and language lint s
 Workspace tests and no_std tests passed; rustdoc and microcontroller builds passed; C smoke passed 707 checks. Gate now runs Go checks. No native replay or gate-step changes were made because the required API scope is unresolved.
 First full gate stopped at Go staticcheck because its default cache is read-only in this sandbox. Rerun with XDG_CACHE_HOME under /tmp; no source workaround or lint change.
 Rerun with writable cache again passed Rust workspace/no_std tests and documentation; waiting for Go tooling to finish. Focused Node syntax and git diff whitespace checks also pass.
+Go staticcheck and golangci-lint now pass with zero issues using the writable cache. Go race tests and benchmarks are running; no additional implementation changes.
