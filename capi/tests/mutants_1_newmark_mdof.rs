@@ -19,7 +19,10 @@ fn zero_order_matches_the_core_work_length() {
     // Given the empty order boundary, when C asks for scratch space, then it
     // returns the core's zero count without allocating or dereferencing a pointer.
     assert_eq!(newmark_mdof_work_len(0), 0);
-    assert_eq!(rm_dynamics_newmark_mdof_work_len(0), newmark_mdof_work_len(0));
+    assert_eq!(
+        rm_dynamics_newmark_mdof_work_len(0),
+        newmark_mdof_work_len(0)
+    );
 }
 
 #[test]
