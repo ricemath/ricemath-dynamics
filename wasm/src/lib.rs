@@ -445,3 +445,167 @@ pub extern "C" fn rm_dynamics_wasm_status_name(status: i32) -> u32 {
 pub extern "C" fn rm_dynamics_wasm_version() -> u32 {
     address(ricemath_dynamics_capi::rm_dynamics_version())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    const SYS: [f64; 2] = [5.0, 0.05];
+    const P: [f64; 5] = [1.0, 2.0, 3.0, 2.0, 1.0];
+    const M: [f64; 4] = [2.0, 0.0, 0.0, 1.0];
+    const K: [f64; 4] = [6.0, -2.0, -2.0, 4.0];
+    const C: [f64; 4] = [0.1, 0.0, 0.0, 0.1];
+    const W2: [f64; 2] = [2.0, 5.0];
+    const PHI: [f64; 4] = [0.5, 0.1, -0.1, 0.9];
+    const G: [f64; 2] = [1.0, 0.5];
+    const PER: [f64; 2] = [0.5, 1.0];
+    fn cat(parts: &[&[f64]]) -> Vec<f64> {
+        parts.iter().flat_map(|p| p.iter().copied()).collect()
+    }
+    /// Argument list and, for each function, the number.
+    fn args(i: u32) -> Vec<f64> {
+        let (s, p, per) = (&SYS[..], &P[..], &PER[..]);
+        match i {
+            0 => cat(&[s, &[0.01, 0.2, 1.5]]),
+            1 | 17 => cat(&[s, &[0.1, 0.0, 0.0], p]),
+            2 => vec![2.0, 9.0, 0.02, 0.03],
+            3 => vec![0.1, 0.01, 4.0],
+            4 => vec![1.0, 0.5, 3.0],
+            5 => vec![0.9, 1.1],
+            6 => cat(&[&[0.1, 0.01, 2.0], &M, &K]),
+            7 => cat(&[&[2.0], &M, &PHI, &W2, &[0.02, 0.03]]),
+            8 => cat(&[&[2.0], &C, &PHI, &W2]),
+            9 => vec![0.05, 0.8],
+            10 => vec![0.05],
+            11 | 15 => vec![3.0],
+            12 => cat(&[&[2.0], &K, &M]),
+            13 => cat(&[s, &[0.5, 0.25, 0.1, 0.0, 0.0], p]),
+            14 => cat(&[s, &[2.0, 0.1, 0.1], p]),
+            16 => cat(&[&[2.0, 0.1], &M, &C, &K, &[0.0; 4], &[1.0; 4]]),
+            18 => cat(&[s, &[0.1], p]),
+            19 => cat(&[s, &[0.1], p]),
+            20 | 33 | 34 => cat(&[&[0.1, 0.05, 2.0], per, p]),
+            21 => cat(&[&[2.0], &M, &PHI, &[1.0, 1.0]]),
+            22 => vec![3.0, 4.0],
+            23 => vec![0.9, 0.05],
+            24 => cat(&[&[0.05, 2.0], &G, &[3.0, 4.0]]),
+            25 => cat(&[&[0.05, 0.1, 2.0, 1.0], &W2, &PHI, &G, p]),
+            26 | 27 => cat(&[&[0.05, 1.0, 2.0], &W2, &PHI, &G]),
+            28 => cat(&[s, &[1.0]]),
+            29..=32 => cat(&[s, &[1.0, 0.7]]),
+            35 => cat(&[s, &[2.0, 0.1, 0.1], p]),
+            36 => cat(&[s, &[2.0, 0.1, 0.1], p]),
+            _ => cat(&[&[0.1, 0.05, 2.0, 0.1, 2.0], per, p]),
+        }
+    }
+    fn direct<T: Float>(i: u32) -> Vec<T> {
+        let t = T::from_f64;
+        let v = |a: &[f64]| a.iter().map(|&x| t(x)).collect::<Vec<T>>();
+        let sys = || Sdof::new(t(5.0), t(0.05)).unwrap();
+        let (p, m, k, c, w2, phi, g, per) = (v(&P), v(&M), v(&K), v(&C), v(&W2), v(&PHI), v(&G), v(&PER));
+        let basis = || ModalBasis { omega2: &w2, phi: &phi, n: 2, gamma: &g };
+        let f = |x: f64| vec![t(x)];
+        let mut o3 = zero::<T, 3>(5);
+        let mut o4 = zero::<T, 4>(5);
+        let mut o2 = zero::<T, 2>(2);
+        let mut o32 = zero::<T, 3>(2);
+        let mut w3 = zero::<T, 3>(5);
+        let mut w4 = zero::<T, 4>(5);
+        match i {
+            0 => free_response(&sys(), t(0.01), t(0.2), t(1.5)).unwrap().to_vec(),
+            1 => { central_difference(&sys(), t(0.1), &p, [t(0.0); 2], &mut o3).unwrap(); rows(&o3) }
+            2 => damping::rayleigh_coefficients(t(2.0), t(9.0), t(0.02), t(0.03)).unwrap().to_vec(),
+            3 => vec![damping::rayleigh_ratio(t(0.1), t(0.01), t(4.0)).unwrap()],
+            4 => vec![damping::zeta_from_decay(t(1.0), t(0.5), 3).unwrap()],
+            5 => vec![damping::zeta_from_half_power(t(0.9), t(1.1)).unwrap()],
+            6 => { let mut o = vec![t(0.0); 4]; damping::rayleigh_damping_matrix(t(0.1), t(0.01), &m, &k, 2, &mut o).unwrap(); o }
+            7 => { let (mut o, mut w) = (vec![t(0.0); 4], vec![t(0.0); 4]); damping::modal_damping_matrix(&m, &phi, &w2, &v(&[0.02, 0.03]), 2, &mut w, &mut o).unwrap(); o }
+            8 => { let mut o = vec![t(0.0); 2]; damping::modal_damping_ratios(&c, &phi, &w2, 2, &mut o).unwrap(); o }
+            9 => harmonic::harmonic_response(t(0.05), t(0.8)).unwrap().to_vec(),
+            10 => harmonic::resonance_peak(t(0.05)).unwrap().to_vec(),
+            11 => f(27.0),
+            12 => { let (mut a, mut b, mut w) = (vec![t(0.0); 2], vec![t(0.0); 4], vec![t(0.0); 12]); modes(&k, &m, 2, &mut a, &mut b, &mut w).unwrap(); a.extend(b); a }
+            13 => { newmark::newmark(&sys(), t(0.5), t(0.25), t(0.1), &p, [t(0.0); 2], &mut o3).unwrap(); rows(&o3) }
+            14 => { newmark::newmark_bilinear(&sys(), t(2.0), t(0.1), t(0.1), &p, &mut o4).unwrap(); rows(&o4) }
+            15 => f(24.0),
+            16 => {
+                let (mut w, mut o) = (vec![t(0.0); 12], vec![t(0.0); 12]);
+                let mats = MdofMatrices { m: &m, c: &c, k: &k };
+                let z = vec![t(0.0); 2];
+                newmark::newmark_mdof(mats, 2, t(0.1), &v(&[1.0; 4]), [&z, &z], &mut w, &mut o).unwrap();
+                o
+            }
+            17 => { piecewise::piecewise_exact(&sys(), t(0.1), &p, [t(0.0); 2], &mut o3).unwrap(); rows(&o3) }
+            18 => vec![piecewise::piecewise_peak(&sys(), t(0.1), &p).unwrap()],
+            19 => { piecewise::energy_history(&sys(), t(0.1), &p, &mut o4).unwrap(); rows(&o4) }
+            20 => { piecewise::input_energy_spectrum(&p, t(0.1), t(0.05), &per, &mut o2).unwrap(); rows(&o2) }
+            21 => modal::participation(&m, 2, &phi, &v(&[1.0, 1.0])).unwrap().to_vec(),
+            22 => vec![modal::srss(&v(&[3.0, 4.0])).unwrap()],
+            23 => vec![modal::cqc_correlation(t(0.9), t(0.05)).unwrap()],
+            24 => vec![modal::cqc(&g, &v(&[3.0, 4.0]), t(0.05)).unwrap()],
+            25 => { let mut o = vec![t(0.0); 5]; modal::modal_time_history(basis(), t(0.05), &p, t(0.1), 1, &mut w3, &mut o).unwrap(); o }
+            26 => { modal::modal_force_frf(&w2, &phi, 2, t(0.05), &g, t(1.0), &mut o2).unwrap(); rows(&o2) }
+            27 => { modal::modal_ground_frf(basis(), t(0.05), t(1.0), &mut o2).unwrap(); rows(&o2) }
+            28 => pulse::step_response(&sys(), t(1.0)).unwrap().to_vec(),
+            29 => pulse::rectangular_pulse_response(&sys(), t(1.0), t(0.7)).unwrap().to_vec(),
+            30 => pulse::ramp_step_response(&sys(), t(1.0), t(0.7)).unwrap().to_vec(),
+            31 => pulse::half_sine_pulse_response(&sys(), t(1.0), t(0.7)).unwrap().to_vec(),
+            32 => pulse::triangular_pulse_response(&sys(), t(1.0), t(0.7)).unwrap().to_vec(),
+            33 => { spectrum::response_spectrum(&p, t(0.1), t(0.05), &per, &mut o32).unwrap(); rows(&o32) }
+            34 => { spectrum::response_spectrum_total(&p, t(0.1), t(0.05), &per, &mut w3, &mut o2).unwrap(); rows(&o2) }
+            35 => vec![spectrum::ductility_demand(&sys(), t(2.0), t(0.1), t(0.1), &p, &mut w4).unwrap()],
+            36 => vec![spectrum::yield_strength_for_ductility(&sys(), t(2.0), t(0.1), t(0.1), &p, &mut w4).unwrap()],
+            _ => { spectrum::constant_ductility_spectrum(&p, t(0.1), t(0.05), t(2.0), t(0.1), &per, &mut w4, &mut o32).unwrap(); rows(&o32) }
+        }
+    }
+    fn bits(a: &[f64]) -> Vec<u64> {
+        a.iter().map(|x| x.to_bits()).collect()
+    }
+    #[test]
+    fn every_function_gives_the_core_bits() {
+        for i in 0..38 {
+            let (mut out, mut out32) = (Vec::new(), Vec::new());
+            assert!(call::<f64>(i, &args(i), &mut out).is_ok(), "f64 function {i}");
+            assert!(call::<f32>(i, &args(i), &mut out32).is_ok(), "f32 function {i}");
+            let want: Vec<f64> = direct::<f64>(i);
+            let want32: Vec<f64> = direct::<f32>(i).into_iter().map(f64::from).collect();
+            assert!(!out.is_empty(), "function {i}");
+            assert_eq!(bits(&out), bits(&want), "f64 function {i}");
+            assert_eq!(bits(&out32), bits(&want32), "f32 function {i}");
+        }
+    }
+    #[test]
+    fn a_core_error_gives_its_c_code_and_detail() {
+        let mut out = vec![1.0];
+        let Err(Fault::Core(f)) = call::<f64>(9, &[-1.0, 0.5], &mut out) else {
+            panic!("no core error");
+        };
+        let d = f.detail();
+        assert_eq!(d.code, 1 + 256);
+        assert_eq!(d.field[0], i8::try_from(b'z').unwrap());
+        assert!(out.is_empty());
+        let Err(Fault::Core(f)) = call::<f64>(3, &[0.1, 0.01, -4.0], &mut out) else {
+            panic!("no core error");
+        };
+        assert_eq!(f.detail().code, 1 + 256 * 3);
+    }
+    #[test]
+    fn a_wrong_call_gives_bad_call_and_an_empty_result() {
+        let mut out = vec![1.0];
+        for (f, a) in [(0, vec![1.0]), (99, vec![]), (22, vec![f64::NAN; 0]), (4, vec![1.0, 0.5, 2.5]), (3, vec![1.0; 4])] {
+            let r = call::<f64>(f, &a, &mut out);
+            assert!(matches!(r, Err(Fault::BadCall(_))) || f == 22 && r.is_err(), "function {f}");
+            assert!(out.is_empty());
+        }
+        let long = vec![0.0; LIMIT + 1];
+        assert!(matches!(call::<f64>(22, &long, &mut out), Err(Fault::BadCall(_))));
+        assert_eq!(rm_dynamics_wasm_args(u32::MAX), 0);
+        assert_eq!(rm_dynamics_wasm_call(99), RM_DYNAMICS_WASM_BAD_CALL);
+        assert_eq!(rm_dynamics_wasm_result_len(), 0);
+    }
+    #[test]
+    fn the_names_are_the_functions() {
+        assert_eq!(FUNCTION_NAMES.len(), PARAMS.len());
+        assert_eq!(rm_dynamics_wasm_function_count(), 38);
+        assert_eq!(FUNCTION_NAMES.first().map(|n| n.to_bytes()), Some(&b"free_response"[..]));
+    }
+}
