@@ -812,6 +812,29 @@ mod tests {
         assert_eq!(f.detail().code, 1 + 256 * 3);
     }
     #[test]
+    fn errors_use_c_argument_positions_after_slice_lengths() {
+        for (function, input, expected) in [
+            (24, vec![-0.1, 1.0, 2.0, 3.0], 1 + 256 * 5),
+            (33, vec![0.1, -0.1, 1.0, 1.0, 0.0], 1 + 256 * 4),
+            (20, vec![0.1, -0.1, 1.0, 1.0, 0.0], 1 + 256 * 4),
+            (25, vec![-0.1, 0.1, 1.0, 0.0, 1.0, 1.0, 1.0, 0.0], 1 + 256 * 5),
+        ] {
+            for single in [false, true] {
+                let mut out = Vec::new();
+                let result = if single {
+                    call::<f32>(function, &input, &mut out)
+                } else {
+                    call::<f64>(function, &input, &mut out)
+                };
+                let Err(Fault::Core(fault)) = result else {
+                    panic!("expected core error for function {function}");
+                };
+                assert_eq!(fault.detail().code, expected, "function {function}");
+                assert!(out.is_empty());
+            }
+        }
+    }
+    #[test]
     fn a_wrong_call_gives_bad_call_and_an_empty_result() {
         let mut out = vec![1.0];
         for (f, a) in [
