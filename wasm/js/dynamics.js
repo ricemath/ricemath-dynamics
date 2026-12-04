@@ -121,7 +121,7 @@ function precision(ex, callName, names) {
   };
   const invoke = (name, args) => {
     const number = names.indexOf(name);
-    if (number < 0) throw fail(STATUS.BAD_CALL, '', `unknown function name: ${name}`);
+    if (number < 0) throw new DynamicsError(STATUS.BAD_CALL, 'bad_call', '', `unknown function name: ${name}`);
     const values = flat(args);
     const at = ex.rm_dynamics_wasm_args(values.length);
     if (at === 0 && values.length > 0) throw fail(STATUS.BAD_CALL, '', 'the list has too many values');
