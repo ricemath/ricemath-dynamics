@@ -203,7 +203,9 @@ if have ruff; then
 fi
 step "Python package: pytest against the release C library"
 if python3 -c 'import pytest' >/dev/null 2>&1; then
-  PYTHONPATH=python python3 -m pytest -q python/tests
+  mkdir -p target/python
+  cargo run --offline --locked $J --quiet -p ricemath-dynamics-wasm --example fixture_results > target/python/fixture_results.tsv
+  PYTHONPATH=python RICEMATH_DYNAMICS_LIB="$PWD/target/release/libricemath_dynamics_capi.so" RICEMATH_DYNAMICS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q python/tests
 else
   echo "SKIPPED: pytest is not installed; Python package tests"
 fi
