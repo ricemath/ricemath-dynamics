@@ -11,3 +11,4 @@ Gate stopped at Staticcheck because its default cache is read-only in this sandb
 The cache-adjusted gate again passed Rust and C checks and reached Staticcheck; waiting for the fresh writable cache to populate.
 Staticcheck and golangci-lint completed with zero issues after the cache adjustment; Go race tests and benchmarks are running.
 Go race tests and one-shot benchmarks passed; gate is cross-building the supported Go targets before the remaining wrapper checks.
+Go cross builds passed. Gate's Python lint/format passed and all 93 tests passed in 0.25 seconds; Perl syntax, POD and critic checks passed, with final checks continuing.
