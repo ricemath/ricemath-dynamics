@@ -7,7 +7,7 @@ import "math"
 // (zetaI*omegaJ-zetaJ*omegaI)/d and a1=2*(zetaJ*omegaJ-zetaI*omegaI)/d.
 // InvalidInputError checks positive finite frequencies (radians/time), distinct
 // omega_j, then nonnegative finite dimensionless zeta_i and zeta_j, in that order.
-func RayleighCoefficients[T Float](omegaI T, omegaJ T, zetaI T, zetaJ T) ([2]T, error) {
+func RayleighCoefficients[T Float](omegaI, omegaJ, zetaI, zetaJ T) ([2]T, error) {
 	if e := checkPositive("omega_i", omegaI); e != nil {
 		return [2]T{}, e
 	}
@@ -32,7 +32,7 @@ func RayleighCoefficients[T Float](omegaI T, omegaJ T, zetaI T, zetaJ T) ([2]T, 
 // RayleighRatio returns dimensionless a0/(2*omega)+a1*omega/2.
 // a0 has units 1/time, a1 time, omega radians/time. InvalidInputError checks
 // finite a0, finite a1, then positive finite omega. Negative coefficients are valid.
-func RayleighRatio[T Float](a0 T, a1 T, omega T) (T, error) {
+func RayleighRatio[T Float](a0, a1, omega T) (T, error) {
 	if e := checkFinite("a0", a0); e != nil {
 		return 0, e
 	}
@@ -49,7 +49,7 @@ func RayleighRatio[T Float](a0 T, a1 T, omega T) (T, error) {
 // delta=ln(uFirst/uLast)/cycles. Peaks use the same displacement unit.
 // InvalidInputError checks finite positive u_first, then u_last<=u_first,
 // then cycles>=1, in that order.
-func ZetaFromDecay[T Float](uFirst T, uLast T, cycles uint32) (T, error) {
+func ZetaFromDecay[T Float](uFirst, uLast T, cycles uint32) (T, error) {
 	if e := checkPositive("u_first", uFirst); e != nil {
 		return 0, e
 	}
@@ -69,7 +69,7 @@ func ZetaFromDecay[T Float](uFirst T, uLast T, cycles uint32) (T, error) {
 // ZetaFromHalfPower returns dimensionless sin(atan2((f2-f1)*(f2+f1),
 // f1*f1+f2*f2)/2). Frequencies use any consistent unit.
 // InvalidInputError checks finite positive f1, then finite f2>f1.
-func ZetaFromHalfPower[T Float](f1 T, f2 T) (T, error) {
+func ZetaFromHalfPower[T Float](f1, f2 T) (T, error) {
 	if e := checkPositive("f1", f1); e != nil {
 		return 0, e
 	}
@@ -111,24 +111,24 @@ func matrixInput[T Float](a []T, size int, name string, check func(string, T) er
 // RayleighDampingMatrix writes row-major C=a0*M+a1*K, with damping units
 // mass/time. InvalidInputError checks n, a0, a1, m, k, c in that order.
 // Only finite inputs and sufficient slice lengths are required; errors preserve c.
-func RayleighDampingMatrix[T Float](a0 T, a1 T, m []T, k []T, n int, c []T) error {
+func RayleighDampingMatrix[T Float](a0, a1 T, m, k []T, n int, c []T) error {
 	size, e := matrixSize(n)
 	if e != nil {
 		return e
 	}
-	if e = checkFinite("a0", a0); e != nil {
+	if e := checkFinite("a0", a0); e != nil {
 		return e
 	}
-	if e = checkFinite("a1", a1); e != nil {
+	if e := checkFinite("a1", a1); e != nil {
 		return e
 	}
-	if e = matrixInput(m, size, "m", checkFinite[T]); e != nil {
+	if e := matrixInput(m, size, "m", checkFinite[T]); e != nil {
 		return e
 	}
-	if e = matrixInput(k, size, "k", checkFinite[T]); e != nil {
+	if e := matrixInput(k, size, "k", checkFinite[T]); e != nil {
 		return e
 	}
-	if e = bufferLen(c, size, "c"); e != nil {
+	if e := bufferLen(c, size, "c"); e != nil {
 		return e
 	}
 	for i := 0; i < size; i++ {
@@ -141,27 +141,27 @@ func RayleighDampingMatrix[T Float](a0 T, a1 T, m []T, k []T, n int, c []T) erro
 // in mass/time units. Modes use phi[j*n+i], omega2 uses (radians/time)^2.
 // InvalidInputError checks n, finite m and phi, positive omega2, nonnegative
 // zeta, then work and c lengths. Errors preserve both buffers; tails stay intact.
-func ModalDampingMatrix[T Float](m []T, phi []T, omega2 []T, zeta []T, n int, work []T, c []T) error {
+func ModalDampingMatrix[T Float](m, phi, omega2, zeta []T, n int, work, c []T) error {
 	size, e := matrixSize(n)
 	if e != nil {
 		return e
 	}
-	if e = matrixInput(m, size, "m", checkFinite[T]); e != nil {
+	if e := matrixInput(m, size, "m", checkFinite[T]); e != nil {
 		return e
 	}
-	if e = matrixInput(phi, size, "phi", checkFinite[T]); e != nil {
+	if e := matrixInput(phi, size, "phi", checkFinite[T]); e != nil {
 		return e
 	}
-	if e = matrixInput(omega2, n, "omega2", checkPositive[T]); e != nil {
+	if e := matrixInput(omega2, n, "omega2", checkPositive[T]); e != nil {
 		return e
 	}
-	if e = matrixInput(zeta, n, "zeta", checkNonnegative[T]); e != nil {
+	if e := matrixInput(zeta, n, "zeta", checkNonnegative[T]); e != nil {
 		return e
 	}
-	if e = bufferLen(work, size, "work"); e != nil {
+	if e := bufferLen(work, size, "work"); e != nil {
 		return e
 	}
-	if e = bufferLen(c, size, "c"); e != nil {
+	if e := bufferLen(c, size, "c"); e != nil {
 		return e
 	}
 	for i := 0; i < n; i++ {
@@ -190,21 +190,21 @@ func ModalDampingMatrix[T Float](m []T, phi []T, omega2 []T, zeta []T, n int, wo
 // C uses mass/time, mass-normalized phi uses phi[j*n+i], omega2 is frequency squared.
 // InvalidInputError checks n, finite c and phi, positive omega2, then zeta length.
 // Errors preserve zeta; unused tails stay intact.
-func ModalDampingRatios[T Float](c []T, phi []T, omega2 []T, n int, zeta []T) error {
+func ModalDampingRatios[T Float](c, phi, omega2 []T, n int, zeta []T) error {
 	size, e := matrixSize(n)
 	if e != nil {
 		return e
 	}
-	if e = matrixInput(c, size, "c", checkFinite[T]); e != nil {
+	if e := matrixInput(c, size, "c", checkFinite[T]); e != nil {
 		return e
 	}
-	if e = matrixInput(phi, size, "phi", checkFinite[T]); e != nil {
+	if e := matrixInput(phi, size, "phi", checkFinite[T]); e != nil {
 		return e
 	}
-	if e = matrixInput(omega2, n, "omega2", checkPositive[T]); e != nil {
+	if e := matrixInput(omega2, n, "omega2", checkPositive[T]); e != nil {
 		return e
 	}
-	if e = bufferLen(zeta, n, "zeta"); e != nil {
+	if e := bufferLen(zeta, n, "zeta"); e != nil {
 		return e
 	}
 	for j := 0; j < n; j++ {
