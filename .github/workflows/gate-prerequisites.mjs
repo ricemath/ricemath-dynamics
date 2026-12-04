@@ -15,7 +15,7 @@ const TOOLS = [
 ];
 const TARGETS = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown"];
 const SHA = "0123456789abcdef0123456789abcdef01234567";
-const GREP = spawnSync("/bin/bash", ["-c", "command -v grep"], { encoding: "utf8" });
+const GREP = spawnSync("/bin/bash", ["-c", "command -p -v grep"], { encoding: "utf8" });
 assert.equal(GREP.status, 0, "gate regression tests require grep");
 
 function stub(bin, name, body) {
@@ -38,23 +38,27 @@ function runGate(opts = {}) {
     if (tool === opts.missingTool) continue;
     stub(bin, tool, "exit 0");
   }
-  if (opts.missingTool !== "cargo") stub(
-    bin,
-    "cargo",
-    'if [ "$2" = "--version" ] && { [ "$1" = fmt ] || [ "$1" = clippy ]; }; then exit 0; fi\n' +
-      "echo 'unexpected cargo invocation'\nexit 73",
-  );
+  if (opts.missingTool !== "cargo") {
+    stub(
+      bin,
+      "cargo",
+      'if [ "$2" = "--version" ] && { [ "$1" = fmt ] || [ "$1" = clippy ]; }; then exit 0; fi\n' +
+        "echo 'unexpected cargo invocation'\nexit 73",
+    );
+  }
   const installed = TARGETS.filter((t) => t !== opts.missingTarget).join("\n");
   if (opts.missingTool !== "rustup") {
     stub(bin, "rustup", opts.rustupFails ? "exit 9" : `printf '${installed}\n'`);
   }
-  if (opts.missingTool !== "perl") stub(
-    bin,
-    "perl",
-    opts.missingPerlModule
-      ? `case "$*" in *-M${opts.missingPerlModule}*) exit 2;; esac\nexit 0`
-      : "exit 0",
-  );
+  if (opts.missingTool !== "perl") {
+    stub(
+      bin,
+      "perl",
+      opts.missingPerlModule
+        ? `case "$*" in *-M${opts.missingPerlModule}*) exit 2;; esac\nexit 0`
+        : "exit 0",
+    );
+  }
   if (opts.missingTool !== "python3") {
     stub(bin, "python3", opts.missingPython ? "exit 2" : "exit 0");
   }
