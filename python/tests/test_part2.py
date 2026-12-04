@@ -161,7 +161,7 @@ def test_core_bits(row: tuple, case: int, precision: int) -> None:
     native = getattr(LIB, "rm_dynamics_" + function.__name__)
     result_type, arguments = PROTOTYPES[function.__name__]
     metadata = (
-        function.__name__ in dynamics.__all__,
+        function.__name__ in vars(dynamics)["__all__"],
         name in (function.__doc__ or ""),
         function.__signature__,
         native.restype,
