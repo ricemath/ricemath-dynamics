@@ -380,3 +380,47 @@ fn check_ductility<T: Float>(h: T, dt: T, ag: &[T], work: &[[T; 4]]) -> Result<(
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::check_ductility;
+    use crate::{Error, Float};
+
+    fn rejects<T: Float>(result: Result<(), Error<T>>, expected: &str) {
+        assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected));
+    }
+
+    fn ductility_validation<T: Float>() {
+        let ag = [T::ZERO, T::ONE];
+        let work = [[T::ZERO; 4]; 2];
+        // Given each hardening endpoint, valid inputs include both endpoints.
+        for hardening in [T::ZERO, T::ONE] {
+            assert!(check_ductility(hardening, T::ONE, &ag, &work).is_ok());
+        }
+        // Given invalid hardening, report it before any later invalid argument.
+        for hardening in [
+            -T::EPSILON,
+            T::ONE + T::EPSILON,
+            T::from_f64(f64::NAN),
+            T::from_f64(f64::INFINITY),
+        ] {
+            rejects(check_ductility(hardening, T::ONE, &ag, &work), "hardening");
+            rejects(check_ductility(hardening, T::ZERO, &[], &[]), "hardening");
+        }
+        // When successive arguments are invalid, name the first invalid input.
+        rejects(check_ductility(T::ZERO, T::ZERO, &[], &[]), "dt");
+        rejects(check_ductility(T::ZERO, T::ONE, &[], &[]), "ag");
+        rejects(
+            check_ductility(T::ZERO, T::ONE, &[T::from_f64(f64::NAN)], &work),
+            "ag",
+        );
+        rejects(check_ductility(T::ZERO, T::ONE, &ag, &[]), "work");
+        assert!(check_ductility(T::ZERO, T::ONE, &ag, &work).is_ok());
+    }
+
+    #[test]
+    fn check_ductility_limits_and_order() {
+        ductility_validation::<f32>();
+        ductility_validation::<f64>();
+    }
+}
