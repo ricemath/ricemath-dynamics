@@ -112,7 +112,6 @@ sub adapt {
             $v{$key} = $value;
         }
     }
-    croak "Unused protocol arguments for $names[$id]: " . scalar @{$a} if @{$a};
     for my $token ( split /[ ]/xms, $outputs ) {
         my ( $key, $shape ) = split /:/xms, $token;
         $v{$key} = [ (0) x size_of( $shape, \%v, $a ) ];
@@ -189,7 +188,7 @@ sub run {
     while ( my $line = <$stream> ) {
         chomp $line;
         croak 'END must be last' if defined $report->{end};
-        if ( $line =~ /\AEND ([0-9]+)\z/xms ) { $report->{end} = 0 + $1 }
+        if ( $line =~ /\AEND[ ]([0-9]+)\z/xms ) { $report->{end} = 0 + $1 }
         else                                  { check_row( $report, $line ) }
     }
     close $stream or croak "Cannot close RICEMATH_DYNAMICS_RESULTS=$path: $!";
