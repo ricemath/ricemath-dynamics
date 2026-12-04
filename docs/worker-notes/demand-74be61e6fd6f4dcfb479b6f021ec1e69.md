@@ -1,0 +1,5 @@
+Continue the existing Python part 2 implementation and resolve the retained gate failure.
+Read repository rules and inspect the current Python package and declared gate.
+Apply the smallest permitted correction, preserving function behavior and acceptance tests.
+Run focused Python validation and the full project gate; report the results.
+Reproduced both INP001 findings; added python/tests/__init__.py as the minimal package-marker fix without changing lint settings or existing tests.
