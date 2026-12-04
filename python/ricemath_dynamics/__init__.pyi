@@ -3,8 +3,8 @@ from collections.abc import MutableSequence, Sequence
 from dataclasses import dataclass
 from typing import TypeAlias
 
-from ._errors import DynamicsError as DynamicsError
-from ._errors import ErrorKind as ErrorKind
+from ._native import DynamicsError as DynamicsError
+from ._native import ErrorKind as ErrorKind
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 _F: TypeAlias = float
