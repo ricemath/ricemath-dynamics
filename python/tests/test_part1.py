@@ -1,4 +1,4 @@
-# Copyright (c) Kevin J. Rice
+# Copyright (C) 2026 Kevin J. Rice
 """Check the ctypes package against independent native Rust results."""
 
 import pytest
