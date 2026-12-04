@@ -16,6 +16,6 @@ __all__ = [
     "ModalBasis",
     "Sdof",
     "__version__",
-    *EXPORTS,
-    *(error.__name__ for error in ERRORS.values()),
 ]
+__all__ += [name for name in EXPORTS if not name.startswith("_")]
+__all__ += [error.__name__ for error in ERRORS.values()]
