@@ -14,3 +14,4 @@ Gate stopped on Staticcheck cache writes to a read-only home cache. Rerunning wi
 Gate rerun is progressing with writable tool caches; repeated Rust and lint stages remain green. Native replay count and Python timing are recorded above for the launcher commit message.
 Writable cache configuration resolved the gate failure: Staticcheck and GolangCI passed with 0 issues. Go race tests are in progress; inherited source remains unchanged.
 Go race tests and one-shot benchmarks passed. Gate is building Go cross targets before WebAssembly and Python; continuing the declared gate without source edits.
+Go cross builds and C documentation examples passed. Gate is building WebAssembly and will replay its fixture stream under Node before rerunning the Python suite.
