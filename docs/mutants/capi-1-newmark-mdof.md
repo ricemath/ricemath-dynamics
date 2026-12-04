@@ -23,3 +23,14 @@ detail, or floating-point output to inspect.
 The existing `detail_text_boundaries` coverage supplies a multibyte character
 straddling a text-buffer boundary. The timeout mutation must remain isolated by
 the mutation runner's test timeout. Production code is unchanged.
+
+Validation used cargo-mutants 27.1.0 and the full requested command:
+`CARGO_NET_OFFLINE=true cargo mutants -p ricemath-dynamics-capi -f capi/src/lib.rs --no-shuffle -j 4 -o target/mutants-capi-1`.
+The initial snapshot reported **83 tested: 2 missed, 55 caught, 25 unviable,
+1 timeout**. With the new tests, the full rerun reported **83 tested: 0 missed,
+57 caught, 25 unviable, 1 timeout**. Thus both listed constant-return mutations
+are caught; the sole timeout is the listed `copy_text` mutation. Both sweeps
+exit with status 3 because of that timeout. Mutation artifacts stay in ignored
+`target/` and are not part of this change.
+
+All three new tests pass together in 0.01 seconds in the workspace test run.
