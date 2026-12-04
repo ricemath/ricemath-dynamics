@@ -6,3 +6,5 @@ Inspection found the merged replay test already present; CodeGraph index has no 
 Built the native reference stream and release C library; running the existing replay before fixes.
 Initial replay failed with 670 differences, including harmonic scalar r len(); fixed sizing only for vector r in srss/cqc.
 Ruff check and format pass. With the results variable unset, replay and coverage tests fail explicitly naming RICEMATH_DYNAMICS_RESULTS, as required.
+Replay identified two more product faults: scalar omega sizing in rayleigh_ratio and non-scalar output extents for piecewise_peak and damping scalar helpers; fixed both in the authorized file.
+Remaining status differences come from C ABI versus core argument positions. Existing Python tests explicitly require C positions; asked owner which representation replay should compare.
