@@ -10,3 +10,4 @@ All six finalized regressions pass in 0.38 s; final eight-mutation verification 
 Verified the adjacent f32/f64 damping bit patterns straddle sqrt(1/2), supporting the harmonic equivalence proof; gate is progressing through lint checks.
 Gate has passed Rust lint and release C compilation; focused mutation verification is still building its baseline.
 Validation continues: waiting for focused mutation outcomes and the full gate; no production code was edited.
+Validation continues: waiting for focused mutation outcomes and the full gate; no production code was edited.
