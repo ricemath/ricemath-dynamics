@@ -41,7 +41,7 @@ sub binding {
     my $pack = $single ? 'f*' : 'd*';
     my @types = map { /[:#]/xms || $_ eq 'sys' ? 'opaque'
         : $_ eq 'n' ? 'size_t' : $_ eq 'cycles' ? 'uint32' : $real } @wire;
-    for my $i ( 0 .. $#wire ) { $types[$i] = 'size_t' if $wire[$i] =~ /^#/xms }
+    for my $i ( 0 .. $#wire ) { $types[$i] = 'size_t' if $wire[$i] =~ /^\#/xms }
     my $helper = $name =~ /_work_len\z/xms;
     push @types, 'record(Math::RiceMath::Dynamics::FFI::Detail)*' if !$helper;
     my $native;
@@ -72,7 +72,7 @@ sub binding {
                 my $class = __PACKAGE__ . ($single ? '::System32' : '::System');
                 push @buffers, defined $v{sys} ? $class->new($v{sys}) : undef;
                 push @call, defined $v{sys} ? (scalar_to_buffer(${ $buffers[-1] }))[0] : undef;
-            } elsif ($key =~ /^#(.*)/xms) { push @call, scalar @{ $v{$1} } }
+            } elsif ($key =~ /^\#(.*)/xms) { push @call, scalar @{ $v{$1} } }
             else { push @call, $v{$key} }
         }
         return $native->call(@call) if $helper;
