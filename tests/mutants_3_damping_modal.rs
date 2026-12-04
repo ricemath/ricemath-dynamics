@@ -70,10 +70,12 @@ fn exact_yield_keeps_the_elastic_state() {
 fn nearby_undamped_frequency_is_not_resonance() {
     // Given a representably distinct forcing frequency, when the squared difference
     // underflows but the difference of squares does not, then both FRF APIs accept it.
-    let eigenvalue = 2.0_f64.powi(-1000);
-    let w = 2.0_f64.powi(-500) * (1.0 + 2.0_f64.powi(-40));
+    let eigenvalue = 2.0_f64.powi(-970);
+    let w = 2.0_f64.powi(-485) * (1.0 - 2.0_f64.powi(-53));
     let mut out = [[7.0; 2]; 2];
     modal_force_frf(&[eigenvalue], &[1.0], 1, 0.0, &[1.0], w, &mut out).unwrap();
+    assert_eq!(out[0][0].to_bits(), 2.0_f64.powi(1022).to_bits());
+    assert!(out[0][1].abs() < f64::MIN_POSITIVE);
     assert_eq!(out[1].map(f64::to_bits), [7.0_f64.to_bits(); 2]);
     let basis = ModalBasis {
         omega2: &[eigenvalue],
@@ -82,6 +84,8 @@ fn nearby_undamped_frequency_is_not_resonance() {
         gamma: &[1.0],
     };
     modal_ground_frf(basis, 0.0, w, &mut out).unwrap();
+    assert_eq!(out[0][0].to_bits(), (-2.0_f64.powi(1022)).to_bits());
+    assert!(out[0][1].abs() < f64::MIN_POSITIVE);
     assert_eq!(out[1].map(f64::to_bits), [7.0_f64.to_bits(); 2]);
 }
 

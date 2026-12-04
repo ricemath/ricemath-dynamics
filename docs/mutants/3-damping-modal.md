@@ -32,8 +32,5 @@ Existing numerical limitations exposed by the modal tests:
   `3 * 2^-539`, although the natural frequency is `2^-537`: the guard product
   underflows to zero. The characterization test deliberately records the current
   error and unchanged output; it is not an assertion of mathematical resonance.
-- At the nearby frequency used by `nearby_undamped_frequency_is_not_resonance`,
-  the API accepts the input but its reciprocal response scale overflows in lines
-  492–493; this test checks status and untouched trailing output, not finite amplitudes.
 
 Validation results will be recorded after the mutation checks and project gate finish.
