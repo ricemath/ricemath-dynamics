@@ -208,4 +208,4 @@ else
   echo "SKIPPED: pytest is not installed; Python package tests"
 fi
 
-printf '\nGATE GREEN\n' 
+printf '\nGATE GREEN\n'
