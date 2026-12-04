@@ -24,9 +24,9 @@ sub read_text {
 my $doc = read_text("$dist/../docs/perl.md");
 my ($script) = $doc =~ /```perl\n(.*?)```/xms;
 is( $script, read_text("$dist/examples/example.pl"), 'document Perl block equals script' );
-my ( $prefix, $expected )
-    = $doc
-    =~ /\A(.*?<!--[ ]expected[ ]output[ ]of[ ]perl\/examples\/example.pl[ ]-->\n```text\n)(.*?)```/xms;
+my $marker = '<!-- expected output of perl/examples/example.pl -->';
+my $start  = qr/\Q$marker\E\n```text\n/xms;
+my ( $prefix, $expected ) = $doc =~ /\A(.*?$start)(.*?)```/xms;
 ok( defined $expected, 'expected output marker and text block exist' );
 open my $child, '-|', $^X, "-I$dist/lib", "$dist/examples/example.pl"
     or croak "Cannot run example: $!";
