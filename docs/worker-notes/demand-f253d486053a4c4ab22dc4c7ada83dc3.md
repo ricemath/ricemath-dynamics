@@ -20,3 +20,4 @@ Validation continues: waiting for focused mutation outcomes and the full gate; n
 Gate passed Rust/C checks but staticcheck could not write its default cache in the read-only home directory; rerunning with writable caches under target/.
 Full gate rerun continues with writable target-local tool caches; regression and mutation results remain unchanged.
 Full gate rerun continues with writable target-local tool caches; regression and mutation results remain unchanged.
+Full gate rerun continues with writable target-local tool caches; regression and mutation results remain unchanged.
