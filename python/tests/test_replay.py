@@ -241,14 +241,14 @@ def call_arguments(row: Row) -> tuple[Callable, dict, list[str]]:
 
 def compare_call(row: Row) -> str | None:
     """Replay one call and return its mismatch, for reuse by concurrent tests."""
-    function, values, outputs = call_arguments(row)
     actual, status, field = "-", 0, "-"
     try:
+        function, values, outputs = call_arguments(row)
         result = function(**values)
     except dynamics.DynamicsError as error:
         status, field = error.status, error.name or "-"
     except (TypeError, ValueError, OverflowError) as error:
-        return f"{row.precision} {function.__name__} {row.label}: {type(error).__name__}: {error}"
+        return f"{row.precision} function {row.number} {row.label}: {type(error).__name__}: {error}"
     else:
         if outputs:
             result = [value for name in outputs for value in values[name]]
