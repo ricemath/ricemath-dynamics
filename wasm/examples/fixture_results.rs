@@ -185,12 +185,15 @@ fn emit<T: Float>(
         Err(Fault::BadCall(why)) => return Err(format!("{label}: BadCall: {why}").into()),
         Err(Fault::Core(fault)) => {
             let d = fault.detail();
-            let field: String = d
+            let mut field: String = d
                 .field
                 .iter()
                 .take_while(|&&c| c != 0)
                 .map(|&c| char::from(c.to_ne_bytes()[0]))
                 .collect();
+            if field.is_empty() {
+                field.push('-');
+            }
             let kind = match d.code & 255 {
                 1 => "InvalidInput",
                 2 => "Unstable",
