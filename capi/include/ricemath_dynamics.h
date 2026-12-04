@@ -121,7 +121,56 @@ int32_t rm_dynamics_rectangular_pulse_response_f32(const rm_dynamics_sdof_f32 *s
 /* Returns ramp step response [u, v] per unit static deflection. */
 int32_t rm_dynamics_ramp_step_response(const rm_dynamics_sdof *sys, double tr, double t, double out[2], rm_dynamics_error_detail *detail);
 int32_t rm_dynamics_ramp_step_response_f32(const rm_dynamics_sdof_f32 *sys, float tr, float t, float out[2], rm_dynamics_error_detail *detail);
+/* m,k,c have n n values. */
+int32_t rm_dynamics_rayleigh_damping_matrix(double a0, double a1, const double *m, const double *k, size_t n, double *c, rm_dynamics_error_detail *detail);
+int32_t rm_dynamics_rayleigh_damping_matrix_f32(float a0, float a1, const float *m, const float *k, size_t n, float *c, rm_dynamics_error_detail *detail);
+/* m,phi,work,c have n n values; omega2,zeta have n. */
+int32_t rm_dynamics_modal_damping_matrix(const double *m, const double *phi, const double *omega2, const double *zeta, size_t n, double *work, double *c, rm_dynamics_error_detail *detail);
+int32_t rm_dynamics_modal_damping_matrix_f32(const float *m, const float *phi, const float *omega2, const float *zeta, size_t n, float *work, float *c, rm_dynamics_error_detail *detail);
+/* c,phi have n n values; omega2,zeta have n. */
+int32_t rm_dynamics_modal_damping_ratios(const double *c, const double *phi, const double *omega2, size_t n, double *zeta, rm_dynamics_error_detail *detail);
+int32_t rm_dynamics_modal_damping_ratios_f32(const float *c, const float *phi, const float *omega2, size_t n, float *zeta, rm_dynamics_error_detail *detail);
+/* p has samples values; out has samples rows `[u,v,a,plastic displacement]`. */
+int32_t rm_dynamics_newmark_bilinear(const rm_dynamics_sdof *sys, double yield_force, double hardening, double dt, const double *p, size_t samples, double *out, rm_dynamics_error_detail *detail);
+int32_t rm_dynamics_newmark_bilinear_f32(const rm_dynamics_sdof_f32 *sys, float yield_force, float hardening, float dt, const float *p, size_t samples, float *out, rm_dynamics_error_detail *detail);
+/* m,c,k have n n values; u0,v0 have n; p has `p_len` values (sample-major); out has 3 `p_len` values; work has `newmark_mdof_work_len(n)`. Work may change on error. */
+int32_t rm_dynamics_newmark_mdof(const double *m, const double *c, const double *k, size_t n, double dt, const double *p, size_t p_len, const double *u0, const double *v0, double *work, double *out, rm_dynamics_error_detail *detail);
+int32_t rm_dynamics_newmark_mdof_f32(const float *m, const float *c, const float *k, size_t n, float dt, const float *p, size_t p_len, const float *u0, const float *v0, float *work, float *out, rm_dynamics_error_detail *detail);
+/* ag has samples values; out has samples rows `[kinetic,strain,damping,input]`. */
+int32_t rm_dynamics_energy_history(const rm_dynamics_sdof *sys, double dt, const double *ag, size_t samples, double *out, rm_dynamics_error_detail *detail);
+int32_t rm_dynamics_energy_history_f32(const rm_dynamics_sdof_f32 *sys, float dt, const float *ag, size_t samples, float *out, rm_dynamics_error_detail *detail);
+/* ag has samples values; periods has `periods_len` values; out has `periods_len` pairs. Earlier rows may change on error. */
+int32_t rm_dynamics_input_energy_spectrum(const double *ag, size_t samples, double dt, double zeta, const double *periods, size_t periods_len, double out[2], rm_dynamics_error_detail *detail);
+int32_t rm_dynamics_input_energy_spectrum_f32(const float *ag, size_t samples, float dt, float zeta, const float *periods, size_t periods_len, float out[2], rm_dynamics_error_detail *detail);
+/* omega2,gamma have n values; phi has n n; ag,out have samples; work has samples triples. Work may change on error. */
+int32_t rm_dynamics_modal_time_history(const double *omega2, const double *phi, size_t n, const double *gamma, double zeta, const double *ag, size_t samples, double dt, size_t dof, double *work, double *out, rm_dynamics_error_detail *detail);
+int32_t rm_dynamics_modal_time_history_f32(const float *omega2, const float *phi, size_t n, const float *gamma, float zeta, const float *ag, size_t samples, float dt, size_t dof, float *work, float *out, rm_dynamics_error_detail *detail);
+/* omega2,force have n values; phi has n n; out has n `[real,imaginary]` pairs. */
+int32_t rm_dynamics_modal_force_frf(const double *omega2, const double *phi, size_t n, double zeta, const double *force, double w, double out[2], rm_dynamics_error_detail *detail);
+int32_t rm_dynamics_modal_force_frf_f32(const float *omega2, const float *phi, size_t n, float zeta, const float *force, float w, float out[2], rm_dynamics_error_detail *detail);
+/* omega2,gamma have n values; phi has n n; out has n `[real,imaginary]` pairs. */
+int32_t rm_dynamics_modal_ground_frf(const double *omega2, const double *phi, size_t n, const double *gamma, double zeta, double w, double out[2], rm_dynamics_error_detail *detail);
+int32_t rm_dynamics_modal_ground_frf_f32(const float *omega2, const float *phi, size_t n, const float *gamma, float zeta, float w, float out[2], rm_dynamics_error_detail *detail);
+/* ag has samples values; periods has `periods_len` values; work has samples triples; out has `periods_len` `[SD,total acceleration]` pairs. Work and earlier rows may change on error. */
+int32_t rm_dynamics_response_spectrum_total(const double *ag, size_t samples, double dt, double zeta, const double *periods, size_t periods_len, double *work, double out[2], rm_dynamics_error_detail *detail);
+int32_t rm_dynamics_response_spectrum_total_f32(const float *ag, size_t samples, float dt, float zeta, const float *periods, size_t periods_len, float *work, float out[2], rm_dynamics_error_detail *detail);
+/* ag has samples values; work has samples quadruples; out holds one scalar. Work may change on error. */
+int32_t rm_dynamics_ductility_demand(const rm_dynamics_sdof *sys, double yield_force, double hardening, double dt, const double *ag, size_t samples, double *work, double *out, rm_dynamics_error_detail *detail);
+int32_t rm_dynamics_ductility_demand_f32(const rm_dynamics_sdof_f32 *sys, float yield_force, float hardening, float dt, const float *ag, size_t samples, float *work, float *out, rm_dynamics_error_detail *detail);
+/* ag has samples values; work has samples quadruples; out holds one scalar. Work may change on error. */
+int32_t rm_dynamics_yield_strength_for_ductility(const rm_dynamics_sdof *sys, double mu, double hardening, double dt, const double *ag, size_t samples, double *work, double *out, rm_dynamics_error_detail *detail);
+int32_t rm_dynamics_yield_strength_for_ductility_f32(const rm_dynamics_sdof_f32 *sys, float mu, float hardening, float dt, const float *ag, size_t samples, float *work, float *out, rm_dynamics_error_detail *detail);
+/* ag has samples values; periods has `periods_len`; work has samples quadruples; out has `periods_len` `[yield force,SD,ductility]` triples. Work and earlier rows may change on error. */
+int32_t rm_dynamics_constant_ductility_spectrum(const double *ag, size_t samples, double dt, double zeta, double mu, double hardening, const double *periods, size_t periods_len, double *work, double *out, rm_dynamics_error_detail *detail);
+int32_t rm_dynamics_constant_ductility_spectrum_f32(const float *ag, size_t samples, float dt, float zeta, float mu, float hardening, const float *periods, size_t periods_len, float *work, float *out, rm_dynamics_error_detail *detail);
+/* Returns `half_sine_pulse_response` `[u,v]`. */
+int32_t rm_dynamics_half_sine_pulse_response(const rm_dynamics_sdof *sys, double td, double t, double out[2], rm_dynamics_error_detail *detail);
+int32_t rm_dynamics_half_sine_pulse_response_f32(const rm_dynamics_sdof_f32 *sys, float td, float t, float out[2], rm_dynamics_error_detail *detail);
+/* Returns `triangular_pulse_response` `[u,v]`. */
+int32_t rm_dynamics_triangular_pulse_response(const rm_dynamics_sdof *sys, double td, double t, double out[2], rm_dynamics_error_detail *detail);
+int32_t rm_dynamics_triangular_pulse_response_f32(const rm_dynamics_sdof_f32 *sys, float td, float t, float out[2], rm_dynamics_error_detail *detail);
 size_t rm_dynamics_modes_work_len(size_t n);
+size_t rm_dynamics_newmark_mdof_work_len(size_t n);
 int32_t rm_dynamics_error_kind(int32_t code);
 const char *rm_dynamics_error_kind_name(int32_t code);
 const char *rm_dynamics_version(void);
