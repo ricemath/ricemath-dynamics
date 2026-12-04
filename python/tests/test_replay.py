@@ -6,6 +6,7 @@ import struct
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+from unittest.mock import patch
 
 import ricemath_dynamics as dynamics
 
@@ -292,3 +293,15 @@ def test_every_function_covered() -> None:
             callable(getattr(dynamics, function.__name__ + "_f32")),
             "Expected callable wrapper",
         )
+
+
+def test_results_environment_required() -> None:
+    """Given no results variable, when reading rows, then fail and name it."""
+    with patch.dict(os.environ):
+        os.environ.pop("RICEMATH_DYNAMICS_RESULTS", None)
+        try:
+            read_results()
+        except AssertionError as error:
+            require("RICEMATH_DYNAMICS_RESULTS" in str(error), str(error))
+        else:
+            require(False, "Missing RICEMATH_DYNAMICS_RESULTS must fail")
