@@ -25,7 +25,7 @@ Detail = type(
             ("found_value", ct.c_double),
             ("field", ct.c_char * 32),
             ("reason", ct.c_char * 128),
-        ]
+        ],
     },
 )
 SYSTEMS = tuple(
