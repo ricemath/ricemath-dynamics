@@ -1,4 +1,4 @@
-# Copyright (c) Kevin J. Rice
+# Copyright (C) 2026 Kevin J. Rice
 """Given native inputs, when part 2 runs, then match Rust bits and C errors."""
 
 import pytest

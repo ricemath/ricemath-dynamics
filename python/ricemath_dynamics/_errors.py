@@ -1,4 +1,4 @@
-# Copyright (c) Kevin J. Rice
+# Copyright (C) 2026 Kevin J. Rice
 """Per-call native error translation."""
 
 from enum import IntEnum

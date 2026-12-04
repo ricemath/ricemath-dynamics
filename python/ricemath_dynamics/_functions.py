@@ -1,4 +1,4 @@
-# Copyright (c) Kevin J. Rice
+# Copyright (C) 2026 Kevin J. Rice
 """Table-driven wrappers retaining the core parameter names and caller buffers."""
 
 import ctypes as ct
@@ -110,7 +110,6 @@ def buffers(name: str, values: dict) -> dict:
         sizes["out"] = 3 * sizes["periods"]
     if name == "response_spectrum_total":
         sizes["out"] = 2 * sizes["periods"]
-    if name == "response_spectrum_total":
         sizes["work"] = 3 * history
     if name in ("ductility_demand", "yield_strength_for_ductility", "constant_ductility_spectrum"):
         sizes["work"] = 4 * history
@@ -178,6 +177,11 @@ def invoke(name: str, precision: int, values: dict) -> object:
         ),
         detail,
     )
+    return copy_outputs(values, sizes, arrays, outputs)
+
+
+def copy_outputs(values: dict, sizes: dict, arrays: dict, outputs: list) -> object:
+    """Copy successful native outputs to caller storage or a return value."""
     for field in outputs:
         if field in values:
             values[field][: sizes.get(field, 1)] = arrays[field][: sizes.get(field, 1)]

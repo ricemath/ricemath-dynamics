@@ -1,4 +1,4 @@
-# Copyright (c) Kevin J. Rice
+# Copyright (C) 2026 Kevin J. Rice
 """Private ctypes ABI declarations; no shared mutable call storage."""
 
 import ctypes as ct
