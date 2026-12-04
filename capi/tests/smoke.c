@@ -109,9 +109,14 @@ static void error_details(void)
 {
     rm_dynamics_error_detail detail;
     rm_dynamics_sdof sys = {0, 0.05};
-    double p[2] = {0, 0}, init[2] = {1, 0}, out[6] = {0};
-    double k[4] = {2, -1, -1, 1}, m[4] = {1, 2, 2, 1};
-    double omega2[2] = {0}, phi[4] = {0}, work[12] = {0};
+    double p[2] = {0, 0};
+    double init[2] = {1, 0};
+    double out[6] = {0};
+    double k[4] = {2, -1, -1, 1};
+    double m[4] = {1, 2, 2, 1};
+    double omega2[2] = {0};
+    double phi[4] = {0};
+    double work[12] = {0};
     const unsigned char *bytes = (const unsigned char *)&detail;
     size_t j;
     CHECK(sizeof(rm_dynamics_error_detail) == 208);

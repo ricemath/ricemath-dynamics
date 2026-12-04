@@ -2,7 +2,6 @@
 #include "ricemath_dynamics.h"
 #include <inttypes.h>
 #include <stdio.h>
-
 static void error_line(int32_t code)
 {
     printf("error: code=%" PRId32 " kind=%" PRId32 " name=%s position=",
@@ -16,11 +15,17 @@ int main(void)
     rm_dynamics_sdof sys;
     rm_dynamics_sdof_f32 sys32;
     rm_dynamics_error_detail detail;
-    double out[6], omega2[2], phi[4], work[12];
+    double out[6];
+    double omega2[2];
+    double phi[4];
+    double work[12];
     float out32[3];
-    const double ag[8] = {0, 1, 0, -1, 0, 1, 0, -1}, periods[2] = {0.1, 0.5};
-    const double k[4] = {2, -1, -1, 1}, m[4] = {1, 0, 0, 1};
-    const double r[2] = {3, 4}, init[2] = {0.01, 0};
+    const double ag[8] = {0, 1, 0, -1, 0, 1, 0, -1};
+    const double periods[2] = {0.1, 0.5};
+    const double k[4] = {2, -1, -1, 1};
+    const double m[4] = {1, 0, 0, 1};
+    const double r[2] = {3, 4};
+    const double init[2] = {0.01, 0};
     int32_t code;
     size_t j;
     if (rm_dynamics_sdof_from_mass_stiffness(2, 800, 4, &sys, NULL) != 0) { return 1; }
