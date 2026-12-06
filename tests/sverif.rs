@@ -156,6 +156,12 @@ fn constructors_at_the_ends() {
 }
 
 #[test]
+#[ignore = "SVERIF F1: Sdof::new accepts a subnormal omega, dod D3.20 says error"]
+fn subnormal_omega_is_rejected() {
+    assert_eq!(name_of(Sdof::new(f64::MIN_POSITIVE / 2.0, 0.1)), "omega");
+}
+
+#[test]
 fn first_bad_argument_is_named() {
     let s = Sdof::new(1.0_f64, 0.1).unwrap();
     assert_eq!(name_of(free_response(&s, f64::NAN, f64::NAN, -1.0)), "u0");
