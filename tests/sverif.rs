@@ -9,8 +9,8 @@ use ricemath_dynamics::damping::{
 };
 use ricemath_dynamics::pulse::step_response;
 use ricemath_dynamics::{
-    central_difference, free_response, harmonic_response, newmark, resonance_peak, srss, Error,
-    Float, Sdof,
+    Error, Float, Sdof, central_difference, free_response, harmonic_response, newmark,
+    resonance_peak, srss,
 };
 
 const POINTS: &str = include_str!("sverif/generated/fresh_points.tsv");
@@ -45,17 +45,31 @@ fn fresh<T: Float>() -> usize {
             // The scale of spec/free.yaml: (|u0| + |v0| / omega)(1 + omega t) times 1, omega + 2 sigma, omega^2 + 2 sigma omega.
             let (w, z) = (args[0], args[1]);
             let base = (args[2].abs() + args[3].abs() / w) * (1.0 + w * args[4]);
-            scale = vec![base, base * (w + 2.0 * z * w), base * (w * w + 2.0 * z * w * w)];
+            scale = vec![
+                base,
+                base * (w + 2.0 * z * w),
+                base * (w * w + 2.0 * z * w * w),
+            ];
         }
         // The oracle comes from f64 inputs that are exact in f32. rayleigh_coefficients takes
         // (omega_i, zeta_i, omega_j, zeta_j) in the file and (omega_i, omega_j, zeta_i, zeta_j) in the crate.
-        let a = if c[0] == "rayleigh_coefficients" { vec![args[0], args[2], args[1], args[3]] } else { args };
+        let a = if c[0] == "rayleigh_coefficients" {
+            vec![args[0], args[2], args[1], args[3]]
+        } else {
+            args
+        };
         let got = eval::<T>(c[0], &a).unwrap_or_else(|e| panic!("{line}: {e:?}"));
         for ((g, w), sc) in got.iter().zip(&want).zip(&scale) {
             let err = (g.to_f64() - w).abs();
             // A value below the smallest normal number of the type may round to zero.
             let bound = 64.0 * T::EPSILON.to_f64() * sc + T::MIN_POSITIVE.to_f64();
-            assert!(err <= bound, "{} {:?}: got {} want {w} err {err} bound {bound}", c[0], a, g.to_f64());
+            assert!(
+                err <= bound,
+                "{} {:?}: got {} want {w} err {err} bound {bound}",
+                c[0],
+                a,
+                g.to_f64()
+            );
         }
         rows += 1;
     }
@@ -115,7 +129,10 @@ fn zero_damping_resonance_is_an_error() {
 
 #[test]
 fn damping_helpers_reject_bad_inputs() {
-    assert_eq!(name_of(rayleigh_coefficients(2.0_f64, 2.0, 0.05, 0.05)), "omega_j");
+    assert_eq!(
+        name_of(rayleigh_coefficients(2.0_f64, 2.0, 0.05, 0.05)),
+        "omega_j"
+    );
     assert_eq!(name_of(zeta_from_decay(1.0_f64, 2.0, 1)), "u_last");
     assert_eq!(name_of(zeta_from_decay(1.0_f64, 0.0, 1)), "u_last");
     assert_eq!(name_of(zeta_from_decay(1.0_f64, 0.5, 0)), "cycles");
@@ -149,11 +166,16 @@ fn central_difference_stability_boundary() {
     let below = 1.0 - f64::EPSILON;
     assert!(central_difference(&s, below, &p, [1.0, 0.0], &mut out).is_ok());
     match central_difference(&s, 1.0, &p, [1.0, 0.0], &mut out) {
-        Err(Error::Unstable { limit }) => assert!((limit - 1.0).abs() < 1e-12 || (limit - 2.0).abs() < 1e-12),
+        Err(Error::Unstable { limit }) => {
+            assert!((limit - 1.0).abs() < 1e-12 || (limit - 2.0).abs() < 1e-12)
+        }
         other => panic!("{other:?}"),
     }
     let above = 1.0 + f64::EPSILON;
-    assert_eq!(name_of(central_difference(&s, above, &p, [1.0, 0.0], &mut out)), "Unstable");
+    assert_eq!(
+        name_of(central_difference(&s, above, &p, [1.0, 0.0], &mut out)),
+        "Unstable"
+    );
 }
 
 #[test]
@@ -165,9 +187,23 @@ fn time_history_one_sample_and_bad_out() {
     let want = 0.3 - 2.0 * 0.05 * 2.0 * 0.4 - 4.0 * 0.2;
     assert!((one[0][2] - want).abs() < 1e-14);
     let mut small = [[7.0; 3]; 2];
-    assert_eq!(name_of(newmark(&s, 0.5, 0.25, 0.01, &[0.0; 3], [0.0, 0.0], &mut small)), "out");
+    assert_eq!(
+        name_of(newmark(
+            &s,
+            0.5,
+            0.25,
+            0.01,
+            &[0.0; 3],
+            [0.0, 0.0],
+            &mut small
+        )),
+        "out"
+    );
     assert_eq!(small, [[7.0; 3]; 2]);
-    assert_eq!(name_of(newmark(&s, 0.5, 0.25, 0.01, &[], [0.0, 0.0], &mut small)), "p");
+    assert_eq!(
+        name_of(newmark(&s, 0.5, 0.25, 0.01, &[], [0.0, 0.0], &mut small)),
+        "p"
+    );
     assert_eq!(small, [[7.0; 3]; 2]);
 }
 
