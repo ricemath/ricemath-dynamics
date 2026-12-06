@@ -1,0 +1,27 @@
+# Draft spec proposed by SVERIF 3. Not in spec/.
+name: pseudo_spectra
+module: spectrum
+status: proposed
+row: SPECTRUM-PSEUDO
+items: [pseudo_spectra]
+signatures: |
+  pub fn pseudo_spectra<T: Float>(sd: &[T], omega: &[T], sv: &mut [T], sa: &mut [T]) -> Result<(), Error<T>>
+summary: "Pseudo velocity and pseudo acceleration from spectral displacement"
+fixture: cases.tsv pseudo_spectra
+formula: "sv = omega * sd; sa = omega^2 * sd"
+range_note: "equal lengths; omega finite and > 0; sd finite"
+citations:
+  - source: "Chopra, A. K., Dynamics of Structures (book; not read)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits; bound k * eps * scale"
+    test: tests/spectrum.rs
+  - route: P
+    what: "sa = omega * sv; length mismatch and non-positive omega errors"
+    test: tests/spectrum.rs
+types: [f32, f64]

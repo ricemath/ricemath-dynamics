@@ -1,0 +1,27 @@
+# Draft spec proposed by SVERIF 3. Not in spec/.
+name: rayleigh_coefficients_from_periods
+module: damping
+status: proposed
+row: DAMPING-RAYLEIGH-T
+items: [rayleigh_coefficients_from_periods]
+signatures: |
+  pub fn rayleigh_coefficients_from_periods<T: Float>(t_i: T, t_j: T, zeta_i: T, zeta_j: T) -> Result<[T; 2], Error<T>>
+summary: "Rayleigh coefficients from two periods"
+fixture: cases.tsv rayleigh_coefficients_from_periods
+formula: "omega = 2 pi / T, then the relation of rayleigh_coefficients"
+range_note: "periods finite, > 0 and different; zetas >= 0"
+citations:
+  - source: "Chopra, A. K., Dynamics of Structures (book; not read)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits; bound k * eps * scale"
+    test: tests/damping.rs
+  - route: P
+    what: "same result as rayleigh_coefficients at omega = 2 pi / T and the input errors"
+    test: tests/damping.rs
+types: [f32, f64]

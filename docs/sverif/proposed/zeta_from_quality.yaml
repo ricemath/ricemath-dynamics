@@ -1,0 +1,27 @@
+# Draft spec proposed by SVERIF 3. Not in spec/.
+name: zeta_from_quality
+module: damping
+status: proposed
+row: DAMPING-Q
+items: [zeta_from_quality]
+signatures: |
+  pub fn zeta_from_quality<T: Float>(q: T) -> Result<T, Error<T>>
+summary: "Damping ratio from the quality factor"
+fixture: cases.tsv zeta_from_quality
+formula: "zeta = 1 / (2 q)"
+range_note: "q finite and > 0.5"
+citations:
+  - source: "Chopra, A. K., Dynamics of Structures (book; not read)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits; bound k * eps * scale"
+    test: tests/damping.rs
+  - route: P
+    what: "the peak magnification of harmonic_response at resonance is close to q for small zeta; the input errors"
+    test: tests/damping.rs
+types: [f32, f64]
