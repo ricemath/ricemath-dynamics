@@ -11,7 +11,7 @@ import struct
 import sys
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, SupportsFloat
 
 import mpmath as mp
 
@@ -24,25 +24,12 @@ LCG_ADD = 1442695040888963407
 LCG_MASK = (1 << 64) - 1
 
 
-class Lcg:
-    """A small fixed-seed generator: the same rows on every run."""
-
-    def __init__(self, seed: int) -> None:
-        """Start the sequence at `seed`."""
-        self.state = seed
-
-    def uniform(self, lo: float, hi: float) -> float:
-        """Return a value in [lo, hi)."""
-        self.state = (self.state * LCG_MUL + LCG_ADD) & LCG_MASK
-        return lo + (hi - lo) * ((self.state >> 11) / float(1 << 53))
-
-
 def f32(x: float) -> float:
     """Round `x` to the nearest f32 value."""
     return float(struct.unpack("f", struct.pack("f", x))[0])
 
 
-def fmt(v: float | mp.mpf) -> str:
+def fmt(v: SupportsFloat) -> str:
     """Print a number with 17 significant digits."""
     return f"{float(v):.17g}"
 
@@ -82,17 +69,17 @@ def load_upstream(path: str | None) -> tuple[str, Any, Any]:
 class Collector:
     """Draw inputs, drop the ones that are in the fixtures, and keep the oracle values."""
 
-    def __init__(self, seen: set, rng: Lcg, sl: object, np: object) -> None:
-        """Keep the fixture set, the generator and the optional upstream modules."""
+    def __init__(self, seen: set, seed: int, mods: tuple[Any, Any]) -> None:
+        """Keep the fixture set, the fixed seed and the optional (scipy.linalg, numpy) pair."""
         self.seen = seen
-        self.rng = rng
-        self.sl = sl
-        self.np = np
+        self.state = seed
+        self.sl, self.np = mods
         self.rows: list[tuple] = []
 
     def u(self, lo: float, hi: float) -> float:
-        """Draw one value."""
-        return self.rng.uniform(lo, hi)
+        """Draw one value in [lo, hi) from a fixed-seed generator: same rows on every run."""
+        self.state = (self.state * LCG_MUL + LCG_ADD) & LCG_MASK
+        return lo + (hi - lo) * ((self.state >> 11) / float(1 << 53))
 
     def add(self, fn: str, args: tuple, vals: Callable, upv: str = "-") -> None:
         """Keep one row unless its rounded input is a fixture input."""
@@ -172,7 +159,7 @@ def main() -> None:
                                          / "fresh_points.tsv"))
     opt = ap.parse_args()
     up, sl, np = load_upstream(opt.upstream_src)
-    col = Collector(fixture_inputs(), Lcg(20261206), sl, np)
+    col = Collector(fixture_inputs(), 20261206, (sl, np))
     with mp.workdps(60):
         col.free()
         col.simple()
