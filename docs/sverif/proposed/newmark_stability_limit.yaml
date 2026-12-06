@@ -1,0 +1,27 @@
+# Draft spec proposed by SVERIF 3. Not in spec/.
+name: newmark_stability_limit
+module: newmark
+status: proposed
+row: NEWMARK-LIMIT
+items: [newmark_stability_limit]
+signatures: |
+  pub fn newmark_stability_limit<T: Float>(gamma: T, beta: T) -> Result<T, Error<T>>
+summary: "Largest dt / T of the Newmark recurrence for a linear system"
+fixture: cases.tsv newmark_stability_limit
+formula: "dt / T < 1 / (pi sqrt(2) sqrt(gamma / 2 - beta)) for gamma >= 1/2 and beta < gamma / 2"
+range_note: "gamma >= 1/2; beta in [0, 1/2]"
+citations:
+  - source: "Newmark, N. M. (1959), paper (not read)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits; bound k * eps * scale"
+    test: tests/newmark.rs
+  - route: P
+    what: "newmark is stable just below the limit and Unstable just above it; the input errors"
+    test: tests/newmark.rs
+types: [f32, f64]
