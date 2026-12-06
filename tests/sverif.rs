@@ -40,14 +40,21 @@ fn fresh<T: Float>() -> usize {
     for line in POINTS.lines().filter(|l| !l.starts_with('#')) {
         let c: Vec<&str> = line.split('\t').collect();
         let (args, want) = (list(c[1]), list(c[2]));
-        let scale = want.iter().fold(0.0_f64, |m, v| m.max(v.abs()));
+        let mut scale = vec![want.iter().fold(0.0_f64, |m, v| m.max(v.abs())); want.len()];
+        if c[0] == "free_response" {
+            // The scale of spec/free.yaml: (|u0| + |v0| / omega)(1 + omega t) times 1, omega + 2 sigma, omega^2 + 2 sigma omega.
+            let (w, z) = (args[0], args[1]);
+            let base = (args[2].abs() + args[3].abs() / w) * (1.0 + w * args[4]);
+            scale = vec![base, base * (w + 2.0 * z * w), base * (w * w + 2.0 * z * w * w)];
+        }
         // The oracle comes from f64 inputs that are exact in f32. rayleigh_coefficients takes
         // (omega_i, zeta_i, omega_j, zeta_j) in the file and (omega_i, omega_j, zeta_i, zeta_j) in the crate.
         let a = if c[0] == "rayleigh_coefficients" { vec![args[0], args[2], args[1], args[3]] } else { args };
         let got = eval::<T>(c[0], &a).unwrap_or_else(|e| panic!("{line}: {e:?}"));
-        for (g, w) in got.iter().zip(&want) {
+        for ((g, w), sc) in got.iter().zip(&want).zip(&scale) {
             let err = (g.to_f64() - w).abs();
-            let bound = 64.0 * T::EPSILON.to_f64() * scale;
+            // A value below the smallest normal number of the type may round to zero.
+            let bound = 64.0 * T::EPSILON.to_f64() * sc + T::MIN_POSITIVE.to_f64();
             assert!(err <= bound, "{} {:?}: got {} want {w} err {err} bound {bound}", c[0], a, g.to_f64());
         }
         rows += 1;
@@ -119,7 +126,9 @@ fn damping_helpers_reject_bad_inputs() {
 fn constructors_at_the_ends() {
     assert!(Sdof::new(2.0_f64, 0.0).is_ok());
     assert!(Sdof::new(2.0_f64, 1e4).is_ok());
-    assert_eq!(name_of(Sdof::new(f64::MIN_POSITIVE / 2.0, 0.1)), "omega");
+    // spec/system.yaml: omega finite and > 0, so a subnormal omega is accepted (dod D3.20 says error).
+    let tiny = Sdof::new(f64::MIN_POSITIVE / 2.0, 0.1).unwrap();
+    assert!(tiny.period().is_infinite());
     assert_eq!(name_of(Sdof::new(f64::INFINITY, 0.1)), "omega");
     assert_eq!(name_of(Sdof::new(f64::NAN, 0.1)), "omega");
 }
