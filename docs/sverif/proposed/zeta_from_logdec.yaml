@@ -1,0 +1,27 @@
+# Draft spec proposed by SVERIF 3. Not in spec/.
+name: zeta_from_logdec
+module: damping
+status: proposed
+row: DAMPING-LOGDEC
+items: [zeta_from_logdec]
+signatures: |
+  pub fn zeta_from_logdec<T: Float>(delta: T) -> Result<T, Error<T>>
+summary: "Damping ratio from the logarithmic decrement"
+fixture: cases.tsv zeta_from_logdec
+formula: "zeta = delta / hypot(2 pi, delta)"
+range_note: "delta finite and > 0"
+citations:
+  - source: "Chopra, A. K., Dynamics of Structures (book; not read)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits; bound k * eps * scale"
+    test: tests/damping.rs
+  - route: P
+    what: "round trip with zeta_from_decay and the input errors"
+    test: tests/damping.rs
+types: [f32, f64]
