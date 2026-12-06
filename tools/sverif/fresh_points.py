@@ -5,34 +5,53 @@ Inputs are rounded to f32 first, so one row serves the f32 and the f64 test.
 """
 
 import argparse
-import datetime
+import datetime as dt
 import importlib
-import os
-import random
 import struct
 import sys
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
 
 import mpmath as mp
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(os.path.dirname(HERE))
-sys.path.insert(0, os.path.join(ROOT, "tools", "oracle"))
+ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 F = importlib.import_module("formulas")
 
+LCG_MUL = 6364136223846793005
+LCG_ADD = 1442695040888963407
+LCG_MASK = (1 << 64) - 1
 
-def f32(x):
-    return struct.unpack("f", struct.pack("f", x))[0]
+
+class Lcg:
+    """A small fixed-seed generator: the same rows on every run."""
+
+    def __init__(self, seed: int) -> None:
+        """Start the sequence at `seed`."""
+        self.state = seed
+
+    def uniform(self, lo: float, hi: float) -> float:
+        """Return a value in [lo, hi)."""
+        self.state = (self.state * LCG_MUL + LCG_ADD) & LCG_MASK
+        return lo + (hi - lo) * ((self.state >> 11) / float(1 << 53))
 
 
-def fmt(v):
+def f32(x: float) -> float:
+    """Round `x` to the nearest f32 value."""
+    return float(struct.unpack("f", struct.pack("f", x))[0])
+
+
+def fmt(v: float | mp.mpf) -> str:
+    """Print a number with 17 significant digits."""
     return f"{float(v):.17g}"
 
 
-def fixture_inputs():
-    """Return the set of (function, rounded args) of both fixture files, f64 and f32 rounding."""
-    seen = set()
+def fixture_inputs() -> set[tuple[str, tuple[float, ...]]]:
+    """Return the (function, rounded args) pairs of both fixture files, f64 and f32 rounding."""
+    seen: set[tuple[str, tuple[float, ...]]] = set()
     for name in ("cases.tsv", "cases_f32.tsv"):
-        with open(os.path.join(ROOT, "tests", "fixtures", name)) as fh:
+        with (ROOT / "tests" / "fixtures" / name).open() as fh:
             for line in fh:
                 if line.startswith(("#", "function")):
                     continue
@@ -46,8 +65,8 @@ def fixture_inputs():
     return seen
 
 
-def load_upstream(path):
-    """Return (name, scipy.linalg, numpy) or (none, None, None)."""
+def load_upstream(path: str | None) -> tuple[str, Any, Any]:
+    """Return (name, scipy.linalg, numpy) or ("none", None, None)."""
     if not path:
         return "none", None, None
     sys.path.insert(0, path)
@@ -61,84 +80,104 @@ def load_upstream(path):
 
 
 class Collector:
-    def __init__(self, seen, rng, sl, np):
+    """Draw inputs, drop the ones that are in the fixtures, and keep the oracle values."""
+
+    def __init__(self, seen: set, rng: Lcg, sl: object, np: object) -> None:
+        """Keep the fixture set, the generator and the optional upstream modules."""
         self.seen = seen
         self.rng = rng
         self.sl = sl
         self.np = np
-        self.rows = []
+        self.rows: list[tuple] = []
 
-    def u(self, lo, hi):
+    def u(self, lo: float, hi: float) -> float:
+        """Draw one value."""
         return self.rng.uniform(lo, hi)
 
-    def add(self, fn, args, vals, upv="-"):
+    def add(self, fn: str, args: tuple, vals: Callable, upv: str = "-") -> None:
+        """Keep one row unless its rounded input is a fixture input."""
         args = tuple(f32(a) for a in args)
         if (fn, args) in self.seen:
             return
         self.rows.append((fn, args, vals(*[mp.mpf(a) for a in args]), upv))
 
-    def upstream_free(self, a32):
+    def upstream_free(self, a32: tuple) -> str:
+        """Return the upstream matrix-exponential value of a free response, or `-`."""
         if self.sl is None:
             return "-"
         w, zz, u0, v0, t = a32
         np = self.np
-        x = self.sl.expm(np.array([[0, 1], [-w * w, -2 * zz * w]]) * t) @ np.array([u0, v0])
+        m = np.array([[0, 1], [-w * w, -2 * zz * w]]) * t
+        x = self.sl.expm(m) @ np.array([u0, v0])
         return ",".join(fmt(v) for v in (x[0], x[1], -2 * zz * w * x[1] - w * w * x[0]))
 
-    def free(self):
-        # (omega, zeta, u0, v0, t): both sides of zeta = 1, zero and large damping.
+    def free(self) -> None:
+        """Free response: both sides of zeta = 1, zero and large damping."""
         for z in (0.0, 0.05, 1.0 - 2.0**-24, 1.0, 1.0 + 1e-6, 2.0, 50.0):
             for _ in range(2):
                 args = (self.u(0.3, 40), z, self.u(-2, 2), self.u(-3, 3), self.u(0.01, 6))
                 upv = self.upstream_free(tuple(f32(a) for a in args))
                 self.add("free_response", args, F.free, upv)
 
-    def simple(self):
-        for z, r in ((0.02, 0.9137), (0.3, 1.0), (0.7, 0.4321), (0.01, 1.0001), (0.0, 0.5), (1.0, 7.25)):
+    def simple(self) -> None:
+        """Harmonic, resonance and step responses."""
+        for z, r in ((0.02, 0.9137), (0.3, 1.0), (0.7, 0.4321), (0.01, 1.0001),
+                     (0.0, 0.5), (1.0, 7.25)):
             self.add("harmonic_response", (z, r), F.harmonic)
         for z in (0.0123, 0.2718, 0.7070, 0.7072, 1.5):
             self.add("resonance_peak", (z,), F.peak)
         for z in (0.0, 0.07, 1.0, 3.0):
             self.add("step_response", (self.u(0.5, 30), z, self.u(0.01, 5)), F.step_r)
 
-    def identification(self):
+    def identification(self) -> None:
+        """Damping identification functions."""
         for _ in range(4):
             args = (self.u(0, 2), self.u(0, 0.02), self.u(0.5, 60))
             self.add("rayleigh_ratio", args, lambda a0, a1, w: [a0 / (2 * w) + a1 * w / 2])
         for c in (1, 3, 8, 20):
             u1 = self.u(0.5, 4)
-            self.add("zeta_from_decay", (u1, u1 * self.u(0.05, 0.95), float(c)), lambda a, b, n: [F.decay(a, b, int(n))])
+            self.add("zeta_from_decay", (u1, u1 * self.u(0.05, 0.95), float(c)),
+                     lambda a, b, n: [F.decay(a, b, int(n))])
         for _ in range(4):
             f1 = self.u(0.5, 30)
-            self.add("zeta_from_half_power", (f1, f1 * self.u(1.0005, 1.9)), lambda a, b: [F.half_power(a, b)])
+            self.add("zeta_from_half_power", (f1, f1 * self.u(1.0005, 1.9)),
+                     lambda a, b: [F.half_power(a, b)])
         for _ in range(4):
             w1 = self.u(0.5, 10)
             args = (w1, self.u(0.005, 0.1), w1 * self.u(1.2, 8), self.u(0.005, 0.1))
-            self.add("rayleigh_coefficients", args, lambda wi, zi, wj, zj: F.rayleigh(wi, wj, zi, zj))
+            self.add("rayleigh_coefficients", args,
+                     lambda wi, zi, wj, zj: F.rayleigh(wi, wj, zi, zj))
 
 
-def write(path, rows, up):
-    with open(path, "w") as fh:
-        fh.write(f"# generator: tools/sverif/fresh_points.py {datetime.date.today().isoformat()} mpmath {mp.__version__} upstream {up}\n")
-        fh.write("# function<TAB>inputs (f32 exact)<TAB>oracle values (17 digits)<TAB>upstream values or -\n")
+def write(path: Path, rows: list, up: str) -> None:
+    """Write the tsv file."""
+    day = dt.datetime.now(tz=dt.UTC).date().isoformat()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w") as fh:
+        fh.write(f"# generator: tools/sverif/fresh_points.py {day} "
+                 f"mpmath {mp.__version__} upstream {up}\n")
+        fh.write("# function<TAB>inputs (f32 exact)<TAB>oracle values (17 digits)"
+                 "<TAB>upstream values or -\n")
         fh.writelines(
             f"{fn}\t{','.join(fmt(a) for a in args)}\t{','.join(fmt(v) for v in vals)}\t{upv}\n"
             for fn, args, vals, upv in rows
         )
 
 
-def main():
+def main() -> None:
+    """Generate the file."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream-src", default=None)
-    ap.add_argument("--out", default=os.path.join(ROOT, "tests", "sverif", "generated", "fresh_points.tsv"))
+    ap.add_argument("--out", default=str(ROOT / "tests" / "sverif" / "generated"
+                                         / "fresh_points.tsv"))
     opt = ap.parse_args()
     up, sl, np = load_upstream(opt.upstream_src)
-    col = Collector(fixture_inputs(), random.Random(20261206), sl, np)
+    col = Collector(fixture_inputs(), Lcg(20261206), sl, np)
     with mp.workdps(60):
         col.free()
         col.simple()
         col.identification()
-    write(opt.out, col.rows, up)
+    write(Path(opt.out), col.rows, up)
     print("rows:", len(col.rows))
 
 
