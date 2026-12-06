@@ -19,6 +19,11 @@ fn list(s: &str) -> Vec<f64> {
     s.split(',').map(|v| v.parse::<f64>().unwrap()).collect()
 }
 
+/// A whole number of cycles, written as a float in the tsv (`1` prints as `1`).
+fn cycles(v: f64) -> u32 {
+    v.to_string().parse().unwrap()
+}
+
 fn eval<T: Float>(f: &str, a: &[f64]) -> Result<Vec<T>, Error<T>> {
     let x = |i: usize| T::from_f64(a[i]);
     Ok(match f {
@@ -27,7 +32,7 @@ fn eval<T: Float>(f: &str, a: &[f64]) -> Result<Vec<T>, Error<T>> {
         "resonance_peak" => resonance_peak(x(0))?.to_vec(),
         "step_response" => step_response(&Sdof::new(x(0), x(1))?, x(2))?.to_vec(),
         "rayleigh_ratio" => vec![rayleigh_ratio(x(0), x(1), x(2))?],
-        "zeta_from_decay" => vec![zeta_from_decay(x(0), x(1), a[2] as u32)?],
+        "zeta_from_decay" => vec![zeta_from_decay(x(0), x(1), cycles(a[2]))?],
         "zeta_from_half_power" => vec![zeta_from_half_power(x(0), x(1))?],
         "rayleigh_coefficients" => rayleigh_coefficients(x(0), x(1), x(2), x(3))?.to_vec(),
         _ => panic!("unknown function {f}"),
@@ -103,11 +108,11 @@ fn fixture_replay_helper_runs() {
 }
 
 fn name_of<T>(r: Result<impl Sized, Error<T>>) -> &'static str {
-    match r {
-        Err(Error::InvalidInput { name, .. }) => name,
-        Err(Error::Unstable { .. }) => "Unstable",
-        Err(_) => "other",
-        Ok(_) => "ok",
+    match r.err() {
+        Some(Error::InvalidInput { name, .. }) => name,
+        Some(Error::Unstable { .. }) => "Unstable",
+        Some(_) => "other",
+        None => "ok",
     }
 }
 
@@ -167,7 +172,7 @@ fn central_difference_stability_boundary() {
     assert!(central_difference(&s, below, &p, [1.0, 0.0], &mut out).is_ok());
     match central_difference(&s, 1.0, &p, [1.0, 0.0], &mut out) {
         Err(Error::Unstable { limit }) => {
-            assert!((limit - 1.0).abs() < 1e-12 || (limit - 2.0).abs() < 1e-12)
+            assert!((limit - 1.0).abs() < 1e-12 || (limit - 2.0).abs() < 1e-12);
         }
         other => panic!("{other:?}"),
     }
