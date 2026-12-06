@@ -94,7 +94,7 @@ class Collector:
                 self.add("free_response", args, F.free, upv)
 
     def simple(self):
-        for z, r in [(0.02, 0.9137), (0.3, 1.0), (0.7, 0.4321), (0.01, 1.0001), (0.0, 0.5), (1.0, 7.25)]:
+        for z, r in ((0.02, 0.9137), (0.3, 1.0), (0.7, 0.4321), (0.01, 1.0001), (0.0, 0.5), (1.0, 7.25)):
             self.add("harmonic_response", (z, r), F.harmonic)
         for z in (0.0123, 0.2718, 0.7070, 0.7072, 1.5):
             self.add("resonance_peak", (z,), F.peak)
@@ -132,12 +132,12 @@ def main():
     ap.add_argument("--upstream-src", default=None)
     ap.add_argument("--out", default=os.path.join(ROOT, "tests", "sverif", "generated", "fresh_points.tsv"))
     opt = ap.parse_args()
-    mp.mp.dps = 60
     up, sl, np = load_upstream(opt.upstream_src)
     col = Collector(fixture_inputs(), random.Random(20261206), sl, np)
-    col.free()
-    col.simple()
-    col.identification()
+    with mp.workdps(60):
+        col.free()
+        col.simple()
+        col.identification()
     write(opt.out, col.rows, up)
     print("rows:", len(col.rows))
 
