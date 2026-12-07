@@ -1109,6 +1109,8 @@ fn core_replay<T: Float>(function: &str) {
     let mut rows = 0;
     let mut failures = 0;
     let mut worst = 0.0_f64;
+    let mut max_k = 0.0_f64;
+    let mut scaled_error = 0.0_f64;
     for line in POINTS.lines().filter(|s| !s.starts_with('#')) {
         let c: Vec<_> = line.split('\t').collect();
         if c.len() != 7 || c[0] != function || c[6] != precision {
@@ -1120,6 +1122,7 @@ fn core_replay<T: Float>(function: &str) {
         assert_eq!(got.len(), oracle.len());
         assert_eq!(got.len(), external.len());
         assert_eq!(got.len(), scales.len());
+        assert_eq!(got.len(), factors.len());
         for ((((value, want), upstream), scale), k) in got
             .iter()
             .zip(&oracle)
@@ -1130,6 +1133,8 @@ fn core_replay<T: Float>(function: &str) {
             assert!(*k >= 16.0 && k.log2().fract() == 0.0);
             let value = value.to_f64();
             assert!(value.is_finite() && want.is_finite() && scale.is_finite() && *scale > 0.0);
+            max_k = max_k.max(*k);
+            scaled_error = scaled_error.max((value - want).abs() / scale);
             let bound = k * T::EPSILON.to_f64() * scale;
             let ratio = (value - want).abs() / bound;
             worst = worst.max(ratio);
@@ -1149,9 +1154,9 @@ fn core_replay<T: Float>(function: &str) {
         rows += 1;
     }
     println!(
-        "CORE {function} {precision}: rows={rows} max_error/bound={worst:e} failed_values={failures}"
+        "CORE {function} {precision}: rows={rows} max_error/bound={worst:e} max_k={max_k:e} max_error/scale={scaled_error:e} failed_values={failures}"
     );
-    assert!(rows >= 9);
+    assert_eq!(rows, if function == "piecewise_exact" { 9 } else { 45 });
     assert_eq!(failures, 0);
 }
 
@@ -1183,4 +1188,108 @@ fn independent_total_spectrum_values_f64() {
 #[test]
 fn independent_total_spectrum_values_f32() {
     core_replay::<f32>("response_spectrum_total");
+}
+
+fn history_edges<T: Float>() {
+    let sys = Sdof::new(T::TWO, T::from_f64(0.05)).unwrap();
+    for method in 0..3 {
+        let run = |p: &[T], out: &mut [[T; 3]]| match method {
+            0 => newmark(
+                &sys,
+                T::HALF,
+                T::from_f64(0.25),
+                T::from_f64(0.01),
+                p,
+                [T::ONE, -T::ONE],
+                out,
+            ),
+            1 => central_difference(&sys, T::from_f64(0.01), p, [T::ONE, -T::ONE], out),
+            _ => piecewise_exact(&sys, T::from_f64(0.01), p, [T::ONE, -T::ONE], out),
+        };
+        let marker = [T::from_f64(7.0); 3];
+        let mut out = [marker; 2];
+        run(&[T::HALF], &mut out).unwrap();
+        assert_eq!(out[0][0], T::ONE);
+        assert_eq!(out[0][1], -T::ONE);
+        let want = T::HALF + T::from_f64(0.2) - T::from_f64(4.0);
+        assert!((out[0][2] - want).abs() <= T::from_f64(16.0) * T::EPSILON);
+        assert_eq!(out[1], marker);
+        for (load, name) in [(vec![], "p"), (vec![T::ONE; 3], "out")] {
+            out.fill(marker);
+            assert_eq!(name_of(run(&load, &mut out)), name);
+            assert_eq!(out, [marker; 2]);
+        }
+    }
+    for magnitude in [1e30, 1e-30] {
+        let value = T::from_f64(magnitude);
+        let got = cqc(&[value, value], &[T::ONE, T::TWO], T::ZERO).unwrap();
+        assert!(got.is_finite() && got > T::ZERO);
+        assert!((got / value - T::TWO.sqrt()).abs() <= T::from_f64(16.0) * T::EPSILON);
+    }
+}
+
+#[test]
+fn d3_12_d3_14_history_edges_and_cqc_both_types() {
+    history_edges::<f32>();
+    history_edges::<f64>();
+}
+
+fn total_errors<T: Float>() {
+    for invalid in 0..7 {
+        let mut ground = vec![T::ONE; 3];
+        let mut dt = T::from_f64(0.01);
+        let mut zeta = T::ZERO;
+        let mut periods = [T::ONE];
+        let mut work_len = 3;
+        let mut out_len = 1;
+        let name = match invalid {
+            0 => {
+                ground.clear();
+                "ag"
+            }
+            1 => {
+                ground[1] = T::from_f64(f64::NAN);
+                "ag"
+            }
+            2 => {
+                dt = T::ZERO;
+                "dt"
+            }
+            3 => {
+                zeta = -T::ONE;
+                "zeta"
+            }
+            4 => {
+                periods[0] = T::ZERO;
+                "periods"
+            }
+            5 => {
+                work_len = 2;
+                "work"
+            }
+            _ => {
+                out_len = 0;
+                "out"
+            }
+        };
+        let mut work = [[T::from_f64(7.0); 3]; 3];
+        let mut out = [[T::from_f64(7.0); 2]];
+        let result = ricemath_dynamics::spectrum::response_spectrum_total(
+            &ground,
+            dt,
+            zeta,
+            &periods,
+            &mut work[..work_len],
+            &mut out[..out_len],
+        );
+        assert_eq!(name_of(result), name);
+        assert_eq!(work, [[T::from_f64(7.0); 3]; 3]);
+        assert_eq!(out, [[T::from_f64(7.0); 2]]);
+    }
+}
+
+#[test]
+fn total_spectrum_errors_preserve_buffers_both_types() {
+    total_errors::<f32>();
+    total_errors::<f64>();
 }
