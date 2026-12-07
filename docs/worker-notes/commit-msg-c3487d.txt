@@ -1,9 +1,0 @@
-DYN-SVERIF-FIX-R3-3-PUBLIC-DOCS: units, ranges and examples in public docs
-
-Add a "# Units and range" section to every public function, item examples
-for Sdof, Error, ModalBasis, MdofMatrices and newmark_mdof_work_len, the
-effective-stiffness case of NotPositiveDefinite, and a README scope section
-that names the shipped extension API. New tests in tests/fn_docs.rs check
-all of these. Only rustdoc comments changed in src/.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
