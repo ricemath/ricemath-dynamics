@@ -169,7 +169,7 @@ W/P/L = Wasm generic `call` / Python public wrapper / Perl public wrapper.
 | `modes` | R | R/R/R | R | R |
 | `newmark` | R | R/R/R | R | R |
 | `newmark_bilinear` | N | R/R/R | R | A |
-| `newmark_mdof_work_len` | N | H/H/H | N | A |
+| `newmark_mdof_work_len` | N | H/H/H | H | A |
 | `newmark_mdof` | N | R/R/R | R | A |
 | `piecewise_exact` | R | R/R/R | R | R |
 | `piecewise_peak` | R | R/R/R | R | R |
@@ -303,3 +303,131 @@ Thus literal name/order identity in D5.17 is false; adapters account for these
 surface conventions. Histories retain `[u,v,a]`, bilinear histories `[u,v,a,fs]`,
 energy histories `[E_K,E_D,E_S,E_I]`; MDOF rows contain component blocks `[u,v,a]`.
 No API change is proposed here.
+
+### Public-item documentation gaps (D6)
+
+Read scope: every attached public-item rustdoc in `src/*.rs`, including all 43
+public functions/methods, `Sdof`, `ModalBasis`, `MdofMatrices`, `Error` with its
+variants/fields, `Float` with its associated items, and `VERSION`. Module/spec
+references provide context; they are not counted as an attached per-item citation.
+The following is a documentation inventory, not permission to change the formulas
+or adopt a rounding rule absent from the repository plan.
+
+**Citation and f32 policy:** all 43 functions named in the binding inventory
+(the 38 operations and five Sdof methods) lack an attached source/locator/read
+citation and the per-function sentence required by D6.2 distinguishing f64
+coefficient evaluation with one rounding from algorithms in the caller's type.
+`Sdof::from_period` warns about f32 overflow; `srss` and `cqc` mention scaling
+in f32. Those useful warnings do not state D6.2's calculation policy. The other
+40 functions do not even mention f32 in their attached docs. The source comments
+refer to specs, which truthfully record unread sources; no citation locator was
+invented or external source read for this audit.
+
+**Units and ranges:** table entries describe missing or incomplete explicit
+per-item information; a dash means no additional unit/range gap identified from
+the attached docs, not a numerical guarantee at every finite input.
+
+| Public functions | Missing/incomplete units | Missing/incomplete range |
+|---|---|---|
+| `Sdof::new`, `from_period`, `from_mass_stiffness`, `period`, `damped_omega` | — | — (queries inherit the system invariant) |
+| `free_response` | output velocity/acceleration units not explicitly listed (input length/time supplied) | — |
+| `harmonic_response`, `resonance_peak` | — (dimensionless factors/ratios, phase radians) | — |
+| `step_response`, `rectangular_pulse_response`, `ramp_step_response`, `half_sine_pulse_response`, `triangular_pulse_response` | normalized velocity unit inverse time not explicitly named; static-deflection normalization and input time units are given | — |
+| `newmark`, `central_difference`, `piecewise_exact` | output and initial-state length, length/time, length/time² not explicitly enumerated | — |
+| `piecewise_peak` | returned displacement unit not explicitly named | — |
+| `response_spectrum` | — (SD, PSV, PSA units explicitly given) | — |
+| `response_spectrum_total` | — (SV, SA explicitly given) | numeric domains of `dt`, `zeta`, periods called only "invalid" in Errors; no explicit positive/nonnegative/finite limits |
+| `rayleigh_coefficients` | output `a0` inverse time and `a1` time not stated here (stated on `rayleigh_ratio`) | — |
+| `rayleigh_ratio`, `zeta_from_decay`, `zeta_from_half_power` | returned damping ratio not explicitly called dimensionless | — |
+| `rayleigh_damping_matrix` | `a0`, `a1`, M, K, C physical units absent | positive/order-overflow limits for `n` not stated; Errors says "Invalid n" |
+| `modal_damping_matrix` | matrix and mass-normalized mode units, `omega2` time⁻², dimensionless `zeta` absent | positive/order-overflow limits for `n` not stated |
+| `modal_damping_ratios` | C, mode-shape, `omega2` units and dimensionless output absent | positive/order-overflow limits for `n` not stated |
+| `modes_work_len` | — (scalar work length and order described) | — (n >= 1 and usize fit described) |
+| `modes` | mass-normalized `phi` units not stated | — |
+| `participation` | `gamma` inverse mode-shape units, effective mass unit and dimensionless `iota` not stated | — |
+| `srss` | — (one quantity in one unit, square-root formula) | — |
+| `cqc_correlation` | returned coefficient not explicitly called dimensionless | — |
+| `cqc` | result's same unit as modal responses not explicitly stated | — |
+| `modal_time_history` | ag acceleration and output displacement units not explicitly specified | — (limits appear in Errors) |
+| `modal_force_frf` | forcing-frequency radians/time, modal/input force and complex displacement units absent | — (limits appear in Errors) |
+| `modal_ground_frf` | forcing-frequency and output displacement per acceleration units absent | inherited by link to `modal_force_frf`, not stated locally |
+| `newmark_bilinear` | output `u,v,a,fs` units not explicitly listed (`fs` force per mass) | — |
+| `newmark_mdof_work_len` | work length's scalar-element unit not explicit | intended `n` domain not stated (saturation is stated) |
+| `newmark_mdof` | mass, damping, stiffness, load, time, initial state and output physical units absent | checks named without finite-positive `dt`, positive `n`, required buffer formulas or symmetry/domain limits |
+| `energy_history` | energy per mass is stated; explicit length²/time² unit absent | — |
+| `input_energy_spectrum` | energy per mass stated; equivalent velocity length/time not explicit | — |
+| `ductility_demand` | return not explicitly called dimensionless; `ag` acceleration and time-unit relation absent | — (hardening and checks supplied) |
+| `yield_strength_for_ductility` | force per mass stated; ag acceleration and time-unit relation absent | hardening, step and record restrictions inherited by link rather than restated |
+| `constant_ductility_spectrum` | units of `[fy,fy/omega²,f0/fy]` not named (force/mass, length, dimensionless); ag/time units absent | "invalid mu or hardening" has no numeric bounds here |
+
+The crate-level unit-neutral statement is present: `src/lib.rs:21` names one
+consistent unit system, radians and omega in radians per time (D6.7 yes). README's
+function index supplies several units missing from individual rustdocs; the table
+above deliberately distinguishes that from D6.1's per-item demand.
+
+Other public items, all outside `check_fn_docs.py`'s function-heading check:
+
+- `Sdof`, `Sdof::omega`, `Sdof::zeta`: frequency units and finite-positive /
+  finite-nonnegative domains are documented (zeta is a damping ratio). Attached
+  citation, f32 calculation policy and item-local examples are absent.
+- `ModalBasis`, fields `omega2`, `phi`, `n`, `gamma`: layouts/counts are documented,
+  but squared-frequency and mass-normalized shape/participation units are absent.
+  `omega2 > 0` is stated, finiteness is not; `n > 0`, finite phi/gamma domains
+  are not stated on these fields. No attached citation, f32 policy or local examples.
+- `MdofMatrices`, fields `m`, `c`, `k`: matrix names and row-major symmetry are
+  documented and m is positive definite. Physical units, per-field finite/shape
+  requirements, citation, f32 policy and local examples are absent.
+- `Error` and `InvalidInput`, `Unstable`, `NotPositiveDefinite`, `NotConverged`:
+  every variant has a raising condition (D6.6 yes). `NotPositiveDefinite` describes
+  only the mass matrix of a generalized eigenproblem, omitting MDOF effective
+  stiffness failures. `Unstable::limit` lacks an explicit time unit;
+  `NotPositiveDefinite::column` is explicitly zero-based; `NotConverged::sweeps`
+  is a count. `InvalidInput::{name,reason}` are text, so physical units/f32
+  arithmetic are inapplicable. Attached citations, applicable f32 policy and
+  per-item examples are absent for the enum, variants and all five fields.
+- `Float`: the f32/f64/sealed domain is stated; per-item citation/example absent.
+  Constants `ZERO`, `ONE`, `TWO`, `HALF`, `PI`, `TAU`, `NAN`, `INFINITY`, `EPSILON`,
+  `MAX`, `MIN_POSITIVE`, `MANTISSA_DIGITS` each have a short meaning/value doc.
+  `TAU` explicitly uses radians and `MANTISSA_DIGITS` states 24/53; type-dependent
+  f32 values/rounding policy and examples are not individually documented.
+- `Float::{from_f64,from_u32,to_f64,abs,min,max,sqrt,ln,atan2,hypot,exp,sin,cos,is_nan,is_finite}`:
+  each has a meaning doc; no attached citation or example. Conversion docs state
+  nearest/exact values but no explicit f32 tie/overflow rule. `sqrt`, `ln`,
+  `exp` lack explicit mathematical input domains and nonfinite-result behavior;
+  `sin`/`cos` omit radians; `atan2` gives `[-pi,pi]` without naming radians or
+  zero/nonfinite input behavior; `hypot` omits nonfinite input behavior.
+  `abs`, `min`, `max`, `hypot` preserve input units but do not say so; `ln`/`exp`
+  do not require dimensionless arguments. Unit/range requirements for bit
+  predicates are inapplicable. The module-level libm/caller-type description
+  is not a per-method f32 policy.
+- `VERSION`: documents its Cargo.toml origin only; no example or value-format
+  range. Physical units, numerical citation and f32 arithmetic are inapplicable.
+
+All 43 public functions have executable examples; the gate's core doctests run
+44 tests (two crate-level examples plus the function examples, with helper/example
+layout accounting for the total). Types, fields, enum variants, Float associated
+items and VERSION have no attached item-local example, so D6.3's **each item**
+claim remains incomplete despite the successful function doctests.
+
+All 20 spec citation blocks were read: method-source locators are `missing` and
+`read: none`; oracle locators describe reference values only. No fabricated page,
+section or equation locator was found there (D6.4). This does not claim the cited
+books/papers were read or validate them externally.
+
+Scope drift (D6.5): the crate summary and README describe linear systems and the
+original elastic API. PLAN.md's "Later" still includes MDOF time stepping, modal
+history, bilinear/nonlinear SDOF, inelastic/total spectra, energy and bindings,
+although these now have public code/specs or binding directories on the base.
+README also excludes total-acceleration spectra despite
+`spectrum::response_spectrum_total`. This is an existing doc finding; the audit
+does not amend the plan.
+
+Binding documentation limits: Python's generated function docstring says only
+"Call NAME in f32/f64 precision; buffers are flat", so all 38 functions and their
+f32 twins lack units, domains, citations and the D6.2 calculation rule in those
+docstrings. Its seven native error class docs name the failure only.
+JavaScript's member table and TypeScript signatures describe shape, not per-member
+units/domains/citations/f32 calculation policy; that applies to all 38 named
+members above. Perl's function table likewise names signatures and result fields;
+these tables alone do not meet D6.1. The Rust-item inventory is the per-item D6
+audit; no claim is made that binding guide prose repairs those local omissions.
