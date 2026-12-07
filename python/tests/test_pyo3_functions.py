@@ -6,10 +6,7 @@ path in RICEMATH_DYNAMICS_PYO3. Each test states its Given / When / Then in its 
 """
 
 import array
-import importlib
 import inspect
-import os
-import shutil
 import struct
 import threading
 from collections.abc import Callable
@@ -19,9 +16,12 @@ from types import ModuleType
 import pyrmdynamics as dynamics
 import pytest
 
+from . import test_bdd_pyo3_errors
 from .test_replay import require
 
 ROOT = Path(__file__).resolve().parents[2]
+# The pyo3 module fixture of row (a), reused.
+native = test_bdd_pyo3_errors.native
 SYS = dynamics.Sdof(omega=6.0, zeta=0.05)
 # The functions of the pyo3 module, by source module of the crate, with one valid call each.
 CALLS: dict[str, tuple[object, ...]] = {
@@ -43,22 +43,6 @@ CALLS: dict[str, tuple[object, ...]] = {
     "cqc": ([1.0, 0.5], [1.0, 2.0], 0.05),
     "piecewise_peak": (SYS, 0.01, [0.0, 1.0, 0.5, -0.2, 0.0]),
 }
-
-
-@pytest.fixture(scope="module")
-def native(tmp_path_factory: pytest.TempPathFactory) -> ModuleType:
-    """Import the built pyo3 module as pyrmdynamics._native_pyo3 (development mode)."""
-    built = os.environ.get("RICEMATH_DYNAMICS_PYO3")
-    if not built:
-        pytest.fail("RICEMATH_DYNAMICS_PYO3 names no built pyo3 module")
-    folder = tmp_path_factory.mktemp("pyo3functions") / "pyrmdynamics"
-    folder.mkdir()
-    shutil.copy(built, folder / "_native_pyo3.abi3.so")
-    dynamics.__path__.append(str(folder))
-    try:
-        return importlib.import_module("pyrmdynamics._native_pyo3")
-    finally:
-        dynamics.__path__.remove(str(folder))
 
 
 def bits(value: object) -> object:
