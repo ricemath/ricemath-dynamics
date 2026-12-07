@@ -9,6 +9,17 @@ readme = "README.md"
 keywords = ["structural-dynamics", "vibration", "response-spectrum", "newmark", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-dynamics-rust"
+# The crates.io package holds the crate and its release files only (gate step "crates.io package").
+# The last four paths are read by tests: PLAN.md (fn_docs.rs), docs/validation-report.json
+# (validation_report.rs), tools/lint/check_fn_docs.py (fn_docs.rs), tools/lint/check_lints.py
+# (lint_standard.rs).
+include = [
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    "/PLAN.md", "/docs/validation-report.json", "/tools/lint/check_fn_docs.py",
+    "/tools/lint/check_lints.py",
+]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
 
