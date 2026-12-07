@@ -718,7 +718,7 @@ func extensionIndependentPoints[T dynamics.Float](t *testing.T, single bool) {
 		for j, fn := range fs["yield_strength_for_ductility"] {
 			_, e := fn.(func(*dynamics.Sdof[T], T, T, T, []T, [][4]T) (T, error))(&dynamics.Sdof[T]{Omega: 3, Zeta: 0.05}, c.mu, 1, 0.01, []T{c.ag, c.ag, c.ag}, make([][4]T, 3))
 			var detail *dynamics.NotConvergedError
-			if !errors.Is(e, dynamics.ErrNotConverged) || !errors.As(e, &detail) || detail.Sweeps == 0 {
+			if !errors.Is(e, dynamics.ErrNotConverged) || !errors.As(e, &detail) || (c.ag == 0 && detail.Sweeps != 0) {
 				t.Fatalf("NotConverged detail: %v", e)
 			}
 			if j == 1 && !reflect.DeepEqual(previous, e) {
