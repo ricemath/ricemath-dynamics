@@ -45,8 +45,20 @@ Ok::<(), Error<f64>>(())
 
 Spectra and `piecewise_peak` use peaks at sample times; extrema between samples are not searched.
 The `response_spectrum` function is elastic and contains pseudo-acceleration, not total acceleration or design-code spectra.
-The crate also ships extension APIs (for example `spectrum::response_spectrum_total`, MDOF Newmark, modal history, bilinear SDOF and energy functions) and the Go, C, WASM, Python and Perl bindings; see `docs/sverif/report.md` for their verification limits.
-`PLAN.md` still lists several of these under "Later"; the plan is immutable and the stale entries are recorded there for owner reconciliation.
+The crate also ships extension APIs and the Go, C, WASM, Python and Perl bindings; see `docs/sverif/report.md` for their verification limits.
+
+### Scope: release 0.1 and the shipped extensions
+
+The `PLAN.md` section "Scope of release 0.1" lists the linear SDOF functions, the elastic response spectrum, Rayleigh damping estimates, modes, participation, SRSS and CQC. Everything in it ships, unchanged.
+These public functions also ship, outside that 0.1 scope list (each has rustdoc with units, range and an example):
+
+- Pulses: `half_sine_pulse_response`, `triangular_pulse_response`.
+- Damping matrices: `rayleigh_damping_matrix`, `modal_damping_matrix`, `modal_damping_ratios`.
+- MDOF time stepping and modal history: `newmark_mdof` (with `newmark_mdof_work_len`), `modal_time_history`, `modal_force_frf`, `modal_ground_frf`.
+- Nonlinear SDOF and energy: `newmark_bilinear`, `energy_history`, `input_energy_spectrum`.
+- Spectra: `spectrum::response_spectrum_total` (total acceleration), `ductility_demand`, `yield_strength_for_ductility`, `constant_ductility_spectrum` (inelastic).
+
+`PLAN.md` still lists several of these under "Later" and in its 0.1 exclusions; the plan is immutable, so this list is the record of what ships, and the stale plan entries stay for owner reconciliation.
 Open owner decisions: the calculation policy wording of D6.2 (no different arithmetic policy is adopted), and the contract differences in D4.11 (sign invariance of CQC), D4.13 (central difference as beta = 0) and D4.15 (harmonic-record comparison).
 
 ## Function index

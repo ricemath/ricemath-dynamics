@@ -79,6 +79,11 @@ use crate::{Error, Float};
 /// - [`rayleigh_ratio`]: the inverse direction, the ratio at one frequency.
 /// - [`zeta_from_decay`]: a modal ratio from a free decay record.
 /// - [`zeta_from_half_power`]: a modal ratio from a resonance curve.
+///
+/// # Units and range
+/// Units: `omega_i`, `omega_j` radians/time; `zeta_i`, `zeta_j` dimensionless; the result
+/// `[a0, a1]` is 1/time and time.
+/// Range: `omega_i`, `omega_j` finite, > 0 and different; `zeta_i`, `zeta_j` finite and >= 0.
 pub fn rayleigh_coefficients<T: Float>(
     omega_i: T,
     omega_j: T,
@@ -119,6 +124,10 @@ pub fn rayleigh_coefficients<T: Float>(
 ///
 /// # See also
 /// - [`rayleigh_coefficients`]: the inverse, `[a0, a1]` from two modal ratios.
+///
+/// # Units and range
+/// Units: `a0` 1/time, `a1` time, `omega` radians/time; the result is dimensionless.
+/// Range: `a0`, `a1` finite; `omega` finite and > 0.
 pub fn rayleigh_ratio<T: Float>(a0: T, a1: T, omega: T) -> Result<T, Error<T>> {
     check_finite("a0", a0)?;
     check_finite("a1", a1)?;
@@ -152,6 +161,11 @@ pub fn rayleigh_ratio<T: Float>(a0: T, a1: T, omega: T) -> Result<T, Error<T>> {
 /// # See also
 /// - [`zeta_from_half_power`]: the same ratio from the half-power frequencies.
 /// - [`free_response`](crate::free_response): the decay that a given ratio produces.
+///
+/// # Units and range
+/// Units: `u_first`, `u_last` in one unit (only their ratio is used); `cycles` a count; the
+/// result is dimensionless.
+/// Range: `u_first`, `u_last` finite and > 0 with `u_last <= u_first`; `cycles >= 1`.
 pub fn zeta_from_decay<T: Float>(u_first: T, u_last: T, cycles: u32) -> Result<T, Error<T>> {
     check_positive("u_first", u_first)?;
     check_positive("u_last", u_last)?;
@@ -191,6 +205,10 @@ pub fn zeta_from_decay<T: Float>(u_first: T, u_last: T, cycles: u32) -> Result<T
 /// # See also
 /// - [`zeta_from_decay`]: the same ratio from a free decay.
 /// - [`resonance_peak`](crate::resonance_peak): the peak that a given ratio produces.
+///
+/// # Units and range
+/// Units: `f1`, `f2` in one frequency unit (only their ratio is used); the result is
+/// dimensionless. Range: `f1`, `f2` finite and > 0 with `f2 > f1`.
 pub fn zeta_from_half_power<T: Float>(f1: T, f2: T) -> Result<T, Error<T>> {
     check_positive("f1", f1)?;
     check_positive("f2", f2)?;
@@ -210,6 +228,11 @@ pub fn zeta_from_half_power<T: Float>(f1: T, f2: T) -> Result<T, Error<T>> {
 /// ```
 /// # See also
 /// - [`modal_damping_matrix`]: related damping helper.
+/// # Units and range
+/// Units: `a0` 1/time, `a1` time; with `m` in mass and `k` in force/length, `c` is in
+/// force·time/length (per unit mass inputs give 1/time).
+/// Range: `n >= 1` with `n*n` representable in `usize`; `a0`, `a1` and every used entry finite;
+/// `m`, `k` and `c` hold at least `n*n` entries.
 pub fn rayleigh_damping_matrix<T: Float>(
     a0: T,
     a1: T,
@@ -241,6 +264,11 @@ pub fn rayleigh_damping_matrix<T: Float>(
 /// ```
 /// # See also
 /// - [`modal_damping_ratios`]: related damping helper.
+/// # Units and range
+/// Units: `m` mass; `phi` mass-normalized (1/sqrt(mass)); `omega2` 1/time²; `zeta`
+/// dimensionless; `work` sqrt(mass); `c` mass/time (force·time/length).
+/// Range: `n >= 1` with `n*n` representable in `usize`; `m`, `phi` finite with `n*n` entries;
+/// `omega2` finite and > 0, `zeta` finite and >= 0, `n` values each; `work`, `c` `n*n` slots.
 pub fn modal_damping_matrix<T: Float>(
     m: &[T],
     phi: &[T],
@@ -296,6 +324,11 @@ pub fn modal_damping_matrix<T: Float>(
 /// ```
 /// # See also
 /// - [`rayleigh_ratio`]: related damping helper.
+/// # Units and range
+/// Units: `c` mass/time (force·time/length); `phi` mass-normalized (1/sqrt(mass)); `omega2`
+/// 1/time²; each written `zeta` is dimensionless.
+/// Range: `n >= 1` with `n*n` representable in `usize`; `c`, `phi` finite with `n*n` entries;
+/// `omega2` finite and > 0 with `n` values; `zeta` has at least `n` slots.
 pub fn modal_damping_ratios<T: Float>(
     c: &[T],
     phi: &[T],

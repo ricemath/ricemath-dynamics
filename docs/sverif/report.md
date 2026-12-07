@@ -87,18 +87,18 @@ omissions keep F2 open.
 | D4.21 | partial | T recheck: tests/spectrum_total.rs::undamped_total_acceleration_matches_pseudo_acceleration and tests/pulse_shapes.rs::properties pass; full half-sine superposition remains unproved (F2) |
 | D5.1 | yes | follow-up: C header contains numeric twins and both count helpers; binding inventory below |
 | D5.2 | partial | T recheck: C smoke checks names for kinds 0-7 and encoded null-pointer; replay still covers actual errors only 1-3, not public-call reachability of all codes (F2) |
-| D5.3 | partial | follow-up: replay checks codes/details for kinds 1–3; no NotConverged replay |
+| D5.3 | yes | R3-2 recheck: capi/tests/replay.rs::extension_boundary_f64/_f32 replay public NotConverged inputs (zero record, sweeps 0; unreachable ductility, sweeps 199) and compare status 4 and the whole detail struct with the Rust error |
 | D5.4 | partial | T recheck: C smoke/thread tests check null pointers; panic capture visible at boundary but no forced-panic replay (F2) |
-| D5.5 | partial | follow-up: original C API replays core bits; extension C exports not in C replay; five short rows/type skipped |
+| D5.5 | partial | R3-2 recheck: capi/tests/replay.rs::extension_boundary_f64/_f32 compare the 16 extension C exports with core bits; five short rows/type still skipped (F2) |
 | D5.6 | partial | follow-up: 38 operations exposed for both types; generic call replayed, only three convenience members replayed |
 | D5.7 | partial | follow-up: STATUS matches required constants; only OK and native kinds 1–3 replayed |
 | D5.8 | S | follow-up: fixture transport parity checked; five fresh oracle points/function not supplied |
 | D5.9 | yes | follow-up: pure Go API/replay adapters cover f32/f64 operations; helpers are counts |
 | D5.10 | yes | follow-up: go/errors.go and go/dynamics_test.go::TestErrors cover four typed errors and errors.Is; NotConverged is synthetic there |
-| D5.11 | partial | follow-up: Go fixture replays read; total-spectrum f32 value replay and fresh comparisons missing |
-| D5.12 | no | follow-up: cgo exposes original API only; 17 extension operations absent (16 numerical functions and the MDOF work helper); original fixtures replay both types |
+| D5.11 | partial | R3-2 recheck: go/cgo TestExtensionFixtureAgreement replays spectrum_total in f32 and f64; TestExtensionIndependentPointsAndNotConverged adds fresh FRF and step points; ten fresh points per function still absent (F2) |
+| D5.12 | yes | R3-2 recheck: go/cgo/extensions.go exposes the 17 extension operations; TestExtensionFixtureAgreement calls the 16 numerical functions in both types and compares every Go value with the native (cgo) value and typed error; TestExtensionWorkspaceParity covers the MDOF work helper. The Go port is not bit-identical everywhere: 1710/1732 f64 and 1730/1732 f32 rows have equal bits, the rest agree within the row bound |
 | D5.13 | yes | follow-up: 38 Python numerical operations have public twins; seven native exception classes exported |
-| D5.14 | no | follow-up: 21 base functions lack .pyi declarations; actual precision uses _f32 suffix, not precision keyword |
+| D5.14 | partial | R3-2 recheck: __init__.pyi declares all 38 functions and python/tests/test_replay.py::test_declaration_inventory checks them; precision still uses the _f32 suffix, not a precision keyword (owner choice) |
 | D5.15 | partial | follow-up: 38 public Python twins replay native bits; fresh independent points not supplied |
 | D5.16 | yes | follow-up: six surfaces present, including Perl; absent surfaces not counted as findings |
 | D5.17 | no | follow-up: names/order differ across public surfaces; adapter examples and preserved layouts below |
@@ -842,6 +842,15 @@ complete fresh/per-error coverage and unrelated binding/documentation gaps remai
 - Tools: mpmath, numpy and scipy were available to the earlier fresh-point generator; no statement marked SKIPPED because of a missing tool was found to change status in this row.
 - Open statements are grouped for follow-up rows SVERIF-FIX-R3-1 to R3-4 in docs/sverif/followups.md.
 
+## SVERIF-FIX-R3-3: public documentation
+
+- D6.1 (units and range): each of the 43 public functions/methods now has a `# Units and range` section with `Units:` and `Range:` lines; the ranges restate the checks the code makes, in argument order. `MdofMatrices` and `ModalBasis` and their fields state units and finite/shape domains. Proof: `tests/fn_docs.rs::every_public_function_documents_units_range_and_an_example` and `public_types_document_units_range_and_an_example`. Status: partial: `Float` associated items, `VERSION` and attached per-item citations are not changed here.
+- D6.3 (examples): `newmark_mdof_work_len` has an executable example; `Sdof`, `Error`, `ModalBasis` and `MdofMatrices` have item examples. `cargo test --doc`: 49 passed. Fields, enum variants, `Float` items and `VERSION` still have no item-local example: partial.
+- D6.6: `NotPositiveDefinite` now names the `newmark_mdof` mass and effective-stiffness pivots: yes.
+- D6.5 and D1.8: README has the section "Scope: release 0.1 and the shipped extensions". It names each shipped extension function outside the PLAN.md 0.1 scope list, and says the stale PLAN "Later" entries stay for owner reconciliation (PLAN.md is not edited). Proof: `tests/fn_docs.rs::readme_scope_names_the_shipped_extension_api`. Status: partial until the owner reconciles PLAN.md.
+- D6.2 (calculation-policy sentence) and D5.17 (surface names/order): unchanged; owner decisions, as listed in the reconciliation list above.
+- No formula, fixture or numerical code changed. F2 stays open.
+
 SVERIF: B 2026-12-07 41e2055264c486fc935694af63430a0d0716445f
 
 ## R3-4 error, bound and mutant review
@@ -893,3 +902,14 @@ equivalent with a reason. Until then D7.7 stays partial.
 
 D4.11 (CQC sign invariance) still needs the owner's contract decision; D7.3 (spec-scaled
 tolerances) and D7.6 (Go f32 count-only replay) have no new evidence here. F2 stays open.
+
+## R3-2 binding replay (C, Wasm, Go, Python)
+
+- NotConverged: the public input `yield_strength_for_ductility` with a zero record (sweeps 0), and
+  with an unreachable ductility (sweeps 199), is replayed in capi/tests/replay.rs (status and whole
+  detail struct), wasm/tests/replay.mjs (status 4, code `not_converged`, 208-byte detail),
+  go/cgo/dynamicscgo_test.go::TestExtensionIndependentPointsAndNotConverged (Go and cgo typed errors
+  equal) and python/tests/test_replay.py::test_real_not_converged (status, kind and `found`).
+- Extensions: Go calls the 16 extension functions through both the Go port and cgo, and the MDOF work
+  helper through TestExtensionWorkspaceParity. Python replays the 17 extension twins against the native
+  result stream (test_fixture_rows_replay, test_every_function_covered).
