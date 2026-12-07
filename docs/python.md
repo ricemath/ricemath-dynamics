@@ -7,6 +7,11 @@ a platform wheel (`py3-none-<platform>`) that holds the C library of `capi/` in
 `pyrmdynamics/_lib/`; it does not compile Rust at import time. The package has no
 third-party runtime dependency.
 
+The wheel uses the compiled pyo3 module `pyrmdynamics._native_pyo3` (abi3, built by
+maturin from `python/pyo3/`). `import pyrmdynamics` uses that module when it is present,
+else the ctypes layer; the public names, signatures and exception classes are the same in
+both cases, and `pyrmdynamics.BACKEND` is `"pyo3"` or `"ctypes"`.
+
 ## Install
 
 ```sh
@@ -17,11 +22,18 @@ pip install pyrmdynamics
 import pyrmdynamics
 ```
 
-To build the wheel from this checkout (cargo is required):
+To build the wheel from this checkout (cargo and maturin are required):
 
 ```sh
-python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels python
+cd python && maturin build --release -o ../target/wheels
 ```
+
+### Call overhead: ctypes and pyo3
+
+One `srss([3.0, 4.0])` call, best of three runs of 200000 calls on the gate machine
+(Linux x86_64, CPython 3, release build): ctypes layer about 23 µs, pyo3 module about
+0.8 µs. The arithmetic is the same Rust code; the difference is argument marshalling and
+the error detail copy of the ctypes layer. Large arrays reduce the share of this overhead.
 
 ## Why ctypes
 
@@ -120,6 +132,7 @@ The remaining public names describe data, errors and the library version:
 | `MdofMatrices` | M, C, K input pointers | Frozen data class with `m`, `c`, `k` sequences for `newmark_mdof`. |
 | `ModalBasis` | Modal input pointers and n | Frozen data class with `omega2`, `phi`, `n`, `gamma` for `modal_time_history` and `modal_ground_frf`. |
 | `__version__` | `rm_dynamics_version` | Native library version string. |
+| `BACKEND` | none | `"pyo3"` when `pyrmdynamics._native_pyo3` is in use, else `"ctypes"`. |
 | `ErrorKind` | `rm_dynamics_error_kind` | Integer enum: OK, INVALID_INPUT, UNSTABLE, NOT_POSITIVE_DEFINITE, NOT_CONVERGED, NULL_POINTER, PANIC, UNKNOWN_ERROR (0 through 7). |
 | `DynamicsError` | C status and error detail | Base native exception; copied fields described below. |
 | `InvalidInputError` | kind 1 | Also a `ValueError`; input validation failed. |
