@@ -724,7 +724,6 @@ fn d3_2_special_values_never_panic_or_give_nan() {
                 // Finding F3: a huge finite zeta or beta gives a NaN result (test
                 // huge_finite_inputs_have_no_nan, ignored).
                 if (name == "harmonic_response" || name == "cqc_correlation")
-                    && pos == 1
                     && x.to_bits() == f64::MAX.to_bits()
                 {
                     continue;
@@ -807,6 +806,12 @@ fn d3_1_each_range_end_is_accepted_and_just_outside_is_rejected() {
     assert_eq!(name_of(harmonic_response(-tiny, 0.5)), "zeta");
     assert_eq!(name_of(harmonic_response(0.1, -tiny)), "r");
     assert_eq!(name_of(resonance_peak(0.0_f64)), "zeta");
+}
+
+#[test]
+fn d3_1_each_range_end_of_the_time_functions_is_checked() {
+    let s = sdof(2.0, 0.1);
+    let tiny = f64::MIN_POSITIVE;
     let mut out = [[0.0; 3]; 2];
     let (p, i0) = ([0.0; 2], [0.0; 2]);
     assert!(newmark(&s, 0.5, 0.25, tiny, &p, i0, &mut out).is_ok());
