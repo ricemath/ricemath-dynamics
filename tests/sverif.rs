@@ -1285,3 +1285,97 @@ fn total_spectrum_errors_preserve_buffers_both_types() {
     total_errors::<f32>();
     total_errors::<f64>();
 }
+
+/// One outcome of an omega-square overflow call: `Ok(true)` when every value is finite,
+/// `Ok(false)` when a value is not finite, or the name of the documented error.
+fn overflow_outcome<T: Float>(r: Result<Vec<T>, Error<T>>) -> Result<bool, &'static str> {
+    match r {
+        Ok(v) => Ok(v.iter().all(|x| x.is_finite())),
+        Err(Error::InvalidInput { name, .. }) => Err(name),
+        Err(Error::Unstable { .. }) => Err("Unstable"),
+        Err(Error::NotPositiveDefinite { .. }) => Err("NotPositiveDefinite"),
+        Err(Error::NotConverged { .. }) => Err("NotConverged"),
+        Err(_) => Err("other"),
+    }
+}
+
+fn omega_square_overflow<T: Float>(omegas: &[f64]) -> Vec<(String, Result<bool, &'static str>)> {
+    let mut seen = Vec::new();
+    for &w in omegas {
+        let omega = T::from_f64(w);
+        assert!(
+            omega.is_finite() && !(omega * omega).is_finite(),
+            "omega {w} must overflow"
+        );
+        let sys = Sdof::new(omega, T::from_f64(0.05)).unwrap();
+        let dt = T::from_f64(0.01);
+        let small = T::ONE / (omega * T::from_f64(4.0));
+        let p = [T::ONE, T::HALF, T::ZERO];
+        let init = [T::ONE, -T::ONE];
+        let hist = |r: Result<(), Error<T>>, out: [[T; 3]; 3]| {
+            r.map(|()| out.iter().flatten().copied().collect::<Vec<T>>())
+        };
+        let mut calls: Vec<(&str, Result<Vec<T>, Error<T>>)> = Vec::new();
+        calls.push((
+            "free_response t=0",
+            free_response(&sys, T::ONE, -T::ONE, T::ZERO).map(|a| a.to_vec()),
+        ));
+        calls.push((
+            "free_response t=dt",
+            free_response(&sys, T::ONE, -T::ONE, dt).map(|a| a.to_vec()),
+        ));
+        calls.push((
+            "free_response u0=0",
+            free_response(&sys, T::ZERO, T::ZERO, dt).map(|a| a.to_vec()),
+        ));
+        let mut out = [[T::ZERO; 3]; 3];
+        let r = newmark(&sys, T::HALF, T::from_f64(0.25), dt, &p, init, &mut out);
+        calls.push(("newmark", hist(r, out)));
+        let mut out = [[T::ZERO; 3]; 3];
+        let r = central_difference(&sys, dt, &p, init, &mut out);
+        calls.push(("central_difference", hist(r, out)));
+        let mut out = [[T::ZERO; 3]; 3];
+        let r = central_difference(&sys, small, &p, init, &mut out);
+        calls.push(("central_difference small dt", hist(r, out)));
+        let mut out = [[T::ZERO; 3]; 3];
+        let r = piecewise_exact(&sys, dt, &p, init, &mut out);
+        calls.push(("piecewise_exact", hist(r, out)));
+        calls.push((
+            "piecewise_peak",
+            piecewise_peak(&sys, dt, &p).map(|v| vec![v]),
+        ));
+        let mut out = [[T::ZERO; 3]];
+        let period = [T::from_f64(core::f64::consts::TAU) / omega];
+        let r = response_spectrum(&p, dt, T::from_f64(0.05), &period, &mut out);
+        calls.push(("response_spectrum", r.map(|()| out[0].to_vec())));
+        calls.push((
+            "cqc",
+            cqc(&[T::ONE, T::ONE], &[omega, omega], T::from_f64(0.05)).map(|v| vec![v]),
+        ));
+        for (name, r) in calls {
+            seen.push((format!("{name} omega={w:e}"), overflow_outcome(r)));
+        }
+    }
+    seen
+}
+
+/// D3.14: given omega whose square overflows, when each omega-dependent core call runs in
+/// both precisions, then it gives a documented error or only finite values. The list of
+/// outcomes is printed so that docs/sverif/report.md can quote it.
+#[test]
+fn d3_14_omega_square_overflow_both_types() {
+    let rows = [
+        ("f32", omega_square_overflow::<f32>(&[1.0e20, 3.0e38])),
+        ("f64", omega_square_overflow::<f64>(&[1.0e160, 1.0e300])),
+    ];
+    let mut bad = Vec::new();
+    for (ty, list) in &rows {
+        for (name, outcome) in list {
+            println!("{ty} {name}: {outcome:?}");
+            if *outcome == Ok(false) {
+                bad.push(format!("{ty} {name}"));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "non-finite Ok results: {bad:?}");
+}
