@@ -7,7 +7,7 @@ use common::Case;
 use ricemath_dynamics::damping::{
     rayleigh_coefficients, rayleigh_ratio, zeta_from_decay, zeta_from_half_power,
 };
-use ricemath_dynamics::pulse::step_response;
+use ricemath_dynamics::pulse::{ramp_step_response, rectangular_pulse_response, step_response};
 use ricemath_dynamics::{
     Error, Float, Sdof, central_difference, free_response, harmonic_response, newmark,
     resonance_peak, srss,
@@ -31,6 +31,10 @@ fn eval<T: Float>(f: &str, a: &[f64]) -> Result<Vec<T>, Error<T>> {
         "harmonic_response" => harmonic_response(x(0), x(1))?.to_vec(),
         "resonance_peak" => resonance_peak(x(0))?.to_vec(),
         "step_response" => step_response(&Sdof::new(x(0), x(1))?, x(2))?.to_vec(),
+        "rectangular_pulse_response" => {
+            rectangular_pulse_response(&Sdof::new(x(0), x(1))?, x(2), x(3))?.to_vec()
+        }
+        "ramp_step_response" => ramp_step_response(&Sdof::new(x(0), x(1))?, x(2), x(3))?.to_vec(),
         "rayleigh_ratio" => vec![rayleigh_ratio(x(0), x(1), x(2))?],
         "zeta_from_decay" => vec![zeta_from_decay(x(0), x(1), cycles(a[2]))?],
         "zeta_from_half_power" => vec![zeta_from_half_power(x(0), x(1))?],
