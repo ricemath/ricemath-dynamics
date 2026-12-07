@@ -152,7 +152,7 @@ func ConstantDuctilitySpectrum(ag []float64, dt, zeta, mu, hardening float64, pe
 func HalfSinePulseResponseF32(sys *dynamics.Sdof[float32], td, t float32) ([2]float32, error) {
  out := [2]float32{}
  var detail C.rm_dynamics_error_detail
- code := C.rm_dynamics_half_sine_pulse_response_f32(system32(sys), C.float(td), C.float(t), pointer[float32, C.float](out[:]), &detail)
+ code := C.rm_dynamics_half_sine_pulse_response_f32(systemF32(sys), C.float(td), C.float(t), pointer[float32, C.float](out[:]), &detail)
  return out, failure[float32](code, &detail, "sys td t out")
 }
 
@@ -160,7 +160,7 @@ func HalfSinePulseResponseF32(sys *dynamics.Sdof[float32], td, t float32) ([2]fl
 func TriangularPulseResponseF32(sys *dynamics.Sdof[float32], td, t float32) ([2]float32, error) {
  out := [2]float32{}
  var detail C.rm_dynamics_error_detail
- code := C.rm_dynamics_triangular_pulse_response_f32(system32(sys), C.float(td), C.float(t), pointer[float32, C.float](out[:]), &detail)
+ code := C.rm_dynamics_triangular_pulse_response_f32(systemF32(sys), C.float(td), C.float(t), pointer[float32, C.float](out[:]), &detail)
  return out, failure[float32](code, &detail, "sys td t out")
 }
 
@@ -192,7 +192,7 @@ func ModalDampingRatiosF32(c, phi, omega2 []float32, n int, zeta []float32) erro
 func NewmarkBilinearF32(sys *dynamics.Sdof[float32], yieldForce, hardening, dt float32, p []float32, out [][4]float32) error {
  if len(out)<len(p) { return dynamics.NewmarkBilinear(sys, yieldForce, hardening, dt, p, out) }
  var detail C.rm_dynamics_error_detail
- code := C.rm_dynamics_newmark_bilinear_f32(system32(sys), C.float(yieldForce), C.float(hardening), C.float(dt), pointer[float32, C.float](p), C.size_t(len(p)), pointer[[4]float32, C.float](out), &detail)
+ code := C.rm_dynamics_newmark_bilinear_f32(systemF32(sys), C.float(yieldForce), C.float(hardening), C.float(dt), pointer[float32, C.float](p), C.size_t(len(p)), pointer[[4]float32, C.float](out), &detail)
  return failure[float32](code, &detail, "sys yield_force hardening dt p samples out")
 }
 
@@ -208,7 +208,7 @@ func NewmarkMdofF32(matrices dynamics.MdofMatrices[float32], n int, dt float32, 
 func EnergyHistoryF32(sys *dynamics.Sdof[float32], dt float32, ag []float32, out [][4]float32) error {
  if len(out)<len(ag) { return dynamics.EnergyHistory(sys, dt, ag, out) }
  var detail C.rm_dynamics_error_detail
- code := C.rm_dynamics_energy_history_f32(system32(sys), C.float(dt), pointer[float32, C.float](ag), C.size_t(len(ag)), pointer[[4]float32, C.float](out), &detail)
+ code := C.rm_dynamics_energy_history_f32(systemF32(sys), C.float(dt), pointer[float32, C.float](ag), C.size_t(len(ag)), pointer[[4]float32, C.float](out), &detail)
  return failure[float32](code, &detail, "sys dt ag samples out")
 }
 
@@ -257,7 +257,7 @@ func DuctilityDemandF32(sys *dynamics.Sdof[float32], yieldForce, hardening, dt f
  if len(work)<len(ag) { return dynamics.DuctilityDemand(sys, yieldForce, hardening, dt, ag, work) }
  out := [1]float32{}
  var detail C.rm_dynamics_error_detail
- code := C.rm_dynamics_ductility_demand_f32(system32(sys), C.float(yieldForce), C.float(hardening), C.float(dt), pointer[float32, C.float](ag), C.size_t(len(ag)), pointer[[4]float32, C.float](work), pointer[float32, C.float](out[:]), &detail)
+ code := C.rm_dynamics_ductility_demand_f32(systemF32(sys), C.float(yieldForce), C.float(hardening), C.float(dt), pointer[float32, C.float](ag), C.size_t(len(ag)), pointer[[4]float32, C.float](work), pointer[float32, C.float](out[:]), &detail)
  return out[0], failure[float32](code, &detail, "sys yield_force hardening dt ag samples work out")
 }
 
@@ -266,7 +266,7 @@ func YieldStrengthForDuctilityF32(sys *dynamics.Sdof[float32], mu, hardening, dt
  if len(work)<len(ag) { return dynamics.YieldStrengthForDuctility(sys, mu, hardening, dt, ag, work) }
  out := [1]float32{}
  var detail C.rm_dynamics_error_detail
- code := C.rm_dynamics_yield_strength_for_ductility_f32(system32(sys), C.float(mu), C.float(hardening), C.float(dt), pointer[float32, C.float](ag), C.size_t(len(ag)), pointer[[4]float32, C.float](work), pointer[float32, C.float](out[:]), &detail)
+ code := C.rm_dynamics_yield_strength_for_ductility_f32(systemF32(sys), C.float(mu), C.float(hardening), C.float(dt), pointer[float32, C.float](ag), C.size_t(len(ag)), pointer[[4]float32, C.float](work), pointer[float32, C.float](out[:]), &detail)
  return out[0], failure[float32](code, &detail, "sys mu hardening dt ag samples work out")
 }
 
