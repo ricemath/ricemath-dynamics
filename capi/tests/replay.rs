@@ -496,3 +496,38 @@ type HistoryC<T> = unsafe extern "C" fn(
     *mut [T; 3],
     *mut Detail,
 ) -> i32;
+
+// Given extension calls, when C runs in either precision, then values and the
+// entire initialized detail agree with native execution. These are boundary
+// comparisons, not independent oracle values (fresh evidence is below).
+macro_rules! extensions {
+    ($test:ident, $t:ident) => {
+        #[test]
+        fn $test() {
+            use ricemath_dynamics::{newmark as nm, piecewise as pw, spectrum as sp};
+            use ricemath_dynamics_capi::*;
+            let mut diffs = Vec::new();
+            let sys = Sdof::new(2.0 as $t, 0.05 as $t).unwrap();
+            let cs = CSdof { omega: sys.omega, zeta: sys.zeta };
+            let (m, k, c, phi, w2, z, gamma) =
+                ([1.0 as $t], [4.0 as $t], [0.2 as $t], [1.0 as $t], [4.0 as $t], [0.05 as $t], [1.0 as $t]);
+            let basis = modal::ModalBasis { n: 1, omega2: &w2, phi: &phi, gamma: &gamma };
+            let p = [0.0 as $t, 1.0 as $t, -0.5 as $t, 0.25 as $t];
+            let periods = [1.1 as $t, 2.3 as $t];
+            let dt = 0.1 as $t;
+            macro_rules! compare {
+                ($name:literal, $len:expr, $core:expr, $c64:ident, $c32:ident, |$out:ident, $detail:ident| $call:expr) => {
+                    go_sized(($name, $name, &[], "-"), $core, &mut diffs, $len, |$out, $detail| {
+                        // SAFETY: all inputs and disjoint output/scratch buffers have the export's required lengths.
+                        unsafe { let f = pick!($t, $c64, $c32); $call(f) }
+                    });
+                };
+            }
+            compare!("half_sine_pulse_response", 2,
+                pulse::half_sine_pulse_response(&sys, 0.7, 0.3).map(|v| v.to_vec()),
+                rm_dynamics_half_sine_pulse_response, rm_dynamics_half_sine_pulse_response_f32,
+                |o, d| (|f: unsafe extern "C" fn(_, _, _, _, _) -> _| f(&cs, 0.7, 0.3, o.cast(), d)));
+            compare!("triangular_pulse_response", 2,
+                pulse::triangular_pulse_response(&sys, 0.7, 0.3).map(|v| v.to_vec()),
+                rm_dynamics_triangular_pulse_response, rm_dynamics_triangular_pulse_response_f32,
+                |o, d| (|f: unsafe extern "C" fn(_, _, _, _, _) -> _| f(&cs, 0.7, 0.3, o.cast(), d)));
