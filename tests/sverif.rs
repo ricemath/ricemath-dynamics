@@ -1065,3 +1065,99 @@ fn huge_finite_inputs_have_no_nan() {
         "harmonic_response, cqc_correlation: {r:?}"
     );
 }
+
+fn core_eval<T: Float>(function: &str, args: &[f64]) -> Vec<T> {
+    let a: Vec<T> = args.iter().map(|v| T::from_f64(*v)).collect();
+    if function == "piecewise_exact" {
+        let sys = Sdof::new(a[0], a[1]).unwrap();
+        let mut out = vec![[T::ZERO; 3]; a.len() - 5];
+        piecewise_exact(&sys, a[2], &a[5..], [a[3], a[4]], &mut out).unwrap();
+        return out.into_iter().flatten().collect();
+    }
+    let periods = [a[2]];
+    if function == "response_spectrum" {
+        let mut out = [[T::ZERO; 3]];
+        response_spectrum(&a[3..], a[0], a[1], &periods, &mut out).unwrap();
+        out.into_iter().flatten().collect()
+    } else {
+        assert_eq!(function, "response_spectrum_total");
+        let mut out = [[T::ZERO; 2]];
+        let mut work = vec![[T::ZERO; 3]; a.len() - 3];
+        ricemath_dynamics::spectrum::response_spectrum_total(
+            &a[3..], a[0], a[1], &periods, &mut work, &mut out,
+        )
+        .unwrap();
+        out.into_iter().flatten().collect()
+    }
+}
+
+/// Given independent affine-load rows, when each precision runs, then compare every value.
+fn core_replay<T: Float>(function: &str) {
+    let precision = if T::MANTISSA_DIGITS == 24 { "f32" } else { "f64" };
+    let mut rows = 0;
+    let mut failures = 0;
+    let mut worst = 0.0_f64;
+    for line in POINTS.lines().filter(|s| !s.starts_with('#')) {
+        let c: Vec<_> = line.split('\t').collect();
+        if c.len() != 7 || c[0] != function || c[6] != precision {
+            continue;
+        }
+        let (args, oracle, external, scales) = (list(c[1]), list(c[2]), list(c[3]), list(c[4]));
+        let k: f64 = c[5].parse().unwrap();
+        assert!(k >= 16.0 && k.log2().fract() == 0.0);
+        let got = core_eval::<T>(function, &args);
+        assert_eq!(got.len(), oracle.len());
+        assert_eq!(got.len(), external.len());
+        assert_eq!(got.len(), scales.len());
+        for (((value, want), upstream), scale) in got.iter().zip(&oracle).zip(&external).zip(&scales) {
+            let value = value.to_f64();
+            assert!(value.is_finite() && want.is_finite() && scale.is_finite() && *scale > 0.0);
+            let bound = k * T::EPSILON.to_f64() * scale;
+            let ratio = (value - want).abs() / bound;
+            worst = worst.max(ratio);
+            if ratio > 1.0 {
+                failures += 1;
+                println!("BOUND GAP {function} {precision} {:?}: {value} vs {want}, ratio={ratio:e}", &args[..3]);
+            }
+            assert!(upstream.is_finite());
+            assert!((upstream - want).abs() <= 1e-6 * scale);
+            if ratio <= 1.0 {
+                assert!((value - upstream).abs() <= bound + (upstream - want).abs());
+            }
+        }
+        rows += 1;
+    }
+    println!("CORE {function} {precision}: rows={rows} max_error/bound={worst:e} failed_values={failures}");
+    assert!(rows >= 9);
+    assert_eq!(failures, 0);
+}
+
+#[test]
+fn d3_15_independent_extreme_steps_f64() {
+    core_replay::<f64>("piecewise_exact");
+}
+
+#[test]
+fn d3_15_independent_extreme_steps_f32() {
+    core_replay::<f32>("piecewise_exact");
+}
+
+#[test]
+fn d3_16_independent_endpoint_spectra_f64() {
+    core_replay::<f64>("response_spectrum");
+}
+
+#[test]
+fn d3_16_independent_endpoint_spectra_f32() {
+    core_replay::<f32>("response_spectrum");
+}
+
+#[test]
+fn independent_total_spectrum_values_f64() {
+    core_replay::<f64>("response_spectrum_total");
+}
+
+#[test]
+fn independent_total_spectrum_values_f32() {
+    core_replay::<f32>("response_spectrum_total");
+}
