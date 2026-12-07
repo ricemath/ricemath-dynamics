@@ -121,14 +121,8 @@ func TestNegatedRecordMatchesBitForBit(t *testing.T) {
 }
 
 func TestSpectrumTotalFixtureAndUndampedAcceleration(t *testing.T) {
-	for _, row := range dataRows[float64](t, "spectrum_total", "function,method,case,args,record,index,error,o,scale,k,x") {
-		a := must(fixture.Floats(row[3], ","))
-		ag := piecewiseRecords[float64]()[row[4]]
-		out := make([][2]float64, 1)
-		require(t, ResponseSpectrumTotal(ag, a[0], a[1], []float64{a[2]}, make([][3]float64, len(ag)), out) == nil)
-		require(t, withinBound(out[0][int(number(row[5]))], number(row[7]), number(row[8]), number(row[9])), row, out)
-	}
-	require(t, len(dataRows[float32](t, "spectrum_total", "function,method,case,args,record,index,error,o,scale,k,x")) == 1)
+	spectrumTotalReplay[float64](t)
+	spectrumTotalReplay[float32](t)
 	ag := []float64{0, 0.5, -0.25, 0.75, 0}
 	pseudo, total := make([][3]float64, 1), make([][2]float64, 1)
 	require(t, ResponseSpectrum(ag, 0.01, 0, []float64{0.5}, pseudo) == nil)
@@ -243,4 +237,24 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	}
 	require(t, len(found) == len(ported), len(found), len(ported))
 	t.Logf("%d public Rust functions, each with a Go function", len(found))
+}
+
+// Given total-spectrum rows, evaluate both precisions against the O and X route bounds.
+func spectrumTotalReplay[T Float](t *testing.T) {
+ t.Helper()
+ rows := dataRows[T](t, "spectrum_total", "function,method,case,args,record,index,error,o,scale,k,x")
+ require(t, len(rows) > 0)
+ records := piecewiseRecords[T]()
+ for _, row := range rows {
+  a := convert[T](must(fixture.Floats(row[3], ",")))
+  ag := records[row[4]]
+  out := make([][2]T, 1)
+  require(t, ResponseSpectrumTotal(ag, a[0], a[1], []T{a[2]}, make([][3]T, len(ag)), out) == nil)
+  got := out[0][int(number(row[5]))]
+  require(t, withinBound(got, number(row[7]), number(row[8]), number(row[9])), row, out)
+  if row[10] != "-" {
+   bound := number(row[9])*float64(epsilon[T]())*number(row[8])
+   require(t, math.Abs(float64(got)-number(row[10])) <= bound+math.Abs(number(row[10])-number(row[7])), row, out)
+  }
+ }
 }
