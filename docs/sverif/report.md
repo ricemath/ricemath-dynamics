@@ -113,7 +113,7 @@ Other entries preserve the original SVERIF-2 result.
 | D7.5 | partial | follow-up: binding function/type/error gaps mapped below; global core per-error audit remains open |
 | D7.6 | partial | follow-up: binding replay closures compare values/errors, not success alone; total-spectrum Go f32 only counts rows |
 | D7.7 | partial | follow-up: committed mutation summaries read; equivalent survivors justified, full sweeps incomplete and spectrum record pending |
-| D7.8 | S | follow-up: gate rerun with writable run-local caches in progress; see validation below |
+| D7.8 | yes | follow-up: unchanged tools/gate.sh exited 0; final line GATE GREEN; run-local temp/cache paths below |
 
 ## Findings
 
@@ -506,3 +506,10 @@ Perl's native subclass names are `Error::InvalidInput`, `Error::Unstable`,
 the first three are replayed, the last four are not. `Error::Ok` is a declared
 subclass but successful calls do not throw it. Loader `Error::LibraryNotFound`
 is outside the numerical replay.
+
+Final gate result: **exit 0; last line `GATE GREEN`**. The successful rerun
+includes both Rust modes, 44 core doctests per mode, embedded/C/Wasm builds,
+C smoke/examples, Go race tests and cross builds, Wasm transport replay,
+99 Python tests (24.32 s), and 807 Perl assertions in six test files. The
+function-doc checker also passed again after the audit. Remaining S/partial
+entries above describe evidence gaps, not skipped gate prerequisites.
