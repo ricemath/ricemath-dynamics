@@ -1386,3 +1386,11 @@ ok  	github.com/ricemath/ricemath-dynamics-rust/go/cgo	0.024s
 ?   	github.com/ricemath/ricemath-dynamics-rust/go/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling libm v0.2.16
+   Compiling ricemath-dynamics v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-103924-74e584cca68a4dc5804abbff7fd3e0cf/demand-86612642688640498b4a5af8a44070fc-20261207-153938/work)
+   Compiling ricemath-dynamics-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-103924-74e584cca68a4dc5804abbff7fd3e0cf/demand-86612642688640498b4a5af8a44070fc-20261207-153938/work/capi)
+   Compiling ricemath-dynamics-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-103924-74e584cca68a4dc5804abbff7fd3e0cf/demand-86612642688640498b4a5af8a44070fc-20261207-153938/work/wasm)
