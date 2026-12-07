@@ -84,6 +84,12 @@ use crate::system::Sdof;
 /// - [`crate::piecewise_exact`]: every sample `[u, v, a]`, not only the peak.
 /// - [`Sdof::from_period`]: how each period becomes a system.
 /// - [`crate::srss`] and [`crate::cqc()`]: combine peak modal responses.
+///
+/// # Units and range
+/// Units: `ag` length/time²; `dt`, `periods` time; `zeta` dimensionless; each row
+/// `[SD, PSV, PSA]` is length, length/time, length/time².
+/// Range: `ag` nonempty and finite; `dt` finite and > 0; `zeta` finite and >= 0; `periods`
+/// nonempty, each finite and > 0; `out.len() >= periods.len()`.
 pub fn response_spectrum<T: Float>(
     ag: &[T],
     dt: T,

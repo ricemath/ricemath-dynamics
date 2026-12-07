@@ -87,3 +87,111 @@ fn public_function_sections_are_required() {
     );
     fs::remove_dir_all(root).unwrap();
 }
+
+/// The attached rustdoc lines (`///` and attributes) directly above line `index`.
+fn doc_block(lines: &[&str], index: usize) -> String {
+    let mut block = Vec::new();
+    for line in lines[..index].iter().rev() {
+        let t = line.trim_start();
+        if t.starts_with("///") || t.starts_with("#[") {
+            block.push(t);
+        } else {
+            break;
+        }
+    }
+    block.reverse();
+    block.join("\n")
+}
+
+#[test]
+fn every_public_function_documents_units_range_and_an_example() {
+    // Given the public-item gap inventory (docs/sverif/report.md, D6.1 and D6.3), when each
+    // public function of src/ is read, then its rustdoc has units, a range and a code example.
+    let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+    let mut count = 0;
+    for entry in fs::read_dir(&src).unwrap() {
+        let path = entry.unwrap().path();
+        let text = fs::read_to_string(&path).unwrap();
+        let lines: Vec<&str> = text.lines().collect();
+        for (i, line) in lines.iter().enumerate() {
+            let t = line.trim_start();
+            if !(t.starts_with("pub fn ") || t.starts_with("pub const fn ")) {
+                continue;
+            }
+            count += 1;
+            let doc = doc_block(&lines, i);
+            let at = format!("{}:{}", path.display(), i + 1);
+            assert!(doc.contains("# Units and range"), "{at}: no # Units and range");
+            assert!(doc.contains("Units:"), "{at}: no Units:");
+            assert!(doc.contains("Range:"), "{at}: no Range:");
+            assert!(doc.contains("/// ```"), "{at}: no code example");
+        }
+    }
+    assert_eq!(count, 43, "public function count changed; update the D6 inventory");
+}
+
+#[test]
+fn public_types_document_units_range_and_an_example() {
+    // Given the D6 inventory of public types, when their item docs are read, then each has an
+    // executable example; the MDOF matrices and modal basis also state units and ranges.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    for (file, item, needs) in [
+        ("src/system.rs", "pub struct Sdof", &["/// ```"][..]),
+        ("src/error.rs", "pub enum Error", &["/// ```"][..]),
+        ("src/modal.rs", "pub struct ModalBasis", &["/// ```"][..]),
+        ("src/newmark.rs", "pub struct MdofMatrices", &["/// ```", "Units:", "Range:"][..]),
+    ] {
+        let text = fs::read_to_string(root.join(file)).unwrap();
+        let lines: Vec<&str> = text.lines().collect();
+        let i = lines.iter().position(|l| l.starts_with(item)).unwrap();
+        let doc = doc_block(&lines, i);
+        for need in needs {
+            assert!(doc.contains(need), "{file}: {item} lacks {need}");
+        }
+    }
+    // D6.6: the error that names a non-positive-definite matrix covers effective stiffness.
+    let error = fs::read_to_string(root.join("src/error.rs")).unwrap();
+    assert!(error.contains("effective stiffness"));
+}
+
+#[test]
+fn readme_scope_names_the_shipped_extension_api() {
+    // Given the shipped extension API, when README.md and the PLAN.md scope are compared, then
+    // README names each extension function outside the 0.1 scope and points at PLAN.md.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let readme = fs::read_to_string(root.join("README.md")).unwrap();
+    let plan = fs::read_to_string(root.join("PLAN.md")).unwrap();
+    let scope = plan
+        .split("## Scope of release 0.1")
+        .nth(1)
+        .and_then(|s| s.split("\n## ").next())
+        .unwrap();
+    let mut missing = Vec::new();
+    for name in [
+        "response_spectrum_total",
+        "newmark_mdof",
+        "newmark_bilinear",
+        "modal_time_history",
+        "modal_force_frf",
+        "modal_ground_frf",
+        "energy_history",
+        "input_energy_spectrum",
+        "ductility_demand",
+        "yield_strength_for_ductility",
+        "constant_ductility_spectrum",
+        "rayleigh_damping_matrix",
+        "modal_damping_matrix",
+        "modal_damping_ratios",
+        "half_sine_pulse_response",
+        "triangular_pulse_response",
+    ] {
+        if !readme.contains(&format!("`{name}`")) && !readme.contains(&format!("::{name}`")) {
+            missing.push(name);
+        }
+        // An extension is a function the 0.1 scope does not list.
+        assert!(!scope.contains(&format!("`{name}`")), "{name} is in the 0.1 scope");
+    }
+    assert!(missing.is_empty(), "README does not name {missing:?}");
+    assert!(readme.contains("PLAN.md"));
+    assert!(readme.contains("Scope of release 0.1"));
+}
