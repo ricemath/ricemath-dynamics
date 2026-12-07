@@ -6,3 +6,7 @@ f32 and f64), regenerate the TSV with the generator, run the focused test and to
 Why: the task asks for fresh independent oracle points and independent scans; tests only.
 
 - start: surveying existing files.
+- generator: ten points per function (free: ten per zeta incl. 1e4; added rect pulse and ramp),
+  plus scan_peak/scan_step/scan_half_power rows (golden section, grid, bisection; no closed form).
+- tests/sverif.rs: replay 170 rows f32/f64, count check, independent_scans_f32/f64. 55 tests pass.
+- next: report.md update, then tools/gate.sh.
