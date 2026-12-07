@@ -505,7 +505,6 @@ macro_rules! extensions {
         #[test]
         fn $test() {
             use ricemath_dynamics::{newmark as nm, piecewise as pw, spectrum as sp};
-            use ricemath_dynamics_capi::*;
             let mut diffs = Vec::new();
             let sys = Sdof::new(<$t>::from_f64(2.0), <$t>::from_f64(0.05)).unwrap();
             let cs = CSdof { omega: sys.omega, zeta: sys.zeta };
