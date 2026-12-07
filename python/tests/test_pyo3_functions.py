@@ -147,8 +147,10 @@ def test_wrong_buffers_raise_ctypes_classes(native: ModuleType) -> None:
     for name, arguments in cases:
         expected = raised(getattr(dynamics, name), *arguments)
         found = raised(getattr(native, name), *arguments)
-        require(found.__name__ == expected.__name__, f"{name}: {found} is not {expected}")
-        require(issubclass(found, expected.__mro__[1]), f"{name}: base of {found}")
+        require(
+            [c.__name__ for c in found.__mro__] == [c.__name__ for c in expected.__mro__],
+            f"{name}: {found} is not {expected}",
+        )
 
 
 def test_no_unsafe_and_no_numpy() -> None:
