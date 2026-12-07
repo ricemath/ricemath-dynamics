@@ -7,16 +7,49 @@ Without the pyo3 module, every function is the ctypes function. The public names
 signatures and the exception classes are the same in both cases. ``BACKEND`` names the case.
 """
 
+import functools
+from collections.abc import Callable
 from types import ModuleType
 
 from ._functions import EXPORTS, MdofMatrices, ModalBasis, Sdof
-from ._native import ERRORS, LIB, DynamicsError, ErrorKind, LibraryNotFoundError
+from ._native import DECLARATIONS, ERRORS, LIB, DynamicsError, ErrorKind, LibraryNotFoundError
 
 _pyo3: ModuleType | None
 try:
     from . import _native_pyo3 as _pyo3
 except ImportError:
     _pyo3 = None
+
+# The C layer adds the 1-based C argument position of the named input to the status
+# (capi/src/lib.rs `at`); the pyo3 module gives the kind only. These tables add it the same way.
+_PARAMETERS = {
+    line.split()[0]: [item.split(":")[1] for item in line.split()[1:]]
+    for line in DECLARATIONS.splitlines()
+    if line.strip()
+}
+_ALIASES = {"omega": "sys", "zeta": "sys", "u0": "init", "v0": "init"}
+_POSITIONED_KINDS = (ErrorKind.INVALID_INPUT, ErrorKind.NULL_POINTER)
+
+
+def _positioned(name: str, function: Callable[..., object]) -> Callable[..., object]:
+    """Return the pyo3 `function` with the C argument position added to its errors."""
+    parameters = _PARAMETERS.get(name.removesuffix("_f32"))
+    if parameters is None:
+        return function
+
+    @functools.wraps(function)
+    def call(*arguments: object, **keywords: object) -> object:
+        try:
+            return function(*arguments, **keywords)
+        except DynamicsError as error:
+            field = error.name if error.name in parameters else _ALIASES.get(error.name)
+            if error.kind in _POSITIONED_KINDS and error.position is None and field in parameters:
+                error.position = parameters.index(field)
+                error.status = error.kind + 256 * (error.position + 1)
+            raise
+
+    return call
+
 
 __version__ = LIB.rm_dynamics_version().decode()
 _functions = dict(EXPORTS)
@@ -30,7 +63,7 @@ else:
         setattr(_pyo3, _error.__name__, _error)
     for _name in EXPORTS:
         if callable(getattr(_pyo3, _name, None)):
-            _functions[_name] = getattr(_pyo3, _name)
+            _functions[_name] = _positioned(_name, getattr(_pyo3, _name))
 globals().update(_functions)
 globals().update({error.__name__: error for error in ERRORS.values()})
 __all__ = [
