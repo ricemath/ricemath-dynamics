@@ -31,7 +31,7 @@ try {
 
 ## Documentation
 
-See [docs/wasm.md](https://github.com/ricemath/ricemath-dynamics-rust/blob/main/docs/wasm.md).
+See [docs/wasm.md](https://github.com/ricemath/ricemath-dynamics-rust/blob/HEAD/docs/wasm.md).
 
 ## Licence
 
