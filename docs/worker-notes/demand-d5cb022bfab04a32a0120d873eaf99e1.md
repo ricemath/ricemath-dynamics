@@ -3,3 +3,4 @@
 Plan: read modal/harmonic/free/newmark/system sources, write tests in tests/mutants_5_modal_harmonic.rs killing the 37 MISSED mutants,
 list equivalents in docs/mutants/5-modal-harmonic.md, run cargo mutants (if present) and tools/gate.sh.
 Reason: task asks tests only, no src change outside cfg(test).
+- read sources; cargo mutants started in background; planning cqc fallback tests (beta 1e70/zeta 5e69, beta 4/zeta 3e153) and harmonic overflow tests
