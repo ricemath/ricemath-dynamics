@@ -676,6 +676,9 @@ func extensionIndependentPoints[T dynamics.Float](t *testing.T, single bool) {
 						e = fn.(func(dynamics.ModalBasis[T], T, T, [][2]T) error)(dynamics.ModalBasis[T]{Omega2: []T{omega2}, Phi: []T{1}, N: 1, Gamma: []T{1}}, zeta, w, out)
 					}
 					want := [2]float64{real / denom, -imaginary / denom}
+					if name == "modal_ground_frf" {
+						want[0], want[1] = -want[0], -want[1]
+					}
 					if e != nil || out[1] != [2]T{123, 456} {
 						t.Fatalf("%s: %v %v", name, out, e)
 					}
@@ -685,6 +688,27 @@ func extensionIndependentPoints[T dynamics.Float](t *testing.T, single bool) {
 						}
 					}
 				}
+			}
+		}
+	}
+	// A constant ground acceleration and zero damping have an elementary step response.
+	for _, fn := range fs["response_spectrum_total"] {
+		period, dt, ground := T(1.7), T(0.013), T(0.8)
+		ag := []T{ground, ground, ground, ground}
+		out := make([][2]T, 2)
+		out[1] = [2]T{123, 456}
+		work := make([][3]T, len(ag)+1)
+		work[len(ag)] = [3]T{123, 456, 789}
+		e := fn.(func([]T, T, T, []T, [][3]T, [][2]T) error)(ag, dt, 0, []T{period}, work, out)
+		omega := 2 * math.Pi / float64(period)
+		time := 3 * float64(dt)
+		want := [2]float64{float64(ground) * math.Sin(omega*time) / omega, float64(ground) * (1 - math.Cos(omega*time))}
+		if e != nil || out[1] != [2]T{123, 456} || work[len(ag)] != [3]T{123, 456, 789} {
+			t.Fatalf("total spectrum buffers: %v %v", out, e)
+		}
+		for i, v := range out[0] {
+			if math.Abs(float64(v)-want[i]) > 128*eps*float64(ground) {
+				t.Fatalf("total spectrum: got %v want %v", out[0], want)
 			}
 		}
 	}
