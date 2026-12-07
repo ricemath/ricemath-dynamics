@@ -26,7 +26,7 @@ impl<T: Float> Sdof<T> {
     ///
     /// # Usage
     ///
-    /// Use it when you know `omega` (radians per unit time, finite, > 0) and `zeta` (ratio to
+    /// Use it when you know `omega` (radians per unit time, finite, normal, > 0) and `zeta` (ratio to
     /// critical damping, finite, >= 0). If you know the period, use [`Sdof::from_period`]; if
     /// you know mass and stiffness, use [`Sdof::from_mass_stiffness`].
     /// Common mistakes: a frequency in hertz instead of radians (multiply by `2 pi`), and a
@@ -34,7 +34,7 @@ impl<T: Float> Sdof<T> {
     ///
     /// # Errors
     ///
-    /// `InvalidInput` `"omega"` when `omega` is not finite and > 0; `"zeta"` when `zeta` is
+    /// `InvalidInput` `"omega"` when `omega` is not finite, is subnormal or is not > 0; `"zeta"` when `zeta` is
     /// not finite and >= 0.
     ///
     /// # Examples
@@ -53,6 +53,9 @@ impl<T: Float> Sdof<T> {
     /// - [`Sdof::damped_omega`]: the damped circular frequency of the result.
     pub fn new(omega: T, zeta: T) -> Result<Self, Error<T>> {
         check_positive("omega", omega)?;
+        if omega < T::MIN_POSITIVE {
+            return Err(crate::error::invalid("omega", "must not be subnormal"));
+        }
         check_nonnegative("zeta", zeta)?;
         Ok(Self { omega, zeta })
     }
