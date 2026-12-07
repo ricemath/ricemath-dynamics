@@ -9,12 +9,14 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { readFile, rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const pkgDir = join(root, 'wasm', 'js');
+// Child processes also find a rustup cargo that is not on PATH.
+const env = { ...process.env, PATH: `${process.env.PATH ?? ''}:${join(homedir(), '.cargo', 'bin')}` };
 const pkg = JSON.parse(readFileSync(join(pkgDir, 'package.json'), 'utf8'));
 
 const view = new DataView(new ArrayBuffer(8));
@@ -26,7 +28,7 @@ function fixtureRows() {
   if (!existsSync(path)) {
     mkdirSync(join(root, 'target', 'wasm'), { recursive: true });
     const out = execFileSync('cargo', ['run', '--locked', '--quiet', '-p', 'ricemath-dynamics-wasm',
-      '--example', 'fixture_results'], { cwd: root, maxBuffer: 1 << 28 });
+      '--example', 'fixture_results'], { cwd: root, env, maxBuffer: 1 << 28 });
     writeFileSync(path, out);
   }
   return readFileSync(path, 'utf8').split('\n').filter(l => l.startsWith('R\t'))
@@ -45,7 +47,7 @@ test('package.json is publishable and matches the root Cargo.toml', () => {
 });
 
 test('npm pack tarball installs and load() works with and without bytes', { timeout: 60_000 }, async () => {
-  execFileSync('bash', [join(root, 'wasm', 'build-npm.sh')], { stdio: ['ignore', 'ignore', 'inherit'] });
+  execFileSync('bash', [join(root, 'wasm', 'build-npm.sh')], { env, stdio: ['ignore', 'ignore', 'inherit'] });
   for (const f of ['dynamics.wasm', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE'])
     assert(existsSync(join(pkgDir, f)), `build-npm.sh wrote wasm/js/${f}`);
   const ignored = execFileSync('git', ['-C', root, 'check-ignore', 'wasm/js/dynamics.wasm',
