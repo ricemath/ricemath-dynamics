@@ -824,3 +824,12 @@ C `sdof_new`, `sdof_from_period`, `sdof_from_mass_stiffness`, `sdof_period`, and
 export them. Work-length helpers have deterministic native comparisons, not O
 records. D5.2–D5.8 and D7.5–D7.6 are strengthened only to the extent stated here;
 complete fresh/per-error coverage and unrelated binding/documentation gaps remain.
+
+## Owner reconciliation list (public documentation, R2-6)
+
+- PLAN.md "Later" entries for MDOF time stepping, modal history, bilinear SDOF, inelastic/total spectra, energy and bindings are stale against the shipped code. The plan is immutable; owner to reconcile.
+- D6.2: the requested per-function calculation-policy sentence is not established by PLAN. No arithmetic policy was adopted to satisfy the wording; owner decision needed.
+- D4.11, D4.13, D4.15: contract differences stay open (see the table rows above). No formula changed.
+- D5.17: literal name/order differences between surfaces are recorded, not renamed.
+- Perl/error-replay and mutation gaps remain until numerical evidence closes them; no ignored test was enabled.
+- Unread sources (`read: none`) have no invented locator.
