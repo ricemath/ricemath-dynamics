@@ -19,7 +19,7 @@ const m = await wrapper.load(bytes);
 const members = names(body[1], /^  (\w+)\(/gmu);
 assert.deepEqual(members, Object.keys(m.f64).sort());
 assert.deepEqual(members, Object.keys(m.f32).sort());
-assert.equal(pkg.private, true);
+assert.equal('private' in pkg, false, 'the npm package is publishable');
 for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
   assert.equal(Object.keys(pkg[key] ?? {}).length, 0, `${key} must be empty`);
 }
