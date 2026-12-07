@@ -481,8 +481,9 @@ Additional public binding helpers (coverage refers to the replay files above):
 | Wasm `rm_dynamics_wasm_version` | called by `load`; version value has no replay assertion |
 | Wasm `rm_dynamics_wasm_status_name` | used to construct failure messages; returned text has no replay assertion |
 | JavaScript `DynamicsError` constructor | used on replay errors; fullCode/input and class are asserted; code/reason text not asserted |
-| Go `InvalidInputError.Is`, `UnstableError.Is`, `NotPositiveDefiniteError.Is` | exercised by pure Go replay's errors.As/errors.Is paths as applicable; all four Is methods also have separate TestErrors checks |
-| Go `NotConvergedError.Is` | not reached by an expected replay error |
+| Go `UnstableError.Is`, `NotPositiveDefiniteError.Is` | exercised by expected pure Go replay errors through errors.Is |
+| Go `InvalidInputError.Is` | replay uses errors.As for InvalidInput, not an assertion of Is; TestErrors separately checks it |
+| Go `NotConvergedError.Is` | not reached by an expected replay error; TestErrors separately checks it |
 | Go all four typed `Error()` methods | diagnostic formatting can call them, but replay does not assert their strings; TestErrors separately does |
 | Python `DynamicsError.__init__` | native errors construct it; status/name asserted, reason/position/numeric payload not asserted |
 | Perl `Error::{status,field}` | asserted through replay adapters |
