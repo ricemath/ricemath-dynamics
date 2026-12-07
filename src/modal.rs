@@ -280,16 +280,25 @@ pub fn cqc<T: Float>(r: &[T], omega: &[T], zeta: T) -> Result<T, Error<T>> {
 }
 
 /// The modes of a system of `n` degrees of freedom, as [`modal_time_history`] reads them.
+///
+/// ```
+/// use ricemath_dynamics::modal::ModalBasis;
+/// let basis = ModalBasis { omega2: &[4.0_f64], phi: &[1.0], n: 1, gamma: &[1.0] };
+/// assert_eq!(basis.n, 1);
+/// ```
 #[derive(Clone, Copy, Debug)]
 pub struct ModalBasis<'a, T> {
-    /// The squared circular frequencies of the modes, `n` values, each greater than 0.
+    /// The squared circular frequencies of the modes (radians²/time²), `n` values, each finite
+    /// and greater than 0.
     pub omega2: &'a [T],
-    /// The mode shapes, `n` by `n`: `phi[j * n + i]` is degree of freedom `i` of mode `j`, as
-    /// [`modes`](fn@crate::modes) gives them.
+    /// The mass-normalized mode shapes (1/sqrt(mass)), `n` by `n` finite values:
+    /// `phi[j * n + i]` is degree of freedom `i` of mode `j`, as [`modes`](fn@crate::modes)
+    /// gives them.
     pub phi: &'a [T],
-    /// The number of degrees of freedom, and of modes.
+    /// The number of degrees of freedom, and of modes; at least 1.
     pub n: usize,
-    /// The participation factors of the modes for the ground motion, `n` values.
+    /// The participation factors of the modes for the ground motion (sqrt(mass) for
+    /// mass-normalized shapes), `n` finite values.
     pub gamma: &'a [T],
 }
 
@@ -337,6 +346,12 @@ pub struct ModalBasis<'a, T> {
 /// - [`participation`]: the factor `gamma` of one mode.
 /// - [`piecewise_exact`]: the history of one oscillator.
 /// - [`cqc`]: combines peak modal responses when the history is not needed.
+///
+/// # Units and range
+/// Units: `ag` length/time²; `dt` time; `zeta` dimensionless; `out` length (relative
+/// displacement); `work` rows `[length, length/time, length/time²]` of one mode.
+/// Range: see [`ModalBasis`]; `zeta` finite and >= 0; `ag` nonempty and finite; `dt` finite and
+/// > 0; `dof < n`; `work` and `out` at least `ag.len()` long.
 pub fn modal_time_history<T: Float>(
     basis: ModalBasis<'_, T>,
     zeta: T,
