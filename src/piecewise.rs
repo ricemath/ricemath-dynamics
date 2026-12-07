@@ -102,6 +102,12 @@ use crate::system::Sdof;
 /// - [`newmark`](fn@crate::newmark): approximate implicit step.
 /// - [`central_difference`](crate::central_difference): approximate explicit step.
 /// - [`response_spectrum`](crate::response_spectrum): peaks over a list of periods.
+///
+/// # Units and range
+/// Units: `dt` time; `p` force per unit mass (length/time²); `init` `[length, length/time]`;
+/// `out` rows `[u, v, a]` in length, length/time, length/time².
+/// Range: `dt` finite and > 0; `p` nonempty and finite; `u0`, `v0` finite;
+/// `out.len() >= p.len()`.
 pub fn piecewise_exact<T: Float>(
     sys: &Sdof<T>,
     dt: T,
@@ -174,6 +180,10 @@ pub fn piecewise_exact<T: Float>(
 ///
 /// - [`piecewise_exact`]: every sample `[u, v, a]`.
 /// - [`response_spectrum`](crate::response_spectrum): this peak for a list of periods.
+///
+/// # Units and range
+/// Units: `dt` time; `p` force per unit mass (length/time²); the result is length.
+/// Range: `dt` finite and > 0; `p` nonempty and finite; the result is >= 0.
 pub fn piecewise_peak<T: Float>(sys: &Sdof<T>, dt: T, p: &[T]) -> Result<T, Error<T>> {
     check_positive("dt", dt)?;
     check_load(p)?;
@@ -233,6 +243,11 @@ pub fn piecewise_peak<T: Float>(sys: &Sdof<T>, dt: T, p: &[T]) -> Result<T, Erro
 ///
 /// - [`input_energy_spectrum`]: the peak input energy over a list of periods.
 /// - [`piecewise_exact`]: the displacement and velocity history.
+///
+/// # Units and range
+/// Units: `dt` time; the load or `ag` length/time²; each energy per unit mass is
+/// length²/time².
+/// Range: `dt` finite and > 0; the record nonempty and finite; `out` one row per sample.
 pub fn energy_history<T: Float>(
     sys: &Sdof<T>,
     dt: T,
@@ -287,6 +302,12 @@ pub fn energy_history<T: Float>(
 ///
 /// - [`energy_history`]: the energy history of one system.
 /// - [`response_spectrum`](crate::response_spectrum): displacement, velocity and acceleration peaks.
+///
+/// # Units and range
+/// Units: `ag` length/time²; `dt`, `periods` time; `zeta` dimensionless; input energy per
+/// unit mass length²/time², its equivalent velocity length/time.
+/// Range: `dt` finite and > 0; `zeta` finite and >= 0; `periods` nonempty, each finite and
+/// > 0; `ag` nonempty and finite; `out.len() >= periods.len()`.
 pub fn input_energy_spectrum<T: Float>(
     ag: &[T],
     dt: T,
