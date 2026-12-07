@@ -1,4 +1,4 @@
-# SVERIF-2 report: check of the code against docs/sverif/dod.md
+# SVERIF report: recheck 1 against docs/sverif/dod.md
 
 Fresh oracle points: tests/sverif/generated/fresh_points.tsv (made by tools/sverif/fresh_points.py, mpmath).
 Tests: tests/sverif.rs. `cargo test --offline --test sverif`: 43 passed, 1 ignored (F3); recheck evidence below.
@@ -591,3 +591,16 @@ sweep. No mutation log was read and no mutation run was launched.
 Core crate: C because F3 is open. C/Wasm crates: B because F2 verification and
 public documentation gaps remain; the other binding surfaces also retain F2.
 Six R2 follow-up blocks replace the original three, with explicit paths and tests.
+
+### Final recheck validation
+
+The requested run-local gate command, with `nice -n 10` before `bash tools/gate.sh`,
+exited **0**, last line **GATE GREEN**. It passed both Rust modes and 44 core
+examples per mode, embedded/C/Wasm builds, 707 C smoke checks, Go race tests and
+cross builds, binding replays, 99 Python tests and 807 Perl assertions. A final
+focused SVERIF run again passed 43 tests with only F3 ignored (0.03 s).
+The base comparison confirms no changes in any protected implementation, spec,
+fixture, common helper, dependency or plan path. The only extra file is the
+required work record. Total changes remain below 400 lines outside generated data.
+
+SVERIF: C 2026-12-07 84dfb4d780337c5b12efa60cf338ceaaeaf6dfa3
