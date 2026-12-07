@@ -7,16 +7,19 @@ definition existed to reuse; each test states its Given / When / Then in its doc
 
 import importlib
 import os
+import re
 import shutil
 import tomllib
+from collections.abc import Callable
 from pathlib import Path
 from types import ModuleType
 
-import pytest
-
 import pyrmdynamics as dynamics
+import pytest
 from pyrmdynamics import _errors
 from pyrmdynamics._native import Detail
+
+from .test_replay import require
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -37,9 +40,9 @@ def native(tmp_path_factory: pytest.TempPathFactory) -> ModuleType:
         dynamics.__path__.remove(str(folder))
 
 
-def caught(function: object, *arguments: object) -> Exception:
+def caught(function: Callable[..., object], *arguments: object) -> BaseException:
     """Return the exception that a call raises."""
-    with pytest.raises(dynamics.DynamicsError.__mro__[-2]) as info:
+    with pytest.raises(Exception, match=r"^\w+: ") as info:
         function(*arguments)
     return info.value
 
@@ -51,9 +54,12 @@ def test_workspace_excludes_pyo3() -> None:
     contains "python/pyo3" and no other workspace key changed.
     """
     workspace = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["workspace"]
-    assert workspace["exclude"] == ["python/pyo3"]
-    assert sorted(workspace) == ["exclude", "lints", "members"]
-    assert workspace["members"] == ["capi", "wasm"]
+    require(workspace["exclude"] == ["python/pyo3"], 'workspace["exclude"] == ["python/pyo3"]')
+    require(
+        sorted(workspace) == ["exclude", "lints", "members"],
+        'sorted(workspace) == ["exclude", "lints", "members"]',
+    )
+    require(workspace["members"] == ["capi", "wasm"], 'workspace["members"] == ["capi", "wasm"]')
 
 
 def test_pyo3_manifest() -> None:
@@ -65,15 +71,32 @@ def test_pyo3_manifest() -> None:
     """
     root = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
     package = tomllib.loads((ROOT / "python/pyo3/Cargo.toml").read_text(encoding="utf-8"))
-    assert package["lib"]["crate-type"] == ["cdylib"]
+    require(
+        package["lib"]["crate-type"] == ["cdylib"],
+        'package["lib"]["crate-type"] == ["cdylib"]',
+    )
     pyo3 = package["dependencies"]["pyo3"]
-    assert pyo3["version"].startswith("=")
-    assert pyo3["version"].count(".") == 2  # noqa: PLR2004 - major.minor.patch
-    assert sorted(pyo3["features"]) == ["abi3-py311", "extension-module"]
-    assert package["dependencies"]["ricemath-dynamics"] == {"path": "../.."}
-    assert package["workspace"]["lints"] == root["workspace"]["lints"]
-    assert package["lints"] == {"workspace": True}
-    assert (ROOT / "python/pyo3/Cargo.lock").is_file()
+    require(
+        re.fullmatch(r"=\d+\.\d+\.\d+", pyo3["version"]),
+        're.fullmatch(r"=\\d+\\.\\d+\\.\\d+", pyo3["version"])',
+    )
+    require(
+        sorted(pyo3["features"]) == ["abi3-py311", "extension-module"],
+        'sorted(pyo3["features"]) == ["abi3-py311", "extension-module"]',
+    )
+    require(
+        package["dependencies"]["ricemath-dynamics"] == {"path": "../.."},
+        'package["dependencies"]["ricemath-dynamics"] == {"path": "../.."}',
+    )
+    require(
+        package["workspace"]["lints"] == root["workspace"]["lints"],
+        'package["workspace"]["lints"] == root["workspace"]["lints"]',
+    )
+    require(package["lints"] == {"workspace": True}, 'package["lints"] == {"workspace": True}')
+    require(
+        (ROOT / "python/pyo3/Cargo.lock").is_file(),
+        '(ROOT / "python/pyo3/Cargo.lock").is_file()',
+    )
 
 
 def test_pyo3_module_imports(native: ModuleType) -> None:
@@ -82,8 +105,14 @@ def test_pyo3_module_imports(native: ModuleType) -> None:
     Given the pyo3 module built in development mode, when pyrmdynamics._native_pyo3 is
     imported, then the import succeeds.
     """
-    assert native.__name__ == "pyrmdynamics._native_pyo3"
-    assert importlib.import_module("pyrmdynamics._native_pyo3") is native
+    require(
+        native.__name__ == "pyrmdynamics._native_pyo3",
+        'native.__name__ == "pyrmdynamics._native_pyo3"',
+    )
+    require(
+        importlib.import_module("pyrmdynamics._native_pyo3") is native,
+        'importlib.import_module("pyrmdynamics._native_pyo3") is native',
+    )
 
 
 def test_exception_classes_match(native: ModuleType) -> None:
@@ -93,17 +122,32 @@ def test_exception_classes_match(native: ModuleType) -> None:
     compared, then the name, base classes, field names and status number are the same.
     """
     name, bases = _errors.BASE
-    assert native.DynamicsError.__name__ == name
-    assert tuple(base.__name__ for base in native.DynamicsError.__bases__) == bases
-    assert sorted(native.ERRORS) == sorted(_errors.KINDS) == sorted(dynamics.ERRORS)
+    require(native.DynamicsError.__name__ == name, "native.DynamicsError.__name__ == name")
+    require(
+        tuple(base.__name__ for base in native.DynamicsError.__bases__) == bases,
+        "tuple(base.__name__ for base in native.DynamicsError.__bases__) == bases",
+    )
+    require(
+        sorted(native.ERRORS) == sorted(_errors.KINDS) == sorted(dynamics.ERRORS),
+        "sorted(native.ERRORS) == sorted(_errors.KINDS) == sorted(dynamics.ERRORS)",
+    )
     for status, (name, bases) in _errors.KINDS.items():
         for table in (native.ERRORS, dynamics.ERRORS):
-            assert table[status].__name__ == name
-            assert tuple(base.__name__ for base in table[status].__bases__) == bases
-        assert getattr(native, name) is native.ERRORS[status]
-        error = caught(native._raise_status, status, "", "")  # noqa: SLF001 - test helper
+            require(table[status].__name__ == name, "table[status].__name__ == name")
+            require(
+                tuple(base.__name__ for base in table[status].__bases__) == bases,
+                "tuple(base.__name__ for base in table[status].__bases__) == bases",
+            )
+        require(
+            getattr(native, name) is native.ERRORS[status],
+            "getattr(native, name) is native.ERRORS[status]",
+        )
+        error = caught(native.raise_status, status, "", "")
         reference = dynamics.ERRORS[status](status, Detail())
-        assert tuple(vars(error)) == tuple(vars(reference)) == _errors.FIELDS
+        require(
+            tuple(vars(error)) == tuple(vars(reference)) == _errors.FIELDS,
+            "tuple(vars(error)) == tuple(vars(reference)) == _errors.FIELDS",
+        )
 
 
 def test_status_raises_ctypes_class(native: ModuleType) -> None:
@@ -117,11 +161,14 @@ def test_status_raises_ctypes_class(native: ModuleType) -> None:
     for status in statuses:
         detail = Detail(field=b"omega", reason=b"must be finite")
         reference = dynamics.ERRORS.get(status & 255, dynamics.ERRORS[7])(status, detail)
-        error = caught(native._raise_status, status, "omega", "must be finite")  # noqa: SLF001
-        assert type(error).__name__ == type(reference).__name__
-        assert vars(error) == vars(reference)
-        assert str(error) == str(reference)
-        assert isinstance(error, native.DynamicsError)
+        error = caught(native.raise_status, status, "omega", "must be finite")
+        require(
+            type(error).__name__ == type(reference).__name__,
+            "type(error).__name__ == type(reference).__name__",
+        )
+        require(vars(error) == vars(reference), "vars(error) == vars(reference)")
+        require(str(error) == str(reference), "str(error) == str(reference)")
+        require(isinstance(error, native.DynamicsError), "isinstance(error, native.DynamicsError)")
 
 
 def test_core_error_raises_ctypes_class(native: ModuleType) -> None:
@@ -130,17 +177,20 @@ def test_core_error_raises_ctypes_class(native: ModuleType) -> None:
     Given each core error kind, when the pyo3 module raises it, then the class, fields and
     message equal those of the ctypes layer for the same C status and detail.
     """
-    invalid = caught(native._raise_core, 1, float("nan"), 0)  # noqa: SLF001 - test helper
-    assert invalid.name == "omega"
-    assert invalid.reason
+    invalid = caught(native.raise_core, 1, float("nan"), 0)
+    require(invalid.name == "omega", 'invalid.name == "omega"')
+    require(invalid.reason, "invalid.reason")
     cases = [
         (invalid, 1, Detail(field=b"omega", reason=invalid.reason.encode())),
-        (caught(native._raise_core, 2, 0.25, 0), 2, Detail(set=8, expected_value=0.25)),  # noqa: SLF001
-        (caught(native._raise_core, 3, 0.0, 4), 3, Detail(set=4, index=4)),  # noqa: SLF001
-        (caught(native._raise_core, 4, 0.0, 9), 4, Detail(set=2, found=9)),  # noqa: SLF001
+        (caught(native.raise_core, 2, 0.25, 0), 2, Detail(set=8, expected_value=0.25)),
+        (caught(native.raise_core, 3, 0.0, 4), 3, Detail(set=4, index=4)),
+        (caught(native.raise_core, 4, 0.0, 9), 4, Detail(set=2, found=9)),
     ]
     for error, status, detail in cases:
         reference = dynamics.ERRORS[status](status, detail)
-        assert type(error).__name__ == type(reference).__name__
-        assert vars(error) == vars(reference)
-        assert str(error) == str(reference)
+        require(
+            type(error).__name__ == type(reference).__name__,
+            "type(error).__name__ == type(reference).__name__",
+        )
+        require(vars(error) == vars(reference), "vars(error) == vars(reference)")
+        require(str(error) == str(reference), "str(error) == str(reference)")

@@ -103,7 +103,6 @@ fn core_error(module: &Bound<'_, PyModule>, error: &Error<f64>) -> PyResult<PyEr
 
 /// Raises the exception of a C `status` with the detail strings `name` and `reason`.
 #[pyfunction(pass_module)]
-#[pyo3(name = "_raise_status")]
 fn raise_status(
     module: &Bound<'_, PyModule>,
     status: i32,
@@ -116,7 +115,6 @@ fn raise_status(
 /// Raises the exception of a core error of `kind` (1 to 4): kind 1 is the error of
 /// `Sdof::new(number, 0.05)`, kinds 2 to 4 carry `number` or `count` as their field.
 #[pyfunction(pass_module)]
-#[pyo3(name = "_raise_core")]
 fn raise_core(module: &Bound<'_, PyModule>, kind: i32, number: f64, count: u32) -> PyResult<()> {
     let error = match kind {
         1 => match Sdof::new(number, 0.05) {
