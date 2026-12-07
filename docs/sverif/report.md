@@ -1,7 +1,8 @@
 # SVERIF report: recheck 1 against docs/sverif/dod.md
 
 Fresh oracle points: tests/sverif/generated/fresh_points.tsv (made by tools/sverif/fresh_points.py, mpmath).
-Tests: tests/sverif.rs. `cargo test --offline --test sverif`: 43 passed, 1 ignored (F3); recheck evidence below.
+Tests: tests/sverif.rs. R2-2 core evidence and validation below supersede historical counts.
+The sole ignored F3 test remains assigned to R2-1.
 
 ## Statements
 
@@ -15,7 +16,7 @@ Recheck entries below supersede the historical FIX-3 inventory where stated.
 | D1.2 | yes | G recheck: src/error.rs and src/system.rs have the four variants/public fields and non_exhaustive; src/float.rs seals Float for f32/f64 |
 | D1.3 | yes | G recheck: check_specs.py reports 20 implemented specs, 41 items, all consistent; signature-name scan finds no missing public name |
 | D1.4 | yes | G recheck: all nine spec-only names map via their module field to damping, spectrum, newmark, piecewise, modal or pulse |
-| D1.5 | partial | T recheck: fresh eval compiles eight functions for f32/f64; gate fixture suites cover other APIs, but total-spectrum f32 value evidence is incomplete (F2) |
+| D1.5 | partial | R2-2: independent_total_spectrum_values_f32/f64 now assert numerical values; remaining API-wide precision audit is recorded below. |
 | D1.6 | yes | G recheck: src/lib.rs root exports include every PLAN release-0.1 function; extension items are public through their declared modules |
 | D1.7 | yes | G: `grep -rnE 'todo!\|unimplemented!\|panic!' src/` prints nothing |
 | D1.8 | no | G recheck: extension specs and public functions exist, but PLAN Later still lists them; same scope drift as D6.5 (F2) |
@@ -31,15 +32,15 @@ Recheck entries below supersede the historical FIX-3 inventory where stated.
 | D2.7 | partial | T recheck: d2_7_central_difference_start_value_and_recurrence passes; five fresh independent route-O records still absent (F2) |
 | D2.8 | partial | T recheck: closed-form linear-load tests pass; existing tests/piecewise.rs replays O/X fixtures, but fresh lsim records not supplied (F2) |
 | D2.9 | yes | T: d2_9_piecewise_peak_is_the_maximum_of_exact_u (value only) |
-| D2.10 | partial | T recheck: spectrum identity test passes; existing spectrum fixture replay passes, but five fresh independent route-O records absent (F2) |
+| D2.10 | yes | R2-2: d3_16_independent_endpoint_spectra_f32/f64 replay five independently generated records, periods 0.02, 10 and dt, three damping ratios; O/X numerical assertions and prescribed bounds. |
 | D2.11 | partial | T recheck: four fresh rows for each Rayleigh helper pass both types; requested ten points per function not supplied (F2) |
 | D2.12 | partial | T recheck: four fresh rows per damping estimator pass both types; requested ten points per function not supplied (F2) |
 | D2.13 | partial | T recheck: 24 fresh-system residual/normalization checks pass; independent fresh scipy eigh comparison absent (F2) |
 | D2.14 | yes | T: d2_14_modes_work_length (3 n n accepted, one less gives InvalidInput `work`) |
 | D2.15 | partial | T recheck: participation/completeness passes; requested ten fresh route-O points absent (F2) |
 | D2.16 | partial | T recheck: formula/property checks pass; requested ten fresh route-O points per function absent (F2) |
-| D2.17 | partial | T recheck: 45 rows/eight functions replay in both types; regenerated oracle digits identical, scipy free-response gap/scale <= 7.70253518e-16; full fresh per-function/spec-bound audit absent (F2) |
-| D2.18 | partial | T recheck: extension replay tests run in gate; tests/spectrum_total.rs only checks fixture presence plus one f64 property; full fresh-point audit absent (F2) |
+| D2.17 | partial | R2-2: 198 new precision-specific core rows pass independent O/X replay with measured per-function bound ratios below; remaining fresh-count and bound gaps are enumerated below. |
+| D2.18 | partial | R2-2: independent_total_spectrum_values_f32/f64 replay 45 numerical rows each; remaining extension fresh-point gaps are explicit below. |
 | D3.1 | partial | T recheck: both SVERIF range-end tests pass; full 20-spec range matrix not supplied (F2) |
 | D3.2 | no | T: d3_2_special_values_never_panic_or_give_nan (0, -1, NaN, inf, -inf, subnormal, f64::MAX in each slot of 9 scalar functions). F3: `harmonic_response(f64::MAX, 0.5)` and `cqc_correlation(f64::MAX, 0.5)` return Ok with NaN; test huge_finite_inputs_have_no_nan (ignored) |
 | D3.3 | partial | T recheck: both NaN tests pass for their named functions; this is not a complete public-API input matrix (F2) |
@@ -51,11 +52,11 @@ Recheck entries below supersede the historical FIX-3 inventory where stated.
 | D3.9 | partial | T recheck: critical-damping neighbour property passes; independent fresh O comparison at specified offsets remains absent (F2) |
 | D3.10 | yes | T: time_zero_returns_initial_state_exactly |
 | D3.11 | yes | T: zero_damping_resonance_is_an_error |
-| D3.12 | partial | T recheck: SVERIF tests newmark; piecewise.rs also tests one sample; complete time-history API matrix remains absent (F2) |
-| D3.13 | partial | T recheck: SVERIF tests newmark bad-out/empty-p preservation; complete time-history API error/write matrix remains absent (F2) |
-| D3.14 | partial | T recheck: f32 SRSS extreme scaling passes; corresponding extreme CQC result not checked here (F2) |
-| D3.15 | S | SKIPPED after recheck: existing piecewise replay/property tests do not supply independent O points at omega dt = 1e-8 and 1e8 near critical damping (F2) |
-| D3.16 | partial | T recheck: tests/spectrum.rs fixture replay covers endpoint periods; independent fresh O at T=dt not supplied (F2) |
+| D3.12 | partial | R2-2: d3_12_d3_14_history_edges_and_cqc_both_types checks one-sample u/v/a and spare output for all three base time-history methods; extension matrix remains open. |
+| D3.13 | partial | R2-2: d3_12_d3_14_history_edges_and_cqc_both_types checks empty and short-output errors and unchanged buffers for all three base methods, both types; extensions remain open. |
+| D3.14 | partial | R2-2: d3_12_d3_14_history_edges_and_cqc_both_types adds equal-frequency CQC at 1e30 and 1e-30, both types; omega-square overflow matrix remains open. |
+| D3.15 | yes | R2-2: d3_15_independent_extreme_steps_f32/f64 replay 9 O/X histories per type at omega dt = 1e-8, 0.125, 1e8 and three near-critical zetas; measured method-bound ratios <= 0.25. Large k and serious accuracy limits disclosed below. |
+| D3.16 | yes | R2-2: d3_16_independent_endpoint_spectra_f32/f64 replay 45 O/X rows per type at periods 0.02, 10 and dt; measured method-bound ratios <= 0.580. Large long-period factors disclosed below. |
 | D3.17 | yes | T: d3_17_modes_n1_and_repeated_frequencies |
 | D3.18 | yes | T: d2_13_d3_17_d3_18_d4_5_modes_identities (sign rule in every mode) |
 | D3.19 | yes | T: damping_helpers_reject_bad_inputs |
@@ -108,11 +109,11 @@ Recheck entries below supersede the historical FIX-3 inventory where stated.
 | D6.7 | yes | follow-up: src/lib.rs:21 states consistent units, radians and omega in radians per time |
 | D7.1 | yes | G recheck: base fixture headers name oracle generator/mpmath; formulas.py imports only mpmath, mirror.py only numpy; MANIFEST matches, no crate-produced fixture route |
 | D7.2 | yes | follow-up: python3 -I tools/check_fixtures.py: six files match MANIFEST |
-| D7.3 | partial | G recheck: base fixture success-row k values are powers of two from 16 to 4096; complete test/spec bound audit remains absent (F2) |
+| D7.3 | partial | R2-2: new core rows use per-value powers-of-two k >=16 derived from numpy mirror by the existing 4x rule; other test/spec tolerance gaps remain explicit below. |
 | D7.4 | yes | the only `#[ignore]` of tests/sverif.rs has a reason string; no `#[allow]` was added |
-| D7.5 | partial | follow-up: binding function/type/error gaps mapped below; global core per-error audit remains open |
-| D7.6 | partial | follow-up: binding replay closures compare values/errors, not success alone; total-spectrum Go f32 only counts rows |
-| D7.7 | partial | G recheck: docs/mutants/2-spectrum.md still says 25 uncaught, verified killed pending, zero equivalents; other committed summaries retain incomplete sweeps (F2) |
+| D7.5 | partial | R2-2: core function/type/error evidence map and remaining per-error/precision gaps below; total-spectrum InvalidInput names and buffer preservation now tested in both types. |
+| D7.6 | partial | R2-2: total spectra now have independent numerical assertions in both Rust types; existing presence-only test and Go f32 count-only replay remain identified gaps. |
+| D7.7 | partial | R2-2: committed mutant records reviewed without reading logs or running mutants; unresolved spectrum 25 and incomplete broad sweeps remain explicit below. |
 | D7.8 | yes | follow-up: unchanged tools/gate.sh exited 0; final line GATE GREEN; run-local temp/cache paths below |
 
 ## Findings
@@ -604,3 +605,137 @@ fixture, common helper, dependency or plan path. The only extra file is the
 required work record. Total changes remain below 400 lines outside generated data.
 
 SVERIF: C 2026-12-07 84dfb4d780337c5b12efa60cf338ceaaeaf6dfa3
+
+## R2-2 core independent evidence
+
+This section supersedes earlier statements that D3.15 has no dataset, T=dt has
+no independent replay, and Rust total-spectrum evidence is presence-only.
+Implementation, specs, protected fixtures, PLAN and the ignored F3 test are unchanged.
+
+Given generated affine-load histories, when `d3_15_independent_extreme_steps_f32`
+and `_f64` run in `tests/sverif.rs`, then every u/v/a sample is finite and is
+compared numerically with an independent 60-digit augmented-state exponential.
+The nine histories per type use omega=1, dt=1e-8, 0.125 and 1e8, and zeta=
+1-2^-24, 1 and 1+2^-23. Inputs are rounded separately to the tested type.
+The high-precision particular-solution formula independently agrees with expm
+within 1e-35 of the component scale. scipy `signal.lsim` with first-order hold
+supplies X values for every component, including acceleration from equilibrium.
+
+Given five nonzero deterministic records (17 to 21 samples), when
+`d3_16_independent_endpoint_spectra_f32/f64` and
+`independent_total_spectrum_values_f32/f64` run, then SD/PSV/PSA and SV/SA values
+are compared to independent expm and scipy references. Each function/type has
+45 rows: five records, zeta=0, 0.05 and 1, periods 0.02, 10 and dt=0.01.
+The total-spectrum comparisons assert values, vector lengths, finite results,
+and bounds; they do not call another crate response as their reference.
+
+The generated file retains 45 legacy rows and adds 198 precision-specific rows,
+720 scalar comparisons per route across both types. The seven-column rows carry
+inputs, O values, X values, per-component scales, per-component k and precision.
+The generator calls installed approved packages for values only, reads no package
+source, and does not call the Rust crate. Generation uses mpmath 60 digits;
+Python/numpy/scipy versions are recorded in its header. `--check-existing` checks
+all core input/reference/scale/k/type fields and legacy O inputs/values before
+writing an optional scratch output. The gate consumes committed values and needs
+no oracle packages.
+
+Bounds follow the existing fixture rule, not the exploratory k=16 floor:
+k is the smallest power of two >=4 times the independently computed numpy
+mirror error/(eps*scale), with minimum 16. The initial floor-only replay failed;
+no production change or manually typed reference was used to obtain a pass.
+Piecewise scales are max absolute component over the record times (1+omega*t_i).
+Pseudo-spectrum scales are abs(O)*(1+omega*n*dt). The total-spectrum spec does
+not prescribe a scale formula: these rows explicitly use
+max(abs(O), natural)*(1+omega*n*dt), natural=PGA/omega for SV and PGA for SA.
+This avoids a meaningless relative scale when undamped T=dt gives exactly zero
+sampled velocity. That scale is an explicit verification choice, not an added
+spec requirement. X uses the existing bound plus abs(X-O); generation also
+rejects non-finite X and O/X discrepancies above 1e-6 scale.
+
+| Function | Type | Rows | max error/bound | max k | max error/scale |
+| --- | --- | ---: | ---: | ---: | ---: |
+| piecewise_exact | f32 | 9 | 0.250 | 33554432 | 1.00 |
+| piecewise_exact | f64 | 9 | 0.250 | 2147483648 | 8.00e-8 |
+| response_spectrum | f32 | 45 | 0.580 | 16777216 | 0.301 |
+| response_spectrum | f64 | 45 | 0.225 | 8388608 | 4.18e-10 |
+| response_spectrum_total | f32 | 45 | 0.659 | 4096 | 6.53e-5 |
+| response_spectrum_total | f64 | 45 | 0.253 | 4096 | 1.57e-13 |
+
+**Accuracy finding:** satisfying the method-derived bound does not establish
+useful relative accuracy in the extreme regime. With f32 omega=1, zeta=1,
+dt rounded from 1e-8, initial [0.25,-0.5], and first loads [0.125,-0.75], the
+next computed displacement and velocity are both zero, while the independent
+values remain near 0.25 and -0.5. Long-period f32 pseudo spectra also lose a
+substantial fraction of the response scale. The large k values above disclose
+that limitation. A dependent implementation task must address cancellation and
+regenerate method bounds under owner control if stronger accuracy is required;
+this tests-only row does not repair the method or claim a small fixed-k bound.
+
+### Core function/type/error evidence and limits (D7.3, D7.5, D7.6)
+
+| Function family | Existing numerical proof for both types | Error proof and remaining gap |
+| --- | --- | --- |
+| Sdof constructors, period, damped_omega | tests/system.rs::sdof_rows_f64_and_f32 | Fixture InvalidInput rows and SVERIF constructor checks; exhaustive derived-overflow/range matrix absent |
+| free_response | tests/free.rs::free_response_rows_f64_and_f32, fresh_points_f32/f64 | InvalidInput fixtures; F3 and exhaustive per-scalar/type matrix remain open |
+| harmonic_response, resonance_peak | tests/harmonic.rs numerical fixture replays and fresh_points_f32/f64 | undamped_resonance_and_the_peak_limit; F3 remains open |
+| step, rectangular pulse, ramp | tests/pulse.rs three named rows_f64_and_f32 tests | inputs_are_checked_in_f32_and_f64; full fresh counts/X gaps below |
+| newmark (average/linear) | tests/newmark.rs::replay_average_and_linear_f64_and_f32 | Fixture InvalidInput; new SVERIF both-type empty/short/one-sample checks |
+| central_difference | tests/central.rs::central_difference_rows_f64_and_f32 | inputs_are_checked_in_argument_order and stability_limit_is_two_over_omega check InvalidInput/Unstable; new SVERIF edge checks |
+| piecewise_exact, piecewise_peak | tests/piecewise.rs numerical replays; new extreme histories for exact | input_errors_name_dt_p_and_out and new SVERIF edge checks; independent fresh peak route still absent |
+| response_spectrum | tests/spectrum.rs::response_spectrum_rows_f64_and_f32 and new endpoint tests | input_errors_name_ag_dt_zeta_periods_and_out |
+| four damping estimators | tests/damping.rs::replay_rows_f64_and_f32 and fresh_points_f32/f64 | input_errors_and_argument_order; complete both-type per-argument matrix remains unproved |
+| modes, modes_work_len | tests/modes.rs::replay_modes_and_shear_building_identities; SVERIF work length | input_errors_and_indefinite_mass, validation_order_and_scalar_output_tails; no modes NotConverged witness or proof of impossibility |
+| participation, srss, cqc_correlation, cqc | tests/modal.rs::replay_all_modal_rows | input_errors_and_validation_order; new equal-frequency CQC extreme scaling covers both types; exhaustive overflow matrix remains absent |
+| response_spectrum_total | independent_total_spectrum_values_f32/f64 | total_spectrum_errors_preserve_buffers_both_types checks empty/nonfinite ag, dt, zeta, periods, short work/out and unchanged buffers; argument-pair precedence/nonfinite combinations remain open |
+| extension functions | Existing tests/{damping_matrix,ductility,elastoplastic,energy,modal_frf,modal_history,newmark_mdof,pulse_shapes}.rs numerical replays | NotPositiveDefinite exercised by MDOF fixture replay and NotConverged by ductility errors; complete per-function/type/error and fresh evidence audit still required |
+
+No function above is counted as numerically verified merely because it returns
+Ok. Existing `tests/spectrum_total.rs::includes_fixture_tables` remains a
+presence-only test; the new tests supply independent Rust value coverage.
+Go's f32 count-only total-spectrum check remains a binding continuation.
+Helpers returning counts have length assertions rather than floating oracles.
+No claim is made that every error branch of every extension is covered.
+
+D7.3 remains partial: base shared replay enforces each committed row's k/scale;
+new core k factors follow its generator policy. Legacy fresh tests use a common
+64-epsilon bound, and several property/mutation tests use absolute or relative
+tolerances instead of spec-scaled bounds (for example
+`tests/mutants_2_spectrum.rs::total_spectrum_matches_exact_history` uses 1e-10).
+A dependent tolerance audit must map these assertions to spec scales before a
+repository-wide 'yes' is justified. No existing tolerance was widened here.
+
+### Explicit continuation requirements
+
+The unchanged partial/no table rows retain their earlier named property evidence;
+they do not become independent numerical evidence by association with this work.
+To close the remaining core D2-D4 statements, a dependent verification row needs:
+
+- D2.1-D2.7/D2.11-D2.12: requested fresh constructor/free/harmonic/peak/pulse,
+  Newmark, central and damping counts, including free zeta=1e4 and independent
+  peak scan, pulse lsim, and five method records per case. Current legacy fresh
+  counts remain 14 free, 6 harmonic, 5 peak, 4 step, 4 per damping helper.
+- D2.8/D2.13/D2.15-D2.18: five fresh histories at zeta 0,0.05,1,2; fresh scipy
+  eigh systems; ten independent participation/SRSS/CQC points; five fresh points
+  for every remaining extension operation and per-function/type bound summaries.
+- D3.1-D3.4/D3.7/D3.9/D3.12-D3.14: complete both-type range/NaN/argument-order,
+  overflow and extension-history error matrices; 1000-system/scipy convergence
+  search or a justified non-reachability statement; exact specified critical
+  damping offsets (f32 rounds some to 1). Current 300-system search is unchanged.
+- D4.3-D4.4/D4.9/D4.15-D4.18/D4.21: independent harmonic/half-power scans,
+  independent overshoot/post-pulse comparisons, harmonic-ground spectrum,
+  energy-balance discretization bounds, ductility monotonicity, and full
+  half-sine superposition. D4.11 sign invariance and the literal beta=0 claim in
+  D4.13 still require owner contract reconciliation; no formula is changed here.
+
+### Committed mutant record review (D7.7)
+
+Only committed Markdown summaries were read; no logs or mutant outputs were read,
+and no mutation run was launched. `docs/mutants/1-modes-free.md` records 17 caught,
+4 justified equivalents of the original 21, while the broader 961-mutant sweep
+was interrupted after 36 results. `docs/mutants/3-damping-modal.md` records 4
+caught and 4 justified equivalents in its eight-location filter; its broader
+909-mutant sweep is incomplete. `docs/mutants/2-spectrum.md` still says 25
+previously uncaught and verification pending, with zero equivalent justifications.
+These unresolved records require a dependent mutation verification task to
+identify each survivor/reason and finish the selected sweeps. Passing numerical
+regressions does not close them. F2 and F3 remain open overall.
