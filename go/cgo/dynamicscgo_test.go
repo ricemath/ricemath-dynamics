@@ -577,6 +577,31 @@ func extensionInvoke[T dynamics.Float](r []string, rec map[string][]T, fn any) (
 	panic("unhandled extension " + r[0])
 }
 
+// Given a pulse fixture row, compare both implementations to the bound and to each other.
+func pulseReplay[T dynamics.Float](t *testing.T, r []string, pair [2]any, eps float64) {
+	t.Helper()
+	a := convert[T](must(fixture.Floats(r[3], ",")))
+	sys := &dynamics.Sdof[T]{Omega: a[0], Zeta: a[1]}
+	var previous error
+	for j, fn := range pair {
+		got, e := fn.(func(*dynamics.Sdof[T], T, T) ([2]T, error))(sys, a[2], a[3])
+		if errorKind(e) != r[4] {
+			t.Fatalf("pulse_shapes %s: %v", r[2], e)
+		}
+		if j == 1 && !reflect.DeepEqual(e, previous) {
+			t.Fatalf("pulse error fields: %v / %v", e, previous)
+		}
+		previous = e
+		if e == nil {
+			for i, v := range got {
+				if math.Abs(float64(v)-number(r[5+i])) > number(r[8])*eps*number(r[7]) {
+					t.Fatalf("pulse bound: %s %v", r[2], got)
+				}
+			}
+		}
+	}
+}
+
 // Given extension fixtures, compare both implementations to O/X bounds and compare all typed error fields.
 func extensionReplay[T dynamics.Float](t *testing.T, single bool) {
 	t.Helper()
@@ -592,31 +617,12 @@ func extensionReplay[T dynamics.Float](t *testing.T, single bool) {
 		for _, raw := range table.Rows {
 			r := raw
 			if stem == "energy" {
-				r = append(raw[:1:1], append([]string{"-"}, raw[1:]...)...)
+				r = append([]string{raw[0], "-"}, raw[1:]...)
 			}
 			pair := fs[r[0]]
 			covered[r[0]] = true
 			if stem == "pulse_shapes" {
-				a := convert[T](must(fixture.Floats(r[3], ",")))
-				sys := &dynamics.Sdof[T]{Omega: a[0], Zeta: a[1]}
-				var previous error
-				for j, fn := range pair {
-					got, e := fn.(func(*dynamics.Sdof[T], T, T) ([2]T, error))(sys, a[2], a[3])
-					if errorKind(e) != r[4] {
-						t.Fatalf("%s %s: %v", stem, r[2], e)
-					}
-					if j == 1 && !reflect.DeepEqual(e, previous) {
-						t.Fatalf("pulse error fields: %v / %v", e, previous)
-					}
-					previous = e
-					if e == nil {
-						for i, v := range got {
-							if math.Abs(float64(v)-number(r[5+i])) > number(r[8])*eps*number(r[7]) {
-								t.Fatalf("pulse bound: %s %v", r[2], got)
-							}
-						}
-					}
-				}
+				pulseReplay[T](t, r, pair, eps)
 				continue
 			}
 			x, e := extensionInvoke(r, rec, pair[0])
@@ -662,9 +668,9 @@ func extensionIndependentPoints[T dynamics.Float](t *testing.T, single bool) {
 	for _, omega2 := range []T{7, 19} {
 		for _, w := range []T{0, 0.7, 2.3} {
 			zeta := T(0.13)
-			real := float64(omega2) - float64(w)*float64(w)
+			re := float64(omega2) - float64(w)*float64(w)
 			imaginary := 2 * float64(zeta) * math.Sqrt(float64(omega2)) * float64(w)
-			denom := real*real + imaginary*imaginary
+			denom := re*re + imaginary*imaginary
 			for _, name := range []string{"modal_force_frf", "modal_ground_frf"} {
 				for _, fn := range fs[name] {
 					out := make([][2]T, 2)
@@ -675,7 +681,7 @@ func extensionIndependentPoints[T dynamics.Float](t *testing.T, single bool) {
 					} else {
 						e = fn.(func(dynamics.ModalBasis[T], T, T, [][2]T) error)(dynamics.ModalBasis[T]{Omega2: []T{omega2}, Phi: []T{1}, N: 1, Gamma: []T{1}}, zeta, w, out)
 					}
-					want := [2]float64{real / denom, -imaginary / denom}
+					want := [2]float64{re / denom, -imaginary / denom}
 					if name == "modal_ground_frf" {
 						want[0], want[1] = -want[0], -want[1]
 					}
@@ -691,7 +697,13 @@ func extensionIndependentPoints[T dynamics.Float](t *testing.T, single bool) {
 			}
 		}
 	}
-	// A constant ground acceleration and zero damping have an elementary step response.
+	totalSpectrumStep[T](t, fs, eps)
+	notConvergedPoints[T](t, fs)
+}
+
+// Given a constant ground acceleration and zero damping, compare the elementary step response.
+func totalSpectrumStep[T dynamics.Float](t *testing.T, fs map[string][2]any, eps float64) {
+	t.Helper()
 	for _, fn := range fs["response_spectrum_total"] {
 		period, dt, ground := T(1.7), T(0.013), T(0.8)
 		ag := []T{ground, ground, ground, ground}
@@ -712,6 +724,11 @@ func extensionIndependentPoints[T dynamics.Float](t *testing.T, single bool) {
 			}
 		}
 	}
+}
+
+// Given hardening of 1, the solver must report its typed sweep count.
+func notConvergedPoints[T dynamics.Float](t *testing.T, fs map[string][2]any) {
+	t.Helper()
 	// Hardening=1 cannot reach a ductility of 1000; the solver must report its typed sweep count.
 	for _, c := range []struct{ ag, mu T }{{0, 1}, {1, 1000}} {
 		var previous error
