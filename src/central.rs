@@ -78,6 +78,12 @@ use crate::system::Sdof;
 /// - [`newmark`](fn@crate::newmark): implicit step, unconditionally stable for average acceleration.
 /// - [`piecewise_exact`](crate::piecewise_exact): exact for a load linear between samples.
 /// - [`free_response`](crate::free_response): closed form without a load.
+///
+/// # Units and range
+/// Units: `dt` time; `p` force per unit mass (length/time²); `init` `[length, length/time]`;
+/// `out` rows `[u, v, a]` in length, length/time, length/time².
+/// Range: `dt` finite, > 0 and below the stability limit of `Error::Unstable`; `p` nonempty
+/// and finite; `u0`, `v0` finite; `out.len() >= p.len()`.
 pub fn central_difference<T: Float>(
     sys: &Sdof<T>,
     dt: T,
