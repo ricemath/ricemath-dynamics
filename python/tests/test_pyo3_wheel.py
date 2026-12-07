@@ -7,6 +7,7 @@ docstring. RICEMATH_DYNAMICS_BACKEND names the backend that the run expects (the
 """
 
 import ast
+import importlib
 import inspect
 import json
 import os
@@ -42,8 +43,14 @@ print(json.dumps({
     "backend": d.BACKEND,
     "file": n.__file__,
     "all": sorted(d.__all__),
-    "signatures": {k: str(inspect.signature(getattr(d, k))) for k in d.__all__ if inspect.isfunction(getattr(d, k))},
-    "pyo3": sorted(k for k in d.__all__ if getattr(getattr(d, k), "__wrapped__", None) is getattr(n, k, 0)),
+    "signatures": {
+        k: str(inspect.signature(getattr(d, k)))
+        for k in d.__all__
+        if inspect.isfunction(getattr(d, k))
+    },
+    "pyo3": sorted(
+        k for k in d.__all__ if getattr(getattr(d, k), "__wrapped__", None) is getattr(n, k, 0)
+    ),
     "errors": errors,
     "raised": raised,
 }))
@@ -67,13 +74,13 @@ def test_backend() -> None:
     expected = os.environ.get("RICEMATH_DYNAMICS_BACKEND")
     if expected is None:
         pytest.fail("RICEMATH_DYNAMICS_BACKEND names no expected backend")
-    require(dynamics.BACKEND == expected, f"backend {dynamics.BACKEND}, expected {expected}")
+    require(expected == dynamics.BACKEND, f"backend {dynamics.BACKEND}, expected {expected}")
     if expected == "pyo3":
-        from pyrmdynamics import _native_pyo3  # noqa: PLC0415
+        _native_pyo3 = importlib.import_module("pyrmdynamics._native_pyo3")
 
         require(Path(_native_pyo3.__file__).suffix in {".so", ".pyd"}, "compiled module")
         served = [n for n in dynamics.__all__ if callable(getattr(_native_pyo3, n, None))]
-        require(len(served) >= 2, "pyo3 serves no function")
+        require(len(served) > 1, "pyo3 serves no function")
         for name in served:
             require(getattr(dynamics, name).__wrapped__ is getattr(_native_pyo3, name), name)
 
@@ -92,8 +99,9 @@ def test_switch_keeps_names_signatures_and_errors(tmp_path: Path) -> None:
     shutil.copytree(ROOT / "python" / "pyrmdynamics", package)
     shutil.copy(built, package / "_native_pyo3.abi3.so")
     environment = dict(os.environ, PYTHONPATH=str(tmp_path))
-    output = subprocess.run(  # noqa: S603
-        [sys.executable, "-c", PROBE],
+    (tmp_path / "probe.py").write_text(PROBE, "utf-8")
+    output = subprocess.run(
+        [sys.executable, "probe.py"],
         capture_output=True,
         check=True,
         cwd=tmp_path,
