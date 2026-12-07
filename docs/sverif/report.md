@@ -841,4 +841,13 @@ complete fresh/per-error coverage and unrelated binding/documentation gaps remai
 - Tools: mpmath, numpy and scipy were available to the earlier fresh-point generator; no statement marked SKIPPED because of a missing tool was found to change status in this row.
 - Open statements are grouped for follow-up rows SVERIF-FIX-R3-1 to R3-4 in docs/sverif/followups.md.
 
+## SVERIF-FIX-R3-3: public documentation
+
+- D6.1 (units and range): each of the 43 public functions/methods now has a `# Units and range` section with `Units:` and `Range:` lines; the ranges restate the checks the code makes, in argument order. `MdofMatrices` and `ModalBasis` and their fields state units and finite/shape domains. Proof: `tests/fn_docs.rs::every_public_function_documents_units_range_and_an_example` and `public_types_document_units_range_and_an_example`. Status: partial: `Float` associated items, `VERSION` and attached per-item citations are not changed here.
+- D6.3 (examples): `newmark_mdof_work_len` has an executable example; `Sdof`, `Error`, `ModalBasis` and `MdofMatrices` have item examples. `cargo test --doc`: 49 passed. Fields, enum variants, `Float` items and `VERSION` still have no item-local example: partial.
+- D6.6: `NotPositiveDefinite` now names the `newmark_mdof` mass and effective-stiffness pivots: yes.
+- D6.5 and D1.8: README has the section "Scope: release 0.1 and the shipped extensions". It names each shipped extension function outside the PLAN.md 0.1 scope list, and says the stale PLAN "Later" entries stay for owner reconciliation (PLAN.md is not edited). Proof: `tests/fn_docs.rs::readme_scope_names_the_shipped_extension_api`. Status: partial until the owner reconciles PLAN.md.
+- D6.2 (calculation-policy sentence) and D5.17 (surface names/order): unchanged; owner decisions, as listed in the reconciliation list above.
+- No formula, fixture or numerical code changed. F2 stays open.
+
 SVERIF: B 2026-12-07 41e2055264c486fc935694af63430a0d0716445f
