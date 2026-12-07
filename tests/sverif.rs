@@ -136,7 +136,13 @@ fn fresh_points_ten_per_function() {
     }
     assert_eq!(by_zeta.len(), 8);
     assert!(by_zeta.values().all(|&n| n >= 10), "{by_zeta:?}");
-    assert_eq!(by_zeta.keys().map(|&b| f64::from_bits(b)).fold(0.0, f64::max), 1e4);
+    assert_eq!(
+        by_zeta
+            .keys()
+            .map(|&b| f64::from_bits(b))
+            .fold(0.0, f64::max),
+        1e4
+    );
 }
 
 fn scan_rows(name: &str) -> Vec<(Vec<f64>, Vec<f64>)> {
@@ -152,7 +158,10 @@ fn scan_rows(name: &str) -> Vec<(Vec<f64>, Vec<f64>)> {
 
 fn near(got: f64, want: f64, bound: f64, what: &str) {
     let err = (got - want).abs();
-    assert!(err <= bound, "{what}: got {got} want {want} err {err} bound {bound}");
+    assert!(
+        err <= bound,
+        "{what}: got {got} want {want} err {err} bound {bound}"
+    );
 }
 
 /// D4.3: a golden-section scan of the amplitude agrees with resonance_peak.
@@ -164,7 +173,12 @@ fn independent_scans<T: Float>() {
     for (a, v) in scan_rows("scan_peak") {
         let got = resonance_peak(t(a[0])).unwrap();
         near(got[0].to_f64(), v[0], 64.0 * eps * v[0], "D4.3 peak ratio");
-        near(got[1].to_f64(), v[1], 64.0 * eps * v[1], "D4.3 peak amplitude");
+        near(
+            got[1].to_f64(),
+            v[1],
+            64.0 * eps * v[1],
+            "D4.3 peak amplitude",
+        );
     }
     for (a, v) in scan_rows("scan_step") {
         let (w, z) = (a[0], a[1]);
@@ -172,13 +186,23 @@ fn independent_scans<T: Float>() {
         // The scale of spec/free.yaml with u0 = -1, v0 = 0.
         let base = 1.0 + w * v[0];
         near(got[0].to_f64(), v[1], 64.0 * eps * base, "D4.4 overshoot");
-        near(got[1].to_f64(), 0.0, 64.0 * eps * base * (w + 2.0 * z * w), "D4.4 velocity at the peak");
+        near(
+            got[1].to_f64(),
+            0.0,
+            64.0 * eps * base * (w + 2.0 * z * w),
+            "D4.4 velocity at the peak",
+        );
         assert!(v[1] > 1.0, "D4.4 an underdamped step overshoots");
     }
     let col = if T::EPSILON.to_f64() > 1e-10 { 3 } else { 2 };
     for (a, v) in scan_rows("scan_half_power") {
         let got = zeta_from_half_power(t(v[0]), t(v[1])).unwrap().to_f64();
-        near(got, v[col], 64.0 * eps * v[col] + T::MIN_POSITIVE.to_f64(), "D4.9 half power");
+        near(
+            got,
+            v[col],
+            64.0 * eps * v[col] + T::MIN_POSITIVE.to_f64(),
+            "D4.9 half power",
+        );
         // The scanned points give back the damping of the scan within the f64 rounding of r1, r2.
         near(v[2], a[0], 1e-12 * a[0] / (v[1] - v[0]), "D4.9 scan zeta");
     }
