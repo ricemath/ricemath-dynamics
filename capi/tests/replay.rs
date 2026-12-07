@@ -537,8 +537,8 @@ macro_rules! extensions {
                 rm_dynamics_modal_damping_matrix, rm_dynamics_modal_damping_matrix_f32, |o, d, f| f(m.as_ptr(), phi.as_ptr(), w2.as_ptr(), z.as_ptr(), 1, [0.0; 1].as_mut_ptr(), o, d));
             compare!("modal_damping_ratios", 1, { let mut out = [0.0; 1]; damping::modal_damping_ratios(&c, &phi, &w2, 1, &mut out).map(|()| out.to_vec()) },
                 rm_dynamics_modal_damping_ratios, rm_dynamics_modal_damping_ratios_f32, |o, d, f| f(c.as_ptr(), phi.as_ptr(), w2.as_ptr(), 1, o, d));
-            compare!("newmark_bilinear", 16, { let mut out = [[0.0; 4]; 4]; nm::newmark_bilinear(&sys, 0.1, 0.05, dt, &p, &mut out).map(|()| out.into_iter().flatten().collect()) },
-                rm_dynamics_newmark_bilinear, rm_dynamics_newmark_bilinear_f32, |o, d, f| f(&cs, 0.1, 0.05, dt, p.as_ptr(), p.len(), o.cast(), d));
+            compare!("newmark_bilinear", 16, { let mut out = [[0.0; 4]; 4]; nm::newmark_bilinear(&sys, 0.01, 0.05, dt, &p, &mut out).map(|()| out.into_iter().flatten().collect()) },
+                rm_dynamics_newmark_bilinear, rm_dynamics_newmark_bilinear_f32, |o, d, f| f(&cs, 0.01, 0.05, dt, p.as_ptr(), p.len(), o.cast(), d));
             compare!("newmark_mdof", 12, { let mut out = [0.0; 12]; nm::newmark_mdof(nm::MdofMatrices { m: &m, c: &c, k: &k }, 1, dt, &p, [&[0.0], &[0.0]], &mut [0.0; 4], &mut out).map(|()| out.to_vec()) },
                 rm_dynamics_newmark_mdof, rm_dynamics_newmark_mdof_f32, |o, d, f| f(m.as_ptr(), c.as_ptr(), k.as_ptr(), 1, dt, p.as_ptr(), p.len(), [0.0].as_ptr(), [0.0].as_ptr(), [0.0; 4].as_mut_ptr(), o, d));
             compare!("energy_history", 16, { let mut out = [[0.0; 4]; 4]; pw::energy_history(&sys, dt, &p, &mut out).map(|()| out.into_iter().flatten().collect()) },
