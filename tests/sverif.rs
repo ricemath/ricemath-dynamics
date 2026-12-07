@@ -1299,6 +1299,9 @@ fn overflow_outcome<T: Float>(r: Result<Vec<T>, Error<T>>) -> Result<bool, &'sta
     }
 }
 
+/// One named call result of the omega-square overflow matrix.
+type Call<T> = (&'static str, Result<Vec<T>, Error<T>>);
+
 fn omega_square_overflow<T: Float>(omegas: &[f64]) -> Vec<(String, Result<bool, &'static str>)> {
     let mut seen = Vec::new();
     for &w in omegas {
@@ -1315,7 +1318,7 @@ fn omega_square_overflow<T: Float>(omegas: &[f64]) -> Vec<(String, Result<bool, 
         let hist = |r: Result<(), Error<T>>, out: [[T; 3]; 3]| {
             r.map(|()| out.iter().flatten().copied().collect::<Vec<T>>())
         };
-        let mut calls: Vec<(&str, Result<Vec<T>, Error<T>>)> = Vec::new();
+        let mut calls: Vec<Call<T>> = Vec::new();
         calls.push((
             "free_response t=0",
             free_response(&sys, T::ONE, -T::ONE, T::ZERO).map(|a| a.to_vec()),
