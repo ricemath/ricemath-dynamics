@@ -127,6 +127,10 @@ pub fn step_response<T: Float>(sys: &Sdof<T>, t: T) -> Result<[T; 2], Error<T>> 
 /// - [`ramp_step_response`]: a load that rises linearly and stays.
 /// - [`crate::free_response`]: the motion after the pulse, from any state.
 /// - [`crate::piecewise_exact`]: any sampled load, linear between samples.
+///
+/// # Units and range
+/// Units: `td`, `t` time; the result `[u/ust, v/ust]` is dimensionless and 1/time (per unit
+/// static deflection `ust`). Range: `td` finite and > 0; `t` finite and >= 0.
 pub fn rectangular_pulse_response<T: Float>(
     sys: &Sdof<T>,
     td: T,
@@ -181,6 +185,10 @@ pub fn rectangular_pulse_response<T: Float>(
 /// - [`step_response`]: the load applied at once.
 /// - [`rectangular_pulse_response`]: a sudden load removed at `td`.
 /// - [`crate::piecewise_exact`]: any sampled load, linear between samples.
+///
+/// # Units and range
+/// Units: `tr`, `t` time; the result `[u/ust, v/ust]` is dimensionless and 1/time (per unit
+/// static deflection `ust`). Range: `tr` finite and > 0; `t` finite and >= 0.
 pub fn ramp_step_response<T: Float>(sys: &Sdof<T>, tr: T, t: T) -> Result<[T; 2], Error<T>> {
     check_positive("tr", tr)?;
     check_nonnegative("t", t)?;
@@ -248,6 +256,10 @@ fn half_sine_forced<T: Float>(sys: &Sdof<T>, td: T, t: T) -> Result<[T; 2], Erro
 ///
 /// - [`triangular_pulse_response`]: a symmetric triangular pulse.
 /// - [`rectangular_pulse_response`]: a constant load that ends.
+///
+/// # Units and range
+/// Units: `td`, `t` time; the result `[u/ust, v/ust]` is dimensionless and 1/time (per unit
+/// static deflection `ust`). Range: `td` finite and > 0; `t` finite and >= 0.
 pub fn half_sine_pulse_response<T: Float>(sys: &Sdof<T>, td: T, t: T) -> Result<[T; 2], Error<T>> {
     check_positive("td", td)?;
     check_nonnegative("t", t)?;
@@ -289,6 +301,10 @@ pub fn half_sine_pulse_response<T: Float>(sys: &Sdof<T>, td: T, t: T) -> Result<
 ///
 /// - [`half_sine_pulse_response`]: a half-sine pulse.
 /// - [`ramp_step_response`]: the rising half, held.
+///
+/// # Units and range
+/// Units: `td`, `t` time; the result `[u/ust, v/ust]` is dimensionless and 1/time (per unit
+/// static deflection `ust`). Range: `td` finite and > 0; `t` finite and >= 0.
 pub fn triangular_pulse_response<T: Float>(sys: &Sdof<T>, td: T, t: T) -> Result<[T; 2], Error<T>> {
     check_positive("td", td)?;
     check_nonnegative("t", t)?;
