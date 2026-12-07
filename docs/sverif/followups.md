@@ -62,10 +62,10 @@ KEY_TAIL: SVERIF-FIX-R2-6-PUBLIC-DOCS
 TITLE: Dynamics SVERIF R2: reconcile public documentation and verification limits
 SIZE: m
 DEPENDS_ON: none
-TEXT: F2 documentation part D1.8, D5.17, D6.1-D6.3, D6.5-D6.6. Follow the existing per-item inventory, document adapter conventions and keep unread citations honest. D6.2 requests a calculation policy not established by PLAN; do not adopt a different arithmetic policy to satisfy wording. The task plan is immutable: record its stale Later entries and request owner reconciliation rather than editing PLAN.md. Preserve the Perl/error-replay and mutation gaps in the report until numerical evidence closes them. No ignored test is enabled here.
+TEXT: F2 documentation part D1.8, D5.17, D6.1-D6.3, D6.5-D6.6. Follow the existing per-item inventory, document adapter conventions and keep unread citations honest. D6.2 requests a calculation policy not established by PLAN; do not adopt a different arithmetic policy to satisfy wording. The task plan is immutable: record its stale Later entries for owner reconciliation. Preserve the Perl/error-replay and mutation gaps in the report until numerical evidence closes them. No ignored test is enabled here.
 Files it may change: src/ rustdoc comments only, README.md, docs/sverif/report.md, docs/c-api.md, docs/wasm.md, docs/go.md, docs/python.md, docs/perl.md.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
 1. Given the public-item gap inventory, when cargo test --doc and tests/fn_docs.rs run, then added units/ranges/examples compile and unread sources have no invented locator; numerical code is unchanged.
 2. Given existing adapter names/order, when binding guides and docs/sverif/report.md are read, then layouts and conventions are accurate and literal D5.17 differences are recorded rather than silently renamed.
-3. Given the shipped extension API and immutable plan, when README.md and crate docs are compared with public signatures, then actual scope is stated and the remaining owner decisions on PLAN/D6.2 are explicit.
+3. Given the shipped extension API and immutable plan, when README.md and crate docs are compared with public signatures, then actual scope is stated and the remaining owner decisions on PLAN/D6.2 and the D4.11/D4.13/D4.15 contract differences are explicit.
