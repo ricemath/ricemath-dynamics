@@ -303,7 +303,8 @@ def main() -> None:
         col.identification()
         extra = core_rows()
     if opt.check_existing:
-        stored = [line for line in (ROOT / "tests/sverif/generated/fresh_points.tsv").read_text().splitlines()
+        committed = ROOT / "tests/sverif/generated/fresh_points.tsv"
+        stored = [line for line in committed.read_text().splitlines()
                   if not line.startswith("#") and len(line.split("\t")) == 7]
         if stored != extra:
             message = "regenerated core oracle/X/scales/bounds differ from committed rows"
