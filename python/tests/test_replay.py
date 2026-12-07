@@ -387,7 +387,8 @@ def test_declaration_inventory() -> None:
         and isinstance(node.value, ast.Name)
     }
     require(
-        set(declarations) == set(CALLS), f"Stub inventory differs: {set(CALLS) ^ set(declarations)}"
+        set(declarations) == set(CALLS),
+        f"Stub inventory differs: {set(CALLS) ^ set(declarations)}",
     )
     twins = {name + "_f32": name for name in declarations}
     require(aliases == twins, f"Incorrect precision aliases: {aliases.keys() ^ twins.keys()}")
@@ -430,4 +431,95 @@ def test_real_not_converged(suffix: str) -> None:
         "Unexpected numeric detail fields",
     )
     public_function("srss" + suffix)([5.0, 12.0])
-    require(error.found == 0 and error.status == 4, "Later call changed saved native error")
+    require(
+        error.found == 0 and error.status == dynamics.ErrorKind.NOT_CONVERGED,
+        "Later call changed saved native error",
+    )
+
+
+def close_values(actual: object, expected: tuple | list, suffix: str) -> None:
+    """Compare independent formulas with a precision-scaled bound, including zeros."""
+    require(isinstance(actual, (tuple, list)), f"Expected a flat result: {actual!r}")
+    require(len(actual) == len(expected), f"Result extent: {len(actual)} != {len(expected)}")
+    epsilon = 2.0 ** (-23 if suffix else -52)
+    scale = max(1.0, *(abs(value) for value in expected))
+    for index, (found, wanted) in enumerate(zip(actual, expected, strict=True)):
+        require(
+            math.isfinite(found) and abs(found - wanted) <= 128 * epsilon * scale,
+            f"{suffix or 'f64'} component {index}: {found} != {wanted}",
+        )
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+@pytest.mark.parametrize("time", [0.1875, 0.8125])
+def test_independent_free_and_harmonic(suffix: str, time: float) -> None:
+    """Given fresh binary-exact inputs, when called, then match closed forms in both precisions."""
+    omega, u0, v0 = 3.25, 0.375, -0.625
+    angle = omega * time
+    u = u0 * math.cos(angle) + v0 / omega * math.sin(angle)
+    v = v0 * math.cos(angle) - omega * u0 * math.sin(angle)
+    close_values(
+        public_function("free_response" + suffix)(dynamics.Sdof(omega, 0.0), u0, v0, time),
+        (u, v, -omega * omega * u),
+        suffix,
+    )
+    zeta, ratio = 0.1875, 1.375
+    # Complex dynamic stiffness gives displacement, velocity, acceleration and transmission.
+    transfer = 1 / complex(1 - ratio**2, 2 * zeta * ratio)
+    close_values(
+        public_function("harmonic_response" + suffix)(zeta, ratio),
+        (
+            abs(transfer),
+            -math.atan2(transfer.imag, transfer.real),
+            ratio * abs(transfer),
+            ratio**2 * abs(transfer),
+            abs((1 + 2j * zeta * ratio) * transfer),
+        ),
+        suffix,
+    )
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+def test_independent_modal_values(suffix: str) -> None:
+    """Given uncoupled unequal masses, when modes and damping run, then match analytic matrices."""
+    m, k = [4.0, 0.0, 0.0, 1.0], [9.0, 0.0, 0.0, 25.0]
+    omega2, phi, work = [0.0] * 2, [0.0] * 4, [0.0] * 12
+    result = public_function("modes" + suffix)(k, m, 2, omega2, phi, work)
+    require(result is None, "modes must write caller buffers")
+    close_values(omega2, [2.25, 25.0], suffix)
+    close_values(phi, [0.5, 0.0, 0.0, 1.0], suffix)
+    c = [0.0] * 4
+    public_function("rayleigh_damping_matrix" + suffix)(0.125, 0.0625, m, k, 2, c)
+    expected_c = [0.125 * mass + 0.0625 * stiff for mass, stiff in zip(m, k, strict=True)]
+    close_values(c, expected_c, suffix)
+    damping = [0.0] * 2
+    public_function("modal_damping_ratios" + suffix)(c, phi, omega2, 2, damping)
+    expected_zeta = [(0.125 / w + 0.0625 * w) / 2 for w in (1.5, 5.0)]
+    close_values(damping, expected_zeta, suffix)
+    public_function("modal_damping_matrix" + suffix)(m, phi, omega2, expected_zeta, 2, work, c)
+    close_values(c, expected_c, suffix)
+    close_values(
+        public_function("participation" + suffix)(m, 2, [0.5, 0.0], [1.0, 1.0]),
+        (2.0, 4.0),
+        suffix,
+    )
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+@pytest.mark.parametrize("name", ["newmark", "central_difference", "piecewise_exact"])
+def test_independent_equilibrium_history(name: str, suffix: str) -> None:
+    """Given equilibrium, when integrating, then flat rows preserve displacement and tails."""
+    # Nonzero damping, initial displacement and constant load give exactly zero acceleration.
+    values = {
+        "sys": dynamics.Sdof(2.5, 0.125),
+        "dt": 0.0625,
+        "p": [3.125] * 9,
+        "init": [0.5, 0.0],
+        "gamma": 0.5,
+        "beta": 0.25,
+        "out": [71.0] * 29,
+    }
+    function = public_function(name + suffix)
+    result = function(**{key: values[key] for key in inspect.signature(function).parameters})
+    require(result is None, f"{name} must return None")
+    close_values(values["out"], [0.5, 0.0, 0.0] * 9 + [71.0, 71.0], suffix)
