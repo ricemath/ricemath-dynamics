@@ -92,7 +92,7 @@ omissions keep F2 open.
 | D5.5 | partial | R3-2 recheck: capi/tests/replay.rs::extension_boundary_f64/_f32 compare the 16 extension C exports with core bits; five short rows/type still skipped (F2) |
 | D5.6 | partial | follow-up: 38 operations exposed for both types; generic call replayed, only three convenience members replayed |
 | D5.7 | partial | follow-up: STATUS matches required constants; only OK and native kinds 1–3 replayed |
-| D5.8 | S | follow-up: fixture transport parity checked; five fresh oracle points/function not supplied |
+| D5.8 | partial | Recheck 3 (was S): wasm/tests/replay.mjs replays at least five fresh O rows of tests/sverif/generated/fresh_points.tsv for free_response, harmonic_response and resonance_peak in f64 and f32 (bound 64 eps scale + min normal); the other Wasm functions have no fresh points (F2) |
 | D5.9 | yes | follow-up: pure Go API/replay adapters cover f32/f64 operations; helpers are counts |
 | D5.10 | yes | follow-up: go/errors.go and go/dynamics_test.go::TestErrors cover four typed errors and errors.Is; NotConverged is synthetic there |
 | D5.11 | partial | R3-2 recheck: go/cgo TestExtensionFixtureAgreement replays spectrum_total in f32 and f64; TestExtensionIndependentPointsAndNotConverged adds fresh FRF and step points; ten fresh points per function still absent (F2) |
