@@ -347,3 +347,239 @@ func TestExtensionWorkspaceParity(t *testing.T) {
   if got, want := NewmarkMdofWorkLen(n), dynamics.NewmarkMdofWorkLen(n); got != want { t.Errorf("n=%d: %d != %d", n, got, want) }
  }
 }
+
+func mdofCompute[T dynamics.Float](a []T, fn any) ([]T, error) {
+ NewmarkMdof := fn.(func(dynamics.dynamics.MdofMatrices[T], int, T, []T, [2][]T, []T, []T) error)
+	n, w, o := int(a[0]), int(a[2]), int(a[3])
+	inputs, tail := [6][]T{}, a[10:]
+	for i := range inputs {
+		size := int(a[i+4])
+		inputs[i], tail = tail[:size], tail[size:]
+	}
+	m, c, k, u, v, p := inputs[0], inputs[1], inputs[2], inputs[3], inputs[4], inputs[5]
+	work, out := make([]T, w), make([]T, o)
+	for i := range work {
+		work[i] = 1
+	}
+	for i := range out {
+		out[i] = 1
+	}
+	err := NewmarkMdof(dynamics.MdofMatrices[T]{m, c, k}, n, a[1], p, [2][]T{u, v}, work, out)
+	for _, x := range work[min(len(work), NewmarkMdofWorkLen(n)):] {
+		demand(x == 1, "work tail")
+	}
+	for i, x := range out {
+		demand((err == nil && i < 3*len(p)) || x == 1, "output preservation")
+	}
+	return out, err
+}
+
+func bilinearCompute[T dynamics.Float](a []T, short bool, fn any) ([]T, error) {
+ NewmarkBilinear := fn.(func(*dynamics.Sdof[T], T, T, T, []T, [][4]T) error)
+	s, err := dynamics.NewSdof(a[0], a[1])
+	if err != nil {
+		return nil, err
+	}
+	n := len(a) - 5
+	out := make([][4]T, n+1-selectValue(2, 0, short))
+	for i := range out {
+		out[i] = [4]T{123, 123, 123, 123}
+	}
+	err = NewmarkBilinear(s, a[2], a[3], a[4], a[5:], out)
+	flat := make([]T, 0, 4*len(out))
+	for i, row := range out {
+		if err != nil || i >= n {
+			demand(row == [4]T{123, 123, 123, 123}, "bilinear output preservation")
+		}
+		flat = append(flat, row[:]...)
+	}
+	return flat, err
+}
+
+func modalFrfRow[T dynamics.Float](f []string, fn any) ([]T, error) {
+ ModalForceFrf, _ := fn.(func([]T, []T, int, T, []T, T, [][2]T) error)
+ ModalGroundFrf, _ := fn.(func(dynamics.dynamics.ModalBasis[T], T, T, [][2]T) error)
+	a := convert[T](must(fixture.Floats(f[3], ",")))
+	n := int(number(strings.Split(f[3], ",")[0]))
+	m := max(n, 1)
+	e, phi, g, force := a[3:3+m], a[3+m:3+m+m*m], a[3+m+m*m:3+2*m+m*m], a[3+2*m+m*m:]
+	if f[2] == "short_e" {
+		e = e[:0]
+	}
+	if f[2] == "short_phi" {
+		phi = phi[:0]
+	}
+	if f[2] == "short_load" {
+		force = force[:0]
+	}
+	out := make([][2]T, selectValue(0, n+1, f[2] == "short_out"))
+	for i := range out {
+		out[i] = [2]T{1, 1}
+	}
+	var err error
+	if f[0] == "modal_force_frf" {
+		err = ModalForceFrf(e, phi, n, a[1], force, a[2], out)
+	} else {
+		err = ModalGroundFrf(dynamics.ModalBasis[T]{e, phi, n, g}, a[1], a[2], out)
+	}
+	if err != nil {
+		for _, v := range out {
+			demand(v == [2]T{1, 1}, "error changed output")
+		}
+		return nil, err
+	}
+	demand(out[n] == [2]T{1, 1}, "FRF output tail")
+	flat := make([]T, 2*n)
+	for i := 0; i < n; i++ {
+		copy(flat[2*i:], out[i][:])
+	}
+	return flat, nil
+}
+
+func modalHistoryRow[T dynamics.Float](f []string, fn any) ([]T, error) {
+ ModalTimeHistory := fn.(func(dynamics.dynamics.ModalBasis[T], T, []T, T, int, [][3]T, []T) error)
+	raw := must(fixture.Floats(f[3], ","))
+	a := convert[T](raw)
+	n, dof, samples := int(raw[0]), int(raw[1]), int(raw[4])
+	m := 1
+	for m*(m+2) != len(a)-5 {
+		m++
+	}
+	cut := func(name string, n int) int { return n - selectValue(1, 0, f[2] == "short_"+name) }
+	e, phi, g := a[5:5+m], a[5+m:5+m+m*m], a[5+m+m*m:]
+	b := dynamics.ModalBasis[T]{e[:cut("omega2", m)], phi[:cut("phi", m*m)], n, g[:cut("gamma", m)]}
+	var ag []T
+	for _, r := range must(fixture.Read("../../tests/fixtures/records.tsv")).Rows {
+		if r[0] == f[4] {
+			ag = convert[T](must(fixture.Floats(r[1], ",")))
+		}
+	}
+	ag = ag[:samples]
+	if f[2] == "nan_ag" {
+		ag[1] = T(math.NaN())
+	}
+	work := make([][3]T, cut("work", max(samples, 1)))
+	out := make([]T, cut("out", max(samples, 1)))
+	err := ModalTimeHistory(b, a[2], ag, a[3], dof, work, out)
+	return out, err
+}
+
+func energyCase[T dynamics.Float](r []string, records map[string][]T, fn any) ([]T, error) {
+ EnergyHistory, _ := fn.(func(*dynamics.Sdof[T], T, []T, [][4]T) error)
+ InputEnergySpectrum, _ := fn.(func([]T, T, T, []T, [][2]T) error)
+	a := convert[T](must(fixture.Floats(r[2], ",")))
+	nIndex := selectValue(3, 2, r[0] == "energy_history")
+	n := int(a[nIndex])
+	ag := append([]T{}, records[r[3]][:n]...)
+	if r[1] == "nan_ag" {
+		ag[1] = T(math.NaN())
+	}
+	short := selectValue(1, 0, r[1] == "short_out")
+	if r[0] == "energy_history" {
+		s, e := dynamics.NewSdof(a[0], a[1])
+		if e != nil {
+			return nil, e
+		}
+		out := make([][4]T, max(0, n-short))
+		e = EnergyHistory(s, a[2], ag, out)
+		flat := make([]T, 0, 4*len(out))
+		for _, row := range out {
+			flat = append(flat, row[:]...)
+		}
+		return flat, e
+	}
+	out := make([][2]T, max(0, len(a)-3-short))
+	e := InputEnergySpectrum(ag, a[1], a[0], a[3:], out)
+	flat := make([]T, 0, 2*len(out))
+	for _, row := range out {
+		flat = append(flat, row[:]...)
+	}
+	return flat, e
+}
+
+func dampingMatrixCall[T dynamics.Float](name string, a [][]T, n int, w, c []T, fn any) error {
+	switch name {
+	case "rayleigh_damping_matrix", "rayleigh":
+		return fn.(func(T, T, []T, []T, int, []T) error)(a[0][0], a[0][1], a[1], a[2], n, c)
+	case "modal_damping_matrix", "modal":
+		return fn.(func([]T, []T, []T, []T, int, []T, []T) error)(a[1], a[3], a[4], a[5], n, w, c)
+	default:
+		return fn.(func([]T, []T, []T, int, []T) error)(a[6], a[3], a[4], n, c)
+	}
+}
+
+func convert[T dynamics.Float](raw []float64) []T { out:=make([]T,len(raw)); for i,x:=range raw { out[i]=T(x) }; return out }
+func selectValue[T any](a,b T, yes bool) T { if yes { return a }; return b }
+func demand(ok bool, why string) { if !ok { panic(why) } }
+
+func extensionInvoke[T dynamics.Float](r []string, rec map[string][]T, fn any) ([]T,error) {
+ a:=convert[T](must(fixture.Floats(r[3],",")))
+ switch r[0] {
+ case "newmark_mdof": return mdofCompute(a,fn)
+ case "newmark_bilinear": return bilinearCompute(a,r[2]=="short_out",fn)
+ case "modal_force_frf", "modal_ground_frf": return modalFrfRow[T](r,fn)
+ case "modal_time_history": return modalHistoryRow[T](r,fn)
+ case "energy_history", "input_energy_spectrum": return energyCase[T](append(r[:1:1],r[2:]...),rec,fn)
+ case "rayleigh_damping_matrix", "modal_damping_matrix", "modal_damping_ratios":
+  groups:=strings.Split(r[3],";"); inputs:=make([][]T,len(groups))
+  for i,g:=range groups { inputs[i]=convert[T](must(fixture.Floats(g,","))) }
+  n:=int(number(r[2])); out,work:=make([]T,max(1,n*n)),make([]T,max(1,n*n))
+  return out,dampingMatrixCall(r[0],inputs,n,work,out,fn)
+ case "response_spectrum_total":
+  ag:=rec[r[4]]; out:=make([][2]T,1)
+  e:=fn.(func([]T,T,T,[]T,[][3]T,[][2]T) error)(ag,a[0],a[1],[]T{a[2]},make([][3]T,len(ag)),out)
+  return out[0][:],e
+ case "ductility_demand", "yield_strength_for_ductility", "constant_ductility_spectrum":
+  ag:=a[5:len(a)-1]; work:=make([][4]T,len(ag))
+  if r[0]=="constant_ductility_spectrum" {
+   out:=make([][3]T,1)
+   e:=fn.(func([]T,T,T,T,T,[]T,[][4]T,[][3]T) error)(ag,a[4],a[1],a[2],a[3],[]T{a[0]},work,out)
+   return out[0][:],e
+  }
+  sys:= &dynamics.Sdof[T]{Omega:a[0],Zeta:a[1]}
+  param:=a[2]; if r[0]=="ductility_demand" { param=a[len(a)-1] }
+  v,e:=fn.(func(*dynamics.Sdof[T],T,T,T,[]T,[][4]T)(T,error))(sys,param,a[3],a[4],ag,work)
+  return []T{v},e
+ }
+ panic("unhandled extension "+r[0])
+}
+
+// Given extension fixtures, compare both implementations to O/X bounds and compare all typed error fields.
+func extensionReplay[T dynamics.Float](t *testing.T, single bool) {
+ t.Helper()
+ fs:=functions[T](single); rec:=map[string][]T{}
+ for name,r:=range records() { rec[name]=convert[T](r) }
+ eps:=selectValue(0x1p-23,0x1p-52,single)
+ covered:=map[string]bool{}
+ for _,stem:=range []string{"damping_matrix","elastoplastic","newmark_mdof","energy","modal_frf","modal_history","spectrum_total","ductility","pulse_shapes"} {
+  table:=must(fixture.Read("../../tests/data/"+stem+selectValue("_f32.tsv",".tsv",single)))
+  for _,raw:=range table.Rows {
+   r:=raw
+   if stem=="energy" { r=append(raw[:1:1],append([]string{"-"},raw[1:]...)...) }
+   pair:=fs[r[0]]; covered[r[0]]=true
+   if stem=="pulse_shapes" {
+    a:=convert[T](must(fixture.Floats(r[3],",")))
+    sys:= &dynamics.Sdof[T]{Omega:a[0],Zeta:a[1]}
+    var previous error
+    for j,fn:=range pair {
+     got,e:=fn.(func(*dynamics.Sdof[T],T,T)([2]T,error))(sys,a[2],a[3])
+     if errorKind(e)!=r[4] { t.Fatalf("%s %s: %v",stem,r[2],e) }
+     if j==1 && !reflect.DeepEqual(e,previous) { t.Fatalf("pulse error fields: %v / %v",e,previous) };previous=e
+     if e==nil { for i,v:=range got { if math.Abs(float64(v)-number(r[5+i]))>number(r[8])*eps*number(r[7]) { t.Fatalf("pulse bound: %s %v",r[2],got) } } }
+    };continue
+   }
+   x,e:=extensionInvoke(r,rec,pair[0]); y,ce:=extensionInvoke(r,rec,pair[1])
+   want:=r[6]; if strings.HasPrefix(want,"NotPositiveDefinite:") { want="NotPositiveDefinite" }
+   if errorKind(e)!=want || errorKind(ce)!=want || !reflect.DeepEqual(e,ce) { t.Fatalf("%s %s: Go=%v C=%v want=%s",stem,r[2],e,ce,r[6]) }
+   if e!=nil { continue }
+   i:=int(number(r[5])); o,bound:=number(r[7]),number(r[9])*eps*number(r[8])
+   for _,v:=range []T{x[i],y[i]} {
+    if math.Abs(float64(v)-o)>bound { t.Fatalf("%s %s index=%d got=%g oracle=%g bound=%g",stem,r[2],i,v,o,bound) }
+    // Ductility X values are demands at the solved strength, not strength values.
+    if r[10]!="-" && stem!="ductility" && math.Abs(float64(v)-number(r[10]))>bound+math.Abs(number(r[10])-o) { t.Fatalf("%s X bound",stem) }
+   }
+  }
+ }
+ if len(covered)!=16 { t.Fatalf("covered %d extensions, want 16",len(covered)) }
+}
+func TestExtensionFixtureAgreement(t *testing.T) { extensionReplay[float64](t,false); extensionReplay[float32](t,true) }

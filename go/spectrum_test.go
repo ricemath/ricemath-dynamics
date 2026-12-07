@@ -241,20 +241,20 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 
 // Given total-spectrum rows, evaluate both precisions against the O and X route bounds.
 func spectrumTotalReplay[T Float](t *testing.T) {
- t.Helper()
- rows := dataRows[T](t, "spectrum_total", "function,method,case,args,record,index,error,o,scale,k,x")
- require(t, len(rows) > 0)
- records := piecewiseRecords[T]()
- for _, row := range rows {
-  a := convert[T](must(fixture.Floats(row[3], ",")))
-  ag := records[row[4]]
-  out := make([][2]T, 1)
-  require(t, ResponseSpectrumTotal(ag, a[0], a[1], []T{a[2]}, make([][3]T, len(ag)), out) == nil)
-  got := out[0][int(number(row[5]))]
-  require(t, withinBound(got, number(row[7]), number(row[8]), number(row[9])), row, out)
-  if row[10] != "-" {
-   bound := number(row[9])*float64(epsilon[T]())*number(row[8])
-   require(t, math.Abs(float64(got)-number(row[10])) <= bound+math.Abs(number(row[10])-number(row[7])), row, out)
-  }
- }
+	t.Helper()
+	rows := dataRows[T](t, "spectrum_total", "function,method,case,args,record,index,error,o,scale,k,x")
+	require(t, len(rows) > 0)
+	records := piecewiseRecords[T]()
+	for _, row := range rows {
+		a := convert[T](must(fixture.Floats(row[3], ",")))
+		ag := records[row[4]]
+		out := make([][2]T, 1)
+		require(t, ResponseSpectrumTotal(ag, a[0], a[1], []T{a[2]}, make([][3]T, len(ag)), out) == nil)
+		got := out[0][int(number(row[5]))]
+		require(t, withinBound(got, number(row[7]), number(row[8]), number(row[9])), row, out)
+		if row[10] != "-" {
+			bound := number(row[9]) * float64(epsilon[T]()) * number(row[8])
+			require(t, math.Abs(float64(got)-number(row[10])) <= bound+math.Abs(number(row[10])-number(row[7])), row, out)
+		}
+	}
 }
