@@ -55,9 +55,9 @@ func TestFreeResponseEnergyContinuityAndBranches(t *testing.T) {
 		}
 	}
 	for _, z := range []float64{0, 0.5, 2} {
-		s, edge := &Sdof[float64]{1, z}, 0.25/math.Sqrt(math.Abs(1-z*z))
-		a, b := transition(s, edge*(1-1e-12))
-		c, d := transition(s, edge*(1+1e-12))
+		sz, edge := &Sdof[float64]{1, z}, 0.25/math.Sqrt(math.Abs(1-z*z))
+		a, b := transition(sz, edge*(1-1e-12))
+		c, d := transition(sz, edge*(1+1e-12))
 		require(t, !(math.Abs(a-c) >= 1e-12 || math.Abs(b-d) >= 1e-12), z, a, b, c, d)
 	}
 	o := must(FreeResponse(&Sdof[float32]{3, 1}, 2, 0, 0))
