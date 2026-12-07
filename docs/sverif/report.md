@@ -44,7 +44,7 @@ omissions keep F2 open.
 | D2.17 | partial | R2-2: 198 new precision-specific core rows pass independent O/X replay with measured per-function bound ratios below; remaining fresh-count and bound gaps are enumerated below. |
 | D2.18 | partial | R2-2: independent_total_spectrum_values_f32/f64 replay 45 numerical rows each; remaining extension fresh-point gaps are explicit below. |
 | D3.1 | partial | T recheck: both SVERIF range-end tests pass; full 20-spec range matrix not supplied (F2) |
-| D3.2 | no | T: d3_2_special_values_never_panic_or_give_nan (0, -1, NaN, inf, -inf, subnormal, f64::MAX in each slot of 9 scalar functions). F3: `harmonic_response(f64::MAX, 0.5)` and `cqc_correlation(f64::MAX, 0.5)` return Ok with NaN; test huge_finite_inputs_have_no_nan (ignored) |
+| D3.2 | yes | T recheck 2: d3_2_special_values_never_panic_or_give_nan and huge_finite_inputs_have_no_nan both pass without ignore; F3 closed |
 | D3.3 | partial | T recheck: both NaN tests pass for their named functions; this is not a complete public-API input matrix (F2) |
 | D3.4 | yes | T: first_bad_argument_is_named |
 | D3.5 | yes | T: central_difference_stability_boundary |
@@ -121,8 +121,8 @@ omissions keep F2 open.
 ## Findings
 
 - F1, CLOSED (was grade C), D3.20: `subnormal_omega_is_rejected` passes for f64 and f32; `constructors_at_the_ends` passes. `Sdof::new` now returns `InvalidInput` naming `omega` for subnormal omega. The regression was already enabled by the fix row.
-- F2, OPEN, grade B: all remaining S, partial and no entries other than D3.2 in the table. FIX-2 added useful property checks; FIX-3 inventoried binding/doc gaps. Neither supplies the complete independent fresh-point, binding/error, documentation or mutation evidence of the DoD. Recheck commands and the surviving limits are below. Follow-ups R2-2 through R2-6 divide this work.
-- F3, OPEN, grade C, D3.2: `huge_finite_inputs_have_no_nan` still fails when explicitly run with `--ignored --exact`. Its diagnostic now shows both results: harmonic `[0, pi/2, 0, 0, NaN]` and correlation `[NaN]`. The test keeps its ignore reason naming F3; numerical code is unchanged. Follow-up R2-1.
+- F2, OPEN, grade B: all remaining S, partial and no entries other than D3.2 in the table. FIX-2 added useful property checks; FIX-3 inventoried binding/doc gaps. Neither supplies the complete independent fresh-point, binding/error, documentation or mutation evidence of the DoD. Recheck commands and the surviving limits are below. Follow-ups R2-2 through R2-6 divide this work. Recheck 2: still open, grade B; see the section SVERIF recheck 2.
+- F3, CLOSED (was grade C), D3.2: recheck 2 ran `cargo test --offline --test sverif`: 52 passed, 0 failed, 0 ignored. `huge_finite_inputs_have_no_nan` has no `#[ignore]` and passes, so the huge-input NaN is gone (fix row DYN-SVERIF-FIX-R2-1-HARMONIC-MODAL).
 
 ## Tools that were missing
 
@@ -833,3 +833,12 @@ complete fresh/per-error coverage and unrelated binding/documentation gaps remai
 - D5.17: literal name/order differences between surfaces are recorded, not renamed.
 - Perl/error-replay and mutation gaps remain until numerical evidence closes them; no ignored test was enabled.
 - Unread sources (`read: none`) have no invented locator.
+
+## SVERIF recheck 2
+
+- Command: `cargo test --offline --test sverif`: 52 passed, 0 failed, 0 ignored. No test is ignored now; no finding keeps an ignored test.
+- F1 and F3 are closed with the evidence above. F2 stays open at grade B: the statements listed as partial, no or S in the table keep their status; this row added no independent evidence for them and changed no code.
+- Tools: mpmath, numpy and scipy were available to the earlier fresh-point generator; no statement marked SKIPPED because of a missing tool was found to change status in this row.
+- Open statements are grouped for follow-up rows SVERIF-FIX-R3-1 to R3-4 in docs/sverif/followups.md.
+
+SVERIF: B 2026-12-07 41e2055264c486fc935694af63430a0d0716445f
