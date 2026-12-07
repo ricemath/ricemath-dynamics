@@ -88,6 +88,12 @@ use crate::{Error, Float, Sdof, piecewise_exact};
 /// - [`modes`](fn@crate::modes): the mode shapes to give as `phi`.
 /// - [`srss`]: combines peak modal responses of well separated modes.
 /// - [`cqc`]: the combination with correlation between modes.
+///
+/// # Units and range
+/// Units: `m` mass; `iota` dimensionless; `gamma` is 1/(unit of `phi`); `m_eff` is mass.
+/// With mass-normalized `phi` (1/sqrt(mass)), `gamma` is sqrt(mass).
+/// Range: `n >= 1` with `n*n` representable; `m` `n*n` finite values; `phi`, `iota` `n` finite
+/// values; `phi^T M phi > 0`.
 pub fn participation<T: Float>(
     m: &[T],
     n: usize,
@@ -169,6 +175,11 @@ fn response_scale<T: Float>(r: &[T]) -> Result<T, Error<T>> {
 /// # See also
 /// - [`cqc`]: includes the correlation between modes.
 /// - [`participation`]: the factor and effective mass of each mode.
+///
+/// # Units and range
+/// Units: the result has the unit of `r` (one quantity in one unit).
+/// Range: `r` nonempty, each value finite and of either sign; the result is finite and >= 0
+/// unless the true sum overflows the type.
 pub fn srss<T: Float>(r: &[T]) -> Result<T, Error<T>> {
     let big = response_scale(r)?;
     if big == T::ZERO {
@@ -204,6 +215,11 @@ pub fn srss<T: Float>(r: &[T]) -> Result<T, Error<T>> {
 /// # See also
 /// - [`cqc`]: applies this coefficient to every pair of modes.
 /// - [`srss`]: the combination that takes the modes as uncorrelated.
+///
+/// # Units and range
+/// Units: `beta`, `zeta` and the returned coefficient are dimensionless.
+/// Range: `beta` and `zeta` finite and > 0; the coefficient is finite, > 0 and equals 1 at
+/// `beta = 1`.
 pub fn cqc_correlation<T: Float>(beta: T, zeta: T) -> Result<T, Error<T>> {
     check_positive("beta", beta)?;
     check_positive("zeta", zeta)?;
@@ -256,6 +272,12 @@ fn correlation<T: Float>(beta: T, zeta: T) -> T {
 /// - [`srss`]: the combination without correlation.
 /// - [`cqc_correlation`]: the coefficient of one pair of modes.
 /// - [`participation`]: the factor and effective mass of each mode.
+///
+/// # Units and range
+/// Units: the result has the unit of `r`; `omega` radians/time (only ratios are used);
+/// `zeta` dimensionless.
+/// Range: `r` nonempty and finite; `omega` the length of `r`, each finite and > 0; `zeta`
+/// finite and > 0; the result is >= 0.
 pub fn cqc<T: Float>(r: &[T], omega: &[T], zeta: T) -> Result<T, Error<T>> {
     let big = response_scale(r)?;
     if omega.len() != r.len() {
@@ -435,6 +457,11 @@ fn prefix<'a, T: Float>(
 /// ```
 /// # See also
 /// [`modal_ground_frf`], [`crate::harmonic_response`].
+/// # Units and range
+/// Units: `w` radians/time; `omega2` radians²/time²; `phi` 1/sqrt(mass); `force` force;
+/// `zeta` dimensionless; each `out` pair `[re, im]` is displacement (length).
+/// Range: `n >= 1`; `omega2` `n` finite values > 0; `phi` `n*n` finite values; `force` `n`
+/// finite values; `zeta`, `w` finite and >= 0, not at an undamped resonance; `out` `n` pairs.
 pub fn modal_force_frf<T: Float>(
     omega2: &[T],
     phi: &[T],
@@ -467,6 +494,11 @@ pub fn modal_force_frf<T: Float>(
 /// ```
 /// # See also
 /// [`modal_force_frf`], [`modal_time_history`].
+/// # Units and range
+/// Units: `w` radians/time; `zeta` dimensionless; each `out` pair `[re, im]` is relative
+/// displacement per unit ground acceleration (time²). Basis units: see [`ModalBasis`].
+/// Range: `basis.n >= 1`; `omega2` finite and > 0; `phi`, `gamma` finite; `zeta`, `w` finite
+/// and >= 0, not at an undamped resonance; `out` has `basis.n` pairs.
 pub fn modal_ground_frf<T: Float>(
     basis: ModalBasis<'_, T>,
     zeta: T,
