@@ -146,7 +146,7 @@ The Perl binding `Math::RiceMath::Dynamics` uses FFI::Platypus and the C library
 
 ## Python
 
-The repository package `ricemath_dynamics` uses standard-library ctypes to call the C library in f64 and f32; it is not published and has no wheel.
+The PyPI package is `pyrmdynamics` (`pip install pyrmdynamics`, `import pyrmdynamics`): a platform wheel that holds the C library and calls it in f64 and f32 with standard-library ctypes.
 See [docs/python.md](docs/python.md) for setup, the API, thread rules and a checked example.
 
 ## Citations and licence

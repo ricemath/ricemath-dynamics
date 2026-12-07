@@ -2,9 +2,26 @@
 
 ## Status
 
-The repository package `ricemath_dynamics` is not published. No wheel is built or
-provided. It uses the native C library from this checkout; it does not compile
-Rust at import time. The package has no third-party runtime dependency.
+The Python package is `pyrmdynamics` (folder `python/pyrmdynamics/`). It is built as
+a platform wheel (`py3-none-<platform>`) that holds the C library of `capi/` in
+`pyrmdynamics/_lib/`; it does not compile Rust at import time. The package has no
+third-party runtime dependency.
+
+## Install
+
+```sh
+pip install pyrmdynamics
+```
+
+```python
+import pyrmdynamics
+```
+
+To build the wheel from this checkout (cargo is required):
+
+```sh
+python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels python
+```
 
 ## Why ctypes
 
@@ -22,21 +39,22 @@ nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-dynamics-ca
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-By default the loader looks in `target/release/` for
-`libricemath_dynamics_capi.so` on Linux, `libricemath_dynamics_capi.dylib` on macOS,
-or `ricemath_dynamics_capi.dll` on Windows. Set `RICEMATH_DYNAMICS_LIB` to the
-shared library's path to override that location (it does not replace `PYTHONPATH`):
+The loader looks for `libricemath_dynamics_capi.so` on Linux,
+`libricemath_dynamics_capi.dylib` on macOS, or `ricemath_dynamics_capi.dll` on
+Windows, in this order: the path in `RICEMATH_DYNAMICS_LIB` (when set, it is the
+only candidate), then `_lib/` next to `_native.py` (an installed wheel), then
+`target/release/` of the checkout. `RICEMATH_DYNAMICS_LIB` does not replace `PYTHONPATH`:
 
 ```sh
 PYTHONPATH=python RICEMATH_DYNAMICS_LIB=/absolute/path/libricemath_dynamics_capi.so python3 python/examples/example.py
 ```
 
 Use the matching platform's library. A missing or unloadable library raises
-`LibraryNotFoundError` with the requested and repository paths.
+`LibraryNotFoundError` with the requested, wheel and repository paths.
 
 ## API
 
-Import with `import ricemath_dynamics as dynamics`. Unsuffixed numerical functions
+Import with `import pyrmdynamics as dynamics`. Unsuffixed numerical functions
 use f64. Each `_f32` function rounds inputs and computes in f32, then returns Python
 floats representing the f32 values exactly. The C column below omits the common
 `rm_dynamics_` prefix. C functions have the same precision suffix, except the

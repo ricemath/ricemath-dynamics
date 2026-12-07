@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import ricemath_dynamics as dynamics
+import pyrmdynamics as dynamics
 
 from .test_replay import require
 

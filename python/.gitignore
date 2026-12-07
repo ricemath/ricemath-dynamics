@@ -1,0 +1,3 @@
+# Output of an in-tree wheel build (setup.py).
+build/
+*.egg-info/

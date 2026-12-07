@@ -323,6 +323,39 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-dynamics-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python RICEMATH_DYNAMICS_LIB="$PWD/target/release/libricemath_dynamics_capi.so" RICEMATH_DYNAMICS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q python/tests
 
+step "Python: wheel build, install and replay"
+if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
+  rm -rf target/wheels target/wheel-venv target/wheel-run
+  python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python/
+  shopt -s nullglob
+  wheels=(target/wheels/*.whl)
+  shopt -u nullglob
+  [ "${#wheels[@]}" -eq 1 ] || fail "wheel: expected exactly one wheel, found ${#wheels[@]}"
+  wheel_file=${wheels[0]}
+  case "${wheel_file##*/}" in
+    *-any.whl) fail "wheel: $wheel_file is not a platform wheel" ;;
+    pyrmdynamics-0.1.0-py3-none-*.whl) ;;
+    *) fail "wheel: unexpected name $wheel_file" ;;
+  esac
+  python3 -I -m zipfile -l "$wheel_file" | grep -q 'pyrmdynamics/_lib/[^ ]*ricemath_dynamics_capi' \
+    || fail "wheel: $wheel_file holds no pyrmdynamics/_lib/ C library"
+  cmp -s LICENSE-MIT python/LICENSE-MIT || fail "python/LICENSE-MIT differs from LICENSE-MIT"
+  cmp -s LICENSE-APACHE python/LICENSE-APACHE || fail "python/LICENSE-APACHE differs from LICENSE-APACHE"
+  python3 -m venv --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install --no-deps --no-index --quiet "$wheel_file"
+  mkdir -p target/wheel-run
+  (
+    cd target/wheel-run
+    venv_python="$OLDPWD/target/wheel-venv/bin/python"
+    env -u RICEMATH_DYNAMICS_LIB -u PYTHONPATH "$venv_python" -c \
+      'import pathlib, sys, pyrmdynamics; p = pathlib.Path(pyrmdynamics.__file__).resolve(); sys.exit(0 if pathlib.Path(sys.prefix).resolve() in p.parents else f"pyrmdynamics loaded from {p}")'
+    env -u RICEMATH_DYNAMICS_LIB -u PYTHONPATH RICEMATH_DYNAMICS_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+      "$venv_python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir . "$OLDPWD/python/tests/test_replay.py"
+  )
+else
+  echo "SKIPPED: setuptools or wheel is not installed"
+fi
+
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort)
 step "Perl: perl -c and podchecker (perl/)"
 for f in $PERL_FILES; do

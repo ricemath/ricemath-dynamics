@@ -104,16 +104,33 @@ PROTOTYPES.update(
 
 
 def load() -> ct.CDLL:
-    """Load the explicit environment path, or the repository release library."""
+    """Load the environment path, else the wheel's `_lib/` library, else the repository one.
+
+    An explicit `RICEMATH_DYNAMICS_LIB` is the only candidate when it is set.
+    """
     suffix = {"darwin": ".dylib", "win32": ".dll"}.get(sys.platform, ".so")
     filename = ("" if sys.platform == "win32" else "lib") + "ricemath_dynamics_capi" + suffix
-    fallback = Path(__file__).resolve().parents[2] / "target" / "release" / filename
+    here = Path(__file__).resolve().parent
+    bundled = here / "_lib" / filename
+    fallback = here.parent.parent / "target" / "release" / filename
     requested = os.environ.get("RICEMATH_DYNAMICS_LIB")
-    try:
-        library = ct.CDLL(str(Path(requested).resolve() if requested else fallback))
-    except OSError as error:
-        message = f"RICEMATH_DYNAMICS_LIB={requested!r}; repository library: {fallback}: {error}"
-        raise LibraryNotFoundError(message) from error
+    if requested:
+        candidates = [Path(requested).resolve()]
+    else:
+        candidates = [path for path in (bundled, fallback) if path.is_file()] or [fallback]
+    errors = []
+    for candidate in candidates:
+        try:
+            library = ct.CDLL(str(candidate))
+            break
+        except OSError as error:
+            errors.append(f"{candidate}: {error}")
+    else:
+        message = (
+            f"RICEMATH_DYNAMICS_LIB={requested!r}; wheel library: {bundled}; "
+            f"repository library: {fallback}: {'; '.join(errors)}"
+        )
+        raise LibraryNotFoundError(message)
     for name, (result, arguments) in PROTOTYPES.items():
         function = getattr(library, "rm_dynamics_" + name)
         function.restype, function.argtypes = result, arguments
@@ -164,7 +181,7 @@ for kind, name in enumerate(
     ERRORS[kind] = type(
         name,
         (DynamicsError, ValueError if kind in (1, 5) else ArithmeticError),
-        {"__module__": "ricemath_dynamics", "__doc__": f"Native {name} failure."},
+        {"__module__": "pyrmdynamics", "__doc__": f"Native {name} failure."},
     )
 globals().update({error.__name__: error for error in ERRORS.values()})
 

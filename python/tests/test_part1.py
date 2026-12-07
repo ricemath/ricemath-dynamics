@@ -1,8 +1,8 @@
 # Copyright (C) 2026 Kevin J. Rice
 """Check the ctypes package against independent native Rust results."""
 
+import pyrmdynamics as dynamics
 import pytest
-import ricemath_dynamics as dynamics
 
 
 def test_version() -> None:
