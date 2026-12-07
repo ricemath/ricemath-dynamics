@@ -655,16 +655,7 @@ macro_rules! fresh_boundary {
                 };
                 assert_eq!(status, 0, "{line}");
                 assert_eq!(detail, filled(0));
-                let mut scales = vec![want.iter().fold(0.0_f64, |a, b| a.max(b.abs())); want.len()];
-                if name == "free_response" {
-                    let (w, z) = (args[0], args[1]);
-                    let base = (args[2].abs() + args[3].abs() / w) * (1.0 + w * args[4]);
-                    scales = vec![
-                        base,
-                        base * (w + 2.0 * z * w),
-                        base * (w * w + 2.0 * z * w * w),
-                    ];
-                }
+                let scales = fresh_scales(name, &args, &want);
                 // Given independent O values, require the documented 64 eps scale
                 // bound plus min-normal, for every component and both precisions.
                 for ((got, want), scale) in out.iter().zip(want).zip(scales) {
@@ -691,3 +682,17 @@ fn scales_len(name: &str) -> usize {
 }
 fresh_boundary!(fresh_oracle_boundary_f64, f64);
 fresh_boundary!(fresh_oracle_boundary_f32, f32);
+
+fn fresh_scales(name: &str, args: &[f64], want: &[f64]) -> Vec<f64> {
+    if name == "free_response" {
+        let (w, z) = (args[0], args[1]);
+        let base = (args[2].abs() + args[3].abs() / w) * (1.0 + w * args[4]);
+        vec![
+            base,
+            base * (w + 2.0 * z * w),
+            base * (w * w + 2.0 * z * w * w),
+        ]
+    } else {
+        vec![want.iter().fold(0.0_f64, |a, b| a.max(b.abs())); want.len()]
+    }
+}
