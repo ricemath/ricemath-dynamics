@@ -43,7 +43,7 @@ const DETAIL_REASON = 80;
  * Result fields: null for a list (Float64Array), a name for one number, an array of names for a frozen object.
  * @type {ReadonlyArray<readonly [string, string, string, (string | string[] | null)]>}
  */
-const TABLE = [
+const TABLE = /** @type {Array<[string, string, string, (string | string[] | null)]>} */ ([
   ['freeResponse', 'free_response', 'omega zeta u0 v0 t', ['u', 'v', 'a']],
   ['centralDifference', 'central_difference', 'omega zeta dt u0 v0 p', null],
   ['rayleighCoefficients', 'rayleigh_coefficients', 'omegaI omegaJ zetaI zetaJ', ['a0', 'a1']],
@@ -82,7 +82,23 @@ const TABLE = [
   ['ductilityDemand', 'ductility_demand', 'omega zeta yieldForce hardening dt ag', 'mu'],
   ['yieldStrengthForDuctility', 'yield_strength_for_ductility', 'omega zeta mu hardening dt ag', 'yieldForce'],
   ['constantDuctilitySpectrum', 'constant_ductility_spectrum', 'dt zeta mu hardening count periods ag', null],
-].map(([member, name, args, result]) => Object.freeze([member, name, args, result]));
+]).map(([member, name, args, result]) => Object.freeze(/** @type {const} */ ([member, name, args, result])));
+
+/**
+ * Exports of the module that this wrapper uses.
+ * @typedef {object} Exports
+ * @property {WebAssembly.Memory} memory
+ * @property {(status: number) => number} rm_dynamics_wasm_status_name
+ * @property {(count: number) => number} rm_dynamics_wasm_args
+ * @property {() => number} rm_dynamics_wasm_error_ptr
+ * @property {() => number} rm_dynamics_wasm_result_len
+ * @property {() => number} rm_dynamics_wasm_result_ptr
+ * @property {() => number} rm_dynamics_wasm_function_count
+ * @property {(index: number) => number} rm_dynamics_wasm_function_name
+ * @property {() => number} rm_dynamics_wasm_version
+ * @property {(number: number) => number} rm_dynamics_wasm_call
+ * @property {(number: number) => number} rm_dynamics_wasm_call_f32
+ */
 
 /**
  * Reads a zero-terminated UTF-8 text.
@@ -99,17 +115,27 @@ function text(memory, at, max = 4096) {
 
 /**
  * Makes one precision object over a call export.
- * @param {WebAssembly.Exports} ex
- * @param {string} callName
+ * @param {Exports} ex
+ * @param {'rm_dynamics_wasm_call' | 'rm_dynamics_wasm_call_f32'} callName
  * @param {string[]} names
  */
 function precision(ex, callName, names) {
   const call = ex[callName];
   const memory = ex.memory;
+  /**
+   * @param {number} status
+   * @param {string} input
+   * @param {string} reason
+   * @param {number} [full]
+   */
   const fail = (status, input, reason, full) => {
     const code = text(memory, ex.rm_dynamics_wasm_status_name(status));
     return new DynamicsError(status, code, input, reason, full);
   };
+  /**
+   * @param {ArrayLike<any>} values
+   * @returns {number[]}
+   */
   const flat = (values) => {
     const out = [];
     for (const v of Array.from(values)) {
@@ -119,6 +145,11 @@ function precision(ex, callName, names) {
     }
     return out;
   };
+  /**
+   * @param {string} name
+   * @param {ArrayLike<any>} args
+   * @returns {Float64Array}
+   */
   const invoke = (name, args) => {
     const number = names.indexOf(name);
     if (number < 0) throw new DynamicsError(STATUS.BAD_CALL, 'bad_call', '', `unknown function name: ${name}`);
@@ -142,6 +173,7 @@ function precision(ex, callName, names) {
     const result = ex.rm_dynamics_wasm_result_ptr();
     return Float64Array.from(new Float64Array(memory.buffer, result, len));
   };
+  /** @type {Record<string, (...args: any[]) => any>} */
   const api = {
     /**
      * @param {string} name Function name.
@@ -152,7 +184,7 @@ function precision(ex, callName, names) {
   };
   for (const row of TABLE) {
     const [member, name, , shape] = row;
-    api[member] = (...args) => {
+    api[member] = (/** @type {any[]} */ ...args) => {
       const out = invoke(name, args);
       if (shape === null) return out;
       if (typeof shape === 'string') return out[0];
@@ -171,7 +203,7 @@ export async function load(source) {
     ? new Uint8Array(source.buffer, source.byteOffset, source.byteLength) : source;
   const module = bytes instanceof WebAssembly.Module ? bytes : await WebAssembly.compile(bytes);
   const instance = await WebAssembly.instantiate(module, {});
-  const ex = instance.exports;
+  const ex = /** @type {Exports} */ (/** @type {unknown} */ (instance.exports));
   const functionNames = [];
   const count = ex.rm_dynamics_wasm_function_count();
   for (let i = 0; i < count; i += 1) functionNames.push(text(ex.memory, ex.rm_dynamics_wasm_function_name(i), 128));
