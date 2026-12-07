@@ -121,9 +121,9 @@ omissions keep F2 open.
 ## Findings
 
 - F1, CLOSED (was grade C), D3.20: `subnormal_omega_is_rejected` passes for f64 and f32; `constructors_at_the_ends` passes. `Sdof::new` now returns `InvalidInput` naming `omega` for subnormal omega. The regression was already enabled by the fix row.
-- F2, OPEN, grade B: all remaining S, partial and no entries other than D3.2 in the table. FIX-2 added useful property checks; FIX-3 inventoried binding/doc gaps. Neither supplies the complete independent fresh-point, binding/error, documentation or mutation evidence of the DoD. Recheck commands and the surviving limits are below. Follow-ups R2-2 through R2-6 divide this work. Recheck 2: still open, grade B; see the section SVERIF recheck 2.
+- F2, OPEN, grade B: all remaining S, partial and no entries other than D3.2 in the table. FIX-2 added useful property checks; FIX-3 inventoried binding/doc gaps. Neither supplies the complete independent fresh-point, binding/error, documentation or mutation evidence of the DoD. Recheck commands and the surviving limits are below. Follow-ups R2-2 through R2-6 divide this work. Recheck 2: still open, grade B; see the section SVERIF recheck 2. Recheck 3: still open, grade B. The R3 rows moved D2.2-D2.4, D2.11, D2.12, D4.3, D4.4, D4.9, D5.3, D5.12 and D6.6 to yes or added evidence, and D5.8 from S to partial, but the partial and no rows of the table remain; see the section SVERIF recheck 3.
 - F3, CLOSED (was grade C), D3.2: recheck 2 ran `cargo test --offline --test sverif`: 52 passed, 0 failed, 0 ignored. `huge_finite_inputs_have_no_nan` has no `#[ignore]` and passes, so the huge-input NaN is gone (fix row DYN-SVERIF-FIX-R2-1-HARMONIC-MODAL).
-- F4, OPEN, grade C, D3.14 (R3-4): when `omega * omega` overflows (f32 omega 1e20 and 3e38; f64 omega 1e160 and 1e300), `newmark`, `central_difference` with a stable small `dt`, `piecewise_exact`, `piecewise_peak` and `response_spectrum` return `Ok` with values that are not finite, in both types. Their docs state no such limit and no error. `tests/sverif.rs::d3_14_omega_square_overflow_both_types` pins these 19 outcomes (list `F4_NONFINITE`); `d3_14_omega_square_overflow_strict` states the DoD and is ignored until a source row adds an error or a finite result. This row may change tests only, so no source was changed.
+- F4, OPEN, grade C, D3.14 (R3-4): when `omega * omega` overflows (f32 omega 1e20 and 3e38; f64 omega 1e160 and 1e300), `newmark`, `central_difference` with a stable small `dt`, `piecewise_exact`, `piecewise_peak` and `response_spectrum` return `Ok` with values that are not finite, in both types. Their docs state no such limit and no error. `tests/sverif.rs::d3_14_omega_square_overflow_both_types` pins these 19 outcomes (list `F4_NONFINITE`); `d3_14_omega_square_overflow_strict` states the DoD and is ignored until a source row adds an error or a finite result. This row may change tests only, so no source was changed. Recheck 3: still open, grade C. `cargo test --offline --test sverif -- --include-ignored` gives 56 passed and 1 failed: `d3_14_omega_square_overflow_strict` panics with the same 19 non-finite `Ok` results (f32 omega 1e20 and 3e38, f64 omega 1e160 and 1e300). No fix row changed the source, so the test keeps its `#[ignore]`.
 
 ## Tools that were missing
 
@@ -939,3 +939,32 @@ tolerances) and D7.6 (Go f32 count-only replay) have no new evidence here. F2 st
 - Extensions: Go calls the 16 extension functions through both the Go port and cgo, and the MDOF work
   helper through TestExtensionWorkspaceParity. Python replays the 17 extension twins against the native
   result stream (test_fixture_rows_replay, test_every_function_covered).
+
+## SVERIF recheck 3
+
+Scope: docs/sverif/report.md and docs/sverif/followups.md only. No source, test, tool or
+fixture changed. Base: the commit named in the last line (after the R3-1 to R3-4 merges).
+
+- Command: `cargo test --offline --test sverif`: 56 passed, 0 failed, 1 ignored. The
+  ignored test is `d3_14_omega_square_overflow_strict` (finding F4).
+- Command: `cargo test --offline --test sverif -- --include-ignored`: 56 passed, 1 failed.
+  The strict test panics at tests/sverif.rs:1540 with 19 non-finite `Ok` results, the same
+  19 cells as the R3-4 matrix. F4 stays open at grade C, and its test stays ignored.
+- F2 stays open at grade B. The R3 rows added evidence (R3-1 fresh points and scans, R3-2
+  binding replay, R3-3 documentation, R3-4 error matrix and mutant groups), and the table
+  rows above show the result. Each statement still marked partial or no keeps that status.
+- SKIPPED retry: D5.8 was the only statement marked S. Recheck: wasm/tests/replay.mjs
+  replays fresh O rows for three functions in both types, so D5.8 is now partial, not S.
+- Oracle retry: the interpreter of this session has mpmath 1.3.0, numpy 2.3.5 and scipy
+  1.16.3. `python3 -I tools/sverif/fresh_points.py --check-existing --upstream-src .` stops
+  with "regenerated core oracle/X/scales/bounds differ from committed rows" before it writes
+  anything. These 7-column rows hold the scipy lsim value and the per-value k derived with
+  numpy, so the difference can come from the library versions. A run with the approved oracle
+  interpreter (mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1) was not permitted in this session.
+  Status: SKIPPED. The committed rows are unchanged and `fresh_points_f32/f64` pass on them.
+  A follow-up row must repeat the check with the approved interpreter.
+- Code that is wrong is not fixed in this row (F4 needs a source row).
+- Grade: C, the lowest grade of the open findings (F2 B, F4 C). Follow-up rows
+  SVERIF-FIX-R4-1 to R4-5 are in docs/sverif/followups.md.
+
+SVERIF: C 2026-12-07 66beda42a6c4478bd671459810b250f69e230cc0
