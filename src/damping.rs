@@ -210,6 +210,11 @@ pub fn zeta_from_half_power<T: Float>(f1: T, f2: T) -> Result<T, Error<T>> {
 /// ```
 /// # See also
 /// - [`modal_damping_matrix`]: related damping helper.
+/// # Units and range
+/// Units: `a0` 1/time, `a1` time; with `m` in mass and `k` in force/length, `c` is in
+/// force·time/length (per unit mass inputs give 1/time).
+/// Range: `n >= 1` with `n*n` representable in `usize`; `a0`, `a1` and every used entry finite;
+/// `m`, `k` and `c` hold at least `n*n` entries.
 pub fn rayleigh_damping_matrix<T: Float>(
     a0: T,
     a1: T,
@@ -241,6 +246,11 @@ pub fn rayleigh_damping_matrix<T: Float>(
 /// ```
 /// # See also
 /// - [`modal_damping_ratios`]: related damping helper.
+/// # Units and range
+/// Units: `m` mass; `phi` mass-normalized (1/sqrt(mass)); `omega2` 1/time²; `zeta`
+/// dimensionless; `work` sqrt(mass); `c` mass/time (force·time/length).
+/// Range: `n >= 1` with `n*n` representable in `usize`; `m`, `phi` finite with `n*n` entries;
+/// `omega2` finite and > 0, `zeta` finite and >= 0, `n` values each; `work`, `c` `n*n` slots.
 pub fn modal_damping_matrix<T: Float>(
     m: &[T],
     phi: &[T],
@@ -296,6 +306,11 @@ pub fn modal_damping_matrix<T: Float>(
 /// ```
 /// # See also
 /// - [`rayleigh_ratio`]: related damping helper.
+/// # Units and range
+/// Units: `c` mass/time (force·time/length); `phi` mass-normalized (1/sqrt(mass)); `omega2`
+/// 1/time²; each written `zeta` is dimensionless.
+/// Range: `n >= 1` with `n*n` representable in `usize`; `c`, `phi` finite with `n*n` entries;
+/// `omega2` finite and > 0 with `n` values; `zeta` has at least `n` slots.
 pub fn modal_damping_ratios<T: Float>(
     c: &[T],
     phi: &[T],
