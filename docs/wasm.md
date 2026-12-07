@@ -41,15 +41,21 @@ The `.mjs` extension selects ES modules in Node; no package installation is need
 
 ## JavaScript wrapper
 
-`wasm/js/dynamics.js` is an ES module for Node 22 and browsers. It has no `require`, no import and no network.
-`wasm/js/dynamics.d.ts` has the declarations, and `wasm/js/package.json` names the package `@ricemath/dynamics` (private).
-The wrapper computes nothing: every number comes from the module.
+`wasm/js/dynamics.js` is an ES module for Node 22 and browsers. It has no `require` and no static import.
+`wasm/js/dynamics.d.ts` has the declarations, and `wasm/js/package.json` names the npm package `@ricemath/dynamics`
+(`npm install @ricemath/dynamics`). The wrapper computes nothing: every number comes from the module.
+
+`wasm/build-npm.sh` builds the module and copies it to `wasm/js/dynamics.wasm`, with `LICENSE-MIT`, `LICENSE-APACHE`
+and `NOTICE`; these copies are git-ignored. `wasm/tests/package.mjs` packs the package with `npm pack`, installs the
+tarball in a temporary folder and checks `load()` against the fixture results. `.github/workflows/npm.yml` publishes
+on a tag `npm-v*` with npm trusted publishing (OIDC), without a token secret.
 
 Exports:
 
 - `STATUS`: frozen object with the C kinds (`OK` 0 to `UNKNOWN_ERROR` 7) and `BAD_CALL: 100`.
 - `DynamicsError`: extends `Error`; fields `status`, `code` (name of the status), `input` (the field of the detail record) and `reason`.
-- `load(source)`: `source` is an `ArrayBuffer`, a typed array or a `WebAssembly.Module`. It gives a promise of exactly
+- `load(source)`: `source` is an `ArrayBuffer`, a typed array or a `WebAssembly.Module`. With no argument, it loads the
+  `dynamics.wasm` file next to `dynamics.js` (`readFile` in Node, `fetch` in a browser). It gives a promise of exactly
   `version`, `exports`, `functionNames`, `f64` and `f32`.
 
 A function number is the index of its name in `functionNames`; the wrapper has no table of numbers.

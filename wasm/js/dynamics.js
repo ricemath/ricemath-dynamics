@@ -194,11 +194,35 @@ function precision(ex, callName, names) {
   return Object.freeze(api);
 }
 
+/** File name of the module packaged next to this file by wasm/build-npm.sh. */
+const WASM_FILE = 'dynamics.wasm';
+
 /**
- * Loads the module.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * Reads the packaged module: readFile in Node, fetch in a browser.
+ * @returns {Promise<ArrayBuffer | ArrayBufferView>}
+ */
+async function packaged() {
+  const url = new URL(WASM_FILE, import.meta.url);
+  const proc = /** @type {{ process?: { versions?: { node?: string } } }} */ (/** @type {unknown} */ (globalThis)).process;
+  if (url.protocol === 'file:' && proc?.versions?.node) {
+    // Specifiers in variables: this file has no Node type declarations.
+    const fsName = 'node:fs/promises';
+    const urlName = 'node:url';
+    const fs = /** @type {{ readFile(path: string): Promise<Uint8Array> }} */ (await import(fsName));
+    const nodeUrl = /** @type {{ fileURLToPath(url: URL): string }} */ (await import(urlName));
+    return fs.readFile(nodeUrl.fileURLToPath(url));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot fetch ${url.href}: HTTP ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/**
+ * Loads the module. With no argument, loads the dynamics.wasm file packaged next to this file.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
  */
 export async function load(source) {
+  if (source === undefined) source = await packaged();
   const bytes = ArrayBuffer.isView(source)
     ? new Uint8Array(source.buffer, source.byteOffset, source.byteLength) : source;
   const module = bytes instanceof WebAssembly.Module ? bytes : await WebAssembly.compile(bytes);
