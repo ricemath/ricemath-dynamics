@@ -494,3 +494,15 @@ Additional public binding helpers (coverage refers to the replay files above):
 Focused validation: `nice -n 10 cargo test --offline --locked -j 2 --test fn_docs`
 passed its one regression test (1.38 s). No new test or test dependency was needed
 for the report-only change.
+
+The generated native stream has 7,486 rows (3,743 per precision): 7,242 success,
+232 InvalidInput, two Unstable, ten NotPositiveDefinite, and zero other error
+kinds. Its END count is 7,486. These counts confirm the error inventory without
+assuming that a declared error-handling branch has an input row.
+
+Perl's native subclass names are `Error::InvalidInput`, `Error::Unstable`,
+`Error::NotPositiveDefinite`, `Error::NotConverged`, `Error::NullPointer`,
+`Error::Panic`, and `Error::UnknownError` under `Math::RiceMath::Dynamics`;
+the first three are replayed, the last four are not. `Error::Ok` is a declared
+subclass but successful calls do not throw it. Loader `Error::LibraryNotFound`
+is outside the numerical replay.
