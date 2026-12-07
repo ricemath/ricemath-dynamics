@@ -206,7 +206,7 @@ def core_line(fn: str, precision: str, args: list, values: list,
     """Serialize a numeric replay row and reject invalid independent route values."""
     for oracle, upstream, scale in zip(values, external, scales, strict=True):
         if not math.isfinite(upstream) or abs(float(oracle)-upstream) > 1e-6*float(scale):
-            message = "independent scipy route differs by more than 1e-6 scale"
+            message = f"scipy route gap: {fn} {precision} {args[:3]} {oracle} {upstream} {scale}"
             raise ValueError(message)
     fields = [fn, ",".join(map(fmt, args)), ",".join(map(fmt, values)),
               ",".join(map(fmt, external)), ",".join(map(fmt, scales)), "16", precision]
