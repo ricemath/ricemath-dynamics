@@ -12,55 +12,55 @@ Recheck entries below supersede the historical FIX-3 inventory where stated.
 | Id | Result | Evidence |
 |----|--------|----------|
 | D1.1 | yes | G: the `pub use` lines of src/lib.rs hold the names; the tests import and call them |
-| D1.2 | S | variant list and `#[non_exhaustive]` not read in this run |
-| D1.3 | S | no script run over the 20 spec files |
-| D1.4 | S | not checked |
+| D1.2 | yes | G recheck: src/error.rs and src/system.rs have the four variants/public fields and non_exhaustive; src/float.rs seals Float for f32/f64 |
+| D1.3 | yes | G recheck: check_specs.py reports 20 implemented specs, 41 items, all consistent; signature-name scan finds no missing public name |
+| D1.4 | yes | G recheck: all nine spec-only names map via their module field to damping, spectrum, newmark, piecewise, modal or pulse |
 | D1.5 | yes | T: `eval::<f32>` and `eval::<f64>` call the same generic functions (fresh_points_f32, fresh_points_f64) |
-| D1.6 | S | not checked |
+| D1.6 | yes | G recheck: src/lib.rs root exports include every PLAN release-0.1 function; extension items are public through their declared modules |
 | D1.7 | yes | G: `grep -rnE 'todo!\|unimplemented!\|panic!' src/` prints nothing |
-| D1.8 | S | not checked |
-| D1.9 | S | not checked |
-| D1.10 | S | not checked |
-| D1.11 | S | not checked |
-| D2.1 | yes | T: constructors_at_the_ends, time_zero_returns_initial_state_exactly (new only; from_period and from_mass_stiffness S) |
+| D1.8 | no | G recheck: extension specs and public functions exist, but PLAN Later still lists them; same scope drift as D6.5 (F2) |
+| D1.9 | yes | G recheck: formulas.py free_s/piecewise_s correspond to expm; modes to eigh; piecewise/spectrum to lsim; transient ODEs to solve_ivp; PLAN route X describes these references |
+| D1.10 | yes | G recheck: cargo tree --offline --locked -e normal,dev shows only libm 0.2.16; Cargo.toml and src/lib.rs confirm std default, no_std switch, licence and forbid(unsafe_code) |
+| D1.11 | yes | G recheck: scanning production source before cfg(test) finds no Vec, Box, String or alloc:: tokens |
+| D2.1 | partial | T recheck: SVERIF constructor checks pass; tests/system.rs fixture replay covers both constructors and queries in f32/f64; requested ten fresh constructor points not supplied (F2) |
 | D2.2 | yes | T: fresh_points_f64 and fresh_points_f32, free_response rows |
 | D2.3 | yes | T: fresh_points_f64 and fresh_points_f32, harmonic_response rows |
 | D2.4 | yes | T: fresh_points_f64 and fresh_points_f32, resonance_peak rows |
-| D2.5 | yes | T: d2_5_pulse_functions_match_step_superposition (rectangular pulse = step difference, zeta 0, 0.05, 1, 2), d2_5_d2_8_ramp_equals_exact_piecewise_run_for_a_linear_load; route P, not the 10 fresh points of route O |
-| D2.6 | yes | T: d2_6_newmark_equals_its_recurrence (gamma, beta = (1/2, 1/4), (1/2, 1/6), (0.6, 0.3); recurrence written in the test, route P) |
-| D2.7 | yes | T: d2_7_central_difference_start_value_and_recurrence |
-| D2.8 | yes | T: d2_8_piecewise_exact_undamped_linear_load_closed_form, d2_5_d2_8_ramp_equals_exact_piecewise_run_for_a_linear_load; route X `signal.lsim` not run |
+| D2.5 | partial | T recheck: pulse superposition tests pass; fresh generator covers step only, not ten independent points per pulse (F2) |
+| D2.6 | partial | T recheck: d2_6_newmark_equals_its_recurrence passes; five fresh independent route-O records still absent (F2) |
+| D2.7 | partial | T recheck: d2_7_central_difference_start_value_and_recurrence passes; five fresh independent route-O records still absent (F2) |
+| D2.8 | partial | T recheck: closed-form linear-load tests pass; existing tests/piecewise.rs replays O/X fixtures, but fresh lsim records not supplied (F2) |
 | D2.9 | yes | T: d2_9_piecewise_peak_is_the_maximum_of_exact_u (value only) |
-| D2.10 | yes | T: d2_10_response_spectrum_identities (SD = piecewise_peak, PSV and PSA by identity; route O not run) |
+| D2.10 | partial | T recheck: spectrum identity test passes; existing spectrum fixture replay passes, but five fresh independent route-O records absent (F2) |
 | D2.11 | yes | T: fresh_points_f64 and fresh_points_f32, rayleigh_ratio and rayleigh_coefficients rows |
 | D2.12 | yes | T: fresh_points_f64 and fresh_points_f32, zeta_from_decay and zeta_from_half_power rows |
-| D2.13 | yes | T: d2_13_d3_17_d3_18_d4_5_modes_identities (omega2 rising, M-orthonormal, residual, n = 1 to 6, 24 systems); route X `linalg.eigh` not run |
+| D2.13 | partial | T recheck: 24 fresh-system residual/normalization checks pass; independent fresh scipy eigh comparison absent (F2) |
 | D2.14 | yes | T: d2_14_modes_work_length (3 n n accepted, one less gives InvalidInput `work`) |
-| D2.15 | yes | T: d2_15_d4_7_participation_and_completeness (spec form recomputed in the test, route P) |
-| D2.16 | yes | T: d2_16_d4_10_d4_11_srss_cqc_correlation (srss, cqc_correlation formula, cqc; route P) |
-| D2.17 | yes | T: the bound of fresh_points is 64 eps scale (route O) for the 8 functions of the tsv; the others S |
-| D2.18 | S | not checked |
-| D3.1 | yes | T: d3_1_each_range_end_is_accepted_and_just_outside_is_rejected and d3_1_each_range_end_of_the_time_functions_is_checked: both ends for the functions of the closed-form and recurrence group; not one pair for each of the 20 specs |
+| D2.15 | partial | T recheck: participation/completeness passes; requested ten fresh route-O points absent (F2) |
+| D2.16 | partial | T recheck: formula/property checks pass; requested ten fresh route-O points per function absent (F2) |
+| D2.17 | partial | T recheck: 45 rows/eight functions replay in both types; regenerated oracle digits identical, scipy free-response gap/scale <= 7.70253518e-16; full fresh per-function/spec-bound audit absent (F2) |
+| D2.18 | partial | T recheck: extension replay tests run in gate; tests/spectrum_total.rs only checks fixture presence plus one f64 property; full fresh-point audit absent (F2) |
+| D3.1 | partial | T recheck: both SVERIF range-end tests pass; full 20-spec range matrix not supplied (F2) |
 | D3.2 | no | T: d3_2_special_values_never_panic_or_give_nan (0, -1, NaN, inf, -inf, subnormal, f64::MAX in each slot of 9 scalar functions). F3: `harmonic_response(f64::MAX, 0.5)` and `cqc_correlation(f64::MAX, 0.5)` return Ok with NaN; test huge_finite_inputs_have_no_nan (ignored) |
-| D3.3 | yes | T: d3_3_nan_in_any_scalar_input_is_invalid_input, d3_3_nan_in_the_time_history_inputs_is_invalid_input |
+| D3.3 | partial | T recheck: both NaN tests pass for their named functions; this is not a complete public-API input matrix (F2) |
 | D3.4 | yes | T: first_bad_argument_is_named |
 | D3.5 | yes | T: central_difference_stability_boundary |
 | D3.6 | yes | T: d3_6_modes_names_the_first_bad_column (column 0, 1, n-1; zero and negative pivot) |
-| D3.7 | yes | T: d3_7_modes_converges_on_random_systems: 300 systems, n up to 6, none needs 30 sweeps, so no input for `NotConverged` was found (route X count not run) |
+| D3.7 | partial | T recheck: 300 random systems converge; requested 1000-system/scipy count not supplied; no modes NotConverged witness (F2) |
 | D3.8 | yes | T: d3_8_each_error_variant_is_reachable (InvalidInput, Unstable, NotPositiveDefinite from `modes`, NotConverged from `spectrum::yield_strength_for_ductility` with a zero record) |
-| D3.9 | yes | T: d3_9_free_response_is_continuous_across_critical_damping (1 - 2^-40, 1, 1 + 1e-9; neighbours agree within 1e-6, route P) |
+| D3.9 | partial | T recheck: critical-damping neighbour property passes; independent fresh O comparison at specified offsets remains absent (F2) |
 | D3.10 | yes | T: time_zero_returns_initial_state_exactly |
 | D3.11 | yes | T: zero_damping_resonance_is_an_error |
 | D3.12 | yes | T: time_history_one_sample_and_bad_out (newmark) |
 | D3.13 | yes | T: time_history_one_sample_and_bad_out (newmark: bad out and empty p, out unchanged) |
-| D3.14 | yes | T: srss_does_not_overflow_or_underflow_in_f32 (srss only; cqc S) |
-| D3.15 | S | not checked |
-| D3.16 | S | not checked |
+| D3.14 | partial | T recheck: f32 SRSS extreme scaling passes; corresponding extreme CQC result not checked here (F2) |
+| D3.15 | S | SKIPPED after recheck: existing piecewise replay/property tests do not supply independent O points at omega dt = 1e-8 and 1e8 near critical damping (F2) |
+| D3.16 | partial | T recheck: tests/spectrum.rs fixture replay covers endpoint periods; independent fresh O at T=dt not supplied (F2) |
 | D3.17 | yes | T: d3_17_modes_n1_and_repeated_frequencies |
 | D3.18 | yes | T: d2_13_d3_17_d3_18_d4_5_modes_identities (sign rule in every mode) |
 | D3.19 | yes | T: damping_helpers_reject_bad_inputs |
 | D3.20 | yes | F1 closed: subnormal_omega_is_rejected (f64/f32); constructors_at_the_ends passes |
-| D4.1 to D4.21 | S | D4.1 to D4.14 are checked (rows below); D4.15 to D4.21 are still SKIPPED |
+| D4.1 to D4.21 | partial | Individual rows below distinguish proven properties from remaining F2 gaps |
 | D4.1 | yes | T: d4_1_d4_2_energy_is_constant_undamped_and_falls_when_damped |
 | D4.2 | yes | T: d4_1_d4_2_energy_is_constant_undamped_and_falls_when_damped |
 | D4.3 | yes | T: d4_3_harmonic_limits_and_peak_location |
@@ -75,17 +75,17 @@ Recheck entries below supersede the historical FIX-3 inventory where stated.
 | D4.12 | yes | T: d4_12_linearity_of_the_time_history_functions (newmark, piecewise_exact, central_difference: scale and superposition) |
 | D4.13 | yes | T: d4_13_methods_agree_and_newmark_is_second_order (error ratio 3.5 to 4.5; the gap of newmark and piecewise_exact falls; "central difference = newmark with beta = 0" not checked, newmark rejects beta = 0) |
 | D4.14 | yes | T: d4_14_newmark_average_acceleration_is_stable_and_central_difference_is_not (central difference gives Unstable) |
-| D4.15 | S | not checked |
-| D4.16 | S | not checked |
-| D4.17 | S | not checked |
-| D4.18 | S | not checked |
-| D4.19 | S | not checked |
-| D4.20 | S | not checked |
-| D4.21 | S | not checked |
+| D4.15 | partial | T recheck: tests/spectrum.rs::short_period_psa_near_peak_ground_acceleration passes; harmonic-record comparison absent (F2); SD tends to zero as stiffness grows |
+| D4.16 | partial | T recheck: negated-record/peak tests in spectrum.rs and piecewise.rs pass; independent post-pulse/free-state comparison absent (F2) |
+| D4.17 | partial | T recheck: tests/energy.rs::replay_all_rows and balance_error_shrinks_about_four_times_when_dt_halves pass; balance converges with dt, not exact at each time (F2) |
+| D4.18 | partial | T recheck: tests/ductility.rs::oracle_rows_f64_and_f32 replays O values and inverse-demand checks; full strength-monotonicity property absent (F2) |
+| D4.19 | yes | T recheck: tests/elastoplastic.rs::elastic_limits_match_linear_newmark and reversed_cycles_dissipate_and_obey_equilibrium pass |
+| D4.20 | yes | T recheck: tests/newmark_mdof.rs::scalar_equivalence, rayleigh_modal_history and tests/damping_matrix.rs::oracle_rows_and_properties pass |
+| D4.21 | partial | T recheck: tests/spectrum_total.rs::undamped_total_acceleration_matches_pseudo_acceleration and tests/pulse_shapes.rs::properties pass; full half-sine superposition remains unproved (F2) |
 | D5.1 | yes | follow-up: C header contains numeric twins and both count helpers; binding inventory below |
 | D5.2 | partial | follow-up: header/STATUS/Python codes read; replay covers kinds 1–3, not all codes |
 | D5.3 | partial | follow-up: replay checks codes/details for kinds 1–3; no NotConverged replay |
-| D5.4 | S | follow-up: no null-output/panic replay; null detail is allowed and exercised |
+| D5.4 | partial | T recheck: C smoke/thread tests check null pointers; panic capture visible at boundary but no forced-panic replay (F2) |
 | D5.5 | partial | follow-up: original C API replays core bits; extension C exports not in C replay; five short rows/type skipped |
 | D5.6 | partial | follow-up: 38 operations exposed for both types; generic call replayed, only three convenience members replayed |
 | D5.7 | partial | follow-up: STATUS matches required constants; only OK and native kinds 1–3 replayed |
@@ -102,29 +102,29 @@ Recheck entries below supersede the historical FIX-3 inventory where stated.
 | D6.1 | no | follow-up: heading checker passes; per-item units/ranges/citations/f32 gaps inventoried below |
 | D6.2 | no | follow-up: all 43 public functions/methods lack the specified calculation-policy sentence |
 | D6.3 | no | follow-up: 42 function examples plus two crate examples pass; newmark_mdof_work_len has prose only; other items lack examples |
-| D6.4 | partial | follow-up: all 20 spec citation blocks retain read:none and missing/reference-value locators; no external text read |
+| D6.4 | yes | G recheck: all spec citation blocks retain read:none with missing or reference-value-only locators; no fabricated page/equation locator found |
 | D6.5 | no | follow-up: existing scope drift: extension APIs and bindings remain in Later or omitted from scope summaries |
 | D6.6 | partial | follow-up: all four error conditions documented; NotPositiveDefinite omits effective-stiffness failures |
 | D6.7 | yes | follow-up: src/lib.rs:21 states consistent units, radians and omega in radians per time |
-| D7.1 | partial | follow-up: gate fixture provenance/MANIFEST check passes; shared replay parity is not independent oracle evidence |
+| D7.1 | yes | G recheck: base fixture headers name oracle generator/mpmath; formulas.py imports only mpmath, mirror.py only numpy; MANIFEST matches, no crate-produced fixture route |
 | D7.2 | yes | follow-up: python3 -I tools/check_fixtures.py: six files match MANIFEST |
-| D7.3 | S | follow-up: global spec/tolerance audit outside this follow-up; route limits described for binding replays below |
+| D7.3 | partial | G recheck: base fixture success-row k values are powers of two from 16 to 4096; complete test/spec bound audit remains absent (F2) |
 | D7.4 | yes | the only `#[ignore]` of tests/sverif.rs has a reason string; no `#[allow]` was added |
 | D7.5 | partial | follow-up: binding function/type/error gaps mapped below; global core per-error audit remains open |
 | D7.6 | partial | follow-up: binding replay closures compare values/errors, not success alone; total-spectrum Go f32 only counts rows |
-| D7.7 | partial | follow-up: committed mutation summaries read; equivalent survivors justified, full sweeps incomplete and spectrum record pending |
+| D7.7 | partial | G recheck: docs/mutants/2-spectrum.md still says 25 uncaught, verified killed pending, zero equivalents; other committed summaries retain incomplete sweeps (F2) |
 | D7.8 | yes | follow-up: unchanged tools/gate.sh exited 0; final line GATE GREEN; run-local temp/cache paths below |
 
 ## Findings
 
 - F1, CLOSED (was grade C), D3.20: `subnormal_omega_is_rejected` passes for f64 and f32; `constructors_at_the_ends` passes. `Sdof::new` now returns `InvalidInput` naming `omega` for subnormal omega. The regression was already enabled by the fix row.
-- F2, grade B, SKIPPED statements: every statement with SKIPPED above (D1.2 to D1.4, D1.6, D1.8 to D1.11, D2.18, D3.15, D3.16, D4.15 to D4.21, D5.x, D6.x, D7.x). The row DYN-SVERIF-FIX-2 checked D2.5 to D2.10, D2.13 to D2.16, D3.1 to D3.3, D3.6 to D3.9, D3.17, D3.18 and D4.1 to D4.14 in tests/sverif.rs (route P; routes O and X were not run).
-- F3, grade C, D3.2: `harmonic_response(f64::MAX, 0.5)` and `cqc_correlation(f64::MAX, 0.5)` return Ok with a NaN value (transmissibility, correlation). Test: `huge_finite_inputs_have_no_nan` (ignored). A fix row decides the guard. Reason: not checked in this run.
+- F2, OPEN, grade B: all remaining S, partial and no entries other than D3.2 in the table. FIX-2 added useful property checks; FIX-3 inventoried binding/doc gaps. Neither supplies the complete independent fresh-point, binding/error, documentation or mutation evidence of the DoD. Recheck commands and the surviving limits are below. Follow-ups R2-2 through R2-6 divide this work.
+- F3, OPEN, grade C, D3.2: `huge_finite_inputs_have_no_nan` still fails when explicitly run with `--ignored --exact`. Its diagnostic now shows both results: harmonic `[0, pi/2, 0, 0, NaN]` and correlation `[NaN]`. The test keeps its ignore reason naming F3; numerical code is unchanged. Follow-up R2-1.
 
 ## Tools that were missing
 
 - `cargo public-api`: SKIPPED, not used. `cargo llvm-cov`: SKIPPED (coverage is not correctness evidence).
-- Route X (upstream code): SKIPPED, no `--upstream-src` path; the tsv upstream column is `-`.
+- Route X: retried successfully with installed scipy/numpy via `--upstream-src .`; libraries called for values only, source not read. Committed upstream column remains `-`; scratch results are checked against the identical committed oracle digits.
 - Gate: not run in the original SVERIF-2 session; see FIX-3 validation below.
 
 Original SVERIF-2 grade: C (2026-12-06, base 31b09ca).
