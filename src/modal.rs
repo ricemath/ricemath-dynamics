@@ -207,7 +207,22 @@ pub fn srss<T: Float>(r: &[T]) -> Result<T, Error<T>> {
 pub fn cqc_correlation<T: Float>(beta: T, zeta: T) -> Result<T, Error<T>> {
     check_positive("beta", beta)?;
     check_positive("zeta", zeta)?;
-    Ok(correlation(beta, zeta))
+    let rho = correlation(beta, zeta);
+    if rho.is_finite() {
+        return Ok(rho);
+    }
+    // An intermediate overflowed: divide numerator and denominator by (1 + beta)^2 * beta.
+    let one_b = T::ONE + beta;
+    let w = T::ONE - beta;
+    let z2 = zeta * zeta;
+    let den = (w * w) * (one_b / beta) + T::from_f64(4.0) * z2;
+    let num = T::from_f64(8.0) * z2 * (beta.sqrt() / one_b);
+    let rho = num / den;
+    if rho.is_finite() {
+        Ok(rho)
+    } else {
+        Err(invalid("zeta", "correlation is not representable"))
+    }
 }
 
 fn correlation<T: Float>(beta: T, zeta: T) -> T {
