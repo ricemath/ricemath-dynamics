@@ -5,7 +5,7 @@ import struct
 from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
 
-import ricemath_dynamics as dynamics
+import pyrmdynamics as dynamics
 
 from .test_replay import CALLS, Row, call_arguments, read_results, require
 
