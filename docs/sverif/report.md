@@ -8,6 +8,8 @@ Tests: tests/sverif.rs. `cargo test --offline --test sverif`: 43 passed, 1 ignor
 Evidence key: T = test in tests/sverif.rs that passes; G = grep or read; S = SKIPPED.
 Follow-up entries refer to the DYN-SVERIF-FIX-3 audit below; partial means the stated limits remain unproved.
 Recheck entries below supersede the historical FIX-3 inventory where stated.
+The final R2 C/Wasm section supersedes earlier D5 C/Wasm evidence; its explicit
+omissions keep F2 open.
 
 | Id | Result | Evidence |
 |----|--------|----------|
