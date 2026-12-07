@@ -173,6 +173,12 @@ fn check_periods<T: Float>(periods: &[T]) -> Result<(), Error<T>> {
 /// - [`response_spectrum`]: spectral displacement, pseudo-velocity and pseudo-acceleration.
 /// - [`crate::piecewise_exact`]: the relative response history for one system and a sampled load.
 /// - [`Sdof::from_period`]: construct a system from its period and damping ratio.
+///
+/// # Units and range
+/// Units: `ag` length/time², `dt` and `periods` time, `zeta` dimensionless; `SV` length/time,
+/// `SA` length/time²; `work` rows `[length, length/time, length/time²]`.
+/// Range: `ag` nonempty and finite; `dt` finite and > 0; `zeta` finite and >= 0; `periods`
+/// nonempty, each finite and > 0; `work.len() >= ag.len()`; `out.len() >= periods.len()`.
 pub fn response_spectrum_total<T: Float>(
     ag: &[T],
     dt: T,
@@ -240,6 +246,11 @@ pub fn response_spectrum_total<T: Float>(
 /// ```
 /// # See also
 /// [`yield_strength_for_ductility`], [`crate::newmark::newmark_bilinear`].
+/// # Units and range
+/// Units: `yield_force` force per unit mass (length/time²), `ag` length/time², `dt` time in
+/// the time unit of `sys.omega`, `hardening` dimensionless; the result is dimensionless.
+/// Range: `yield_force` finite and > 0; `hardening` finite in `[0, 1]`; `dt` finite and > 0;
+/// `ag` nonempty and finite; `work.len() >= ag.len()`.
 pub fn ductility_demand<T: Float>(
     sys: &Sdof<T>,
     yield_force: T,
@@ -274,6 +285,11 @@ pub fn ductility_demand<T: Float>(
 /// ```
 /// # See also
 /// [`ductility_demand`], [`constant_ductility_spectrum`].
+/// # Units and range
+/// Units: result force per unit mass (length/time²); `ag` length/time²; `dt` time in the time
+/// unit of `sys.omega`; `mu` and `hardening` dimensionless.
+/// Range: `mu` finite and >= 1; `hardening` finite in `[0, 1]`; `dt` finite and > 0; `ag`
+/// nonempty and finite; `work.len() >= ag.len()`.
 pub fn yield_strength_for_ductility<T: Float>(
     sys: &Sdof<T>,
     mu: T,
@@ -332,6 +348,13 @@ pub fn yield_strength_for_ductility<T: Float>(
 /// ```
 /// # See also
 /// [`response_spectrum`], [`ductility_demand`].
+/// # Units and range
+/// Units: each row `[fy, fy/omega², f0/fy]` is force per unit mass (length/time²), length and
+/// dimensionless; `ag` length/time²; `dt` and `periods` time; `zeta`, `mu`, `hardening`
+/// dimensionless.
+/// Range: `ag` nonempty and finite; `dt` finite and > 0; `zeta` finite and >= 0; `mu` finite
+/// and >= 1; `hardening` finite in `[0, 1]`; `periods` nonempty, each finite and > 0;
+/// `work.len() >= ag.len()`; `out.len() >= periods.len()`.
 pub fn constant_ductility_spectrum<T: Float>(
     ag: &[T],
     dt: T,
