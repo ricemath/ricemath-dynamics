@@ -346,13 +346,27 @@ RETURNS = {
     "rayleigh_coefficients": "tuple[_F, _F]",
     "participation": "tuple[_F, _F]",
     **dict.fromkeys(
-        ("step_response", "rectangular_pulse_response", "ramp_step_response",
-         "half_sine_pulse_response", "triangular_pulse_response"),
+        (
+            "step_response",
+            "rectangular_pulse_response",
+            "ramp_step_response",
+            "half_sine_pulse_response",
+            "triangular_pulse_response",
+        ),
         "tuple[_F, _F]",
     ),
     **dict.fromkeys(
-        ("rayleigh_ratio", "zeta_from_decay", "zeta_from_half_power", "piecewise_peak",
-         "srss", "cqc_correlation", "cqc", "ductility_demand", "yield_strength_for_ductility"),
+        (
+            "rayleigh_ratio",
+            "zeta_from_decay",
+            "zeta_from_half_power",
+            "piecewise_peak",
+            "srss",
+            "cqc_correlation",
+            "cqc",
+            "ductility_demand",
+            "yield_strength_for_ductility",
+        ),
         "_F",
     ),
     "modes_work_len": "int",
@@ -372,7 +386,9 @@ def test_declaration_inventory() -> None:
         and isinstance(node.targets[0], ast.Name)
         and isinstance(node.value, ast.Name)
     }
-    require(set(declarations) == set(CALLS), f"Stub inventory differs: {set(CALLS) ^ set(declarations)}")
+    require(
+        set(declarations) == set(CALLS), f"Stub inventory differs: {set(CALLS) ^ set(declarations)}"
+    )
     twins = {name + "_f32": name for name in declarations}
     require(aliases == twins, f"Incorrect precision aliases: {aliases.keys() ^ twins.keys()}")
     require(set(EXPORTS) == set(declarations) | set(twins), "Factory inventory differs")
@@ -394,12 +410,23 @@ def test_real_not_converged(suffix: str) -> None:
         function(dynamics.Sdof(3.25, 0.125), 2.0, 0.25, 0.0625, [0.0] * 7, [0.0] * 28)
     error = caught.value
     require(
-        (error.status, error.kind, error.kind_name, error.position, error.name, error.reason,
-         error.found) == (4, dynamics.ErrorKind.NOT_CONVERGED, "not_converged", None, "", "", 0),
+        (
+            error.status,
+            error.kind,
+            error.kind_name,
+            error.position,
+            error.name,
+            error.reason,
+            error.found,
+        )
+        == (4, dynamics.ErrorKind.NOT_CONVERGED, "not_converged", None, "", "", 0),
         f"Incorrect nonconvergence payload: {vars(error)}",
     )
     require(
-        all(not hasattr(error, key) for key in ("expected", "index", "expected_value", "found_value")),
+        all(
+            not hasattr(error, key)
+            for key in ("expected", "index", "expected_value", "found_value")
+        ),
         "Unexpected numeric detail fields",
     )
     public_function("srss" + suffix)([5.0, 12.0])
