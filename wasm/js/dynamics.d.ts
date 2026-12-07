@@ -84,4 +84,5 @@ export interface Dynamics {
   readonly f32: Precision;
 }
 
-export function load(source: Source): Promise<Dynamics>;
+/** With no argument, loads the dynamics.wasm file packaged next to dynamics.js. */
+export function load(source?: Source): Promise<Dynamics>;
