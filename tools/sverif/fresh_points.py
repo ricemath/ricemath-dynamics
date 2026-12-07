@@ -177,8 +177,8 @@ class Collector:
             z = mp.mpf(f32(self.u(0.005, 0.3)))
             rp, amp = golden(lambda r, z=z: amplitude(z, r), mp.mpf(0), mp.mpf(1))
             half = amp / mp.sqrt(2)
-            r1 = bisect(lambda r, z=z: amplitude(z, r) - half, mp.mpf(0), rp)
-            r2 = bisect(lambda r, z=z: half - amplitude(z, r), rp, mp.mpf(10))
+            r1 = bisect(lambda r, z=z, h=half: amplitude(z, r) - h, mp.mpf(0), rp)
+            r2 = bisect(lambda r, z=z, h=half: h - amplitude(z, r), rp, mp.mpf(10))
             # The expected crate value at the r1, r2 of each type, from the rounded scan values.
             by_type = [F.half_power(mp.mpf(rnd(r1)), mp.mpf(rnd(r2))) for rnd in (float, f32)]
             rows.append(scan_line("scan_half_power", [z], [r1, r2, *by_type]))
