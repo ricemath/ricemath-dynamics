@@ -390,14 +390,15 @@ def argument_type(name: str, field: str) -> str:
         return fixed[field]
     if field == "init":
         return "Sequence[_I]" if name == "newmark_mdof" else "_I"
-    if field == "zeta":
-        return {"modal_damping_matrix": "_I", "modal_damping_ratios": "_O"}.get(name, "_F")
-    if field == "c":
-        return "_O" if name in ("rayleigh_damping_matrix", "modal_damping_matrix") else "_I"
-    if field in ("phi", "omega2"):
-        return "_O" if name == "modes" else "_I"
-    if field == "r":
-        return "_I" if name in ("srss", "cqc") else "_F"
+    special = {
+        "zeta": {"modal_damping_matrix": "_I", "modal_damping_ratios": "_O"}.get(name, "_F"),
+        "c": "_O" if name in ("rayleigh_damping_matrix", "modal_damping_matrix") else "_I",
+        "phi": "_O" if name == "modes" else "_I",
+        "omega2": "_O" if name == "modes" else "_I",
+        "r": "_I" if name in ("srss", "cqc") else "_F",
+    }
+    if field in special:
+        return special[field]
     return "_I" if field in ("m", "k", "p", "ag", "periods", "omega", "force", "iota") else "_F"
 
 
