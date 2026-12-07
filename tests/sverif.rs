@@ -148,15 +148,11 @@ fn damping_helpers_reject_bad_inputs() {
 fn constructors_at_the_ends() {
     assert!(Sdof::new(2.0_f64, 0.0).is_ok());
     assert!(Sdof::new(2.0_f64, 1e4).is_ok());
-    // spec/system.yaml: omega finite and > 0, so a subnormal omega is accepted (dod D3.20 says error).
-    let tiny = Sdof::new(f64::MIN_POSITIVE / 2.0, 0.1).unwrap();
-    assert!(tiny.period().is_infinite());
     assert_eq!(name_of(Sdof::new(f64::INFINITY, 0.1)), "omega");
     assert_eq!(name_of(Sdof::new(f64::NAN, 0.1)), "omega");
 }
 
 #[test]
-#[ignore = "SVERIF F1: Sdof::new accepts a subnormal omega, dod D3.20 says error"]
 fn subnormal_omega_is_rejected() {
     assert_eq!(name_of(Sdof::new(f64::MIN_POSITIVE / 2.0, 0.1)), "omega");
 }

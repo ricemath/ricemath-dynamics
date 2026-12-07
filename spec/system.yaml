@@ -14,7 +14,7 @@ signatures: |
 summary: "the linear SDOF system (omega, zeta) and its constructors"
 fixture: cases.tsv sdof mks
 formula: "omega = sqrt(k / m); zeta = c / (2 sqrt(k) sqrt(m)); period = 2 pi / omega; omega_d = omega sqrt((1 - zeta)(1 + zeta)) for zeta < 1, else 0"
-range_note: "m, k, period, omega finite and > 0; c, zeta finite and >= 0"
+range_note: "m, k, period, omega finite, not subnormal (>= the smallest normal number) and > 0; c, zeta finite and >= 0"
 citations:
   - source: "Chopra, A. K., Dynamics of Structures (book; the plan row STRUCT-6 names it; not on this machine)"
     locator: "missing"
