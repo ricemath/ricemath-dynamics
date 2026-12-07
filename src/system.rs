@@ -12,6 +12,13 @@ use crate::float::Float;
 /// Make it with [`Sdof::new`], [`Sdof::from_period`] or [`Sdof::from_mass_stiffness`]; they
 /// check the inputs, so every `Sdof` has `omega` finite and greater than 0 and `zeta` finite
 /// and not negative.
+///
+/// ```
+/// use ricemath_dynamics::Sdof;
+/// let sys = Sdof::new(2.0_f64, 0.05)?;
+/// assert_eq!((sys.omega, sys.zeta), (2.0, 0.05));
+/// # Ok::<(), ricemath_dynamics::Error<f64>>(())
+/// ```
 #[derive(Clone, Copy, Debug, PartialEq)]
 #[non_exhaustive]
 pub struct Sdof<T> {
@@ -51,6 +58,10 @@ impl<T: Float> Sdof<T> {
     /// - [`Sdof::from_period`]: the same system from the natural period.
     /// - [`Sdof::from_mass_stiffness`]: from mass, stiffness and damping coefficient.
     /// - [`Sdof::damped_omega`]: the damped circular frequency of the result.
+    ///
+    /// # Units and range
+    /// Units: `omega` radians/time; `zeta` dimensionless.
+    /// Range: `omega` finite, normal and > 0; `zeta` finite and >= 0.
     pub fn new(omega: T, zeta: T) -> Result<Self, Error<T>> {
         check_positive("omega", omega)?;
         if omega < T::MIN_POSITIVE {
@@ -91,6 +102,11 @@ impl<T: Float> Sdof<T> {
     /// - [`Sdof::period`]: the inverse, the period of a system.
     /// - [`Sdof::new`]: from `omega` directly.
     /// - [`Sdof::from_mass_stiffness`]: from mass, stiffness and damping coefficient.
+    ///
+    /// # Units and range
+    /// Units: `period` time; `zeta` dimensionless; the result's `omega` is radians/time.
+    /// Range: `period` finite and > 0 with `2 pi / period` a normal value of the type; `zeta`
+    /// finite and >= 0.
     pub fn from_period(period: T, zeta: T) -> Result<Self, Error<T>> {
         check_positive("period", period)?;
         check_nonnegative("zeta", zeta)?;
@@ -128,6 +144,10 @@ impl<T: Float> Sdof<T> {
     ///
     /// - [`Sdof::new`]: from `omega` and `zeta` directly.
     /// - [`Sdof::from_period`]: from the natural period.
+    ///
+    /// # Units and range
+    /// Units: `m` mass, `k` force/length, `c` force·time/length, in one consistent system.
+    /// Range: `m`, `k` finite and > 0; `c` finite and >= 0; `sqrt(k/m)` a normal value.
     pub fn from_mass_stiffness(m: T, k: T, c: T) -> Result<Self, Error<T>> {
         check_positive("m", m)?;
         check_positive("k", k)?;
@@ -159,6 +179,9 @@ impl<T: Float> Sdof<T> {
     ///
     /// - [`Sdof::from_period`]: the inverse, a system from its period.
     /// - [`Sdof::damped_omega`]: the circular frequency with damping.
+    ///
+    /// # Units and range
+    /// Units: the result is time (`2 pi / omega`). Range: any `Sdof`; the result is > 0.
     #[must_use]
     pub fn period(&self) -> T {
         T::TAU / self.omega
@@ -188,6 +211,9 @@ impl<T: Float> Sdof<T> {
     ///
     /// - [`Sdof::period`]: the undamped period.
     /// - [`free_response`](crate::free_response): the free vibration at this frequency.
+    ///
+    /// # Units and range
+    /// Units: the result is radians/time. Range: any `Sdof`; the result is in `[0, omega]`.
     #[must_use]
     pub fn damped_omega(&self) -> T {
         if self.zeta < T::ONE {

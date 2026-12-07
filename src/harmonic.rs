@@ -63,6 +63,11 @@ use crate::float::Float;
 ///
 /// - [`resonance_peak`]: where the displacement amplification is largest.
 /// - [`step_response`](crate::step_response): response from rest to a constant load.
+///
+/// # Units and range
+/// Units: `zeta`, `r` and the amplification factors are dimensionless; phase angles are
+/// radians.
+/// Range: `zeta` and `r` finite and >= 0; the factors must be representable in the type.
 pub fn harmonic_response<T: Float>(zeta: T, r: T) -> Result<[T; 5], Error<T>> {
     check_nonnegative("zeta", zeta)?;
     check_nonnegative("r", r)?;
@@ -128,6 +133,10 @@ pub fn harmonic_response<T: Float>(zeta: T, r: T) -> Result<[T; 5], Error<T>> {
 ///
 /// - [`harmonic_response`]: the factors at any frequency ratio.
 /// - [`zeta_from_half_power`](crate::zeta_from_half_power): the damping ratio from the curve.
+///
+/// # Units and range
+/// Units: `zeta` and both returned values are dimensionless.
+/// Range: `zeta` finite and > 0.
 pub fn resonance_peak<T: Float>(zeta: T) -> Result<[T; 2], Error<T>> {
     check_positive("zeta", zeta)?;
     let x = T::ONE - T::TWO * (zeta * zeta);
