@@ -1371,3 +1371,18 @@ all doctests ran in 0.88s; merged doctests compilation took 0.82s
 ok  	github.com/ricemath/ricemath-dynamics-rust/go	18.970s
 ok  	github.com/ricemath/ricemath-dynamics-rust/go/cgo	14.437s
 ?   	github.com/ricemath/ricemath-dynamics-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-dynamics-rust/go	0.006s
+goos: linux
+goarch: amd64
+pkg: github.com/ricemath/ricemath-dynamics-rust/go/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkStepResponseGo-88     	       1	     26086 ns/op
+BenchmarkStepResponseCgo-88    	       1	     46353 ns/op
+BenchmarkFreeResponseGo-88     	       1	      5976 ns/op
+BenchmarkFreeResponseCgo-88    	       1	      6123 ns/op
+PASS
+ok  	github.com/ricemath/ricemath-dynamics-rust/go/cgo	0.024s
+?   	github.com/ricemath/ricemath-dynamics-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
