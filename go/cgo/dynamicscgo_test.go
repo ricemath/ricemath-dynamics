@@ -637,6 +637,10 @@ func extensionReplay[T dynamics.Float](t *testing.T, single bool) {
 			if e != nil {
 				continue
 			}
+			// The cgo call runs the native library; the Go port must give the same bits.
+			if !sameBits(x, y) {
+				t.Fatalf("%s %s: Go bits %v != native bits %v", stem, r[2], x, y)
+			}
 			i := int(number(r[5]))
 			o, bound := number(r[7]), number(r[9])*eps*number(r[8])
 			for _, v := range []T{x[i], y[i]} {
@@ -749,4 +753,17 @@ func notConvergedPoints[T dynamics.Float](t *testing.T, fs map[string][2]any) {
 func TestExtensionIndependentPointsAndNotConverged(t *testing.T) {
 	extensionIndependentPoints[float64](t, false)
 	extensionIndependentPoints[float32](t, true)
+}
+
+// sameBits reports whether two result vectors hold the same IEEE bit patterns.
+func sameBits[T dynamics.Float](x, y []T) bool {
+	if len(x) != len(y) {
+		return false
+	}
+	for i := range x {
+		if math.Float64bits(float64(x[i])) != math.Float64bits(float64(y[i])) {
+			return false
+		}
+	}
+	return true
 }
