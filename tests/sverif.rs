@@ -221,3 +221,845 @@ fn srss_does_not_overflow_or_underflow_in_f32() {
     let small = srss(&[1e-30_f32, 1e-30]).unwrap();
     assert!((small / 1e-30 - 2.0_f32.sqrt()).abs() < 1e-6, "{small}");
 }
+
+// F2 of docs/sverif/report.md: checks of the statements that SVERIF-2 skipped.
+// Route P: each expected value is computed in the test from the closed form or the property.
+
+use ricemath_dynamics::spectrum::yield_strength_for_ductility;
+use ricemath_dynamics::{
+    cqc, cqc_correlation, modes, modes_work_len, participation, piecewise_exact, piecewise_peak,
+    ramp_step_response, rectangular_pulse_response, response_spectrum,
+};
+
+fn sdof(w: f64, z: f64) -> Sdof<f64> {
+    Sdof::new(w, z).unwrap()
+}
+
+/// A deterministic generator in [0, 1) for the test systems (not an oracle value).
+struct Lcg(u64);
+
+impl Lcg {
+    fn next(&mut self) -> f64 {
+        self.0 = self
+            .0
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        f64::from(u32::try_from(self.0 >> 32).unwrap_or(0)) / 4_294_967_296.0
+    }
+}
+
+/// A symmetric positive definite `k` and `m` of order `n`, row by row.
+fn system(n: usize, g: &mut Lcg) -> (Vec<f64>, Vec<f64>) {
+    let mut spd = |shift: f64| {
+        let b: Vec<f64> = (0..n * n).map(|_| g.next() - 0.5).collect();
+        let mut a = vec![0.0; n * n];
+        for i in 0..n {
+            for j in 0..n {
+                a[i * n + j] = (0..n).map(|r| b[r * n + i] * b[r * n + j]).sum::<f64>();
+            }
+            a[i * n + i] += shift;
+        }
+        a
+    };
+    let k = spd(1.0);
+    let m = spd(0.5);
+    (k, m)
+}
+
+fn solve(k: &[f64], m: &[f64], n: usize) -> (Vec<f64>, Vec<f64>) {
+    let (mut o, mut phi) = (vec![0.0; n], vec![0.0; n * n]);
+    let mut work = vec![0.0; modes_work_len(n)];
+    modes(k, m, n, &mut o, &mut phi, &mut work).unwrap();
+    (o, phi)
+}
+
+fn mul(a: &[f64], x: &[f64], n: usize) -> Vec<f64> {
+    (0..n)
+        .map(|i| (0..n).map(|j| a[i * n + j] * x[j]).sum())
+        .collect()
+}
+
+fn dot(a: &[f64], b: &[f64]) -> f64 {
+    a.iter().zip(b).map(|(x, y)| x * y).sum()
+}
+
+fn rel(a: f64, b: f64) -> f64 {
+    (a - b).abs() / (a.abs().max(b.abs()).max(1e-300))
+}
+
+#[test]
+fn d2_5_pulse_functions_match_step_superposition() {
+    for &z in &[0.0, 0.05, 1.0, 2.0] {
+        let s = sdof(3.0, z);
+        for k in 1..=10 {
+            let (td, t) = (0.4, 0.4 + 0.37 * f64::from(k));
+            let rect = rectangular_pulse_response(&s, td, t).unwrap();
+            let a = step_response(&s, t).unwrap();
+            let b = step_response(&s, t - td).unwrap();
+            assert!(
+                (rect[0] - (a[0] - b[0])).abs() < 1e-12,
+                "rect u z={z} t={t}"
+            );
+            assert!(
+                (rect[1] - (a[1] - b[1])).abs() < 1e-12,
+                "rect v z={z} t={t}"
+            );
+            // Before td the pulse is the step.
+            let early = rectangular_pulse_response(&s, 5.0, 0.3 * f64::from(k)).unwrap();
+            let step = step_response(&s, 0.3 * f64::from(k)).unwrap();
+            assert!((early[0] - step[0]).abs() < 1e-12 && (early[1] - step[1]).abs() < 1e-12);
+        }
+    }
+}
+
+#[test]
+fn d2_5_d2_8_ramp_equals_exact_piecewise_run_for_a_linear_load() {
+    // The ramp load is linear between samples, so piecewise_exact is exact for it.
+    for &z in &[0.0, 0.05, 1.0, 2.0] {
+        let (w, tr) = (3.0, 1.0);
+        let s = sdof(w, z);
+        let dt = tr / 10.0;
+        let p: Vec<f64> = (0..=30)
+            .map(|i| w * w * (f64::from(i) * dt / tr).min(1.0))
+            .collect();
+        let mut out = vec![[0.0; 3]; p.len()];
+        piecewise_exact(&s, dt, &p, [0.0, 0.0], &mut out).unwrap();
+        for (i, row) in (0_u32..).zip(out.iter()).skip(1) {
+            let r = ramp_step_response(&s, tr, f64::from(i) * dt).unwrap();
+            assert!(
+                (row[0] - r[0]).abs() < 1e-10,
+                "z={z} i={i} {} {}",
+                row[0],
+                r[0]
+            );
+            assert!((row[1] - r[1]).abs() < 1e-9, "z={z} i={i} v");
+        }
+    }
+}
+
+#[test]
+fn d2_8_piecewise_exact_undamped_linear_load_closed_form() {
+    let (w, c, dt) = (2.0, 0.7, 0.1);
+    let s = sdof(w, 0.0);
+    let p: Vec<f64> = (0..40).map(|i| c * f64::from(i) * dt).collect();
+    let mut out = vec![[0.0; 3]; p.len()];
+    piecewise_exact(&s, dt, &p, [0.0, 0.0], &mut out).unwrap();
+    for (i, row) in (0_u32..).zip(out.iter()) {
+        let t = f64::from(i) * dt;
+        let u = c / (w * w) * (t - (w * t).sin() / w);
+        assert!((row[0] - u).abs() < 1e-12, "i={i}");
+    }
+}
+
+/// The Newmark recurrence of the stub doc in incremental form, written for this test.
+fn newmark_run(
+    w: f64,
+    z: f64,
+    gam: f64,
+    beta: f64,
+    dt: f64,
+    p: &[f64],
+    init: [f64; 2],
+) -> Vec<[f64; 2]> {
+    let c = 2.0 * z * w;
+    let (mut u, mut v) = (init[0], init[1]);
+    let mut a = p[0] - c * v - w * w * u;
+    let kh = w * w + gam / (beta * dt) * c + 1.0 / (beta * dt * dt);
+    let mut res = vec![[u, v]];
+    for &pi in &p[1..] {
+        let ph = pi
+            + (1.0 / (beta * dt * dt) + gam * c / (beta * dt)) * u
+            + (1.0 / (beta * dt) + (gam / beta - 1.0) * c) * v
+            + ((0.5 / beta - 1.0) + dt * c * (gam / (2.0 * beta) - 1.0)) * a;
+        let un = ph / kh;
+        let vn = gam / (beta * dt) * (un - u)
+            + (1.0 - gam / beta) * v
+            + dt * (1.0 - gam / (2.0 * beta)) * a;
+        let an = (un - u) / (beta * dt * dt) - v / (beta * dt) - (0.5 / beta - 1.0) * a;
+        (u, v, a) = (un, vn, an);
+        res.push([u, v]);
+    }
+    res
+}
+
+#[test]
+fn d2_6_newmark_equals_its_recurrence() {
+    for &(gam, beta) in &[(0.5, 0.25), (0.5, 1.0 / 6.0), (0.6, 0.3)] {
+        let (w, z, dt) = (2.5, 0.07, 0.05);
+        let s = sdof(w, z);
+        let mut g = Lcg(7);
+        let p: Vec<f64> = (0..40).map(|_| g.next() - 0.5).collect();
+        let mut out = vec![[0.0; 3]; p.len()];
+        newmark(&s, gam, beta, dt, &p, [0.3, -0.2], &mut out).unwrap();
+        assert!((out[0][2] - (p[0] + 0.2 * 2.0 * z * w - w * w * 0.3)).abs() < 1e-12);
+        let want = newmark_run(w, z, gam, beta, dt, &p, [0.3, -0.2]);
+        for (i, (row, w2)) in out.iter().zip(&want).enumerate() {
+            assert!((row[0] - w2[0]).abs() < 1e-9, "{gam} {beta} i={i}");
+            assert!((row[1] - w2[1]).abs() < 1e-8, "{gam} {beta} i={i}");
+        }
+    }
+}
+
+#[test]
+fn d2_7_central_difference_start_value_and_recurrence() {
+    let (w, dt) = (2.0, 0.1);
+    let s = sdof(w, 0.0);
+    let mut out = [[0.0; 3]; 12];
+    central_difference(&s, dt, &[0.0; 12], [0.4, 0.9], &mut out).unwrap();
+    assert!((out[0][2] - (-w * w * 0.4)).abs() < 1e-14);
+    let sd = sdof(w, 0.1);
+    let mut o2 = [[0.0; 3]; 3];
+    central_difference(&sd, dt, &[0.5; 3], [0.4, 0.9], &mut o2).unwrap();
+    assert!((o2[0][2] - (0.5 - 2.0 * 0.1 * w * 0.9 - w * w * 0.4)).abs() < 1e-14);
+    for i in 1..11 {
+        let next = 2.0 * out[i][0] - out[i - 1][0] + dt * dt * (-w * w * out[i][0]);
+        assert!((out[i + 1][0] - next).abs() < 1e-12, "i={i}");
+    }
+}
+
+#[test]
+fn d2_9_piecewise_peak_is_the_maximum_of_exact_u() {
+    for &z in &[0.0, 0.05, 1.0] {
+        let s = sdof(4.0, z);
+        let mut g = Lcg(11);
+        let p: Vec<f64> = (0..60).map(|_| g.next() * 2.0 - 1.0).collect();
+        let mut out = vec![[0.0; 3]; p.len()];
+        piecewise_exact(&s, 0.05, &p, [0.0, 0.0], &mut out).unwrap();
+        let peak = out.iter().fold(0.0_f64, |m, r| m.max(r[0].abs()));
+        let got = piecewise_peak(&s, 0.05, &p).unwrap();
+        assert!((got - peak).abs() <= 1e-12 * peak, "z={z}");
+    }
+}
+
+#[test]
+fn d2_10_response_spectrum_identities() {
+    let mut g = Lcg(5);
+    let ag: Vec<f64> = (0..200).map(|_| g.next() - 0.5).collect();
+    let periods = [0.02, 0.1, 0.5, 1.0, 3.0, 10.0];
+    let mut out = [[0.0; 3]; 6];
+    response_spectrum(&ag, 0.01, 0.05, &periods, &mut out).unwrap();
+    for (&t, row) in periods.iter().zip(&out) {
+        let w = core::f64::consts::TAU / t;
+        let sd = piecewise_peak(&sdof(w, 0.05), 0.01, &ag).unwrap();
+        assert!((row[0] - sd).abs() <= 1e-12 * sd);
+        assert!(rel(row[1], w * row[0]) < 1e-12 && rel(row[2], w * w * row[0]) < 1e-12);
+    }
+}
+
+#[test]
+fn d2_13_d3_17_d3_18_d4_5_modes_identities() {
+    let mut g = Lcg(99);
+    for n in 1..=6 {
+        for _ in 0..4 {
+            let (k, m) = system(n, &mut g);
+            let (o, phi) = solve(&k, &m, n);
+            for j in 0..n {
+                let pj = &phi[j * n..(j + 1) * n];
+                assert!(o[j] > 0.0 && (j == 0 || o[j] >= o[j - 1]), "order n={n}");
+                let (kp, mp) = (mul(&k, pj, n), mul(&m, pj, n));
+                let scale = kp.iter().fold(0.0_f64, |a, x| a.max(x.abs()));
+                for i in 0..n {
+                    assert!(
+                        (kp[i] - o[j] * mp[i]).abs() <= 1e-9 * scale,
+                        "residual n={n}"
+                    );
+                }
+                for i in 0..n {
+                    let pi = &phi[i * n..(i + 1) * n];
+                    let (mm, kk) = (dot(pi, &mp), dot(pi, &kp));
+                    let d = if i == j { 1.0 } else { 0.0 };
+                    assert!((mm - d).abs() < 1e-9, "M-orth n={n}");
+                    assert!((kk - o[j] * d).abs() < 1e-8 * o[j].max(1.0), "K-orth n={n}");
+                }
+                // The sign rule of D8.
+                let big = pj.iter().fold(0.0_f64, |a, x| a.max(x.abs()));
+                let first = pj.iter().find(|x| 2.0 * x.abs() >= big).unwrap();
+                assert!(*first > 0.0, "sign rule n={n}");
+            }
+        }
+    }
+}
+
+#[test]
+fn d3_17_modes_n1_and_repeated_frequencies() {
+    let (o, phi) = solve(&[8.0], &[2.0], 1);
+    assert!(rel(o[0], 4.0) < 1e-14 && rel(phi[0], 1.0 / 2.0_f64.sqrt()) < 1e-14);
+    // Identical stories: K = 3 I, M = 1.5 I gives a repeated omega2 and a diagonal K.
+    let n = 3;
+    let mut k = vec![0.0; 9];
+    let mut m = vec![0.0; 9];
+    for i in 0..n {
+        k[i * n + i] = 3.0;
+        m[i * n + i] = 1.5;
+    }
+    let (o, phi) = solve(&k, &m, n);
+    assert!(o.iter().all(|&x| rel(x, 2.0) < 1e-14));
+    for i in 0..n {
+        for j in 0..n {
+            let mm = dot(
+                &phi[i * n..(i + 1) * n],
+                &mul(&m, &phi[j * n..(j + 1) * n], n),
+            );
+            assert!((mm - if i == j { 1.0 } else { 0.0 }).abs() < 1e-13);
+        }
+    }
+}
+
+#[test]
+fn d2_14_modes_work_length() {
+    assert_eq!(modes_work_len(4), 48);
+    let (k, m) = ([2.0, 0.0, 0.0, 3.0], [1.0, 0.0, 0.0, 1.0]);
+    let (mut o, mut phi) = ([0.0; 2], [0.0; 4]);
+    let mut work = vec![0.0; modes_work_len(2)];
+    assert!(modes(&k, &m, 2, &mut o, &mut phi, &mut work).is_ok());
+    let mut short = vec![0.0; modes_work_len(2) - 1];
+    assert_eq!(
+        name_of(modes(&k, &m, 2, &mut o, &mut phi, &mut short)),
+        "work"
+    );
+}
+
+#[test]
+fn d2_15_d4_7_participation_and_completeness() {
+    let mut g = Lcg(3);
+    for n in 1..=5 {
+        let (k, m) = system(n, &mut g);
+        let (_, phi) = solve(&k, &m, n);
+        let r: Vec<f64> = (0..n).map(|_| g.next() + 0.5).collect();
+        let mut rebuilt = vec![0.0; n];
+        let mut sum_g2 = 0.0;
+        for j in 0..n {
+            let pj = &phi[j * n..(j + 1) * n];
+            let [gam, meff] = participation(&m, n, pj, &r).unwrap();
+            let lj = dot(pj, &mul(&m, &r, n));
+            assert!(rel(gam, lj / dot(pj, &mul(&m, pj, n))) < 1e-12);
+            assert!(rel(meff, gam * lj) < 1e-12);
+            sum_g2 += gam * gam;
+            for i in 0..n {
+                rebuilt[i] += gam * pj[i];
+            }
+        }
+        for i in 0..n {
+            assert!((rebuilt[i] - r[i]).abs() < 1e-9, "rebuild n={n}");
+        }
+        // phi^T M phi = 1, so the sum of Gamma^2 is r^T M r.
+        assert!(rel(sum_g2, dot(&r, &mul(&m, &r, n))) < 1e-9);
+    }
+}
+
+#[test]
+fn d2_16_d4_10_d4_11_srss_cqc_correlation() {
+    let r = [1.5, -0.7, 2.0, 0.3];
+    let want = r.iter().map(|x| x * x).sum::<f64>().sqrt();
+    assert!(rel(srss(&r).unwrap(), want) < 1e-14);
+    let z: f64 = 0.05;
+    for &b in &[0.3, 0.8, 1.0, 1.2, 2.5] {
+        let rho = cqc_correlation(b, z).unwrap();
+        let d = (1.0 - b * b).powi(2) + 4.0 * z * z * b * (1.0 + b).powi(2);
+        let f = 8.0 * z * z * (1.0 + b) * b.powf(1.5) / d;
+        assert!(rel(rho, f) < 1e-12 && (0.0..=1.0 + 1e-12).contains(&rho));
+        assert!(rel(rho, cqc_correlation(1.0 / b, z).unwrap()) < 1e-12);
+    }
+    assert_eq!(cqc_correlation(1.0_f64, z).unwrap(), 1.0);
+    // Equal frequencies: cqc is the absolute sum; well separated modes tend to srss.
+    assert!(rel(cqc(&[1.0, 2.0], &[3.0, 3.0], z).unwrap(), 3.0) < 1e-12);
+    let w = [1.0, 3.0, 9.0, 27.0];
+    let c = cqc(&r, &w, 0.01).unwrap();
+    assert!(rel(c, want) < 2e-3, "{c} {want}");
+    // Order of the modes does not change either value; a scale a scales both by |a|.
+    let (w2, r2) = ([27.0, 1.0, 9.0, 3.0], [0.3, 1.5, 2.0, -0.7]);
+    assert!(rel(cqc(&r2, &w2, z).unwrap(), cqc(&r, &w, z).unwrap()) < 1e-12);
+    assert!(rel(srss(&r2).unwrap(), want) < 1e-14);
+    let scaled: Vec<f64> = r.iter().map(|x| -2.5 * x).collect();
+    assert!(rel(srss(&scaled).unwrap(), 2.5 * want) < 1e-14);
+    assert!(rel(cqc(&scaled, &w, z).unwrap(), 2.5 * cqc(&r, &w, z).unwrap()) < 1e-12);
+}
+
+#[test]
+fn d3_6_modes_names_the_first_bad_column() {
+    for (n, bad) in [(3, 0), (3, 1), (3, 2), (5, 4)] {
+        let mut m = vec![0.0; n * n];
+        let mut k = vec![0.0; n * n];
+        for i in 0..n {
+            m[i * n + i] = if i == bad { 0.0 } else { 1.0 };
+            k[i * n + i] = 1.0;
+        }
+        let (mut o, mut phi, mut w) = (vec![0.0; n], vec![0.0; n * n], vec![0.0; 3 * n * n]);
+        assert_eq!(
+            modes(&k, &m, n, &mut o, &mut phi, &mut w),
+            Err(Error::NotPositiveDefinite { column: bad })
+        );
+        m[bad * n + bad] = -1.0;
+        assert_eq!(
+            modes(&k, &m, n, &mut o, &mut phi, &mut w),
+            Err(Error::NotPositiveDefinite { column: bad })
+        );
+    }
+}
+
+#[test]
+fn d3_7_modes_converges_on_random_systems() {
+    // No input that needs more than 30 sweeps was found: 300 systems, n up to 6, all Ok.
+    let mut g = Lcg(2024);
+    for i in 0..300 {
+        let n = 1 + i % 6;
+        let (k, m) = system(n, &mut g);
+        let (mut o, mut phi) = (vec![0.0; n], vec![0.0; n * n]);
+        let mut w = vec![0.0; modes_work_len(n)];
+        assert!(
+            modes(&k, &m, n, &mut o, &mut phi, &mut w).is_ok(),
+            "system {i}"
+        );
+    }
+}
+
+#[test]
+fn d3_8_each_error_variant_is_reachable() {
+    let s = sdof(2.0, 0.1);
+    assert!(matches!(
+        free_response(&s, 0.0, 0.0, -1.0),
+        Err(Error::InvalidInput { name: "t", .. })
+    ));
+    let mut out = [[0.0; 3]; 2];
+    assert!(matches!(
+        central_difference(&s, 5.0, &[0.0; 2], [0.0; 2], &mut out),
+        Err(Error::Unstable { .. })
+    ));
+    let (mut o, mut phi, mut w) = ([0.0], [0.0], [0.0; 3]);
+    assert!(matches!(
+        modes(&[1.0], &[0.0], 1, &mut o, &mut phi, &mut w),
+        Err(Error::NotPositiveDefinite { column: 0 })
+    ));
+    // A zero record gives a zero elastic response, so the yield search does not converge.
+    let mut scratch = [[0.0; 4]; 3];
+    assert!(matches!(
+        yield_strength_for_ductility(&s, 2.0, 0.0, 0.01, &[0.0; 3], &mut scratch),
+        Err(Error::NotConverged { .. })
+    ));
+}
+
+#[test]
+fn d3_9_free_response_is_continuous_across_critical_damping() {
+    let zs = [1.0 - 2.0_f64.powi(-40), 1.0, 1.0 + 1e-9];
+    for &t in &[0.3, 1.3, 4.0] {
+        let r: Vec<[f64; 3]> = zs
+            .iter()
+            .map(|&z| free_response(&sdof(2.0, z), 0.7, -0.4, t).unwrap())
+            .collect();
+        for pair in r.windows(2) {
+            for c in 0..3 {
+                assert!(
+                    (pair[0][c] - pair[1][c]).abs() < 1e-6,
+                    "t={t} c={c} {pair:?}"
+                );
+            }
+        }
+    }
+}
+
+type Run = fn(&Sdof<f64>, &[f64], [f64; 2], &mut [[f64; 3]]) -> Result<(), Error<f64>>;
+
+type Outcome = Result<Vec<f64>, Error<f64>>;
+
+/// The scalar-input functions, each with its arguments `a` (four values).
+fn scalar_calls(a: [f64; 4]) -> Vec<(&'static str, Outcome)> {
+    let with = |f: &dyn Fn(&Sdof<f64>) -> Outcome| Sdof::new(a[0], a[1]).and_then(|s| f(&s));
+    vec![
+        (
+            "free_response",
+            with(&|s| free_response(s, a[2], a[3], 0.5).map(|v| v.to_vec())),
+        ),
+        (
+            "step_response",
+            with(&|s| step_response(s, a[2]).map(|v| v.to_vec())),
+        ),
+        (
+            "rectangular_pulse_response",
+            with(&|s| rectangular_pulse_response(s, a[2], a[3]).map(|v| v.to_vec())),
+        ),
+        (
+            "ramp_step_response",
+            with(&|s| ramp_step_response(s, a[2], a[3]).map(|v| v.to_vec())),
+        ),
+        (
+            "harmonic_response",
+            harmonic_response(a[1], a[2]).map(|v| v.to_vec()),
+        ),
+        ("resonance_peak", resonance_peak(a[1]).map(|v| v.to_vec())),
+        (
+            "rayleigh_ratio",
+            rayleigh_ratio(a[0], a[1], a[2]).map(|v| vec![v]),
+        ),
+        (
+            "zeta_from_half_power",
+            zeta_from_half_power(a[2], a[3]).map(|v| vec![v]),
+        ),
+        (
+            "cqc_correlation",
+            cqc_correlation(a[1], a[2]).map(|v| vec![v]),
+        ),
+    ]
+}
+
+#[test]
+fn d3_2_special_values_never_panic_or_give_nan() {
+    let specials = [
+        0.0,
+        -1.0,
+        f64::NAN,
+        f64::INFINITY,
+        f64::NEG_INFINITY,
+        f64::MIN_POSITIVE / 2.0,
+        f64::MAX,
+    ];
+    for &x in &specials {
+        for pos in 0..4 {
+            let mut a = [2.0, 0.1, 0.5, 1.2];
+            a[pos] = x;
+            for (name, r) in scalar_calls(a) {
+                // Finding F3: a huge finite zeta or beta gives a NaN result (test
+                // huge_finite_inputs_have_no_nan, ignored).
+                if (name == "harmonic_response" || name == "cqc_correlation")
+                    && x.to_bits() == f64::MAX.to_bits()
+                {
+                    continue;
+                }
+                if let Ok(v) = r {
+                    assert!(
+                        v.iter().all(|y| y.is_finite()),
+                        "{name} x={x} pos={pos} {v:?}"
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn d3_3_nan_in_any_scalar_input_is_invalid_input() {
+    for pos in 0..4 {
+        let mut a = [2.0, 0.1, 0.5, 1.2];
+        a[pos] = f64::NAN;
+        for (name, r) in scalar_calls(a) {
+            // A function does not read every slot of `a`; only a read slot must be rejected.
+            let read = match name {
+                "free_response" | "rectangular_pulse_response" | "ramp_step_response" => true,
+                "step_response" | "rayleigh_ratio" => pos <= 2,
+                "harmonic_response" | "cqc_correlation" => (1..=2).contains(&pos),
+                "resonance_peak" => pos == 1,
+                _ => pos >= 2,
+            };
+            if read {
+                assert!(
+                    matches!(r, Err(Error::InvalidInput { .. })),
+                    "{name} pos={pos} {r:?}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn d3_3_nan_in_the_time_history_inputs_is_invalid_input() {
+    let s = sdof(2.0, 0.1);
+    let mut out = [[0.0; 3]; 2];
+    for bad in [[f64::NAN, 0.0], [0.0, f64::NAN]] {
+        assert!(matches!(
+            newmark(&s, 0.5, 0.25, 0.01, &[0.0; 2], bad, &mut out),
+            Err(Error::InvalidInput { .. })
+        ));
+        assert!(matches!(
+            piecewise_exact(&s, 0.01, &[0.0; 2], bad, &mut out),
+            Err(Error::InvalidInput { .. })
+        ));
+        assert!(matches!(
+            central_difference(&s, 0.01, &[0.0; 2], bad, &mut out),
+            Err(Error::InvalidInput { .. })
+        ));
+    }
+    for (g, b, dt) in [
+        (f64::NAN, 0.25, 0.01),
+        (0.5, f64::NAN, 0.01),
+        (0.5, 0.25, f64::NAN),
+    ] {
+        assert!(newmark(&s, g, b, dt, &[0.0; 2], [0.0; 2], &mut out).is_err());
+    }
+    assert!(piecewise_peak(&s, f64::NAN, &[0.0]).is_err());
+    assert!(response_spectrum(&[f64::NAN], 0.01, 0.0, &[1.0], &mut out).is_err());
+    assert!(response_spectrum(&[0.0], 0.01, f64::NAN, &[1.0], &mut out).is_err());
+}
+
+#[test]
+fn d3_1_each_range_end_is_accepted_and_just_outside_is_rejected() {
+    let s = sdof(2.0, 0.1);
+    let tiny = f64::MIN_POSITIVE;
+    assert!(Sdof::new(tiny, 0.0).is_ok());
+    assert_eq!(name_of(Sdof::new(0.0, 0.1)), "omega");
+    assert_eq!(name_of(Sdof::new(2.0, -tiny)), "zeta");
+    assert!(free_response(&s, 1.0, 0.0, 0.0).is_ok());
+    assert_eq!(name_of(free_response(&s, 1.0, 0.0, -tiny)), "t");
+    assert!(harmonic_response(0.0_f64, 0.0).is_ok());
+    assert_eq!(name_of(harmonic_response(-tiny, 0.5)), "zeta");
+    assert_eq!(name_of(harmonic_response(0.1, -tiny)), "r");
+    assert_eq!(name_of(resonance_peak(0.0_f64)), "zeta");
+}
+
+#[test]
+fn d3_1_each_range_end_of_the_time_functions_is_checked() {
+    let s = sdof(2.0, 0.1);
+    let tiny = f64::MIN_POSITIVE;
+    let mut out = [[0.0; 3]; 2];
+    let (p, i0) = ([0.0; 2], [0.0; 2]);
+    assert!(newmark(&s, 0.5, 0.25, tiny, &p, i0, &mut out).is_ok());
+    assert_eq!(name_of(newmark(&s, 0.5, 0.25, 0.0, &p, i0, &mut out)), "dt");
+    assert_eq!(
+        name_of(newmark(&s, 0.0, 0.25, 0.01, &p, i0, &mut out)),
+        "gamma"
+    );
+    assert_eq!(
+        name_of(newmark(&s, 0.5, 0.0, 0.01, &p, i0, &mut out)),
+        "beta"
+    );
+    assert!(step_response(&s, 0.0).is_ok());
+    assert_eq!(name_of(step_response(&s, -tiny)), "t");
+    assert_eq!(name_of(rectangular_pulse_response(&s, -tiny, 1.0)), "td");
+    assert_eq!(name_of(ramp_step_response(&s, 0.0, 1.0)), "tr");
+    assert!(response_spectrum(&[1.0], 0.01, 0.0, &[1.0], &mut out).is_ok());
+    assert_eq!(
+        name_of(response_spectrum(&[1.0], 0.01, -tiny, &[1.0], &mut out)),
+        "zeta"
+    );
+    assert_eq!(
+        name_of(response_spectrum(&[1.0], 0.01, 0.0, &[0.0], &mut out)),
+        "periods"
+    );
+    assert_eq!(
+        name_of(response_spectrum(&[1.0], 0.01, 0.0, &[1.0; 3], &mut out)),
+        "out"
+    );
+}
+
+fn energy(w: f64, u: f64, v: f64) -> f64 {
+    0.5 * v * v + 0.5 * w * w * u * u
+}
+
+#[test]
+fn d4_1_d4_2_energy_is_constant_undamped_and_falls_when_damped() {
+    let w = 3.0;
+    let e0 = energy(w, 0.8, -0.5);
+    let undamped = sdof(w, 0.0);
+    let damped = sdof(w, 0.1);
+    let mut last = e0;
+    for k in 1..=20 {
+        let t = 0.35 * f64::from(k);
+        let [u, v, _] = free_response(&undamped, 0.8, -0.5, t).unwrap();
+        assert!(rel(energy(w, u, v), e0) < 1e-12, "t={t}");
+        let [u, v, _] = free_response(&damped, 0.8, -0.5, t).unwrap();
+        let e = energy(w, u, v);
+        assert!(e < last * (1.0 + 1e-12), "t={t} {e} {last}");
+        last = e;
+    }
+    assert!(last < 0.05 * e0);
+}
+
+#[test]
+fn d4_3_harmonic_limits_and_peak_location() {
+    for &z in &[0.05, 0.1, 0.2] {
+        assert!((harmonic_response(z, 1e-6).unwrap()[0] - 1.0).abs() < 1e-9);
+        assert!(harmonic_response(z, 1e6).unwrap()[0] < 1e-9);
+        let (mut best, mut at) = (0.0, 0.0);
+        for i in 0..4000 {
+            let r = f64::from(i) * 0.0005;
+            let rd = harmonic_response(z, r).unwrap()[0];
+            if rd > best {
+                (best, at) = (rd, r);
+            }
+        }
+        let want = (1.0 - 2.0 * z * z).sqrt();
+        assert!((at - want).abs() < 1e-3, "z={z} {at} {want}");
+        let [rp, rdp] = resonance_peak(z).unwrap();
+        assert!(rel(rp, want) < 1e-12 && rel(rdp, best) < 1e-6);
+    }
+}
+
+#[test]
+fn d4_4_step_response_overshoot_and_limit() {
+    for &z in &[0.05, 0.2, 0.5] {
+        let w = 3.0;
+        let s = sdof(w, z);
+        assert!((step_response(&s, 60.0 / (z * w)).unwrap()[0] - 1.0).abs() < 1e-12);
+        let wd = w * (1.0 - z * z).sqrt();
+        let u = step_response(&s, core::f64::consts::PI / wd).unwrap()[0];
+        let want = 1.0 + (-core::f64::consts::PI * z / (1.0 - z * z).sqrt()).exp();
+        assert!((u - want).abs() < 1e-12, "z={z} {u} {want}");
+        for i in 0..2000 {
+            assert!(step_response(&s, f64::from(i) * 0.01).unwrap()[0] <= want + 1e-12);
+        }
+    }
+}
+
+#[test]
+fn d4_6_mass_and_stiffness_scaling() {
+    let mut g = Lcg(8);
+    let n = 3;
+    let (k, m) = system(n, &mut g);
+    let (o, phi) = solve(&k, &m, n);
+    let a = 4.0;
+    let ma: Vec<f64> = m.iter().map(|x| a * x).collect();
+    let (om, pm) = solve(&k, &ma, n);
+    let ka: Vec<f64> = k.iter().map(|x| a * x).collect();
+    let (ok, pk) = solve(&ka, &m, n);
+    for j in 0..n {
+        assert!(rel(om[j], o[j] / a) < 1e-10 && rel(ok[j], o[j] * a) < 1e-10);
+    }
+    for (x, y) in phi.iter().zip(&pm) {
+        assert!((x / a.sqrt() - y).abs() < 1e-10);
+    }
+    for (x, y) in phi.iter().zip(&pk) {
+        assert!((x - y).abs() < 1e-10);
+    }
+}
+
+#[test]
+fn d4_8_damping_round_trips() {
+    let (wi, zi, wj, zj) = (2.0, 0.03, 9.0, 0.08);
+    let [a0, a1] = rayleigh_coefficients(wi, wj, zi, zj).unwrap();
+    assert!(rel(rayleigh_ratio(a0, a1, wi).unwrap(), zi) < 1e-12);
+    assert!(rel(rayleigh_ratio(a0, a1, wj).unwrap(), zj) < 1e-12);
+    // Decay: u at whole damped periods is exp(-zeta omega t) times u0 when v0 = 0.
+    for &z in &[0.01, 0.05, 0.2] {
+        let w = 2.0;
+        let td = core::f64::consts::TAU / (w * (1.0 - z * z).sqrt());
+        for cycles in [1_u32, 3, 7] {
+            let last = free_response(&sdof(w, z), 1.0, 0.0, f64::from(cycles) * td).unwrap()[0];
+            let got = zeta_from_decay(1.0, last, cycles).unwrap();
+            assert!(rel(got, z) < 1e-9, "z={z} n={cycles} {got}");
+        }
+    }
+}
+
+#[test]
+fn d4_9_half_power_bandwidth_gives_zeta() {
+    for &z in &[0.01, 0.02, 0.05] {
+        let peak = resonance_peak(z).unwrap()[1];
+        let target = peak / 2.0_f64.sqrt();
+        let f = |r: f64| harmonic_response(z, r).unwrap()[0] - target;
+        let (rp, _) = (resonance_peak(z).unwrap()[0], 0);
+        let bisect = |mut lo: f64, mut hi: f64| {
+            let rising = f(lo) < 0.0;
+            for _ in 0..100 {
+                let mid = f64::midpoint(lo, hi);
+                if (f(mid) < 0.0) == rising {
+                    lo = mid;
+                } else {
+                    hi = mid;
+                }
+            }
+            f64::midpoint(lo, hi)
+        };
+        let (f1, f2) = (bisect(0.5, rp), bisect(rp, 1.5));
+        let got = zeta_from_half_power(f1, f2).unwrap();
+        assert!(rel(got, z) < 0.01, "z={z} {got}");
+    }
+}
+
+#[test]
+fn d4_12_linearity_of_the_time_history_functions() {
+    let s = sdof(3.0, 0.06);
+    let mut g = Lcg(21);
+    let p1: Vec<f64> = (0..30).map(|_| g.next() - 0.5).collect();
+    let p2: Vec<f64> = (0..30).map(|_| g.next() - 0.5).collect();
+    let (i1, i2, a) = ([0.2, -0.1], [-0.3, 0.4], -2.5);
+    let runs: [Run; 3] = [
+        |s, p, i, o| newmark(s, 0.5, 0.25, 0.05, p, i, o),
+        |s, p, i, o| piecewise_exact(s, 0.05, p, i, o),
+        |s, p, i, o| central_difference(s, 0.05, p, i, o),
+    ];
+    for run in runs {
+        let go = |p: &[f64], i: [f64; 2]| {
+            let mut o = vec![[0.0; 3]; p.len()];
+            run(&s, p, i, &mut o).unwrap();
+            o
+        };
+        let (o1, o2) = (go(&p1, i1), go(&p2, i2));
+        let ps: Vec<f64> = p1.iter().zip(&p2).map(|(x, y)| x + y).collect();
+        let sum = go(&ps, [i1[0] + i2[0], i1[1] + i2[1]]);
+        let scaled: Vec<f64> = p1.iter().map(|x| a * x).collect();
+        let sc = go(&scaled, [a * i1[0], a * i1[1]]);
+        for r in 0..30 {
+            for c in 0..3 {
+                assert!(
+                    (sum[r][c] - o1[r][c] - o2[r][c]).abs() < 1e-10,
+                    "sum r={r} c={c}"
+                );
+                assert!((sc[r][c] - a * o1[r][c]).abs() < 1e-10, "scale r={r} c={c}");
+            }
+        }
+    }
+}
+
+#[test]
+fn d4_13_methods_agree_and_newmark_is_second_order() {
+    // Newmark (1/2, 1/4) against the exact free vibration at t = 1: the error ratio is near 4.
+    let s = sdof(2.0, 0.0);
+    let err = |steps: u32| {
+        let dt = 1.0 / f64::from(steps);
+        let steps = usize::try_from(steps).unwrap();
+        let mut out = vec![[0.0; 3]; steps + 1];
+        newmark(
+            &s,
+            0.5,
+            0.25,
+            dt,
+            &vec![0.0; steps + 1],
+            [1.0, 0.0],
+            &mut out,
+        )
+        .unwrap();
+        (out[steps][0] - free_response(&s, 1.0, 0.0, 1.0).unwrap()[0]).abs()
+    };
+    let (e1, e2, e3) = (err(10), err(20), err(40));
+    assert!(
+        (3.5..4.5).contains(&(e1 / e2)) && (3.5..4.5).contains(&(e2 / e3)),
+        "{e1} {e2} {e3}"
+    );
+    // With a smooth load, newmark and piecewise_exact converge to the same u as dt falls.
+    let sd = sdof(2.0, 0.05);
+    let gap = |n: u32| {
+        let dt = 1.0 / f64::from(n);
+        let steps = usize::try_from(n).unwrap();
+        let p: Vec<f64> = (0..=n).map(|i| (3.0 * f64::from(i) * dt).sin()).collect();
+        let (mut a, mut b) = (vec![[0.0; 3]; steps + 1], vec![[0.0; 3]; steps + 1]);
+        newmark(&sd, 0.5, 0.25, dt, &p, [0.0; 2], &mut a).unwrap();
+        piecewise_exact(&sd, dt, &p, [0.0; 2], &mut b).unwrap();
+        (a[steps][0] - b[steps][0]).abs()
+    };
+    let (g1, g2) = (gap(50), gap(100));
+    assert!(g1 < 1e-3 && g2 < g1 / 3.0, "{g1} {g2}");
+}
+
+#[test]
+fn d4_14_newmark_average_acceleration_is_stable_and_central_difference_is_not() {
+    let s = sdof(50.0, 0.0);
+    let steps = 400;
+    let mut out = vec![[0.0; 3]; steps];
+    // omega dt = 50, far beyond the limit of the explicit method.
+    newmark(&s, 0.5, 0.25, 1.0, &vec![0.0; steps], [1.0, 0.0], &mut out).unwrap();
+    assert!(out.iter().all(|r| r[0].abs() <= 1.0 + 1e-9));
+    assert!(matches!(
+        central_difference(&s, 1.0, &vec![0.0; steps], [1.0, 0.0], &mut out),
+        Err(Error::Unstable { .. })
+    ));
+}
+
+#[test]
+#[ignore = "SVERIF F3: a huge finite zeta or beta gives a NaN result, dod D3.2"]
+fn huge_finite_inputs_have_no_nan() {
+    let r = [
+        harmonic_response(f64::MAX, 0.5).map(|v| v.to_vec()),
+        cqc_correlation(f64::MAX, 0.5).map(|v| vec![v]),
+    ];
+    for v in r.into_iter().flatten() {
+        assert!(v.iter().all(|y| y.is_finite()), "{v:?}");
+    }
+}
