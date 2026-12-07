@@ -100,37 +100,53 @@ class Collector:
         return ",".join(fmt(v) for v in (x[0], x[1], -2 * zz * w * x[1] - w * w * x[0]))
 
     def free(self) -> None:
-        """Free response: both sides of zeta = 1, zero and large damping."""
-        for z in (0.0, 0.05, 1.0 - 2.0**-24, 1.0, 1.0 + 1e-6, 2.0, 50.0):
-            for _ in range(2):
+        """Free response: ten points per damping ratio, both sides of zeta = 1, up to 1e4."""
+        for z in (0.0, 0.05, 1.0 - 2.0**-24, 1.0, 1.0 + 1e-6, 2.0, 50.0, 1e4):
+            for _ in range(10):
                 args = (self.u(0.3, 40), z, self.u(-2, 2), self.u(-3, 3), self.u(0.01, 6))
                 upv = self.upstream_free(tuple(f32(a) for a in args))
                 self.add("free_response", args, F.free, upv)
 
+    def wt(self, w: float) -> float:
+        """Draw a time with omega t in [0.5, 12): the response is not near its start value."""
+        return self.u(0.5, 12) / f32(w)
+
     def simple(self) -> None:
-        """Harmonic, resonance and step responses."""
+        """Harmonic, resonance, step, rectangular-pulse and ramp responses: ten points each."""
         for z, r in ((0.02, 0.9137), (0.3, 1.0), (0.7, 0.4321), (0.01, 1.0001),
                      (0.0, 0.5), (1.0, 7.25)):
             self.add("harmonic_response", (z, r), F.harmonic)
+        for _ in range(4):
+            self.add("harmonic_response", (self.u(0, 2), self.u(0.05, 5)), F.harmonic)
         for z in (0.0123, 0.2718, 0.7070, 0.7072, 1.5):
             self.add("resonance_peak", (z,), F.peak)
-        for z in (0.0, 0.07, 1.0, 3.0):
-            self.add("step_response", (self.u(0.5, 30), z, self.u(0.01, 5)), F.step_r)
+        for _ in range(5):
+            self.add("resonance_peak", (self.u(0.002, 0.65),), F.peak)
+        for z in (0.0, 0.07, 1.0, 3.0, 0.01, 0.3, 0.6, 0.95, 1.2, 10.0):
+            w = self.u(0.5, 30)
+            self.add("step_response", (w, z, self.wt(w)), F.step_r)
+        for z in (0.0, 0.02, 0.1, 0.5, 0.9, 1.0, 1.5, 0.05, 0.3, 4.0):
+            w = self.u(0.5, 30)
+            self.add("rectangular_pulse_response", (w, z, self.u(0.5, 6) / w, self.wt(w)),
+                     F.rect_r)
+        for z in (0.0, 0.02, 0.1, 0.5, 0.9, 1.0, 1.5, 0.05, 0.3, 4.0):
+            w = self.u(0.5, 30)
+            self.add("ramp_step_response", (w, z, self.u(0.5, 6) / w, self.wt(w)), F.ramp_r)
 
     def identification(self) -> None:
-        """Damping identification functions."""
-        for _ in range(4):
+        """Damping identification functions: ten points each."""
+        for _ in range(10):
             args = (self.u(0, 2), self.u(0, 0.02), self.u(0.5, 60))
             self.add("rayleigh_ratio", args, lambda a0, a1, w: [a0 / (2 * w) + a1 * w / 2])
-        for c in (1, 3, 8, 20):
+        for c in (1, 2, 3, 4, 5, 8, 10, 13, 20, 30):
             u1 = self.u(0.5, 4)
             self.add("zeta_from_decay", (u1, u1 * self.u(0.05, 0.95), float(c)),
                      lambda a, b, n: [F.decay(a, b, int(n))])
-        for _ in range(4):
+        for _ in range(10):
             f1 = self.u(0.5, 30)
             self.add("zeta_from_half_power", (f1, f1 * self.u(1.0005, 1.9)),
                      lambda a, b: [F.half_power(a, b)])
-        for _ in range(4):
+        for _ in range(10):
             w1 = self.u(0.5, 10)
             args = (w1, self.u(0.005, 0.1), w1 * self.u(1.2, 8), self.u(0.005, 0.1))
             self.add("rayleigh_coefficients", args,
