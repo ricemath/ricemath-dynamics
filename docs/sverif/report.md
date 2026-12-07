@@ -131,7 +131,7 @@ SVERIF: C 2026-12-06 31b09ca
 
 ## DYN-SVERIF-FIX-3 audit
 
-This follow-up audits the binding replay tests present on the base and the public-item
+This follow-up (2026-12-06) audits the binding replay tests present on the base and the public-item
 rustdoc. It records gaps without changing numerical code, fixtures or API contracts.
 `python3 -I tools/lint/check_fn_docs.py` prints `public function docs: OK` (exit 0).
 That checker requires Usage, Examples, See also, and Errors headings on unrestricted
@@ -471,3 +471,25 @@ survivors each (the same four comparisons); their broader sweeps were incomplete
 zero identified equivalents: these formula-survivor results remain unresolved.
 `capi-1-newmark-mdof.md` records zero missed on rerun and a known `copy_text`
 loop timeout. No mutation tool or mutation output log was read or run here.
+
+Additional public binding helpers (coverage refers to the replay files above):
+
+| Public helper | Replay coverage |
+|---|---|
+| Wasm `rm_dynamics_wasm_args`, `rm_dynamics_wasm_call`, `rm_dynamics_wasm_call_f32`, `rm_dynamics_wasm_result_ptr`, `rm_dynamics_wasm_result_len`, `rm_dynamics_wasm_error_ptr` | called through generic replay; error pointer used on kinds 1–3; not independently boundary-tested there |
+| Wasm `rm_dynamics_wasm_function_count`, `rm_dynamics_wasm_function_name` | called by `load`; names/count drive every-function assertions |
+| Wasm `rm_dynamics_wasm_version` | called by `load`; version value has no replay assertion |
+| Wasm `rm_dynamics_wasm_status_name` | used to construct failure messages; returned text has no replay assertion |
+| JavaScript `DynamicsError` constructor | used on replay errors; fullCode/input and class are asserted; code/reason text not asserted |
+| Go `InvalidInputError.Is`, `UnstableError.Is`, `NotPositiveDefiniteError.Is` | exercised by pure Go replay's errors.As/errors.Is paths as applicable; all four Is methods also have separate TestErrors checks |
+| Go `NotConvergedError.Is` | not reached by an expected replay error |
+| Go all four typed `Error()` methods | diagnostic formatting can call them, but replay does not assert their strings; TestErrors separately does |
+| Python `DynamicsError.__init__` | native errors construct it; status/name asserted, reason/position/numeric payload not asserted |
+| Perl `Error::{status,field}` | asserted through replay adapters |
+| Perl `Error::{kind,kind_name,reason,position,expected,found,index,expected_value,found_value}` | no dedicated replay assertions |
+| Perl `Error::{throw,from_detail}` | used on native error path; no direct helper replay assertions |
+| Perl `LibraryNotFound`, Python `LibraryNotFoundError` | loader failures outside the numerical stream; not replayed |
+
+Focused validation: `nice -n 10 cargo test --offline --locked -j 2 --test fn_docs`
+passed its one regression test (1.38 s). No new test or test dependency was needed
+for the report-only change.
