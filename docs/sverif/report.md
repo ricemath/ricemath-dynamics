@@ -5,7 +5,9 @@ Tests: tests/sverif.rs. `cargo test --offline --test sverif`: 12 passed, 1 ignor
 
 ## Statements
 
-Evidence key: T = test in tests/sverif.rs that passes; G = grep or read; S = SKIPPED, not checked in this run (finding F2).
+Evidence key: T = test in tests/sverif.rs that passes; G = grep or read; S = SKIPPED.
+Follow-up entries refer to the DYN-SVERIF-FIX-3 audit below; partial means the stated limits remain unproved.
+Other entries preserve the original SVERIF-2 result.
 
 | Id | Result | Evidence |
 |----|--------|----------|
@@ -80,50 +82,50 @@ Evidence key: T = test in tests/sverif.rs that passes; G = grep or read; S = SKI
 | D4.19 | S | not checked |
 | D4.20 | S | not checked |
 | D4.21 | S | not checked |
-| D5.1 | S | binding headers not read in this run |
-| D5.2 | S | not checked |
-| D5.3 | S | not checked |
-| D5.4 | S | not checked |
-| D5.5 | S | not checked |
-| D5.6 | S | not checked |
-| D5.7 | S | not checked |
-| D5.8 | S | not checked |
-| D5.9 | S | not checked |
-| D5.10 | S | not checked |
-| D5.11 | S | not checked |
-| D5.12 | S | not checked |
-| D5.13 | S | not checked |
-| D5.14 | S | not checked |
-| D5.15 | S | not checked |
-| D5.16 | S | not checked; a binding absent from the base is not a finding |
-| D5.17 | S | not checked |
-| D6.1 | S | `check_fn_docs.py` not run in this run |
-| D6.2 | S | not checked |
-| D6.3 | S | not checked |
-| D6.4 | S | not checked |
-| D6.5 | S | not checked |
-| D6.6 | S | not checked |
-| D6.7 | S | not checked |
-| D7.1 | S | not checked |
-| D7.2 | S | not checked |
-| D7.3 | S | the fresh tests use 64 eps scale; the others not listed |
+| D5.1 | yes | follow-up: C header contains numeric twins and both count helpers; binding inventory below |
+| D5.2 | partial | follow-up: header/STATUS/Python codes read; replay covers kinds 1–3, not all codes |
+| D5.3 | partial | follow-up: replay checks codes/details for kinds 1–3; no NotConverged replay |
+| D5.4 | S | follow-up: no null-output/panic replay; null detail is allowed and exercised |
+| D5.5 | partial | follow-up: original C API replays core bits; extension C exports not in C replay; five short rows/type skipped |
+| D5.6 | partial | follow-up: 38 operations exposed for both types; generic call replayed, only three convenience members replayed |
+| D5.7 | partial | follow-up: STATUS matches required constants; only OK and native kinds 1–3 replayed |
+| D5.8 | S | follow-up: fixture transport parity checked; five fresh oracle points/function not supplied |
+| D5.9 | yes | follow-up: pure Go API/replay adapters cover f32/f64 operations; helpers are counts |
+| D5.10 | yes | follow-up: go/errors.go and go/dynamics_test.go::TestErrors cover four typed errors and errors.Is; NotConverged is synthetic there |
+| D5.11 | partial | follow-up: Go fixture replays read; total-spectrum f32 value replay and fresh comparisons missing |
+| D5.12 | no | follow-up: cgo exposes original API only; 16 extension operations absent; original fixtures replay both types |
+| D5.13 | yes | follow-up: 38 Python numerical operations have public twins; seven native exception classes exported |
+| D5.14 | no | follow-up: 21 base functions lack .pyi declarations; actual precision uses _f32 suffix, not precision keyword |
+| D5.15 | partial | follow-up: 38 public Python twins replay native bits; fresh independent points not supplied |
+| D5.16 | yes | follow-up: six surfaces present, including Perl; absent surfaces not counted as findings |
+| D5.17 | no | follow-up: names/order differ across public surfaces; adapter examples and preserved layouts below |
+| D6.1 | no | follow-up: heading checker passes; per-item units/ranges/citations/f32 gaps inventoried below |
+| D6.2 | no | follow-up: all 43 public functions/methods lack the specified calculation-policy sentence |
+| D6.3 | no | follow-up: 42 function examples plus two crate examples pass; newmark_mdof_work_len has prose only; other items lack examples |
+| D6.4 | partial | follow-up: all 20 spec citation blocks retain read:none and missing/reference-value locators; no external text read |
+| D6.5 | no | follow-up: existing scope drift: extension APIs and bindings remain in Later or omitted from scope summaries |
+| D6.6 | partial | follow-up: all four error conditions documented; NotPositiveDefinite omits effective-stiffness failures |
+| D6.7 | yes | follow-up: src/lib.rs:21 states consistent units, radians and omega in radians per time |
+| D7.1 | partial | follow-up: gate fixture provenance/MANIFEST check passes; shared replay parity is not independent oracle evidence |
+| D7.2 | yes | follow-up: python3 -I tools/check_fixtures.py: six files match MANIFEST |
+| D7.3 | S | follow-up: global spec/tolerance audit outside this follow-up; route limits described for binding replays below |
 | D7.4 | yes | the only `#[ignore]` of tests/sverif.rs has a reason string; no `#[allow]` was added |
-| D7.5 | S | not checked |
-| D7.6 | S | not checked |
-| D7.7 | S | not checked |
-| D7.8 | S | the gate could not be run in the session that wrote this report; clippy `-D warnings` on the sverif test is clean |
+| D7.5 | partial | follow-up: binding function/type/error gaps mapped below; global core per-error audit remains open |
+| D7.6 | partial | follow-up: binding replay closures compare values/errors, not success alone; total-spectrum Go f32 only counts rows |
+| D7.7 | partial | follow-up: committed mutation summaries read; equivalent survivors justified, full sweeps incomplete and spectrum record pending |
+| D7.8 | S | follow-up: gate rerun with writable run-local caches in progress; see validation below |
 
 ## Findings
 
 - F1, grade C, D3.20: `Sdof::new(f64::MIN_POSITIVE / 2.0, 0.1)` returns Ok. Expected: `InvalidInput` naming `omega` (dod D3.20). The spec file spec/system.yaml says omega is finite and > 0, so the spec and the dod differ; the follow-up row decides which one changes. Test: `subnormal_omega_is_rejected` (ignored). Output of `cargo test --offline --test sverif -- --ignored`:
   `assertion left == right failed, left: "ok", right: "omega"` (tests/sverif.rs:161), 1 failed.
-- F2, grade B, SKIPPED statements: every statement with SKIPPED above (D1.2 to D1.4, D1.6, D1.8 to D1.11, D2.5 to D2.10, D2.13 to D2.16, D2.18, D3.1 to D3.3, D3.6 to D3.9, D3.15 to D3.18, D4.x, D5.x, D6.x, D7.x). Reason: not checked in this run.
+- F2, grade B, SKIPPED statements: every statement with SKIPPED above (D1.2 to D1.4, D1.6, D1.8 to D1.11, D2.5 to D2.10, D2.13 to D2.16, D2.18, D3.1 to D3.3, D3.6 to D3.9, D3.15 to D3.18, D4.x, D5.x, D6.x, D7.x). Reason in the original run: not checked. The FIX-3 audit below supersedes D5/D6 and the checked portions of D7; remaining partial/S entries stay open.
 
 ## Tools that were missing
 
 - `cargo public-api`: SKIPPED, not used. `cargo llvm-cov`: SKIPPED (coverage is not correctness evidence).
 - Route X (upstream code): SKIPPED, no `--upstream-src` path; the tsv upstream column is `-`.
-- Gate: not run in the session that wrote this report (SKIPPED).
+- Gate: not run in the original SVERIF-2 session; see FIX-3 validation below.
 
 SVERIF: C 2026-12-06 31b09ca
 
@@ -352,7 +354,7 @@ the attached docs, not a numerical guarantee at every finite input.
 | `modal_force_frf` | forcing-frequency radians/time, modal/input force and complex displacement units absent | — (limits appear in Errors) |
 | `modal_ground_frf` | forcing-frequency and output displacement per acceleration units absent | inherited by link to `modal_force_frf`, not stated locally |
 | `newmark_bilinear` | output `u,v,a,fs` units not explicitly listed (`fs` force per mass) | — |
-| `newmark_mdof_work_len` | work length's scalar-element unit not explicit | intended `n` domain not stated (saturation is stated) |
+| `newmark_mdof_work_len` | — (example explicitly says elements) | intended `n` domain not stated (saturation is stated) |
 | `newmark_mdof` | mass, damping, stiffness, load, time, initial state and output physical units absent | checks named without finite-positive `dt`, positive `n`, required buffer formulas or symmetry/domain limits |
 | `energy_history` | energy per mass is stated; explicit length²/time² unit absent | — |
 | `input_energy_spectrum` | energy per mass stated; equivalent velocity length/time not explicit | — |
@@ -431,3 +433,41 @@ units/domains/citations/f32 calculation policy; that applies to all 38 named
 members above. Perl's function table likewise names signatures and result fields;
 these tables alone do not meet D6.1. The Rust-item inventory is the per-item D6
 audit; no claim is made that binding guide prose repairs those local omissions.
+
+Python `.pyi` gap (D5.14): only 17 of the 38 base names have declarations.
+Missing declarations (and their f32 twins) are `free_response`,
+`central_difference`, `rayleigh_coefficients`, `rayleigh_ratio`, `zeta_from_decay`,
+`zeta_from_half_power`, `rayleigh_damping_matrix`, `modal_damping_matrix`,
+`modal_damping_ratios`, `harmonic_response`, `resonance_peak`, `modes_work_len`,
+`modes`, `newmark`, `newmark_bilinear`, `newmark_mdof_work_len`, `newmark_mdof`,
+`piecewise_exact`, `piecewise_peak`, `energy_history`, `input_energy_spectrum`.
+For the 17 declared base functions, parameter names/order match the factory table;
+their f32 aliases are present. This is a static comparison, not a type-checker run.
+
+### Validation and remaining D7 limits
+
+The gate is unchanged. Its first invocation passed fixture/spec checks, function
+doc headings, formatting, clippy, Rust tests in both modes, 44 core doctests,
+rustdoc with warnings denied, embedded builds and 707 C smoke checks, then stopped
+at staticcheck because its default cache was read-only. The rerun uses:
+
+```sh
+mkdir -p target/sverif-tmp target/sverif-cache
+TMPDIR="$PWD/target/sverif-tmp" \
+XDG_CACHE_HOME="$PWD/target/sverif-cache" \
+GOLANGCI_LINT_CACHE="$PWD/target/sverif-cache/golangci-lint" \
+nice -n 10 tools/gate.sh
+```
+
+No fixture, numerical implementation, task plan, dependency, lint exception or
+binding test was changed. Existing replay tests are the evidence for this read-only
+coverage audit; the report does not claim that documenting a gap fixes that gap.
+
+D7.3's global spec-bound comparison and D7.5's complete core per-error matrix
+remain outside the binding replay audit. D7.7: committed records
+`docs/mutants/1-modes-free.md` and `3-damping-modal.md` justify four equivalent
+survivors each (the same four comparisons); their broader sweeps were incomplete.
+`2-spectrum.md` still reports 25 previously uncaught, verification pending and
+zero identified equivalents: these formula-survivor results remain unresolved.
+`capi-1-newmark-mdof.md` records zero missed on rerun and a known `copy_text`
+loop timeout. No mutation tool or mutation output log was read or run here.
