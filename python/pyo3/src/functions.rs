@@ -17,16 +17,24 @@ use crate::core_error;
 pub(crate) trait Real: Float + Element + Into<f64> + Send + Sync + 'static {
     /// Reads a Python number in this precision (an f32 rounds to nearest, as `ctypes.c_float`).
     fn number(value: &Bound<'_, PyAny>) -> PyResult<Self>;
+    /// Reads a Python sequence of numbers in this precision.
+    fn sequence(value: &Bound<'_, PyAny>) -> PyResult<Vec<Self>>;
 }
 
 impl Real for f64 {
     fn number(value: &Bound<'_, PyAny>) -> PyResult<Self> {
         value.extract()
     }
+    fn sequence(value: &Bound<'_, PyAny>) -> PyResult<Vec<Self>> {
+        value.extract()
+    }
 }
 
 impl Real for f32 {
     fn number(value: &Bound<'_, PyAny>) -> PyResult<Self> {
+        value.extract()
+    }
+    fn sequence(value: &Bound<'_, PyAny>) -> PyResult<Vec<Self>> {
         value.extract()
     }
 }
@@ -57,9 +65,8 @@ fn count(value: &Bound<'_, PyAny>, field: &str, bits: u32) -> PyResult<u64> {
 /// Checks a size (`size_t`) and gives it as `usize`.
 fn size(value: &Bound<'_, PyAny>, field: &str) -> PyResult<usize> {
     let number = count(value, field, usize::BITS)?;
-    usize::try_from(number).map_err(|_| {
-        PyValueError::new_err(format!("{field} must fit its unsigned C integer type"))
-    })
+    usize::try_from(number)
+        .map_err(|_| PyValueError::new_err(format!("{field} must fit its unsigned C integer type")))
 }
 
 /// Reads all items of a slice argument: a buffer of the item format of `T` without a sequence
@@ -68,9 +75,7 @@ fn items<T: Real>(value: &Bound<'_, PyAny>, field: &str) -> PyResult<Vec<T>> {
     if let Ok(buffer) = PyBuffer::<T>::get(value) {
         return buffer.to_vec(value.py());
     }
-    value
-        .extract::<Vec<T>>()
-        .map_err(|error| PyTypeError::new_err(format!("{field}: {error}")))
+    T::sequence(value).map_err(|error| PyTypeError::new_err(format!("{field}: {error}")))
 }
 
 /// Reads the first `wanted` items of a slice argument, as the ctypes layer does.
@@ -194,9 +199,8 @@ fn zeta_from_decay<T: Real>(
     cycles: &Bound<'_, PyAny>,
 ) -> PyResult<Py<PyAny>> {
     let (u_first, u_last) = (T::number(u_first)?, T::number(u_last)?);
-    let cycles = u32::try_from(count(cycles, "cycles", 32)?).map_err(|_| {
-        PyValueError::new_err("cycles must fit its unsigned C integer type")
-    })?;
+    let cycles = u32::try_from(count(cycles, "cycles", 32)?)
+        .map_err(|_| PyValueError::new_err("cycles must fit its unsigned C integer type"))?;
     run(module, move || {
         damping::zeta_from_decay(u_first, u_last, cycles).map(|value| [value])
     })
@@ -250,7 +254,7 @@ fn rectangular_pulse_response<T: Real>(
     td: &Bound<'_, PyAny>,
     t: &Bound<'_, PyAny>,
 ) -> PyResult<Py<PyAny>> {
-    pulse_of(module, pulse::rectangular_pulse_response, sys, td, t)
+    pulse_of(module, pulse::rectangular_pulse_response::<T>, sys, td, t)
 }
 
 /// `ramp_step_response(sys, tr, t)`.
@@ -260,7 +264,7 @@ fn ramp_step_response<T: Real>(
     tr: &Bound<'_, PyAny>,
     t: &Bound<'_, PyAny>,
 ) -> PyResult<Py<PyAny>> {
-    pulse_of(module, pulse::ramp_step_response, sys, tr, t)
+    pulse_of(module, pulse::ramp_step_response::<T>, sys, tr, t)
 }
 
 /// `half_sine_pulse_response(sys, td, t)`.
@@ -270,7 +274,7 @@ fn half_sine_pulse_response<T: Real>(
     td: &Bound<'_, PyAny>,
     t: &Bound<'_, PyAny>,
 ) -> PyResult<Py<PyAny>> {
-    pulse_of(module, pulse::half_sine_pulse_response, sys, td, t)
+    pulse_of(module, pulse::half_sine_pulse_response::<T>, sys, td, t)
 }
 
 /// `triangular_pulse_response(sys, td, t)`.
@@ -280,7 +284,7 @@ fn triangular_pulse_response<T: Real>(
     td: &Bound<'_, PyAny>,
     t: &Bound<'_, PyAny>,
 ) -> PyResult<Py<PyAny>> {
-    pulse_of(module, pulse::triangular_pulse_response, sys, td, t)
+    pulse_of(module, pulse::triangular_pulse_response::<T>, sys, td, t)
 }
 
 // Source module `modal` (the scalar and short-slice functions).
@@ -328,7 +332,9 @@ fn cqc<T: Real>(
     let r = items::<T>(r, "r")?;
     let omega = items::<T>(omega, "omega")?;
     let zeta = T::number(zeta)?;
-    run(module, move || modal::cqc(&r, &omega, zeta).map(|value| [value]))
+    run(module, move || {
+        modal::cqc(&r, &omega, zeta).map(|value| [value])
+    })
 }
 
 // Source module `piecewise` (the peak function).
