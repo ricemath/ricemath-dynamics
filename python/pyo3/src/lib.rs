@@ -5,6 +5,8 @@
 //! `python/pyrmdynamics/_errors.py`), and a core error raises the class that the ctypes layer
 //! raises for the same C status.
 
+mod functions;
+
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyNone};
 use ricemath_dynamics::{Error, Sdof};
@@ -86,10 +88,15 @@ fn make_error(
 }
 
 /// Maps a core error to the exception that the ctypes layer raises for its C status and detail.
-fn core_error(module: &Bound<'_, PyModule>, error: &Error<f64>) -> PyResult<PyErr> {
+fn core_error<T: Copy + Into<f64>>(
+    module: &Bound<'_, PyModule>,
+    error: &Error<T>,
+) -> PyResult<PyErr> {
     match *error {
         Error::InvalidInput { name, reason } => make_error(module, 1, name, reason, &Extra::None),
-        Error::Unstable { limit } => make_error(module, 2, "", "", &Extra::ExpectedValue(limit)),
+        Error::Unstable { limit } => {
+            make_error(module, 2, "", "", &Extra::ExpectedValue(limit.into()))
+        }
         Error::NotPositiveDefinite { column } => {
             let extra = u64::try_from(column).map_or(Extra::None, Extra::Index);
             make_error(module, 3, "", "", &extra)
@@ -163,5 +170,6 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add("ERRORS", errors)?;
     module.add_function(wrap_pyfunction!(raise_status, module)?)?;
     module.add_function(wrap_pyfunction!(raise_core, module)?)?;
+    functions::add(module)?;
     Ok(())
 }
