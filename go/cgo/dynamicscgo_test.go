@@ -366,7 +366,7 @@ func mdofCompute[T dynamics.Float](a []T, fn any) ([]T, error) {
 	for i := range out {
 		out[i] = 1
 	}
-	err := NewmarkMdof(dynamics.MdofMatrices[T]{m, c, k}, n, a[1], p, [2][]T{u, v}, work, out)
+	err := NewmarkMdof(dynamics.MdofMatrices[T]{M: m, C: c, K: k}, n, a[1], p, [2][]T{u, v}, work, out)
 	for _, x := range work[min(len(work), NewmarkMdofWorkLen(n)):] {
 		demand(x == 1, "work tail")
 	}
@@ -422,7 +422,7 @@ func modalFrfRow[T dynamics.Float](f []string, fn any) ([]T, error) {
 	if f[0] == "modal_force_frf" {
 		err = ModalForceFrf(e, phi, n, a[1], force, a[2], out)
 	} else {
-		err = ModalGroundFrf(dynamics.ModalBasis[T]{e, phi, n, g}, a[1], a[2], out)
+		err = ModalGroundFrf(dynamics.ModalBasis[T]{Omega2: e, Phi: phi, N: n, Gamma: g}, a[1], a[2], out)
 	}
 	if err != nil {
 		for _, v := range out {
@@ -449,7 +449,7 @@ func modalHistoryRow[T dynamics.Float](f []string, fn any) ([]T, error) {
 	}
 	cut := func(name string, n int) int { return n - selectValue(1, 0, f[2] == "short_"+name) }
 	e, phi, g := a[5:5+m], a[5+m:5+m+m*m], a[5+m+m*m:]
-	b := dynamics.ModalBasis[T]{e[:cut("omega2", m)], phi[:cut("phi", m*m)], n, g[:cut("gamma", m)]}
+	b := dynamics.ModalBasis[T]{Omega2: e[:cut("omega2", m)], Phi: phi[:cut("phi", m*m)], N: n, Gamma: g[:cut("gamma", m)]}
 	var ag []T
 	for _, r := range must(fixture.Read("../../tests/fixtures/records.tsv")).Rows {
 		if r[0] == f[4] {
