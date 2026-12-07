@@ -248,7 +248,7 @@ impl Lcg {
             .0
             .wrapping_mul(6_364_136_223_846_793_005)
             .wrapping_add(1_442_695_040_888_963_407);
-        (self.0 >> 11) as f64 / (1u64 << 53) as f64
+        f64::from(u32::try_from(self.0 >> 32).unwrap_or(0)) / 4_294_967_296.0
     }
 }
 
@@ -328,8 +328,8 @@ fn d2_5_d2_8_ramp_equals_exact_piecewise_run_for_a_linear_load() {
             .collect();
         let mut out = vec![[0.0; 3]; p.len()];
         piecewise_exact(&s, dt, &p, [0.0, 0.0], &mut out).unwrap();
-        for (i, row) in out.iter().enumerate().skip(1) {
-            let r = ramp_step_response(&s, tr, i as f64 * dt).unwrap();
+        for (i, row) in (0_u32..).zip(out.iter()).skip(1) {
+            let r = ramp_step_response(&s, tr, f64::from(i) * dt).unwrap();
             assert!(
                 (row[0] - r[0]).abs() < 1e-10,
                 "z={z} i={i} {} {}",
@@ -348,8 +348,8 @@ fn d2_8_piecewise_exact_undamped_linear_load_closed_form() {
     let p: Vec<f64> = (0..40).map(|i| c * f64::from(i) * dt).collect();
     let mut out = vec![[0.0; 3]; p.len()];
     piecewise_exact(&s, dt, &p, [0.0, 0.0], &mut out).unwrap();
-    for (i, row) in out.iter().enumerate() {
-        let t = i as f64 * dt;
+    for (i, row) in (0_u32..).zip(out.iter()) {
+        let t = f64::from(i) * dt;
         let u = c / (w * w) * (t - (w * t).sin() / w);
         assert!((row[0] - u).abs() < 1e-12, "i={i}");
     }
@@ -443,7 +443,7 @@ fn d2_10_response_spectrum_identities() {
     let mut out = [[0.0; 3]; 6];
     response_spectrum(&ag, 0.01, 0.05, &periods, &mut out).unwrap();
     for (&t, row) in periods.iter().zip(&out) {
-        let w = std::f64::consts::TAU / t;
+        let w = core::f64::consts::TAU / t;
         let sd = piecewise_peak(&sdof(w, 0.05), 0.01, &ag).unwrap();
         assert!((row[0] - sd).abs() <= 1e-12 * sd);
         assert!(rel(row[1], w * row[0]) < 1e-12 && rel(row[2], w * w * row[0]) < 1e-12);
@@ -661,6 +661,8 @@ fn d3_9_free_response_is_continuous_across_critical_damping() {
     }
 }
 
+type Run = fn(&Sdof<f64>, &[f64], [f64; 2], &mut [[f64; 3]]) -> Result<(), Error<f64>>;
+
 type Outcome = Result<Vec<f64>, Error<f64>>;
 
 /// The scalar-input functions, each with its arguments `a` (four values).
@@ -719,9 +721,12 @@ fn d3_2_special_values_never_panic_or_give_nan() {
             let mut a = [2.0, 0.1, 0.5, 1.2];
             a[pos] = x;
             for (name, r) in scalar_calls(a) {
-                // Finding F3: harmonic_response with zeta = f64::MAX gives tr = NaN
-                // (test harmonic_response_huge_zeta_has_no_nan, ignored).
-                if name == "harmonic_response" && pos == 1 && x == f64::MAX {
+                // Finding F3: a huge finite zeta or beta gives a NaN result (test
+                // huge_finite_inputs_have_no_nan, ignored).
+                if (name == "harmonic_response" || name == "cqc_correlation")
+                    && pos == 1
+                    && x.to_bits() == f64::MAX.to_bits()
+                {
                     continue;
                 }
                 if let Ok(v) = r {
@@ -757,6 +762,10 @@ fn d3_3_nan_in_any_scalar_input_is_invalid_input() {
             }
         }
     }
+}
+
+#[test]
+fn d3_3_nan_in_the_time_history_inputs_is_invalid_input() {
     let s = sdof(2.0, 0.1);
     let mut out = [[0.0; 3]; 2];
     for bad in [[f64::NAN, 0.0], [0.0, f64::NAN]] {
@@ -879,8 +888,8 @@ fn d4_4_step_response_overshoot_and_limit() {
         let s = sdof(w, z);
         assert!((step_response(&s, 60.0 / (z * w)).unwrap()[0] - 1.0).abs() < 1e-12);
         let wd = w * (1.0 - z * z).sqrt();
-        let u = step_response(&s, std::f64::consts::PI / wd).unwrap()[0];
-        let want = 1.0 + (-std::f64::consts::PI * z / (1.0 - z * z).sqrt()).exp();
+        let u = step_response(&s, core::f64::consts::PI / wd).unwrap()[0];
+        let want = 1.0 + (-core::f64::consts::PI * z / (1.0 - z * z).sqrt()).exp();
         assert!((u - want).abs() < 1e-12, "z={z} {u} {want}");
         for i in 0..2000 {
             assert!(step_response(&s, f64::from(i) * 0.01).unwrap()[0] <= want + 1e-12);
@@ -919,7 +928,7 @@ fn d4_8_damping_round_trips() {
     // Decay: u at whole damped periods is exp(-zeta omega t) times u0 when v0 = 0.
     for &z in &[0.01, 0.05, 0.2] {
         let w = 2.0;
-        let td = std::f64::consts::TAU / (w * (1.0 - z * z).sqrt());
+        let td = core::f64::consts::TAU / (w * (1.0 - z * z).sqrt());
         for cycles in [1_u32, 3, 7] {
             let last = free_response(&sdof(w, z), 1.0, 0.0, f64::from(cycles) * td).unwrap()[0];
             let got = zeta_from_decay(1.0, last, cycles).unwrap();
@@ -938,14 +947,14 @@ fn d4_9_half_power_bandwidth_gives_zeta() {
         let bisect = |mut lo: f64, mut hi: f64| {
             let rising = f(lo) < 0.0;
             for _ in 0..100 {
-                let mid = 0.5 * (lo + hi);
+                let mid = f64::midpoint(lo, hi);
                 if (f(mid) < 0.0) == rising {
                     lo = mid;
                 } else {
                     hi = mid;
                 }
             }
-            0.5 * (lo + hi)
+            f64::midpoint(lo, hi)
         };
         let (f1, f2) = (bisect(0.5, rp), bisect(rp, 1.5));
         let got = zeta_from_half_power(f1, f2).unwrap();
@@ -960,7 +969,6 @@ fn d4_12_linearity_of_the_time_history_functions() {
     let p1: Vec<f64> = (0..30).map(|_| g.next() - 0.5).collect();
     let p2: Vec<f64> = (0..30).map(|_| g.next() - 0.5).collect();
     let (i1, i2, a) = ([0.2, -0.1], [-0.3, 0.4], -2.5);
-    type Run = fn(&Sdof<f64>, &[f64], [f64; 2], &mut [[f64; 3]]) -> Result<(), Error<f64>>;
     let runs: [Run; 3] = [
         |s, p, i, o| newmark(s, 0.5, 0.25, 0.05, p, i, o),
         |s, p, i, o| piecewise_exact(s, 0.05, p, i, o),
@@ -993,8 +1001,9 @@ fn d4_12_linearity_of_the_time_history_functions() {
 fn d4_13_methods_agree_and_newmark_is_second_order() {
     // Newmark (1/2, 1/4) against the exact free vibration at t = 1: the error ratio is near 4.
     let s = sdof(2.0, 0.0);
-    let err = |dt: f64| {
-        let steps = (1.0 / dt).round() as usize;
+    let err = |steps: u32| {
+        let dt = 1.0 / f64::from(steps);
+        let steps = usize::try_from(steps).unwrap();
         let mut out = vec![[0.0; 3]; steps + 1];
         newmark(
             &s,
@@ -1008,22 +1017,23 @@ fn d4_13_methods_agree_and_newmark_is_second_order() {
         .unwrap();
         (out[steps][0] - free_response(&s, 1.0, 0.0, 1.0).unwrap()[0]).abs()
     };
-    let (e1, e2, e3) = (err(0.1), err(0.05), err(0.025));
+    let (e1, e2, e3) = (err(10), err(20), err(40));
     assert!(
         (3.5..4.5).contains(&(e1 / e2)) && (3.5..4.5).contains(&(e2 / e3)),
         "{e1} {e2} {e3}"
     );
     // With a smooth load, newmark and piecewise_exact converge to the same u as dt falls.
     let sd = sdof(2.0, 0.05);
-    let gap = |dt: f64| {
-        let steps = (1.0 / dt).round() as usize;
-        let p: Vec<f64> = (0..=steps).map(|i| (3.0 * i as f64 * dt).sin()).collect();
+    let gap = |n: u32| {
+        let dt = 1.0 / f64::from(n);
+        let steps = usize::try_from(n).unwrap();
+        let p: Vec<f64> = (0..=n).map(|i| (3.0 * f64::from(i) * dt).sin()).collect();
         let (mut a, mut b) = (vec![[0.0; 3]; steps + 1], vec![[0.0; 3]; steps + 1]);
         newmark(&sd, 0.5, 0.25, dt, &p, [0.0; 2], &mut a).unwrap();
         piecewise_exact(&sd, dt, &p, [0.0; 2], &mut b).unwrap();
         (a[steps][0] - b[steps][0]).abs()
     };
-    let (g1, g2) = (gap(0.02), gap(0.01));
+    let (g1, g2) = (gap(50), gap(100));
     assert!(g1 < 1e-3 && g2 < g1 / 3.0, "{g1} {g2}");
 }
 
@@ -1042,9 +1052,13 @@ fn d4_14_newmark_average_acceleration_is_stable_and_central_difference_is_not() 
 }
 
 #[test]
-#[ignore = "SVERIF F3: harmonic_response(f64::MAX, 0.5) returns a NaN transmissibility, dod D3.2"]
-fn harmonic_response_huge_zeta_has_no_nan() {
-    if let Ok(v) = harmonic_response(f64::MAX, 0.5) {
+#[ignore = "SVERIF F3: a huge finite zeta or beta gives a NaN result, dod D3.2"]
+fn huge_finite_inputs_have_no_nan() {
+    let r = [
+        harmonic_response(f64::MAX, 0.5).map(|v| v.to_vec()),
+        cqc_correlation(f64::MAX, 0.5).map(|v| vec![v]),
+    ];
+    for v in r.into_iter().flatten() {
         assert!(v.iter().all(|y| y.is_finite()), "{v:?}");
     }
 }
