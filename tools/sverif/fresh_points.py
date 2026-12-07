@@ -158,20 +158,23 @@ def check_existing(path: Path, rows: list) -> None:
     new = [[fn, ",".join(fmt(a) for a in args), ",".join(fmt(v) for v in values)]
            for fn, args, values, _ in rows]
     if old != new:
-        raise ValueError("regenerated oracle inputs/values differ from the committed rows")
+        message = "regenerated oracle inputs/values differ from the committed rows"
+        raise ValueError(message)
     worst, checked = 0.0, 0
     for fn, args, values, upstream in rows:
         if upstream == "-":
             continue
         if fn != "free_response":
-            raise ValueError("upstream scale is defined only for free_response")
+            message = "upstream scale is defined only for free_response"
+            raise ValueError(message)
         w, z, u0, v0, t = args
         base = (abs(u0) + abs(v0) / w) * (1 + w * t)
         scales = (base, base * (w + 2 * z * w), base * (w*w + 2*z*w*w))
         for oracle, external, scale in zip(values, upstream.split(","), scales, strict=True):
             gap = abs(float(oracle) - float(external)) / scale
             if not gap <= 1e-6:
-                raise ValueError("scipy free-response gap exceeds 1e-6 of scale")
+                message = "scipy free-response gap exceeds 1e-6 of scale"
+                raise ValueError(message)
             worst = max(worst, gap)
         checked += 1
     print(f"oracle rows identical: {len(rows)}; scipy rows: {checked}; max gap/scale: {worst:.9g}")
