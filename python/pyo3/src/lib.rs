@@ -16,7 +16,11 @@ const UNKNOWN_ERROR: i32 = 7;
 const KINDS: [(&str, &str, &str); 7] = [
     ("InvalidInputError", "invalid_input", "ValueError"),
     ("UnstableError", "unstable", "ArithmeticError"),
-    ("NotPositiveDefiniteError", "not_positive_definite", "ArithmeticError"),
+    (
+        "NotPositiveDefiniteError",
+        "not_positive_definite",
+        "ArithmeticError",
+    ),
     ("NotConvergedError", "not_converged", "ArithmeticError"),
     ("NullPointerError", "null_pointer", "ValueError"),
     ("PanicError", "panic", "ArithmeticError"),
@@ -100,7 +104,12 @@ fn core_error(module: &Bound<'_, PyModule>, error: &Error<f64>) -> PyResult<PyEr
 /// Raises the exception of a C `status` with the detail strings `name` and `reason`.
 #[pyfunction(pass_module)]
 #[pyo3(name = "_raise_status")]
-fn raise_status(module: &Bound<'_, PyModule>, status: i32, name: &str, reason: &str) -> PyResult<()> {
+fn raise_status(
+    module: &Bound<'_, PyModule>,
+    status: i32,
+    name: &str,
+    reason: &str,
+) -> PyResult<()> {
     Err(make_error(module, status, name, reason, &Extra::None)?)
 }
 
@@ -133,8 +142,15 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let make_type = builtins.getattr("type")?;
     let namespace = PyDict::new(py);
     namespace.set_item("__module__", "pyrmdynamics")?;
-    namespace.set_item("__doc__", "A native failure with copied, call-local diagnostic fields.")?;
-    let base = make_type.call1(("DynamicsError", (builtins.getattr("Exception")?,), namespace))?;
+    namespace.set_item(
+        "__doc__",
+        "A native failure with copied, call-local diagnostic fields.",
+    )?;
+    let base = make_type.call1((
+        "DynamicsError",
+        (builtins.getattr("Exception")?,),
+        namespace,
+    ))?;
     module.add("DynamicsError", &base)?;
     let errors = PyDict::new(py);
     for (kind, (name, _, parent)) in (1_i32..).zip(KINDS) {
