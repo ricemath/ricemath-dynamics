@@ -967,4 +967,4 @@ fixture changed. Base: the commit named in the last line (after the R3-1 to R3-4
 - Grade: C, the lowest grade of the open findings (F2 B, F4 C). Follow-up rows
   SVERIF-FIX-R4-1 to R4-5 are in docs/sverif/followups.md.
 
-SVERIF: C 2026-12-07 66beda42a6c4478bd671459810b250f69e230cc0
+SVERIF: C 2026-12-07 051080c2151a9ce0662d90097842cfe6457a49ac
