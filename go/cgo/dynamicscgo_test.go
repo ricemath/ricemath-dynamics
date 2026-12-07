@@ -638,24 +638,9 @@ func extensionReplay[T dynamics.Float](t *testing.T, single bool) {
 			if e != nil {
 				continue
 			}
-			i := int(number(r[5]))
-			o, bound := number(r[7]), number(r[9])*eps*number(r[8])
-			// The cgo call runs the native library: compare every Go value with the native value.
-			if !nearNative(x, y, bound+64*eps*maxAbs(y)) {
-				t.Fatalf("%s %s: Go %v != native %v", stem, r[2], x, y)
-			}
 			rows++
-			if sameBits(x, y) {
+			if extensionRow(t, stem, r, x, y, eps) {
 				equal++
-			}
-			for _, v := range []T{x[i], y[i]} {
-				if math.Abs(float64(v)-o) > bound {
-					t.Fatalf("%s %s index=%d got=%g oracle=%g bound=%g", stem, r[2], i, v, o, bound)
-				}
-				// Ductility X values are demands at the solved strength, not strength values.
-				if r[10] != "-" && stem != "ductility" && math.Abs(float64(v)-number(r[10])) > bound+math.Abs(number(r[10])-o) {
-					t.Fatalf("%s X bound", stem)
-				}
 			}
 		}
 	}
@@ -794,4 +779,26 @@ func nearNative[T dynamics.Float](x, y []T, bound float64) bool {
 		}
 	}
 	return true
+}
+
+// extensionRow compares the Go and native values of one row with each other and with the O/X bounds;
+// it reports whether the two vectors hold equal bits.
+func extensionRow[T dynamics.Float](t *testing.T, stem string, r []string, x, y []T, eps float64) bool {
+	t.Helper()
+	i := int(number(r[5]))
+	o, bound := number(r[7]), number(r[9])*eps*number(r[8])
+	// The cgo call runs the native library: compare every Go value with the native value.
+	if !nearNative(x, y, bound+64*eps*maxAbs(y)) {
+		t.Fatalf("%s %s: Go %v != native %v", stem, r[2], x, y)
+	}
+	for _, v := range []T{x[i], y[i]} {
+		if math.Abs(float64(v)-o) > bound {
+			t.Fatalf("%s %s index=%d got=%g oracle=%g bound=%g", stem, r[2], i, v, o, bound)
+		}
+		// Ductility X values are demands at the solved strength, not strength values.
+		if r[10] != "-" && stem != "ductility" && math.Abs(float64(v)-number(r[10])) > bound+math.Abs(number(r[10])-o) {
+			t.Fatalf("%s X bound", stem)
+		}
+	}
+	return sameBits(x, y)
 }
