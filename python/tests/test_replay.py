@@ -374,6 +374,33 @@ RETURNS = {
 }
 
 
+def argument_type(name: str, field: str) -> str:
+    """Describe public inputs and mutable flat buffers independently of the stub."""
+    fixed = {
+        "sys": "Sdof",
+        "matrices": "MdofMatrices",
+        "basis": "ModalBasis",
+        "n": "int",
+        "cycles": "int",
+        "dof": "int",
+        "out": "_O",
+        "work": "_O",
+    }
+    if field in fixed:
+        return fixed[field]
+    if field == "init":
+        return "Sequence[_I]" if name == "newmark_mdof" else "_I"
+    if field == "zeta":
+        return {"modal_damping_matrix": "_I", "modal_damping_ratios": "_O"}.get(name, "_F")
+    if field == "c":
+        return "_O" if name in ("rayleigh_damping_matrix", "modal_damping_matrix") else "_I"
+    if field in ("phi", "omega2"):
+        return "_O" if name == "modes" else "_I"
+    if field == "r":
+        return "_I" if name in ("srss", "cqc") else "_F"
+    return "_I" if field in ("m", "k", "p", "ag", "periods", "omega", "force", "iota") else "_F"
+
+
 def test_declaration_inventory() -> None:
     """Given every factory twin, when inspecting the stub, then signatures and layouts agree."""
     stub = Path(dynamics.__file__).with_suffix(".pyi")
@@ -400,7 +427,12 @@ def test_declaration_inventory() -> None:
             require(list(signature.parameters) == [arg.arg for arg in node.args.args], name)
             require(not node.args.defaults and not node.args.kw_defaults, f"Defaults: {name}")
             require(node.args.vararg is None and node.args.kwarg is None, f"Variadic: {name}")
-        require(all(arg.annotation is not None for arg in node.args.args), f"Untyped args: {name}")
+        for arg in node.args.args:
+            require(arg.annotation is not None, f"Untyped argument: {name}.{arg.arg}")
+            require(
+                ast.unparse(arg.annotation) == argument_type(name, arg.arg),
+                f"Argument type: {name}.{arg.arg}",
+            )
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
@@ -442,10 +474,9 @@ def close_values(actual: object, expected: tuple | list, suffix: str) -> None:
     require(isinstance(actual, (tuple, list)), f"Expected a flat result: {actual!r}")
     require(len(actual) == len(expected), f"Result extent: {len(actual)} != {len(expected)}")
     epsilon = 2.0 ** (-23 if suffix else -52)
-    scale = max(1.0, *(abs(value) for value in expected))
     for index, (found, wanted) in enumerate(zip(actual, expected, strict=True)):
         require(
-            math.isfinite(found) and abs(found - wanted) <= 128 * epsilon * scale,
+            math.isfinite(found) and abs(found - wanted) <= 128 * epsilon * max(1.0, abs(wanted)),
             f"{suffix or 'f64'} component {index}: {found} != {wanted}",
         )
 
