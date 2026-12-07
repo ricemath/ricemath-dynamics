@@ -1361,3 +1361,7 @@ all doctests ran in 0.88s; merged doctests compilation took 0.82s
 707 checks
 
 == Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
