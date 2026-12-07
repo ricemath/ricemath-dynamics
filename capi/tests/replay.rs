@@ -566,21 +566,31 @@ macro_rules! extensions {
             }
             // A zero ground record is a public, reachable NotConverged input.
             let zero = [<$t>::from_f64(0.0); 4];
-            let core = sp::yield_strength_for_ductility(&sys, 2.0, 0.0, dt, &zero, &mut [[0.0; 4]; 4]);
-            assert!(matches!(core, Err(Error::NotConverged { sweeps: 0 })));
+            for (ag, mu, sweeps) in [(&zero, 2.0, 0_u32), (&p, 1_000_000.0, 199)] {
+            let core = sp::yield_strength_for_ductility(&sys, mu, 1.0, dt, ag, &mut [[0.0; 4]; 4]);
+            assert!(matches!(core, Err(Error::NotConverged { sweeps: n }) if n == sweeps));
             let mut detail = filled(0x55);
             let mut out = <$t>::from_f64(MARK);
             // SAFETY: valid system, four inputs/scratch rows, scalar output and detail.
             let status = unsafe { pick!($t, rm_dynamics_yield_strength_for_ductility,
-                rm_dynamics_yield_strength_for_ductility_f32)(&cs, 2.0, 0.0, dt,
-                zero.as_ptr(), zero.len(), [[0.0; 4]; 4].as_mut_ptr(), &raw mut out, &raw mut detail) };
+                rm_dynamics_yield_strength_for_ductility_f32)(&cs, mu, 1.0, dt,
+                ag.as_ptr(), ag.len(), [[0.0; 4]; 4].as_mut_ptr(), &raw mut out, &raw mut detail) };
             // Independent whole-struct expectation: no shared fault_of mapping.
             let mut want = filled(0);
             want.code = 4;
             want.set = 2;
+            want.found = u64::from(sweeps);
             assert_eq!(status, 4);
             assert_eq!(detail, want);
             assert_eq!(out, <$t>::from_f64(MARK));
+            // SAFETY: same valid inputs and buffers, with an explicitly permitted null detail.
+            let again = unsafe { pick!($t, rm_dynamics_yield_strength_for_ductility,
+                rm_dynamics_yield_strength_for_ductility_f32)(&cs, mu, 1.0, dt,
+                ag.as_ptr(), ag.len(), [[0.0; 4]; 4].as_mut_ptr(), &raw mut out, core::ptr::null_mut()) };
+            assert_eq!(again, status);
+            assert_eq!(out, <$t>::from_f64(MARK));
+            }
+
         }
     };
 }

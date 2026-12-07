@@ -101,9 +101,18 @@ for (const type of ['f64', 'f32']) {
   assert.equal(ex[type === 'f64' ? 'rm_dynamics_wasm_call' : 'rm_dynamics_wasm_call_f32'](38), 100);
   assert.equal(ex.rm_dynamics_wasm_result_len(), 0);
   assert.equal(ex.rm_dynamics_wasm_args(16777217), 0);
-  assert.throws(() => f.yieldStrengthForDuctility(2, 0.05, 2, 0, 0.01, [0, 0, 0]),
-    e => e instanceof DynamicsError && e.status === 4 && e.fullCode === 4 &&
-      e.code === 'not_converged' && e.input === '' && e.reason === '');
+  for (const [ag, mu, sweeps] of [[[0, 0, 0], 2, 0], [[0, 1, -0.5, 0.25], 1000000, 199]]) {
+    assert.throws(() => f.yieldStrengthForDuctility(2, 0.05, mu, 1, 0.1, ag),
+      e => e instanceof DynamicsError && e.status === 4 && e.fullCode === 4 &&
+        e.code === 'not_converged' && e.input === '' && e.reason === '');
+    const want = new Uint8Array(208);
+    const detail = new DataView(want.buffer);
+    detail.setInt32(0, 4, true);
+    detail.setUint32(4, 2, true);
+    detail.setBigUint64(16, BigInt(sweeps), true);
+    assert.deepEqual(new Uint8Array(ex.memory.buffer, ex.rm_dynamics_wasm_error_ptr(), 208), want);
+    assert.equal(ex.rm_dynamics_wasm_result_len(), 0);
+  }
 }
 assert.equal(m.functionNames.length, 38);
 assert.match(m.version, /^0\.1\.0/u);
