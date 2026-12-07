@@ -124,3 +124,36 @@ The required worker notes are also included in this dry run; review them before 
 4. Spectra are elastic SD, PSV and PSA only. Inelastic, total acceleration and design spectra are
    outside 0.1. Design code equations belong to ricemath-loads (STRUCT-8, owner decision D13).
 5. Systems are linear only; nonlinear elastoplastic and bilinear SDOF are outside 0.1.
+
+## crates.io package
+
+`Cargo.toml` key `include` limits the package to the crate and its release files. The gate step
+`crates.io package: file list and size` checks the list and the archive size. Its output line on
+this tree (2026-12-07):
+
+    crates.io package: 83 files, archive 560656 bytes
+
+Extra paths of the `include` list (tuple `EXTRA` of the gate step), and the test that reads each:
+
+- `PLAN.md`: `tests/fn_docs.rs`, test `readme_scope_names_the_shipped_extension_api`.
+- `docs/validation-report.json`: `tests/validation_report.rs`, test `report_equals_the_committed_file`.
+- `tools/lint/check_fn_docs.py`: `tests/fn_docs.rs` (function `check`, run by `python3 -I`).
+- `tools/lint/check_lints.py`: `tests/lint_standard.rs` (loaded by `runpy.run_path`).
+
+Owner steps for trusted publishing, after the first publish by hand:
+
+1. Remove `publish = false` from `Cargo.toml` for the first publish; `cargo publish --dry-run`
+   in `.github/workflows/release.yml` refuses a crate that keeps it.
+2. crates.io: crate settings, Trusted Publishing: add repository `ricemath/ricemath-dynamics-rust`,
+   workflow `release.yml`, environment `crates-io`.
+3. GitHub: repository settings, environments: add the environment `crates-io` with required reviewers.
+4. A later version: set `version` in `Cargo.toml`, merge, then push the tag `v<version>`. The
+   workflow publishes nothing for a version that is on crates.io.
+
+Proof, run once (not a gate step):
+
+- `cargo package --allow-dirty --offline`, last line:
+  ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.26s``
+- `cargo test --offline` in a copy of `package/ricemath-dynamics-0.1.0/` of the cargo target folder,
+  in a temporary folder outside the repository, last line (32 `test result: ok` lines, 249 tests,
+  no failure): `all doctests ran in 1.04s; merged doctests compilation took 0.98s`
