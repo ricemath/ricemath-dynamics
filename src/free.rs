@@ -105,6 +105,11 @@ pub(crate) fn transition<T: Float>(sys: &Sdof<T>, t: T) -> (T, T) {
 /// - [`step_response`](crate::step_response): response from rest to a step load.
 /// - [`piecewise_exact`](crate::piecewise_exact): exact samples with a load.
 /// - [`zeta_from_decay`](crate::zeta_from_decay): the damping ratio from the decay of the peaks.
+///
+/// # Units and range
+/// Units: `u0` length, `v0` length/time, `t` time; the result `[u, v, a]` is length,
+/// length/time, length/time².
+/// Range: `u0`, `v0` finite; `t` finite and >= 0; the response must be finite in the type.
 pub fn free_response<T: Float>(sys: &Sdof<T>, u0: T, v0: T, t: T) -> Result<[T; 3], Error<T>> {
     check_finite("u0", u0)?;
     check_finite("v0", v0)?;
