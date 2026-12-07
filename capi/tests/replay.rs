@@ -496,3 +496,222 @@ type HistoryC<T> = unsafe extern "C" fn(
     *mut [T; 3],
     *mut Detail,
 ) -> i32;
+
+// Given extension calls, when C runs in either precision, then values and the
+// entire initialized detail agree with native execution. These are boundary
+// comparisons, not independent oracle values (fresh evidence is below).
+macro_rules! extensions {
+    ($test:ident, $t:ident) => {
+        #[test]
+        fn $test() {
+            use ricemath_dynamics::{newmark as nm, piecewise as pw, spectrum as sp};
+            let mut diffs = Vec::new();
+            let sys = Sdof::new(<$t>::from_f64(2.0), <$t>::from_f64(0.05)).unwrap();
+            let cs = CSdof { omega: sys.omega, zeta: sys.zeta };
+            let (m, k, c, phi, w2, z, gamma) =
+                ([<$t>::from_f64(1.0)], [<$t>::from_f64(4.0)], [<$t>::from_f64(0.2)], [<$t>::from_f64(1.0)], [<$t>::from_f64(4.0)], [<$t>::from_f64(0.05)], [<$t>::from_f64(1.0)]);
+            let basis = modal::ModalBasis { n: 1, omega2: &w2, phi: &phi, gamma: &gamma };
+            let p = [<$t>::from_f64(0.0), <$t>::from_f64(1.0), -<$t>::from_f64(0.5), <$t>::from_f64(0.25)];
+            let periods = [<$t>::from_f64(1.1), <$t>::from_f64(2.3)];
+            let dt = <$t>::from_f64(0.1);
+            macro_rules! compare {
+                ($name:literal, $len:expr, $core:expr, $c64:ident, $c32:ident, |$out:ident, $detail:ident, $f:ident| $call:expr) => {
+                    go_sized(($name, $name, &[], "-"), $core, &mut diffs, $len, |$out, $detail| {
+                        // SAFETY: all inputs and disjoint output/scratch buffers have the export's required lengths.
+                        unsafe { let $f = pick!($t, $c64, $c32); $call }
+                    });
+                };
+            }
+            compare!("half_sine_pulse_response", 2,
+                pulse::half_sine_pulse_response(&sys, 0.7, 0.3).map(|v| v.to_vec()),
+                rm_dynamics_half_sine_pulse_response, rm_dynamics_half_sine_pulse_response_f32,
+                |o, d, f| f(&cs, 0.7, 0.3, o.cast(), d));
+            compare!("triangular_pulse_response", 2,
+                pulse::triangular_pulse_response(&sys, 0.7, 0.3).map(|v| v.to_vec()),
+                rm_dynamics_triangular_pulse_response, rm_dynamics_triangular_pulse_response_f32,
+                |o, d, f| f(&cs, 0.7, 0.3, o.cast(), d));
+            compare!("rayleigh_damping_matrix", 1, { let mut out = [0.0; 1]; damping::rayleigh_damping_matrix(0.1, 0.02, &m, &k, 1, &mut out).map(|()| out.to_vec()) },
+                rm_dynamics_rayleigh_damping_matrix, rm_dynamics_rayleigh_damping_matrix_f32, |o, d, f| f(0.1, 0.02, m.as_ptr(), k.as_ptr(), 1, o, d));
+            compare!("modal_damping_matrix", 1, { let mut out = [0.0; 1]; damping::modal_damping_matrix(&m, &phi, &w2, &z, 1, &mut [0.0; 1], &mut out).map(|()| out.to_vec()) },
+                rm_dynamics_modal_damping_matrix, rm_dynamics_modal_damping_matrix_f32, |o, d, f| f(m.as_ptr(), phi.as_ptr(), w2.as_ptr(), z.as_ptr(), 1, [0.0; 1].as_mut_ptr(), o, d));
+            compare!("modal_damping_ratios", 1, { let mut out = [0.0; 1]; damping::modal_damping_ratios(&c, &phi, &w2, 1, &mut out).map(|()| out.to_vec()) },
+                rm_dynamics_modal_damping_ratios, rm_dynamics_modal_damping_ratios_f32, |o, d, f| f(c.as_ptr(), phi.as_ptr(), w2.as_ptr(), 1, o, d));
+            compare!("newmark_bilinear", 16, { let mut out = [[0.0; 4]; 4]; nm::newmark_bilinear(&sys, 0.01, 0.05, dt, &p, &mut out).map(|()| out.into_iter().flatten().collect()) },
+                rm_dynamics_newmark_bilinear, rm_dynamics_newmark_bilinear_f32, |o, d, f| f(&cs, 0.01, 0.05, dt, p.as_ptr(), p.len(), o.cast(), d));
+            compare!("newmark_mdof", 12, { let mut out = [0.0; 12]; nm::newmark_mdof(nm::MdofMatrices { m: &m, c: &c, k: &k }, 1, dt, &p, [&[0.0], &[0.0]], &mut [0.0; 4], &mut out).map(|()| out.to_vec()) },
+                rm_dynamics_newmark_mdof, rm_dynamics_newmark_mdof_f32, |o, d, f| f(m.as_ptr(), c.as_ptr(), k.as_ptr(), 1, dt, p.as_ptr(), p.len(), [0.0].as_ptr(), [0.0].as_ptr(), [0.0; 4].as_mut_ptr(), o, d));
+            compare!("energy_history", 16, { let mut out = [[0.0; 4]; 4]; pw::energy_history(&sys, dt, &p, &mut out).map(|()| out.into_iter().flatten().collect()) },
+                rm_dynamics_energy_history, rm_dynamics_energy_history_f32, |o, d, f| f(&cs, dt, p.as_ptr(), p.len(), o.cast(), d));
+            compare!("input_energy_spectrum", 4, { let mut out = [[0.0; 2]; 2]; pw::input_energy_spectrum(&p, dt, 0.05, &periods, &mut out).map(|()| out.into_iter().flatten().collect()) },
+                rm_dynamics_input_energy_spectrum, rm_dynamics_input_energy_spectrum_f32, |o, d, f| f(p.as_ptr(), p.len(), dt, 0.05, periods.as_ptr(), 2, o.cast(), d));
+            compare!("modal_time_history", 4, { let mut out = [0.0; 4]; modal::modal_time_history(basis, 0.05, &p, dt, 0, &mut [[0.0; 3]; 4], &mut out).map(|()| out.to_vec()) },
+                rm_dynamics_modal_time_history, rm_dynamics_modal_time_history_f32, |o, d, f| f(w2.as_ptr(), phi.as_ptr(), 1, gamma.as_ptr(), 0.05, p.as_ptr(), p.len(), dt, 0, [[0.0; 3]; 4].as_mut_ptr(), o, d));
+            compare!("modal_force_frf", 2, { let mut out = [[0.0; 2]; 1]; modal::modal_force_frf(&w2, &phi, 1, 0.05, &gamma, 1.7, &mut out).map(|()| out.into_iter().flatten().collect()) },
+                rm_dynamics_modal_force_frf, rm_dynamics_modal_force_frf_f32, |o, d, f| f(w2.as_ptr(), phi.as_ptr(), 1, 0.05, gamma.as_ptr(), 1.7, o.cast(), d));
+            compare!("modal_ground_frf", 2, { let mut out = [[0.0; 2]; 1]; modal::modal_ground_frf(basis, 0.05, 1.7, &mut out).map(|()| out.into_iter().flatten().collect()) },
+                rm_dynamics_modal_ground_frf, rm_dynamics_modal_ground_frf_f32, |o, d, f| f(w2.as_ptr(), phi.as_ptr(), 1, gamma.as_ptr(), 0.05, 1.7, o.cast(), d));
+            compare!("response_spectrum_total", 4, { let mut out = [[0.0; 2]; 2]; sp::response_spectrum_total(&p, dt, 0.05, &periods, &mut [[0.0; 3]; 4], &mut out).map(|()| out.into_iter().flatten().collect()) },
+                rm_dynamics_response_spectrum_total, rm_dynamics_response_spectrum_total_f32, |o, d, f| f(p.as_ptr(), p.len(), dt, 0.05, periods.as_ptr(), 2, [[0.0; 3]; 4].as_mut_ptr(), o.cast(), d));
+            compare!("ductility_demand", 1, sp::ductility_demand(&sys, 0.1, 0.05, dt, &p, &mut [[0.0; 4]; 4]).map(|v| vec![v]),
+                rm_dynamics_ductility_demand, rm_dynamics_ductility_demand_f32, |o, d, f| f(&cs, 0.1, 0.05, dt, p.as_ptr(), p.len(), [[0.0; 4]; 4].as_mut_ptr(), o, d));
+            compare!("yield_strength_for_ductility", 1, sp::yield_strength_for_ductility(&sys, 1.0, 0.05, dt, &p, &mut [[0.0; 4]; 4]).map(|v| vec![v]),
+                rm_dynamics_yield_strength_for_ductility, rm_dynamics_yield_strength_for_ductility_f32, |o, d, f| f(&cs, 1.0, 0.05, dt, p.as_ptr(), p.len(), [[0.0; 4]; 4].as_mut_ptr(), o, d));
+            compare!("constant_ductility_spectrum", 6, { let mut out = [[0.0; 3]; 2]; sp::constant_ductility_spectrum(&p, dt, 0.05, 1.0, 0.05, &periods, &mut [[0.0; 4]; 4], &mut out).map(|()| out.into_iter().flatten().collect()) },
+                rm_dynamics_constant_ductility_spectrum, rm_dynamics_constant_ductility_spectrum_f32, |o, d, f| f(p.as_ptr(), p.len(), dt, 0.05, 1.0, 0.05, periods.as_ptr(), 2, [[0.0; 4]; 4].as_mut_ptr(), o.cast(), d));
+            assert!(diffs.is_empty(), "{diffs:?}");
+            // A zero ground record is a public, reachable NotConverged input.
+            let zero = [<$t>::from_f64(0.0); 4];
+            for (ag, mu, sweeps) in [(&zero, 2.0, 0_u32), (&p, 1_000_000.0, 199)] {
+            let core = sp::yield_strength_for_ductility(&sys, mu, 1.0, dt, ag, &mut [[0.0; 4]; 4]);
+            assert!(matches!(core, Err(Error::NotConverged { sweeps: n }) if n == sweeps));
+            let mut detail = filled(0x55);
+            let mut out = <$t>::from_f64(MARK);
+            // SAFETY: valid system, four inputs/scratch rows, scalar output and detail.
+            let status = unsafe { pick!($t, rm_dynamics_yield_strength_for_ductility,
+                rm_dynamics_yield_strength_for_ductility_f32)(&cs, mu, 1.0, dt,
+                ag.as_ptr(), ag.len(), [[0.0; 4]; 4].as_mut_ptr(), &raw mut out, &raw mut detail) };
+            // Independent whole-struct expectation: no shared fault_of mapping.
+            let mut want = filled(0);
+            want.code = 4;
+            want.set = 2;
+            want.found = u64::from(sweeps);
+            assert_eq!(status, 4);
+            assert_eq!(detail, want);
+            assert_eq!(out, <$t>::from_f64(MARK));
+            // SAFETY: same valid inputs and buffers, with an explicitly permitted null detail.
+            let again = unsafe { pick!($t, rm_dynamics_yield_strength_for_ductility,
+                rm_dynamics_yield_strength_for_ductility_f32)(&cs, mu, 1.0, dt,
+                ag.as_ptr(), ag.len(), [[0.0; 4]; 4].as_mut_ptr(), &raw mut out, core::ptr::null_mut()) };
+            assert_eq!(again, status);
+            assert_eq!(out, <$t>::from_f64(MARK));
+            }
+
+        }
+    };
+}
+extensions!(extension_boundary_f64, f64);
+extensions!(extension_boundary_f32, f32);
+
+macro_rules! fresh_boundary {
+    ($test:ident, $t:ident) => {
+        #[test]
+        fn $test() {
+            let points = include_str!("../../tests/sverif/generated/fresh_points.tsv");
+            let mut counts = BTreeMap::new();
+            for line in points.lines().filter(|l| !l.starts_with('#')) {
+                let fields: Vec<_> = line.split('\t').collect();
+                let name = fields[0];
+                if !matches!(
+                    name,
+                    "free_response" | "harmonic_response" | "resonance_peak"
+                ) {
+                    continue;
+                }
+                let parse = |s: &str| {
+                    s.split(',')
+                        .map(|x| x.parse::<f64>().unwrap())
+                        .collect::<Vec<_>>()
+                };
+                let args = parse(fields[1]);
+                let want = parse(fields[2]);
+                let x = |i: usize| <$t>::from_f64(args[i]);
+                let mut out = [<$t>::ZERO; 5];
+                let mut detail = filled(0x55);
+                let status = match name {
+                    "free_response" => {
+                        let sys = CSdof {
+                            omega: x(0),
+                            zeta: x(1),
+                        };
+                        // SAFETY: valid system, output triple and detail.
+                        unsafe {
+                            pick!($t, rm_dynamics_free_response, rm_dynamics_free_response_f32)(
+                                &sys,
+                                x(2),
+                                x(3),
+                                x(4),
+                                out.as_mut_ptr().cast(),
+                                &raw mut detail,
+                            )
+                        }
+                    }
+                    "harmonic_response" => {
+                        // SAFETY: output has five values; detail is writable.
+                        unsafe {
+                            pick!(
+                                $t,
+                                rm_dynamics_harmonic_response,
+                                rm_dynamics_harmonic_response_f32
+                            )(
+                                x(0), x(1), out.as_mut_ptr().cast(), &raw mut detail
+                            )
+                        }
+                    }
+                    _ => {
+                        // SAFETY: output has room for a pair; detail is writable.
+                        unsafe {
+                            pick!(
+                                $t,
+                                rm_dynamics_resonance_peak,
+                                rm_dynamics_resonance_peak_f32
+                            )(x(0), out.as_mut_ptr().cast(), &raw mut detail)
+                        }
+                    }
+                };
+                assert_eq!(status, 0, "{line}");
+                assert_eq!(detail, filled(0));
+                let scales = fresh_scales(name, &args, &want);
+                // Given independent O values, require the documented 64 eps scale
+                // bound plus min-normal, for every component and both precisions.
+                for ((got, want), scale) in out.iter().zip(want).zip(scales) {
+                    let bound = 64.0 * <$t>::EPSILON.to_f64() * scale + <$t>::MIN_POSITIVE.to_f64();
+                    assert!(
+                        (got.to_f64() - want).abs() <= bound,
+                        "{line}: {got:?} vs {want}"
+                    );
+                }
+                assert!(out.iter().skip(scales_len(name)).all(|v| *v == <$t>::ZERO));
+                *counts.entry(name).or_insert(0) += 1;
+            }
+            assert_eq!(counts.len(), 3);
+            assert!(counts.values().all(|&n| n >= 5), "{counts:?}");
+        }
+    };
+}
+fn scales_len(name: &str) -> usize {
+    match name {
+        "free_response" => 3,
+        "harmonic_response" => 5,
+        _ => 2,
+    }
+}
+fresh_boundary!(fresh_oracle_boundary_f64, f64);
+fresh_boundary!(fresh_oracle_boundary_f32, f32);
+
+fn fresh_scales(name: &str, args: &[f64], want: &[f64]) -> Vec<f64> {
+    if name == "free_response" {
+        let (w, z) = (args[0], args[1]);
+        let base = (args[2].abs() + args[3].abs() / w) * (1.0 + w * args[4]);
+        vec![
+            base,
+            base * (w + 2.0 * z * w),
+            base * (w * w + 2.0 * z * w * w),
+        ]
+    } else {
+        vec![want.iter().fold(0.0_f64, |a, b| a.max(b.abs())); want.len()]
+    }
+}
+
+#[test]
+fn c_work_lengths_match_native() {
+    for n in [0, 1, 3, 7] {
+        assert_eq!(
+            ricemath_dynamics_capi::rm_dynamics_modes_work_len(n),
+            ricemath_dynamics::modes_work_len(n)
+        );
+        assert_eq!(
+            ricemath_dynamics_capi::rm_dynamics_newmark_mdof_work_len(n),
+            ricemath_dynamics::newmark::newmark_mdof_work_len(n)
+        );
+    }
+}

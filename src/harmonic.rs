@@ -74,12 +74,23 @@ pub fn harmonic_response<T: Float>(zeta: T, r: T) -> Result<[T; 5], Error<T>> {
         ));
     }
     let d = (T::ONE - r) * (T::ONE + r);
-    let q = T::TWO * zeta * r;
+    let mut q = T::TWO * zeta * r;
+    if !q.is_finite() {
+        // 2 * zeta overflowed: scale r first, which is exact.
+        q = zeta * (T::TWO * r);
+    }
     let rd = T::ONE / d.hypot(q);
     let phase = q.atan2(d);
     let rv = r * rd;
     let ra = r * (r * rd);
-    let tr = rd * T::ONE.hypot(q);
+    let mut tr = rd * T::ONE.hypot(q);
+    if rd < T::MIN_POSITIVE || !tr.is_finite() {
+        // rd lost its precision or the product overflowed: use the ratio.
+        tr = T::ONE.hypot(q) / d.hypot(q);
+    }
+    if !(rd.is_finite() && rv.is_finite() && ra.is_finite() && tr.is_finite()) {
+        return Err(invalid("r", "response is not representable"));
+    }
     Ok([rd, phase, rv, ra, tr])
 }
 
