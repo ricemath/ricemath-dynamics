@@ -1,6 +1,7 @@
 //! The Python extension module `pyrmdynamics._native_pyo3` over the crate `ricemath-dynamics`.
 //!
-//! This part holds the exception classes. They have the names, base classes, fields and status
+//! It holds the exception classes and, in the module `functions`, the public functions of the
+//! ctypes package. The exception classes have the names, base classes, fields and status
 //! numbers of the classes of the ctypes layer (`python/pyrmdynamics/_native.py`, described in
 //! `python/pyrmdynamics/_errors.py`), and a core error raises the class that the ctypes layer
 //! raises for the same C status.
