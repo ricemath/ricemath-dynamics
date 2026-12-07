@@ -1,13 +1,13 @@
 # SVERIF-2 report: check of the code against docs/sverif/dod.md
 
 Fresh oracle points: tests/sverif/generated/fresh_points.tsv (made by tools/sverif/fresh_points.py, mpmath).
-Tests: tests/sverif.rs. `cargo test --offline --test sverif`: 42 passed, 2 ignored (F1, F3).
+Tests: tests/sverif.rs. `cargo test --offline --test sverif`: 43 passed, 1 ignored (F3); recheck evidence below.
 
 ## Statements
 
 Evidence key: T = test in tests/sverif.rs that passes; G = grep or read; S = SKIPPED.
 Follow-up entries refer to the DYN-SVERIF-FIX-3 audit below; partial means the stated limits remain unproved.
-Other entries preserve the original SVERIF-2 result.
+Recheck entries below supersede the historical FIX-3 inventory where stated.
 
 | Id | Result | Evidence |
 |----|--------|----------|
@@ -59,7 +59,7 @@ Other entries preserve the original SVERIF-2 result.
 | D3.17 | yes | T: d3_17_modes_n1_and_repeated_frequencies |
 | D3.18 | yes | T: d2_13_d3_17_d3_18_d4_5_modes_identities (sign rule in every mode) |
 | D3.19 | yes | T: damping_helpers_reject_bad_inputs |
-| D3.20 | no | F1: `Sdof::new(f64::MIN_POSITIVE / 2.0, 0.1)` returns Ok; zeta 0 and 1e4 and omega inf, NaN hold (constructors_at_the_ends) |
+| D3.20 | yes | F1 closed: subnormal_omega_is_rejected (f64/f32); constructors_at_the_ends passes |
 | D4.1 to D4.21 | S | D4.1 to D4.14 are checked (rows below); D4.15 to D4.21 are still SKIPPED |
 | D4.1 | yes | T: d4_1_d4_2_energy_is_constant_undamped_and_falls_when_damped |
 | D4.2 | yes | T: d4_1_d4_2_energy_is_constant_undamped_and_falls_when_damped |
@@ -117,8 +117,7 @@ Other entries preserve the original SVERIF-2 result.
 
 ## Findings
 
-- F1, grade C, D3.20: `Sdof::new(f64::MIN_POSITIVE / 2.0, 0.1)` returns Ok. Expected: `InvalidInput` naming `omega` (dod D3.20). The spec file spec/system.yaml says omega is finite and > 0, so the spec and the dod differ; the follow-up row decides which one changes. Test: `subnormal_omega_is_rejected` (ignored). Output of `cargo test --offline --test sverif -- --ignored`:
-  `assertion left == right failed, left: "ok", right: "omega"` (tests/sverif.rs:161), 1 failed.
+- F1, CLOSED (was grade C), D3.20: `subnormal_omega_is_rejected` passes for f64 and f32; `constructors_at_the_ends` passes. `Sdof::new` now returns `InvalidInput` naming `omega` for subnormal omega. The regression was already enabled by the fix row.
 - F2, grade B, SKIPPED statements: every statement with SKIPPED above (D1.2 to D1.4, D1.6, D1.8 to D1.11, D2.18, D3.15, D3.16, D4.15 to D4.21, D5.x, D6.x, D7.x). The row DYN-SVERIF-FIX-2 checked D2.5 to D2.10, D2.13 to D2.16, D3.1 to D3.3, D3.6 to D3.9, D3.17, D3.18 and D4.1 to D4.14 in tests/sverif.rs (route P; routes O and X were not run).
 - F3, grade C, D3.2: `harmonic_response(f64::MAX, 0.5)` and `cqc_correlation(f64::MAX, 0.5)` return Ok with a NaN value (transmissibility, correlation). Test: `huge_finite_inputs_have_no_nan` (ignored). A fix row decides the guard. Reason: not checked in this run.
 
@@ -128,7 +127,7 @@ Other entries preserve the original SVERIF-2 result.
 - Route X (upstream code): SKIPPED, no `--upstream-src` path; the tsv upstream column is `-`.
 - Gate: not run in the original SVERIF-2 session; see FIX-3 validation below.
 
-SVERIF: C 2026-12-06 31b09ca
+Original SVERIF-2 grade: C (2026-12-06, base 31b09ca).
 
 ## DYN-SVERIF-FIX-3 audit
 

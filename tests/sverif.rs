@@ -155,6 +155,7 @@ fn constructors_at_the_ends() {
 #[test]
 fn subnormal_omega_is_rejected() {
     assert_eq!(name_of(Sdof::new(f64::MIN_POSITIVE / 2.0, 0.1)), "omega");
+    assert_eq!(name_of(Sdof::new(f32::MIN_POSITIVE / 2.0, 0.1)), "omega");
 }
 
 #[test]
@@ -1059,7 +1060,8 @@ fn huge_finite_inputs_have_no_nan() {
         harmonic_response(f64::MAX, 0.5).map(|v| v.to_vec()),
         cqc_correlation(f64::MAX, 0.5).map(|v| vec![v]),
     ];
-    for v in r.into_iter().flatten() {
-        assert!(v.iter().all(|y| y.is_finite()), "{v:?}");
-    }
+    assert!(
+        r.iter().flatten().flatten().all(|y| y.is_finite()),
+        "harmonic_response, cqc_correlation: {r:?}"
+    );
 }
