@@ -44,7 +44,10 @@ Ok::<(), Error<f64>>(())
 ```
 
 Spectra and `piecewise_peak` use peaks at sample times; extrema between samples are not searched.
-The spectrum is elastic and contains pseudo-acceleration, not total acceleration or design-code spectra.
+The `response_spectrum` function is elastic and contains pseudo-acceleration, not total acceleration or design-code spectra.
+The crate also ships extension APIs (for example `spectrum::response_spectrum_total`, MDOF Newmark, modal history, bilinear SDOF and energy functions) and the Go, C, WASM, Python and Perl bindings; see `docs/sverif/report.md` for their verification limits.
+`PLAN.md` still lists several of these under "Later"; the plan is immutable and the stale entries are recorded there for owner reconciliation.
+Open owner decisions: the calculation policy wording of D6.2 (no different arithmetic policy is adopted), and the contract differences in D4.11 (sign invariance of CQC), D4.13 (central difference as beta = 0) and D4.15 (harmonic-record comparison).
 
 ## Function index
 
