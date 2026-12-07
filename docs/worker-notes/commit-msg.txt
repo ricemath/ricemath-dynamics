@@ -1,0 +1,3 @@
+DYN-SVERIF-FIX-R3-1-CORE-FRESH-POINTS: bind loop variable in scan lambdas (ruff B023)
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
