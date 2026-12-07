@@ -151,8 +151,15 @@ ErrorKind = IntEnum(
 class DynamicsError(Exception):
     """A native failure with copied, call-local diagnostic fields."""
 
-    def __init__(self, status: int, detail: Detail) -> None:
-        """Copy only numeric fields whose presence bits are set."""
+    def __init__(self, status: int | str, detail: Detail | None = None) -> None:
+        """Copy only numeric fields whose presence bits are set.
+
+        The pyo3 module calls the class with the message only and then sets the fields itself.
+        """
+        if detail is None:
+            super().__init__(status)
+            return
+        status = int(status)
         self.status, self.kind = status, status & 255
         self.kind_name = LIB.rm_dynamics_error_kind_name(status).decode()
         self.name, self.reason = detail.field.decode(), detail.reason.decode()
