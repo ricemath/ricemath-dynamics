@@ -403,11 +403,11 @@ Other public items, all outside `check_fn_docs.py`'s function-heading check:
 - `VERSION`: documents its Cargo.toml origin only; no example or value-format
   range. Physical units, numerical citation and f32 arithmetic are inapplicable.
 
-All 43 public functions have executable examples; the gate's core doctests run
-44 tests (two crate-level examples plus the function examples, with helper/example
-layout accounting for the total). Types, fields, enum variants, Float associated
-items and VERSION have no attached item-local example, so D6.3's **each item**
-claim remains incomplete despite the successful function doctests.
+42 of 43 public functions have executable examples; `newmark_mdof_work_len` has
+Usage/Examples/See also headings but no Rust code block in Examples. The gate's
+44 core doctests are those 42 function examples plus two crate-level examples.
+Types, fields, enum variants, Float associated items and VERSION have no attached
+item-local example, so D6.3's **each item** claim remains incomplete.
 
 All 20 spec citation blocks were read: method-source locators are `missing` and
 `read: none`; oracle locators describe reference values only. No fabricated page,
