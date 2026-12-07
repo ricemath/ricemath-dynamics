@@ -28,7 +28,7 @@ function fixtureRows() {
   if (!existsSync(path)) {
     mkdirSync(join(root, 'target', 'wasm'), { recursive: true });
     const out = execFileSync('cargo', ['run', '--locked', '--quiet', '-p', 'ricemath-dynamics-wasm',
-      '--example', 'fixture_results'], { cwd: root, env, maxBuffer: 1 << 28 });
+      '--example', 'fixture_results'], { cwd: root, env, maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] });
     writeFileSync(path, out);
   }
   return readFileSync(path, 'utf8').split('\n').filter(l => l.startsWith('R\t'))
