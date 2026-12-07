@@ -516,18 +516,73 @@ macro_rules! extensions {
             let periods = [1.1 as $t, 2.3 as $t];
             let dt = 0.1 as $t;
             macro_rules! compare {
-                ($name:literal, $len:expr, $core:expr, $c64:ident, $c32:ident, |$out:ident, $detail:ident| $call:expr) => {
+                ($name:literal, $len:expr, $core:expr, $c64:ident, $c32:ident, |$out:ident, $detail:ident, $f:ident| $call:expr) => {
                     go_sized(($name, $name, &[], "-"), $core, &mut diffs, $len, |$out, $detail| {
                         // SAFETY: all inputs and disjoint output/scratch buffers have the export's required lengths.
-                        unsafe { let f = pick!($t, $c64, $c32); $call(f) }
+                        unsafe { let $f = pick!($t, $c64, $c32); $call }
                     });
                 };
             }
             compare!("half_sine_pulse_response", 2,
                 pulse::half_sine_pulse_response(&sys, 0.7, 0.3).map(|v| v.to_vec()),
                 rm_dynamics_half_sine_pulse_response, rm_dynamics_half_sine_pulse_response_f32,
-                |o, d| (|f: unsafe extern "C" fn(_, _, _, _, _) -> _| f(&cs, 0.7, 0.3, o.cast(), d)));
+                |o, d, f| f(&cs, 0.7, 0.3, o.cast(), d));
             compare!("triangular_pulse_response", 2,
                 pulse::triangular_pulse_response(&sys, 0.7, 0.3).map(|v| v.to_vec()),
                 rm_dynamics_triangular_pulse_response, rm_dynamics_triangular_pulse_response_f32,
-                |o, d| (|f: unsafe extern "C" fn(_, _, _, _, _) -> _| f(&cs, 0.7, 0.3, o.cast(), d)));
+                |o, d, f| f(&cs, 0.7, 0.3, o.cast(), d));
+            compare!("rayleigh_damping_matrix", 1, { let mut out = [0.0; 1]; damping::rayleigh_damping_matrix(0.1, 0.02, &m, &k, 1, &mut out).map(|()| out.to_vec()) },
+                rm_dynamics_rayleigh_damping_matrix, rm_dynamics_rayleigh_damping_matrix_f32, |o, d, f| f(0.1, 0.02, m.as_ptr(), k.as_ptr(), 1, o, d));
+            compare!("modal_damping_matrix", 1, { let mut out = [0.0; 1]; damping::modal_damping_matrix(&m, &phi, &w2, &z, 1, &mut [0.0; 1], &mut out).map(|()| out.to_vec()) },
+                rm_dynamics_modal_damping_matrix, rm_dynamics_modal_damping_matrix_f32, |o, d, f| f(m.as_ptr(), phi.as_ptr(), w2.as_ptr(), z.as_ptr(), 1, [0.0; 1].as_mut_ptr(), o, d));
+            compare!("modal_damping_ratios", 1, { let mut out = [0.0; 1]; damping::modal_damping_ratios(&c, &phi, &w2, 1, &mut out).map(|()| out.to_vec()) },
+                rm_dynamics_modal_damping_ratios, rm_dynamics_modal_damping_ratios_f32, |o, d, f| f(c.as_ptr(), phi.as_ptr(), w2.as_ptr(), 1, o, d));
+            compare!("newmark_bilinear", 16, { let mut out = [[0.0; 4]; 4]; nm::newmark_bilinear(&sys, 0.1, 0.05, dt, &p, &mut out).map(|()| out.into_iter().flatten().collect()) },
+                rm_dynamics_newmark_bilinear, rm_dynamics_newmark_bilinear_f32, |o, d, f| f(&cs, 0.1, 0.05, dt, p.as_ptr(), p.len(), o.cast(), d));
+            compare!("newmark_mdof", 12, { let mut out = [0.0; 12]; nm::newmark_mdof(nm::MdofMatrices { m: &m, c: &c, k: &k }, 1, dt, &p, [&[0.0], &[0.0]], &mut [0.0; 4], &mut out).map(|()| out.to_vec()) },
+                rm_dynamics_newmark_mdof, rm_dynamics_newmark_mdof_f32, |o, d, f| f(m.as_ptr(), c.as_ptr(), k.as_ptr(), 1, dt, p.as_ptr(), p.len(), [0.0].as_ptr(), [0.0].as_ptr(), [0.0; 4].as_mut_ptr(), o, d));
+            compare!("energy_history", 16, { let mut out = [[0.0; 4]; 4]; pw::energy_history(&sys, dt, &p, &mut out).map(|()| out.into_iter().flatten().collect()) },
+                rm_dynamics_energy_history, rm_dynamics_energy_history_f32, |o, d, f| f(&cs, dt, p.as_ptr(), p.len(), o.cast(), d));
+            compare!("input_energy_spectrum", 4, { let mut out = [[0.0; 2]; 2]; pw::input_energy_spectrum(&p, dt, 0.05, &periods, &mut out).map(|()| out.into_iter().flatten().collect()) },
+                rm_dynamics_input_energy_spectrum, rm_dynamics_input_energy_spectrum_f32, |o, d, f| f(p.as_ptr(), p.len(), dt, 0.05, periods.as_ptr(), 2, o.cast(), d));
+            compare!("modal_time_history", 4, { let mut out = [0.0; 4]; modal::modal_time_history(basis, 0.05, &p, dt, 0, &mut [[0.0; 3]; 4], &mut out).map(|()| out.to_vec()) },
+                rm_dynamics_modal_time_history, rm_dynamics_modal_time_history_f32, |o, d, f| f(w2.as_ptr(), phi.as_ptr(), 1, gamma.as_ptr(), 0.05, p.as_ptr(), p.len(), dt, 0, [[0.0; 3]; 4].as_mut_ptr(), o, d));
+            compare!("modal_force_frf", 2, { let mut out = [[0.0; 2]; 1]; modal::modal_force_frf(&w2, &phi, 1, 0.05, &gamma, 1.7, &mut out).map(|()| out.into_iter().flatten().collect()) },
+                rm_dynamics_modal_force_frf, rm_dynamics_modal_force_frf_f32, |o, d, f| f(w2.as_ptr(), phi.as_ptr(), 1, 0.05, gamma.as_ptr(), 1.7, o.cast(), d));
+            compare!("modal_ground_frf", 2, { let mut out = [[0.0; 2]; 1]; modal::modal_ground_frf(basis, 0.05, 1.7, &mut out).map(|()| out.into_iter().flatten().collect()) },
+                rm_dynamics_modal_ground_frf, rm_dynamics_modal_ground_frf_f32, |o, d, f| f(w2.as_ptr(), phi.as_ptr(), 1, gamma.as_ptr(), 0.05, 1.7, o.cast(), d));
+            compare!("response_spectrum_total", 4, { let mut out = [[0.0; 2]; 2]; sp::response_spectrum_total(&p, dt, 0.05, &periods, &mut [[0.0; 3]; 4], &mut out).map(|()| out.into_iter().flatten().collect()) },
+                rm_dynamics_response_spectrum_total, rm_dynamics_response_spectrum_total_f32, |o, d, f| f(p.as_ptr(), p.len(), dt, 0.05, periods.as_ptr(), 2, [[0.0; 3]; 4].as_mut_ptr(), o.cast(), d));
+            compare!("ductility_demand", 1, sp::ductility_demand(&sys, 0.1, 0.05, dt, &p, &mut [[0.0; 4]; 4]).map(|v| vec![v]),
+                rm_dynamics_ductility_demand, rm_dynamics_ductility_demand_f32, |o, d, f| f(&cs, 0.1, 0.05, dt, p.as_ptr(), p.len(), [[0.0; 4]; 4].as_mut_ptr(), o, d));
+            compare!("yield_strength_for_ductility", 1, sp::yield_strength_for_ductility(&sys, 1.0, 0.05, dt, &p, &mut [[0.0; 4]; 4]).map(|v| vec![v]),
+                rm_dynamics_yield_strength_for_ductility, rm_dynamics_yield_strength_for_ductility_f32, |o, d, f| f(&cs, 1.0, 0.05, dt, p.as_ptr(), p.len(), [[0.0; 4]; 4].as_mut_ptr(), o, d));
+            compare!("constant_ductility_spectrum", 6, { let mut out = [[0.0; 3]; 2]; sp::constant_ductility_spectrum(&p, dt, 0.05, 1.0, 0.05, &periods, &mut [[0.0; 4]; 4], &mut out).map(|()| out.into_iter().flatten().collect()) },
+                rm_dynamics_constant_ductility_spectrum, rm_dynamics_constant_ductility_spectrum_f32, |o, d, f| f(p.as_ptr(), p.len(), dt, 0.05, 1.0, 0.05, periods.as_ptr(), 2, [[0.0; 4]; 4].as_mut_ptr(), o.cast(), d));
+            assert!(diffs.is_empty(), "{diffs:?}");
+            for n in [0, 1, 3, usize::MAX] {
+                assert_eq!(rm_dynamics_modes_work_len(n), ricemath_dynamics::modes_work_len(n));
+                assert_eq!(rm_dynamics_newmark_mdof_work_len(n), nm::newmark_mdof_work_len(n));
+            }
+            // A zero ground record is a public, reachable NotConverged input.
+            let zero = [0.0 as $t; 4];
+            let core = sp::yield_strength_for_ductility(&sys, 2.0, 0.0, dt, &zero, &mut [[0.0; 4]; 4]);
+            assert!(matches!(core, Err(Error::NotConverged { sweeps: 0 })));
+            let mut detail = filled(0x55);
+            let mut out = MARK as $t;
+            // SAFETY: valid system, four inputs/scratch rows, scalar output and detail.
+            let status = unsafe { pick!($t, rm_dynamics_yield_strength_for_ductility,
+                rm_dynamics_yield_strength_for_ductility_f32)(&cs, 2.0, 0.0, dt,
+                zero.as_ptr(), zero.len(), [[0.0; 4]; 4].as_mut_ptr(), &raw mut out, &raw mut detail) };
+            // Independent whole-struct expectation: no shared fault_of mapping.
+            let mut want = filled(0);
+            want.code = 4;
+            want.set = 2;
+            assert_eq!(status, 4);
+            assert_eq!(detail, want);
+            assert_eq!(out, MARK as $t);
+        }
+    };
+}
+extensions!(extension_boundary_f64, f64);
+extensions!(extension_boundary_f32, f32);
