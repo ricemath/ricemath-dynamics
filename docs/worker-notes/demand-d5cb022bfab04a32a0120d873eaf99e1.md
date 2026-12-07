@@ -8,3 +8,4 @@ Reason: task asks tests only, no src change outside cfg(test).
 - found fallback branch of cqc_correlation scales the (1-b)^2 term by (1+b)/b instead of 1/b: wrong for b>~1e64; not fixing (tests only)
 - 2026-12-07T23:02:34Z launcher: no commit for 60 s; 301 s elapsed. Files changed so far: docs/worker-notes/demand-d5cb022bfab04a32a0120d873eaf99e1.md, tests/mutants_5_modal_harmonic.rs.
 - 2026-12-07T23:03:35Z launcher: no commit for 60 s; 362 s elapsed. Files changed so far: docs/worker-notes/demand-d5cb022bfab04a32a0120d873eaf99e1.md, tests/mutants_5_modal_harmonic.rs.
+- 2026-12-07T23:04:35Z launcher: no commit for 60 s; 423 s elapsed. Files changed so far: docs/worker-notes/demand-d5cb022bfab04a32a0120d873eaf99e1.md, tests/mutants_5_modal_harmonic.rs.
