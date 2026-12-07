@@ -79,6 +79,11 @@ use crate::{Error, Float};
 /// - [`rayleigh_ratio`]: the inverse direction, the ratio at one frequency.
 /// - [`zeta_from_decay`]: a modal ratio from a free decay record.
 /// - [`zeta_from_half_power`]: a modal ratio from a resonance curve.
+///
+/// # Units and range
+/// Units: `omega_i`, `omega_j` radians/time; `zeta_i`, `zeta_j` dimensionless; the result
+/// `[a0, a1]` is 1/time and time.
+/// Range: `omega_i`, `omega_j` finite, > 0 and different; `zeta_i`, `zeta_j` finite and >= 0.
 pub fn rayleigh_coefficients<T: Float>(
     omega_i: T,
     omega_j: T,
@@ -119,6 +124,10 @@ pub fn rayleigh_coefficients<T: Float>(
 ///
 /// # See also
 /// - [`rayleigh_coefficients`]: the inverse, `[a0, a1]` from two modal ratios.
+///
+/// # Units and range
+/// Units: `a0` 1/time, `a1` time, `omega` radians/time; the result is dimensionless.
+/// Range: `a0`, `a1` finite; `omega` finite and > 0.
 pub fn rayleigh_ratio<T: Float>(a0: T, a1: T, omega: T) -> Result<T, Error<T>> {
     check_finite("a0", a0)?;
     check_finite("a1", a1)?;

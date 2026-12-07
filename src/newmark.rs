@@ -88,6 +88,13 @@ use crate::{Error, Float, Sdof};
 /// - [`central_difference`](crate::central_difference): explicit, stable only for `omega dt < 2`.
 /// - [`piecewise_exact`](crate::piecewise_exact): exact for a load linear between samples.
 /// - [`response_spectrum`](crate::response_spectrum): peaks over a list of periods.
+///
+/// # Units and range
+/// Units: `gamma`, `beta` dimensionless; `dt` time; `p` force per unit mass (length/time²);
+/// `init` `[length, length/time]`; `out` rows `[u, v, a]` in length, length/time,
+/// length/time².
+/// Range: `gamma`, `beta`, `dt` finite and > 0; `p` nonempty and finite; `u0`, `v0` finite;
+/// `out.len() >= p.len()`.
 pub fn newmark<T: Float>(
     sys: &Sdof<T>,
     gamma: T,
@@ -179,6 +186,13 @@ pub fn newmark<T: Float>(
 ///
 /// - [`newmark`]: linear response with chosen Newmark parameters and initial state.
 /// - [`Sdof`]: natural frequency and viscous damping for the oscillator.
+///
+/// # Units and range
+/// Units: `yield_force` force per unit mass (length/time²); `hardening` dimensionless; `dt`
+/// time; `p` length/time²; `out` rows `[u, v, a, fs]` in length, length/time, length/time²
+/// and force per unit mass (length/time²).
+/// Range: `yield_force`, `dt` finite and > 0; `hardening` finite in `[0, 1]`; `p` nonempty and
+/// finite; `out.len() >= p.len()`.
 pub fn newmark_bilinear<T: Float>(
     sys: &Sdof<T>,
     yield_force: T,
