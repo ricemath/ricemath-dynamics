@@ -126,3 +126,13 @@ Evidence key: T = test in tests/sverif.rs that passes; G = grep or read; S = SKI
 - Gate: not run in the session that wrote this report (SKIPPED).
 
 SVERIF: C 2026-12-06 31b09ca
+
+## DYN-SVERIF-FIX-3 audit
+
+This follow-up audits the binding replay tests present on the base and the public-item
+rustdoc. It records gaps without changing numerical code, fixtures or API contracts.
+`python3 -I tools/lint/check_fn_docs.py` prints `public function docs: OK` (exit 0).
+That checker requires Usage, Examples, See also, and Errors headings on unrestricted
+public functions under `src/`; it does not check units, ranges, citations, f32 policy,
+public types, fields, constants or enum variants.
+
