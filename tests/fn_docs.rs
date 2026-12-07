@@ -121,13 +121,19 @@ fn every_public_function_documents_units_range_and_an_example() {
             count += 1;
             let doc = doc_block(&lines, i);
             let at = format!("{}:{}", path.display(), i + 1);
-            assert!(doc.contains("# Units and range"), "{at}: no # Units and range");
+            assert!(
+                doc.contains("# Units and range"),
+                "{at}: no # Units and range"
+            );
             assert!(doc.contains("Units:"), "{at}: no Units:");
             assert!(doc.contains("Range:"), "{at}: no Range:");
             assert!(doc.contains("/// ```"), "{at}: no code example");
         }
     }
-    assert_eq!(count, 43, "public function count changed; update the D6 inventory");
+    assert_eq!(
+        count, 43,
+        "public function count changed; update the D6 inventory"
+    );
 }
 
 #[test]
@@ -139,7 +145,11 @@ fn public_types_document_units_range_and_an_example() {
         ("src/system.rs", "pub struct Sdof", &["/// ```"][..]),
         ("src/error.rs", "pub enum Error", &["/// ```"][..]),
         ("src/modal.rs", "pub struct ModalBasis", &["/// ```"][..]),
-        ("src/newmark.rs", "pub struct MdofMatrices", &["/// ```", "Units:", "Range:"][..]),
+        (
+            "src/newmark.rs",
+            "pub struct MdofMatrices",
+            &["/// ```", "Units:", "Range:"][..],
+        ),
     ] {
         let text = fs::read_to_string(root.join(file)).unwrap();
         let lines: Vec<&str> = text.lines().collect();
@@ -189,7 +199,10 @@ fn readme_scope_names_the_shipped_extension_api() {
             missing.push(name);
         }
         // An extension is a function the 0.1 scope does not list.
-        assert!(!scope.contains(&format!("`{name}`")), "{name} is in the 0.1 scope");
+        assert!(
+            !scope.contains(&format!("`{name}`")),
+            "{name} is in the 0.1 scope"
+        );
     }
     assert!(missing.is_empty(), "README does not name {missing:?}");
     assert!(readme.contains("PLAN.md"));
