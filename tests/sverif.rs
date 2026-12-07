@@ -31,6 +31,10 @@ fn eval<T: Float>(f: &str, a: &[f64]) -> Result<Vec<T>, Error<T>> {
         "harmonic_response" => harmonic_response(x(0), x(1))?.to_vec(),
         "resonance_peak" => resonance_peak(x(0))?.to_vec(),
         "step_response" => step_response(&Sdof::new(x(0), x(1))?, x(2))?.to_vec(),
+        "rectangular_pulse_response" => {
+            rectangular_pulse_response(&Sdof::new(x(0), x(1))?, x(2), x(3))?.to_vec()
+        }
+        "ramp_step_response" => ramp_step_response(&Sdof::new(x(0), x(1))?, x(2), x(3))?.to_vec(),
         "rayleigh_ratio" => vec![rayleigh_ratio(x(0), x(1), x(2))?],
         "zeta_from_decay" => vec![zeta_from_decay(x(0), x(1), cycles(a[2]))?],
         "zeta_from_half_power" => vec![zeta_from_half_power(x(0), x(1))?],
@@ -94,12 +98,124 @@ fn fresh_points_header_and_count() {
 
 #[test]
 fn fresh_points_f64() {
-    assert!(fresh::<f64>() >= 30);
+    assert_eq!(fresh::<f64>(), 170);
 }
 
 #[test]
 fn fresh_points_f32() {
-    assert!(fresh::<f32>() >= 30);
+    assert_eq!(fresh::<f32>(), 170);
+}
+
+/// Given the fresh file, then each core function has ten rows, and `free_response` ten per zeta.
+#[test]
+fn fresh_points_ten_per_function() {
+    let rows: Vec<Vec<&str>> = POINTS
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+        .map(|l| l.split('\t').collect::<Vec<_>>())
+        .filter(|c| c.len() == 4)
+        .collect();
+    let count = |f: &dyn Fn(&[&str]) -> bool| rows.iter().filter(|c| f(c)).count();
+    for name in [
+        "harmonic_response",
+        "resonance_peak",
+        "step_response",
+        "rectangular_pulse_response",
+        "ramp_step_response",
+        "rayleigh_ratio",
+        "zeta_from_decay",
+        "zeta_from_half_power",
+        "rayleigh_coefficients",
+    ] {
+        assert!(count(&|c| c[0] == name) >= 10, "{name}");
+    }
+    // Group free_response by its damping ratio: eight ratios from 0 to 1e4, ten rows each.
+    let mut by_zeta = std::collections::BTreeMap::new();
+    for c in rows.iter().filter(|c| c[0] == "free_response") {
+        *by_zeta.entry(list(c[1])[1].to_bits()).or_insert(0) += 1;
+    }
+    assert_eq!(by_zeta.len(), 8);
+    assert!(by_zeta.values().all(|&n| n >= 10), "{by_zeta:?}");
+    assert_eq!(
+        by_zeta
+            .keys()
+            .map(|&b| f64::from_bits(b))
+            .fold(0.0, f64::max),
+        1e4
+    );
+}
+
+fn scan_rows(name: &str) -> Vec<(Vec<f64>, Vec<f64>)> {
+    let rows: Vec<_> = POINTS
+        .lines()
+        .map(|l| l.split('\t').collect::<Vec<_>>())
+        .filter(|c| c.len() == 5 && c[0] == name && c[4] == "scan")
+        .map(|c| (list(c[1]), list(c[2])))
+        .collect();
+    assert_eq!(rows.len(), 10, "{name}");
+    rows
+}
+
+fn near(got: f64, want: f64, bound: f64, what: &str) {
+    let err = (got - want).abs();
+    assert!(
+        err <= bound,
+        "{what}: got {got} want {want} err {err} bound {bound}"
+    );
+}
+
+/// D4.3: a golden-section scan of the amplitude agrees with `resonance_peak`.
+/// D4.4: a grid and golden-section scan of the step response agrees with `step_response`.
+/// D4.9: a bisection scan for the half-power points agrees with `zeta_from_half_power`.
+fn independent_scans<T: Float>() {
+    let eps = T::EPSILON.to_f64();
+    let t = T::from_f64;
+    for (a, v) in scan_rows("scan_peak") {
+        let got = resonance_peak(t(a[0])).unwrap();
+        near(got[0].to_f64(), v[0], 64.0 * eps * v[0], "D4.3 peak ratio");
+        near(
+            got[1].to_f64(),
+            v[1],
+            64.0 * eps * v[1],
+            "D4.3 peak amplitude",
+        );
+    }
+    for (a, v) in scan_rows("scan_step") {
+        let (w, z) = (a[0], a[1]);
+        let got = step_response(&Sdof::new(t(w), t(z)).unwrap(), t(v[0])).unwrap();
+        // The scale of spec/free.yaml with u0 = -1, v0 = 0.
+        let base = 1.0 + w * v[0];
+        near(got[0].to_f64(), v[1], 64.0 * eps * base, "D4.4 overshoot");
+        near(
+            got[1].to_f64(),
+            0.0,
+            64.0 * eps * base * (w + 2.0 * z * w),
+            "D4.4 velocity at the peak",
+        );
+        assert!(v[1] > 1.0, "D4.4 an underdamped step overshoots");
+    }
+    let col = if T::EPSILON.to_f64() > 1e-10 { 3 } else { 2 };
+    for (a, v) in scan_rows("scan_half_power") {
+        let got = zeta_from_half_power(t(v[0]), t(v[1])).unwrap().to_f64();
+        near(
+            got,
+            v[col],
+            64.0 * eps * v[col] + T::MIN_POSITIVE.to_f64(),
+            "D4.9 half power",
+        );
+        // The scanned points give back the damping of the scan within the f64 rounding of r1, r2.
+        near(v[2], a[0], 1e-12 * a[0] / (v[1] - v[0]), "D4.9 scan zeta");
+    }
+}
+
+#[test]
+fn independent_scans_f64() {
+    independent_scans::<f64>();
+}
+
+#[test]
+fn independent_scans_f32() {
+    independent_scans::<f32>();
 }
 
 #[test]

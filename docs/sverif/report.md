@@ -842,6 +842,32 @@ complete fresh/per-error coverage and unrelated binding/documentation gaps remai
 - Tools: mpmath, numpy and scipy were available to the earlier fresh-point generator; no statement marked SKIPPED because of a missing tool was found to change status in this row.
 - Open statements are grouped for follow-up rows SVERIF-FIX-R3-1 to R3-4 in docs/sverif/followups.md.
 
+## SVERIF-FIX-R3-1: fresh core points and independent scans
+
+- Generator: `tools/sverif/fresh_points.py` (mpmath 60 digits, fixed seed), run with the
+  approved oracle interpreter and `--upstream-src .`. It now writes 170 legacy fresh rows:
+  ten per damping ratio for `free_response` (0, 0.05, 1-2^-24, 1, 1+1e-6, 2, 50 and 1e4; 80 rows,
+  each with a scipy expm upstream value), and ten each for `harmonic_response`,
+  `resonance_peak`, `step_response`, `rectangular_pulse_response`, `ramp_step_response`,
+  `rayleigh_ratio`, `zeta_from_decay`, `zeta_from_half_power` and `rayleigh_coefficients`.
+  No row has a fixture input. Times are drawn with omega t in [0.5, 12).
+- Replay: `fresh_points_f64` and `fresh_points_f32` replay all 170 rows within the bound
+  `64 eps scale + MIN_POSITIVE`; `fresh_points_ten_per_function` checks the counts.
+- Independent scans (rows `scan_*`, five columns), no closed-form peak or half-power formula:
+  - D4.3: golden-section search of the amplitude `1/sqrt((1-r^2)^2+(2 zeta r)^2)`, ten zeta in
+    [0.01, 0.6); `resonance_peak` agrees within `64 eps` relative in both types.
+  - D4.4: a 2001-point grid over [0, 4 pi/omega] of the step response, refined by golden
+    section, ten underdamped systems; `step_response` at the scanned peak time gives the
+    scanned overshoot and zero velocity within the spec/free.yaml scale bound in both types.
+  - D4.9: bisection for the two half-power ratios of the scanned peak, ten zeta in
+    [0.005, 0.3); `zeta_from_half_power` of the scanned r1, r2 agrees with the value at the
+    rounded r1, r2 of each type within `64 eps`, and that value gives back the scanned zeta.
+- Command: `cargo test --offline --test sverif`: 55 passed, 0 failed, 0 ignored.
+- Status change: D2.2, D2.3, D2.4, D2.11 and D2.12 now have ten fresh points per function;
+  D2.5 has ten for step, rectangular pulse and ramp (half-sine and triangular pulses still have
+  none). D4.3, D4.4 and D4.9 now have an independent scan. The other statements of F2 in this
+  row (D2.1 constructor points, D2.6-D2.8, D2.13-D2.18, D3.x, the other D4.x) keep their status.
+
 ## SVERIF-FIX-R3-3: public documentation
 
 - D6.1 (units and range): each of the 43 public functions/methods now has a `# Units and range` section with `Units:` and `Range:` lines; the ranges restate the checks the code makes, in argument order. `MdofMatrices` and `ModalBasis` and their fields state units and finite/shape domains. Proof: `tests/fn_docs.rs::every_public_function_documents_units_range_and_an_example` and `public_types_document_units_range_and_an_example`. Status: partial: `Float` associated items, `VERSION` and attached per-item citations are not changed here.
