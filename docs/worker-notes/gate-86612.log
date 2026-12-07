@@ -1758,4 +1758,93 @@ SKIPPED: data/newmark_mdof_f32.tsv:555:order_v0 (newmark_mdof)
 SKIPPED: data/newmark_mdof_f32.tsv:556:order_work (newmark_mdof)
 SKIPPED: data/newmark_mdof_f32.tsv:557:order_out (newmark_mdof)
 .......F................................................................ [ 54%]
-......................................F..F
+......................................F..F...................            [100%]
+=================================== FAILURES ===================================
+____________________ test_document_sections_and_public_api _____________________
+
+    def test_document_sections_and_public_api() -> None:
+        """Given the document, when inspected, then sections and every export exist."""
+        document = (ROOT / "docs/python.md").read_text(encoding="utf-8")
+        for heading in ("Status", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"):
+            require(f"## {heading}\n" in document, f"Missing section: {heading}")
+        api = document.split("## API\n", 1)[1].split("\n## ", 1)[0]
+        names = {
+            name
+            for line in api.splitlines()
+            if line.startswith("| ")
+            for name in re.findall(r"`([^`]+)`", line.split("|", 2)[1])
+        }
+        exports = set(vars(dynamics)["__all__"])
+>       require(exports == names, f"API table differs: {exports ^ names}")
+
+python/tests/test_example.py:58: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+condition = False, message = "API table differs: {'BACKEND'}"
+
+    def require(condition: object, message: str) -> None:
+        """Fail a replay invariant with a concise diagnostic."""
+        if not condition:
+>           raise AssertionError(message)
+E           AssertionError: API table differs: {'BACKEND'}
+
+python/tests/test_replay.py:173: AssertionError
+_______________________________ test_stub_names ________________________________
+
+    def test_stub_names() -> None:
+        """Given __init__.pyi, when its public names are read, then they equal __all__."""
+        tree = ast.parse((ROOT / "python" / "pyrmdynamics" / "__init__.pyi").read_text("utf-8"))
+        names: set[str] = set()
+        for node in tree.body:
+            if isinstance(node, (ast.FunctionDef, ast.ClassDef)):
+                names.add(node.name)
+            elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                names.add(node.target.id)
+            elif isinstance(node, ast.ImportFrom):
+                names.update(alias.asname or alias.name for alias in node.names if alias.asname)
+        public = {name for name in names if not name.startswith("_")} | {"__version__"} & names
+>       require(public == set(dynamics.__all__), f"stub differs: {public ^ set(dynamics.__all__)}")
+
+python/tests/test_pyo3_wheel.py:138: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+condition = False
+message = "stub differs: {'rayleigh_damping_matrix_f32', 'newmark_mdof_work_len_f32', 'step_response_f32', 'half_sine_pulse_resp...nstant_ductility_spectrum_f32', 'rayleigh_coefficients_f32', 'free_response_f32', 'modes_f32', 'newmark_bilinear_f32'}"
+
+    def require(condition: object, message: str) -> None:
+        """Fail a replay invariant with a concise diagnostic."""
+        if not condition:
+>           raise AssertionError(message)
+E           AssertionError: stub differs: {'rayleigh_damping_matrix_f32', 'newmark_mdof_work_len_f32', 'step_response_f32', 'half_sine_pulse_response_f32', 'newmark_f32', 'ductility_demand_f32', 'response_spectrum_f32', 'srss_f32', 'central_difference_f32', 'rayleigh_ratio_f32', 'modes_work_len_f32', 'yield_strength_for_ductility_f32', 'modal_ground_frf_f32', 'input_energy_spectrum_f32', 'participation_f32', 'cqc_correlation_f32', 'triangular_pulse_response_f32', 'harmonic_response_f32', 'energy_history_f32', 'cqc_f32', 'resonance_peak_f32', 'rectangular_pulse_response_f32', 'modal_force_frf_f32', 'zeta_from_half_power_f32', 'piecewise_exact_f32', 'response_spectrum_total_f32', 'modal_damping_ratios_f32', 'modal_damping_matrix_f32', 'zeta_from_decay_f32', 'newmark_mdof_f32', 'ramp_step_response_f32', 'piecewise_peak_f32', 'modal_time_history_f32', 'constant_ductility_spectrum_f32', 'rayleigh_coefficients_f32', 'free_response_f32', 'modes_f32', 'newmark_bilinear_f32'}
+
+python/tests/test_replay.py:173: AssertionError
+__________________________________ test_docs ___________________________________
+
+    def test_docs() -> None:
+        """Given docs/python.md, when read, then it names the compiled module and the overhead."""
+        text = (ROOT / "docs" / "python.md").read_text("utf-8")
+>       require("wheel uses the compiled pyo3 module `pyrmdynamics._native_pyo3`" in text, "wheel")
+
+python/tests/test_pyo3_wheel.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+condition = False, message = 'wheel'
+
+    def require(condition: object, message: str) -> None:
+        """Fail a replay invariant with a concise diagnostic."""
+        if not condition:
+>           raise AssertionError(message)
+E           AssertionError: wheel
+
+python/tests/test_replay.py:173: AssertionError
+=============================== warnings summary ===============================
+tests/test_pyo3_functions.py::test_wrong_buffers_raise_ctypes_classes
+  /home/kevin/.cache/skybuild-keeper-runs/run-103924-74e584cca68a4dc5804abbff7fd3e0cf/demand-86612642688640498b4a5af8a44070fc-20261207-153938/work/python/tests/test_pyo3_functions.py:122: DeprecationWarning: The 'u' type code is deprecated and will be removed in Python 3.16
+    ("srss", (array.array("u", "ab"),)),
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED python/tests/test_example.py::test_document_sections_and_public_api - ...
+FAILED python/tests/test_pyo3_wheel.py::test_stub_names - AssertionError: stu...
+FAILED python/tests/test_pyo3_wheel.py::test_docs - AssertionError: wheel
+3 failed, 130 passed, 1 warning in 32.79s
