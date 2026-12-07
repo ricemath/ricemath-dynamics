@@ -14,3 +14,4 @@ Reason: task asks tests only, no src change outside cfg(test).
 - 2026-12-07T23:07:42Z launcher: no commit for 60 s; 609 s elapsed. Files changed so far: docs/worker-notes/demand-d5cb022bfab04a32a0120d873eaf99e1.md, tests/mutants_5_modal_harmonic.rs.
 - 2026-12-07T23:08:47Z launcher: no commit for 63 s; 674 s elapsed. Files changed so far: docs/worker-notes/demand-d5cb022bfab04a32a0120d873eaf99e1.md, tests/mutants_5_modal_harmonic.rs.
 - 2026-12-07T23:09:57Z launcher: no commit for 63 s; 744 s elapsed. Files changed so far: docs/worker-notes/demand-d5cb022bfab04a32a0120d873eaf99e1.md, tests/mutants_5_modal_harmonic.rs.
+- filtered mutants run: 38 caught, 10 missed; wrote docs/mutants/5-modal-harmonic.md; running gate
