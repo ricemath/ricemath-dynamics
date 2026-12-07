@@ -507,14 +507,14 @@ macro_rules! extensions {
             use ricemath_dynamics::{newmark as nm, piecewise as pw, spectrum as sp};
             use ricemath_dynamics_capi::*;
             let mut diffs = Vec::new();
-            let sys = Sdof::new(2.0 as $t, 0.05 as $t).unwrap();
+            let sys = Sdof::new(<$t>::from_f64(2.0), <$t>::from_f64(0.05)).unwrap();
             let cs = CSdof { omega: sys.omega, zeta: sys.zeta };
             let (m, k, c, phi, w2, z, gamma) =
-                ([1.0 as $t], [4.0 as $t], [0.2 as $t], [1.0 as $t], [4.0 as $t], [0.05 as $t], [1.0 as $t]);
+                ([<$t>::from_f64(1.0)], [<$t>::from_f64(4.0)], [<$t>::from_f64(0.2)], [<$t>::from_f64(1.0)], [<$t>::from_f64(4.0)], [<$t>::from_f64(0.05)], [<$t>::from_f64(1.0)]);
             let basis = modal::ModalBasis { n: 1, omega2: &w2, phi: &phi, gamma: &gamma };
-            let p = [0.0 as $t, 1.0 as $t, -0.5 as $t, 0.25 as $t];
-            let periods = [1.1 as $t, 2.3 as $t];
-            let dt = 0.1 as $t;
+            let p = [<$t>::from_f64(0.0), <$t>::from_f64(1.0), -<$t>::from_f64(0.5), <$t>::from_f64(0.25)];
+            let periods = [<$t>::from_f64(1.1), <$t>::from_f64(2.3)];
+            let dt = <$t>::from_f64(0.1);
             macro_rules! compare {
                 ($name:literal, $len:expr, $core:expr, $c64:ident, $c32:ident, |$out:ident, $detail:ident, $f:ident| $call:expr) => {
                     go_sized(($name, $name, &[], "-"), $core, &mut diffs, $len, |$out, $detail| {
@@ -565,11 +565,11 @@ macro_rules! extensions {
                 assert_eq!(rm_dynamics_newmark_mdof_work_len(n), nm::newmark_mdof_work_len(n));
             }
             // A zero ground record is a public, reachable NotConverged input.
-            let zero = [0.0 as $t; 4];
+            let zero = [<$t>::from_f64(0.0); 4];
             let core = sp::yield_strength_for_ductility(&sys, 2.0, 0.0, dt, &zero, &mut [[0.0; 4]; 4]);
             assert!(matches!(core, Err(Error::NotConverged { sweeps: 0 })));
             let mut detail = filled(0x55);
-            let mut out = MARK as $t;
+            let mut out = <$t>::from_f64(MARK);
             // SAFETY: valid system, four inputs/scratch rows, scalar output and detail.
             let status = unsafe { pick!($t, rm_dynamics_yield_strength_for_ductility,
                 rm_dynamics_yield_strength_for_ductility_f32)(&cs, 2.0, 0.0, dt,
@@ -580,9 +580,77 @@ macro_rules! extensions {
             want.set = 2;
             assert_eq!(status, 4);
             assert_eq!(detail, want);
-            assert_eq!(out, MARK as $t);
+            assert_eq!(out, <$t>::from_f64(MARK));
         }
     };
 }
 extensions!(extension_boundary_f64, f64);
 extensions!(extension_boundary_f32, f32);
+
+macro_rules! fresh_boundary {
+    ($test:ident, $t:ident) => {
+        #[test]
+        fn $test() {
+            let points = include_str!("../../tests/sverif/generated/fresh_points.tsv");
+            let mut counts = BTreeMap::new();
+            for line in points.lines().filter(|l| !l.starts_with('#')) {
+                let fields: Vec<_> = line.split('\t').collect();
+                let name = fields[0];
+                if !matches!(name, "free_response" | "harmonic_response" | "resonance_peak") {
+                    continue;
+                }
+                let parse = |s: &str| s.split(',').map(|x| x.parse::<f64>().unwrap()).collect::<Vec<_>>();
+                let args = parse(fields[1]);
+                let want = parse(fields[2]);
+                let x = |i: usize| <$t>::from_f64(args[i]);
+                let mut out = [<$t>::ZERO; 5];
+                let mut detail = filled(0x55);
+                let status = match name {
+                    "free_response" => {
+                        let sys = CSdof { omega: x(0), zeta: x(1) };
+                        // SAFETY: valid system, output triple and detail.
+                        unsafe { pick!($t, rm_dynamics_free_response, rm_dynamics_free_response_f32)(
+                            &sys, x(2), x(3), x(4), out.as_mut_ptr().cast(), &raw mut detail) }
+                    }
+                    "harmonic_response" => {
+                        // SAFETY: output has five values; detail is writable.
+                        unsafe { pick!($t, rm_dynamics_harmonic_response, rm_dynamics_harmonic_response_f32)(
+                            x(0), x(1), out.as_mut_ptr().cast(), &raw mut detail) }
+                    }
+                    _ => {
+                        // SAFETY: output has room for a pair; detail is writable.
+                        unsafe { pick!($t, rm_dynamics_resonance_peak, rm_dynamics_resonance_peak_f32)(
+                            x(0), out.as_mut_ptr().cast(), &raw mut detail) }
+                    }
+                };
+                assert_eq!(status, 0, "{line}");
+                assert_eq!(detail, filled(0));
+                let mut scales = vec![want.iter().fold(0.0_f64, |a, b| a.max(b.abs())); want.len()];
+                if name == "free_response" {
+                    let (w, z) = (args[0], args[1]);
+                    let base = (args[2].abs() + args[3].abs() / w) * (1.0 + w * args[4]);
+                    scales = vec![base, base * (w + 2.0*z*w), base * (w*w + 2.0*z*w*w)];
+                }
+                // Given independent O values, require the documented 64 eps scale
+                // bound plus min-normal, for every component and both precisions.
+                for ((got, want), scale) in out.iter().zip(want).zip(scales) {
+                    let bound = 64.0 * <$t>::EPSILON.to_f64() * scale + <$t>::MIN_POSITIVE.to_f64();
+                    assert!((got.to_f64() - want).abs() <= bound, "{line}: {got:?} vs {want}");
+                }
+                assert!(out.iter().skip(scales_len(name)).all(|v| *v == <$t>::ZERO));
+                *counts.entry(name).or_insert(0) += 1;
+            }
+            assert_eq!(counts.len(), 3);
+            assert!(counts.values().all(|&n| n >= 5), "{counts:?}");
+        }
+    };
+}
+fn scales_len(name: &str) -> usize {
+    match name {
+        "free_response" => 3,
+        "harmonic_response" => 5,
+        _ => 2,
+    }
+}
+fresh_boundary!(fresh_oracle_boundary_f64, f64);
+fresh_boundary!(fresh_oracle_boundary_f32, f32);
