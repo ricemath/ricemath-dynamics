@@ -517,12 +517,14 @@ func convert[T dynamics.Float](raw []float64) []T {
 	}
 	return out
 }
+
 func selectValue[T any](a, b T, yes bool) T {
 	if yes {
 		return a
 	}
 	return b
 }
+
 func demand(ok bool, why string) {
 	if !ok {
 		panic(why)
@@ -530,7 +532,7 @@ func demand(ok bool, why string) {
 }
 
 func extensionInvoke[T dynamics.Float](r []string, rec map[string][]T, fn any) ([]T, error) {
-	a := convert[T](must(fixture.Floats(r[3], ",")))
+	a := convert[T](must(fixture.Floats(strings.ReplaceAll(r[3], ";", ","), ",")))
 	switch r[0] {
 	case "newmark_mdof":
 		return mdofCompute(a, fn)
@@ -650,4 +652,60 @@ func extensionReplay[T dynamics.Float](t *testing.T, single bool) {
 func TestExtensionFixtureAgreement(t *testing.T) {
 	extensionReplay[float64](t, false)
 	extensionReplay[float32](t, true)
+}
+
+// Given fresh one-mode points, compare static FRFs to the independent scalar equilibrium solution.
+func extensionIndependentPoints[T dynamics.Float](t *testing.T, single bool) {
+	t.Helper()
+	fs := functions[T](single)
+	eps := selectValue(0x1p-23, 0x1p-52, single)
+	for _, omega2 := range []T{7, 19} {
+		for _, w := range []T{0, 0.7, 2.3} {
+			zeta := T(0.13)
+			real := float64(omega2) - float64(w)*float64(w)
+			imaginary := 2 * float64(zeta) * math.Sqrt(float64(omega2)) * float64(w)
+			denom := real*real + imaginary*imaginary
+			for _, name := range []string{"modal_force_frf", "modal_ground_frf"} {
+				for _, fn := range fs[name] {
+					out := make([][2]T, 2)
+					out[1] = [2]T{123, 456}
+					var e error
+					if name == "modal_force_frf" {
+						e = fn.(func([]T, []T, int, T, []T, T, [][2]T) error)([]T{omega2}, []T{1}, 1, zeta, []T{1}, w, out)
+					} else {
+						e = fn.(func(dynamics.ModalBasis[T], T, T, [][2]T) error)(dynamics.ModalBasis[T]{Omega2: []T{omega2}, Phi: []T{1}, N: 1, Gamma: []T{1}}, zeta, w, out)
+					}
+					want := [2]float64{real / denom, -imaginary / denom}
+					if e != nil || out[1] != [2]T{123, 456} {
+						t.Fatalf("%s: %v %v", name, out, e)
+					}
+					for i, v := range out[0] {
+						if math.Abs(float64(v)-want[i]) > 64*eps*math.Hypot(want[0], want[1]) {
+							t.Fatalf("%s: got %v want %v", name, out[0], want)
+						}
+					}
+				}
+			}
+		}
+	}
+	// Hardening=1 cannot reach a ductility of 1000; the solver must report its typed sweep count.
+	for _, c := range []struct{ ag, mu T }{{0, 1}, {1, 1000}} {
+		var previous error
+		for j, fn := range fs["yield_strength_for_ductility"] {
+			_, e := fn.(func(*dynamics.Sdof[T], T, T, T, []T, [][4]T) (T, error))(&dynamics.Sdof[T]{Omega: 3, Zeta: 0.05}, c.mu, 1, 0.01, []T{c.ag, c.ag, c.ag}, make([][4]T, 3))
+			var detail *dynamics.NotConvergedError
+			if !errors.Is(e, dynamics.ErrNotConverged) || !errors.As(e, &detail) || detail.Sweeps == 0 {
+				t.Fatalf("NotConverged detail: %v", e)
+			}
+			if j == 1 && !reflect.DeepEqual(previous, e) {
+				t.Fatalf("NotConverged fields: %v / %v", previous, e)
+			}
+			previous = e
+		}
+	}
+}
+
+func TestExtensionIndependentPointsAndNotConverged(t *testing.T) {
+	extensionIndependentPoints[float64](t, false)
+	extensionIndependentPoints[float32](t, true)
 }
