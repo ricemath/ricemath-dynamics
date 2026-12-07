@@ -238,22 +238,38 @@ pub fn newmark_bilinear<T: Float>(
     Ok(())
 }
 /// Borrowed symmetric row-major matrices for [`newmark_mdof`].
+///
+/// Units: `m` mass, `c` mass/time, `k` mass/time² (force/length) in one consistent system.
+/// Range: each slice holds `n*n` finite entries and is symmetric; `m` is positive definite.
+///
+/// ```
+/// use ricemath_dynamics::newmark::MdofMatrices;
+/// let s = MdofMatrices { m: &[1.0_f64], c: &[0.1], k: &[4.0] };
+/// assert_eq!(s.k.len(), 1);
+/// ```
 #[derive(Clone, Copy, Debug)]
 pub struct MdofMatrices<'a, T> {
-    /// Mass matrix, positive definite.
+    /// Mass matrix (mass), `n*n` finite entries, symmetric and positive definite.
     pub m: &'a [T],
-    /// Viscous damping matrix.
+    /// Viscous damping matrix (mass/time), `n*n` finite entries, symmetric.
     pub c: &'a [T],
-    /// Stiffness matrix.
+    /// Stiffness matrix (force/length), `n*n` finite entries, symmetric.
     pub k: &'a [T],
 }
 /// Work length `2 n n + 2 n`, saturating at `usize::MAX` on overflow.
 /// # Usage
 /// Size caller memory for [`newmark_mdof`].
 /// # Examples
-/// `newmark_mdof_work_len(2)` returns 12 elements.
+/// ```
+/// use ricemath_dynamics::newmark::newmark_mdof_work_len;
+/// assert_eq!(newmark_mdof_work_len(2), 12);
+/// assert_eq!(newmark_mdof_work_len(usize::MAX), usize::MAX);
+/// ```
 /// # See also
 /// [`MdofMatrices`].
+/// # Units and range
+/// Units: `n` and the result are element counts. Range: any `usize`; [`newmark_mdof`] accepts
+/// `n >= 1` only when the result is below `usize::MAX`.
 #[must_use]
 pub const fn newmark_mdof_work_len(n: usize) -> usize {
     n.saturating_mul(n.saturating_add(1)).saturating_mul(2)
@@ -272,6 +288,12 @@ pub const fn newmark_mdof_work_len(n: usize) -> usize {
 /// ```
 /// # See also
 /// [`newmark`], [`crate::modal::modal_time_history`].
+/// # Units and range
+/// Units: see [`MdofMatrices`]; `dt` time; `p` force; `u0` length, `v0` length/time; `out`
+/// rows hold blocks `[u, v, a]` in length, length/time, length/time².
+/// Range: `n >= 1` with `newmark_mdof_work_len(n) < usize::MAX`; matrices `n*n`, finite and
+/// symmetric; `dt` finite and > 0; `p` nonempty, finite, a multiple of `n` long; `u0`, `v0`
+/// `n` finite values; `work.len() >= newmark_mdof_work_len(n)`; `out.len() >= 3 * p.len()`.
 pub fn newmark_mdof<T: Float>(
     matrices: MdofMatrices<'_, T>,
     n: usize,

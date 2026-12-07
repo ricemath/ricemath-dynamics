@@ -9,6 +9,12 @@ use core::fmt;
 use crate::float::Float;
 
 /// Why a function gave no result.
+///
+/// ```
+/// use ricemath_dynamics::{Error, Sdof};
+/// let e = Sdof::new(-1.0_f64, 0.05).unwrap_err();
+/// assert!(matches!(e, Error::InvalidInput { name: "omega", .. }));
+/// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Error<T> {
@@ -23,11 +29,12 @@ pub enum Error<T> {
     /// An explicit time-step method is unstable for this step: `dt` must be less than
     /// `limit`.
     Unstable {
-        /// The largest stable time step (exclusive).
+        /// The largest stable time step (exclusive), in the time unit of `omega`.
         limit: T,
     },
-    /// The mass matrix of a generalized eigenproblem is not positive definite in the
-    /// arithmetic of the type.
+    /// A matrix that must be positive definite is not, in the arithmetic of the type: the
+    /// mass matrix of a generalized eigenproblem, or in [`newmark_mdof`](crate::newmark::newmark_mdof)
+    /// the mass matrix or the effective stiffness `K + 2C/dt + 4M/dt²`.
     NotPositiveDefinite {
         /// The column (from 0) of the first pivot that is not positive.
         column: usize,
