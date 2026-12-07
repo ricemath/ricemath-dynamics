@@ -6,7 +6,7 @@ import inspect
 import math
 import os
 import struct
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from unittest.mock import patch
@@ -423,16 +423,18 @@ def test_declaration_inventory() -> None:
     require(aliases == twins, f"Incorrect precision aliases: {aliases.keys() ^ twins.keys()}")
     require(set(EXPORTS) == set(declarations) | set(twins), "Factory inventory differs")
     for name, node in declarations.items():
-        require(ast.unparse(node.returns) == RETURNS.get(name, "None"), f"Return layout: {name}")
+        returns = node.returns if node.returns is not None else ast.Constant(None)
+        require(ast.unparse(returns) == RETURNS.get(name, "None"), f"Return layout: {name}")
         for suffix in ("", "_f32"):
             signature = inspect.signature(public_function(name + suffix))
             require(list(signature.parameters) == [arg.arg for arg in node.args.args], name)
             require(not node.args.defaults and not node.args.kw_defaults, f"Defaults: {name}")
-            require(node.args.vararg is None and node.args.kwarg is None, f"Variadic: {name}")
+            require(node.args.vararg is node.args.kwarg is None, f"Variadic: {name}")
         for arg in node.args.args:
+            annotation = arg.annotation if arg.annotation is not None else ast.Constant(None)
             require(arg.annotation is not None, f"Untyped argument: {name}.{arg.arg}")
             require(
-                ast.unparse(arg.annotation) == argument_type(name, arg.arg),
+                ast.unparse(annotation) == argument_type(name, arg.arg),
                 f"Argument type: {name}.{arg.arg}",
             )
 
@@ -452,7 +454,7 @@ def test_real_not_converged(suffix: str) -> None:
             error.position,
             error.name,
             error.reason,
-            error.found,
+            getattr(error, "found", None),
         )
         == (4, dynamics.ErrorKind.NOT_CONVERGED, "not_converged", None, "", "", 0),
         f"Incorrect nonconvergence payload: {vars(error)}",
@@ -466,12 +468,12 @@ def test_real_not_converged(suffix: str) -> None:
     )
     public_function("srss" + suffix)([5.0, 12.0])
     require(
-        error.found == 0 and error.status == dynamics.ErrorKind.NOT_CONVERGED,
+        getattr(error, "found", None) == 0 and error.status == dynamics.ErrorKind.NOT_CONVERGED,
         "Later call changed saved native error",
     )
 
 
-def close_values(actual: object, expected: tuple | list, suffix: str) -> None:
+def close_values(actual: Sequence[float], expected: tuple | list, suffix: str) -> None:
     """Compare independent formulas with a precision-scaled bound, including zeros."""
     require(isinstance(actual, (tuple, list)), f"Expected a flat result: {actual!r}")
     require(len(actual) == len(expected), f"Result extent: {len(actual)} != {len(expected)}")
