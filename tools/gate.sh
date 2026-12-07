@@ -326,7 +326,7 @@ PYTHONPATH=python RICEMATH_DYNAMICS_LIB="$PWD/target/release/libricemath_dynamic
 step "Python: wheel build, install and replay"
 if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
   rm -rf target/wheels target/wheel-venv target/wheel-run
-  python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels python
+  python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python/
   shopt -s nullglob
   wheels=(target/wheels/*.whl)
   shopt -u nullglob
