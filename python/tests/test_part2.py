@@ -4,8 +4,8 @@
 import inspect
 import struct
 
-import pytest
 import pyrmdynamics as dynamics
+import pytest
 from pyrmdynamics._native import LIB, PROTOTYPES
 
 # Hex bit patterns from one direct Rust core run, independently of the C wrappers.

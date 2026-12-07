@@ -1,9 +1,9 @@
+#!/usr/bin/env python3
 # Copyright (C) 2026 Kevin J. Rice
 """Build the C library with cargo and put it in the platform wheel of pyrmdynamics."""
 
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -28,8 +28,9 @@ class BuildWithLibrary(build_py):
         if cargo is None:
             message = "cargo is required to build the pyrmdynamics wheel"
             raise RuntimeError(message)
-        command = [cargo, "build", "--release", "--locked", "-p", "ricemath-dynamics-capi"]
-        subprocess.run(command, cwd=ROOT, check=True)  # noqa: S603
+        manifest = str(ROOT / "Cargo.toml")
+        package = ["-p", "ricemath-dynamics-capi"]
+        self.spawn([cargo, "build", "--release", "--locked", "--manifest-path", manifest, *package])
         triple = os.environ.get("CARGO_BUILD_TARGET")
         release = ROOT / "target" / triple / "release" if triple else ROOT / "target" / "release"
         destination = Path(self.build_lib) / "pyrmdynamics" / "_lib"

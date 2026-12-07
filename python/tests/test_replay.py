@@ -11,8 +11,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from unittest.mock import patch
 
-import pytest
 import pyrmdynamics as dynamics
+import pytest
 from pyrmdynamics._functions import EXPORTS
 
 FIELD_COUNT = 8
