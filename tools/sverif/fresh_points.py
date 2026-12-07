@@ -152,6 +152,72 @@ class Collector:
             self.add("rayleigh_coefficients", args,
                      lambda wi, zi, wj, zj: F.rayleigh(wi, wj, zi, zj))
 
+    def scans(self) -> list[str]:
+        """D4.3, D4.4 and D4.9: numerical scans that use no closed-form peak or half-power formula.
+
+        Columns: scan name, inputs (f32 exact), scan values (17 digits), `-`, `scan`.
+        """
+        rows = []
+        for _ in range(10):
+            z = mp.mpf(f32(self.u(0.01, 0.6)))
+            r, amp = golden(lambda r, z=z: amplitude(z, r), mp.mpf(0), mp.mpf(1))
+            if abs(r - F.peak(z)[0]) > mp.mpf(10) ** -25:
+                message = "harmonic peak scan disagrees with the closed form"
+                raise ValueError(message)
+            rows.append(scan_line("scan_peak", [z], [r, amp]))
+        for _ in range(10):
+            w, z = (mp.mpf(f32(self.u(0.5, 30))), mp.mpf(f32(self.u(0.01, 0.9))))
+            end = 4 * mp.pi / w
+            grid = [end * i / 2000 for i in range(2001)]
+            best = max(range(1, 2000), key=lambda i, w=w, z=z: F.step_r(w, z, grid[i])[0])
+            t, u = golden(lambda t, w=w, z=z: F.step_r(w, z, t)[0], grid[best - 1],
+                          grid[best + 1])
+            rows.append(scan_line("scan_step", [w, z], [t, u]))
+        for _ in range(10):
+            z = mp.mpf(f32(self.u(0.005, 0.3)))
+            rp, amp = golden(lambda r, z=z: amplitude(z, r), mp.mpf(0), mp.mpf(1))
+            half = amp / mp.sqrt(2)
+            r1 = bisect(lambda r, z=z: amplitude(z, r) - half, mp.mpf(0), rp)
+            r2 = bisect(lambda r, z=z: half - amplitude(z, r), rp, mp.mpf(10))
+            # The expected crate value at the r1, r2 of each type, from the rounded scan values.
+            by_type = [F.half_power(mp.mpf(rnd(r1)), mp.mpf(rnd(r2))) for rnd in (float, f32)]
+            rows.append(scan_line("scan_half_power", [z], [r1, r2, *by_type]))
+        return rows
+
+
+def amplitude(z: mp.mpf, r: mp.mpf) -> mp.mpf:
+    """Displacement amplification of a harmonic load: the scanned function."""
+    return 1 / mp.sqrt((1 - r * r) ** 2 + (2 * z * r) ** 2)
+
+
+def golden(f: Callable, a: mp.mpf, b: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
+    """Return (x, f(x)) at the maximum of a unimodal `f` on [a, b] by golden-section search."""
+    g = (mp.sqrt(5) - 1) / 2
+    for _ in range(300):
+        c, d = b - g * (b - a), a + g * (b - a)
+        if f(c) >= f(d):
+            b = d
+        else:
+            a = c
+    x = (a + b) / 2
+    return x, f(x)
+
+
+def bisect(f: Callable, a: mp.mpf, b: mp.mpf) -> mp.mpf:
+    """Return the root of `f` in [a, b], with f(a) < 0 < f(b)."""
+    for _ in range(300):
+        m = (a + b) / 2
+        if f(m) < 0:
+            a = m
+        else:
+            b = m
+    return (a + b) / 2
+
+
+def scan_line(fn: str, args: list, values: list) -> str:
+    """Serialize one scan row."""
+    return "\t".join([fn, ",".join(map(fmt, args)), ",".join(map(fmt, values)), "-", "scan"])
+
 
 def core_rows() -> list[str]:
     """Independent affine-state expm and scipy FOH lsim, with explicit spec scales.
@@ -317,6 +383,7 @@ def main() -> None:
         col.free()
         col.simple()
         col.identification()
+        scans = col.scans()
         extra = core_rows()
     if opt.check_existing:
         committed = ROOT / "tests/sverif/generated/fresh_points.tsv"
@@ -335,6 +402,9 @@ def main() -> None:
                  f"{importlib.import_module('scipy').__version__}; "
                  f"Python {sys.version.split()[0]}\n")
         fh.write("\n".join(extra) + "\n")
+        fh.write("# scan columns: scan, inputs, scan values, -, scan; "
+                 "scan_half_power values r1, r2, expected zeta at f64 and f32 r1, r2\n")
+        fh.write("\n".join(scans) + "\n")
     print("rows:", len(col.rows))
 
 
