@@ -1,6 +1,9 @@
 # Copyright (C) 2026 Kevin J. Rice
 """Replay Rust fixture results through the public Python package with equal bits."""
 
+import ast
+import inspect
+import math
 import os
 import struct
 from collections.abc import Callable
@@ -8,7 +11,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
 import ricemath_dynamics as dynamics
+from ricemath_dynamics._functions import EXPORTS
 
 FIELD_COUNT = 8
 HEX_WIDTH = 16
@@ -331,3 +336,71 @@ def test_results_environment_required() -> None:
         else:
             message = "Missing RICEMATH_DYNAMICS_RESULTS must fail"
             raise AssertionError(message)
+
+
+# Return layouts are part of the Python contract, independently of the factory.
+RETURNS = {
+    "free_response": "tuple[_F, _F, _F]",
+    "harmonic_response": "tuple[_F, _F, _F, _F, _F]",
+    "resonance_peak": "tuple[_F, _F]",
+    "rayleigh_coefficients": "tuple[_F, _F]",
+    "participation": "tuple[_F, _F]",
+    **dict.fromkeys(
+        ("step_response", "rectangular_pulse_response", "ramp_step_response",
+         "half_sine_pulse_response", "triangular_pulse_response"),
+        "tuple[_F, _F]",
+    ),
+    **dict.fromkeys(
+        ("rayleigh_ratio", "zeta_from_decay", "zeta_from_half_power", "piecewise_peak",
+         "srss", "cqc_correlation", "cqc", "ductility_demand", "yield_strength_for_ductility"),
+        "_F",
+    ),
+    "modes_work_len": "int",
+    "newmark_mdof_work_len": "int",
+}
+
+
+def test_declaration_inventory() -> None:
+    """Given every factory twin, when inspecting the stub, then signatures and layouts agree."""
+    stub = Path(dynamics.__file__).with_suffix(".pyi")
+    tree = ast.parse(stub.read_text(encoding="utf-8"))
+    declarations = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
+    aliases = {
+        node.targets[0].id: node.value.id
+        for node in tree.body
+        if isinstance(node, ast.Assign)
+        and isinstance(node.targets[0], ast.Name)
+        and isinstance(node.value, ast.Name)
+    }
+    require(set(declarations) == set(CALLS), f"Stub inventory differs: {set(CALLS) ^ set(declarations)}")
+    twins = {name + "_f32": name for name in declarations}
+    require(aliases == twins, f"Incorrect precision aliases: {aliases.keys() ^ twins.keys()}")
+    require(set(EXPORTS) == set(declarations) | set(twins), "Factory inventory differs")
+    for name, node in declarations.items():
+        require(ast.unparse(node.returns) == RETURNS.get(name, "None"), f"Return layout: {name}")
+        for suffix in ("", "_f32"):
+            signature = inspect.signature(public_function(name + suffix))
+            require(list(signature.parameters) == [arg.arg for arg in node.args.args], name)
+            require(not node.args.defaults and not node.args.kw_defaults, f"Defaults: {name}")
+            require(node.args.vararg is None and node.args.kwarg is None, f"Variadic: {name}")
+        require(all(arg.annotation is not None for arg in node.args.args), f"Untyped args: {name}")
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+def test_real_not_converged(suffix: str) -> None:
+    """Given a zero record, when yield search runs, then preserve native nonconvergence detail."""
+    function = public_function("yield_strength_for_ductility" + suffix)
+    with pytest.raises(dynamics.NotConvergedError) as caught:
+        function(dynamics.Sdof(3.25, 0.125), 2.0, 0.25, 0.0625, [0.0] * 7, [0.0] * 28)
+    error = caught.value
+    require(
+        (error.status, error.kind, error.kind_name, error.position, error.name, error.reason,
+         error.found) == (4, dynamics.ErrorKind.NOT_CONVERGED, "not_converged", None, "", "", 0),
+        f"Incorrect nonconvergence payload: {vars(error)}",
+    )
+    require(
+        all(not hasattr(error, key) for key in ("expected", "index", "expected_value", "found_value")),
+        "Unexpected numeric detail fields",
+    )
+    public_function("srss" + suffix)([5.0, 12.0])
+    require(error.found == 0 and error.status == 4, "Later call changed saved native error")
