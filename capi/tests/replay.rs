@@ -560,10 +560,6 @@ macro_rules! extensions {
             compare!("constant_ductility_spectrum", 6, { let mut out = [[0.0; 3]; 2]; sp::constant_ductility_spectrum(&p, dt, 0.05, 1.0, 0.05, &periods, &mut [[0.0; 4]; 4], &mut out).map(|()| out.into_iter().flatten().collect()) },
                 rm_dynamics_constant_ductility_spectrum, rm_dynamics_constant_ductility_spectrum_f32, |o, d, f| f(p.as_ptr(), p.len(), dt, 0.05, 1.0, 0.05, periods.as_ptr(), 2, [[0.0; 4]; 4].as_mut_ptr(), o.cast(), d));
             assert!(diffs.is_empty(), "{diffs:?}");
-            for n in [0, 1, 3, 7] {
-                assert_eq!(rm_dynamics_modes_work_len(n), ricemath_dynamics::modes_work_len(n));
-                assert_eq!(rm_dynamics_newmark_mdof_work_len(n), nm::newmark_mdof_work_len(n));
-            }
             // A zero ground record is a public, reachable NotConverged input.
             let zero = [<$t>::from_f64(0.0); 4];
             for (ag, mu, sweeps) in [(&zero, 2.0, 0_u32), (&p, 1_000_000.0, 199)] {
@@ -704,5 +700,19 @@ fn fresh_scales(name: &str, args: &[f64], want: &[f64]) -> Vec<f64> {
         ]
     } else {
         vec![want.iter().fold(0.0_f64, |a, b| a.max(b.abs())); want.len()]
+    }
+}
+
+#[test]
+fn c_work_lengths_match_native() {
+    for n in [0, 1, 3, 7] {
+        assert_eq!(
+            ricemath_dynamics_capi::rm_dynamics_modes_work_len(n),
+            ricemath_dynamics::modes_work_len(n)
+        );
+        assert_eq!(
+            ricemath_dynamics_capi::rm_dynamics_newmark_mdof_work_len(n),
+            ricemath_dynamics::newmark::newmark_mdof_work_len(n)
+        );
     }
 }
