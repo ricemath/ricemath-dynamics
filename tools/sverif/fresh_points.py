@@ -1,12 +1,13 @@
-"""Fresh oracle points for SVERIF: inputs that are not in tests/fixtures/, values from tools/oracle.
+"""Fresh SVERIF oracle points from approved mpmath, numpy and scipy routes.
 
 Run from the repository root: python3 tools/sverif/fresh_points.py [--upstream-src PATH]
-Inputs are rounded to f32 first, so one row serves the f32 and the f64 test.
+Legacy rows share f32-exact inputs. Core rows carry precision-specific inputs and bounds.
 """
 
 import argparse
 import datetime as dt
 import importlib
+import math
 import struct
 import sys
 from collections.abc import Callable
@@ -136,6 +137,112 @@ class Collector:
                      lambda wi, zi, wj, zj: F.rayleigh(wi, wj, zi, zj))
 
 
+def core_rows() -> list[str]:
+    """Independent affine-state expm and scipy FOH lsim, with explicit spec scales.
+
+    The bound follows the fixture rule: power-of-two k >= 4 mirror error,
+    at least 16. No crate output is used to generate a bound.
+    """
+    np = importlib.import_module("numpy")
+    signal = importlib.import_module("scipy.signal")
+    rows = []
+    for precision in ("f32", "f64"):
+        rounded = f32 if precision == "f32" else float
+        for zeta in (1 - 2**-24, 1.0, 1 + 2**-23):
+            for delta in (1e-8, 0.125, 1e8):
+                args = [rounded(v) for v in (1, zeta, delta, 0.25, -0.5,
+                                             0.125, -0.75, 0.5, 0.25, -0.125)]
+                w, z, step, u0, v0, *load = map(mp.mpf, args)
+                history = F.piecewise_s(w, z, step, load, (u0, v0))
+                direct = F.piecewise(w, z, step, load, (u0, v0))
+                scales = [max(abs(r[c]) for r in history) * (1 + w*i*step)
+                          for i in range(len(load)) for c in range(3)]
+                values = [v for r in history for v in r]
+                for a, b, scale in zip(values, [v for r in direct for v in r], scales,
+                                       strict=True):
+                    if abs(a-b) > mp.mpf("1e-35") * scale:
+                        message = "high precision formula/expm disagreement"
+                        raise ValueError(message)
+                times = np.arange(len(load)) * float(step)
+                _, _, states = signal.lsim(([[0, 1], [-float(w*w), -float(2*z*w)]],
+                                           [[0], [1]], np.eye(2), np.zeros((2, 1))),
+                                          U=list(map(float, load)), T=times,
+                                          X0=[float(u0), float(v0)])
+                external = [[u, v, float(p)-float(2*z*w)*v-float(w*w)*u]
+                            for (u, v), p in zip(states, load, strict=True)]
+                rows.append(core_line("piecewise_exact", precision, args, values,
+                                      ([v for r in external for v in r], scales)))
+        for record in range(5):
+            load = [rounded(((i*i + 3*i + record*7) % 19 - 9) / 8)
+                    for i in range(17 + record)]
+            for zeta in (0, 0.05, 1.0):
+                for period in (0.02, 10, 0.01):
+                    args = [rounded(v) for v in (0.01, zeta, period)] + load
+                    step, z, per = map(mp.mpf, args[:3])
+                    w = 2*mp.pi/per
+                    history = F.piecewise_s(w, z, step, [-mp.mpf(p) for p in load],
+                                            (mp.mpf(0), mp.mpf(0)))
+                    _, _, states = signal.lsim(
+                        ([[0, 1], [-float(w*w), -float(2*z*w)]], [[0], [-1]],
+                         np.eye(2), np.zeros((2, 1))), U=load,
+                        T=np.arange(len(load))*float(step))
+                    sd = max(abs(r[0]) for r in history)
+                    xo = max(abs(r[0]) for r in states)
+                    for fn, values, external in (
+                        ("response_spectrum", [sd, w*sd, w*w*sd],
+                         [xo, float(w)*xo, float(w*w)*xo]),
+                        ("response_spectrum_total",
+                         [max(abs(r[1]) for r in history),
+                          max(abs(2*z*w*r[1]+w*w*r[0]) for r in history)],
+                         [max(abs(r[1]) for r in states),
+                          max(abs(float(2*z*w)*r[1]+float(w*w)*r[0]) for r in states)])):
+                        scales = spectrum_scales(fn, values, load, w, step)
+                        rows.append(core_line(fn, precision, args, values, (external, scales)))
+    return rows
+
+
+def spectrum_scales(fn: str, values: list, load: list, w: mp.mpf, step: mp.mpf) -> list:
+    """Spectrum scale; total SV/SA use natural scales at exact sampled zeros."""
+    growth = 1+w*len(load)*step
+    if fn == "response_spectrum":
+        return [abs(v)*growth for v in values]
+    natural = [max(map(abs, load))/w, max(map(abs, load))]
+    return [max(abs(v), n)*growth for v, n in zip(values, natural, strict=True)]
+
+
+def core_line(fn: str, precision: str, args: list, values: list,
+              evidence: tuple) -> str:
+    """Serialize a numeric replay row and reject invalid independent route values."""
+    external, scales = evidence
+    np = importlib.import_module("numpy")
+    dtype = np.float32 if precision == "f32" else np.float64
+    mirror = importlib.import_module("mirror").Mirror(dtype)
+    if fn == "piecewise_exact":
+        w, z, step, u0, v0, *load = args
+        measured = [v for r in mirror.piecewise(w, z, step, load, (u0, v0)) for v in r]
+    else:
+        step, z, period, *ground = args
+        w = mirror.omega_from_period(period)
+        if fn == "response_spectrum":
+            measured = mirror.spectrum(ground, step, z, period)
+        else:
+            history = mirror.piecewise(w, z, step, [-p for p in ground], (0, 0))
+            measured = [max(abs(r[1]) for r in history),
+                        max(abs(dtype(2)*dtype(z)*w*r[1]+(w*w)*r[0]) for r in history)]
+    factors = []
+    for oracle, value, scale in zip(values, measured, scales, strict=True):
+        units = abs(float(oracle)-float(value)) / (float(np.finfo(dtype).eps)*float(scale))
+        factors.append(max(16, 2**math.ceil(math.log2(max(1, 4*units)))))
+    for oracle, upstream, scale in zip(values, external, scales, strict=True):
+        if not math.isfinite(upstream) or abs(float(oracle)-upstream) > 1e-6*float(scale):
+            message = f"scipy route gap: {fn} {precision} {args[:3]} {oracle} {upstream} {scale}"
+            raise ValueError(message)
+    fields = [fn, ",".join(map(fmt, args)), ",".join(map(fmt, values)),
+              ",".join(map(fmt, external)), ",".join(map(fmt, scales)),
+              ",".join(map(fmt, factors)), precision]
+    return "\t".join(fields)
+
+
 def write(path: Path, rows: list, up: str) -> None:
     """Write the tsv file."""
     day = dt.datetime.now(tz=dt.UTC).date().isoformat()
@@ -154,7 +261,7 @@ def write(path: Path, rows: list, up: str) -> None:
 def check_existing(path: Path, rows: list) -> None:
     """Verify regenerated oracle digits and report the independent free-response gap."""
     old = [line.split("\t")[:3] for line in path.read_text().splitlines()
-           if not line.startswith("#")]
+           if not line.startswith("#") and len(line.split("\t")) == 4]
     new = [[fn, ",".join(fmt(a) for a in args), ",".join(fmt(v) for v in values)]
            for fn, args, values, _ in rows]
     if old != new:
@@ -194,9 +301,24 @@ def main() -> None:
         col.free()
         col.simple()
         col.identification()
+        extra = core_rows()
     if opt.check_existing:
+        committed = ROOT / "tests/sverif/generated/fresh_points.tsv"
+        stored = [line for line in committed.read_text().splitlines()
+                  if not line.startswith("#") and len(line.split("\t")) == 7]
+        if stored != extra:
+            message = "regenerated core oracle/X/scales/bounds differ from committed rows"
+            raise ValueError(message)
         check_existing(ROOT / "tests/sverif/generated/fresh_points.tsv", col.rows)
     write(Path(opt.out), col.rows, up)
+    with mp.workdps(60), Path(opt.out).open("a") as fh:
+        fh.write("# core columns: function, inputs, expm oracle, scipy lsim, "
+                 "scales, per-value k, type\n")
+        fh.write("# core precision: mpmath 60 digits; numpy/scipy "
+                 f"{importlib.import_module('numpy').__version__}/"
+                 f"{importlib.import_module('scipy').__version__}; "
+                 f"Python {sys.version.split()[0]}\n")
+        fh.write("\n".join(extra) + "\n")
     print("rows:", len(col.rows))
 
 
