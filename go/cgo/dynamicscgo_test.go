@@ -612,6 +612,7 @@ func extensionReplay[T dynamics.Float](t *testing.T, single bool) {
 	}
 	eps := selectValue(0x1p-23, 0x1p-52, single)
 	covered := map[string]bool{}
+	rows, equal := 0, 0
 	for _, stem := range []string{"damping_matrix", "elastoplastic", "newmark_mdof", "energy", "modal_frf", "modal_history", "spectrum_total", "ductility", "pulse_shapes"} {
 		table := must(fixture.Read("../../tests/data/" + stem + selectValue("_f32.tsv", ".tsv", single)))
 		for _, raw := range table.Rows {
@@ -637,22 +638,16 @@ func extensionReplay[T dynamics.Float](t *testing.T, single bool) {
 			if e != nil {
 				continue
 			}
-			i := int(number(r[5]))
-			o, bound := number(r[7]), number(r[9])*eps*number(r[8])
-			for _, v := range []T{x[i], y[i]} {
-				if math.Abs(float64(v)-o) > bound {
-					t.Fatalf("%s %s index=%d got=%g oracle=%g bound=%g", stem, r[2], i, v, o, bound)
-				}
-				// Ductility X values are demands at the solved strength, not strength values.
-				if r[10] != "-" && stem != "ductility" && math.Abs(float64(v)-number(r[10])) > bound+math.Abs(number(r[10])-o) {
-					t.Fatalf("%s X bound", stem)
-				}
+			rows++
+			if extensionRow(t, stem, r, x, y, eps) {
+				equal++
 			}
 		}
 	}
 	if len(covered) != 16 {
 		t.Fatalf("covered %d extensions, want 16", len(covered))
 	}
+	t.Logf("single=%t: extension rows with equal Go and native bits %d/%d", single, equal, rows)
 }
 
 func TestExtensionFixtureAgreement(t *testing.T) {
@@ -749,4 +744,61 @@ func notConvergedPoints[T dynamics.Float](t *testing.T, fs map[string][2]any) {
 func TestExtensionIndependentPointsAndNotConverged(t *testing.T) {
 	extensionIndependentPoints[float64](t, false)
 	extensionIndependentPoints[float32](t, true)
+}
+
+// sameBits reports whether two result vectors hold the same IEEE bit patterns.
+func sameBits[T dynamics.Float](x, y []T) bool {
+	if len(x) != len(y) {
+		return false
+	}
+	for i := range x {
+		if math.Float64bits(float64(x[i])) != math.Float64bits(float64(y[i])) {
+			return false
+		}
+	}
+	return true
+}
+
+// maxAbs gives the largest magnitude of a result vector.
+func maxAbs[T dynamics.Float](x []T) float64 {
+	m := 0.0
+	for _, v := range x {
+		m = math.Max(m, math.Abs(float64(v)))
+	}
+	return m
+}
+
+// nearNative reports whether each Go value is within bound of the native value.
+func nearNative[T dynamics.Float](x, y []T, bound float64) bool {
+	if len(x) != len(y) {
+		return false
+	}
+	for i := range x {
+		if !(math.Abs(float64(x[i])-float64(y[i])) <= bound) {
+			return false
+		}
+	}
+	return true
+}
+
+// extensionRow compares the Go and native values of one row with each other and with the O/X bounds;
+// it reports whether the two vectors hold equal bits.
+func extensionRow[T dynamics.Float](t *testing.T, stem string, r []string, x, y []T, eps float64) bool {
+	t.Helper()
+	i := int(number(r[5]))
+	o, bound := number(r[7]), number(r[9])*eps*number(r[8])
+	// The cgo call runs the native library: compare every Go value with the native value.
+	if !nearNative(x, y, bound+64*eps*maxAbs(y)) {
+		t.Fatalf("%s %s: Go %v != native %v", stem, r[2], x, y)
+	}
+	for _, v := range []T{x[i], y[i]} {
+		if math.Abs(float64(v)-o) > bound {
+			t.Fatalf("%s %s index=%d got=%g oracle=%g bound=%g", stem, r[2], i, v, o, bound)
+		}
+		// Ductility X values are demands at the solved strength, not strength values.
+		if r[10] != "-" && stem != "ductility" && math.Abs(float64(v)-number(r[10])) > bound+math.Abs(number(r[10])-o) {
+			t.Fatalf("%s X bound", stem)
+		}
+	}
+	return sameBits(x, y)
 }
