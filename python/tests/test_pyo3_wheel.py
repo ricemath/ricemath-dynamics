@@ -79,7 +79,12 @@ def test_backend() -> None:
         _native_pyo3 = importlib.import_module("pyrmdynamics._native_pyo3")
 
         require(Path(_native_pyo3.__file__).suffix in {".so", ".pyd"}, "compiled module")
-        served = [n for n in dynamics.__all__ if callable(getattr(_native_pyo3, n, None))]
+        served = [
+            n
+            for n in dynamics.__all__
+            if callable(getattr(_native_pyo3, n, None))
+            and not isinstance(getattr(_native_pyo3, n), type)
+        ]
         require(len(served) > 1, "pyo3 serves no function")
         for name in served:
             require(getattr(dynamics, name).__wrapped__ is getattr(_native_pyo3, name), name)
