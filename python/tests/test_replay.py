@@ -396,10 +396,11 @@ def argument_type(name: str, field: str) -> str:
         "phi": "_O" if name == "modes" else "_I",
         "omega2": "_O" if name == "modes" else "_I",
         "r": "_I" if name in ("srss", "cqc") else "_F",
+        "omega": "_I" if name == "cqc" else "_F",
     }
     if field in special:
         return special[field]
-    return "_I" if field in ("m", "k", "p", "ag", "periods", "omega", "force", "iota") else "_F"
+    return "_I" if field in ("m", "k", "p", "ag", "periods", "force", "iota") else "_F"
 
 
 def test_declaration_inventory() -> None:
