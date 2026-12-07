@@ -8,6 +8,8 @@ Tests: tests/sverif.rs. `cargo test --offline --test sverif`: 43 passed, 1 ignor
 Evidence key: T = test in tests/sverif.rs that passes; G = grep or read; S = SKIPPED.
 Follow-up entries refer to the DYN-SVERIF-FIX-3 audit below; partial means the stated limits remain unproved.
 Recheck entries below supersede the historical FIX-3 inventory where stated.
+The final R2 C/Wasm section supersedes earlier D5 C/Wasm evidence; its explicit
+omissions keep F2 open.
 
 | Id | Result | Evidence |
 |----|--------|----------|
@@ -604,3 +606,86 @@ fixture, common helper, dependency or plan path. The only extra file is the
 required work record. Total changes remain below 400 lines outside generated data.
 
 SVERIF: C 2026-12-07 84dfb4d780337c5b12efa60cf338ceaaeaf6dfa3
+
+## R2 C and Wasm boundary evidence
+
+This section supersedes the C/Wasm coverage statements in the historical inventory
+above. The numerical implementations, generators, fixtures, gate and ignored F3
+test are unchanged. F2 remains open; boundary parity is not an independent oracle.
+
+Given extension calls, when `capi/tests/replay.rs::extension_boundary_f64` and
+`extension_boundary_f32` run, then all 16 extension numerical operations below
+compare every result component bitwise to a separate native core call and require
+a completely cleared success detail:
+
+- `rayleigh_damping_matrix`, `modal_damping_matrix`, `modal_damping_ratios`;
+- `newmark_bilinear`, `newmark_mdof`, `energy_history`, `input_energy_spectrum`;
+- `modal_time_history`, `modal_force_frf`, `modal_ground_frf`;
+- `half_sine_pulse_response`, `triangular_pulse_response`, `response_spectrum_total`;
+- `ductility_demand`, `yield_strength_for_ductility`, `constant_ductility_spectrum`.
+
+These are explicit boundary cases, not replays of every extension fixture row.
+Matrix/modal cases use one degree of freedom; records include positive and negative
+loads; total/energy/constant-ductility spectra use two periods; the bilinear case
+yields. Both C work-length exports are compared with their native helpers at
+n = 0, 1, 3 and 7. The base replay and its five short-buffer omissions per type
+remain unchanged. No extension numerical operation is omitted from these success
+comparisons. `sdof_new` still lacks numerical replay; constructor/query fresh O
+comparisons remain open. C version and kind-name evidence stays in the unchanged
+`capi/tests/smoke.c`, including its null-output checks.
+
+Given zero response and an unattainable target on a nonzero record, when the public
+strength-search export runs, then the C tests assert native NotConverged with
+respectively 0 and 199 sweeps, status 4, output preservation, and the **whole**
+detail against an independently constructed struct. The only presence bit is
+FOUND (2), found is the sweep count, and every other numeric/text field is zero.
+The null-detail repeat must preserve status and output. Wasm checks the same
+reachable cases and all 208 bytes of the exported detail, plus an empty result.
+No synthetic public-call result or forced C panic is used. Full extension
+InvalidInput/per-argument matrices, constant-spectrum NotConverged/partial writes,
+and modes NotConverged remain open. Panic and UnknownError remain unexercised as
+public-call failures; Wasm NullPointer is not claimed reachable through its wrapper.
+
+Given all native stream rows, when `wasm/tests/replay.mjs` runs, then each of the
+38 convenience members is called in **both precisions**, with at least one success
+per member required. Every successful member result has its documented scalar,
+Float64Array, or frozen-object shape checked and its bits compared to native
+results; its generic call is checked against the same row. Error rows compare
+full code and field for both paths. All 7,486 existing rows retain their original
+native parity checks. Array arguments are additionally exercised by the strength
+search cases. Version and the 38-name count are asserted.
+
+Reachable BadCall evidence covers unknown wrapper names and raw function numbers,
+too few/many scalar arguments, negative/fractional/NaN/infinite/over-limit counts,
+matrix-size overflow of the protocol limit, and an oversized argument allocation
+request. Wrapper errors assert class, status/fullCode 100, `bad_call` and exact
+reason. The raw unknown-number call asserts status 100 and empty results.
+This does not claim that every malformed call or raw-export failure is tested.
+
+Given independently generated fresh O values, when the C `fresh_oracle_boundary_*`
+tests and Wasm replay run, then **free_response (14), harmonic_response (6), and
+resonance_peak (5)** meet the existing SVERIF bound in both precisions. Inputs and
+oracle digits come directly from `tests/sverif/generated/fresh_points.tsv`, made
+by `tools/sverif/fresh_points.py` with mpmath at 60 digits; no value is typed here
+or derived from native output. All inputs are exact in f32. The bound is
+`64 * eps * scale + min_normal`; scale is the largest absolute oracle component,
+except free response uses the three component scales of `spec/free.yaml` already
+used by `tests/sverif.rs`. Each test requires at least five points for each of
+these three operations; the C test also checks untouched trailing output slots.
+
+D5.8 remains explicitly open for these numerical operations (including existing
+fresh datasets with only four rows, which are insufficient):
+`central_difference`, `rayleigh_coefficients`, `rayleigh_ratio`, `zeta_from_decay`,
+`zeta_from_half_power`, `rayleigh_damping_matrix`, `modal_damping_matrix`,
+`modal_damping_ratios`, `modes`, `newmark`, `newmark_bilinear`, `newmark_mdof`,
+`piecewise_exact`, `piecewise_peak`, `energy_history`, `input_energy_spectrum`,
+`participation`, `srss`, `cqc_correlation`, `cqc`, `modal_time_history`,
+`modal_force_frf`, `modal_ground_frf`, `step_response`, `rectangular_pulse_response`,
+`ramp_step_response`, `half_sine_pulse_response`, `triangular_pulse_response`,
+`response_spectrum`, `response_spectrum_total`, `ductility_demand`,
+`yield_strength_for_ductility`, `constant_ductility_spectrum`.
+C `sdof_new`, `sdof_from_period`, `sdof_from_mass_stiffness`, `sdof_period`, and
+`sdof_damped_omega` likewise have no fresh O comparison in this row; Wasm does not
+export them. Work-length helpers have deterministic native comparisons, not O
+records. D5.2–D5.8 and D7.5–D7.6 are strengthened only to the extent stated here;
+complete fresh/per-error coverage and unrelated binding/documentation gaps remain.
