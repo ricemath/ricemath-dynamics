@@ -106,7 +106,7 @@ fn fresh_points_f32() {
     assert_eq!(fresh::<f32>(), 170);
 }
 
-/// Given the fresh file, then each core function has ten rows, and free_response ten per zeta.
+/// Given the fresh file, then each core function has ten rows, and `free_response` ten per zeta.
 #[test]
 fn fresh_points_ten_per_function() {
     let rows: Vec<Vec<&str>> = POINTS
@@ -164,9 +164,9 @@ fn near(got: f64, want: f64, bound: f64, what: &str) {
     );
 }
 
-/// D4.3: a golden-section scan of the amplitude agrees with resonance_peak.
-/// D4.4: a grid and golden-section scan of the step response agrees with step_response.
-/// D4.9: a bisection scan for the half-power points agrees with zeta_from_half_power.
+/// D4.3: a golden-section scan of the amplitude agrees with `resonance_peak`.
+/// D4.4: a grid and golden-section scan of the step response agrees with `step_response`.
+/// D4.9: a bisection scan for the half-power points agrees with `zeta_from_half_power`.
 fn independent_scans<T: Float>() {
     let eps = T::EPSILON.to_f64();
     let t = T::from_f64;
