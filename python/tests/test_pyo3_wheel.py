@@ -1,0 +1,179 @@
+# Copyright (C) 2026 Kevin J. Rice
+"""The import switch of pyrmdynamics, the maturin wheel configuration, the workflow and the docs.
+
+Plain pytest (this project has no pytest-bdd). Each test states its Given / When / Then in its
+docstring. RICEMATH_DYNAMICS_BACKEND names the backend that the run expects (the gate sets
+"ctypes" for the source tree and "pyo3" for the installed wheel).
+"""
+
+import ast
+import importlib
+import inspect
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+
+import pyrmdynamics as dynamics
+import pytest
+
+from .test_replay import require
+
+ROOT = Path(__file__).resolve().parents[2]
+PLATFORMS = (
+    ("ubuntu-24.04", "x86_64"),
+    ("ubuntu-24.04-arm", "aarch64"),
+    ("macos-13", "x86_64"),
+    ("macos-14", "arm64"),
+    ("windows-2022", "AMD64"),
+)
+# Run in a child process on a copy of the package with the pyo3 module beside it.
+PROBE = """
+import inspect, json, pyrmdynamics as d
+from pyrmdynamics import _native_pyo3 as n
+errors = all(n.ERRORS[k] is d.ERRORS[k] for k in d.ERRORS) and n.DynamicsError is d.DynamicsError
+try:
+    d.srss([])
+except d.InvalidInputError as error:
+    raised = [type(error).__name__, error.status, error.position, error.name]
+print(json.dumps({
+    "backend": d.BACKEND,
+    "file": n.__file__,
+    "all": sorted(d.__all__),
+    "signatures": {
+        k: str(inspect.signature(getattr(d, k)))
+        for k in d.__all__
+        if inspect.isfunction(getattr(d, k))
+    },
+    "pyo3": sorted(
+        k for k in d.__all__ if getattr(getattr(d, k), "__wrapped__", None) is getattr(n, k, 0)
+    ),
+    "errors": errors,
+    "raised": raised,
+}))
+"""
+
+
+def signatures() -> dict[str, str]:
+    """Return the signature text of each public function of this process's package."""
+    return {
+        name: str(inspect.signature(getattr(dynamics, name)))
+        for name in dynamics.__all__
+        if inspect.isfunction(getattr(dynamics, name))
+    }
+
+
+def test_backend() -> None:
+    """Given RICEMATH_DYNAMICS_BACKEND, when pyrmdynamics is imported, then it uses that backend.
+
+    For "pyo3" the compiled module pyrmdynamics._native_pyo3 serves each function it has.
+    """
+    expected = os.environ.get("RICEMATH_DYNAMICS_BACKEND")
+    if expected is None:
+        pytest.fail("RICEMATH_DYNAMICS_BACKEND names no expected backend")
+    require(expected == dynamics.BACKEND, f"backend {dynamics.BACKEND}, expected {expected}")
+    if expected == "pyo3":
+        _native_pyo3 = importlib.import_module("pyrmdynamics._native_pyo3")
+
+        require(Path(_native_pyo3.__file__).suffix in {".so", ".pyd"}, "compiled module")
+        served = [
+            n
+            for n in dynamics.__all__
+            if callable(getattr(_native_pyo3, n, None))
+            and not isinstance(getattr(_native_pyo3, n), type)
+        ]
+        require(len(served) > 1, "pyo3 serves no function")
+        for name in served:
+            require(getattr(dynamics, name).__wrapped__ is getattr(_native_pyo3, name), name)
+
+
+def test_switch_keeps_names_signatures_and_errors(tmp_path: Path) -> None:
+    """Given the package with and without the pyo3 module, when imported, then the public.
+
+    names and signatures are equal, and the pyo3 functions raise the package exception classes
+    with the C status and position of the ctypes layer.
+    """
+    built = os.environ.get("RICEMATH_DYNAMICS_PYO3")
+    if not built:
+        pytest.fail("RICEMATH_DYNAMICS_PYO3 names no built pyo3 module")
+    require(dynamics.BACKEND == "ctypes", "the source tree has no pyo3 module")
+    package = tmp_path / "pyrmdynamics"
+    shutil.copytree(ROOT / "python" / "pyrmdynamics", package)
+    shutil.copy(built, package / "_native_pyo3.abi3.so")
+    environment = dict(os.environ, PYTHONPATH=str(tmp_path))
+    (tmp_path / "probe.py").write_text(PROBE, "utf-8")
+    output = subprocess.run(
+        [sys.executable, "probe.py"],
+        capture_output=True,
+        check=True,
+        cwd=tmp_path,
+        env=environment,
+        text=True,
+        timeout=50,
+    ).stdout
+    found = json.loads(output)
+    require(found["backend"] == "pyo3", "backend with the pyo3 module")
+    require(found["all"] == sorted(dynamics.__all__), "public names")
+    require(found["signatures"] == signatures(), "signatures")
+    require({"srss", "srss_f32", "free_response", "cqc"} <= set(found["pyo3"]), "pyo3 functions")
+    require(found["errors"], "exception classes")
+    expected = None
+    try:
+        dynamics.srss([])
+    except dynamics.InvalidInputError as error:
+        expected = [type(error).__name__, error.status, error.position, error.name]
+    require(found["raised"] == expected, f"{found['raised']} != {expected}")
+
+
+def test_stub_names() -> None:
+    """Given __init__.pyi, when its public names are read, then they equal __all__."""
+    tree = ast.parse((ROOT / "python" / "pyrmdynamics" / "__init__.pyi").read_text("utf-8"))
+    names: set[str] = set()
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.ClassDef)):
+            names.add(node.name)
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            names.add(node.target.id)
+        elif isinstance(node, ast.Assign):
+            names.update(t.id for t in node.targets if isinstance(t, ast.Name))
+        elif isinstance(node, ast.ImportFrom):
+            names.update(alias.asname or alias.name for alias in node.names if alias.asname)
+    public = {name for name in names if not name.startswith("_")} | {"__version__"} & names
+    require(public == set(dynamics.__all__), f"stub differs: {public ^ set(dynamics.__all__)}")
+
+
+def test_pyproject_maturin() -> None:
+    """Given python/pyproject.toml, when parsed, then maturin builds the abi3 pyo3 module."""
+    data = tomllib.loads((ROOT / "python" / "pyproject.toml").read_text("utf-8"))
+    require(data["build-system"]["build-backend"] == "maturin", "build backend")
+    maturin = data["tool"]["maturin"]
+    require(maturin["bindings"] == "pyo3", "bindings")
+    require(maturin["module-name"] == "pyrmdynamics._native_pyo3", "module-name")
+    require("pyo3/abi3-py311" in maturin["features"], "abi3 feature")
+    manifest = (ROOT / "python" / "pyo3" / "Cargo.toml").read_text("utf-8")
+    require('"abi3-py311"' in manifest, "abi3 in the pyo3 manifest")
+
+
+def test_wheels_workflow() -> None:
+    """Given wheels.yml, when read, then maturin-action builds the same platforms.
+
+    and nothing publishes or reads a secret.
+    """
+    text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text("utf-8")
+    require("uses: PyO3/maturin-action@" in text, "maturin-action")
+    require("cibuildwheel" not in text, "cibuildwheel is gone")
+    for word in ("secrets", "publish:", "pypi", "twine", "gh release", "command: upload"):
+        require(word not in text.lower().replace("publishes nothing", ""), word)
+    for os_name, arch in PLATFORMS:
+        require(f"- os: {os_name}\n            archs: {arch}\n" in text, f"{os_name} {arch}")
+    require(text.count("- os: ") == len(PLATFORMS), "platform count")
+
+
+def test_docs() -> None:
+    """Given docs/python.md, when read, then it names the compiled module and the overhead."""
+    text = (ROOT / "docs" / "python.md").read_text("utf-8")
+    require("wheel uses the compiled pyo3 module `pyrmdynamics._native_pyo3`" in text, "wheel")
+    require("Call overhead: ctypes and pyo3" in text, "overhead note")
