@@ -151,10 +151,40 @@ def write(path: Path, rows: list, up: str) -> None:
         )
 
 
+def check_existing(path: Path, rows: list) -> None:
+    """Verify regenerated oracle digits and report the independent free-response gap."""
+    old = [line.split("\t")[:3] for line in path.read_text().splitlines()
+           if not line.startswith("#")]
+    new = [[fn, ",".join(fmt(a) for a in args), ",".join(fmt(v) for v in values)]
+           for fn, args, values, _ in rows]
+    if old != new:
+        message = "regenerated oracle inputs/values differ from the committed rows"
+        raise ValueError(message)
+    worst, checked = 0.0, 0
+    for fn, args, values, upstream in rows:
+        if upstream == "-":
+            continue
+        if fn != "free_response":
+            message = "upstream scale is defined only for free_response"
+            raise ValueError(message)
+        w, z, u0, v0, t = args
+        base = (abs(u0) + abs(v0) / w) * (1 + w * t)
+        scales = (base, base * (w + 2 * z * w), base * (w*w + 2*z*w*w))
+        for oracle, external, scale in zip(values, upstream.split(","), scales, strict=True):
+            gap = abs(float(oracle) - float(external)) / scale
+            if not gap <= 1e-6:
+                message = "scipy free-response gap exceeds 1e-6 of scale"
+                raise ValueError(message)
+            worst = max(worst, gap)
+        checked += 1
+    print(f"oracle rows identical: {len(rows)}; scipy rows: {checked}; max gap/scale: {worst:.9g}")
+
+
 def main() -> None:
     """Generate the file."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream-src", default=None)
+    ap.add_argument("--check-existing", action="store_true")
     ap.add_argument("--out", default=str(ROOT / "tests" / "sverif" / "generated"
                                          / "fresh_points.tsv"))
     opt = ap.parse_args()
@@ -164,6 +194,8 @@ def main() -> None:
         col.free()
         col.simple()
         col.identification()
+    if opt.check_existing:
+        check_existing(ROOT / "tests/sverif/generated/fresh_points.tsv", col.rows)
     write(Path(opt.out), col.rows, up)
     print("rows:", len(col.rows))
 
