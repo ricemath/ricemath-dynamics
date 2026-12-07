@@ -93,7 +93,7 @@ Other entries preserve the original SVERIF-2 result.
 | D5.9 | yes | follow-up: pure Go API/replay adapters cover f32/f64 operations; helpers are counts |
 | D5.10 | yes | follow-up: go/errors.go and go/dynamics_test.go::TestErrors cover four typed errors and errors.Is; NotConverged is synthetic there |
 | D5.11 | partial | follow-up: Go fixture replays read; total-spectrum f32 value replay and fresh comparisons missing |
-| D5.12 | no | follow-up: cgo exposes original API only; 16 extension operations absent; original fixtures replay both types |
+| D5.12 | no | follow-up: cgo exposes original API only; 17 extension operations absent (16 numerical functions and the MDOF work helper); original fixtures replay both types |
 | D5.13 | yes | follow-up: 38 Python numerical operations have public twins; seven native exception classes exported |
 | D5.14 | no | follow-up: 21 base functions lack .pyi declarations; actual precision uses _f32 suffix, not precision keyword |
 | D5.15 | partial | follow-up: 38 public Python twins replay native bits; fresh independent points not supplied |
@@ -248,7 +248,7 @@ Evidence and limits:
   `ModesWorkLen(3)`. Constructor replay's query values come from pure Go methods,
   not `SdofPeriod`/`SdofDampedOmega` C wrappers. Those queries and `NewSdof`
   twins are tested separately by `TestConcurrentCalls`, not fixture replay.
-  The 16 extension operations missing from cgo are API parity gaps (D5.12),
+  The 17 extension operations missing from cgo (16 numerical functions and the MDOF work helper) are API parity gaps (D5.12),
   not untested exports. No five fresh points per function are established.
 
 C utilities `rm_dynamics_error_kind`, `rm_dynamics_error_kind_name`, and
