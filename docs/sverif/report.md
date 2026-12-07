@@ -136,3 +136,170 @@ That checker requires Usage, Examples, See also, and Errors headings on unrestri
 public functions under `src/`; it does not check units, ranges, citations, f32 policy,
 public types, fields, constants or enum variants.
 
+### Binding replay inventory (D5, binding part of D7.5)
+
+Present: C ABI (`capi/`), WebAssembly with JavaScript/TypeScript (`wasm/`),
+pure Go (`go/`), cgo (`go/cgo/`), Python ctypes (`python/`), and Perl FFI (`perl/`).
+No absent binding is treated as a finding (D5.16). The names below are core names:
+C adds `rm_dynamics_` and `_f32`; Go uses the exported names in its test adapters,
+cgo adds `F32`; Python and Perl add `_f32`; JavaScript uses the camelCase members
+of `wasm/js/dynamics.d.ts` and exposes both `f64` and `f32` objects.
+
+Coverage means an actual call whose result or expected error is compared. Merely
+listing a name, declaring a match arm for an error, or reading a fixture is not
+coverage. R = replayed for both types; N = exported but not replayed; A = absent
+from that surface; H = helper exercised without a standalone oracle fixture;
+I = called indirectly as replay setup, without its own replay case.
+W/P/L = Wasm generic `call` / Python public wrapper / Perl public wrapper.
+
+| Function | C replay | W/P/L replay | Pure Go replay | cgo replay |
+|---|---|---|---|---|
+| `free_response` | R | R/R/R | R | R |
+| `central_difference` | R | R/R/R | R | R |
+| `rayleigh_coefficients` | R | R/R/R | R | R |
+| `rayleigh_ratio` | R | R/R/R | R | R |
+| `zeta_from_decay` | R | R/R/R | R | R |
+| `zeta_from_half_power` | R | R/R/R | R | R |
+| `rayleigh_damping_matrix` | N | R/R/R | R | A |
+| `modal_damping_matrix` | N | R/R/R | R | A |
+| `modal_damping_ratios` | N | R/R/R | R | A |
+| `harmonic_response` | R | R/R/R | R | R |
+| `resonance_peak` | R | R/R/R | R | R |
+| `modes_work_len` | N | H/H/H | H | H |
+| `modes` | R | R/R/R | R | R |
+| `newmark` | R | R/R/R | R | R |
+| `newmark_bilinear` | N | R/R/R | R | A |
+| `newmark_mdof_work_len` | N | H/H/H | N | A |
+| `newmark_mdof` | N | R/R/R | R | A |
+| `piecewise_exact` | R | R/R/R | R | R |
+| `piecewise_peak` | R | R/R/R | R | R |
+| `energy_history` | N | R/R/R | R | A |
+| `input_energy_spectrum` | N | R/R/R | R | A |
+| `participation` | R | R/R/R | R | R |
+| `srss` | R | R/R/R | R | R |
+| `cqc_correlation` | R | R/R/R | R | R |
+| `cqc` | R | R/R/R | R | R |
+| `modal_time_history` | N | R/R/R | R | A |
+| `modal_force_frf` | N | R/R/R | R | A |
+| `modal_ground_frf` | N | R/R/R | R | A |
+| `step_response` | R | R/R/R | R | R |
+| `rectangular_pulse_response` | R | R/R/R | R | R |
+| `ramp_step_response` | R | R/R/R | R | R |
+| `half_sine_pulse_response` | N | R/R/R | R | A |
+| `triangular_pulse_response` | N | R/R/R | R | A |
+| `response_spectrum` | R | R/R/R | R | R |
+| `response_spectrum_total` | N | R/R/R | f64 only | A |
+| `ductility_demand` | N | R/R/R | R | A |
+| `yield_strength_for_ductility` | N | R/R/R | R | A |
+| `constant_ductility_spectrum` | N | R/R/R | R | A |
+| `Sdof::new` / `sdof_new` / `NewSdof` | N | A/A/A | I | N |
+| `Sdof::from_period` / `sdof_from_period` | R | A/A/A | R | R |
+| `Sdof::from_mass_stiffness` / `sdof_from_mass_stiffness` | R | A/A/A | R | R |
+| `Sdof::period` / `sdof_period` | R | A/A/A | R | N |
+| `Sdof::damped_omega` / `sdof_damped_omega` | R | A/A/A | R | N |
+
+Evidence and limits:
+
+- C: `capi/tests/replay.rs::{replay_scalar_rows,replay_slices_and_account_for_all_named_rows}`
+  reads only `cases.tsv` and `cases_f32.tsv`. Its 23 table entries include two
+  constructor methods and two Newmark methods. `mks` also calls period and damped
+  omega. Slice replay skips five `short_*` rows per precision; C accepts raw pointers
+  with implied output lengths, so these Rust slice-length cases cannot be passed
+  unchanged. Successful outputs are compared bitwise to core calls, not independently
+  to the oracle columns; core oracle tests supply that separate check.
+- Wasm: `wasm/tests/replay.mjs` calls all 38 `FUNCTION_NAMES` in both precisions,
+  checks END/count, native bits, full code and field, and checks the module has no
+  imports. Of the 38 named convenience members, only `freeResponse`, `srss`, and
+  `resonancePeak` are also called here. The other 35 convenience members are **not
+  replayed as members**, even though their generic `call` operations are replayed.
+  `load` is exercised; version/status-name metadata and malformed calls have no
+  dedicated assertion in this replay. Raw Wasm protocol exports are exercised by
+  the loader/call path; that is not individual invalid-input coverage for each export.
+- Python: `python/tests/test_replay.py::{test_fixture_rows_replay,test_every_function_covered}`
+  adapts every stream operation to both public twins, including `Sdof`,
+  `MdofMatrices`, and `ModalBasis` construction. These are data containers, not
+  equivalents of the three validating Rust constructors. No validating constructor
+  or system query is exported. Version and library-load failures are not replayed.
+- Perl: `perl/t/10-replay.t` with `perl/t/lib/Replay.pm` adapts all 38 operations
+  to both public twins; it compares full status, bits and field and requires an
+  END count and every function/type pair. Systems/bases/matrices are hashes.
+  There are no validating constructor/query wrappers in its public function table.
+  `Error::throw` and `Error::from_detail` have no dedicated replay cases.
+- W/P/L share the native result stream from `wasm/examples/fixture_results.rs`.
+  It uses both base fixtures and all nine `tests/data/` fixture pairs. It explicitly
+  skips 156 rows: all `sdof` rows, `short_*` rows, incompatible modal basis shapes,
+  and MDOF counts/shapes/buffer extents the protocol cannot express. It adds four
+  helper calls at `n=3`. This is transport parity with native execution, not five
+  fresh independent oracle points per function (D5.8/D5.15 remain unproved).
+- Pure Go: `go/replay_test.go` is the common replay engine, called by
+  `system_part2_test.go`, `harmonic_test.go`, `pulse_test.go`, `newmark_test.go`,
+  `piecewise_test.go`, `damping_test.go`, `modes_test.go`, `modal_test.go`, and
+  `spectrum_test.go`. Extension replays read `tests/data/` directly and compare
+  oracle values/errors. `systemValues` returns both query values in constructor
+  replays; `NewSdof` is setup. `ModesWorkLen` sizes replay work; explicit helper
+  tests cover both work-length helpers. `TestSpectrumTotalFixtureAndUndampedAcceleration`
+  evaluates only f64; it merely counts the f32 fixture row. **No f32
+  `ResponseSpectrumTotal` value replay is proved.** Fresh Rust/Go cross-checks
+  for every function are not supplied (D5.11).
+- cgo: `go/cgo/dynamicscgo_test.go::TestFixtureAgreement` covers 22 map entries,
+  both precisions, base fixtures, typed error equality and oracle bounds. It checks
+  `ModesWorkLen(3)`. Constructor replay's query values come from pure Go methods,
+  not `SdofPeriod`/`SdofDampedOmega` C wrappers. Those queries and `NewSdof`
+  twins are tested separately by `TestConcurrentCalls`, not fixture replay.
+  The 16 extension operations missing from cgo are API parity gaps (D5.12),
+  not untested exports. No five fresh points per function are established.
+
+C utilities `rm_dynamics_error_kind`, `rm_dynamics_error_kind_name`, and
+`rm_dynamics_version` are not called by `capi/tests/replay.rs`. Neither work-length
+C export is called there (the test calls the **core** work-length helper).
+They may have separate unit/smoke tests; N in this audit does not mean no test anywhere.
+
+### Error variants and transport codes
+
+| Variant/code | C replay | Wasm replay | Pure Go replay | cgo replay | Python replay | Perl replay |
+|---|---|---|---|---|---|---|
+| `InvalidInput` (1) | covered | covered | covered | covered | `InvalidInputError` covered | `invalid_input` covered |
+| `Unstable` (2) | covered | covered | covered | covered | `UnstableError` covered | `unstable` covered |
+| `NotPositiveDefinite` (3) | covered | covered | covered | covered | `NotPositiveDefiniteError` covered | `not_positive_definite` covered |
+| `NotConverged` (4) | not covered | not covered | not covered | not covered | `NotConvergedError` not covered | `not_converged` not covered |
+| `NullPointer` (5) | not covered | not covered | absent | not covered | `NullPointerError` not covered | `null_pointer` not covered |
+| `Panic` (6) | not covered | not covered | absent | not covered | `PanicError` not covered | `panic` not covered |
+| `UnknownError` (7) | not covered | not covered | absent | not covered | `UnknownError` not covered | `unknown_error` not covered |
+| `BadCall` (100) | absent | not covered | absent | absent | absent | absent |
+
+OK (0) is covered on every route. The two base fixture files each contain 58
+InvalidInput, one Unstable, one NotPositiveDefinite, and **zero NotConverged** rows.
+None of the extension fixture files contains NotConverged. A match arm or declared
+exception class therefore does not prove status 4. `modes` and the two strength-search
+functions (`yield_strength_for_ductility`, `constant_ductility_spectrum`) lack that
+error in replay. Pure Go's `TestErrors` synthetically checks all four typed errors
+and `errors.Is`; `TestDuctilityErrorsAndBuffers` reaches NotConverged separately.
+Those are additional tests, not coverage by a replay row. C replay compares the
+whole detail against `fault_of` (shared mapping); W/P/L compare only full code and
+field, so reason text, pivot/sweep payload and all presence bits are not independently
+validated by those replay consumers. D5.3, D5.4 and D5.7 cannot be marked fully proved.
+
+### Surface agreement (D5.1, D5.2, D5.6, D5.9, D5.13, D5.14, D5.17)
+
+The C header declares every numeric operation above in f64 and f32 and both
+untyped work helpers. The header and JavaScript STATUS agree on codes 0 through 7;
+JavaScript additionally declares BAD_CALL 100. Python defines seven native exception
+classes; its public precision convention is a `_f32` suffix, **not a `precision`
+parameter** as D5.14 suggests. Python stub coverage is recorded below.
+Go pure exports the operations using `Float`, with count-only helpers nongeneric.
+Python and Perl export the same 38-operation set, with both twins.
+
+Argument spelling/order intentionally differs by surface. Examples:
+
+| Operation | Rust / Python / Perl | C | JavaScript wire/member | Go / cgo |
+|---|---|---|---|---|
+| `newmark` | `sys,gamma,beta,dt,p,init,out` | adds `n` after `p`, detail last | `omega,zeta,gamma,beta,dt,u0,v0,p` | same semantic order as Rust |
+| `modes` | `k,m,n,omega2,phi,work` | same, detail last | `n,k,m` with managed buffers | same semantic order as Rust |
+| `cqc` | `r,omega,zeta` | `r,r_len,omega,omega_len,zeta,out,detail` | `zeta,count,r,omega` | same semantic order as Rust |
+| `newmark_mdof` | matrices bundle, `n,dt,p,init,work,out` | unbundled `m,c,k,n,dt,p,p_len,u0,v0,work,out,detail` | `n,dt,m,c,k,u0,v0,p` | pure Go bundles matrices; cgo absent |
+| `modal_time_history` | basis bundle, `zeta,ag,dt,dof,work,out` | unbundles basis and adds sample count/detail | `zeta,dt,n,dof,omega2,phi,gamma,ag` | pure Go bundles basis; cgo absent |
+
+Thus literal name/order identity in D5.17 is false; adapters account for these
+surface conventions. Histories retain `[u,v,a]`, bilinear histories `[u,v,a,fs]`,
+energy histories `[E_K,E_D,E_S,E_I]`; MDOF rows contain component blocks `[u,v,a]`.
+No API change is proposed here.
