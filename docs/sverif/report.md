@@ -2,7 +2,7 @@
 
 Fresh oracle points: tests/sverif/generated/fresh_points.tsv (made by tools/sverif/fresh_points.py, mpmath).
 Tests: tests/sverif.rs. R2-2 core evidence and validation below supersede historical counts.
-The sole ignored F3 test remains assigned to R2-1.
+The sole ignored test is `d3_14_omega_square_overflow_strict` (finding F4, R3-4); F3 has no ignored test.
 
 ## Statements
 
@@ -56,7 +56,7 @@ omissions keep F2 open.
 | D3.11 | yes | T: zero_damping_resonance_is_an_error |
 | D3.12 | partial | R2-2: d3_12_d3_14_history_edges_and_cqc_both_types checks one-sample u/v/a and spare output for all three base time-history methods; extension matrix remains open. |
 | D3.13 | partial | R2-2: d3_12_d3_14_history_edges_and_cqc_both_types checks empty and short-output errors and unchanged buffers for all three base methods, both types; extensions remain open. |
-| D3.14 | partial | R2-2: d3_12_d3_14_history_edges_and_cqc_both_types adds equal-frequency CQC at 1e30 and 1e-30, both types; omega-square overflow matrix remains open. |
+| D3.14 | partial | R2-2: d3_12_d3_14_history_edges_and_cqc_both_types adds equal-frequency CQC at 1e30 and 1e-30, both types. R3-4: d3_14_omega_square_overflow_both_types runs 40 omega-square overflow calls (F4 below); 19 give Ok with non-finite values, so D3.14 stays partial. |
 | D3.15 | yes | R2-2: d3_15_independent_extreme_steps_f32/f64 replay 9 O/X histories per type at omega dt = 1e-8, 0.125, 1e8 and three near-critical zetas; measured method-bound ratios <= 0.25. Large k and serious accuracy limits disclosed below. |
 | D3.16 | yes | R2-2: d3_16_independent_endpoint_spectra_f32/f64 replay 45 O/X rows per type at periods 0.02, 10 and dt; measured method-bound ratios <= 0.580. Large long-period factors disclosed below. |
 | D3.17 | yes | T: d3_17_modes_n1_and_repeated_frequencies |
@@ -113,9 +113,9 @@ omissions keep F2 open.
 | D7.2 | yes | follow-up: python3 -I tools/check_fixtures.py: six files match MANIFEST |
 | D7.3 | partial | R2-2: new core rows use per-value powers-of-two k >=16 derived from numpy mirror by the existing 4x rule; other test/spec tolerance gaps remain explicit below. |
 | D7.4 | yes | the only `#[ignore]` of tests/sverif.rs has a reason string; no `#[allow]` was added |
-| D7.5 | partial | R2-2: core function/type/error evidence map and remaining per-error/precision gaps below; total-spectrum InvalidInput names and buffer preservation now tested in both types. |
+| D7.5 | partial | R3-4: per-error outcome of each omega-square overflow call is listed in the R3-4 section. R2-2: core function/type/error evidence map and remaining per-error/precision gaps below; total-spectrum InvalidInput names and buffer preservation now tested in both types. |
 | D7.6 | partial | R2-2: total spectra now have independent numerical assertions in both Rust types; existing presence-only test and Go f32 count-only replay remain identified gaps. |
-| D7.7 | partial | R2-2: committed mutant records reviewed without reading logs or running mutants; unresolved spectrum 25 and incomplete broad sweeps remain explicit below. |
+| D7.7 | partial | R3-4: the 25 spectrum survivors are mapped to named tests or explicit gaps in the R3-4 section. R2-2: committed mutant records reviewed without reading logs or running mutants; unresolved spectrum 25 and incomplete broad sweeps remain explicit below. |
 | D7.8 | yes | follow-up: unchanged tools/gate.sh exited 0; final line GATE GREEN; run-local temp/cache paths below |
 
 ## Findings
@@ -123,6 +123,7 @@ omissions keep F2 open.
 - F1, CLOSED (was grade C), D3.20: `subnormal_omega_is_rejected` passes for f64 and f32; `constructors_at_the_ends` passes. `Sdof::new` now returns `InvalidInput` naming `omega` for subnormal omega. The regression was already enabled by the fix row.
 - F2, OPEN, grade B: all remaining S, partial and no entries other than D3.2 in the table. FIX-2 added useful property checks; FIX-3 inventoried binding/doc gaps. Neither supplies the complete independent fresh-point, binding/error, documentation or mutation evidence of the DoD. Recheck commands and the surviving limits are below. Follow-ups R2-2 through R2-6 divide this work. Recheck 2: still open, grade B; see the section SVERIF recheck 2.
 - F3, CLOSED (was grade C), D3.2: recheck 2 ran `cargo test --offline --test sverif`: 52 passed, 0 failed, 0 ignored. `huge_finite_inputs_have_no_nan` has no `#[ignore]` and passes, so the huge-input NaN is gone (fix row DYN-SVERIF-FIX-R2-1-HARMONIC-MODAL).
+- F4, OPEN, grade C, D3.14 (R3-4): when `omega * omega` overflows (f32 omega 1e20 and 3e38; f64 omega 1e160 and 1e300), `newmark`, `central_difference` with a stable small `dt`, `piecewise_exact`, `piecewise_peak` and `response_spectrum` return `Ok` with values that are not finite, in both types. Their docs state no such limit and no error. `tests/sverif.rs::d3_14_omega_square_overflow_both_types` pins these 19 outcomes (list `F4_NONFINITE`); `d3_14_omega_square_overflow_strict` states the DoD and is ignored until a source row adds an error or a finite result. This row may change tests only, so no source was changed.
 
 ## Tools that were missing
 
@@ -842,3 +843,53 @@ complete fresh/per-error coverage and unrelated binding/documentation gaps remai
 - Open statements are grouped for follow-up rows SVERIF-FIX-R3-1 to R3-4 in docs/sverif/followups.md.
 
 SVERIF: B 2026-12-07 41e2055264c486fc935694af63430a0d0716445f
+
+## R3-4 error, bound and mutant review
+
+Scope: tests/sverif.rs and this report only. No source, fixture, tool or tolerance changed.
+
+### Omega-square overflow (D3.14, D7.5)
+
+Given omega whose square overflows (f32: 1e20, 3e38; f64: 1e160, 1e300) and
+`zeta = 0.05`, when `tests/sverif.rs::d3_14_omega_square_overflow_both_types` runs, then:
+
+| Call | f32 1e20 | f32 3e38 | f64 1e160 | f64 1e300 |
+| --- | --- | --- | --- | --- |
+| `free_response` (t = 0, t = 0.01, zero state) | InvalidInput `t` | InvalidInput `t` | InvalidInput `t` | InvalidInput `t` |
+| `newmark` (gamma 1/2, beta 1/4, dt 0.01) | Ok, not finite (F4) | Ok, not finite (F4) | Ok, not finite (F4) | Ok, not finite (F4) |
+| `central_difference` dt 0.01 | Unstable | Unstable | Unstable | Unstable |
+| `central_difference` dt = 1/(4 omega) | Ok, not finite (F4) | InvalidInput `dt` | Ok, not finite (F4) | Ok, not finite (F4) |
+| `piecewise_exact`, `piecewise_peak` | Ok, not finite (F4) | Ok, not finite (F4) | Ok, not finite (F4) | Ok, not finite (F4) |
+| `response_spectrum` (period 2 pi / omega) | Ok, not finite (F4) | Ok, not finite (F4) | Ok, not finite (F4) | Ok, not finite (F4) |
+| `cqc` (equal frequencies) | Ok, finite | Ok, finite | Ok, finite | Ok, finite |
+
+The test prints this matrix with `--nocapture`. Every error is a documented
+variant. The 19 F4 cells fail the D3.14 DoD; `d3_14_omega_square_overflow_strict`
+(ignored) fails today and must pass after the source fix. `free_response` names
+`t` even at `t = 0`: an error, but its message about the overflow argument is a
+documentation gap. D3.12 and D3.13 have no new evidence in this row.
+
+### Surviving spectrum mutants (D7.7)
+
+`docs/mutants/2-spectrum.md` records 25 survivors with no location, mutation or
+reason per survivor, and its verification is pending. No mutation log was read and
+no mutation run was made, so no single survivor can be tied to one test. Each of
+the 25 is in one of these groups:
+
+| Survivor group (spectrum.rs) | Named test | Remaining gap |
+| --- | --- | --- |
+| `response_spectrum_total` peak and history arithmetic | `tests/mutants_2_spectrum.rs::total_spectrum_matches_exact_history`; `tests/sverif.rs::independent_total_spectrum_values_f32/f64` | 1e-10 absolute bound is not spec-scaled (D7.3) |
+| `response_spectrum_total` buffer and length checks | `total_spectrum_buffer_limits`; `total_spectrum_starts_at_rest_and_preserves_buffer_tails`; `tests/sverif.rs::total_spectrum_errors_preserve_buffers_both_types` | none known |
+| `yield_strength_for_ductility` search end | `strength_stops_at_width_limit` (f32, f64) | other branches of the bracket search not separately named |
+| hardening limits in `constant_ductility_spectrum` | `hardening_limits_in_spectrum` | none known |
+| `ductility_demand` / strength argument order | `check_ductility_rules_and_order` | none known |
+| elastic spectrum formulas | `elastic_fixture_routes`; `tests/spectrum.rs::response_spectrum_rows_f64_and_f32` | omega-square overflow gives non-finite Ok (F4) |
+
+Explicit remaining gap: a mutation rerun of `src/spectrum.rs` that lists each of
+the 25 by location must confirm the group of each survivor, or record it as
+equivalent with a reason. Until then D7.7 stays partial.
+
+### Unchanged rows
+
+D4.11 (CQC sign invariance) still needs the owner's contract decision; D7.3 (spec-scaled
+tolerances) and D7.6 (Go f32 count-only replay) have no new evidence here. F2 stays open.
