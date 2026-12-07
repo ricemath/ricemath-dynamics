@@ -1115,15 +1115,19 @@ fn core_replay<T: Float>(function: &str) {
             continue;
         }
         let (args, oracle, external, scales) = (list(c[1]), list(c[2]), list(c[3]), list(c[4]));
-        let k: f64 = c[5].parse().unwrap();
-        assert!(k >= 16.0 && k.log2().fract() == 0.0);
+        let factors = list(c[5]);
         let got = core_eval::<T>(function, &args);
         assert_eq!(got.len(), oracle.len());
         assert_eq!(got.len(), external.len());
         assert_eq!(got.len(), scales.len());
-        for (((value, want), upstream), scale) in
-            got.iter().zip(&oracle).zip(&external).zip(&scales)
+        for ((((value, want), upstream), scale), k) in got
+            .iter()
+            .zip(&oracle)
+            .zip(&external)
+            .zip(&scales)
+            .zip(&factors)
         {
+            assert!(*k >= 16.0 && k.log2().fract() == 0.0);
             let value = value.to_f64();
             assert!(value.is_finite() && want.is_finite() && scale.is_finite() && *scale > 0.0);
             let bound = k * T::EPSILON.to_f64() * scale;
