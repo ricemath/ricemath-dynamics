@@ -1,7 +1,7 @@
-"""Fresh oracle points for SVERIF: inputs that are not in tests/fixtures/, values from tools/oracle.
+"""Fresh SVERIF oracle points from approved mpmath, numpy and scipy routes.
 
 Run from the repository root: python3 tools/sverif/fresh_points.py [--upstream-src PATH]
-Inputs are rounded to f32 first, so one row serves the f32 and the f64 test.
+Legacy rows share f32-exact inputs. Core rows carry precision-specific inputs and bounds.
 """
 
 import argparse
@@ -301,7 +301,13 @@ def main() -> None:
         col.free()
         col.simple()
         col.identification()
+        extra = core_rows()
     if opt.check_existing:
+        stored = [line for line in Path(opt.out).read_text().splitlines()
+                  if not line.startswith("#") and len(line.split("\t")) == 7]
+        if stored != extra:
+            message = "regenerated core oracle/X/scales/bounds differ from committed rows"
+            raise ValueError(message)
         check_existing(ROOT / "tests/sverif/generated/fresh_points.tsv", col.rows)
     write(Path(opt.out), col.rows, up)
     with mp.workdps(60), Path(opt.out).open("a") as fh:
@@ -310,7 +316,7 @@ def main() -> None:
                  f"{importlib.import_module('numpy').__version__}/"
                  f"{importlib.import_module('scipy').__version__}; "
                  f"Python {sys.version.split()[0]}\n")
-        fh.write("\n".join(core_rows()) + "\n")
+        fh.write("\n".join(extra) + "\n")
     print("rows:", len(col.rows))
 
 
