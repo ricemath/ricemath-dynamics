@@ -303,7 +303,7 @@ def main() -> None:
         col.identification()
         extra = core_rows()
     if opt.check_existing:
-        stored = [line for line in Path(opt.out).read_text().splitlines()
+        stored = [line for line in (ROOT / "tests/sverif/generated/fresh_points.tsv").read_text().splitlines()
                   if not line.startswith("#") and len(line.split("\t")) == 7]
         if stored != extra:
             message = "regenerated core oracle/X/scales/bounds differ from committed rows"
@@ -311,7 +311,8 @@ def main() -> None:
         check_existing(ROOT / "tests/sverif/generated/fresh_points.tsv", col.rows)
     write(Path(opt.out), col.rows, up)
     with mp.workdps(60), Path(opt.out).open("a") as fh:
-        fh.write("# core columns: function, inputs, expm oracle, scipy lsim, scales, per-value k, type\n")
+        fh.write("# core columns: function, inputs, expm oracle, scipy lsim, "
+                 "scales, per-value k, type\n")
         fh.write("# core precision: mpmath 60 digits; numpy/scipy "
                  f"{importlib.import_module('numpy').__version__}/"
                  f"{importlib.import_module('scipy').__version__}; "

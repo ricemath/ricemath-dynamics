@@ -1222,9 +1222,9 @@ fn history_edges<T: Float>() {
     }
     for magnitude in [1e30, 1e-30] {
         let value = T::from_f64(magnitude);
-        let got = cqc(&[value, value], &[T::ONE, T::TWO], T::ZERO).unwrap();
+        let got = cqc(&[value, value], &[T::ONE, T::ONE], T::from_f64(0.05)).unwrap();
         assert!(got.is_finite() && got > T::ZERO);
-        assert!((got / value - T::TWO.sqrt()).abs() <= T::from_f64(16.0) * T::EPSILON);
+        assert!((got / value - T::TWO).abs() <= T::from_f64(16.0) * T::EPSILON);
     }
 }
 
