@@ -1285,3 +1285,141 @@ fn total_spectrum_errors_preserve_buffers_both_types() {
     total_errors::<f32>();
     total_errors::<f64>();
 }
+
+/// One outcome of an omega-square overflow call: `Ok(true)` when every value is finite,
+/// `Ok(false)` when a value is not finite, or the name of the documented error.
+fn overflow_outcome<T: Float>(r: Result<Vec<T>, Error<T>>) -> Result<bool, &'static str> {
+    match r {
+        Ok(v) => Ok(v.iter().all(|x| x.is_finite())),
+        Err(Error::InvalidInput { name, .. }) => Err(name),
+        Err(Error::Unstable { .. }) => Err("Unstable"),
+        Err(Error::NotPositiveDefinite { .. }) => Err("NotPositiveDefinite"),
+        Err(Error::NotConverged { .. }) => Err("NotConverged"),
+        Err(_) => Err("other"),
+    }
+}
+
+/// One named call result of the omega-square overflow matrix.
+type Call<T> = (&'static str, Result<Vec<T>, Error<T>>);
+
+fn omega_square_overflow<T: Float>(omegas: &[f64]) -> Vec<(String, Result<bool, &'static str>)> {
+    let mut seen = Vec::new();
+    for &w in omegas {
+        let omega = T::from_f64(w);
+        assert!(
+            omega.is_finite() && !(omega * omega).is_finite(),
+            "omega {w} must overflow"
+        );
+        let sys = Sdof::new(omega, T::from_f64(0.05)).unwrap();
+        let dt = T::from_f64(0.01);
+        let small = T::ONE / (omega * T::from_f64(4.0));
+        let p = [T::ONE, T::HALF, T::ZERO];
+        let init = [T::ONE, -T::ONE];
+        let hist = |r: Result<(), Error<T>>, out: [[T; 3]; 3]| {
+            r.map(|()| out.iter().flatten().copied().collect::<Vec<T>>())
+        };
+        let mut calls: Vec<Call<T>> = Vec::new();
+        calls.push((
+            "free_response t=0",
+            free_response(&sys, T::ONE, -T::ONE, T::ZERO).map(|a| a.to_vec()),
+        ));
+        calls.push((
+            "free_response t=dt",
+            free_response(&sys, T::ONE, -T::ONE, dt).map(|a| a.to_vec()),
+        ));
+        calls.push((
+            "free_response u0=0",
+            free_response(&sys, T::ZERO, T::ZERO, dt).map(|a| a.to_vec()),
+        ));
+        let mut out = [[T::ZERO; 3]; 3];
+        let r = newmark(&sys, T::HALF, T::from_f64(0.25), dt, &p, init, &mut out);
+        calls.push(("newmark", hist(r, out)));
+        let mut out = [[T::ZERO; 3]; 3];
+        let r = central_difference(&sys, dt, &p, init, &mut out);
+        calls.push(("central_difference", hist(r, out)));
+        let mut out = [[T::ZERO; 3]; 3];
+        let r = central_difference(&sys, small, &p, init, &mut out);
+        calls.push(("central_difference small dt", hist(r, out)));
+        let mut out = [[T::ZERO; 3]; 3];
+        let r = piecewise_exact(&sys, dt, &p, init, &mut out);
+        calls.push(("piecewise_exact", hist(r, out)));
+        calls.push((
+            "piecewise_peak",
+            piecewise_peak(&sys, dt, &p).map(|v| vec![v]),
+        ));
+        let mut out = [[T::ZERO; 3]];
+        let period = [T::from_f64(core::f64::consts::TAU) / omega];
+        let r = response_spectrum(&p, dt, T::from_f64(0.05), &period, &mut out);
+        calls.push(("response_spectrum", r.map(|()| out[0].to_vec())));
+        calls.push((
+            "cqc",
+            cqc(&[T::ONE, T::ONE], &[omega, omega], T::from_f64(0.05)).map(|v| vec![v]),
+        ));
+        for (name, r) in calls {
+            seen.push((format!("{name} omega={w:e}"), overflow_outcome(r)));
+        }
+    }
+    seen
+}
+
+/// Calls that today return `Ok` with a value that is not finite when omega squared
+/// overflows (finding F4 of docs/sverif/report.md). The fix is a source row; this list
+/// must shrink with it.
+const F4_NONFINITE: [&str; 5] = [
+    "newmark ",
+    "central_difference small dt ",
+    "piecewise_exact ",
+    "piecewise_peak ",
+    "response_spectrum ",
+];
+
+fn overflow_rows() -> Vec<(String, Result<bool, &'static str>)> {
+    let mut rows = Vec::new();
+    for (name, outcome) in omega_square_overflow::<f32>(&[1.0e20, 3.0e38]) {
+        rows.push((format!("f32 {name}"), outcome));
+    }
+    for (name, outcome) in omega_square_overflow::<f64>(&[1.0e160, 1.0e300]) {
+        rows.push((format!("f64 {name}"), outcome));
+    }
+    rows
+}
+
+/// D3.14: given omega whose square overflows, when each omega-dependent core call runs in
+/// both precisions, then it gives a documented error or only finite values, except the
+/// F4 calls, which must still be the known non-finite gap (so a fix updates this test).
+#[test]
+fn d3_14_omega_square_overflow_both_types() {
+    let rows = overflow_rows();
+    assert_eq!(rows.len(), 40);
+    for (name, outcome) in &rows {
+        println!("{name}: {outcome:?}");
+        let gap = F4_NONFINITE.iter().any(|g| name[4..].starts_with(g));
+        let small_f32_large = name.starts_with("f32 central_difference small dt omega=3e38");
+        if gap && !small_f32_large {
+            assert_eq!(
+                *outcome,
+                Ok(false),
+                "{name}: F4 gap changed; update F4_NONFINITE"
+            );
+        } else {
+            assert_ne!(
+                *outcome,
+                Ok(false),
+                "{name}: Ok with a value that is not finite"
+            );
+        }
+    }
+}
+
+/// D3.14 strict form: every omega-square overflow call gives a documented error or only
+/// finite values. Ignored until the F4 source fix; run with `--ignored`.
+#[test]
+#[ignore = "F4: omega-square overflow gives Ok with non-finite values; needs a source row"]
+fn d3_14_omega_square_overflow_strict() {
+    let bad: Vec<String> = overflow_rows()
+        .into_iter()
+        .filter(|(_, outcome)| *outcome == Ok(false))
+        .map(|(name, _)| name)
+        .collect();
+    assert!(bad.is_empty(), "non-finite Ok results: {bad:?}");
+}
