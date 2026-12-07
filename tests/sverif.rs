@@ -42,7 +42,10 @@ fn eval<T: Float>(f: &str, a: &[f64]) -> Result<Vec<T>, Error<T>> {
 /// Route O bound `k eps scale`, k = 64, scale the largest absolute oracle value of the row.
 fn fresh<T: Float>() -> usize {
     let mut rows = 0;
-    for line in POINTS.lines().filter(|l| !l.starts_with('#') && l.split('\t').count() == 4) {
+    for line in POINTS
+        .lines()
+        .filter(|l| !l.starts_with('#') && l.split('\t').count() == 4)
+    {
         let c: Vec<&str> = line.split('\t').collect();
         let (args, want) = (list(c[1]), list(c[2]));
         let mut scale = vec![want.iter().fold(0.0_f64, |m, v| m.max(v.abs())); want.len()];
@@ -1084,7 +1087,12 @@ fn core_eval<T: Float>(function: &str, args: &[f64]) -> Vec<T> {
         let mut out = [[T::ZERO; 2]];
         let mut work = vec![[T::ZERO; 3]; a.len() - 3];
         ricemath_dynamics::spectrum::response_spectrum_total(
-            &a[3..], a[0], a[1], &periods, &mut work, &mut out,
+            &a[3..],
+            a[0],
+            a[1],
+            &periods,
+            &mut work,
+            &mut out,
         )
         .unwrap();
         out.into_iter().flatten().collect()
@@ -1093,7 +1101,11 @@ fn core_eval<T: Float>(function: &str, args: &[f64]) -> Vec<T> {
 
 /// Given independent affine-load rows, when each precision runs, then compare every value.
 fn core_replay<T: Float>(function: &str) {
-    let precision = if T::MANTISSA_DIGITS == 24 { "f32" } else { "f64" };
+    let precision = if T::MANTISSA_DIGITS == 24 {
+        "f32"
+    } else {
+        "f64"
+    };
     let mut rows = 0;
     let mut failures = 0;
     let mut worst = 0.0_f64;
@@ -1109,7 +1121,9 @@ fn core_replay<T: Float>(function: &str) {
         assert_eq!(got.len(), oracle.len());
         assert_eq!(got.len(), external.len());
         assert_eq!(got.len(), scales.len());
-        for (((value, want), upstream), scale) in got.iter().zip(&oracle).zip(&external).zip(&scales) {
+        for (((value, want), upstream), scale) in
+            got.iter().zip(&oracle).zip(&external).zip(&scales)
+        {
             let value = value.to_f64();
             assert!(value.is_finite() && want.is_finite() && scale.is_finite() && *scale > 0.0);
             let bound = k * T::EPSILON.to_f64() * scale;
@@ -1117,7 +1131,10 @@ fn core_replay<T: Float>(function: &str) {
             worst = worst.max(ratio);
             if ratio > 1.0 {
                 failures += 1;
-                println!("BOUND GAP {function} {precision} {:?}: {value} vs {want}, ratio={ratio:e}", &args[..3]);
+                println!(
+                    "BOUND GAP {function} {precision} {:?}: {value} vs {want}, ratio={ratio:e}",
+                    &args[..3]
+                );
             }
             assert!(upstream.is_finite());
             assert!((upstream - want).abs() <= 1e-6 * scale);
@@ -1127,7 +1144,9 @@ fn core_replay<T: Float>(function: &str) {
         }
         rows += 1;
     }
-    println!("CORE {function} {precision}: rows={rows} max_error/bound={worst:e} failed_values={failures}");
+    println!(
+        "CORE {function} {precision}: rows={rows} max_error/bound={worst:e} failed_values={failures}"
+    );
     assert!(rows >= 9);
     assert_eq!(failures, 0);
 }
