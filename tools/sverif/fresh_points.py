@@ -171,7 +171,7 @@ def core_rows() -> list[str]:
                 external = [[u, v, float(p)-float(2*z*w)*v-float(w*w)*u]
                             for (u, v), p in zip(states, load, strict=True)]
                 rows.append(core_line("piecewise_exact", precision, args, values,
-                                      [v for r in external for v in r], scales))
+                                      [v for r in external for v in r], scales=scales))
         for record in range(5):
             load = [rounded(((i*i + 3*i + record*7) % 19 - 9) / 8)
                     for i in range(17 + record)]
@@ -197,12 +197,18 @@ def core_rows() -> list[str]:
                          [max(abs(r[1]) for r in states),
                           max(abs(float(2*z*w)*r[1]+float(w*w)*r[0]) for r in states)])):
                         scales = [abs(v)*(1+w*len(load)*step) for v in values]
-                        rows.append(core_line(fn, precision, args, values, external, scales))
+                        if fn == "response_spectrum_total":
+                            # Natural velocity/acceleration scales remain meaningful when
+                            # a sampled full-cycle undamped velocity is exactly zero.
+                            natural = [max(map(abs, load))/w, max(map(abs, load))]
+                            scales = [max(abs(v), n)*(1+w*len(load)*step)
+                                      for v, n in zip(values, natural, strict=True)]
+                        rows.append(core_line(fn, precision, args, values, external, scales=scales))
     return rows
 
 
 def core_line(fn: str, precision: str, args: list, values: list,
-              external: list, scales: list) -> str:
+              external: list, *, scales: list) -> str:
     """Serialize a numeric replay row and reject invalid independent route values."""
     for oracle, upstream, scale in zip(values, external, scales, strict=True):
         if not math.isfinite(upstream) or abs(float(oracle)-upstream) > 1e-6*float(scale):
@@ -231,7 +237,7 @@ def write(path: Path, rows: list, up: str) -> None:
 def check_existing(path: Path, rows: list) -> None:
     """Verify regenerated oracle digits and report the independent free-response gap."""
     old = [line.split("\t")[:3] for line in path.read_text().splitlines()
-           if not line.startswith("#")]
+           if not line.startswith("#") and len(line.split("\t")) == 4]
     new = [[fn, ",".join(fmt(a) for a in args), ",".join(fmt(v) for v in values)]
            for fn, args, values, _ in rows]
     if old != new:
@@ -278,7 +284,8 @@ def main() -> None:
         fh.write("# core columns: function, inputs, expm oracle, scipy lsim, scales, k, type\n")
         fh.write("# core precision: mpmath 60 digits; numpy/scipy "
                  f"{importlib.import_module('numpy').__version__}/"
-                 f"{importlib.import_module('scipy').__version__}; Python {sys.version.split()[0]}\n")
+                 f"{importlib.import_module('scipy').__version__}; "
+                 f"Python {sys.version.split()[0]}\n")
         fh.write("\n".join(core_rows()) + "\n")
     print("rows:", len(col.rows))
 
