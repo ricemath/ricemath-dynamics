@@ -15,7 +15,7 @@ Recheck entries below supersede the historical FIX-3 inventory where stated.
 | D1.2 | yes | G recheck: src/error.rs and src/system.rs have the four variants/public fields and non_exhaustive; src/float.rs seals Float for f32/f64 |
 | D1.3 | yes | G recheck: check_specs.py reports 20 implemented specs, 41 items, all consistent; signature-name scan finds no missing public name |
 | D1.4 | yes | G recheck: all nine spec-only names map via their module field to damping, spectrum, newmark, piecewise, modal or pulse |
-| D1.5 | yes | T: `eval::<f32>` and `eval::<f64>` call the same generic functions (fresh_points_f32, fresh_points_f64) |
+| D1.5 | partial | T recheck: fresh eval compiles eight functions for f32/f64; gate fixture suites cover other APIs, but total-spectrum f32 value evidence is incomplete (F2) |
 | D1.6 | yes | G recheck: src/lib.rs root exports include every PLAN release-0.1 function; extension items are public through their declared modules |
 | D1.7 | yes | G: `grep -rnE 'todo!\|unimplemented!\|panic!' src/` prints nothing |
 | D1.8 | no | G recheck: extension specs and public functions exist, but PLAN Later still lists them; same scope drift as D6.5 (F2) |
@@ -23,17 +23,17 @@ Recheck entries below supersede the historical FIX-3 inventory where stated.
 | D1.10 | yes | G recheck: cargo tree --offline --locked -e normal,dev shows only libm 0.2.16; Cargo.toml and src/lib.rs confirm std default, no_std switch, licence and forbid(unsafe_code) |
 | D1.11 | yes | G recheck: scanning production source before cfg(test) finds no Vec, Box, String or alloc:: tokens |
 | D2.1 | partial | T recheck: SVERIF constructor checks pass; tests/system.rs fixture replay covers both constructors and queries in f32/f64; requested ten fresh constructor points not supplied (F2) |
-| D2.2 | yes | T: fresh_points_f64 and fresh_points_f32, free_response rows |
-| D2.3 | yes | T: fresh_points_f64 and fresh_points_f32, harmonic_response rows |
-| D2.4 | yes | T: fresh_points_f64 and fresh_points_f32, resonance_peak rows |
+| D2.2 | partial | T recheck: 14 fresh free-response rows pass both types and scipy parity; requested ten points per damping ratio, including zeta=1e4, not supplied (F2) |
+| D2.3 | partial | T recheck: six fresh harmonic rows pass both types; requested ten points not supplied (F2) |
+| D2.4 | partial | T recheck: five fresh resonance rows pass both types; requested ten points and independent maximum scan not supplied (F2) |
 | D2.5 | partial | T recheck: pulse superposition tests pass; fresh generator covers step only, not ten independent points per pulse (F2) |
 | D2.6 | partial | T recheck: d2_6_newmark_equals_its_recurrence passes; five fresh independent route-O records still absent (F2) |
 | D2.7 | partial | T recheck: d2_7_central_difference_start_value_and_recurrence passes; five fresh independent route-O records still absent (F2) |
 | D2.8 | partial | T recheck: closed-form linear-load tests pass; existing tests/piecewise.rs replays O/X fixtures, but fresh lsim records not supplied (F2) |
 | D2.9 | yes | T: d2_9_piecewise_peak_is_the_maximum_of_exact_u (value only) |
 | D2.10 | partial | T recheck: spectrum identity test passes; existing spectrum fixture replay passes, but five fresh independent route-O records absent (F2) |
-| D2.11 | yes | T: fresh_points_f64 and fresh_points_f32, rayleigh_ratio and rayleigh_coefficients rows |
-| D2.12 | yes | T: fresh_points_f64 and fresh_points_f32, zeta_from_decay and zeta_from_half_power rows |
+| D2.11 | partial | T recheck: four fresh rows for each Rayleigh helper pass both types; requested ten points per function not supplied (F2) |
+| D2.12 | partial | T recheck: four fresh rows per damping estimator pass both types; requested ten points per function not supplied (F2) |
 | D2.13 | partial | T recheck: 24 fresh-system residual/normalization checks pass; independent fresh scipy eigh comparison absent (F2) |
 | D2.14 | yes | T: d2_14_modes_work_length (3 n n accepted, one less gives InvalidInput `work`) |
 | D2.15 | partial | T recheck: participation/completeness passes; requested ten fresh route-O points absent (F2) |
@@ -51,8 +51,8 @@ Recheck entries below supersede the historical FIX-3 inventory where stated.
 | D3.9 | partial | T recheck: critical-damping neighbour property passes; independent fresh O comparison at specified offsets remains absent (F2) |
 | D3.10 | yes | T: time_zero_returns_initial_state_exactly |
 | D3.11 | yes | T: zero_damping_resonance_is_an_error |
-| D3.12 | yes | T: time_history_one_sample_and_bad_out (newmark) |
-| D3.13 | yes | T: time_history_one_sample_and_bad_out (newmark: bad out and empty p, out unchanged) |
+| D3.12 | partial | T recheck: SVERIF tests newmark; piecewise.rs also tests one sample; complete time-history API matrix remains absent (F2) |
+| D3.13 | partial | T recheck: SVERIF tests newmark bad-out/empty-p preservation; complete time-history API error/write matrix remains absent (F2) |
 | D3.14 | partial | T recheck: f32 SRSS extreme scaling passes; corresponding extreme CQC result not checked here (F2) |
 | D3.15 | S | SKIPPED after recheck: existing piecewise replay/property tests do not supply independent O points at omega dt = 1e-8 and 1e8 near critical damping (F2) |
 | D3.16 | partial | T recheck: tests/spectrum.rs fixture replay covers endpoint periods; independent fresh O at T=dt not supplied (F2) |
@@ -63,15 +63,15 @@ Recheck entries below supersede the historical FIX-3 inventory where stated.
 | D4.1 to D4.21 | partial | Individual rows below distinguish proven properties from remaining F2 gaps |
 | D4.1 | yes | T: d4_1_d4_2_energy_is_constant_undamped_and_falls_when_damped |
 | D4.2 | yes | T: d4_1_d4_2_energy_is_constant_undamped_and_falls_when_damped |
-| D4.3 | yes | T: d4_3_harmonic_limits_and_peak_location |
-| D4.4 | yes | T: d4_4_step_response_overshoot_and_limit |
+| D4.3 | partial | T recheck: harmonic limit and peak-location property passes; independent route-O scan remains absent (F2) |
+| D4.4 | partial | T recheck: step overshoot/limit property passes; independent fresh route-O comparison remains absent (F2) |
 | D4.5 | yes | T: d2_13_d3_17_d3_18_d4_5_modes_identities |
 | D4.6 | yes | T: d4_6_mass_and_stiffness_scaling |
 | D4.7 | yes | T: d2_15_d4_7_participation_and_completeness |
 | D4.8 | yes | T: d4_8_damping_round_trips |
-| D4.9 | yes | T: d4_9_half_power_bandwidth_gives_zeta |
+| D4.9 | partial | T recheck: half-power property passes via crate calls; requested independent route-X scan remains absent (F2) |
 | D4.10 | yes | T: d2_16_d4_10_d4_11_srss_cqc_correlation |
-| D4.11 | yes | T: d2_16_d4_10_d4_11_srss_cqc_correlation (order and scale; no sign check for cqc, whose cross terms depend on the signs) |
+| D4.11 | no | G/T recheck: order/scaling tests pass, but independent sign flips change CQC cross terms in the specified quadratic form; the literal DoD sign-invariance claim is false (F2, owner clarification needed) |
 | D4.12 | yes | T: d4_12_linearity_of_the_time_history_functions (newmark, piecewise_exact, central_difference: scale and superposition) |
 | D4.13 | yes | T: d4_13_methods_agree_and_newmark_is_second_order (error ratio 3.5 to 4.5; the gap of newmark and piecewise_exact falls; "central difference = newmark with beta = 0" not checked, newmark rejects beta = 0) |
 | D4.14 | yes | T: d4_14_newmark_average_acceleration_is_stable_and_central_difference_is_not (central difference gives Unstable) |
@@ -83,7 +83,7 @@ Recheck entries below supersede the historical FIX-3 inventory where stated.
 | D4.20 | yes | T recheck: tests/newmark_mdof.rs::scalar_equivalence, rayleigh_modal_history and tests/damping_matrix.rs::oracle_rows_and_properties pass |
 | D4.21 | partial | T recheck: tests/spectrum_total.rs::undamped_total_acceleration_matches_pseudo_acceleration and tests/pulse_shapes.rs::properties pass; full half-sine superposition remains unproved (F2) |
 | D5.1 | yes | follow-up: C header contains numeric twins and both count helpers; binding inventory below |
-| D5.2 | partial | follow-up: header/STATUS/Python codes read; replay covers kinds 1–3, not all codes |
+| D5.2 | partial | T recheck: C smoke checks names for kinds 0-7 and encoded null-pointer; replay still covers actual errors only 1-3, not public-call reachability of all codes (F2) |
 | D5.3 | partial | follow-up: replay checks codes/details for kinds 1–3; no NotConverged replay |
 | D5.4 | partial | T recheck: C smoke/thread tests check null pointers; panic capture visible at boundary but no forced-panic replay (F2) |
 | D5.5 | partial | follow-up: original C API replays core bits; extension C exports not in C replay; five short rows/type skipped |
@@ -513,3 +513,81 @@ C smoke/examples, Go race tests and cross builds, Wasm transport replay,
 99 Python tests (24.32 s), and 807 Perl assertions in six test files. The
 function-doc checker also passed again after the audit. Remaining S/partial
 entries above describe evidence gaps, not skipped gate prerequisites.
+
+## SVERIF recheck 1
+
+Base: `84dfb4d780337c5b12efa60cf338ceaaeaf6dfa3`. Date: 2026-12-07 (UTC).
+The table at the start is the current verdict; the FIX-3 inventory above is retained
+as historical evidence, including its explicitly stated omissions. F1 is closed;
+F2 stays B; F3 stays C. No numerical implementation was changed in this row.
+
+### Repeated commands and observations
+
+- `nice -n 10 cargo test --offline --locked -j 2 --test sverif`:
+  **43 passed, zero failed, one ignored**, in 0.04 s. This includes F1 in both
+  precisions and every enabled FIX-2 check. All individual tests run below 5 s.
+- The same command with `huge_finite_inputs_have_no_nan -- --ignored --exact`:
+  **one failed**, in 0.00 s. Diagnostic:
+  `harmonic_response, cqc_correlation: [Ok([0.0, 1.5707963267948966, 0.0, 0.0, NaN]), Ok([NaN])]`.
+  F3 is the sole ignored test and its reason explicitly names the finding.
+- `python3 -I -c 'import mpmath'` fails with `ModuleNotFoundError`.
+  The approved fallback interpreter successfully imports mpmath 1.4.1,
+  numpy 2.5.5 and scipy 1.18.1. No installation or external-source download was used.
+  With that interpreter, run from the repository root:
+
+  ```sh
+  python -I tools/sverif/fresh_points.py --upstream-src . --check-existing \
+    --out target/sverif-tmp/fresh_points.tsv
+  ```
+
+  Output: `oracle rows identical: 45; scipy rows: 14; max gap/scale: 7.70253518e-16`
+  and `rows: 45`. The check compares all committed inputs and oracle digits
+  against a 60-digit recomputation before writing scratch output. It calls
+  installed scipy.linalg.expm without reading library source. The 1e-6 scale
+  ceiling is a coarse O/X consistency check, not a replacement for the Rust
+  64-epsilon oracle comparison. Both Rust precision tests read the identical
+  committed O digits. No generated/fixture file was edited. Synthetic checks of
+  the verifier accepted equality and rejected changed digits and NaN upstream data.
+- `python3 -I tools/check_specs.py`: `20 specs (20 implemented), 41 items, all consistent`.
+  A signature-name scan additionally found no missing public names. The nine
+  spec-only filenames all name an existing implementation module.
+- `python3 -I tools/check_fixtures.py`: `6 files match tests/fixtures/MANIFEST`.
+  Base success-row k values are powers of two in [16,4096]. This does not settle
+  the full per-test/spec tolerance audit of D7.3.
+- `python3 -I tools/lint/check_fn_docs.py`: `public function docs: OK`.
+  Heading success does not close the per-item documentation findings.
+- `cargo tree --offline --locked -e normal,dev`: only `libm v0.2.16` below the core.
+  Production-source scan finds no Vec/Box/String/alloc tokens before cfg(test).
+- Static binding recheck: Python still has 17 base stub declarations and cgo
+  still lacks NewmarkMdof. Compared with the FIX-3 head, all binding, other
+  numerical and public-doc source files are unchanged; only the already merged
+  system omega fix changes src/system.rs and spec/system.yaml. Thus the detailed
+  FIX-3 missing-function, convenience-member, error-replay and attached-doc
+  inventories remain applicable. The gate reruns those existing tests.
+- `ruff check --config tools/lint/ruff-baseline.toml tools/sverif/fresh_points.py`:
+  `All checks passed!` after correcting exception-message lint failures.
+
+### Remaining evidence and contract limits
+
+Every former S/no entry was retried through the commands, source inventory or
+existing test suites above. Missing independent fresh records remain explicit
+S/partial entries, even though mpmath/scipy are now available. In particular,
+D3.15 has no committed independent extreme-step dataset, and D5.8 has no five
+fresh points per binding operation. Neither is closed by fixture transport parity.
+Existing extension tests now substantiate several formerly skipped properties;
+D4.19/D4.20 are closed at the statement level, while F2 remains open elsewhere.
+
+The literal DoD also has unresolved wording/contract differences: independent
+sign flips do not preserve CQC cross terms (D4.11); newmark requires beta > 0
+(D4.13); the stiff-system SD limit is zero with PSA tending to PGA (D4.15).
+These require honest reconciliation, not changes to formulas to fit a false
+property. PLAN and the DoD were not edited. D6.2's stated rounding policy likewise
+cannot be introduced by this verification row.
+
+The committed spectrum mutation summary still says verification pending for 25
+previously uncaught mutants. Passing regression tests is not a completed mutation
+sweep. No mutation log was read and no mutation run was launched.
+
+Core crate: C because F3 is open. C/Wasm crates: B because F2 verification and
+public documentation gaps remain; the other binding surfaces also retain F2.
+Six R2 follow-up blocks replace the original three, with explicit paths and tests.
