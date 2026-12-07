@@ -318,6 +318,13 @@ diff -u target/wasm/example.expected target/wasm/example.actual
 step "Python package: lint and format"
 ruff check --config tools/lint/ruff.toml --select ALL python
 ruff format --config tools/lint/ruff.toml --check python
+step "Python pyo3 package: format, clippy with the copied lints, build of pyrmdynamics._native_pyo3"
+# Own workspace (excluded by the root [workspace]); never skipped: cargo is a required tool.
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy --offline --locked $J --all-targets --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 -- -D warnings
+cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3
+test -f target/pyo3/release/lib_native_pyo3.so || fail "pyo3: target/pyo3/release/lib_native_pyo3.so was not built"
+export RICEMATH_DYNAMICS_PYO3="$PWD/target/pyo3/release/lib_native_pyo3.so"
 step "Python package: pytest against the release C library"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-dynamics-wasm --example fixture_results > target/python/fixture_results.tsv
