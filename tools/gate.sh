@@ -133,6 +133,62 @@ if problems:
     die("\n".join(problems))
 PY
 
+step "crates.io package: file list and size"
+python3 -I - <<'PY' || fail "crates.io package: file list and size"
+# The crates.io package holds the crate and its release files only. Standard library only.
+import os
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+ALLOWED = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+)
+ALLOWED_DIRS = ("src/", "tests/", "examples/")
+# Files outside the list above that a test reads (Cargo.toml, key include).
+EXTRA = (
+    "PLAN.md", "docs/validation-report.json", "tools/lint/check_fn_docs.py",
+    "tools/lint/check_lints.py",
+)
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5000000
+
+
+def die(msg):
+    print(msg, file=sys.stderr)
+    sys.exit(1)
+
+
+run = subprocess.run(
+    ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+    capture_output=True, text=True, check=False,
+)
+if run.returncode != 0:
+    die(f"cargo package --list failed (exit {run.returncode}): {run.stderr.strip()}")
+paths = [line.strip() for line in run.stdout.splitlines() if line.strip()]
+bad = [p for p in paths if p not in ALLOWED and p not in EXTRA and not p.startswith(ALLOWED_DIRS)]
+if bad:
+    die("crates.io package has a path that is not allowed: " + ", ".join(bad))
+missing = [p for p in REQUIRED if p not in paths]
+if missing:
+    die("crates.io package lacks a required file: " + ", ".join(missing))
+fd, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(fd)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for p in paths:
+            if os.path.isfile(p):
+                tar.add(p)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+if size > LIMIT:
+    die(f"crates.io package archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
