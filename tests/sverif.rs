@@ -42,7 +42,7 @@ fn eval<T: Float>(f: &str, a: &[f64]) -> Result<Vec<T>, Error<T>> {
 /// Route O bound `k eps scale`, k = 64, scale the largest absolute oracle value of the row.
 fn fresh<T: Float>() -> usize {
     let mut rows = 0;
-    for line in POINTS.lines().filter(|l| !l.starts_with('#')) {
+    for line in POINTS.lines().filter(|l| !l.starts_with('#') && l.split('\t').count() == 4) {
         let c: Vec<&str> = line.split('\t').collect();
         let (args, want) = (list(c[1]), list(c[2]));
         let mut scale = vec![want.iter().fold(0.0_f64, |m, v| m.max(v.abs())); want.len()];
