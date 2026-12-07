@@ -721,13 +721,6 @@ fn d3_2_special_values_never_panic_or_give_nan() {
             let mut a = [2.0, 0.1, 0.5, 1.2];
             a[pos] = x;
             for (name, r) in scalar_calls(a) {
-                // Finding F3: a huge finite zeta or beta gives a NaN result (test
-                // huge_finite_inputs_have_no_nan, ignored).
-                if (name == "harmonic_response" || name == "cqc_correlation")
-                    && x.to_bits() == f64::MAX.to_bits()
-                {
-                    continue;
-                }
                 if let Ok(v) = r {
                     assert!(
                         v.iter().all(|y| y.is_finite()),
@@ -1057,7 +1050,6 @@ fn d4_14_newmark_average_acceleration_is_stable_and_central_difference_is_not() 
 }
 
 #[test]
-#[ignore = "SVERIF F3: a huge finite zeta or beta gives a NaN result, dod D3.2"]
 fn huge_finite_inputs_have_no_nan() {
     let r = [
         harmonic_response(f64::MAX, 0.5).map(|v| v.to_vec()),
