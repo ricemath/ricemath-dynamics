@@ -79,6 +79,10 @@ use crate::system::Sdof;
 /// - [`ramp_step_response`]: the load rises linearly instead of jumping.
 /// - [`crate::free_response`]: no load, from an initial state.
 /// - [`crate::piecewise_exact`]: any sampled load, linear between samples.
+///
+/// # Units and range
+/// Units: `t` time; the result `[u/ust, v/ust]` is dimensionless and 1/time (per unit static
+/// deflection `ust`). Range: `t` finite and >= 0.
 pub fn step_response<T: Float>(sys: &Sdof<T>, t: T) -> Result<[T; 2], Error<T>> {
     check_nonnegative("t", t)?;
     let [u, v, _] = free_response(sys, -T::ONE, T::ZERO, t)?;
