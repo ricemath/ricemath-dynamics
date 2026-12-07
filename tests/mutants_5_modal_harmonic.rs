@@ -25,7 +25,12 @@ fn harmonic_response_rescues_an_overflowed_two_zeta() {
 fn harmonic_response_subnormal_rd_takes_the_ratio_for_tr() {
     // Given q = zeta (2 r) huge and rd subnormal, when tr is formed, then the exact value
     // sqrt(1 + q^2) / sqrt(d^2 + q^2) rounds to 1, and the result has the bits of 1.
-    for (zeta, r) in [(1.5e308_f64, 0.5), (1.7e308, 0.5), (1.3e308, 0.375), (1.0e308, 0.25)] {
+    for (zeta, r) in [
+        (1.5e308_f64, 0.5),
+        (1.7e308, 0.5),
+        (1.3e308, 0.375),
+        (1.0e308, 0.25),
+    ] {
         let [rd, _, _, _, tr] = harmonic_response(zeta, r).unwrap();
         assert!(rd < f64::MIN_POSITIVE && rd > 0.0, "rd = {rd:e}");
         assert_eq!(tr.to_bits(), 1.0_f64.to_bits(), "zeta {zeta:e} r {r}");
