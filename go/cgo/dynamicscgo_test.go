@@ -23,6 +23,23 @@ func must[V any](v V, e error) V {
 func number(s string) float64 { v, _, e := fixture.Float(s); return must(v, e) }
 func functions[T dynamics.Float](single bool) map[string][2]any {
 	return map[string][2]any{
+		"half_sine_pulse_response": {dynamics.HalfSinePulseResponse[T], choose(single, HalfSinePulseResponse, HalfSinePulseResponseF32)},
+		"triangular_pulse_response": {dynamics.TriangularPulseResponse[T], choose(single, TriangularPulseResponse, TriangularPulseResponseF32)},
+		"rayleigh_damping_matrix": {dynamics.RayleighDampingMatrix[T], choose(single, RayleighDampingMatrix, RayleighDampingMatrixF32)},
+		"modal_damping_matrix": {dynamics.ModalDampingMatrix[T], choose(single, ModalDampingMatrix, ModalDampingMatrixF32)},
+		"modal_damping_ratios": {dynamics.ModalDampingRatios[T], choose(single, ModalDampingRatios, ModalDampingRatiosF32)},
+		"newmark_bilinear": {dynamics.NewmarkBilinear[T], choose(single, NewmarkBilinear, NewmarkBilinearF32)},
+		"newmark_mdof": {dynamics.NewmarkMdof[T], choose(single, NewmarkMdof, NewmarkMdofF32)},
+		"energy_history": {dynamics.EnergyHistory[T], choose(single, EnergyHistory, EnergyHistoryF32)},
+		"input_energy_spectrum": {dynamics.InputEnergySpectrum[T], choose(single, InputEnergySpectrum, InputEnergySpectrumF32)},
+		"modal_time_history": {dynamics.ModalTimeHistory[T], choose(single, ModalTimeHistory, ModalTimeHistoryF32)},
+		"modal_force_frf": {dynamics.ModalForceFrf[T], choose(single, ModalForceFrf, ModalForceFrfF32)},
+		"modal_ground_frf": {dynamics.ModalGroundFrf[T], choose(single, ModalGroundFrf, ModalGroundFrfF32)},
+		"response_spectrum_total": {dynamics.ResponseSpectrumTotal[T], choose(single, ResponseSpectrumTotal, ResponseSpectrumTotalF32)},
+		"ductility_demand": {dynamics.DuctilityDemand[T], choose(single, DuctilityDemand, DuctilityDemandF32)},
+		"yield_strength_for_ductility": {dynamics.YieldStrengthForDuctility[T], choose(single, YieldStrengthForDuctility, YieldStrengthForDuctilityF32)},
+		"constant_ductility_spectrum": {dynamics.ConstantDuctilitySpectrum[T], choose(single, ConstantDuctilitySpectrum, ConstantDuctilitySpectrumF32)},
+
 		"sdof_from_period":           {dynamics.SdofFromPeriod[T], choose(single, SdofFromPeriod, SdofFromPeriodF32)},
 		"sdof_from_mass_stiffness":   {dynamics.SdofFromMassStiffness[T], choose(single, SdofFromMassStiffness, SdofFromMassStiffnessF32)},
 		"free_response":              {dynamics.FreeResponse[T], choose(single, FreeResponse, FreeResponseF32)},
@@ -324,3 +341,9 @@ func BenchmarkStepResponseGo(b *testing.B)  { benchmark(b, "step_response", fals
 func BenchmarkStepResponseCgo(b *testing.B) { benchmark(b, "step_response", true) }
 func BenchmarkFreeResponseGo(b *testing.B)  { benchmark(b, "free_response", false) }
 func BenchmarkFreeResponseCgo(b *testing.B) { benchmark(b, "free_response", true) }
+
+func TestExtensionWorkspaceParity(t *testing.T) {
+ for _, n := range []int{-1, 0, 1, 3, int(^uint(0)>>1)} {
+  if got, want := NewmarkMdofWorkLen(n), dynamics.NewmarkMdofWorkLen(n); got != want { t.Errorf("n=%d: %d != %d", n, got, want) }
+ }
+}
