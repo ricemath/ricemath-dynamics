@@ -140,8 +140,8 @@ class Collector:
 def core_rows() -> list[str]:
     """Independent affine-state expm and scipy FOH lsim, with explicit spec scales.
 
-    The bound uses k=16, the existing minimum fixture factor, without fitting
-    tolerances to crate outputs. Extreme-step failures must be reported.
+    The bound follows the fixture rule: power-of-two k >= 4 mirror error,
+    at least 16. No crate output is used to generate a bound.
     """
     np = importlib.import_module("numpy")
     signal = importlib.import_module("scipy.signal")
@@ -171,7 +171,7 @@ def core_rows() -> list[str]:
                 external = [[u, v, float(p)-float(2*z*w)*v-float(w*w)*u]
                             for (u, v), p in zip(states, load, strict=True)]
                 rows.append(core_line("piecewise_exact", precision, args, values,
-                                      [v for r in external for v in r], scales=scales))
+                                      ([v for r in external for v in r], scales)))
         for record in range(5):
             load = [rounded(((i*i + 3*i + record*7) % 19 - 9) / 8)
                     for i in range(17 + record)]
@@ -196,26 +196,50 @@ def core_rows() -> list[str]:
                           max(abs(2*z*w*r[1]+w*w*r[0]) for r in history)],
                          [max(abs(r[1]) for r in states),
                           max(abs(float(2*z*w)*r[1]+float(w*w)*r[0]) for r in states)])):
-                        scales = [abs(v)*(1+w*len(load)*step) for v in values]
-                        if fn == "response_spectrum_total":
-                            # Natural velocity/acceleration scales remain meaningful when
-                            # a sampled full-cycle undamped velocity is exactly zero.
-                            natural = [max(map(abs, load))/w, max(map(abs, load))]
-                            scales = [max(abs(v), n)*(1+w*len(load)*step)
-                                      for v, n in zip(values, natural, strict=True)]
-                        rows.append(core_line(fn, precision, args, values, external, scales=scales))
+                        scales = spectrum_scales(fn, values, load, w, step)
+                        rows.append(core_line(fn, precision, args, values, (external, scales)))
     return rows
 
 
+def spectrum_scales(fn: str, values: list, load: list, w: mp.mpf, step: mp.mpf) -> list:
+    """Spectrum scale; total SV/SA use natural scales at exact sampled zeros."""
+    growth = 1+w*len(load)*step
+    if fn == "response_spectrum":
+        return [abs(v)*growth for v in values]
+    natural = [max(map(abs, load))/w, max(map(abs, load))]
+    return [max(abs(v), n)*growth for v, n in zip(values, natural, strict=True)]
+
+
 def core_line(fn: str, precision: str, args: list, values: list,
-              external: list, *, scales: list) -> str:
+              evidence: tuple) -> str:
     """Serialize a numeric replay row and reject invalid independent route values."""
+    external, scales = evidence
+    np = importlib.import_module("numpy")
+    dtype = np.float32 if precision == "f32" else np.float64
+    mirror = importlib.import_module("mirror").Mirror(dtype)
+    if fn == "piecewise_exact":
+        w, z, step, u0, v0, *load = args
+        measured = [v for r in mirror.piecewise(w, z, step, load, (u0, v0)) for v in r]
+    else:
+        step, z, period, *ground = args
+        w = mirror.omega_from_period(period)
+        if fn == "response_spectrum":
+            measured = mirror.spectrum(ground, step, z, period)
+        else:
+            history = mirror.piecewise(w, z, step, [-p for p in ground], (0, 0))
+            measured = [max(abs(r[1]) for r in history),
+                        max(abs(dtype(2)*dtype(z)*w*r[1]+(w*w)*r[0]) for r in history)]
+    factors = []
+    for oracle, value, scale in zip(values, measured, scales, strict=True):
+        units = abs(float(oracle)-float(value)) / (float(np.finfo(dtype).eps)*float(scale))
+        factors.append(max(16, 2**math.ceil(math.log2(max(1, 4*units)))))
     for oracle, upstream, scale in zip(values, external, scales, strict=True):
         if not math.isfinite(upstream) or abs(float(oracle)-upstream) > 1e-6*float(scale):
             message = f"scipy route gap: {fn} {precision} {args[:3]} {oracle} {upstream} {scale}"
             raise ValueError(message)
     fields = [fn, ",".join(map(fmt, args)), ",".join(map(fmt, values)),
-              ",".join(map(fmt, external)), ",".join(map(fmt, scales)), "16", precision]
+              ",".join(map(fmt, external)), ",".join(map(fmt, scales)),
+              ",".join(map(fmt, factors)), precision]
     return "\t".join(fields)
 
 
@@ -281,7 +305,7 @@ def main() -> None:
         check_existing(ROOT / "tests/sverif/generated/fresh_points.tsv", col.rows)
     write(Path(opt.out), col.rows, up)
     with mp.workdps(60), Path(opt.out).open("a") as fh:
-        fh.write("# core columns: function, inputs, expm oracle, scipy lsim, scales, k, type\n")
+        fh.write("# core columns: function, inputs, expm oracle, scipy lsim, scales, per-value k, type\n")
         fh.write("# core precision: mpmath 60 digits; numpy/scipy "
                  f"{importlib.import_module('numpy').__version__}/"
                  f"{importlib.import_module('scipy').__version__}; "
