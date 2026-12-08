@@ -21,6 +21,8 @@ Wheels are built for these platforms:
 A wheel has no runtime dependency.
 It contains the compiled module and the C library of the Rust crate.
 
+Read the [install guide](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/python-notes.md).
+
 ## Example
 
 This example uses an oscillator with `omega = 20` rad/s and a damping ratio of 0.05.
