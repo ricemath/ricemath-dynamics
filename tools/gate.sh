@@ -152,6 +152,10 @@ if errors:
     sys.exit(1)
 PY
 
+step "version: python/pyproject.toml equals the root Cargo.toml"
+python3 -I tools/check_versions.py
+python3 -I tools/check_versions.py --self-test
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY' || fail "release files: CITATION.cff and .zenodo.json"
 # Release metadata: owner fields stay empty. Standard library only.
@@ -459,7 +463,7 @@ shopt -u nullglob
 [ "${#wheels[@]}" -eq 1 ] || fail "wheel: expected exactly one wheel, found ${#wheels[@]}"
 wheel_file=${wheels[0]}
 case "${wheel_file##*/}" in
-  pyrmathdynamics-0.1.0-cp311-abi3-linux_*.whl) ;;
+  pyrmathdynamics-0.1.1-cp311-abi3-linux_*.whl) ;;
   *) fail "wheel: unexpected name $wheel_file" ;;
 esac
 wheel_list=$(python3 -I -m zipfile -l "$wheel_file")

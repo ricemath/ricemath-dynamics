@@ -4,7 +4,7 @@ use strict;
 use warnings;
 use Exporter qw(import);
 use Math::RiceMath::Dynamics::FFI;
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 our @EXPORT_OK;
 my @functions = map { [ split /;/xms, $_, -1 ] } split /\n/xms, <<'FUNCTIONS';
 free_response;sys u0 v0 t;sys u0 v0 t +result:result;u v a

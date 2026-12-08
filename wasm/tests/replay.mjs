@@ -115,7 +115,7 @@ for (const type of ['f64', 'f32']) {
   }
 }
 assert.equal(m.functionNames.length, 38);
-assert.match(m.version, /^0\.1\.0/u);
+assert.match(m.version, /^0\.1\.1/u);
 
 // Given fresh independent O rows (f32-exact inputs), compare five points for each
 // covered operation using 64 eps scale + min-normal, as in tests/sverif.rs.

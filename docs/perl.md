@@ -2,7 +2,7 @@
 
 ## Status
 
-`Math::RiceMath::Dynamics` version 0.1.0 lives in `perl/`. It is not on CPAN.
+`Math::RiceMath::Dynamics` version 0.1.1 lives in `perl/`. It is not on CPAN.
 The dist binds the local shared C library; its tarball does not bundle that library.
 
 ## Why this route
