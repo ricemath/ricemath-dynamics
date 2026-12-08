@@ -16,3 +16,4 @@ Keep README example tested via tests/doc_examples.rs. Keep tools/gate.sh green.
 - 2026-12-08T13:47:40Z launcher: no commit for 60 s; 637 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-5295cbcb3d6d45f9a4fc80e3c2caa627.md, tests/doc_examples.rs, tests/readme_for_users.rs.
 - 2026-12-08T13:48:41Z launcher: no commit for 60 s; 698 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-5295cbcb3d6d45f9a4fc80e3c2caa627.md, tests/doc_examples.rs, tests/readme_for_users.rs.
 - 2026-12-08T13:49:41Z launcher: no commit for 60 s; 758 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-5295cbcb3d6d45f9a4fc80e3c2caa627.md, tests/doc_examples.rs, tests/readme_for_users.rs.
+- gate exits 0, stdout last line GATE GREEN (stderr lines from a wine setup interleave after it). Done.
