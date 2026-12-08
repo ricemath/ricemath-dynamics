@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 
 const GATE = resolve("tools/gate.sh");
 const TOOLS = [
@@ -48,6 +48,8 @@ function runGate(opts = {}) {
       bin,
       "cargo",
       'if [ "$2" = "--version" ] && { [ "$1" = fmt ] || [ "$1" = clippy ]; }; then exit 0; fi\n' +
+        // A valid package list for the crates.io package step (it runs after the release files).
+        "if [ \"$1\" = package ]; then printf 'Cargo.toml\\nREADME.md\\nLICENSE-MIT\\nLICENSE-APACHE\\nsrc/lib.rs\\n'; exit 0; fi\n" +
         "echo 'unexpected cargo invocation'\nexit 73",
     );
   }
@@ -276,3 +278,97 @@ for (const perl5lib of [undefined, "", "/extra/perl/lib:/another/perl/lib"]) {
     assert.ok(!r.out.includes("required Perl module"), r.out);
   });
 }
+
+// The crates.io package step: its text is taken from tools/gate.sh and run in a temporary folder
+// with a stub cargo that prints a file list.
+const PACKAGE_STEP = (() => {
+  const text = readFileSync(GATE, "utf8");
+  const start = text.indexOf('step "crates.io package: file list and size"');
+  const end = text.indexOf("\nPY\n", start);
+  assert.ok(start >= 0 && end > start, "tools/gate.sh has no crates.io package step");
+  return text.slice(start, end + 4);
+})();
+const CARGO_DIR = spawnSync("/bin/bash", ["-c", 'PATH="$HOME/.cargo/bin:$PATH" command -v cargo'], {
+  encoding: "utf8",
+}).stdout.trim();
+assert.ok(CARGO_DIR.startsWith("/"), "crates.io package tests need cargo");
+const REPO_LIST = (() => {
+  const r = spawnSync(CARGO_DIR, ["package", "--list", "--allow-dirty", "--offline"], { encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  return r.stdout;
+})();
+
+function runPackageStep(list, cargoStatus = 0) {
+  const root = mkdtempSync(join(tmpdir(), "gate-package-"));
+  const bin = join(root, "bin");
+  mkdirSync(bin);
+  writeFileSync(join(root, "list.txt"), list);
+  stub(bin, "cargo", `cat '${join(root, "list.txt")}'\nexit ${cargoStatus}`);
+  const script = [
+    "set -euo pipefail",
+    "step() { printf '\\n== %s\\n' \"$*\"; }",
+    "fail() { printf 'gate: ERROR: %s\\n' \"$*\" >&2; exit 1; }",
+    PACKAGE_STEP,
+  ].join("\n");
+  const r = spawnSync("/bin/bash", ["-c", script], {
+    cwd: root,
+    env: { PATH: `${bin}:${dirname(REAL_PYTHON)}:/usr/bin:/bin` },
+    encoding: "utf8",
+  });
+  return { status: r.status, out: `${r.stdout}${r.stderr}` };
+}
+
+test("crates.io package step passes the list of this repository", () => {
+  // Given the cargo package list of this repository, when the step runs, then it passes and prints the count and size.
+  const r = runPackageStep(REPO_LIST);
+  assert.equal(r.status, 0, r.out);
+  assert.match(r.out, /^crates\.io package: \d+ files, archive \d+ bytes$/m);
+});
+
+test("crates.io package step fails on an extra path", () => {
+  // Given a list with tools/gate.sh, when the step runs, then it fails and names the path.
+  const r = runPackageStep(`${REPO_LIST}tools/gate.sh\n`);
+  assert.equal(r.status, 1, r.out);
+  assert.ok(r.out.includes("not allowed: tools/gate.sh"), r.out);
+  assert.ok(r.out.includes("gate: ERROR: crates.io package: file list and size"), r.out);
+});
+
+test("crates.io package step fails without LICENSE-MIT", () => {
+  // Given a list without LICENSE-MIT, when the step runs, then it fails and names the file.
+  const list = REPO_LIST.split("\n").filter((line) => line !== "LICENSE-MIT").join("\n");
+  const r = runPackageStep(list);
+  assert.equal(r.status, 1, r.out);
+  assert.ok(r.out.includes("lacks a required file: LICENSE-MIT"), r.out);
+});
+
+test("crates.io package step fails when cargo fails", () => {
+  // Given a cargo stub that exits 1, when the step runs, then it fails.
+  const r = runPackageStep(REPO_LIST, 1);
+  assert.equal(r.status, 1, r.out);
+  assert.ok(r.out.includes("cargo package --list failed"), r.out);
+});
+
+test("release workflow publishes by trusted publishing after the check", () => {
+  // Given release.yml, when it is read, then a v* tag is the only trigger, id-token is only in publish-crate, and each action is pinned.
+  const text = readFileSync(".github/workflows/release.yml", "utf8");
+  assert.match(text, /^name: release$/m);
+  assert.match(text, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\n/m);
+  assert.ok(!text.includes("secrets."), "release.yml must not use secrets");
+  assert.equal(text.match(/id-token: write/g)?.length, 1);
+  const publish = text.slice(text.indexOf("\n  publish-crate:\n"));
+  const check = text.slice(text.indexOf("\n  check:\n"), text.indexOf("\n  publish-crate:\n"));
+  assert.ok(check.length > 0 && publish.length > 0, text);
+  assert.match(publish, /^    needs: check$/m);
+  assert.match(publish, /^    environment: crates-io$/m);
+  assert.match(publish, /^    permissions:\n      contents: read\n      id-token: write$/m);
+  assert.match(publish, /index\.crates\.io\/ri\/ce\/ricemath-dynamics/);
+  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+  assert.equal(publish.match(/if: steps\.exists\.outputs\.found == 'false'/g)?.length, 2);
+  assert.match(check, /nice -n 10 tools\/gate\.sh/);
+  assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
+  assert.match(check, /cargo publish --dry-run --locked/);
+  const uses = text.split("\n").filter((line) => /^\s*(- )?uses:/.test(line));
+  assert.ok(uses.length >= 5, text);
+  for (const line of uses) assert.match(line, /@[0-9a-f]{40} # v\S+$/);
+  assert.ok(uses.some((l) => l.includes("rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6")));
+});

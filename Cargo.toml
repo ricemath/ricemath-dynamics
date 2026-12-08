@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-dynamics"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Linear structural dynamics: SDOF vibration, Newmark-beta time histories, elastic response spectra, Rayleigh damping, modal analysis and SRSS/CQC. Allocation-free f32/f64, no_std."
@@ -9,19 +9,16 @@ readme = "README.md"
 keywords = ["structural-dynamics", "vibration", "response-spectrum", "newmark", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-dynamics-rust"
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+# The crates.io package holds the crate and its release files only (gate step "crates.io package").
+# The last four paths are read by tests: PLAN.md (fn_docs.rs), docs/validation-report.json
+# (validation_report.rs), tools/lint/check_fn_docs.py (fn_docs.rs), tools/lint/check_lints.py
+# (lint_standard.rs).
 include = [
-    "/src/**",
-    "/tests/**",
-    "/examples/**",
-    "/README.md",
-    "/LICENSE-MIT",
-    "/LICENSE-APACHE",
-    "/NOTICE",
-    "/PROVENANCE.md",
-    "/CHANGELOG.md",
-    "/CITATION.cff",
-    "/Cargo.toml",
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    "/PLAN.md", "/docs/validation-report.json", "/tools/lint/check_fn_docs.py",
+    "/tools/lint/check_lints.py",
 ]
 [lib]
 name = "ricemath_dynamics"
@@ -42,6 +39,7 @@ workspace = true
 # these two tables are exact.
 [workspace]
 members = ["capi", "wasm"]
+exclude = ["python/pyo3"]
 
 [workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }

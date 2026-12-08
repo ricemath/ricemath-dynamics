@@ -1,0 +1,46 @@
+# Platform wheel of the Python package pyrmathdynamics, built by maturin: the compiled pyo3 module
+# pyrmathdynamics._native_pyo3 (python/pyo3, abi3) and the ctypes layer. The build copies the C
+# library of capi/ to pyrmathdynamics/_lib/ first (tools/gate.sh, .github/workflows/wheels.yml);
+# the ctypes layer serves the functions that the pyo3 module does not have.
+# The SPDX string in `license` needs PEP 639 support (maturin 1.9 or later).
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "pyrmathdynamics"
+version = "0.1.0"
+description = "Linear structural dynamics in Python: SDOF vibration, Newmark-beta, response spectra and modal analysis."
+readme = "README.md"
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+requires-python = ">=3.11"
+dependencies = []
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/ricemath/ricemath-dynamics"
+Documentation = "https://github.com/ricemath/ricemath-dynamics/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-dynamics-rust"
+Issues = "https://github.com/ricemath/ricemath-dynamics/issues"
+
+[tool.maturin]
+bindings = "pyo3"
+module-name = "pyrmathdynamics._native_pyo3"
+manifest-path = "pyo3/Cargo.toml"
+python-source = "."
+python-packages = ["pyrmathdynamics"]
+features = ["pyo3/abi3-py311"]
+include = [{ path = "pyrmathdynamics/_lib/*", format = "wheel" }]
+exclude = ["pyrmathdynamics/__pycache__/**"]

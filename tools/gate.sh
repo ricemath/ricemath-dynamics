@@ -133,6 +133,62 @@ if problems:
     die("\n".join(problems))
 PY
 
+step "crates.io package: file list and size"
+python3 -I - <<'PY' || fail "crates.io package: file list and size"
+# The crates.io package holds the crate and its release files only. Standard library only.
+import os
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+ALLOWED = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+)
+ALLOWED_DIRS = ("src/", "tests/", "examples/")
+# Files outside the list above that a test reads (Cargo.toml, key include).
+EXTRA = (
+    "PLAN.md", "docs/validation-report.json", "tools/lint/check_fn_docs.py",
+    "tools/lint/check_lints.py",
+)
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5000000
+
+
+def die(msg):
+    print(msg, file=sys.stderr)
+    sys.exit(1)
+
+
+run = subprocess.run(
+    ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+    capture_output=True, text=True, check=False,
+)
+if run.returncode != 0:
+    die(f"cargo package --list failed (exit {run.returncode}): {run.stderr.strip()}")
+paths = [line.strip() for line in run.stdout.splitlines() if line.strip()]
+bad = [p for p in paths if p not in ALLOWED and p not in EXTRA and not p.startswith(ALLOWED_DIRS)]
+if bad:
+    die("crates.io package has a path that is not allowed: " + ", ".join(bad))
+missing = [p for p in REQUIRED if p not in paths]
+if missing:
+    die("crates.io package lacks a required file: " + ", ".join(missing))
+fd, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(fd)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for p in paths:
+            if os.path.isfile(p):
+                tar.add(p)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+if size > LIMIT:
+    die(f"crates.io package archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -259,13 +315,66 @@ awk '/^<!-- expected output of wasm\/js\/example.mjs -->$/ {marker=1; next}
 test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
 
+step "Python: package name prefix is pyrmath"
+# The old prefix is written in two parts so that this file does not name it.
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  fail "old Python name prefix: rename to pyrmath"
+fi
 step "Python package: lint and format"
 ruff check --config tools/lint/ruff.toml --select ALL python
 ruff format --config tools/lint/ruff.toml --check python
+step "Python pyo3 package: format, clippy with the copied lints, build of pyrmathdynamics._native_pyo3"
+# Own workspace (excluded by the root [workspace]); never skipped: cargo is a required tool.
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy --offline --locked $J --all-targets --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 -- -D warnings
+cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3
+test -f target/pyo3/release/lib_native_pyo3.so || fail "pyo3: target/pyo3/release/lib_native_pyo3.so was not built"
+export RICEMATH_DYNAMICS_PYO3="$PWD/target/pyo3/release/lib_native_pyo3.so"
 step "Python package: pytest against the release C library"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-dynamics-wasm --example fixture_results > target/python/fixture_results.tsv
-PYTHONPATH=python RICEMATH_DYNAMICS_LIB="$PWD/target/release/libricemath_dynamics_capi.so" RICEMATH_DYNAMICS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q python/tests
+RICEMATH_DYNAMICS_BACKEND=ctypes PYTHONPATH=python RICEMATH_DYNAMICS_LIB="$PWD/target/release/libricemath_dynamics_capi.so" RICEMATH_DYNAMICS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q python/tests
+
+step "Python: maturin wheel build, install and replay through pyrmathdynamics._native_pyo3"
+# Never skipped: maturin is required. The wheel holds the pyo3 module and the ctypes layer with
+# the C library (pyrmathdynamics/_lib/, copied here and removed after the build).
+command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
+rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmathdynamics/_lib
+mkdir -p python/pyrmathdynamics/_lib
+cp target/release/libricemath_dynamics_capi.so python/pyrmathdynamics/_lib/
+(cd python && maturin build --quiet --release --offline --locked --compatibility linux --target-dir ../target/pyo3 -o ../target/wheels)
+rm -rf python/pyrmathdynamics/_lib
+shopt -s nullglob
+wheels=(target/wheels/*.whl)
+shopt -u nullglob
+[ "${#wheels[@]}" -eq 1 ] || fail "wheel: expected exactly one wheel, found ${#wheels[@]}"
+wheel_file=${wheels[0]}
+case "${wheel_file##*/}" in
+  pyrmathdynamics-0.1.0-cp311-abi3-linux_*.whl) ;;
+  *) fail "wheel: unexpected name $wheel_file" ;;
+esac
+wheel_list=$(python3 -I -m zipfile -l "$wheel_file")
+grep -q 'pyrmathdynamics/_native_pyo3[^ ]*\.so' <<<"$wheel_list" || fail "wheel: $wheel_file holds no pyo3 module"
+grep -q 'pyrmathdynamics/_lib/[^ ]*ricemath_dynamics_capi' <<<"$wheel_list" \
+  || fail "wheel: $wheel_file holds no pyrmathdynamics/_lib/ C library"
+grep -q 'pyrmathdynamics/_native\.py' <<<"$wheel_list" || fail "wheel: $wheel_file holds no ctypes layer"
+cmp -s LICENSE-MIT python/LICENSE-MIT || fail "python/LICENSE-MIT differs from LICENSE-MIT"
+cmp -s LICENSE-APACHE python/LICENSE-APACHE || fail "python/LICENSE-APACHE differs from LICENSE-APACHE"
+python3 -m venv --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install --no-deps --no-index --quiet "$wheel_file"
+mkdir -p target/wheel-run
+(
+  cd target/wheel-run
+  venv_python="$OLDPWD/target/wheel-venv/bin/python"
+  env -u RICEMATH_DYNAMICS_LIB -u PYTHONPATH "$venv_python" -c \
+    'import pathlib, sys, pyrmathdynamics as d, pyrmathdynamics._native_pyo3 as n; p = pathlib.Path(n.__file__).resolve(); sys.exit(0 if d.BACKEND == "pyo3" and pathlib.Path(sys.prefix).resolve() in p.parents else f"pyrmathdynamics uses {d.BACKEND}, {p}")'
+  env -u RICEMATH_DYNAMICS_LIB -u PYTHONPATH -u RICEMATH_DYNAMICS_PYO3 RICEMATH_DYNAMICS_BACKEND=pyo3 \
+    RICEMATH_DYNAMICS_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+    "$venv_python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir . \
+    "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py::test_backend"
+)
 
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort)
 step "Perl: perl -c and podchecker (perl/)"

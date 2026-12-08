@@ -2,9 +2,60 @@
 
 ## Status
 
-The repository package `ricemath_dynamics` is not published. No wheel is built or
-provided. It uses the native C library from this checkout; it does not compile
-Rust at import time. The package has no third-party runtime dependency.
+The Python package is `pyrmathdynamics` (folder `python/pyrmathdynamics/`). It is built as
+a platform wheel (`cp311-abi3-<platform>`) that holds the C library of `capi/` in
+`pyrmathdynamics/_lib/`; it does not compile Rust at import time. The package has no
+third-party runtime dependency.
+
+The wheel uses the compiled pyo3 module `pyrmathdynamics._native_pyo3` (abi3, built by
+maturin from `python/pyo3/`). `import pyrmathdynamics` uses that module when it is present,
+else the ctypes layer; the public names, signatures and exception classes are the same in
+both cases, and `pyrmathdynamics.BACKEND` is `"pyo3"` or `"ctypes"`.
+
+## Install
+
+```sh
+pip install pyrmathdynamics
+```
+
+```python
+import pyrmathdynamics
+```
+
+The package needs Python 3.11 or later.
+Wheels are built for these platforms:
+
+- Linux x86_64 and aarch64 (`manylinux_2_28`).
+- macOS x86_64 and arm64 (macOS 11.0 or later).
+- Windows x86_64 (AMD64).
+
+### Build from source
+
+You need Python 3.11 or later, cargo and maturin 1.9 or later.
+Run these commands from the repository root on Linux.
+
+1. Build the C library.
+2. Copy the C library into the package.
+3. Build the wheel.
+4. Install the wheel.
+
+```sh
+cargo build --locked --release -p ricemath-dynamics-capi
+mkdir -p python/pyrmathdynamics/_lib
+cp target/release/libricemath_dynamics_capi.so python/pyrmathdynamics/_lib/
+(cd python && maturin build --release -o ../target/wheels)
+pip install target/wheels/pyrmathdynamics-*.whl
+```
+
+On macOS, copy `libricemath_dynamics_capi.dylib` in step 2.
+On Windows, copy `ricemath_dynamics_capi.dll` in step 2.
+
+### Call overhead: ctypes and pyo3
+
+One `srss([3.0, 4.0])` call, best of three runs of 200000 calls
+(Linux x86_64, CPython 3, release build): ctypes layer about 23 µs, pyo3 module about
+0.8 µs. The arithmetic is the same Rust code; the difference is argument marshalling and
+the error detail copy of the ctypes layer. Large arrays reduce the share of this overhead.
 
 ## Why ctypes
 
@@ -22,21 +73,22 @@ nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-dynamics-ca
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-By default the loader looks in `target/release/` for
-`libricemath_dynamics_capi.so` on Linux, `libricemath_dynamics_capi.dylib` on macOS,
-or `ricemath_dynamics_capi.dll` on Windows. Set `RICEMATH_DYNAMICS_LIB` to the
-shared library's path to override that location (it does not replace `PYTHONPATH`):
+The loader looks for `libricemath_dynamics_capi.so` on Linux,
+`libricemath_dynamics_capi.dylib` on macOS, or `ricemath_dynamics_capi.dll` on
+Windows, in this order: the path in `RICEMATH_DYNAMICS_LIB` (when set, it is the
+only candidate), then `_lib/` next to `_native.py` (an installed wheel), then
+`target/release/` of the checkout. `RICEMATH_DYNAMICS_LIB` does not replace `PYTHONPATH`:
 
 ```sh
 PYTHONPATH=python RICEMATH_DYNAMICS_LIB=/absolute/path/libricemath_dynamics_capi.so python3 python/examples/example.py
 ```
 
 Use the matching platform's library. A missing or unloadable library raises
-`LibraryNotFoundError` with the requested and repository paths.
+`LibraryNotFoundError` with the requested, wheel and repository paths.
 
 ## API
 
-Import with `import ricemath_dynamics as dynamics`. Unsuffixed numerical functions
+Import with `import pyrmathdynamics as dynamics`. Unsuffixed numerical functions
 use f64. Each `_f32` function rounds inputs and computes in f32, then returns Python
 floats representing the f32 values exactly. The C column below omits the common
 `rm_dynamics_` prefix. C functions have the same precision suffix, except the
@@ -102,6 +154,7 @@ The remaining public names describe data, errors and the library version:
 | `MdofMatrices` | M, C, K input pointers | Frozen data class with `m`, `c`, `k` sequences for `newmark_mdof`. |
 | `ModalBasis` | Modal input pointers and n | Frozen data class with `omega2`, `phi`, `n`, `gamma` for `modal_time_history` and `modal_ground_frf`. |
 | `__version__` | `rm_dynamics_version` | Native library version string. |
+| `BACKEND` | none | `"pyo3"` when `pyrmathdynamics._native_pyo3` is in use, else `"ctypes"`. |
 | `ErrorKind` | `rm_dynamics_error_kind` | Integer enum: OK, INVALID_INPUT, UNSTABLE, NOT_POSITIVE_DEFINITE, NOT_CONVERGED, NULL_POINTER, PANIC, UNKNOWN_ERROR (0 through 7). |
 | `DynamicsError` | C status and error detail | Base native exception; copied fields described below. |
 | `InvalidInputError` | kind 1 | Also a `ValueError`; input validation failed. |

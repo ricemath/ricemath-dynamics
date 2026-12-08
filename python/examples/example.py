@@ -4,7 +4,7 @@
 
 import sys
 
-import ricemath_dynamics as dynamics
+import pyrmathdynamics as dynamics
 
 
 def error_line(error: dynamics.DynamicsError) -> None:

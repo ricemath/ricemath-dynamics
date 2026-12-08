@@ -1,6 +1,6 @@
 """Write tests/data/pulse_shapes.tsv and pulse_shapes_f32.tsv for the half-sine and triangular rows.
 
-Run: nice -n 10 /home/kevin/my_code/ricemath-oracles/bin/python -I tools/oracle/gen_pulse_shapes.py
+Run: nice -n 10 <oracle-venv>/bin/python -I tools/oracle/gen_pulse_shapes.py
 --date YYYY-MM-DD. Route O: the stated closed forms in mpmath at 60 digits. Route S: the mpmath
 Duhamel integral. Route X: scipy solve_ivp (rtol 1e-11). The modules formulas.py and mirror.py
 are read only.
