@@ -61,7 +61,7 @@ def signatures() -> dict[str, str]:
     """Return the signature text of each public function of this process's package."""
     return {
         name: str(inspect.signature(getattr(dynamics, name)))
-        for name in dynamics.__all__
+        for name in vars(dynamics)["__all__"]
         if inspect.isfunction(getattr(dynamics, name))
     }
 
@@ -81,7 +81,7 @@ def test_backend() -> None:
         require(Path(_native_pyo3.__file__).suffix in {".so", ".pyd"}, "compiled module")
         served = [
             n
-            for n in dynamics.__all__
+            for n in vars(dynamics)["__all__"]
             if callable(getattr(_native_pyo3, n, None))
             and not isinstance(getattr(_native_pyo3, n), type)
         ]
@@ -116,7 +116,7 @@ def test_switch_keeps_names_signatures_and_errors(tmp_path: Path) -> None:
     ).stdout
     found = json.loads(output)
     require(found["backend"] == "pyo3", "backend with the pyo3 module")
-    require(found["all"] == sorted(dynamics.__all__), "public names")
+    require(found["all"] == sorted(vars(dynamics)["__all__"]), "public names")
     require(found["signatures"] == signatures(), "signatures")
     require({"srss", "srss_f32", "free_response", "cqc"} <= set(found["pyo3"]), "pyo3 functions")
     require(found["errors"], "exception classes")
@@ -142,7 +142,8 @@ def test_stub_names() -> None:
         elif isinstance(node, ast.ImportFrom):
             names.update(alias.asname or alias.name for alias in node.names if alias.asname)
     public = {name for name in names if not name.startswith("_")} | {"__version__"} & names
-    require(public == set(dynamics.__all__), f"stub differs: {public ^ set(dynamics.__all__)}")
+    exported = set(vars(dynamics)["__all__"])
+    require(public == exported, f"stub differs: {public ^ exported}")
 
 
 def test_pyproject_maturin() -> None:
