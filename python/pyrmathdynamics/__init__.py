@@ -8,6 +8,7 @@ signatures and the exception classes are the same in both cases. ``BACKEND`` nam
 """
 
 import functools
+import importlib
 from collections.abc import Callable
 from types import ModuleType
 
@@ -16,7 +17,7 @@ from ._native import DECLARATIONS, ERRORS, LIB, DynamicsError, ErrorKind, Librar
 
 _pyo3: ModuleType | None
 try:
-    from . import _native_pyo3 as _pyo3
+    _pyo3 = importlib.import_module("._native_pyo3", __package__)
 except ImportError:
     _pyo3 = None
 

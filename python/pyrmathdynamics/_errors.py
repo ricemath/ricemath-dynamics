@@ -20,6 +20,3 @@ KINDS = {
 
 # The fields that every exception instance has, in the order they are set.
 FIELDS = ("status", "kind", "kind_name", "name", "reason", "position")
-
-# The optional numeric fields, by the bit of the C detail `set` mask that marks each one.
-OPTIONAL_FIELDS = ("expected", "found", "index", "expected_value", "found_value")

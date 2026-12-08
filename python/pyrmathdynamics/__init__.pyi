@@ -40,6 +40,7 @@ class ModalBasis:
     gamma: _I
 
 __version__: str
+ERRORS: dict[int, type[DynamicsError]]
 
 def free_response(sys: Sdof, u0: _F, v0: _F, t: _F) -> tuple[_F, _F, _F]: ...
 def central_difference(sys: Sdof, dt: _F, p: _I, init: _I, out: _O) -> None: ...
