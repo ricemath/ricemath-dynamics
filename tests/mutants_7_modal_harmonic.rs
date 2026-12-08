@@ -1,6 +1,6 @@
-//! Mutation row 7: the overflow branch of `cqc_correlation`.
+//! Mutation row 7: the overflow and underflow branch of `cqc_correlation`.
 //!
-//! The other eight mutants of this row are equivalent; see `docs/mutants/7-modal-harmonic.md`.
+//! The other six mutants of this row are equivalent; see `docs/mutants/7-modal-harmonic.md`.
 
 use ricemath_dynamics::cqc_correlation;
 
@@ -20,5 +20,16 @@ fn cqc_correlation_overflow_branch_stays_inside_exact_bounds() {
             rho <= reciprocal * (1.0 + 1.0e-12),
             "beta {beta:e}: {rho:e} above {reciprocal:e}"
         );
+    }
+}
+
+#[test]
+fn cqc_correlation_equal_frequencies_with_vanishing_damping_gives_no_other_value() {
+    // Given equal frequencies and a damping ratio whose square underflows to 0, when the
+    // coefficient is computed, then the call either reports an error or gives 1, the exact
+    // coefficient of equal frequencies. It never returns another number as a result.
+    let result = cqc_correlation(1.0_f64, 1.0e-200);
+    if let Ok(rho) = result {
+        assert_eq!(rho.to_bits(), 1.0_f64.to_bits(), "{rho:e}");
     }
 }
