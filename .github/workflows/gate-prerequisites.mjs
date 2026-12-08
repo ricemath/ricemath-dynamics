@@ -9,6 +9,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 
 const GATE = resolve("tools/gate.sh");
+const WHEELS = resolve(".github/workflows/wheels.yml");
 const TOOLS = [
   "c++", "cargo", "cc", "clang-tidy", "cppcheck", "g++", "gcc", "go", "gofumpt", "goimports",
   "golangci-lint", "nm", "node", "perl", "perlcritic", "perltidy", "podchecker", "prove",
@@ -71,6 +72,9 @@ function runGate(opts = {}) {
   if (opts.missingTool !== "python3") {
     stub(bin, "python3", opts.pythonBody ?? (opts.missingPython ? "exit 2" : "exit 0"));
   }
+  // The wheels.yml step of the gate reads this file with real python3.
+  mkdirSync(join(root, ".github", "workflows"), { recursive: true });
+  copyFileSync(WHEELS, join(root, ".github", "workflows", "wheels.yml"));
   if (opts.workflow !== undefined) {
     mkdirSync(join(root, ".github", "workflows"), { recursive: true });
     writeFileSync(join(root, ".github", "workflows", "ci.yml"), opts.workflow);

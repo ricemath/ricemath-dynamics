@@ -20,6 +20,9 @@ include = [
     "/PLAN.md", "/docs/validation-report.json", "/tools/lint/check_fn_docs.py",
     "/tools/lint/check_lints.py",
 ]
+# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+publish = false
+
 [lib]
 name = "ricemath_dynamics"
 

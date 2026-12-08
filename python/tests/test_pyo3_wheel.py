@@ -26,8 +26,8 @@ ROOT = Path(__file__).resolve().parents[2]
 PLATFORMS = (
     ("ubuntu-24.04", "x86_64"),
     ("ubuntu-24.04-arm", "aarch64"),
-    ("macos-13", "x86_64"),
-    ("macos-14", "arm64"),
+    ("macos-15-intel", "x86_64"),
+    ("macos-15", "arm64"),
     ("windows-2022", "AMD64"),
 )
 # Run in a child process on a copy of the package with the pyo3 module beside it.
@@ -161,13 +161,17 @@ def test_pyproject_maturin() -> None:
 def test_wheels_workflow() -> None:
     """Given wheels.yml, when read, then maturin-action builds the same platforms.
 
-    and nothing publishes or reads a secret.
+    and only a py-v tag publishes, by trusted publishing, with no secret.
     """
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text("utf-8")
     require("uses: PyO3/maturin-action@" in text, "maturin-action")
     require("cibuildwheel" not in text, "cibuildwheel is gone")
-    for word in ("secrets", "publish:", "pypi", "twine", "gh release", "command: upload"):
-        require(word not in text.lower().replace("publishes nothing", ""), word)
+    require('tags: ["py-v*"]' in text, "py-v tag trigger")
+    require("\n  publish:\n" in text, "publish job")
+    require("uses: pypa/gh-action-pypi-publish@" in text, "pypi publish action")
+    require(text.count("id-token: write") == 1, "id-token in one job only")
+    for word in ("secrets", "twine", "gh release", "command: upload"):
+        require(word not in text.lower(), word)
     for os_name, arch in PLATFORMS:
         require(f"- os: {os_name}\n            archs: {arch}\n" in text, f"{os_name} {arch}")
     require(text.count("- os: ") == len(PLATFORMS), "platform count")

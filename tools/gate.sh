@@ -45,6 +45,117 @@ for wf in .github/workflows/*.yml; do
   done < <(grep -E '^[[:space:]]*(-[[:space:]]+)?uses:' "$wf" || true)
 done
 
+step "wheels.yml: py-v* trigger, publish job with trusted publishing"
+python3 -I - <<'PY' || fail "wheels.yml: publish job check"
+# Plain text parse of .github/workflows/wheels.yml. Standard library only.
+import re
+import sys
+from pathlib import Path
+
+WF = Path(".github/workflows/wheels.yml")
+text = WF.read_text(encoding="utf-8")
+lines = text.splitlines()
+problems = []
+
+# Trigger: tags py-v* only, plus workflow_dispatch; no v* tag trigger.
+tags = [re.match(r'^\s+tags:\s*(.*)$', ln).group(1) for ln in lines if re.match(r'^\s+tags:', ln)]
+if tags != ['["py-v*"]']:
+    problems.append(f"trigger tags are not [\"py-v*\"]: {tags}")
+if not re.search(r'^  workflow_dispatch:\s*$', text, re.M):
+    problems.append("workflow_dispatch trigger is missing")
+
+# Split the jobs: a job key sits at two spaces of indent under "jobs:".
+jobs = {}
+current = None
+in_jobs = False
+for ln in lines:
+    if ln == "jobs:":
+        in_jobs = True
+        continue
+    if not in_jobs:
+        continue
+    m = re.match(r'^  ([A-Za-z0-9_-]+):\s*$', ln)
+    if m:
+        current = m.group(1)
+        jobs[current] = []
+    elif current is not None:
+        jobs[current].append(ln)
+build_jobs = [name for name in jobs if name != "publish"]
+if "publish" not in jobs:
+    problems.append("job publish is missing")
+else:
+    pub = "\n".join(jobs["publish"])
+    needs = re.search(r'^    needs:\s*(.*)$', pub, re.M)
+    if not needs or not needs.group(1).strip():
+        problems.append("job publish has no needs")
+    else:
+        needed = [n.strip() for n in re.sub(r'[\[\]]', '', needs.group(1)).split(",")]
+        for name in build_jobs:
+            if name not in needed:
+                problems.append(f"job publish does not need build job {name}")
+    if "startsWith(github.ref, 'refs/tags/py-v')" not in pub:
+        problems.append("job publish is not limited to refs/tags/py-v")
+    if not re.search(r'^      name: pypi\s*$', pub, re.M):
+        problems.append("job publish environment is not pypi")
+    if not re.search(r'^      url: https://pypi\.org/p/pyrmathdynamics\s*$', pub, re.M):
+        problems.append("job publish environment url is not https://pypi.org/p/pyrmathdynamics")
+    if "pypa/gh-action-pypi-publish@" not in pub or "packages-dir: dist" not in pub:
+        problems.append("job publish does not publish dist with pypa/gh-action-pypi-publish")
+    if "pyproject.toml" not in pub or "GITHUB_REF_NAME" not in pub:
+        problems.append("job publish has no version check against the tag")
+    if "wheels-*" not in pub:
+        problems.append("job publish does not download the wheels-* artifacts")
+
+# id-token: write only in the publish job.
+for name, body in jobs.items():
+    has = any("id-token: write" in ln for ln in body)
+    if has and name != "publish":
+        problems.append(f"job {name} has id-token: write")
+    if name == "publish" and not has:
+        problems.append("job publish has no id-token: write")
+
+# Every uses line is pinned to 40 hex characters.
+for ln in lines:
+    if re.match(r'^\s*(-\s+)?uses:', ln) and not re.search(r'@[0-9a-f]{40} # \S', ln):
+        problems.append(f"unpinned action: {ln.strip()}")
+
+if problems:
+    print("\n".join(problems), file=sys.stderr)
+    sys.exit(1)
+PY
+
+step "workflows: no retired macOS runner (macos-13, macos-14)"
+python3 -I - <<'PY' || fail "workflows: retired macOS runner"
+import re
+import sys
+from pathlib import Path
+
+# GitHub retired these runners. Use macos-15-intel (x86_64) and macos-15 (arm64).
+RETIRED = re.compile(r"\bmacos-1[34]\b")
+
+
+def retired_lines(name, text):
+    return [f"{name}:{n}: retired macOS runner (use macos-15-intel or macos-15)"
+            for n, line in enumerate(text.splitlines(), 1) if RETIRED.search(line)]
+
+
+# Self-test: the check fails on a retired runner and accepts the current ones.
+assert len(retired_lines("t.yml", "    runs-on: macos-13\n")) == 1
+assert len(retired_lines("t.yml", "    os: macos-14\n")) == 1
+assert retired_lines("t.yml", "os: macos-15-intel\nos: macos-15\nos: macos-latest\n") == []
+
+errors = []
+for path in sorted(Path(".github/workflows").glob("*.y*ml")):
+    errors += retired_lines(str(path), path.read_text(encoding="utf-8"))
+if errors:
+    print("\n".join(errors), file=sys.stderr)
+    sys.exit(1)
+PY
+
+step "version: python/pyproject.toml equals the root Cargo.toml"
+python3 -I tools/check_versions.py
+python3 -I tools/check_versions.py --self-test
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY' || fail "release files: CITATION.cff and .zenodo.json"
 # Release metadata: owner fields stay empty. Standard library only.
@@ -352,7 +463,7 @@ shopt -u nullglob
 [ "${#wheels[@]}" -eq 1 ] || fail "wheel: expected exactly one wheel, found ${#wheels[@]}"
 wheel_file=${wheels[0]}
 case "${wheel_file##*/}" in
-  pyrmathdynamics-0.1.0-cp311-abi3-linux_*.whl) ;;
+  pyrmathdynamics-0.1.1-cp311-abi3-linux_*.whl) ;;
   *) fail "wheel: unexpected name $wheel_file" ;;
 esac
 wheel_list=$(python3 -I -m zipfile -l "$wheel_file")
