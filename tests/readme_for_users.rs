@@ -27,7 +27,10 @@ fn install_example_and_citations_come_in_order() {
     let example = heading_at("## Example").expect("## Example");
     let citations = heading_at("## Citations and licence").expect("## Citations and licence");
     assert!(install < example, "Install comes before Example");
-    assert!(example < citations, "Example comes before Citations and licence");
+    assert!(
+        example < citations,
+        "Example comes before Citations and licence"
+    );
     assert!(README.contains("cargo add ricemath-dynamics"));
 }
 
@@ -36,7 +39,10 @@ fn install_example_and_citations_come_in_order() {
 fn introduction_comes_before_install() {
     let install = heading_at("## Install").expect("## Install");
     let intro = README.get(..install).unwrap_or_default();
-    assert!(intro.contains("calculates"), "the introduction says what the crate calculates");
+    assert!(
+        intro.contains("calculates"),
+        "the introduction says what the crate calculates"
+    );
 }
 
 // Given the README, when it is searched, then it has no text about the work on the repository.
@@ -81,6 +87,9 @@ fn other_languages_follow_the_example() {
         let section = section.get(heading.len()..).unwrap_or_default();
         let section = section.split("\n### ").next().unwrap_or_default();
         assert!(section.contains("Status: "), "{heading} has a status");
-        assert!(section.contains(&format!("]({doc})")), "{heading} links {doc}");
+        assert!(
+            section.contains(&format!("]({doc})")),
+            "{heading} links {doc}"
+        );
     }
 }
