@@ -17,7 +17,7 @@ from types import ModuleType
 import pyrmathdynamics as dynamics
 import pytest
 from pyrmathdynamics import _errors
-from pyrmathdynamics._native import Detail
+from pyrmathdynamics._native import ERRORS, Detail
 
 from .test_replay import require
 

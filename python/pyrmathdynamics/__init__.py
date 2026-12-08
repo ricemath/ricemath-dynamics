@@ -13,7 +13,14 @@ from collections.abc import Callable
 from types import ModuleType
 
 from ._functions import EXPORTS, MdofMatrices, ModalBasis, Sdof
-from ._native import DECLARATIONS, ERRORS, LIB, DynamicsError, ErrorKind, LibraryNotFoundError
+from ._native import (
+    DECLARATIONS,
+    ERRORS,
+    LIB,
+    DynamicsError,
+    ErrorKind,
+    LibraryNotFoundError,
+)
 
 _pyo3: ModuleType | None
 try:
