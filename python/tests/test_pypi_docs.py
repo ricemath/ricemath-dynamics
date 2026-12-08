@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 
+from .test_readme import README
 from .test_replay import require
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -78,14 +79,10 @@ def test_wheels_page() -> None:
 def test_links_to_the_pages() -> None:
     """Given pyproject.toml and the README, when read, then both link the three pages."""
     urls = tomllib.loads(read("python/pyproject.toml"))["project"]["urls"]
-    expected = dict(PAGES)
-    if (ROOT / "CHANGELOG.md").is_file():
-        expected["Changelog"] = "CHANGELOG.md"
-    for key, name in expected.items():
+    for key, name in (PAGES | {"Changelog": "CHANGELOG.md"}).items():
         require(urls.get(key) == BASE + name, f"Wrong link {key}: {urls.get(key)}")
-    readme = read("python/README.md")
     for name in PAGES.values():
-        require(f"]({BASE}{name})" in readme, f"README does not link {name}")
+        require(f"]({BASE}{name})" in README, f"README does not link {name}")
 
 
 @pytest.mark.parametrize("name", [PAGES["Install"], PAGES["Python notes"]])
@@ -94,14 +91,5 @@ def test_python_blocks_run(name: str) -> None:
     blocks = re.findall(r"^```python\n(.*?)^```$", read(name), re.MULTILINE | re.DOTALL)
     require(blocks, f"{name}: no Python block")
     for block in blocks:
-        if block.startswith("# not run\n"):
-            continue
-        result = subprocess.run(
-            [sys.executable, "-"],
-            input=block,
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=20,
-        )
-        require(result.returncode == 0, f"{name}: {block}\n{result.stderr}")
+        if not block.startswith("# not run\n"):
+            subprocess.run([sys.executable, "-"], input=block, check=True, text=True, timeout=20)
