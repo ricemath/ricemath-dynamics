@@ -1,6 +1,6 @@
 """Write tests/data/energy.tsv and energy_f32.tsv for the energy history and spectrum row.
 
-Run: nice -n 10 /home/kevin/my_code/ricemath-oracles/bin/python -I tools/oracle/gen_energy.py
+Run: nice -n 10 <oracle-venv>/bin/python -I tools/oracle/gen_energy.py
 --date YYYY-MM-DD. The modules formulas.py and gen_modal_history.py and the file
 tests/fixtures/records.tsv are read only. Route O is the exact step of formulas.py and the
 trapezoid sums in mpmath at 60 digits; route X is scipy solve_ivp and cumulative_trapezoid.
