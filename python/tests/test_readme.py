@@ -17,7 +17,7 @@ README = (PACKAGE / "README.md").read_text(encoding="utf-8")
 def test_example_prints_the_documented_output() -> None:
     """Given the README, when its first Python block runs, then stdout equals the next block."""
     match = re.search(
-        r"^```python\n(.*?)^```$.*?^```text\n(.*?)^```$", README, re.MULTILINE | re.DOTALL
+        r"^```python\n(.*?)^```$.*?^```text\n(.*?)^```$", README, re.MULTILINE | re.DOTALL,
     )
     if match is None:
         message = "README.md needs a python block and then a text block"
