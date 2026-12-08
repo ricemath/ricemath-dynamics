@@ -2,24 +2,24 @@
 
 ## Status
 
-The Python package is `pyrmdynamics` (folder `python/pyrmdynamics/`). It is built as
+The Python package is `pyrmathdynamics` (folder `python/pyrmathdynamics/`). It is built as
 a platform wheel (`py3-none-<platform>`) that holds the C library of `capi/` in
-`pyrmdynamics/_lib/`; it does not compile Rust at import time. The package has no
+`pyrmathdynamics/_lib/`; it does not compile Rust at import time. The package has no
 third-party runtime dependency.
 
-The wheel uses the compiled pyo3 module `pyrmdynamics._native_pyo3` (abi3, built by
-maturin from `python/pyo3/`). `import pyrmdynamics` uses that module when it is present,
+The wheel uses the compiled pyo3 module `pyrmathdynamics._native_pyo3` (abi3, built by
+maturin from `python/pyo3/`). `import pyrmathdynamics` uses that module when it is present,
 else the ctypes layer; the public names, signatures and exception classes are the same in
-both cases, and `pyrmdynamics.BACKEND` is `"pyo3"` or `"ctypes"`.
+both cases, and `pyrmathdynamics.BACKEND` is `"pyo3"` or `"ctypes"`.
 
 ## Install
 
 ```sh
-pip install pyrmdynamics
+pip install pyrmathdynamics
 ```
 
 ```python
-import pyrmdynamics
+import pyrmathdynamics
 ```
 
 To build the wheel from this checkout (cargo and maturin are required):
@@ -66,7 +66,7 @@ Use the matching platform's library. A missing or unloadable library raises
 
 ## API
 
-Import with `import pyrmdynamics as dynamics`. Unsuffixed numerical functions
+Import with `import pyrmathdynamics as dynamics`. Unsuffixed numerical functions
 use f64. Each `_f32` function rounds inputs and computes in f32, then returns Python
 floats representing the f32 values exactly. The C column below omits the common
 `rm_dynamics_` prefix. C functions have the same precision suffix, except the
@@ -132,7 +132,7 @@ The remaining public names describe data, errors and the library version:
 | `MdofMatrices` | M, C, K input pointers | Frozen data class with `m`, `c`, `k` sequences for `newmark_mdof`. |
 | `ModalBasis` | Modal input pointers and n | Frozen data class with `omega2`, `phi`, `n`, `gamma` for `modal_time_history` and `modal_ground_frf`. |
 | `__version__` | `rm_dynamics_version` | Native library version string. |
-| `BACKEND` | none | `"pyo3"` when `pyrmdynamics._native_pyo3` is in use, else `"ctypes"`. |
+| `BACKEND` | none | `"pyo3"` when `pyrmathdynamics._native_pyo3` is in use, else `"ctypes"`. |
 | `ErrorKind` | `rm_dynamics_error_kind` | Integer enum: OK, INVALID_INPUT, UNSTABLE, NOT_POSITIVE_DEFINITE, NOT_CONVERGED, NULL_POINTER, PANIC, UNKNOWN_ERROR (0 through 7). |
 | `DynamicsError` | C status and error detail | Base native exception; copied fields described below. |
 | `InvalidInputError` | kind 1 | Also a `ValueError`; input validation failed. |

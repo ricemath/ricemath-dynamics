@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pyrmdynamics as dynamics
+import pyrmathdynamics as dynamics
 
 from .test_replay import require
 

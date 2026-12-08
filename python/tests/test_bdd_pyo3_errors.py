@@ -14,10 +14,10 @@ from collections.abc import Callable
 from pathlib import Path
 from types import ModuleType
 
-import pyrmdynamics as dynamics
+import pyrmathdynamics as dynamics
 import pytest
-from pyrmdynamics import _errors
-from pyrmdynamics._native import Detail
+from pyrmathdynamics import _errors
+from pyrmathdynamics._native import Detail
 
 from .test_replay import require
 
@@ -26,16 +26,16 @@ ROOT = Path(__file__).resolve().parents[2]
 
 @pytest.fixture(scope="module")
 def native(tmp_path_factory: pytest.TempPathFactory) -> ModuleType:
-    """Import the built pyo3 module as pyrmdynamics._native_pyo3 (development mode)."""
+    """Import the built pyo3 module as pyrmathdynamics._native_pyo3 (development mode)."""
     built = os.environ.get("RICEMATH_DYNAMICS_PYO3")
     if not built:
         pytest.fail("RICEMATH_DYNAMICS_PYO3 names no built pyo3 module")
-    folder = tmp_path_factory.mktemp("pyo3") / "pyrmdynamics"
+    folder = tmp_path_factory.mktemp("pyo3") / "pyrmathdynamics"
     folder.mkdir()
     shutil.copy(built, folder / "_native_pyo3.abi3.so")
     dynamics.__path__.append(str(folder))
     try:
-        return importlib.import_module("pyrmdynamics._native_pyo3")
+        return importlib.import_module("pyrmathdynamics._native_pyo3")
     finally:
         dynamics.__path__.remove(str(folder))
 
@@ -102,23 +102,23 @@ def test_pyo3_manifest() -> None:
 def test_pyo3_module_imports(native: ModuleType) -> None:
     """Scenario 'pyo3 module imports'.
 
-    Given the pyo3 module built in development mode, when pyrmdynamics._native_pyo3 is
+    Given the pyo3 module built in development mode, when pyrmathdynamics._native_pyo3 is
     imported, then the import succeeds.
     """
     require(
-        native.__name__ == "pyrmdynamics._native_pyo3",
-        'native.__name__ == "pyrmdynamics._native_pyo3"',
+        native.__name__ == "pyrmathdynamics._native_pyo3",
+        'native.__name__ == "pyrmathdynamics._native_pyo3"',
     )
     require(
-        importlib.import_module("pyrmdynamics._native_pyo3") is native,
-        'importlib.import_module("pyrmdynamics._native_pyo3") is native',
+        importlib.import_module("pyrmathdynamics._native_pyo3") is native,
+        'importlib.import_module("pyrmathdynamics._native_pyo3") is native',
     )
 
 
 def test_exception_classes_match(native: ModuleType) -> None:
     """Scenario 'exception classes match'.
 
-    Given python/pyrmdynamics/_errors.py and the pyo3 module, when each exception class is
+    Given python/pyrmathdynamics/_errors.py and the pyo3 module, when each exception class is
     compared, then the name, base classes, field names and status number are the same.
     """
     name, bases = _errors.BASE

@@ -1,6 +1,6 @@
-# Platform wheel of the Python package pyrmdynamics, built by maturin: the compiled pyo3 module
-# pyrmdynamics._native_pyo3 (python/pyo3, abi3) and the ctypes layer. The build copies the C
-# library of capi/ to pyrmdynamics/_lib/ first (tools/gate.sh, .github/workflows/wheels.yml);
+# Platform wheel of the Python package pyrmathdynamics, built by maturin: the compiled pyo3 module
+# pyrmathdynamics._native_pyo3 (python/pyo3, abi3) and the ctypes layer. The build copies the C
+# library of capi/ to pyrmathdynamics/_lib/ first (tools/gate.sh, .github/workflows/wheels.yml);
 # the ctypes layer serves the functions that the pyo3 module does not have.
 # The SPDX string in `license` needs PEP 639 support (maturin 1.9 or later).
 [build-system]
@@ -8,7 +8,7 @@ requires = ["maturin>=1.9,<2"]
 build-backend = "maturin"
 
 [project]
-name = "pyrmdynamics"
+name = "pyrmathdynamics"
 version = "0.1.0"
 description = "Linear structural dynamics (SDOF, Newmark-beta, response spectra, modal analysis) in f64 and f32 through the ricemath-dynamics C library."
 readme = "README.md"
@@ -34,10 +34,10 @@ Repository = "https://github.com/ricemath/ricemath-dynamics-rust"
 
 [tool.maturin]
 bindings = "pyo3"
-module-name = "pyrmdynamics._native_pyo3"
+module-name = "pyrmathdynamics._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
-python-packages = ["pyrmdynamics"]
+python-packages = ["pyrmathdynamics"]
 features = ["pyo3/abi3-py311"]
-include = [{ path = "pyrmdynamics/_lib/*", format = "wheel" }]
-exclude = ["pyrmdynamics/__pycache__/**"]
+include = [{ path = "pyrmathdynamics/_lib/*", format = "wheel" }]
+exclude = ["pyrmathdynamics/__pycache__/**"]

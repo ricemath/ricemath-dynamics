@@ -1,7 +1,7 @@
 # Copyright (C) 2026 Kevin J. Rice
 """Structural dynamics through the compiled pyo3 module, else the ctypes layer.
 
-When ``pyrmdynamics._native_pyo3`` is present (the wheel), each public function that it has
+When ``pyrmathdynamics._native_pyo3`` is present (the wheel), each public function that it has
 is the pyo3 function; the other functions stay on the ctypes layer over the bundled C library.
 Without the pyo3 module, every function is the ctypes function. The public names, the
 signatures and the exception classes are the same in both cases. ``BACKEND`` names the case.

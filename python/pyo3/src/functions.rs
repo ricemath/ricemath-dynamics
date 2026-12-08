@@ -1,4 +1,4 @@
-//! The public functions of the ctypes package (`python/pyrmdynamics/_functions.py`), grouped by
+//! The public functions of the ctypes package (`python/pyrmathdynamics/_functions.py`), grouped by
 //! the source module of the crate. Each function has the name and the parameter names of the
 //! ctypes function, an f64 form and an f32 form (name suffix `_f32`). A slice argument is read
 //! through the Python buffer protocol when its item format is the item format of the form, and

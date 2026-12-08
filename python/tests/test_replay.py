@@ -11,9 +11,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from unittest.mock import patch
 
-import pyrmdynamics as dynamics
+import pyrmathdynamics as dynamics
 import pytest
-from pyrmdynamics._functions import EXPORTS
+from pyrmathdynamics._functions import EXPORTS
 
 FIELD_COUNT = 8
 HEX_WIDTH = 16

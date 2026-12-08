@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Kevin J. Rice
-"""The import switch of pyrmdynamics, the maturin wheel configuration, the workflow and the docs.
+"""The import switch of pyrmathdynamics, the maturin wheel configuration, the workflow and the docs.
 
 Plain pytest (this project has no pytest-bdd). Each test states its Given / When / Then in its
 docstring. RICEMATH_DYNAMICS_BACKEND names the backend that the run expects (the gate sets
@@ -17,7 +17,7 @@ import sys
 import tomllib
 from pathlib import Path
 
-import pyrmdynamics as dynamics
+import pyrmathdynamics as dynamics
 import pytest
 
 from .test_replay import require
@@ -32,8 +32,8 @@ PLATFORMS = (
 )
 # Run in a child process on a copy of the package with the pyo3 module beside it.
 PROBE = """
-import inspect, json, pyrmdynamics as d
-from pyrmdynamics import _native_pyo3 as n
+import inspect, json, pyrmathdynamics as d
+from pyrmathdynamics import _native_pyo3 as n
 errors = all(n.ERRORS[k] is d.ERRORS[k] for k in d.ERRORS) and n.DynamicsError is d.DynamicsError
 try:
     d.srss([])
@@ -67,16 +67,16 @@ def signatures() -> dict[str, str]:
 
 
 def test_backend() -> None:
-    """Given RICEMATH_DYNAMICS_BACKEND, when pyrmdynamics is imported, then it uses that backend.
+    """Given RICEMATH_DYNAMICS_BACKEND, when pyrmathdynamics is imported, then it uses that backend.
 
-    For "pyo3" the compiled module pyrmdynamics._native_pyo3 serves each function it has.
+    For "pyo3" the compiled module pyrmathdynamics._native_pyo3 serves each function it has.
     """
     expected = os.environ.get("RICEMATH_DYNAMICS_BACKEND")
     if expected is None:
         pytest.fail("RICEMATH_DYNAMICS_BACKEND names no expected backend")
     require(expected == dynamics.BACKEND, f"backend {dynamics.BACKEND}, expected {expected}")
     if expected == "pyo3":
-        _native_pyo3 = importlib.import_module("pyrmdynamics._native_pyo3")
+        _native_pyo3 = importlib.import_module("pyrmathdynamics._native_pyo3")
 
         require(Path(_native_pyo3.__file__).suffix in {".so", ".pyd"}, "compiled module")
         served = [
@@ -100,8 +100,8 @@ def test_switch_keeps_names_signatures_and_errors(tmp_path: Path) -> None:
     if not built:
         pytest.fail("RICEMATH_DYNAMICS_PYO3 names no built pyo3 module")
     require(dynamics.BACKEND == "ctypes", "the source tree has no pyo3 module")
-    package = tmp_path / "pyrmdynamics"
-    shutil.copytree(ROOT / "python" / "pyrmdynamics", package)
+    package = tmp_path / "pyrmathdynamics"
+    shutil.copytree(ROOT / "python" / "pyrmathdynamics", package)
     shutil.copy(built, package / "_native_pyo3.abi3.so")
     environment = dict(os.environ, PYTHONPATH=str(tmp_path))
     (tmp_path / "probe.py").write_text(PROBE, "utf-8")
@@ -130,7 +130,7 @@ def test_switch_keeps_names_signatures_and_errors(tmp_path: Path) -> None:
 
 def test_stub_names() -> None:
     """Given __init__.pyi, when its public names are read, then they equal __all__."""
-    tree = ast.parse((ROOT / "python" / "pyrmdynamics" / "__init__.pyi").read_text("utf-8"))
+    tree = ast.parse((ROOT / "python" / "pyrmathdynamics" / "__init__.pyi").read_text("utf-8"))
     names: set[str] = set()
     for node in tree.body:
         if isinstance(node, (ast.FunctionDef, ast.ClassDef)):
@@ -151,7 +151,7 @@ def test_pyproject_maturin() -> None:
     require(data["build-system"]["build-backend"] == "maturin", "build backend")
     maturin = data["tool"]["maturin"]
     require(maturin["bindings"] == "pyo3", "bindings")
-    require(maturin["module-name"] == "pyrmdynamics._native_pyo3", "module-name")
+    require(maturin["module-name"] == "pyrmathdynamics._native_pyo3", "module-name")
     require("pyo3/abi3-py311" in maturin["features"], "abi3 feature")
     manifest = (ROOT / "python" / "pyo3" / "Cargo.toml").read_text("utf-8")
     require('"abi3-py311"' in manifest, "abi3 in the pyo3 manifest")
@@ -175,5 +175,5 @@ def test_wheels_workflow() -> None:
 def test_docs() -> None:
     """Given docs/python.md, when read, then it names the compiled module and the overhead."""
     text = (ROOT / "docs" / "python.md").read_text("utf-8")
-    require("wheel uses the compiled pyo3 module `pyrmdynamics._native_pyo3`" in text, "wheel")
+    require("wheel uses the compiled pyo3 module `pyrmathdynamics._native_pyo3`" in text, "wheel")
     require("Call overhead: ctypes and pyo3" in text, "overhead note")
