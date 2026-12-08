@@ -22,3 +22,4 @@ The PyPI project `pyrmathdynamics` must have a trusted publisher with these fiel
    with `pyrmathdynamics-`, then uploads the wheels to PyPI.
 
 A tag `v*` is the Rust release and does not start this workflow.
+The gate also fails when a file under `.github/workflows/` names a macOS runner that GitHub retired.
