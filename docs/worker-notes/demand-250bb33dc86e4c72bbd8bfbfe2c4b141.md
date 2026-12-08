@@ -6,3 +6,4 @@ list equivalent ones in docs/mutants/6-modal-harmonic.md; keep gate green. Tests
 - Next: search by hand-mutation for a newmark_bilinear boundary input where `>=` changes bits.
 - Killed newmark >= mutant with a searched boundary test (verified by hand mutation). Running cargo mutants now.
 - Wrote docs/mutants/6-modal-harmonic.md (1 killed, 5 equivalent, 4 code-wrong in cqc overflow branch). Waiting for cargo mutants, then gate.
+- 2026-12-08T09:51:16Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: docs/mutants/6-modal-harmonic.md, docs/worker-notes/demand-250bb33dc86e4c72bbd8bfbfe2c4b141.md, tests/mutants_6_modal_harmonic.rs.
