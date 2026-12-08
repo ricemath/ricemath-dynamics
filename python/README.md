@@ -45,7 +45,9 @@ print(f"srss: {dynamics.srss([3.0, 4.0]):.6g}")
 The example prints this output:
 
 ```text
-OUTPUT
+free: u=-0.00333249 m, v=-0.164947 m/s, a=1.66289 m/s2
+spectrum: SD=0.000329124 m, PSV=0.0041359 m/s, PSA=0.0519732 m/s2
+srss: 5
 ```
 
 ## What you can calculate
@@ -95,7 +97,7 @@ Argument checks in Python can raise `TypeError`, `ValueError` or `OverflowError`
 You can give Python `float` or `int` values for real numbers.
 Counts, for example `n` and `cycles`, must be `int` values.
 Give arrays as flat sequences, for example lists.
-A function writes its result arrays into the lists that you supply.
+Some functions write their results into lists that you supply. Other functions return the results.
 The `_f32` functions round the inputs to f32 and calculate in f32.
 They return Python floats that hold the f32 values exactly.
 
