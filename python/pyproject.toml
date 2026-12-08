@@ -10,7 +10,7 @@ build-backend = "maturin"
 [project]
 name = "pyrmathdynamics"
 version = "0.1.0"
-description = "Linear structural dynamics (SDOF, Newmark-beta, response spectra, modal analysis) in f64 and f32 through the ricemath-dynamics C library."
+description = "Linear structural dynamics in Python: SDOF vibration, Newmark-beta, response spectra and modal analysis."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
@@ -30,7 +30,10 @@ classifiers = [
 ]
 
 [project.urls]
+Homepage = "https://github.com/ricemath/ricemath-dynamics"
+Documentation = "https://github.com/ricemath/ricemath-dynamics/blob/main/docs/python.md"
 Repository = "https://github.com/ricemath/ricemath-dynamics-rust"
+Issues = "https://github.com/ricemath/ricemath-dynamics/issues"
 
 [tool.maturin]
 bindings = "pyo3"

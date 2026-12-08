@@ -3,7 +3,7 @@
 ## Status
 
 The Python package is `pyrmathdynamics` (folder `python/pyrmathdynamics/`). It is built as
-a platform wheel (`py3-none-<platform>`) that holds the C library of `capi/` in
+a platform wheel (`cp311-abi3-<platform>`) that holds the C library of `capi/` in
 `pyrmathdynamics/_lib/`; it does not compile Rust at import time. The package has no
 third-party runtime dependency.
 
@@ -22,15 +22,37 @@ pip install pyrmathdynamics
 import pyrmathdynamics
 ```
 
-To build the wheel from this checkout (cargo and maturin are required):
+The package needs Python 3.11 or later.
+Wheels are built for these platforms:
+
+- Linux x86_64 and aarch64 (`manylinux_2_28`).
+- macOS x86_64 and arm64 (macOS 11.0 or later).
+- Windows x86_64 (AMD64).
+
+### Build from source
+
+You need Python 3.11 or later, cargo and maturin 1.9 or later.
+Run these commands from the repository root on Linux.
+
+1. Build the C library.
+2. Copy the C library into the package.
+3. Build the wheel.
+4. Install the wheel.
 
 ```sh
-cd python && maturin build --release -o ../target/wheels
+cargo build --locked --release -p ricemath-dynamics-capi
+mkdir -p python/pyrmathdynamics/_lib
+cp target/release/libricemath_dynamics_capi.so python/pyrmathdynamics/_lib/
+(cd python && maturin build --release -o ../target/wheels)
+pip install target/wheels/pyrmathdynamics-*.whl
 ```
+
+On macOS, copy `libricemath_dynamics_capi.dylib` in step 2.
+On Windows, copy `ricemath_dynamics_capi.dll` in step 2.
 
 ### Call overhead: ctypes and pyo3
 
-One `srss([3.0, 4.0])` call, best of three runs of 200000 calls on the gate machine
+One `srss([3.0, 4.0])` call, best of three runs of 200000 calls
 (Linux x86_64, CPython 3, release build): ctypes layer about 23 µs, pyo3 module about
 0.8 µs. The arithmetic is the same Rust code; the difference is argument marshalling and
 the error detail copy of the ctypes layer. Large arrays reduce the share of this overhead.
