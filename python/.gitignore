@@ -1,4 +1,4 @@
 # Output of an in-tree wheel build, and the C library that the build copies into the package.
 build/
 *.egg-info/
-pyrmdynamics/_lib/
+pyrmathdynamics/_lib/

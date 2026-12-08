@@ -1,9 +1,9 @@
-//! The Python extension module `pyrmdynamics._native_pyo3` over the crate `ricemath-dynamics`.
+//! The Python extension module `pyrmathdynamics._native_pyo3` over the crate `ricemath-dynamics`.
 //!
 //! It holds the exception classes and, in the module `functions`, the public functions of the
 //! ctypes package. The exception classes have the names, base classes, fields and status
-//! numbers of the classes of the ctypes layer (`python/pyrmdynamics/_native.py`, described in
-//! `python/pyrmdynamics/_errors.py`), and a core error raises the class that the ctypes layer
+//! numbers of the classes of the ctypes layer (`python/pyrmathdynamics/_native.py`, described in
+//! `python/pyrmathdynamics/_errors.py`), and a core error raises the class that the ctypes layer
 //! raises for the same C status.
 
 mod functions;
@@ -147,7 +147,7 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let builtins = py.import("builtins")?;
     let make_type = builtins.getattr("type")?;
     let namespace = PyDict::new(py);
-    namespace.set_item("__module__", "pyrmdynamics")?;
+    namespace.set_item("__module__", "pyrmathdynamics")?;
     namespace.set_item(
         "__doc__",
         "A native failure with copied, call-local diagnostic fields.",
@@ -161,7 +161,7 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let errors = PyDict::new(py);
     for (kind, (name, _, parent)) in (1_i32..).zip(KINDS) {
         let namespace = PyDict::new(py);
-        namespace.set_item("__module__", "pyrmdynamics")?;
+        namespace.set_item("__module__", "pyrmathdynamics")?;
         namespace.set_item("__doc__", format!("Native {name} failure."))?;
         let bases = (&base, builtins.getattr(parent)?);
         let class = make_type.call1((name, bases, namespace))?;

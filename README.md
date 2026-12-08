@@ -146,7 +146,7 @@ These are fixture measurements, not accuracy guarantees for every input; the rep
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python (package `pyrmdynamics`).
+The repository of this crate also contains a binding over the C library for Python (package `pyrmathdynamics`).
 Status: complete, not yet published.
 See [docs/python.md](docs/python.md).
 

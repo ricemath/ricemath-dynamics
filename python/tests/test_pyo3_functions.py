@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Kevin J. Rice
-"""The public functions of pyrmdynamics._native_pyo3 against the ctypes layer.
+"""The public functions of pyrmathdynamics._native_pyo3 against the ctypes layer.
 
 Plain pytest (this project has no pytest-bdd). The gate builds the pyo3 module and gives its
 path in RICEMATH_DYNAMICS_PYO3. Each test states its Given / When / Then in its docstring.
@@ -13,7 +13,7 @@ from collections.abc import Callable
 from pathlib import Path
 from types import ModuleType
 
-import pyrmdynamics as dynamics
+import pyrmathdynamics as dynamics
 import pytest
 
 from . import test_bdd_pyo3_errors

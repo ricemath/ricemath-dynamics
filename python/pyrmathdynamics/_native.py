@@ -188,7 +188,7 @@ for kind, name in enumerate(
     ERRORS[kind] = type(
         name,
         (DynamicsError, ValueError if kind in (1, 5) else ArithmeticError),
-        {"__module__": "pyrmdynamics", "__doc__": f"Native {name} failure."},
+        {"__module__": "pyrmathdynamics", "__doc__": f"Native {name} failure."},
     )
 globals().update({error.__name__: error for error in ERRORS.values()})
 

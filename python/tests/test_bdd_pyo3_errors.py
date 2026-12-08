@@ -14,10 +14,10 @@ from collections.abc import Callable
 from pathlib import Path
 from types import ModuleType
 
-import pyrmdynamics as dynamics
+import pyrmathdynamics as dynamics
 import pytest
-from pyrmdynamics import _errors
-from pyrmdynamics._native import Detail
+from pyrmathdynamics import _errors
+from pyrmathdynamics._native import ERRORS, Detail
 
 from .test_replay import require
 
@@ -26,16 +26,16 @@ ROOT = Path(__file__).resolve().parents[2]
 
 @pytest.fixture(scope="module")
 def native(tmp_path_factory: pytest.TempPathFactory) -> ModuleType:
-    """Import the built pyo3 module as pyrmdynamics._native_pyo3 (development mode)."""
+    """Import the built pyo3 module as pyrmathdynamics._native_pyo3 (development mode)."""
     built = os.environ.get("RICEMATH_DYNAMICS_PYO3")
     if not built:
         pytest.fail("RICEMATH_DYNAMICS_PYO3 names no built pyo3 module")
-    folder = tmp_path_factory.mktemp("pyo3") / "pyrmdynamics"
+    folder = tmp_path_factory.mktemp("pyo3") / "pyrmathdynamics"
     folder.mkdir()
     shutil.copy(built, folder / "_native_pyo3.abi3.so")
     dynamics.__path__.append(str(folder))
     try:
-        return importlib.import_module("pyrmdynamics._native_pyo3")
+        return importlib.import_module("pyrmathdynamics._native_pyo3")
     finally:
         dynamics.__path__.remove(str(folder))
 
@@ -102,23 +102,23 @@ def test_pyo3_manifest() -> None:
 def test_pyo3_module_imports(native: ModuleType) -> None:
     """Scenario 'pyo3 module imports'.
 
-    Given the pyo3 module built in development mode, when pyrmdynamics._native_pyo3 is
+    Given the pyo3 module built in development mode, when pyrmathdynamics._native_pyo3 is
     imported, then the import succeeds.
     """
     require(
-        native.__name__ == "pyrmdynamics._native_pyo3",
-        'native.__name__ == "pyrmdynamics._native_pyo3"',
+        native.__name__ == "pyrmathdynamics._native_pyo3",
+        'native.__name__ == "pyrmathdynamics._native_pyo3"',
     )
     require(
-        importlib.import_module("pyrmdynamics._native_pyo3") is native,
-        'importlib.import_module("pyrmdynamics._native_pyo3") is native',
+        importlib.import_module("pyrmathdynamics._native_pyo3") is native,
+        'importlib.import_module("pyrmathdynamics._native_pyo3") is native',
     )
 
 
 def test_exception_classes_match(native: ModuleType) -> None:
     """Scenario 'exception classes match'.
 
-    Given python/pyrmdynamics/_errors.py and the pyo3 module, when each exception class is
+    Given python/pyrmathdynamics/_errors.py and the pyo3 module, when each exception class is
     compared, then the name, base classes, field names and status number are the same.
     """
     name, bases = _errors.BASE
@@ -128,11 +128,11 @@ def test_exception_classes_match(native: ModuleType) -> None:
         "tuple(base.__name__ for base in native.DynamicsError.__bases__) == bases",
     )
     require(
-        sorted(native.ERRORS) == sorted(_errors.KINDS) == sorted(dynamics.ERRORS),
-        "sorted(native.ERRORS) == sorted(_errors.KINDS) == sorted(dynamics.ERRORS)",
+        sorted(native.ERRORS) == sorted(_errors.KINDS) == sorted(ERRORS),
+        "sorted(native.ERRORS) == sorted(_errors.KINDS) == sorted(ERRORS)",
     )
     for status, (name, bases) in _errors.KINDS.items():
-        for table in (native.ERRORS, dynamics.ERRORS):
+        for table in (native.ERRORS, ERRORS):
             require(table[status].__name__ == name, "table[status].__name__ == name")
             require(
                 tuple(base.__name__ for base in table[status].__bases__) == bases,
@@ -143,7 +143,7 @@ def test_exception_classes_match(native: ModuleType) -> None:
             "getattr(native, name) is native.ERRORS[status]",
         )
         error = caught(native.raise_status, status, "", "")
-        reference = dynamics.ERRORS[status](status, Detail())
+        reference = ERRORS[status](status, Detail())
         require(
             tuple(vars(error)) == tuple(vars(reference)) == _errors.FIELDS,
             "tuple(vars(error)) == tuple(vars(reference)) == _errors.FIELDS",
@@ -157,10 +157,10 @@ def test_status_raises_ctypes_class(native: ModuleType) -> None:
     raises the error for that status, then the raised class is the same class name with the same
     status number and message.
     """
-    statuses = [*dynamics.ERRORS, 1 + (3 << 8), 5 + (2 << 8), 99]
+    statuses = [*ERRORS, 1 + (3 << 8), 5 + (2 << 8), 99]
     for status in statuses:
         detail = Detail(field=b"omega", reason=b"must be finite")
-        reference = dynamics.ERRORS.get(status & 255, dynamics.ERRORS[7])(status, detail)
+        reference = ERRORS.get(status & 255, ERRORS[7])(status, detail)
         error = caught(native.raise_status, status, "omega", "must be finite")
         require(
             type(error).__name__ == type(reference).__name__,
@@ -187,7 +187,7 @@ def test_core_error_raises_ctypes_class(native: ModuleType) -> None:
         (caught(native.raise_core, 4, 0.0, 9), 4, Detail(set=2, found=9)),
     ]
     for error, status, detail in cases:
-        reference = dynamics.ERRORS[status](status, detail)
+        reference = ERRORS[status](status, detail)
         require(
             type(error).__name__ == type(reference).__name__,
             "type(error).__name__ == type(reference).__name__",

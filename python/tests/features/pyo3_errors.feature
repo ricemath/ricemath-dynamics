@@ -15,11 +15,11 @@ Feature: pyo3 package and exception classes
 
   Scenario: pyo3 module imports
     Given the pyo3 module built in development mode
-    When pyrmdynamics._native_pyo3 is imported
+    When pyrmathdynamics._native_pyo3 is imported
     Then the import succeeds
 
   Scenario: exception classes match
-    Given python/pyrmdynamics/_errors.py and the pyo3 module
+    Given python/pyrmathdynamics/_errors.py and the pyo3 module
     When each exception class is compared
     Then the name, base classes, field names and status number are the same
 

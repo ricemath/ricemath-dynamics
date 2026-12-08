@@ -315,10 +315,17 @@ awk '/^<!-- expected output of wasm\/js\/example.mjs -->$/ {marker=1; next}
 test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
 
+step "Python: package name prefix is pyrmath"
+# The old prefix is written in two parts so that this file does not name it.
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  fail "old Python name prefix: rename to pyrmath"
+fi
 step "Python package: lint and format"
 ruff check --config tools/lint/ruff.toml --select ALL python
 ruff format --config tools/lint/ruff.toml --check python
-step "Python pyo3 package: format, clippy with the copied lints, build of pyrmdynamics._native_pyo3"
+step "Python pyo3 package: format, clippy with the copied lints, build of pyrmathdynamics._native_pyo3"
 # Own workspace (excluded by the root [workspace]); never skipped: cargo is a required tool.
 cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 cargo clippy --offline --locked $J --all-targets --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 -- -D warnings
@@ -330,29 +337,29 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-dynamics-wasm --example fixture_results > target/python/fixture_results.tsv
 RICEMATH_DYNAMICS_BACKEND=ctypes PYTHONPATH=python RICEMATH_DYNAMICS_LIB="$PWD/target/release/libricemath_dynamics_capi.so" RICEMATH_DYNAMICS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q python/tests
 
-step "Python: maturin wheel build, install and replay through pyrmdynamics._native_pyo3"
+step "Python: maturin wheel build, install and replay through pyrmathdynamics._native_pyo3"
 # Never skipped: maturin is required. The wheel holds the pyo3 module and the ctypes layer with
-# the C library (pyrmdynamics/_lib/, copied here and removed after the build).
+# the C library (pyrmathdynamics/_lib/, copied here and removed after the build).
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
-rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmdynamics/_lib
-mkdir -p python/pyrmdynamics/_lib
-cp target/release/libricemath_dynamics_capi.so python/pyrmdynamics/_lib/
+rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmathdynamics/_lib
+mkdir -p python/pyrmathdynamics/_lib
+cp target/release/libricemath_dynamics_capi.so python/pyrmathdynamics/_lib/
 (cd python && maturin build --quiet --release --offline --locked --compatibility linux --target-dir ../target/pyo3 -o ../target/wheels)
-rm -rf python/pyrmdynamics/_lib
+rm -rf python/pyrmathdynamics/_lib
 shopt -s nullglob
 wheels=(target/wheels/*.whl)
 shopt -u nullglob
 [ "${#wheels[@]}" -eq 1 ] || fail "wheel: expected exactly one wheel, found ${#wheels[@]}"
 wheel_file=${wheels[0]}
 case "${wheel_file##*/}" in
-  pyrmdynamics-0.1.0-cp311-abi3-linux_*.whl) ;;
+  pyrmathdynamics-0.1.0-cp311-abi3-linux_*.whl) ;;
   *) fail "wheel: unexpected name $wheel_file" ;;
 esac
 wheel_list=$(python3 -I -m zipfile -l "$wheel_file")
-grep -q 'pyrmdynamics/_native_pyo3[^ ]*\.so' <<<"$wheel_list" || fail "wheel: $wheel_file holds no pyo3 module"
-grep -q 'pyrmdynamics/_lib/[^ ]*ricemath_dynamics_capi' <<<"$wheel_list" \
-  || fail "wheel: $wheel_file holds no pyrmdynamics/_lib/ C library"
-grep -q 'pyrmdynamics/_native\.py' <<<"$wheel_list" || fail "wheel: $wheel_file holds no ctypes layer"
+grep -q 'pyrmathdynamics/_native_pyo3[^ ]*\.so' <<<"$wheel_list" || fail "wheel: $wheel_file holds no pyo3 module"
+grep -q 'pyrmathdynamics/_lib/[^ ]*ricemath_dynamics_capi' <<<"$wheel_list" \
+  || fail "wheel: $wheel_file holds no pyrmathdynamics/_lib/ C library"
+grep -q 'pyrmathdynamics/_native\.py' <<<"$wheel_list" || fail "wheel: $wheel_file holds no ctypes layer"
 cmp -s LICENSE-MIT python/LICENSE-MIT || fail "python/LICENSE-MIT differs from LICENSE-MIT"
 cmp -s LICENSE-APACHE python/LICENSE-APACHE || fail "python/LICENSE-APACHE differs from LICENSE-APACHE"
 python3 -m venv --system-site-packages target/wheel-venv
@@ -362,7 +369,7 @@ mkdir -p target/wheel-run
   cd target/wheel-run
   venv_python="$OLDPWD/target/wheel-venv/bin/python"
   env -u RICEMATH_DYNAMICS_LIB -u PYTHONPATH "$venv_python" -c \
-    'import pathlib, sys, pyrmdynamics as d, pyrmdynamics._native_pyo3 as n; p = pathlib.Path(n.__file__).resolve(); sys.exit(0 if d.BACKEND == "pyo3" and pathlib.Path(sys.prefix).resolve() in p.parents else f"pyrmdynamics uses {d.BACKEND}, {p}")'
+    'import pathlib, sys, pyrmathdynamics as d, pyrmathdynamics._native_pyo3 as n; p = pathlib.Path(n.__file__).resolve(); sys.exit(0 if d.BACKEND == "pyo3" and pathlib.Path(sys.prefix).resolve() in p.parents else f"pyrmathdynamics uses {d.BACKEND}, {p}")'
   env -u RICEMATH_DYNAMICS_LIB -u PYTHONPATH -u RICEMATH_DYNAMICS_PYO3 RICEMATH_DYNAMICS_BACKEND=pyo3 \
     RICEMATH_DYNAMICS_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
     "$venv_python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir . \

@@ -4,9 +4,9 @@
 import inspect
 import struct
 
-import pyrmdynamics as dynamics
+import pyrmathdynamics as dynamics
 import pytest
-from pyrmdynamics._native import LIB, PROTOTYPES
+from pyrmathdynamics._native import LIB, PROTOTYPES
 
 # Hex bit patterns from one direct Rust core run, independently of the C wrappers.
 # f32 comparison rounds Python values with struct.pack("<f", value).
