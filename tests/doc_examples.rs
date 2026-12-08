@@ -40,8 +40,9 @@ fn readme_indexes_every_root_function() {
     }
     let mut sections = readme.split("## ");
     for heading in [
-        "What you can compute",
-        "Install and compute an elastic response spectrum",
+        "Install",
+        "Example",
+        "What you can calculate",
         "Function index",
         "Errors and input rules",
         "Accuracy and validation",
