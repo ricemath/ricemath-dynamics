@@ -1,34 +1,34 @@
 # ricemath-dynamics
 
-Compute linear structural dynamics in Rust for engineers and scientists: SDOF vibration, Newmark-beta time histories, elastic response spectra, and SRSS/CQC modal combinations in consistent units.
+This crate calculates linear structural dynamics for engineers and scientists.
+It gives SDOF free and forced vibration, Newmark-beta time histories and elastic response spectra.
+It also gives Rayleigh damping, natural modes and SRSS and CQC modal combinations.
+The methods are the standard methods of structural dynamics textbooks, in consistent units.
 
-A pure Go port of every function is in `go/` (package `dynamics`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+- `no_std`: disable the default `std` feature to use the crate without the standard library.
+- No allocation: you supply the output and work slices.
+- No unsafe code: the crate root has `#![forbid(unsafe_code)]`.
+- `f32` and `f64`: all functions are generic over the sealed `Float` trait.
+- Same bits on every platform: transcendental functions use `libm`, the only dependency.
 
-## What you can compute
+## Install
 
-The [guide index](docs/guide/index.md) maps common questions to these pages.
-
-- [Compute free vibration of a damped SDOF system](docs/guide/free-vibration-of-damped-sdof.md): displacement, velocity, and acceleration for every damping ratio.
-- [Compute harmonic response and resonance](docs/guide/harmonic-response-and-resonance.md): amplification, phase lag, and transmissibility.
-- [Compute step, pulse, and ramp response](docs/guide/step-pulse-and-ramp-response.md): closed-form Duhamel responses from rest.
-- [Compute time histories from sampled loads](docs/guide/time-history-from-sampled-loads.md): Newmark-beta, central difference, and piecewise exact integration.
-- [Compute an elastic earthquake response spectrum](docs/guide/elastic-earthquake-response-spectrum.md): spectral displacement (SD), pseudo-velocity (PSV), and pseudo-acceleration (PSA).
-- [Estimate damping and fit Rayleigh coefficients](docs/guide/damping-estimates-and-rayleigh-coefficients.md): free decay, half-power frequencies, and Rayleigh damping.
-- [Compute natural modes and combine modal peaks](docs/guide/natural-modes-and-modal-combination.md): Cholesky and cyclic Jacobi, participation factors, SRSS, and Der Kiureghian CQC.
-
-## Install and compute an elastic response spectrum
-
-Version 0.1.0 is ready for the owner's first publication; it is not yet on crates.io and retains `publish = false`.
-After publication, add this dependency to your Cargo manifest:
-
-```toml
-[dependencies]
-ricemath-dynamics = "0.1.0"
+```sh
+cargo add ricemath-dynamics
 ```
 
-Until then, use a local checkout with `ricemath-dynamics = { path = "../ricemath-dynamics" }`.
-See the [release checklist](docs/release-checklist-0.1.md) for publication status.
-This example computes an elastic response spectrum from a ground acceleration record, starting from rest:
+Or add this line to the `[dependencies]` section of Cargo.toml:
+
+```toml
+ricemath-dynamics = "0.1"
+```
+
+For `no_std`, use `ricemath-dynamics = { version = "0.1", default-features = false }`.
+
+## Example
+
+This example calculates an elastic response spectrum from a ground acceleration record.
+The oscillators start from rest.
 
 ```rust
 use ricemath_dynamics::{Error, response_spectrum};
@@ -43,23 +43,34 @@ assert!(spectrum.iter().flatten().all(|x| *x >= 0.0));
 Ok::<(), Error<f64>>(())
 ```
 
-Spectra and `piecewise_peak` use peaks at sample times; extrema between samples are not searched.
-The `response_spectrum` function is elastic and contains pseudo-acceleration, not total acceleration or design-code spectra.
-The crate also ships extension APIs and the Go, C, WASM, Python and Perl bindings; see `docs/sverif/report.md` for their verification limits.
+Spectra and `piecewise_peak` use peaks at sample times only.
+They do not search for extrema between samples.
+`response_spectrum` is elastic and gives pseudo-acceleration.
+It does not give total acceleration or design-code spectra.
 
-### Scope: release 0.1 and the shipped extensions
+## What you can calculate
 
-The `PLAN.md` section "Scope of release 0.1" lists the linear SDOF functions, the elastic response spectrum, Rayleigh damping estimates, modes, participation, SRSS and CQC. Everything in it ships, unchanged.
-These public functions also ship, outside that 0.1 scope list (each has rustdoc with units, range and an example):
+The [guide index](docs/guide/index.md) maps common questions to these pages.
+
+- [Compute free vibration of a damped SDOF system](docs/guide/free-vibration-of-damped-sdof.md): displacement, velocity, and acceleration for every damping ratio.
+- [Compute harmonic response and resonance](docs/guide/harmonic-response-and-resonance.md): amplification, phase lag, and transmissibility.
+- [Compute step, pulse, and ramp response](docs/guide/step-pulse-and-ramp-response.md): closed-form Duhamel responses from rest.
+- [Compute time histories from sampled loads](docs/guide/time-history-from-sampled-loads.md): Newmark-beta, central difference, and piecewise exact integration.
+- [Compute an elastic earthquake response spectrum](docs/guide/elastic-earthquake-response-spectrum.md): spectral displacement (SD), pseudo-velocity (PSV), and pseudo-acceleration (PSA).
+- [Estimate damping and fit Rayleigh coefficients](docs/guide/damping-estimates-and-rayleigh-coefficients.md): free decay, half-power frequencies, and Rayleigh damping.
+- [Compute natural modes and combine modal peaks](docs/guide/natural-modes-and-modal-combination.md): Cholesky and cyclic Jacobi, participation factors, SRSS, and Der Kiureghian CQC.
+
+## Extension functions
+
+The `PLAN.md` section "Scope of release 0.1" lists the linear SDOF functions, the elastic response spectrum, Rayleigh damping estimates, modes, participation, SRSS and CQC.
+The crate also has these public functions outside that list.
+Each has rustdoc with units, range and an example.
 
 - Pulses: `half_sine_pulse_response`, `triangular_pulse_response`.
 - Damping matrices: `rayleigh_damping_matrix`, `modal_damping_matrix`, `modal_damping_ratios`.
 - MDOF time stepping and modal history: `newmark_mdof` (with `newmark_mdof_work_len`), `modal_time_history`, `modal_force_frf`, `modal_ground_frf`.
 - Nonlinear SDOF and energy: `newmark_bilinear`, `energy_history`, `input_energy_spectrum`.
 - Spectra: `spectrum::response_spectrum_total` (total acceleration), `ductility_demand`, `yield_strength_for_ductility`, `constant_ductility_spectrum` (inelastic).
-
-`PLAN.md` still lists several of these under "Later" and in its 0.1 exclusions; the plan is immutable, so this list is the record of what ships, and the stale plan entries stay for owner reconciliation.
-Open owner decisions: the calculation policy wording of D6.2 (no different arithmetic policy is adopted), and the contract differences in D4.11 (sign invariance of CQC), D4.13 (central difference as beta = 0) and D4.15 (harmonic-record comparison).
 
 ## Function index
 
@@ -121,7 +132,6 @@ For `modes`, provide symmetric matrices and a positive-definite mass matrix, wit
 See [the specs](spec/) and each public item's rustdoc for full argument checks.
 
 Choose `f32` or `f64` with a type annotation such as `0.05_f32` or `0.05_f64`; results use the same type.
-Disable the default `std` feature with `ricemath-dynamics = { version = "0.1.0", default-features = false }` for `no_std`.
 The library allocates nothing; callers supply output and work slices. Transcendental functions use `libm` through `Float`.
 
 ## Accuracy and validation
@@ -132,22 +142,38 @@ Route X uses scipy/numpy float64 as a coarse check; route P tests mathematical p
 The report's `worst` is route O error divided by `eps * scale`, not relative error; each fixture supplies its own `k` for the bound `|y - o| <= k * eps * scale`.
 These are fixture measurements, not accuracy guarantees for every input; the report does not count route S or P checks.
 
-## C library
+## Other languages
 
-The stateless C library `capi/` exposes the functions listed in [docs/c-api.md](docs/c-api.md) with the bits of the Rust result and builds without `std`.
-It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
-The C library is not published.
+### Python
 
-## JavaScript and WebAssembly
+The repository of this crate also contains a binding over the C library for Python (package `pyrmdynamics`).
+Status: complete, not yet published.
+See [docs/python.md](docs/python.md).
 
-The private JavaScript package in `wasm/js/` calls the WebAssembly module in f64 and f32; it is not published.
-See [docs/wasm.md](docs/wasm.md) for build commands, Node usage, rules and an example whose output the gate checks.
-The Perl binding `Math::RiceMath::Dynamics` uses FFI::Platypus and the C library; see [docs/perl.md](docs/perl.md).
+### C
 
-## Python
+The repository of this crate also contains a binding over the Rust crate for C, in `capi/`.
+Status: complete, not yet published.
+See [docs/c-api.md](docs/c-api.md).
 
-The PyPI package is `pyrmdynamics` (`pip install pyrmdynamics`, `import pyrmdynamics`): a platform wheel that holds the C library and calls it in f64 and f32 with standard-library ctypes.
-See [docs/python.md](docs/python.md) for setup, the API, thread rules and a checked example.
+### WebAssembly and JavaScript
+
+The repository of this crate also contains a WebAssembly binding and a JavaScript wrapper, in `wasm/`.
+Status: complete, not yet published.
+See [docs/wasm.md](docs/wasm.md).
+
+### Go
+
+The repository of this crate also contains a complete port for Go (package `dynamics`, standard library only).
+Status: complete, not yet published.
+See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a binding over the C library for Perl (`Math::RiceMath::Dynamics`).
+Status: complete, not yet published.
+See [docs/perl.md](docs/perl.md).
+The file `docs/sverif/report.md` gives the verification limits of the extensions and the other languages.
 
 ## Citations and licence
 
