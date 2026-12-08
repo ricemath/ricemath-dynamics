@@ -5,3 +5,4 @@ Remove factory-progress block and publish-state lines. Add tests/readme_for_user
 Keep README example tested via tests/doc_examples.rs. Keep tools/gate.sh green.
 - README rewritten; heading list in doc_examples.rs updated; tests/readme_for_users.rs added; running tests
 - focused tests pass; running tools/gate.sh
+- 2026-12-08T13:39:35Z launcher: no commit for 61 s; 151 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-5295cbcb3d6d45f9a4fc80e3c2caa627.md, tests/doc_examples.rs, tests/readme_for_users.rs.
