@@ -32,3 +32,4 @@ list equivalent ones in docs/mutants/6-modal-harmonic.md; keep gate green. Tests
 - 2026-12-08T10:13:45Z launcher: no commit for 60 s; 1561 s elapsed. Files changed so far: docs/mutants/6-modal-harmonic.md, docs/worker-notes/demand-250bb33dc86e4c72bbd8bfbfe2c4b141.md, tests/mutants_6_modal_harmonic.rs.
 - cargo mutants (stopped at its 1500 s limit) reported MISSED = exactly the 10 listed; newmark 236:34 is 'trial > 0', equivalent; doc fixed. Gate rerunning.
 - 2026-12-08T10:15:48Z launcher: no commit for 60 s; 1684 s elapsed. Files changed so far: docs/mutants/6-modal-harmonic.md, docs/worker-notes/demand-250bb33dc86e4c72bbd8bfbfe2c4b141.md, tests/mutants_6_modal_harmonic.rs.
+- 2026-12-08T10:16:48Z launcher: no commit for 60 s; 1744 s elapsed. Files changed so far: docs/mutants/6-modal-harmonic.md, docs/worker-notes/demand-250bb33dc86e4c72bbd8bfbfe2c4b141.md, tests/mutants_6_modal_harmonic.rs.
