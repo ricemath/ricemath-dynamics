@@ -8,3 +8,4 @@ Keep README example tested via tests/doc_examples.rs. Keep tools/gate.sh green.
 - 2026-12-08T13:39:35Z launcher: no commit for 61 s; 151 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-5295cbcb3d6d45f9a4fc80e3c2caa627.md, tests/doc_examples.rs, tests/readme_for_users.rs.
 - 2026-12-08T13:40:35Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-5295cbcb3d6d45f9a4fc80e3c2caa627.md, tests/doc_examples.rs, tests/readme_for_users.rs.
 - 2026-12-08T13:41:36Z launcher: no commit for 60 s; 273 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-5295cbcb3d6d45f9a4fc80e3c2caa627.md, tests/doc_examples.rs, tests/readme_for_users.rs.
+- 2026-12-08T13:42:37Z launcher: no commit for 60 s; 334 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-5295cbcb3d6d45f9a4fc80e3c2caa627.md, tests/doc_examples.rs, tests/readme_for_users.rs.
