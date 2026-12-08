@@ -4,3 +4,4 @@ Plan: kill 10 missed mutants in modal/harmonic/free/newmark/system with tests in
 list equivalent ones in docs/mutants/6-modal-harmonic.md; keep gate green. Tests only, no src change outside cfg(test).
 - Same 10 mutants as row 5; row 5 doc lists them equivalent or code-wrong. Verified resonance_peak x==0 impossible (f64, f32) by exact squares.
 - Next: search by hand-mutation for a newmark_bilinear boundary input where `>=` changes bits.
+- Killed newmark >= mutant with a searched boundary test (verified by hand mutation). Running cargo mutants now.
