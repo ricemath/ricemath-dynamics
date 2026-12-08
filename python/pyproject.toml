@@ -9,7 +9,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathdynamics"
-version = "0.1.0"
+version = "0.1.1"
 description = "Linear structural dynamics in Python: SDOF vibration, Newmark-beta, response spectra and modal analysis."
 readme = "README.md"
 license = "MIT OR Apache-2.0"

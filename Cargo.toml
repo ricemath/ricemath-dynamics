@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-dynamics"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Linear structural dynamics: SDOF vibration, Newmark-beta time histories, elastic response spectra, Rayleigh damping, modal analysis and SRSS/CQC. Allocation-free f32/f64, no_std."
