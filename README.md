@@ -190,3 +190,5 @@ mpmath 1.4.1, numpy 2.5.5, and scipy 1.18.1 supply reference values only; their 
 See [PROVENANCE.md](PROVENANCE.md) and [NOTICE](NOTICE) for roles and licences. No upstream code was ported.
 
 Licence: `MIT OR Apache-2.0`, as declared in [Cargo.toml](Cargo.toml). Copyright © 2026 Kevin J. Rice.
+
+Development cycle 2 (dev-002) starts from the dev-001 close-out (2d8e5335e7c7).
