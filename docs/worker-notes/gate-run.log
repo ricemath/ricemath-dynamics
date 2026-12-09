@@ -1468,3 +1468,56 @@ ok  	github.com/ricemath/ricemath-dynamics-rust/go/cgo	0.021s
 ?   	github.com/ricemath/ricemath-dynamics-rust/go/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling libm v0.2.16
+   Compiling ricemath-dynamics v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116481-99c3a71a62864d1c9e5be628693c1487/demand-fa84d207d75449488b4be7e434ce8d6c-20261208-193126/work)
+   Compiling ricemath-dynamics-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116481-99c3a71a62864d1c9e5be628693c1487/demand-fa84d207d75449488b4be7e434ce8d6c-20261208-193126/work/capi)
+   Compiling ricemath-dynamics-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116481-99c3a71a62864d1c9e5be628693c1487/demand-fa84d207d75449488b4be7e434ce8d6c-20261208-193126/work/wasm)
+    Finished `release` profile [optimized] target(s) in 8.62s
+types check: 3 value exports, 39 precision members
+SKIPPED: fixtures/cases.tsv:1:s0 (sdof)
+SKIPPED: fixtures/cases.tsv:2:s0 (sdof)
+SKIPPED: fixtures/cases.tsv:3:s0 (sdof)
+SKIPPED: fixtures/cases.tsv:4:s0 (sdof)
+SKIPPED: fixtures/cases.tsv:5:s1 (sdof)
+SKIPPED: fixtures/cases.tsv:6:s1 (sdof)
+SKIPPED: fixtures/cases.tsv:7:s1 (sdof)
+SKIPPED: fixtures/cases.tsv:8:s1 (sdof)
+SKIPPED: fixtures/cases.tsv:9:s2 (sdof)
+SKIPPED: fixtures/cases.tsv:10:s2 (sdof)
+SKIPPED: fixtures/cases.tsv:11:s2 (sdof)
+SKIPPED: fixtures/cases.tsv:12:s2 (sdof)
+SKIPPED: fixtures/cases.tsv:13:s3 (sdof)
+SKIPPED: fixtures/cases.tsv:14:s3 (sdof)
+SKIPPED: fixtures/cases.tsv:15:s3 (sdof)
+SKIPPED: fixtures/cases.tsv:16:s3 (sdof)
+SKIPPED: fixtures/cases.tsv:17:s4 (sdof)
+SKIPPED: fixtures/cases.tsv:18:s4 (sdof)
+SKIPPED: fixtures/cases.tsv:19:s4 (sdof)
+SKIPPED: fixtures/cases.tsv:20:s4 (sdof)
+SKIPPED: fixtures/cases.tsv:21:s5 (sdof)
+SKIPPED: fixtures/cases.tsv:22:s5 (sdof)
+SKIPPED: fixtures/cases.tsv:23:s5 (sdof)
+SKIPPED: fixtures/cases.tsv:24:s5 (sdof)
+SKIPPED: fixtures/cases.tsv:25:s6 (sdof)
+SKIPPED: fixtures/cases.tsv:26:s6 (sdof)
+SKIPPED: fixtures/cases.tsv:27:s6 (sdof)
+SKIPPED: fixtures/cases.tsv:28:s6 (sdof)
+SKIPPED: fixtures/cases.tsv:29:s7 (sdof)
+SKIPPED: fixtures/cases.tsv:30:s7 (sdof)
+SKIPPED: fixtures/cases.tsv:31:s7 (sdof)
+SKIPPED: fixtures/cases.tsv:32:s7 (sdof)
+SKIPPED: fixtures/cases.tsv:33:bad_m (sdof)
+SKIPPED: fixtures/cases.tsv:34:bad_k (sdof)
+SKIPPED: fixtures/cases.tsv:35:bad_c (sdof)
+SKIPPED: fixtures/cases.tsv:36:bad_m (sdof)
+SKIPPED: fixtures/cases.tsv:37:p0 (sdof)
+SKIPPED: fixtures/cases.tsv:38:p1 (sdof)
+SKIPPED: fixtures/cases.tsv:39:p2 (sdof)
+SKIPPED: fixtures/cases.tsv:40:p3 (sdof)
+SKIPPED: fixtures/cases.tsv:41:bad_period (sdof)
+SKIPPED: fixtures/cases.tsv:42:bad_zeta (sdof)
+SKIPPED: fixtures/cases.tsv:1424:short_out (newmark)
