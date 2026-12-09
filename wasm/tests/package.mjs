@@ -46,6 +46,18 @@ test('package.json is publishable and matches the root Cargo.toml', () => {
   assert.equal(pkg.publishConfig.access, 'public');
 });
 
+test('package.json repository fields name the repository in the root Cargo.toml', () => {
+  const cargo = readFileSync(join(root, 'Cargo.toml'), 'utf8');
+  const repo = /^repository = "([^"]+)"/mu.exec(cargo)?.[1];
+  assert(repo, 'root Cargo.toml has a repository field');
+  assert.equal(pkg.repository?.url, `git+${repo}.git`, 'repository.url');
+  assert.equal(pkg.repository?.directory, 'wasm/js', 'repository.directory');
+  assert(pkg.homepage?.startsWith(repo), 'homepage starts with the repository field');
+  assert(pkg.bugs?.url?.startsWith(repo), 'bugs.url starts with the repository field');
+  assert(Array.isArray(pkg.keywords) && pkg.keywords.length > 0, 'keywords is a non-empty list');
+  assert(pkg.keywords.includes('webassembly') && pkg.keywords.includes('wasm'), 'keywords has webassembly and wasm');
+});
+
 test('npm pack tarball installs and load() works with and without bytes', { timeout: 60_000 }, async () => {
   execFileSync('bash', [join(root, 'wasm', 'build-npm.sh')], { env, stdio: ['ignore', 'ignore', 'inherit'] });
   for (const f of ['dynamics.wasm', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE'])

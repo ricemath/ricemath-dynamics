@@ -8,7 +8,7 @@ license = "MIT OR Apache-2.0"
 readme = "README.md"
 keywords = ["structural-dynamics", "vibration", "response-spectrum", "newmark", "no-std"]
 categories = ["science", "mathematics", "no-std"]
-repository = "https://github.com/ricemath/ricemath-dynamics-rust"
+repository = "https://github.com/ricemath/ricemath-dynamics"
 # The crates.io package holds the crate and its release files only (gate step "crates.io package").
 # The last four paths are read by tests: PLAN.md (fn_docs.rs), docs/validation-report.json
 # (validation_report.rs), tools/lint/check_fn_docs.py (fn_docs.rs), tools/lint/check_lints.py

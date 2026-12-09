@@ -2,6 +2,19 @@
   "name": "@ricemath/dynamics",
   "version": "0.1.1",
   "description": "JavaScript wrapper of the dynamics WebAssembly module",
+  "keywords": [
+    "structural-dynamics",
+    "vibration",
+    "response-spectrum",
+    "newmark",
+    "no-std",
+    "webassembly",
+    "wasm"
+  ],
+  "homepage": "https://github.com/ricemath/ricemath-dynamics/blob/HEAD/docs/wasm.md",
+  "bugs": {
+    "url": "https://github.com/ricemath/ricemath-dynamics/issues"
+  },
   "type": "module",
   "main": "dynamics.js",
   "types": "dynamics.d.ts",
@@ -25,7 +38,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-dynamics-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-dynamics.git",
     "directory": "wasm/js"
   },
   "engines": {
