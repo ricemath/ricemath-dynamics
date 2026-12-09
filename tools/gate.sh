@@ -432,6 +432,7 @@ awk '/^<!-- expected output of wasm\/js\/example.mjs -->$/ {marker=1; next}
      block {print}' docs/wasm.md > target/wasm/example.expected
 test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
+node --test wasm/tests/readme.mjs
 
 step "Python: package name prefix is pyrmath"
 # The old prefix is written in two parts so that this file does not name it.
