@@ -155,6 +155,10 @@ PY
 step "workflows: action pins are real commit shas"
 python3 -I tools/check_action_pins.py || fail "workflows: action pins"
 
+step "npm workflow: tag-only publish, manual run is a dry run"
+python3 -I tools/check_npm_workflow.py --self-test || fail "npm workflow: self-test"
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml || fail "npm workflow: .github/workflows/npm.yml"
+
 step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
