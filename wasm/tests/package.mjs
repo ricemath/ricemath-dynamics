@@ -94,6 +94,11 @@ test('npm pack tarball installs and load() works with and without bytes', { time
       }
     }
     assert.equal(fromFile.version, fromBytes.version);
+
+    for (const f of listed) {
+      const text = readFileSync(join(target, f), 'latin1');
+      assert(!text.includes('ricemath-dynamics-rust'), `tarball file ${f} must not name ricemath-dynamics-rust`);
+    }
   } finally {
     await rm(tmp, { recursive: true, force: true });
   }
