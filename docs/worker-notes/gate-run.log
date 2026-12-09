@@ -6,295 +6,295 @@ TAP version 13
 # Subtest: missing tool c++
 ok 1 - missing tool c++
   ---
-  duration_ms: 13.977727
+  duration_ms: 17.131962
   type: 'test'
   ...
 # Subtest: missing tool cargo
 ok 2 - missing tool cargo
   ---
-  duration_ms: 7.950268
+  duration_ms: 7.590069
   type: 'test'
   ...
 # Subtest: missing tool cc
 ok 3 - missing tool cc
   ---
-  duration_ms: 6.168897
+  duration_ms: 5.74627
   type: 'test'
   ...
 # Subtest: missing tool clang-tidy
 ok 4 - missing tool clang-tidy
   ---
-  duration_ms: 6.834502
+  duration_ms: 7.996525
   type: 'test'
   ...
 # Subtest: missing tool cppcheck
 ok 5 - missing tool cppcheck
   ---
-  duration_ms: 6.369546
+  duration_ms: 8.01372
   type: 'test'
   ...
 # Subtest: missing tool g++
 ok 6 - missing tool g++
   ---
-  duration_ms: 6.400462
+  duration_ms: 7.732962
   type: 'test'
   ...
 # Subtest: missing tool gcc
 ok 7 - missing tool gcc
   ---
-  duration_ms: 6.73478
+  duration_ms: 6.928218
   type: 'test'
   ...
 # Subtest: missing tool go
 ok 8 - missing tool go
   ---
-  duration_ms: 8.109789
+  duration_ms: 9.229247
   type: 'test'
   ...
 # Subtest: missing tool gofumpt
 ok 9 - missing tool gofumpt
   ---
-  duration_ms: 6.721156
+  duration_ms: 7.265544
   type: 'test'
   ...
 # Subtest: missing tool goimports
 ok 10 - missing tool goimports
   ---
-  duration_ms: 9.730253
+  duration_ms: 9.679947
   type: 'test'
   ...
 # Subtest: missing tool golangci-lint
 ok 11 - missing tool golangci-lint
   ---
-  duration_ms: 7.718571
+  duration_ms: 8.599595
   type: 'test'
   ...
 # Subtest: missing tool nm
 ok 12 - missing tool nm
   ---
-  duration_ms: 8.314236
+  duration_ms: 9.691834
   type: 'test'
   ...
 # Subtest: missing tool node
 ok 13 - missing tool node
   ---
-  duration_ms: 6.500175
+  duration_ms: 9.896581
   type: 'test'
   ...
 # Subtest: missing tool perl
 ok 14 - missing tool perl
   ---
-  duration_ms: 7.369976
+  duration_ms: 11.573502
   type: 'test'
   ...
 # Subtest: missing tool perlcritic
 ok 15 - missing tool perlcritic
   ---
-  duration_ms: 7.773672
+  duration_ms: 10.619564
   type: 'test'
   ...
 # Subtest: missing tool perltidy
 ok 16 - missing tool perltidy
   ---
-  duration_ms: 6.133009
+  duration_ms: 10.194673
   type: 'test'
   ...
 # Subtest: missing tool podchecker
 ok 17 - missing tool podchecker
   ---
-  duration_ms: 8.465393
+  duration_ms: 7.406266
   type: 'test'
   ...
 # Subtest: missing tool prove
 ok 18 - missing tool prove
   ---
-  duration_ms: 6.912088
+  duration_ms: 8.086008
   type: 'test'
   ...
 # Subtest: missing tool python3
 ok 19 - missing tool python3
   ---
-  duration_ms: 6.655261
+  duration_ms: 7.31378
   type: 'test'
   ...
 # Subtest: missing tool ruff
 ok 20 - missing tool ruff
   ---
-  duration_ms: 6.633042
+  duration_ms: 7.607367
   type: 'test'
   ...
 # Subtest: missing tool rustup
 ok 21 - missing tool rustup
   ---
-  duration_ms: 6.134069
+  duration_ms: 7.989092
   type: 'test'
   ...
 # Subtest: missing tool staticcheck
 ok 22 - missing tool staticcheck
   ---
-  duration_ms: 6.480685
+  duration_ms: 9.253545
   type: 'test'
   ...
 # Subtest: missing tool tsc
 ok 23 - missing tool tsc
   ---
-  duration_ms: 6.622656
+  duration_ms: 9.616212
   type: 'test'
   ...
 # Subtest: missing Rust target thumbv7em-none-eabihf
 ok 24 - missing Rust target thumbv7em-none-eabihf
   ---
-  duration_ms: 10.271954
+  duration_ms: 13.477189
   type: 'test'
   ...
 # Subtest: missing Rust target wasm32-unknown-unknown
 ok 25 - missing Rust target wasm32-unknown-unknown
   ---
-  duration_ms: 11.314407
+  duration_ms: 17.587537
   type: 'test'
   ...
 # Subtest: failing rustup
 ok 26 - failing rustup
   ---
-  duration_ms: 10.610457
+  duration_ms: 11.542078
   type: 'test'
   ...
 # Subtest: missing Perl module FFI::Platypus
 ok 27 - missing Perl module FFI::Platypus
   ---
-  duration_ms: 18.233177
+  duration_ms: 17.198379
   type: 'test'
   ...
 # Subtest: missing Perl module Test2::V0
 ok 28 - missing Perl module Test2::V0
   ---
-  duration_ms: 21.953361
+  duration_ms: 17.156032
   type: 'test'
   ...
 # Subtest: missing Python module pytest
 ok 29 - missing Python module pytest
   ---
-  duration_ms: 24.512114
+  duration_ms: 18.946485
   type: 'test'
   ...
 # Subtest: unpinned workflow action fails
 ok 30 - unpinned workflow action fails
   ---
-  duration_ms: 33.740138
+  duration_ms: 32.109732
   type: 'test'
   ...
 # Subtest: pinned workflow action passes the pin step
 ok 31 - pinned workflow action passes the pin step
   ---
-  duration_ms: 82.635294
+  duration_ms: 89.584996
   type: 'test'
   ...
 # Subtest: real release files pass
 ok 32 - real release files pass
   ---
-  duration_ms: 277.810415
+  duration_ms: 330.78167
   type: 'test'
   ...
 # Subtest: filled doi in .zenodo.json fails the release-files step
 ok 33 - filled doi in .zenodo.json fails the release-files step
   ---
-  duration_ms: 181.052352
+  duration_ms: 240.202532
   type: 'test'
   ...
 # Subtest: filled doi in CITATION.cff fails the release-files step
 ok 34 - filled doi in CITATION.cff fails the release-files step
   ---
-  duration_ms: 208.28191
+  duration_ms: 221.729837
   type: 'test'
   ...
 # Subtest: empty doi in CITATION.cff passes the release-files step
 ok 35 - empty doi in CITATION.cff passes the release-files step
   ---
-  duration_ms: 297.797362
+  duration_ms: 281.179624
   type: 'test'
   ...
 # Subtest: filled date-released in CITATION.cff fails the release-files step
 ok 36 - filled date-released in CITATION.cff fails the release-files step
   ---
-  duration_ms: 212.595114
+  duration_ms: 233.432791
   type: 'test'
   ...
 # Subtest: filled orcid in CITATION.cff fails the release-files step
 ok 37 - filled orcid in CITATION.cff fails the release-files step
   ---
-  duration_ms: 210.204806
+  duration_ms: 229.943015
   type: 'test'
   ...
 # Subtest: filled publication_date in .zenodo.json fails the release-files step
 ok 38 - filled publication_date in .zenodo.json fails the release-files step
   ---
-  duration_ms: 227.495211
+  duration_ms: 200.742607
   type: 'test'
   ...
 # Subtest: filled creator orcid in .zenodo.json fails the release-files step
 ok 39 - filled creator orcid in .zenodo.json fails the release-files step
   ---
-  duration_ms: 229.272406
+  duration_ms: 213.830073
   type: 'test'
   ...
 # Subtest: mismatched release title fails the release-files step
 ok 40 - mismatched release title fails the release-files step
   ---
-  duration_ms: 206.77098
+  duration_ms: 211.121008
   type: 'test'
   ...
 # Subtest: ci workflow runs the gate and pins each action
 ok 41 - ci workflow runs the gate and pins each action
   ---
-  duration_ms: 91.96187
+  duration_ms: 92.23758
   type: 'test'
   ...
 # Subtest: local Perl modules with PERL5LIB undefined
 ok 42 - local Perl modules with PERL5LIB undefined
   ---
-  duration_ms: 73.916579
+  duration_ms: 83.010341
   type: 'test'
   ...
 # Subtest: local Perl modules with PERL5LIB ""
 ok 43 - local Perl modules with PERL5LIB ""
   ---
-  duration_ms: 61.709871
+  duration_ms: 96.501725
   type: 'test'
   ...
 # Subtest: local Perl modules with PERL5LIB "/extra/perl/lib:/another/perl/lib"
 ok 44 - local Perl modules with PERL5LIB "/extra/perl/lib:/another/perl/lib"
   ---
-  duration_ms: 74.750387
+  duration_ms: 85.232005
   type: 'test'
   ...
 # Subtest: crates.io package step passes the list of this repository
 ok 45 - crates.io package step passes the list of this repository
   ---
-  duration_ms: 124.655217
+  duration_ms: 95.872263
   type: 'test'
   ...
 # Subtest: crates.io package step fails on an extra path
 ok 46 - crates.io package step fails on an extra path
   ---
-  duration_ms: 62.770541
+  duration_ms: 83.105442
   type: 'test'
   ...
 # Subtest: crates.io package step fails without LICENSE-MIT
 ok 47 - crates.io package step fails without LICENSE-MIT
   ---
-  duration_ms: 70.549931
+  duration_ms: 88.227994
   type: 'test'
   ...
 # Subtest: crates.io package step fails when cargo fails
 ok 48 - crates.io package step fails when cargo fails
   ---
-  duration_ms: 62.876742
+  duration_ms: 68.328596
   type: 'test'
   ...
 # Subtest: release workflow publishes by trusted publishing after the check
 ok 49 - release workflow publishes by trusted publishing after the check
   ---
-  duration_ms: 1.396773
+  duration_ms: 1.833102
   type: 'test'
   ...
 1..49
@@ -305,7 +305,7 @@ ok 49 - release workflow publishes by trusted publishing after the check
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 3347.180799
+# duration_ms 3562.221968
 
 == workflow actions are pinned by full commit hash
 
@@ -336,11 +336,31 @@ public function docs: OK
 == cargo fmt --check
 
 == cargo clippy -D warnings
-   Compiling libm v0.2.16
-    Checking ricemath-dynamics v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116481-99c3a71a62864d1c9e5be628693c1487/demand-fa84d207d75449488b4be7e434ce8d6c-20261208-193126/work)
-    Checking ricemath-dynamics-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116481-99c3a71a62864d1c9e5be628693c1487/demand-fa84d207d75449488b4be7e434ce8d6c-20261208-193126/work/capi)
-    Checking ricemath-dynamics-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116481-99c3a71a62864d1c9e5be628693c1487/demand-fa84d207d75449488b4be7e434ce8d6c-20261208-193126/work/wasm)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.59s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
 
 == lint standard v1
-check_lints: tools/lint/ruff-baseline.toml: pairs differ from ruff: extra [], missing [('tools/check_action_pins.py', 'ANN001'), ('tools/check_action_pins.py', 'ANN201'), ('tools/check_action_pins.py', 'D103'), ('tools/check_action_pins.py', 'E501'), ('tools/check_action_pins.py', 'EXE001')]
+lint standard v1: ok, 1 baseline exceptions
+lint standard v1: self-test ok (3 planted faults found)
+
+== C lint v1
+   Compiling libm v0.2.16
+   Compiling ricemath-dynamics v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116481-99c3a71a62864d1c9e5be628693c1487/demand-fa84d207d75449488b4be7e434ce8d6c-20261208-193126/work)
+   Compiling ricemath-dynamics-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116481-99c3a71a62864d1c9e5be628693c1487/demand-fa84d207d75449488b4be7e434ce8d6c-20261208-193126/work/capi)
+    Finished `release` profile [optimized] target(s) in 6.25s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-116481-99c3a71a62864d1c9e5be628693c1487/demand-fa84d207d75449488b4be7e434ce8d6c-20261208-193126/work/capi/examples/example.c.
+1512 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-116481-99c3a71a62864d1c9e5be628693c1487/demand-fa84d207d75449488b4be7e434ce8d6c-20261208-193126/work/capi/tests/smoke.c.
+5633 warnings generated.
+
+== JavaScript lint v1
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling libm v0.2.16
+   Compiling ricemath-dynamics v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116481-99c3a71a62864d1c9e5be628693c1487/demand-fa84d207d75449488b4be7e434ce8d6c-20261208-193126/work)
+   Compiling ricemath-dynamics-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116481-99c3a71a62864d1c9e5be628693c1487/demand-fa84d207d75449488b4be7e434ce8d6c-20261208-193126/work/capi)
+   Compiling ricemath-dynamics-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116481-99c3a71a62864d1c9e5be628693c1487/demand-fa84d207d75449488b4be7e434ce8d6c-20261208-193126/work/wasm)
