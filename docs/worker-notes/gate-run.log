@@ -2018,3 +2018,50 @@ SKIPPED: data/modal_history_f32.tsv:123:short_phi (modal_time_history)
 SKIPPED: data/modal_history_f32.tsv:124:short_gamma (modal_time_history)
 SKIPPED: data/modal_history_f32.tsv:126:short_work (modal_time_history)
 SKIPPED: data/modal_history_f32.tsv:127:short_out (modal_time_history)
+SKIPPED: data/newmark_mdof.tsv:532:bad_4_3 (newmark_mdof)
+SKIPPED: data/newmark_mdof.tsv:533:bad_5_3 (newmark_mdof)
+SKIPPED: data/newmark_mdof.tsv:534:bad_6_3 (newmark_mdof)
+SKIPPED: data/newmark_mdof.tsv:537:bad_0_18446744073709551616 (newmark_mdof)
+SKIPPED: data/newmark_mdof.tsv:540:bad_9_5 (newmark_mdof)
+SKIPPED: data/newmark_mdof.tsv:541:bad_7_1 (newmark_mdof)
+SKIPPED: data/newmark_mdof.tsv:542:bad_2_11 (newmark_mdof)
+SKIPPED: data/newmark_mdof.tsv:543:bad_3_17 (newmark_mdof)
+SKIPPED: data/newmark_mdof.tsv:548:order_n (newmark_mdof)
+SKIPPED: data/newmark_mdof.tsv:549:order_m (newmark_mdof)
+SKIPPED: data/newmark_mdof.tsv:550:order_c (newmark_mdof)
+SKIPPED: data/newmark_mdof.tsv:551:order_k (newmark_mdof)
+SKIPPED: data/newmark_mdof.tsv:552:order_dt (newmark_mdof)
+SKIPPED: data/newmark_mdof.tsv:553:order_p (newmark_mdof)
+SKIPPED: data/newmark_mdof.tsv:554:order_u0 (newmark_mdof)
+SKIPPED: data/newmark_mdof.tsv:555:order_v0 (newmark_mdof)
+SKIPPED: data/newmark_mdof.tsv:556:order_work (newmark_mdof)
+SKIPPED: data/newmark_mdof.tsv:557:order_out (newmark_mdof)
+SKIPPED: data/newmark_mdof_f32.tsv:532:bad_4_3 (newmark_mdof)
+SKIPPED: data/newmark_mdof_f32.tsv:533:bad_5_3 (newmark_mdof)
+SKIPPED: data/newmark_mdof_f32.tsv:534:bad_6_3 (newmark_mdof)
+SKIPPED: data/newmark_mdof_f32.tsv:537:bad_0_18446744073709551616 (newmark_mdof)
+SKIPPED: data/newmark_mdof_f32.tsv:540:bad_9_5 (newmark_mdof)
+SKIPPED: data/newmark_mdof_f32.tsv:541:bad_7_1 (newmark_mdof)
+SKIPPED: data/newmark_mdof_f32.tsv:542:bad_2_11 (newmark_mdof)
+SKIPPED: data/newmark_mdof_f32.tsv:543:bad_3_17 (newmark_mdof)
+SKIPPED: data/newmark_mdof_f32.tsv:548:order_n (newmark_mdof)
+SKIPPED: data/newmark_mdof_f32.tsv:549:order_m (newmark_mdof)
+SKIPPED: data/newmark_mdof_f32.tsv:550:order_c (newmark_mdof)
+SKIPPED: data/newmark_mdof_f32.tsv:551:order_k (newmark_mdof)
+SKIPPED: data/newmark_mdof_f32.tsv:552:order_dt (newmark_mdof)
+SKIPPED: data/newmark_mdof_f32.tsv:553:order_p (newmark_mdof)
+SKIPPED: data/newmark_mdof_f32.tsv:554:order_u0 (newmark_mdof)
+SKIPPED: data/newmark_mdof_f32.tsv:555:order_v0 (newmark_mdof)
+SKIPPED: data/newmark_mdof_f32.tsv:556:order_work (newmark_mdof)
+SKIPPED: data/newmark_mdof_f32.tsv:557:order_out (newmark_mdof)
+perl/t/00-dist.t .... ok
+perl/t/02-part2.t ... ok
+perl/t/03-part3.t ... ok
+perl/t/10-replay.t .. ok
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+All tests successful.
+Files=6, Tests=807, 12 wallclock secs ( 0.12 usr  0.02 sys + 11.63 cusr  0.42 csys = 12.19 CPU)
+Result: PASS
+
+GATE GREEN
