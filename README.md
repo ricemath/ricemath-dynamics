@@ -159,7 +159,7 @@ See [docs/c-api.md](docs/c-api.md).
 ### WebAssembly and JavaScript
 
 The repository of this crate also contains a WebAssembly binding and a JavaScript wrapper, in `wasm/`.
-Status: complete, not yet published.
+Status: complete. Install it with `npm install @ricemath/dynamics`.
 See [docs/wasm.md](docs/wasm.md).
 
 ### Go
