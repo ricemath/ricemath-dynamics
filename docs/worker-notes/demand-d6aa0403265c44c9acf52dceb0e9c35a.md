@@ -4,3 +4,4 @@
 - Validate: grep markers count, git diff --stat shows README.md only.
 - Inserted block after first heading; checking diff.
 - Last: marker count 2, diff README only. Committing; gate next.
+- Final: README commit b5d02821 made; gate red on readme test; NEEDS_OWNER.json written.
