@@ -10,6 +10,17 @@ It has one numbered call export for f64 and one for f32, and it calls 38 functio
 | 3 | Checks of the wrapper in the gate | done |
 | 4 | Documentation and Node example checked by the gate | done |
 
+## Install from npm
+
+The package is on npm. Install it with:
+
+```sh
+npm install @ricemath/dynamics
+```
+
+Use Node 22 or later. The npm page is https://www.npmjs.com/package/@ricemath/dynamics.
+The sections below tell how to build the module from source.
+
 ## Build
 
 From the repository root, build with the installed Rust toolchain. Installing the
@@ -190,8 +201,8 @@ Run the commands in the WebAssembly fixture replay step of `tools/gate.sh` for a
   (status 100); allocation can still fail below the limit if memory is exhausted.
 - Core validation failures throw `DynamicsError`. A panic traps and surfaces as
   `WebAssembly.RuntimeError`; it is not converted to `DynamicsError`.
-- The package `@ricemath/dynamics` is private and is not published. Build and use
-  the files from this checkout.
+- The package `@ricemath/dynamics` is on npm. To use the files of this checkout, build them
+  as in the section Build.
 
 ## Example
 
