@@ -152,6 +152,9 @@ if errors:
     sys.exit(1)
 PY
 
+step "workflows: action pins are real commit shas"
+python3 -I tools/check_action_pins.py || fail "workflows: action pins"
+
 step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
