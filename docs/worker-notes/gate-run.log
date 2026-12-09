@@ -1349,3 +1349,101 @@ test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/validation_report.rs (target/debug/build/ricemath-dynamics/d83038ceb4446250/out/validation_report-d83038ceb4446250)
 
 running 1 test
+test report_equals_the_committed_file ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.07s
+
+   Doc-tests ricemath_dynamics
+
+running 49 tests
+test src/damping.rs - damping::rayleigh_damping_matrix (line 226) ... ok
+test src/damping.rs - damping::zeta_from_decay (line 153) ... ok
+test src/damping.rs - damping::rayleigh_ratio (line 119) ... ok
+test src/damping.rs - damping::modal_damping_matrix (line 262) ... ok
+test src/damping.rs - damping::modal_damping_ratios (line 322) ... ok
+test src/central.rs - central::central_difference (line 66) ... ok
+test src/damping.rs - damping::rayleigh_coefficients (line 71) ... ok
+test src/damping.rs - damping::zeta_from_half_power (line 198) ... ok
+test src/error.rs - error::Error (line 13) ... ok
+test src/lib.rs - (line 28) ... ok
+test src/harmonic.rs - harmonic::harmonic_response (line 54) ... ok
+test src/modal.rs - modal::ModalBasis (line 306) ... ok
+test src/lib.rs - (line 41) ... ok
+test src/free.rs - free::free_response (line 95) ... ok
+test src/harmonic.rs - harmonic::resonance_peak (line 122) ... ok
+test src/modal.rs - modal::cqc (line 265) ... ok
+test src/modal.rs - modal::cqc_correlation (line 209) ... ok
+test src/modal.rs - modal::participation (line 80) ... ok
+test src/modal.rs - modal::modal_time_history (line 356) ... ok
+test src/modal.rs - modal::modal_force_frf (line 453) ... ok
+test src/modal.rs - modal::srss (line 169) ... ok
+test src/newmark.rs - newmark::MdofMatrices (line 259) ... ok
+test src/modes.rs - modes::modes (line 268) ... ok
+test src/modes.rs - modes::modes_work_len (line 65) ... ok
+test src/modal.rs - modal::modal_ground_frf (line 489) ... ok
+test src/piecewise.rs - piecewise::input_energy_spectrum (line 294) ... ok
+test src/newmark.rs - newmark::newmark_bilinear (line 176) ... ok
+test src/piecewise.rs - piecewise::energy_history (line 232) ... ok
+test src/piecewise.rs - piecewise::piecewise_exact (line 90) ... ok
+test src/newmark.rs - newmark::newmark (line 77) ... ok
+test src/newmark.rs - newmark::newmark_mdof_work_len (line 277) ... ok
+test src/newmark.rs - newmark::newmark_mdof (line 298) ... ok
+test src/piecewise.rs - piecewise::piecewise_peak (line 171) ... ok
+test src/pulse.rs - pulse::half_sine_pulse_response (line 247) ... ok
+test src/pulse.rs - pulse::ramp_step_response (line 173) ... ok
+test src/pulse.rs - pulse::step_response (line 67) ... ok
+test src/spectrum.rs - spectrum::constant_ductility_spectrum (line 348) ... ok
+test src/spectrum.rs - spectrum::response_spectrum (line 68) ... ok
+test src/pulse.rs - pulse::rectangular_pulse_response (line 115) ... ok
+test src/spectrum.rs - spectrum::ductility_demand (line 247) ... ok
+test src/pulse.rs - pulse::triangular_pulse_response (line 292) ... ok
+test src/spectrum.rs - spectrum::response_spectrum_total (line 168) ... ok
+test src/spectrum.rs - spectrum::yield_strength_for_ductility (line 286) ... ok
+test src/system.rs - system::Sdof (line 16) ... ok
+test src/system.rs - system::Sdof<T>::from_mass_stiffness (line 135) ... ok
+test src/system.rs - system::Sdof<T>::period (line 171) ... ok
+test src/system.rs - system::Sdof<T>::damped_omega (line 202) ... ok
+test src/system.rs - system::Sdof<T>::new (line 49) ... ok
+test src/system.rs - system::Sdof<T>::from_period (line 93) ... ok
+
+test result: ok. 49 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+all doctests ran in 0.75s; merged doctests compilation took 0.73s
+
+== cargo doc, warnings are errors
+    Checking ricemath-dynamics v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116481-99c3a71a62864d1c9e5be628693c1487/demand-fa84d207d75449488b4be7e434ce8d6c-20261208-193126/work)
+ Documenting ricemath-dynamics v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116481-99c3a71a62864d1c9e5be628693c1487/demand-fa84d207d75449488b4be7e434ce8d6c-20261208-193126/work)
+    Checking ricemath-dynamics-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116481-99c3a71a62864d1c9e5be628693c1487/demand-fa84d207d75449488b4be7e434ce8d6c-20261208-193126/work/capi)
+ Documenting ricemath-dynamics-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116481-99c3a71a62864d1c9e5be628693c1487/demand-fa84d207d75449488b4be7e434ce8d6c-20261208-193126/work/capi)
+ Documenting ricemath-dynamics-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116481-99c3a71a62864d1c9e5be628693c1487/demand-fa84d207d75449488b4be7e434ce8d6c-20261208-193126/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.14s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-116481-99c3a71a62864d1c9e5be628693c1487/demand-fa84d207d75449488b4be7e434ce8d6c-20261208-193126/work/target/doc/ricemath_dynamics/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+   Compiling libm v0.2.16
+   Compiling ricemath-dynamics v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116481-99c3a71a62864d1c9e5be628693c1487/demand-fa84d207d75449488b4be7e434ce8d6c-20261208-193126/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.87s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== C library: header names equal the exported symbols
+
+== C library: header is valid C99 and C++11
+
+== C library: no_std static library (thumbv7em-none-eabihf)
+   Compiling libm v0.2.16
+   Compiling ricemath-dynamics v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116481-99c3a71a62864d1c9e5be628693c1487/demand-fa84d207d75449488b4be7e434ce8d6c-20261208-193126/work)
+   Compiling ricemath-dynamics-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116481-99c3a71a62864d1c9e5be628693c1487/demand-fa84d207d75449488b4be7e434ce8d6c-20261208-193126/work/capi)
+    Finished `release` profile [optimized] target(s) in 6.32s
+
+== C library: C99 smoke test
+707 checks
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
