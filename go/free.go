@@ -2,7 +2,7 @@ package dynamics
 
 import "cmp"
 
-func transition[T Float](sys *Sdof[T], t T) (T, T) {
+func transition[T Float](sys *Sdof[T], t T) (cosTerm, sinTerm T) {
 	w, z := sys.Omega, sys.Zeta
 	s := z * w
 	b2 := w * w * ((1 - z) * (1 + z))

@@ -111,8 +111,8 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 			continue
 		}
 		ast.Inspect(fn, func(node ast.Node) bool {
-			entry, ok := node.(*ast.KeyValueExpr)
-			if !ok {
+			entry, isEntry := node.(*ast.KeyValueExpr)
+			if !isEntry {
 				return true
 			}
 			key, ok := entry.Key.(*ast.BasicLit)
@@ -120,7 +120,7 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 				return true
 			}
 			value := entry.Value
-			if generic, ok := value.(*ast.IndexExpr); ok {
+			if generic, isIndex := value.(*ast.IndexExpr); isIndex {
 				value = generic.X
 			}
 			name, ok := value.(*ast.Ident)
