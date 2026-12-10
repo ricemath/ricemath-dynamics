@@ -4,7 +4,7 @@ package dynamics
 // phase in radians. With d=(1-r)*(1+r), q=2*zeta*r: rd=1/hypot(d,q),
 // phase=atan2(q,d), rv=r*rd, ra=r*(r*rd), tr=rd*hypot(1,q).
 // InvalidInputError checks nonnegative finite zeta, then r; undamped r=1 fails.
-func HarmonicResponse[T Float](zeta T, r T) ([5]T, error) {
+func HarmonicResponse[T Float](zeta, r T) ([5]T, error) {
 	if e := checkNonnegative("zeta", zeta); e != nil {
 		return [5]T{}, e
 	}

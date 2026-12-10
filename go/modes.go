@@ -145,14 +145,15 @@ func finishModes[T Float](l, v []T, n int, omega2, phi []T) {
 			largest = fmax(largest, abs(x))
 		}
 		for _, x := range mode {
-			if 2*abs(x) >= largest {
-				if x < 0 {
-					for i := range mode {
-						mode[i] = -mode[i]
-					}
-				}
-				break
+			if 2*abs(x) < largest {
+				continue
 			}
+			if x < 0 {
+				for i := range mode {
+					mode[i] = -mode[i]
+				}
+			}
+			break
 		}
 	}
 }
@@ -165,7 +166,7 @@ func finishModes[T Float](l, v []T, n int, omega2, phi []T) {
 // InvalidInputError checks positive representable n, finite k then m, and
 // omega2, phi, work lengths. NotPositiveDefiniteError gives a bad mass pivot;
 // NotConvergedError reports failure after 30 sweeps. Unused tails are preserved.
-func Modes[T Float](k []T, m []T, n int, omega2 []T, phi []T, work []T) error {
+func Modes[T Float](k, m []T, n int, omega2, phi, work []T) error {
 	size, e := matrixSize(n)
 	if e != nil || size > int(^uint(0)>>1)/3 {
 		return &InvalidInputError{"n", "order must be positive and fit in usize"}

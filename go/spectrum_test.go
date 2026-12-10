@@ -28,7 +28,7 @@ func TestResponseSpectrumRowsF64AndF32(t *testing.T) {
 	}
 }
 
-// ulp1 reports whether got is want or one of its neighbours.
+// ulp1 reports whether got is want or one of its neighbors.
 func ulp1[T Float](got, want T) bool {
 	if is32[T]() {
 		w := float32(want)

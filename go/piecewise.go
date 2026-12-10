@@ -59,7 +59,7 @@ func EnergyHistory[T Float](sys *Sdof[T], dt T, ag []T, out [][4]T) error {
 // InvalidInputError checks ag, dt, zeta, nonempty positive finite periods, then
 // out length, in order. These checks leave out unchanged. A computed frequency
 // overflow is named omega and can follow writes for earlier periods. Extra rows remain.
-func InputEnergySpectrum[T Float](ag []T, dt T, zeta T, periods []T, out [][2]T) error {
+func InputEnergySpectrum[T Float](ag []T, dt, zeta T, periods []T, out [][2]T) error {
 	if e := cmp.Or(checkGroundRecord(ag), checkPositive("dt", dt), checkNonnegative("zeta", zeta), checkEnergyPeriods(periods), inputCheck("out", "must have at least one row per period", len(out) >= len(periods))); e != nil {
 		return e
 	}
@@ -110,13 +110,13 @@ func (step piecewiseStep[T]) acceleration(load, u, v T) T {
 	return load - T(2*step.s*v) - T(step.w2*u)
 }
 
-func (step piecewiseStep[T]) advance(prev, next, u, v T) (T, T) {
+func (step piecewiseStep[T]) advance(prev, next, u, v T) (un, vn T) {
 	dp := next - prev
 	up0 := prev/step.w2 - 2*step.s*dp/(step.dt*step.w2*step.w2)
 	vp := dp / (step.dt * step.w2)
 	x0, y0 := u-up0, v-vp
-	un := up0 + dp/step.w2 + (T(step.ec*x0) + T(step.es*(y0+T(step.s*x0))))
-	vn := vp + (T(step.ec*y0) - T(step.es*(T(step.s*y0)+T(step.w2*x0))))
+	un = up0 + dp/step.w2 + (T(step.ec*x0) + T(step.es*(y0+T(step.s*x0))))
+	vn = vp + (T(step.ec*y0) - T(step.es*(T(step.s*y0)+T(step.w2*x0))))
 	return un, vn
 }
 

@@ -4,6 +4,7 @@ package dynamicscgo
 
 import (
 	"errors"
+	"fmt"
 	"math"
 	"reflect"
 	"strings"
@@ -65,6 +66,18 @@ func functions[T dynamics.Float](single bool) map[string][2]any {
 	}
 }
 
+// as asserts the dynamic type of x; a wrong type is a test bug, so it panics.
+func as[V any](x any) V {
+	v, ok := x.(V)
+	if !ok {
+		panic(fmt.Sprintf("unexpected dynamic type %T", x))
+	}
+	return v
+}
+
+// deepEqual compares two values, errors included, with reflect.DeepEqual.
+func deepEqual(a, b any) bool { return reflect.DeepEqual(a, b) }
+
 func choose(single bool, a, b any) any { return map[bool]any{false: a, true: b}[single] }
 
 func records() map[string][]float64 {
@@ -76,7 +89,7 @@ func records() map[string][]float64 {
 }
 
 func rows(single bool) [][]string {
-	name := choose(single, "cases.tsv", "cases_f32.tsv").(string)
+	name := as[string](choose(single, "cases.tsv", "cases_f32.tsv"))
 	return must(fixture.Read("../../tests/fixtures/" + name)).Rows
 }
 
@@ -191,7 +204,7 @@ func invokeScalar[T dynamics.Float](f any, arg func(int) T) ([]T, error) {
 	}
 	result := fn.Call(args)
 	if !result[1].IsNil() {
-		return nil, result[1].Interface().(error)
+		return nil, as[error](result[1].Interface())
 	}
 	if s, ok := result[0].Interface().(*dynamics.Sdof[T]); ok {
 		return []T{s.Omega, s.Zeta, s.Period(), s.DampedOmega()}, nil
@@ -202,7 +215,7 @@ func invokeScalar[T dynamics.Float](f any, arg func(int) T) ([]T, error) {
 	v := result[0]
 	out := make([]T, v.Len())
 	for i := range out {
-		out[i] = v.Index(i).Interface().(T)
+		out[i] = as[T](v.Index(i).Interface())
 	}
 	return out, nil
 }
@@ -255,7 +268,7 @@ func agreement[T dynamics.Float](t *testing.T, single bool) {
 			continue
 		}
 		if e != nil {
-			if !reflect.DeepEqual(e, ce) {
+			if !deepEqual(e, ce) {
 				t.Errorf("%s: error fields differ: %v / %v", at, e, ce)
 			}
 			continue
@@ -316,24 +329,25 @@ func benchmark(b *testing.B, key string, cgo bool) {
 		f = pair[1]
 	}
 	for _, r := range rows(false) {
-		if r[0] == key && r[6] == "-" {
-			a := must(fixture.Floats(r[3], ","))
-			s := &dynamics.Sdof[float64]{Omega: a[0], Zeta: a[1]}
-			var run func() error
-			switch fn := f.(type) {
-			case func(*dynamics.Sdof[float64], float64) ([2]float64, error):
-				run = func() error { _, e := fn(s, a[2]); return e }
-			case func(*dynamics.Sdof[float64], float64, float64, float64) ([3]float64, error):
-				run = func() error { _, e := fn(s, a[2], a[3], a[4]); return e }
-			}
-			b.ResetTimer()
-			for range b.N {
-				if e := run(); e != nil {
-					b.Fatal(e)
-				}
-			}
-			return
+		if r[0] != key || r[6] != "-" {
+			continue
 		}
+		a := must(fixture.Floats(r[3], ","))
+		s := &dynamics.Sdof[float64]{Omega: a[0], Zeta: a[1]}
+		var run func() error
+		switch fn := f.(type) {
+		case func(*dynamics.Sdof[float64], float64) ([2]float64, error):
+			run = func() error { _, e := fn(s, a[2]); return e }
+		case func(*dynamics.Sdof[float64], float64, float64, float64) ([3]float64, error):
+			run = func() error { _, e := fn(s, a[2], a[3], a[4]); return e }
+		}
+		b.ResetTimer()
+		for range b.N {
+			if e := run(); e != nil {
+				b.Fatal(e)
+			}
+		}
+		return
 	}
 	b.Fatal("missing benchmark fixture ", key)
 }
@@ -351,7 +365,7 @@ func TestExtensionWorkspaceParity(t *testing.T) {
 }
 
 func mdofCompute[T dynamics.Float](a []T, fn any) ([]T, error) {
-	NewmarkMdof := fn.(func(dynamics.MdofMatrices[T], int, T, []T, [2][]T, []T, []T) error)
+	NewmarkMdof := as[func(dynamics.MdofMatrices[T], int, T, []T, [2][]T, []T, []T) error](fn)
 	n, w, o := int(a[0]), int(a[2]), int(a[3])
 	inputs, tail := [6][]T{}, a[10:]
 	for i := range inputs {
@@ -377,7 +391,7 @@ func mdofCompute[T dynamics.Float](a []T, fn any) ([]T, error) {
 }
 
 func bilinearCompute[T dynamics.Float](a []T, short bool, fn any) ([]T, error) {
-	NewmarkBilinear := fn.(func(*dynamics.Sdof[T], T, T, T, []T, [][4]T) error)
+	NewmarkBilinear := as[func(*dynamics.Sdof[T], T, T, T, []T, [][4]T) error](fn)
 	s, err := dynamics.NewSdof(a[0], a[1])
 	if err != nil {
 		return nil, err
@@ -399,8 +413,6 @@ func bilinearCompute[T dynamics.Float](a []T, short bool, fn any) ([]T, error) {
 }
 
 func modalFrfRow[T dynamics.Float](f []string, fn any) ([]T, error) {
-	ModalForceFrf, _ := fn.(func([]T, []T, int, T, []T, T, [][2]T) error)
-	ModalGroundFrf, _ := fn.(func(dynamics.ModalBasis[T], T, T, [][2]T) error)
 	a := convert[T](must(fixture.Floats(f[3], ",")))
 	n := int(number(strings.Split(f[3], ",")[0]))
 	m := max(n, 1)
@@ -420,9 +432,9 @@ func modalFrfRow[T dynamics.Float](f []string, fn any) ([]T, error) {
 	}
 	var err error
 	if f[0] == "modal_force_frf" {
-		err = ModalForceFrf(e, phi, n, a[1], force, a[2], out)
+		err = as[func([]T, []T, int, T, []T, T, [][2]T) error](fn)(e, phi, n, a[1], force, a[2], out)
 	} else {
-		err = ModalGroundFrf(dynamics.ModalBasis[T]{Omega2: e, Phi: phi, N: n, Gamma: g}, a[1], a[2], out)
+		err = as[func(dynamics.ModalBasis[T], T, T, [][2]T) error](fn)(dynamics.ModalBasis[T]{Omega2: e, Phi: phi, N: n, Gamma: g}, a[1], a[2], out)
 	}
 	if err != nil {
 		for _, v := range out {
@@ -439,7 +451,7 @@ func modalFrfRow[T dynamics.Float](f []string, fn any) ([]T, error) {
 }
 
 func modalHistoryRow[T dynamics.Float](f []string, fn any) ([]T, error) {
-	ModalTimeHistory := fn.(func(dynamics.ModalBasis[T], T, []T, T, int, [][3]T, []T) error)
+	ModalTimeHistory := as[func(dynamics.ModalBasis[T], T, []T, T, int, [][3]T, []T) error](fn)
 	raw := must(fixture.Floats(f[3], ","))
 	a := convert[T](raw)
 	n, dof, samples := int(raw[0]), int(raw[1]), int(raw[4])
@@ -467,8 +479,6 @@ func modalHistoryRow[T dynamics.Float](f []string, fn any) ([]T, error) {
 }
 
 func energyCase[T dynamics.Float](r []string, records map[string][]T, fn any) ([]T, error) {
-	EnergyHistory, _ := fn.(func(*dynamics.Sdof[T], T, []T, [][4]T) error)
-	InputEnergySpectrum, _ := fn.(func([]T, T, T, []T, [][2]T) error)
 	a := convert[T](must(fixture.Floats(r[2], ",")))
 	nIndex := selectValue(3, 2, r[0] == "energy_history")
 	n := int(a[nIndex])
@@ -483,7 +493,7 @@ func energyCase[T dynamics.Float](r []string, records map[string][]T, fn any) ([
 			return nil, e
 		}
 		out := make([][4]T, max(0, n-short))
-		e = EnergyHistory(s, a[2], ag, out)
+		e = as[func(*dynamics.Sdof[T], T, []T, [][4]T) error](fn)(s, a[2], ag, out)
 		flat := make([]T, 0, 4*len(out))
 		for _, row := range out {
 			flat = append(flat, row[:]...)
@@ -491,7 +501,7 @@ func energyCase[T dynamics.Float](r []string, records map[string][]T, fn any) ([
 		return flat, e
 	}
 	out := make([][2]T, max(0, len(a)-3-short))
-	e := InputEnergySpectrum(ag, a[1], a[0], a[3:], out)
+	e := as[func([]T, T, T, []T, [][2]T) error](fn)(ag, a[1], a[0], a[3:], out)
 	flat := make([]T, 0, 2*len(out))
 	for _, row := range out {
 		flat = append(flat, row[:]...)
@@ -502,11 +512,11 @@ func energyCase[T dynamics.Float](r []string, records map[string][]T, fn any) ([
 func dampingMatrixCall[T dynamics.Float](name string, a [][]T, n int, w, c []T, fn any) error {
 	switch name {
 	case "rayleigh_damping_matrix", "rayleigh":
-		return fn.(func(T, T, []T, []T, int, []T) error)(a[0][0], a[0][1], a[1], a[2], n, c)
+		return as[func(T, T, []T, []T, int, []T) error](fn)(a[0][0], a[0][1], a[1], a[2], n, c)
 	case "modal_damping_matrix", "modal":
-		return fn.(func([]T, []T, []T, []T, int, []T, []T) error)(a[1], a[3], a[4], a[5], n, w, c)
+		return as[func([]T, []T, []T, []T, int, []T, []T) error](fn)(a[1], a[3], a[4], a[5], n, w, c)
 	default:
-		return fn.(func([]T, []T, []T, int, []T) error)(a[6], a[3], a[4], n, c)
+		return as[func([]T, []T, []T, int, []T) error](fn)(a[6], a[3], a[4], n, c)
 	}
 }
 
@@ -556,14 +566,14 @@ func extensionInvoke[T dynamics.Float](r []string, rec map[string][]T, fn any) (
 	case "response_spectrum_total":
 		ag := rec[r[4]]
 		out := make([][2]T, 1)
-		e := fn.(func([]T, T, T, []T, [][3]T, [][2]T) error)(ag, a[0], a[1], []T{a[2]}, make([][3]T, len(ag)), out)
+		e := as[func([]T, T, T, []T, [][3]T, [][2]T) error](fn)(ag, a[0], a[1], []T{a[2]}, make([][3]T, len(ag)), out)
 		return out[0][:], e
 	case "ductility_demand", "yield_strength_for_ductility", "constant_ductility_spectrum":
 		ag := a[5 : len(a)-1]
 		work := make([][4]T, len(ag))
 		if r[0] == "constant_ductility_spectrum" {
 			out := make([][3]T, 1)
-			e := fn.(func([]T, T, T, T, T, []T, [][4]T, [][3]T) error)(ag, a[4], a[1], a[2], a[3], []T{a[0]}, work, out)
+			e := as[func([]T, T, T, T, T, []T, [][4]T, [][3]T) error](fn)(ag, a[4], a[1], a[2], a[3], []T{a[0]}, work, out)
 			return out[0][:], e
 		}
 		sys := &dynamics.Sdof[T]{Omega: a[0], Zeta: a[1]}
@@ -571,7 +581,7 @@ func extensionInvoke[T dynamics.Float](r []string, rec map[string][]T, fn any) (
 		if r[0] == "ductility_demand" {
 			param = a[len(a)-1]
 		}
-		v, e := fn.(func(*dynamics.Sdof[T], T, T, T, []T, [][4]T) (T, error))(sys, param, a[3], a[4], ag, work)
+		v, e := as[func(*dynamics.Sdof[T], T, T, T, []T, [][4]T) (T, error)](fn)(sys, param, a[3], a[4], ag, work)
 		return []T{v}, e
 	}
 	panic("unhandled extension " + r[0])
@@ -584,11 +594,11 @@ func pulseReplay[T dynamics.Float](t *testing.T, r []string, pair [2]any, eps fl
 	sys := &dynamics.Sdof[T]{Omega: a[0], Zeta: a[1]}
 	var previous error
 	for j, fn := range pair {
-		got, e := fn.(func(*dynamics.Sdof[T], T, T) ([2]T, error))(sys, a[2], a[3])
+		got, e := as[func(*dynamics.Sdof[T], T, T) ([2]T, error)](fn)(sys, a[2], a[3])
 		if errorKind(e) != r[4] {
 			t.Fatalf("pulse_shapes %s: %v", r[2], e)
 		}
-		if j == 1 && !reflect.DeepEqual(e, previous) {
+		if j == 1 && !deepEqual(e, previous) {
 			t.Fatalf("pulse error fields: %v / %v", e, previous)
 		}
 		previous = e
@@ -632,7 +642,7 @@ func extensionReplay[T dynamics.Float](t *testing.T, single bool) {
 			if strings.HasPrefix(want, "NotPositiveDefinite:") {
 				want = "NotPositiveDefinite"
 			}
-			if errorKind(e) != want || errorKind(ce) != want || !reflect.DeepEqual(e, ce) {
+			if errorKind(e) != want || errorKind(ce) != want || !deepEqual(e, ce) {
 				t.Fatalf("%s %s: Go=%v C=%v want=%s", stem, r[2], e, ce, r[6])
 			}
 			if e != nil {
@@ -672,9 +682,9 @@ func extensionIndependentPoints[T dynamics.Float](t *testing.T, single bool) {
 					out[1] = [2]T{123, 456}
 					var e error
 					if name == "modal_force_frf" {
-						e = fn.(func([]T, []T, int, T, []T, T, [][2]T) error)([]T{omega2}, []T{1}, 1, zeta, []T{1}, w, out)
+						e = as[func([]T, []T, int, T, []T, T, [][2]T) error](fn)([]T{omega2}, []T{1}, 1, zeta, []T{1}, w, out)
 					} else {
-						e = fn.(func(dynamics.ModalBasis[T], T, T, [][2]T) error)(dynamics.ModalBasis[T]{Omega2: []T{omega2}, Phi: []T{1}, N: 1, Gamma: []T{1}}, zeta, w, out)
+						e = as[func(dynamics.ModalBasis[T], T, T, [][2]T) error](fn)(dynamics.ModalBasis[T]{Omega2: []T{omega2}, Phi: []T{1}, N: 1, Gamma: []T{1}}, zeta, w, out)
 					}
 					want := [2]float64{re / denom, -imaginary / denom}
 					if name == "modal_ground_frf" {
@@ -706,7 +716,7 @@ func totalSpectrumStep[T dynamics.Float](t *testing.T, fs map[string][2]any, eps
 		out[1] = [2]T{123, 456}
 		work := make([][3]T, len(ag)+1)
 		work[len(ag)] = [3]T{123, 456, 789}
-		e := fn.(func([]T, T, T, []T, [][3]T, [][2]T) error)(ag, dt, 0, []T{period}, work, out)
+		e := as[func([]T, T, T, []T, [][3]T, [][2]T) error](fn)(ag, dt, 0, []T{period}, work, out)
 		omega := 2 * math.Pi / float64(period)
 		time := 3 * float64(dt)
 		want := [2]float64{float64(ground) * math.Sin(omega*time) / omega, float64(ground) * (1 - math.Cos(omega*time))}
@@ -728,12 +738,12 @@ func notConvergedPoints[T dynamics.Float](t *testing.T, fs map[string][2]any) {
 	for _, c := range []struct{ ag, mu T }{{0, 1}, {1, 1000}} {
 		var previous error
 		for j, fn := range fs["yield_strength_for_ductility"] {
-			_, e := fn.(func(*dynamics.Sdof[T], T, T, T, []T, [][4]T) (T, error))(&dynamics.Sdof[T]{Omega: 3, Zeta: 0.05}, c.mu, 1, 0.01, []T{c.ag, c.ag, c.ag}, make([][4]T, 3))
+			_, e := as[func(*dynamics.Sdof[T], T, T, T, []T, [][4]T) (T, error)](fn)(&dynamics.Sdof[T]{Omega: 3, Zeta: 0.05}, c.mu, 1, 0.01, []T{c.ag, c.ag, c.ag}, make([][4]T, 3))
 			var detail *dynamics.NotConvergedError
 			if !errors.Is(e, dynamics.ErrNotConverged) || !errors.As(e, &detail) || (c.ag == 0 && detail.Sweeps != 0) {
 				t.Fatalf("NotConverged detail: %v", e)
 			}
-			if j == 1 && !reflect.DeepEqual(previous, e) {
+			if j == 1 && !deepEqual(previous, e) {
 				t.Fatalf("NotConverged fields: %v / %v", previous, e)
 			}
 			previous = e
