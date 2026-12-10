@@ -28,7 +28,7 @@ func checkSpectrum[T Float](ag []T, dt, zeta T, periods []T) error {
 // rest (PiecewisePeak of ag), PSV=w*SD, PSA=w*(w*SD), w=2*pi/period. Units: dt and
 // periods in time; SD is length when ag is length/time², PSV and PSA follow.
 // InvalidInputError checks "ag", "dt", "zeta", "periods", then "out" (one row per period).
-func ResponseSpectrum[T Float](ag []T, dt T, zeta T, periods []T, out [][3]T) error {
+func ResponseSpectrum[T Float](ag []T, dt, zeta T, periods []T, out [][3]T) error {
 	e := cmp.Or(checkSpectrum(ag, dt, zeta, periods), inputCheck("out", "must have at least one row per period", len(out) >= len(periods)))
 	for i, period := range periods {
 		if e != nil {
@@ -50,13 +50,13 @@ func ResponseSpectrum[T Float](ag []T, dt T, zeta T, periods []T, out [][3]T) er
 type totalState[T Float] struct{ w2, zw, ec, es, dt, zeta T }
 
 // next advances [u,v] one step from load -prev to -ground (exact for a linear load).
-func (s *totalState[T]) next(u, v, prev, ground T) (T, T) {
+func (s *totalState[T]) next(u, v, prev, ground T) (un, vn T) {
 	dp := -ground + prev
 	up0 := -prev/s.w2 - 2*s.zw*dp/(s.dt*s.w2*s.w2)
 	vp := dp / (s.dt * s.w2)
 	x0, y0 := u-up0, v-vp
-	un := up0 + dp/s.w2 + (T(s.ec*x0) + T(s.es*(y0+T(s.zw*x0))))
-	vn := vp + (T(s.ec*y0) - T(s.es*(T(s.zw*y0)+T(s.w2*x0))))
+	un = up0 + dp/s.w2 + (T(s.ec*x0) + T(s.es*(y0+T(s.zw*x0))))
+	vn = vp + (T(s.ec*y0) - T(s.es*(T(s.zw*y0)+T(s.w2*x0))))
 	return un, vn
 }
 
@@ -65,7 +65,7 @@ func (s *totalState[T]) next(u, v, prev, ground T) (T, T) {
 // a=-ag-2*zeta*w*v-w²*u. work rows [u,v,a] hold the last period's history.
 // Units: dt and periods in time; SV velocity, SA acceleration of ag.
 // InvalidInputError checks "ag", "dt", "zeta", "periods", "work" (one row per sample), then "out".
-func ResponseSpectrumTotal[T Float](ag []T, dt T, zeta T, periods []T, work [][3]T, out [][2]T) error {
+func ResponseSpectrumTotal[T Float](ag []T, dt, zeta T, periods []T, work [][3]T, out [][2]T) error {
 	if e := cmp.Or(checkSpectrum(ag, dt, zeta, periods), hasRows("work", len(ag), work), hasRows("out", len(periods), out)); e != nil {
 		return e
 	}
@@ -104,7 +104,7 @@ func checkMu[T Float](mu T) error {
 // rest divided by the yield displacement yieldForce/w² (dimensionless).
 // Units: yieldForce force per mass; dt time; work rows [u,v,a,fs] (len(ag) used).
 // InvalidInputError checks "yield_force", "hardening", "dt", "ag", then "work".
-func DuctilityDemand[T Float](sys *Sdof[T], yieldForce T, hardening T, dt T, ag []T, work [][4]T) (T, error) {
+func DuctilityDemand[T Float](sys *Sdof[T], yieldForce, hardening, dt T, ag []T, work [][4]T) (T, error) {
 	if e := cmp.Or(checkPositive("yield_force", yieldForce), checkDuctility(hardening, dt, ag, work)); e != nil {
 		return 0, e
 	}
@@ -123,7 +123,7 @@ func DuctilityDemand[T Float](sys *Sdof[T], yieldForce T, hardening T, dt T, ag 
 // then at most 60 bisections to 4*eps*f0. Units: force per mass; mu dimensionless.
 // InvalidInputError checks "mu" (finite, >= 1), "hardening", "dt", "ag", "work";
 // NotConvergedError when f0 is not positive and finite (0 sweeps) or no bracket (199).
-func YieldStrengthForDuctility[T Float](sys *Sdof[T], mu T, hardening T, dt T, ag []T, work [][4]T) (T, error) {
+func YieldStrengthForDuctility[T Float](sys *Sdof[T], mu, hardening, dt T, ag []T, work [][4]T) (T, error) {
 	if e := cmp.Or(checkMu(mu), checkDuctility(hardening, dt, ag, work)); e != nil {
 		return 0, e
 	}
@@ -177,7 +177,7 @@ func bisectYield[T Float](sys *Sdof[T], mu, hardening, dt T, ag []T, work [][4]T
 // strength reduction factor (elastic demand f0 over Fy). Units: dt, periods in time.
 // InvalidInputError checks "ag", "dt", "zeta", "mu", "hardening" in [0, 1], "periods",
 // "work", "out"; errors of YieldStrengthForDuctility follow.
-func ConstantDuctilitySpectrum[T Float](ag []T, dt T, zeta T, mu T, hardening T, periods []T, work [][4]T, out [][3]T) error {
+func ConstantDuctilitySpectrum[T Float](ag []T, dt, zeta, mu, hardening T, periods []T, work [][4]T, out [][3]T) error {
 	e := cmp.Or(checkAg(ag), checkPositive("dt", dt), checkNonnegative("zeta", zeta), checkMu(mu),
 		checkFinite("hardening", hardening), inputCheck("hardening", "must be in [0, 1]", hardening >= 0 && hardening <= 1),
 		checkPeriods(periods), hasRows("work", len(ag), work), hasRows("out", len(periods), out))

@@ -21,7 +21,7 @@ func StepResponse[T Float](sys *Sdof[T], t T) ([2]T, error) {
 // StepResponse for t <= td, then the free vibration from the state at td run for t-td.
 // Units: td and t in time; u per static deflection. InvalidInputError checks
 // "td" (finite, > 0), then "t" (finite, >= 0), then the states of the inner calls.
-func RectangularPulseResponse[T Float](sys *Sdof[T], td T, t T) ([2]T, error) {
+func RectangularPulseResponse[T Float](sys *Sdof[T], td, t T) ([2]T, error) {
 	if e := cmp.Or(checkPositive("td", td), checkNonnegative("t", t)); e != nil {
 		return [2]T{}, e
 	}
@@ -45,7 +45,7 @@ func freeFrom[T Float](sys *Sdof[T], u0, v0, t T) ([2]T, error) {
 // [2*zeta/(omega*tr), -1/tr]; after tr: [1+uf, vf] from [u(tr)-1, v(tr)] run for t-tr.
 // Units: tr and t in time; u per static deflection. InvalidInputError checks
 // "tr" (finite, > 0), then "t" (finite, >= 0), then the states of the inner calls.
-func RampStepResponse[T Float](sys *Sdof[T], tr T, t T) ([2]T, error) {
+func RampStepResponse[T Float](sys *Sdof[T], tr, t T) ([2]T, error) {
 	if e := cmp.Or(checkPositive("tr", tr), checkNonnegative("t", t)); e != nil {
 		return [2]T{}, e
 	}
@@ -65,7 +65,7 @@ func RampStepResponse[T Float](sys *Sdof[T], tr T, t T) ([2]T, error) {
 }
 
 // halfSineForced gives the state under sin(pi t/td) for t <= td, from rest.
-func halfSineForced[T Float](sys *Sdof[T], td T, t T) ([2]T, error) {
+func halfSineForced[T Float](sys *Sdof[T], td, t T) ([2]T, error) {
 	w, om := fromF64[T](math.Pi)/td, sys.Omega
 	r := w / om
 	if sys.Zeta > 0 {
@@ -98,7 +98,7 @@ func halfSineForced[T Float](sys *Sdof[T], td T, t T) ([2]T, error) {
 // After td it is the free vibration from the state at td. Units: td and t in time;
 // u per static deflection. InvalidInputError checks "td" (finite, > 0), then "t"
 // (finite, >= 0), then the states of the inner calls.
-func HalfSinePulseResponse[T Float](sys *Sdof[T], td T, t T) ([2]T, error) {
+func HalfSinePulseResponse[T Float](sys *Sdof[T], td, t T) ([2]T, error) {
 	if e := cmp.Or(checkPositive("td", td), checkNonnegative("t", t)); e != nil {
 		return [2]T{}, e
 	}
@@ -114,7 +114,7 @@ func HalfSinePulseResponse[T Float](sys *Sdof[T], td T, t T) ([2]T, error) {
 // ramp slope -2/td added to the free vibration, then free vibration after td.
 // Units: td and t in time; u per static deflection. InvalidInputError checks
 // "td" (finite, > 0), then "t" (finite, >= 0), then the states of the inner calls.
-func TriangularPulseResponse[T Float](sys *Sdof[T], td T, t T) ([2]T, error) {
+func TriangularPulseResponse[T Float](sys *Sdof[T], td, t T) ([2]T, error) {
 	if e := cmp.Or(checkPositive("td", td), checkNonnegative("t", t)); e != nil {
 		return [2]T{}, e
 	}
