@@ -481,8 +481,6 @@ func modalHistoryRow[T dynamics.Float](f []string, fn any) ([]T, error) {
 }
 
 func energyCase[T dynamics.Float](r []string, records map[string][]T, fn any) ([]T, error) {
-	EnergyHistory := as[func(*dynamics.Sdof[T], T, []T, [][4]T) error](fn)
-	InputEnergySpectrum := as[func([]T, T, T, []T, [][2]T) error](fn)
 	a := convert[T](must(fixture.Floats(r[2], ",")))
 	nIndex := selectValue(3, 2, r[0] == "energy_history")
 	n := int(a[nIndex])
@@ -497,7 +495,7 @@ func energyCase[T dynamics.Float](r []string, records map[string][]T, fn any) ([
 			return nil, e
 		}
 		out := make([][4]T, max(0, n-short))
-		e = EnergyHistory(s, a[2], ag, out)
+		e = as[func(*dynamics.Sdof[T], T, []T, [][4]T) error](fn)(s, a[2], ag, out)
 		flat := make([]T, 0, 4*len(out))
 		for _, row := range out {
 			flat = append(flat, row[:]...)
@@ -505,7 +503,7 @@ func energyCase[T dynamics.Float](r []string, records map[string][]T, fn any) ([
 		return flat, e
 	}
 	out := make([][2]T, max(0, len(a)-3-short))
-	e := InputEnergySpectrum(ag, a[1], a[0], a[3:], out)
+	e := as[func([]T, T, T, []T, [][2]T) error](fn)(ag, a[1], a[0], a[3:], out)
 	flat := make([]T, 0, 2*len(out))
 	for _, row := range out {
 		flat = append(flat, row[:]...)
