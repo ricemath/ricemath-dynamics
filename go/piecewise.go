@@ -115,8 +115,8 @@ func (step piecewiseStep[T]) advance(prev, next, u, v T) (un, vn T) {
 	up0 := prev/step.w2 - 2*step.s*dp/(step.dt*step.w2*step.w2)
 	vp := dp / (step.dt * step.w2)
 	x0, y0 := u-up0, v-vp
-	un := up0 + dp/step.w2 + (T(step.ec*x0) + T(step.es*(y0+T(step.s*x0))))
-	vn := vp + (T(step.ec*y0) - T(step.es*(T(step.s*y0)+T(step.w2*x0))))
+	un = up0 + dp/step.w2 + (T(step.ec*x0) + T(step.es*(y0+T(step.s*x0))))
+	vn = vp + (T(step.ec*y0) - T(step.es*(T(step.s*y0)+T(step.w2*x0))))
 	return un, vn
 }
 
