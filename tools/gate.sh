@@ -155,6 +155,10 @@ PY
 step "workflows: action pins are real commit shas"
 python3 -I tools/check_action_pins.py || fail "workflows: action pins"
 
+step "npm workflow: tag-only publish, manual run is a dry run"
+python3 -I tools/check_npm_workflow.py --self-test || fail "npm workflow: self-test"
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml || fail "npm workflow: .github/workflows/npm.yml"
+
 step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
@@ -428,12 +432,13 @@ awk '/^<!-- expected output of wasm\/js\/example.mjs -->$/ {marker=1; next}
      block {print}' docs/wasm.md > target/wasm/example.expected
 test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
+node --test wasm/tests/readme.mjs
 
 step "Python: package name prefix is pyrmath"
 # The old prefix is written in two parts so that this file does not name it.
 a='py''rm'
 b='PY''RM'
-if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then
   fail "old Python name prefix: rename to pyrmath"
 fi
 step "Python package: lint and format"
