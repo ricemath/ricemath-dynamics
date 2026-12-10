@@ -413,8 +413,6 @@ func bilinearCompute[T dynamics.Float](a []T, short bool, fn any) ([]T, error) {
 }
 
 func modalFrfRow[T dynamics.Float](f []string, fn any) ([]T, error) {
-	ModalForceFrf := as[func([]T, []T, int, T, []T, T, [][2]T) error](fn)
-	ModalGroundFrf := as[func(dynamics.ModalBasis[T], T, T, [][2]T) error](fn)
 	a := convert[T](must(fixture.Floats(f[3], ",")))
 	n := int(number(strings.Split(f[3], ",")[0]))
 	m := max(n, 1)
@@ -434,9 +432,9 @@ func modalFrfRow[T dynamics.Float](f []string, fn any) ([]T, error) {
 	}
 	var err error
 	if f[0] == "modal_force_frf" {
-		err = ModalForceFrf(e, phi, n, a[1], force, a[2], out)
+		err = as[func([]T, []T, int, T, []T, T, [][2]T) error](fn)(e, phi, n, a[1], force, a[2], out)
 	} else {
-		err = ModalGroundFrf(dynamics.ModalBasis[T]{Omega2: e, Phi: phi, N: n, Gamma: g}, a[1], a[2], out)
+		err = as[func(dynamics.ModalBasis[T], T, T, [][2]T) error](fn)(dynamics.ModalBasis[T]{Omega2: e, Phi: phi, N: n, Gamma: g}, a[1], a[2], out)
 	}
 	if err != nil {
 		for _, v := range out {
