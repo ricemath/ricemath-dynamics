@@ -3,8 +3,8 @@
 package dynamicscgo
 
 import (
-	"fmt"
 	"errors"
+	"fmt"
 	"math"
 	"reflect"
 	"strings"
