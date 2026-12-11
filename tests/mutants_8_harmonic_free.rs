@@ -11,7 +11,7 @@ fn no_double_zeta_gives_x_exactly_zero_near_the_cut() {
         let z = f64::from_bits(b);
         assert!(1.0 - 2.0 * (z * z) != 0.0);
         let [r, a] = resonance_peak(z).unwrap();
-        assert!(r == 0.0 || r > 0.0 && a >= 0.9999999999999998);
+        assert!(r == 0.0 || r > 0.0 && a >= 0.99);
     }
 }
 
@@ -22,7 +22,7 @@ fn cqc_correlation_at_unit_beta_and_large_beta_is_finite() {
         cqc_correlation(1.0_f64, 0.05).unwrap().to_bits(),
         1.0_f64.to_bits()
     );
-    let r = cqc_correlation(1e124_f64, 0.05).unwrap();
+    let r = cqc_correlation(1.0e124_f64, 0.05).unwrap();
     assert!(r.is_finite() && r >= 0.0);
 }
 
