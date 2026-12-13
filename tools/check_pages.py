@@ -156,16 +156,8 @@ def self_test():
             (root / "docs/pages").mkdir(parents=True)
             (root / "src/lib.rs").write_text("pub use a::{one_fn, two_fn};\npub use b::Thing;\n")
             (root / "docs/pages/functions.md").write_text(fmd + "\n" + LANGUAGES + "\n\n" + FOOTER + "\n" + MARKER + "\n")
-            (root / "README.md").write_text(body if body.endswith("\n") else body + "\n")
-            if label != "good" and want is None and "Technical" not in label and "language" not in label:
-                pass
-            if label in ("good", "not in this language", "banned in technical notes", "missing footer",
-                         "missing languages", "banned text", "changed plain words", "missing function section",
-                         "no release notes"):
-                (root / "README.md").write_text(body if MARKER in body else body + tail)
-            errs = [e for e in run(root) if not e.startswith("docs/pages/functions.md: no ### header")
-                    or want == "two_fn"]
-            errs = [e for e in errs if "docs/pages/functions.md" not in e or want == "two_fn"]
+            (root / "README.md").write_text(body if MARKER in body else body + tail)
+            errs = run(root)
             ok = (not errs) if want is None else any(want in e for e in errs)
             if not ok:
                 bad += 1
