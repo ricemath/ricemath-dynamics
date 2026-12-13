@@ -21,8 +21,8 @@ fn no_float_near_the_resonance_cut_has_two_zeta_squared_equal_one() {
     let z0 = core::f32::consts::FRAC_1_SQRT_2.to_bits();
     for b in z0 - 40..z0 + 40 {
         let z = f32::from_bits(b);
-        assert!(1.0 - 2.0 * (z * z) != 0.0);
+        assert!((1.0 - 2.0 * (z * z)).abs() > 0.0);
         let [r, a] = resonance_peak(z).unwrap();
-        assert!(r == 0.0 && a == 1.0 || r > 0.0);
+        assert!(r.to_bits() == 0 && a.to_bits() == 1.0_f32.to_bits() || r > 0.0);
     }
 }
