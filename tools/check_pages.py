@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check the user pages of the repository. Standard library only. `--self-test` tests the checker."""
 import re
 import sys
@@ -48,7 +47,7 @@ def ws(text):
 def public_functions(root):
     text = (root / "src/lib.rs").read_text(encoding="utf-8")
     names = []
-    for m in re.finditer(r"^pub use \w+::(\{[^}]*\}|\w+);", text, re.M):
+    for m in re.finditer(r"^pub use \w+::(\{[^}]*\}|\w+);", text, re.MULTILINE):
         names += [n.strip() for n in m.group(1).strip("{}").split(",") if n.strip()]
     return [n for n in names if n[0].islower()]
 
@@ -70,7 +69,7 @@ def sections(text):
 
 
 def plain_words(section):
-    m = re.search(re.escape(PLAIN) + r"\s*(.*?)(?:\n\s*\n|\n\*\*|\Z)", section, re.S)
+    m = re.search(re.escape(PLAIN) + r"\s*(.*?)(?:\n\s*\n|\n\*\*|\Z)", section, re.DOTALL)
     return ws(m.group(1)) if m else None
 
 
@@ -91,25 +90,31 @@ def check_functions_md(root, funcs):
     return plain, errors
 
 
-def check_page(root, rel, funcs, plain):
-    text = (root / rel).read_text(encoding="utf-8")
-    if MARKER not in text:
-        return []
+def check_frame(rel, text):
+    """Check the Languages line, footer, release notes and banned text."""
     name, errors = Path(rel).name, []
     if LANGUAGES not in text:
         errors.append(f"{rel}: the Languages line is missing or changed")
     if FOOTER not in text:
         errors.append(f"{rel}: the footer text is missing or changed")
-    if name not in NO_RELEASE and not re.search(r"^## Release notes\s*$", text, re.M):
+    if name not in NO_RELEASE and not re.search(r"^## Release notes\s*$", text, re.MULTILINE):
         errors.append(f"{rel}: no ## Release notes section")
-    body = re.split(r"^## Technical notes\s*$", text, flags=re.M)[0]
+    body = re.split(r"^## Technical notes\s*$", text, flags=re.MULTILINE)[0]
     for word in BANNED:
         if word.lower() in body.lower():
             errors.append(f"{rel}: banned text {word!r} outside ## Technical notes")
-    if name == "under-construction.md":
+    return body, errors
+
+
+def check_page(root, rel, funcs, plain):
+    text = (root / rel).read_text(encoding="utf-8")
+    if MARKER not in text:
+        return []
+    body, errors = check_frame(rel, text)
+    if Path(rel).name == "under-construction.md":
         return errors
     secs = sections(body)
-    skip = {norm(n) for line in re.findall(r"^Not in this language:(.*)$", body, re.M)
+    skip = {norm(n) for line in re.findall(r"^Not in this language:(.*)$", body, re.MULTILINE)
             for n in re.split(r"[,\s]+", line.replace("`", "")) if n}
     for f in funcs:
         hit = [s for h, s in secs.items() if same(norm(re.sub(r"\(.*", "", h).strip("` ")), norm(f))]
