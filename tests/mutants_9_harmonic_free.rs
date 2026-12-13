@@ -1,6 +1,7 @@
 //! Boundary tests for the mutants listed in docs/mutants/9-harmonic-free.md.
 
-use ricemath_dynamics::{Sdof, newmark_bilinear, resonance_peak};
+use ricemath_dynamics::newmark::newmark_bilinear;
+use ricemath_dynamics::{Sdof, resonance_peak};
 
 #[test]
 fn bilinear_trial_force_exactly_at_yield_is_elastic() {
