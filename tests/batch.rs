@@ -11,7 +11,7 @@ use ricemath_dynamics::{Error, Float, cqc_correlation, rayleigh_ratio};
 fn lane_error<T>(e: BatchError<T>) -> Error<T> {
     match e {
         BatchError::Lane { index: 0, error } => error,
-        other => panic!("not a lane error of lane 0"),
+        BatchError::Lane { .. } | BatchError::Length { .. } => panic!("not a lane error of lane 0"),
     }
 }
 
@@ -130,7 +130,9 @@ fn length_errors_write_nothing() {
                 rayleigh_ratio_batch(v[0], v[1], v[2], o)
             }
         };
-        assert!(matches!(r, Err(BatchError::Length { name: n, expected: 3, actual: 2 }) if n == name));
+        assert!(
+            matches!(r, Err(BatchError::Length { name: n, expected: 3, actual: 2 }) if n == name)
+        );
         assert!(out.iter().all(|&x| x == 7.0));
     }
     let mut out = [7.0_f32; 3];
