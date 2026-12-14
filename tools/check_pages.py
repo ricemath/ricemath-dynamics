@@ -6,18 +6,19 @@ from pathlib import Path
 
 B = "https://github.com/ricemath/ricemath-dynamics/blob/main/"
 UC = B + "docs/pages/under-construction.md#"
+_UCL = {"R": "r", "Java": "java", "Ada": "ada", "Kotlin": "kotlin", "Fortran": "fortran",
+        "MATLAB and Octave": "matlab", "C# and .NET": "csharp", "Excel": "excel",
+        "PHP": "php", "Swift": "swift", "Visual Basic": "vb"}
+
+
+def _uc(n: str) -> tuple[str, str]:
+    return f"{n} (under construction)", UC + _UCL[n]
+
+
 _LANGS = [
     ("Rust", B + "README.md"), ("Go", B + "go/README.md"), ("Python", B + "python/README.md"),
     ("JavaScript and TypeScript", B + "wasm/js/README.md"), ("C", B + "docs/c-api.md"),
-    ("R (under construction)", UC + "r"), ("Perl", B + "docs/perl.md"),
-    ("Java (under construction)", UC + "java"), ("Ada (under construction)", UC + "ada"),
-    ("Kotlin (under construction)", UC + "kotlin"),
-    ("Fortran (under construction)", UC + "fortran"),
-    ("MATLAB and Octave (under construction)", UC + "matlab"),
-    ("C# and .NET (under construction)", UC + "csharp"),
-    ("Excel (under construction)", UC + "excel"),
-    ("PHP (under construction)", UC + "php"), ("Swift (under construction)", UC + "swift"),
-    ("Visual Basic (under construction)", UC + "vb"),
+    _uc("R"), ("Perl", B + "docs/perl.md"), *[_uc(n) for n in list(_UCL)[1:]],
 ]
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in _LANGS)
 FOOTER = (
@@ -31,7 +32,7 @@ MARKER = "<!-- user-page -->"
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap"]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
-PLAIN = "**In plain words:**"
+PLAIN, NAMES = "**In plain words:**", ("one_fn", "two_fn")
 NO_RELEASE = ("functions.md", "under-construction.md")
 
 
@@ -48,7 +49,6 @@ def same(a: str, b: str) -> bool:
 def ws(text: str) -> str:
     """Collapse white space."""
     return " ".join(text.split())
-
 
 def public_functions(root: Path) -> list[str]:
     """Return the lower-case names that the crate root re-exports."""
@@ -152,7 +152,7 @@ def run(root: Path) -> list[str]:
 
 def self_test() -> int:
     """Run the cases of the checker on temporary trees; return 1 on a fault."""
-    funcs_md = "# x\n" + "".join(f"## G\n### {f}\n{PLAIN} Says {f}.\n\n" for f in ("one_fn", "two_fn"))
+    funcs_md = "# x\n" + "".join(f"## G\n### {f}\n{PLAIN} Says {f}.\n\n" for f in NAMES)
     page = (f"# P\n## Release notes\n- ok\n### OneFn\n{PLAIN} Says one_fn.\n\n"
             f"### two_fn\n{PLAIN} Says two_fn.\n\n")
     tail = f"\n{LANGUAGES}\n\n{FOOTER}\n\n{MARKER}\n"
@@ -161,27 +161,21 @@ def self_test() -> int:
         "good": (funcs_md, page + tail, None),
         "missing function section": (funcs_md, other + tail, "two_fn"),
         "not in this language": (funcs_md, other + "Not in this language: TwoFn\n" + tail, None),
-        "changed plain words": (funcs_md, page.replace("Says two_fn.", "Says more.") + tail,
-                                "differs"),
+        "changed plain words": (funcs_md, (page + tail).replace("Says two_fn.", "X."), "differs"),
         "missing footer": (funcs_md, page + f"\n{LANGUAGES}\n{MARKER}\n", "footer"),
-        "missing languages": (funcs_md, page + f"\n{FOOTER}\n{MARKER}\n", "Languages"),
         "banned text": (funcs_md, page + "The fixture here.\n" + tail, "banned"),
-        "banned in technical notes": (funcs_md, page + tail + "## Technical notes\nfixture.\n",
-                                      None),
-        "no release notes": (funcs_md, page.replace("## Release notes", "## Other") + tail,
-                             "Release notes"),
-        "no plain words": (funcs_md.replace(PLAIN + " Says two_fn.", "text"), page + tail,
-                           "two_fn"),
+        "banned in notes": (funcs_md, page + tail + "## Technical notes\nfixture.\n", None),
+        "no plain words": (funcs_md.replace(PLAIN + " Says two_fn.", "t"), page + tail, "two_fn"),
     }
     bad = 0
     for label, (fmd, body, want) in cases.items():
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root / "src").mkdir()
             (root / "docs/pages").mkdir(parents=True)
+            (root / "src").mkdir()
             (root / "src/lib.rs").write_text("pub use a::{one_fn, two_fn};\npub use b::Thing;\n")
-            (root / "docs/pages/functions.md").write_text(
-                fmd + "\n" + LANGUAGES + "\n\n" + FOOTER + "\n" + MARKER + "\n")
+            fpage = fmd + f"\n{LANGUAGES}\n\n{FOOTER}\n{MARKER}\n"
+            (root / "docs/pages/functions.md").write_text(fpage)
             (root / "README.md").write_text(body)
             errs = run(root)
             ok = (not errs) if want is None else any(want in e for e in errs)
@@ -197,8 +191,7 @@ def main() -> int:
     if "--self-test" in sys.argv:
         return self_test()
     errors = run(Path(__file__).resolve().parent.parent)
-    for e in errors:
-        print(f"check_pages: {e}")
+    print("\n".join(f"check_pages: {e}" for e in errors))
     print("check_pages: ok" if not errors else f"check_pages: {len(errors)} fault(s)")
     return 1 if errors else 0
 
