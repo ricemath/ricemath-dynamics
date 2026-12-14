@@ -1746,3 +1746,81 @@ SKIPPED: data/newmark_mdof.tsv:554:order_u0 (newmark_mdof)
 SKIPPED: data/newmark_mdof.tsv:555:order_v0 (newmark_mdof)
 SKIPPED: data/newmark_mdof.tsv:556:order_work (newmark_mdof)
 SKIPPED: data/newmark_mdof.tsv:557:order_out (newmark_mdof)
+SKIPPED: data/newmark_mdof_f32.tsv:532:bad_4_3 (newmark_mdof)
+SKIPPED: data/newmark_mdof_f32.tsv:533:bad_5_3 (newmark_mdof)
+SKIPPED: data/newmark_mdof_f32.tsv:534:bad_6_3 (newmark_mdof)
+SKIPPED: data/newmark_mdof_f32.tsv:537:bad_0_18446744073709551616 (newmark_mdof)
+SKIPPED: data/newmark_mdof_f32.tsv:540:bad_9_5 (newmark_mdof)
+SKIPPED: data/newmark_mdof_f32.tsv:541:bad_7_1 (newmark_mdof)
+SKIPPED: data/newmark_mdof_f32.tsv:542:bad_2_11 (newmark_mdof)
+SKIPPED: data/newmark_mdof_f32.tsv:543:bad_3_17 (newmark_mdof)
+SKIPPED: data/newmark_mdof_f32.tsv:548:order_n (newmark_mdof)
+SKIPPED: data/newmark_mdof_f32.tsv:549:order_m (newmark_mdof)
+SKIPPED: data/newmark_mdof_f32.tsv:550:order_c (newmark_mdof)
+SKIPPED: data/newmark_mdof_f32.tsv:551:order_k (newmark_mdof)
+SKIPPED: data/newmark_mdof_f32.tsv:552:order_dt (newmark_mdof)
+SKIPPED: data/newmark_mdof_f32.tsv:553:order_p (newmark_mdof)
+SKIPPED: data/newmark_mdof_f32.tsv:554:order_u0 (newmark_mdof)
+SKIPPED: data/newmark_mdof_f32.tsv:555:order_v0 (newmark_mdof)
+SKIPPED: data/newmark_mdof_f32.tsv:556:order_work (newmark_mdof)
+SKIPPED: data/newmark_mdof_f32.tsv:557:order_out (newmark_mdof)
+wasm replay: 7486 fixture rows with equal bits
+wasm: all 38 members in both precisions, reachable bad calls, NotConverged and fresh O bounds
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+TAP version 13
+# Subtest: the sections come in order
+ok 1 - the sections come in order
+  ---
+  duration_ms: 2.760537
+  type: 'test'
+  ...
+# Subtest: every link is absolute or inside the page, and no line names the old repository
+ok 2 - every link is absolute or inside the page, and no line names the old repository
+  ---
+  duration_ms: 1.263069
+  type: 'test'
+  ...
+# Subtest: the Node quick start examples print the lines of their comments
+ok 3 - the Node quick start examples print the lines of their comments
+  ---
+  duration_ms: 195.020115
+  type: 'test'
+  ...
+# Subtest: each function example prints the text block that follows it
+ok 4 - each function example prints the text block that follows it
+  ---
+  duration_ms: 89.983165
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 418.901705
+
+== Python: package name prefix is pyrmath
+
+== Python package: lint and format
+warning: `incorrect-blank-line-before-class` (D203) and `blank-line-before-class` (D211) are incompatible. Ignoring `incorrect-blank-line-before-class`.
+warning: `multi-line-summary-first-line` (D212) and `multi-line-summary-second-line` (D213) are incompatible. Ignoring `multi-line-summary-second-line`.
+All checks passed!
+18 files already formatted
+
+== Python pyo3 package: format, clippy with the copied lints, build of pyrmathdynamics._native_pyo3
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
+   Compiling pyo3-ffi v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling libm v0.2.16
+   Compiling pyo3 v0.30.1
