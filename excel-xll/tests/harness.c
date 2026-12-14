@@ -14,6 +14,7 @@
 static unsigned registrations[4];
 static int failures;
 static unsigned frees;
+static unsigned unregisters;
 static int coerce_fails;
 static void check(int ok) { if (ok == 0) { ++failures; } }
 static int text_is(const XLOPER12 *value, const char *text) {
@@ -27,7 +28,7 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *resu
     static XCHAR filename[] = {3, 'x', 'l', 'l'};
     if (function == xlGetName) { result->xltype = xltypeStr; result->val.str = filename; return xlretSuccess; }
     if (function == xlFree) { ++frees; return xlretSuccess; }
-    if (function == xlfUnregister) { return xlretSuccess; }
+    if (function == xlfUnregister) { ++unregisters; return xlretSuccess; }
     if (function == xlCoerce && coerce_fails != 0) { return 1; }
     if (function == xlCoerce && count == 2 && args[0]->xltype == xltypeMulti) { *result = *args[0]; return xlretSuccess; }
     if (function == xlfRegister && count == 10) {
@@ -104,7 +105,7 @@ int main(int argc, char **argv) {
     check(bad_range->xltype == xltypeErr && bad_range->val.err == xlerrValue); coerce_fails = 0;
     range.val.array.rows = INT32_MAX; range.val.array.columns = INT32_MAX; invalid(central_udf(2, 0, 0.1, 1, 0, &range));
     range.val.array.rows = 0; invalid(central_udf(2, 0, 0.1, 1, 0.2, &range));
-    check(frees == 7); check(close() == 1); check(FreeLibrary(module) != 0);
+    check(frees == 7); check(close() == 1); check(unregisters == 4); check(FreeLibrary(module) != 0);
     (void)printf("XLL harness: 4 registrations, 4 C bit comparisons; %d failures\n", failures);
     return failures != 0;
 }
