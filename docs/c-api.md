@@ -44,7 +44,7 @@ Each line must report `OK`.
 For one archive, use `sha256sum --ignore-missing -c SHA256SUMS.txt`.
 Extract the archive for your target.
 Use its `include/` and `lib/` paths in the build commands below.
-Linux archives require glibc from Ubuntu 24.04 or later.
+Linux archives are built on Ubuntu 24.04 with glibc.
 macOS archives target macOS 11.0 or later.
 
 ## Build and link
