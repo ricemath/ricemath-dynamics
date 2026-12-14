@@ -24,7 +24,7 @@ STUB = (PACKAGE / "pyrmathdynamics" / "__init__.pyi").read_text(encoding="utf-8"
 
 def run_example(code: str) -> str:
     """Run one example block in a new interpreter and return its stdout."""
-    env = {**os.environ, "PYTHONPATH": str(PACKAGE)}
+    env = os.environ | {"PYTHONPATH": str(PACKAGE)}
     result = subprocess.run(
         [sys.executable, "-"],
         input=code,
