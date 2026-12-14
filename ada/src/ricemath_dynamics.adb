@@ -3,7 +3,7 @@ pragma Ada_2022;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
 
-package body Ricemath_Dynamics.Core
+package body Ricemath_Dynamics
   with SPARK_Mode => Off  --  float formatting of the error text
 is
 
@@ -104,4 +104,4 @@ is
       end case;
    end Error_Text;
 
-end Ricemath_Dynamics.Core;
+end Ricemath_Dynamics;
