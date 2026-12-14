@@ -53,7 +53,9 @@ jobs:
           SHARED: ${{ matrix.shared }}
           STATIC: ${{ matrix.static }}
         run: |
-          python - <<'PY'
+          archive_python=python3
+          if [ "$RUNNER_OS" = Windows ]; then archive_python=python; fi
+          "$archive_python" - <<'PY'
           import gzip
           import hashlib
           import os
