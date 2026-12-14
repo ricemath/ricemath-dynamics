@@ -7,6 +7,10 @@ use FindBin qw($Bin);
 use lib "$Bin/lib";
 use Replay ();
 
+# Given a tarball outside a clone and no results path, when run, then skip.
+plan( skip_all => 'repository checkout or RICEMATH_DYNAMICS_RESULTS required' )
+    if !-e "$Bin/../../.git" && !defined $ENV{RICEMATH_DYNAMICS_RESULTS};
+
 # Given no results path, when replay starts, then it names the required variable.
 {
     local $ENV{RICEMATH_DYNAMICS_RESULTS} = undef;

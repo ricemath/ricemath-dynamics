@@ -5,6 +5,7 @@ use strict;
 use warnings;
 
 use Test2::V0;
+use version ();
 use Carp       qw(croak);
 use Cwd        qw(abs_path);
 use File::Find qw(find);
@@ -21,7 +22,11 @@ sub read_text {
 }
 
 # Given the dist, when its manifest is read, then both file lists agree.
-my @manifest = sort grep {length} split /\n/xms, read_text("$dist/MANIFEST");
+sub generated {
+    my ($name) = @_;
+    return $name =~ m{\A(?:META[.](?:yml|json)|MYMETA[.].*|Makefile(?:[.]old)?|pm_to_blib|blib/.*)\z}xms;
+}
+my @manifest = sort grep { length && !generated($_) } split /\n/xms, read_text("$dist/MANIFEST");
 my @files;
 find(
     {   no_chdir => 1,
@@ -29,7 +34,7 @@ find(
             return if !-f $File::Find::name;
             my $name = $File::Find::name;
             $name =~ s{\A\Q$dist/\E}{}xms;
-            push @files, $name;
+            push @files, $name if !generated($name);
         },
     },
     $dist,
@@ -42,9 +47,13 @@ for my $name (@manifest) {
 # Given the crate version, when the module loads, then its version matches.
 require Math::RiceMath::Dynamics;
 pass('Math::RiceMath::Dynamics loads');
-my ($version) = read_text("$dist/../Cargo.toml") =~ /^version\s*=\s*"([^"]+)"/xms;
-ok( defined $version, 'Cargo.toml declares a version' );
-is( $Math::RiceMath::Dynamics::VERSION, $version, 'Perl and Cargo versions agree' );
+ok( version::is_strict($Math::RiceMath::Dynamics::VERSION), 'version is strict' );
+if ( -f "$dist/../Cargo.toml" ) {
+    my ($version) = read_text("$dist/../Cargo.toml") =~ /^version\s*=\s*"([^"]+)"/xms;
+    ok( defined $version, 'Cargo.toml declares a version' );
+    ( my $perl = $Math::RiceMath::Dynamics::VERSION ) =~ s/\Av//xms;
+    is( $perl, $version, 'Perl and Cargo versions agree' );
+}
 
 done_testing;
 

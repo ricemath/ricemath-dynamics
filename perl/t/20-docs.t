@@ -11,6 +11,7 @@ use FindBin                  qw($Bin);
 use Math::RiceMath::Dynamics ();
 
 my $dist = abs_path("$Bin/..");
+plan( skip_all => 'repository checkout required' ) if !-e "$dist/../.git";
 
 sub read_text {
     my ($path) = @_;
