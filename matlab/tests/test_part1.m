@@ -56,6 +56,7 @@ end
 %! names = ricemath_dynamics_call('functions');
 %! assert(numel(names) >= 18);
 %! for k = 1:numel(names)
-%!   assert(exist(fullfile('matlab', 'generated', '+ricemath', '+dynamics', [names{k} '.m']), 'file') == 2);
+%!   wrapper = fullfile('matlab', 'generated', '+ricemath', '+dynamics', [names{k} '.m']);
+%!   assert(exist(wrapper, 'file') == 2);
 %!   assert(is_function_handle(str2func(['ricemath.dynamics.' names{k}])));
 %! end
