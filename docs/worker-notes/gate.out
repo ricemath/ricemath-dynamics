@@ -1,0 +1,371 @@
+
+== prerequisites: tools, Rust targets, modules
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: missing tool c++
+ok 1 - missing tool c++
+  ---
+  duration_ms: 22.333253
+  type: 'test'
+  ...
+# Subtest: missing tool cargo
+ok 2 - missing tool cargo
+  ---
+  duration_ms: 9.034482
+  type: 'test'
+  ...
+# Subtest: missing tool cc
+ok 3 - missing tool cc
+  ---
+  duration_ms: 6.461135
+  type: 'test'
+  ...
+# Subtest: missing tool clang-tidy
+ok 4 - missing tool clang-tidy
+  ---
+  duration_ms: 6.375779
+  type: 'test'
+  ...
+# Subtest: missing tool cppcheck
+ok 5 - missing tool cppcheck
+  ---
+  duration_ms: 6.679433
+  type: 'test'
+  ...
+# Subtest: missing tool g++
+ok 6 - missing tool g++
+  ---
+  duration_ms: 8.386862
+  type: 'test'
+  ...
+# Subtest: missing tool gcc
+ok 7 - missing tool gcc
+  ---
+  duration_ms: 7.558589
+  type: 'test'
+  ...
+# Subtest: missing tool go
+ok 8 - missing tool go
+  ---
+  duration_ms: 7.266206
+  type: 'test'
+  ...
+# Subtest: missing tool gofumpt
+ok 9 - missing tool gofumpt
+  ---
+  duration_ms: 10.971257
+  type: 'test'
+  ...
+# Subtest: missing tool goimports
+ok 10 - missing tool goimports
+  ---
+  duration_ms: 6.892117
+  type: 'test'
+  ...
+# Subtest: missing tool golangci-lint
+ok 11 - missing tool golangci-lint
+  ---
+  duration_ms: 8.114599
+  type: 'test'
+  ...
+# Subtest: missing tool nm
+ok 12 - missing tool nm
+  ---
+  duration_ms: 10.452898
+  type: 'test'
+  ...
+# Subtest: missing tool node
+ok 13 - missing tool node
+  ---
+  duration_ms: 10.305771
+  type: 'test'
+  ...
+# Subtest: missing tool perl
+ok 14 - missing tool perl
+  ---
+  duration_ms: 9.177557
+  type: 'test'
+  ...
+# Subtest: missing tool perlcritic
+ok 15 - missing tool perlcritic
+  ---
+  duration_ms: 11.293212
+  type: 'test'
+  ...
+# Subtest: missing tool perltidy
+ok 16 - missing tool perltidy
+  ---
+  duration_ms: 9.409832
+  type: 'test'
+  ...
+# Subtest: missing tool podchecker
+ok 17 - missing tool podchecker
+  ---
+  duration_ms: 7.688691
+  type: 'test'
+  ...
+# Subtest: missing tool prove
+ok 18 - missing tool prove
+  ---
+  duration_ms: 7.347657
+  type: 'test'
+  ...
+# Subtest: missing tool python3
+ok 19 - missing tool python3
+  ---
+  duration_ms: 8.009635
+  type: 'test'
+  ...
+# Subtest: missing tool ruff
+ok 20 - missing tool ruff
+  ---
+  duration_ms: 7.865813
+  type: 'test'
+  ...
+# Subtest: missing tool rustup
+ok 21 - missing tool rustup
+  ---
+  duration_ms: 7.896606
+  type: 'test'
+  ...
+# Subtest: missing tool staticcheck
+ok 22 - missing tool staticcheck
+  ---
+  duration_ms: 8.493069
+  type: 'test'
+  ...
+# Subtest: missing tool tsc
+ok 23 - missing tool tsc
+  ---
+  duration_ms: 9.888492
+  type: 'test'
+  ...
+# Subtest: missing Rust target thumbv7em-none-eabihf
+ok 24 - missing Rust target thumbv7em-none-eabihf
+  ---
+  duration_ms: 11.57966
+  type: 'test'
+  ...
+# Subtest: missing Rust target wasm32-unknown-unknown
+ok 25 - missing Rust target wasm32-unknown-unknown
+  ---
+  duration_ms: 19.59868
+  type: 'test'
+  ...
+# Subtest: failing rustup
+ok 26 - failing rustup
+  ---
+  duration_ms: 13.972858
+  type: 'test'
+  ...
+# Subtest: missing Perl module FFI::Platypus
+ok 27 - missing Perl module FFI::Platypus
+  ---
+  duration_ms: 17.93441
+  type: 'test'
+  ...
+# Subtest: missing Perl module Test2::V0
+ok 28 - missing Perl module Test2::V0
+  ---
+  duration_ms: 25.903394
+  type: 'test'
+  ...
+# Subtest: missing Python module pytest
+ok 29 - missing Python module pytest
+  ---
+  duration_ms: 34.001913
+  type: 'test'
+  ...
+# Subtest: unpinned workflow action fails
+ok 30 - unpinned workflow action fails
+  ---
+  duration_ms: 57.097432
+  type: 'test'
+  ...
+# Subtest: pinned workflow action passes the pin step
+ok 31 - pinned workflow action passes the pin step
+  ---
+  duration_ms: 143.698742
+  type: 'test'
+  ...
+# Subtest: real release files pass
+ok 32 - real release files pass
+  ---
+  duration_ms: 349.44811
+  type: 'test'
+  ...
+# Subtest: filled doi in .zenodo.json fails the release-files step
+ok 33 - filled doi in .zenodo.json fails the release-files step
+  ---
+  duration_ms: 237.077968
+  type: 'test'
+  ...
+# Subtest: filled doi in CITATION.cff fails the release-files step
+ok 34 - filled doi in CITATION.cff fails the release-files step
+  ---
+  duration_ms: 285.441304
+  type: 'test'
+  ...
+# Subtest: empty doi in CITATION.cff passes the release-files step
+ok 35 - empty doi in CITATION.cff passes the release-files step
+  ---
+  duration_ms: 401.56517
+  type: 'test'
+  ...
+# Subtest: filled date-released in CITATION.cff fails the release-files step
+ok 36 - filled date-released in CITATION.cff fails the release-files step
+  ---
+  duration_ms: 269.090924
+  type: 'test'
+  ...
+# Subtest: filled orcid in CITATION.cff fails the release-files step
+ok 37 - filled orcid in CITATION.cff fails the release-files step
+  ---
+  duration_ms: 246.764762
+  type: 'test'
+  ...
+# Subtest: filled publication_date in .zenodo.json fails the release-files step
+ok 38 - filled publication_date in .zenodo.json fails the release-files step
+  ---
+  duration_ms: 244.873824
+  type: 'test'
+  ...
+# Subtest: filled creator orcid in .zenodo.json fails the release-files step
+ok 39 - filled creator orcid in .zenodo.json fails the release-files step
+  ---
+  duration_ms: 250.863559
+  type: 'test'
+  ...
+# Subtest: mismatched release title fails the release-files step
+ok 40 - mismatched release title fails the release-files step
+  ---
+  duration_ms: 262.343646
+  type: 'test'
+  ...
+# Subtest: ci workflow runs the gate and pins each action
+ok 41 - ci workflow runs the gate and pins each action
+  ---
+  duration_ms: 141.840712
+  type: 'test'
+  ...
+# Subtest: local Perl modules with PERL5LIB undefined
+ok 42 - local Perl modules with PERL5LIB undefined
+  ---
+  duration_ms: 117.206717
+  type: 'test'
+  ...
+# Subtest: local Perl modules with PERL5LIB ""
+ok 43 - local Perl modules with PERL5LIB ""
+  ---
+  duration_ms: 123.293537
+  type: 'test'
+  ...
+# Subtest: local Perl modules with PERL5LIB "/extra/perl/lib:/another/perl/lib"
+ok 44 - local Perl modules with PERL5LIB "/extra/perl/lib:/another/perl/lib"
+  ---
+  duration_ms: 107.766243
+  type: 'test'
+  ...
+# Subtest: crates.io package step passes the list of this repository
+ok 45 - crates.io package step passes the list of this repository
+  ---
+  duration_ms: 97.85367
+  type: 'test'
+  ...
+# Subtest: crates.io package step fails on an extra path
+ok 46 - crates.io package step fails on an extra path
+  ---
+  duration_ms: 88.374804
+  type: 'test'
+  ...
+# Subtest: crates.io package step fails without LICENSE-MIT
+ok 47 - crates.io package step fails without LICENSE-MIT
+  ---
+  duration_ms: 110.464868
+  type: 'test'
+  ...
+# Subtest: crates.io package step fails when cargo fails
+ok 48 - crates.io package step fails when cargo fails
+  ---
+  duration_ms: 107.599596
+  type: 'test'
+  ...
+# Subtest: release workflow publishes by trusted publishing after the check
+ok 49 - release workflow publishes by trusted publishing after the check
+  ---
+  duration_ms: 2.110521
+  type: 'test'
+  ...
+# Subtest: gate setup installs every tool that the gate requires
+ok 50 - gate setup installs every tool that the gate requires
+  ---
+  duration_ms: 1.607427
+  type: 'test'
+  ...
+# Subtest: gate setup fetches every Cargo.lock and installs the venv module
+ok 51 - gate setup fetches every Cargo.lock and installs the venv module
+  ---
+  duration_ms: 0.469659
+  type: 'test'
+  ...
+1..51
+# tests 51
+# suites 0
+# pass 51
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4425.608246
+
+== workflow actions are pinned by full commit hash
+
+== wheels.yml: py-v* trigger, publish job with trusted publishing
+
+== workflows: no retired macOS runner (macos-13, macos-14)
+
+== workflows: action pins are real commit shas
+check_action_pins: self-test ok
+
+== npm workflow: tag-only publish, manual run is a dry run
+check_npm_workflow.py: self-test passed
+
+== version: python/pyproject.toml equals the root Cargo.toml
+check_versions self-test: 4 cases ok
+
+== release files: CITATION.cff and .zenodo.json
+
+== crates.io package: file list and size
+crates.io package: 89 files, archive 573764 bytes
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 6 files match tests/fixtures/MANIFEST
+
+== each public item is in a spec, each spec names a module (standard-library check)
+check_specs: 20 specs (20 implemented), 41 items, all consistent
+
+== user pages: plain words, Languages line, footer (standard-library check)
+self-test ok
+
+check_pages: ok
+
+== public function rustdoc sections (standard-library check)
+public function docs: OK
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+   Compiling libm v0.2.16
+    Checking ricemath-dynamics v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126484-d16c2eaf85ea49febef18d38978f24d1/demand-4eab5ec09aa14c819015fcbd610b2572-20261214-145846/work)
+    Checking ricemath-dynamics-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126484-d16c2eaf85ea49febef18d38978f24d1/demand-4eab5ec09aa14c819015fcbd610b2572-20261214-145846/work/capi)
+    Checking ricemath-dynamics-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126484-d16c2eaf85ea49febef18d38978f24d1/demand-4eab5ec09aa14c819015fcbd610b2572-20261214-145846/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.57s
+
+== lint standard v1
+lint standard v1: ok, 1 baseline exceptions
+lint standard v1: self-test ok (3 planted faults found)
+
+== C lint v1
+   Compiling libm v0.2.16
+   Compiling ricemath-dynamics v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126484-d16c2eaf85ea49febef18d38978f24d1/demand-4eab5ec09aa14c819015fcbd610b2572-20261214-145846/work)
