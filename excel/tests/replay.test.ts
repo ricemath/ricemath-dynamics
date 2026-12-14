@@ -128,6 +128,7 @@ await test("every result line of a bound function replays with equal bits", asyn
   const names = await engineLoaded();
   const tables = new Map<string, Awaited<ReturnType<typeof readTsv>>>();
   let replayed = 0;
+  const seen = new Set<string>();
   const unbound = new Map<string, number>();
   for (const line of await readResults(path)) {
     const name = names[line.fn] ?? `#${String(line.fn)}`;
@@ -153,10 +154,12 @@ await test("every result line of a bound function replays with equal bits", asyn
         line.label,
       );
     }
+    seen.add(name);
     replayed += 1;
   }
   console.log(`replayed ${String(replayed)} lines; not bound yet:`, Object.fromEntries(unbound));
-  assert.ok(replayed > 0, "no line replayed");
+  assert.deepEqual([...seen].sort(), Object.keys(BOUND).sort(), "every binding must replay");
+  assert.equal(replayed, 2756, "bound f64 result line count");
 });
 
 await test("integer arguments reject invalid values through the Excel error factory", async () => {
@@ -168,7 +171,7 @@ await test("integer arguments reject invalid values through the Excel error fact
   });
   try {
     for (const n of [-1, 0.5, NaN, Infinity, 16777217, 2 ** 53]) {
-      for (const invoke of [
+      const invocations: (() => Value)[] = [
         () => x.zetaFromDecay(2, 1, n),
         () => x.modesWorkLen(n),
         () => x.newmarkMdofWorkLen(n),
@@ -177,7 +180,8 @@ await test("integer arguments reject invalid values through the Excel error fact
         () => x.modalDampingRatios(n, [], [], []),
         () => x.modes(n, [], []),
         () => x.newmarkMdof(n, 0.1, [], [], [], [], [], []),
-      ]) {
+      ];
+      for (const invoke of invocations) {
         assert.throws(invoke, (e: unknown) => e === marker);
       }
     }
