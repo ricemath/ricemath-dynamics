@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { load } from "../../wasm/js/dynamics.js";
-import { setEngine } from "../src/engine.ts";
+import { setEngine, setErrorFactory } from "../src/engine.ts";
 import * as x from "../src/functions.ts";
-import { bitsOf, readResults, readTsv } from "./lib/fixtures.ts";
+import { bitsOf, hexList, readResults, readTsv } from "./lib/fixtures.ts";
 
 type Value = number | number[][];
 
@@ -22,16 +22,32 @@ const vec = (n: number): number => (Number.isInteger(n) && n > 0 ? n : 0);
 
 /** Each bound custom function over the flat call arguments of the results file. */
 const BOUND: Readonly<Record<string, (a: readonly number[]) => Value>> = {
+  free_response: (a) => x.free(at(a, 0), at(a, 1), at(a, 2), at(a, 3), at(a, 4)),
+  central_difference: (a) => x.central(at(a, 0), at(a, 1), at(a, 2), at(a, 3), at(a, 4), rng(a, 5)),
+  rayleigh_coefficients: (a) => x.rayleighCoefficients(at(a, 0), at(a, 1), at(a, 2), at(a, 3)),
+  rayleigh_ratio: (a) => x.rayleighRatio(at(a, 0), at(a, 1), at(a, 2)),
   zeta_from_decay: (a) => x.zetaFromDecay(at(a, 0), at(a, 1), at(a, 2)),
   zeta_from_half_power: (a) => x.zetaFromHalfPower(at(a, 0), at(a, 1)),
   rayleigh_damping_matrix: (a) => {
     const n = at(a, 2);
-    return x.rayleighDampingMatrix(at(a, 0), at(a, 1), n, rng(a, 3, sq(n)), rng(a, 3 + sq(n), sq(n)));
+    return x.rayleighDampingMatrix(
+      at(a, 0),
+      at(a, 1),
+      n,
+      rng(a, 3, sq(n)),
+      rng(a, 3 + sq(n), sq(n)),
+    );
   },
   modal_damping_matrix: (a) => {
     const n = at(a, 0);
     const [s, v] = [sq(n), vec(n)];
-    return x.modalDampingMatrix(n, rng(a, 1, s), rng(a, 1 + s, s), rng(a, 1 + 2 * s, v), rng(a, 1 + 2 * s + v, v));
+    return x.modalDampingMatrix(
+      n,
+      rng(a, 1, s),
+      rng(a, 1 + s, s),
+      rng(a, 1 + 2 * s, v),
+      rng(a, 1 + 2 * s + v, v),
+    );
   },
   modal_damping_ratios: (a) => {
     const n = at(a, 0);
@@ -132,7 +148,8 @@ await test("every result line of a bound function replays with equal bits", asyn
     } else {
       assert.throws(
         () => bound(line.args),
-        (e: unknown): boolean => e instanceof Error && e.message.startsWith(excelError(line.status)),
+        (e: unknown): boolean =>
+          e instanceof Error && e.message.startsWith(excelError(line.status)),
         line.label,
       );
     }
@@ -140,4 +157,40 @@ await test("every result line of a bound function replays with equal bits", asyn
   }
   console.log(`replayed ${String(replayed)} lines; not bound yet:`, Object.fromEntries(unbound));
   assert.ok(replayed > 0, "no line replayed");
+});
+
+await test("integer arguments reject invalid values through the Excel error factory", async () => {
+  await engineLoaded();
+  const marker = new Error("mapped integer error");
+  setErrorFactory((code) => {
+    assert.equal(code, NUM);
+    return marker;
+  });
+  try {
+    for (const n of [-1, 0.5, NaN, Infinity, 16777217, 2 ** 53]) {
+      for (const invoke of [
+        () => x.zetaFromDecay(2, 1, n),
+        () => x.modesWorkLen(n),
+        () => x.newmarkMdofWorkLen(n),
+        () => x.rayleighDampingMatrix(0, 0, n, [], []),
+        () => x.modalDampingMatrix(n, [], [], [], []),
+        () => x.modalDampingRatios(n, [], [], []),
+        () => x.modes(n, [], []),
+        () => x.newmarkMdof(n, 0.1, [], [], [], [], [], []),
+      ]) {
+        assert.throws(invoke, (e: unknown) => e === marker);
+      }
+    }
+  } finally {
+    setErrorFactory((code, message) => new Error(`${code} ${message}`));
+  }
+});
+
+await test("absent result fields and signed zero decode without losing bits", () => {
+  assert.deepEqual(hexList("-"), []);
+  assert.deepEqual(hexList(""), []);
+  assert.deepEqual(hexList("0000000000000000,8000000000000000").map(bitsOf), [
+    "0000000000000000",
+    "8000000000000000",
+  ]);
 });

@@ -1,3 +1,4 @@
+import { DynamicsError } from "../../wasm/js/dynamics.js";
 import { call, engine } from "./engine.ts";
 
 /**
@@ -70,8 +71,8 @@ export function rayleighRatio(a0: number, a1: number, omega: number): number {
 }
 
 function whole(x: number, name: string): number {
-  if (!Number.isInteger(x) || x < 0) {
-    throw new Error(`#NUM! invalid input ${name}: not a whole number`);
+  if (!Number.isInteger(x) || x < 0 || x > 16777216) {
+    throw new DynamicsError(1, "invalid_input", name, "must be a whole number from 0 to 16777216");
   }
   return x;
 }
