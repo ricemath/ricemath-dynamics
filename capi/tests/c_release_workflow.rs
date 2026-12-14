@@ -12,9 +12,11 @@ const TARGETS: [&str; 5] = [
 ];
 
 fn read(relative: &str) -> std::io::Result<String> {
-    fs::read_to_string(PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("..")
-        .join(relative))
+    fs::read_to_string(
+        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join(relative),
+    )
 }
 
 fn pinned_actions(workflow: &str) -> bool {
@@ -106,10 +108,9 @@ fn workflow_check_rejects_manual_release_and_unpinned_actions() -> std::io::Resu
         assert!(!tag_only_release(&workflow.replace(RELEASE_IF, condition)));
     }
     assert!(pinned_actions(&workflow));
-    assert!(!pinned_actions(&workflow.replace(
-        "3d3c42e5aac5ba805825da76410c181273ba90b1",
-        "v7"
-    )));
+    assert!(!pinned_actions(
+        &workflow.replace("3d3c42e5aac5ba805825da76410c181273ba90b1", "v7")
+    ));
     Ok(())
 }
 
