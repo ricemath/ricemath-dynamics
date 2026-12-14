@@ -566,4 +566,13 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-dynamics-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_DYNAMICS_LIB="$PWD/target/release/libricemath_dynamics_capi.so" RICEMATH_DYNAMICS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+step "Perl: standalone tarball smoke test"
+PERL_LIB="$PWD/target/release/libricemath_dynamics_capi.so"
+PERL_BUILD=$(mktemp -d)
+PERL_UNPACK=$(mktemp -d)
+cp -R "$PWD/perl/." "$PERL_BUILD/"
+(cd "$PERL_BUILD" && perl Makefile.PL && make distcheck && make dist)
+tar -xzf "$PERL_BUILD/Math-RiceMath-Dynamics-v0.1.1.tar.gz" -C "$PERL_UNPACK"
+(cd "$PERL_UNPACK/Math-RiceMath-Dynamics-v0.1.1" && perl Makefile.PL && RICEMATH_DYNAMICS_LIB="$PERL_LIB" make test)
+
 printf '\nGATE GREEN\n'

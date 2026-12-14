@@ -23,6 +23,7 @@ my @search = File::Spec->path;
 plan skip_all => 'make is not installed'
     if !grep { -x File::Spec->catfile( $_, $make ) } @search;
 my $dist = abs_path("$Bin/..");
+plan( skip_all => 'repository checkout required' ) if !-e "$dist/../.git";
 my $temp = tempdir( 'ricemath-perl-dist-XXXXXX', TMPDIR => 1, CLEANUP => 1 );
 
 sub files {
@@ -81,7 +82,7 @@ run_command( $^X,   'Makefile.PL' );
 run_command( $make, 'distcheck' );
 run_command( $make, 'dist' );
 my @tarballs = glob 'Math-RiceMath-Dynamics-*.tar.gz';
-is( scalar @tarballs, 1, 'make dist produced one tarball' );
+is( \@tarballs, ['Math-RiceMath-Dynamics-v0.1.1.tar.gz'], 'make dist produced the v0.1.1 tarball' );
 chdir $cwd or croak "Cannot restore working directory: $!";
 is( [ files($dist) ], \@before, 'packaging left no files in the source tree' );
 

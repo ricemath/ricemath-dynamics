@@ -7,6 +7,8 @@ use Test2::V0;
 use Carp                     qw(croak);
 use FindBin                  qw($Bin);
 use Math::RiceMath::Dynamics ();
+plan( skip_all => 'repository checkout or RICEMATH_DYNAMICS_RESULTS required' )
+    if !-e "$Bin/../../.git" && !defined $ENV{RICEMATH_DYNAMICS_RESULTS};
 # Given the public API, when loaded, then every requested precision is exported.
 my @names = qw(free_response central_difference rayleigh_coefficients rayleigh_ratio
     zeta_from_decay zeta_from_half_power rayleigh_damping_matrix modal_damping_matrix
@@ -27,7 +29,7 @@ is(length ${Math::RiceMath::Dynamics::FFI::Detail->new}, 208, 'detail ABI');
     local $ENV{RICEMATH_DYNAMICS_LIB} = "$Bin/missing-library";
     my $error = dies { Math::RiceMath::Dynamics::rayleigh_ratio( 1, 1, 2 ) };
     isa_ok( $error, ['Math::RiceMath::Dynamics::Error::LibraryNotFound'] );
-    like( "$error", qr/missing-library.*target\/release/xms, 'loader describes both locations' );
+    like( "$error", qr/RICEMATH_DYNAMICS_LIB.*missing-library/xms, 'loader names the variable and path' );
 }
 my @recipes = map { [ split /;/xms, $_, -1 ] } split /\n/xms, <<'RECIPES';
 sys u0 v0 t;sys u0 v0 t;u v a;;
