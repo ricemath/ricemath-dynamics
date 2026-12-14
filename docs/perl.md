@@ -865,23 +865,23 @@ These Perl functions have no section of their own yet. Their calls are in the mo
 
 | Function | What it does | Result |
 |---|---|---|
-| `newmark_bilinear` | Step-by-step response of a spring that yields (bilinear), from rest. | `[u, v, a, fs]` per sample |
-| `newmark_mdof` | Step-by-step response of a many-mass system. | displacement, speed and acceleration vectors per sample |
-| `newmark_mdof_work_len` | Work list size for the many-mass step method: `2*n*n+2*n`. | one integer |
-| `energy_history` | Energy of a one-mass system under a ground record, per unit mass. | `[EK, ED, ES, EI]` per sample |
-| `input_energy_spectrum` | Largest input energy for each period. | `[max EI, sqrt(2*max EI)]` per period |
-| `response_spectrum_total` | Response spectrum with total acceleration. | peak velocity and total acceleration per period |
-| `half_sine_pulse_response` | Response to a half-sine pulse, from rest. | `[u, v]` |
-| `triangular_pulse_response` | Response to a triangular pulse, from rest. | `[u, v]` |
-| `ductility_demand` | Peak displacement divided by yield displacement. | one number |
-| `yield_strength_for_ductility` | Yield force per mass for a target ductility. | one number |
-| `constant_ductility_spectrum` | Yield strength, yield displacement and reduction factor for each period. | three numbers per period |
-| `rayleigh_damping_matrix` | Writes the damping matrix `C = a0*M + a1*K`. | fills `c` |
-| `modal_damping_matrix` | Writes a damping matrix from mode shapes and modal damping ratios. | fills `c` |
-| `modal_damping_ratios` | Writes the modal damping ratios of a damping matrix. | fills `zeta` |
-| `modal_time_history` | Displacement history at one degree of freedom, from modes. | fills `out` |
-| `modal_force_frf` | Displacement frequency response to a force vector. | `[real, imag]` per degree of freedom |
-| `modal_ground_frf` | Relative displacement frequency response per ground acceleration. | `[real, imag]` per degree of freedom |
+| `newmark_bilinear` | Step-by-step response of a spring that yields (bilinear), from rest. Single precision: `newmark_bilinear_f32`. | `[u, v, a, fs]` per sample |
+| `newmark_mdof` | Step-by-step response of a many-mass system. Single precision: `newmark_mdof_f32`. | displacement, speed and acceleration vectors per sample |
+| `newmark_mdof_work_len` | Work list size for the many-mass step method: `2*n*n+2*n`. Same result in single precision: `newmark_mdof_work_len_f32`. | one integer |
+| `energy_history` | Energy of a one-mass system under a ground record, per unit mass. Single precision: `energy_history_f32`. | `[EK, ED, ES, EI]` per sample |
+| `input_energy_spectrum` | Largest input energy for each period. Single precision: `input_energy_spectrum_f32`. | `[max EI, sqrt(2*max EI)]` per period |
+| `response_spectrum_total` | Response spectrum with total acceleration. Single precision: `response_spectrum_total_f32`. | peak velocity and total acceleration per period |
+| `half_sine_pulse_response` | Response to a half-sine pulse, from rest. Single precision: `half_sine_pulse_response_f32`. | `[u, v]` |
+| `triangular_pulse_response` | Response to a triangular pulse, from rest. Single precision: `triangular_pulse_response_f32`. | `[u, v]` |
+| `ductility_demand` | Peak displacement divided by yield displacement. Single precision: `ductility_demand_f32`. | one number |
+| `yield_strength_for_ductility` | Yield force per mass for a target ductility. Single precision: `yield_strength_for_ductility_f32`. | one number |
+| `constant_ductility_spectrum` | Yield strength, yield displacement and reduction factor for each period. Single precision: `constant_ductility_spectrum_f32`. | three numbers per period |
+| `rayleigh_damping_matrix` | Writes the damping matrix `C = a0*M + a1*K`. Single precision: `rayleigh_damping_matrix_f32`. | fills `c` |
+| `modal_damping_matrix` | Writes a damping matrix from mode shapes and modal damping ratios. Single precision: `modal_damping_matrix_f32`. | fills `c` |
+| `modal_damping_ratios` | Writes the modal damping ratios of a damping matrix. Single precision: `modal_damping_ratios_f32`. | fills `zeta` |
+| `modal_time_history` | Displacement history at one degree of freedom, from modes. Single precision: `modal_time_history_f32`. | fills `out` |
+| `modal_force_frf` | Displacement frequency response to a force vector. Single precision: `modal_force_frf_f32`. | `[real, imag]` per degree of freedom |
+| `modal_ground_frf` | Relative displacement frequency response per ground acceleration. Single precision: `modal_ground_frf_f32`. | `[real, imag]` per degree of freedom |
 
 ## Errors
 
