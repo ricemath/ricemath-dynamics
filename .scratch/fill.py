@@ -6,7 +6,7 @@ import tempfile
 from pathlib import Path
 
 R = Path(sys.argv[1]).resolve()
-PAT = re.compile(r"```(go|perl)\n(.*?)```\n\nPrints:\n\n```text\n(.*?)```", re.S)
+PAT = re.compile(r"```(go|perl)\n((?:(?!```).)*)```\n\nPrints:\n\n```text\n(.*?)```", re.S)
 ENV = dict(os.environ, GOFLAGS="-mod=mod", GOPROXY="off", GOWORK="off", GOTOOLCHAIN="local")
 MOD = ("module example.com/docs\n\ngo 1.24\n\nrequire github.com/ricemath/ricemath-dynamics-rust/go v0.0.0\n\n"
        f"replace github.com/ricemath/ricemath-dynamics-rust/go => {R}/go\n")

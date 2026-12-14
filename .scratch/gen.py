@@ -69,7 +69,9 @@ EX = {
     "cqc_correlation": scalar("CqcCorrelation(0.9, 0.05)", "cqc_correlation( 0.9, 0.05 )", "cqc_correlation", "correlation"),
     "cqc": scalar("Cqc([]float64{3, 4}, []float64{10, 10.5}, 0.05)", "cqc( [ 3, 4 ], [ 10, 10.5 ], 0.05 )", "cqc", "cqc"),
 }
-SD_ERR = 'if err != nil {\n\tpanic(err)\n}\n'
+_g, _p = EX["piecewise_peak"]
+EX["piecewise_peak"] = (SYS + _g, _p.replace("\n\nprintf", "\n\n" + PSYS + "printf", 1))
+SD_ERR ='if err != nil {\n\tpanic(err)\n}\n'
 GO_SDOF_EX = {
     "Sdof::new": 'sys, err := dynamics.NewSdof(6.283185307179586, 0.05)\n' + SD_ERR + 'fmt.Printf("omega=%.6f zeta=%.6f\\n", sys.Omega, sys.Zeta)\n',
     "Sdof::from_period": 'sys, err := dynamics.SdofFromPeriod(0.5, 0.05)\n' + SD_ERR + 'fmt.Printf("omega=%.6f zeta=%.6f\\n", sys.Omega, sys.Zeta)\n',

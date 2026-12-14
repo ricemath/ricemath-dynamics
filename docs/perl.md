@@ -391,6 +391,7 @@ use strict;
 use warnings;
 use Math::RiceMath::Dynamics qw(piecewise_peak);
 
+my $sys = { omega => 2, zeta => 0.05 };
 printf "peak=%.6f\n", piecewise_peak( $sys, 0.1, [ 0, 1, 0 ] );
 ```
 
