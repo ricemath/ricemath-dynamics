@@ -9,3 +9,4 @@ Licence tests pass. Next: run tools/gate.sh and commit.
 - 2026-12-14T19:52:42Z launcher: no commit for 60 s; 549 s elapsed. Files changed so far: docs/worker-notes/demand-e2da8124b8c242f9ab9026d9a1fbac02.md, go/LICENSE-APACHE, go/LICENSE-MIT, go/NOTICE, go/licence_test.go.
 - 2026-12-14T19:53:44Z launcher: no commit for 60 s; 610 s elapsed. Files changed so far: docs/worker-notes/demand-e2da8124b8c242f9ab9026d9a1fbac02.md, go/LICENSE-APACHE, go/LICENSE-MIT, go/NOTICE, go/licence_test.go.
 - 2026-12-14T19:54:45Z launcher: no commit for 60 s; 671 s elapsed. Files changed so far: docs/worker-notes/demand-e2da8124b8c242f9ab9026d9a1fbac02.md, go/LICENSE-APACHE, go/LICENSE-MIT, go/NOTICE, go/licence_test.go.
+- 2026-12-14T19:55:46Z launcher: no commit for 60 s; 732 s elapsed. Files changed so far: docs/worker-notes/demand-e2da8124b8c242f9ab9026d9a1fbac02.md, go/LICENSE-APACHE, go/LICENSE-MIT, go/NOTICE, go/licence_test.go.
