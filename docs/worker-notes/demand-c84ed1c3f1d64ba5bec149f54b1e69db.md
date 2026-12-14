@@ -10,3 +10,4 @@ The focused regression tests passed in 0.111 seconds. Staticcheck needs a writab
 The standalone archive check hit invalid tar output from git archive; investigating the local Git command before changing the gate. The full gate is still running its Rust checks.
 The local Git shim corrupts binary archive output; /usr/bin/git produces a valid archive. Retesting standalone with system Git. Reworked regression subprocesses and temporary-file writes to meet gosec without lint exceptions.
 System-Git archive passed standalone build, vet, tests, and tidy with no diff. Verbose checks confirmed repository-only SKIPs and fixture replay PASS. Go linters report zero issues; focused regressions passed in 9.632 seconds.
+Reviewed the complete change against the initial head. Fixture sources are unchanged. With cgo enabled and no ricemath_capi tag, the cgo package contains only doc.go and pointer.go, with no CgoFiles.
