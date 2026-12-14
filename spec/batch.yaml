@@ -17,6 +17,12 @@ citations:
     locator: "missing"
     read: none
 validation:
+  - route: O
+    what: "the scalar function is the definition; its mpmath route is in spec/damping.yaml and spec/modal.yaml"
+    test: tests/batch.rs
+  - route: X
+    what: "the scalar function is the definition; its numpy route is in spec/damping.yaml and spec/modal.yaml"
+    test: tests/batch.rs
   - route: P
     what: "each lane equals the scalar function by to_bits, f64 and f32, on the fixture rows, lane counts 0, 1, 63, 64, 65, 200, a bad lane, each length error"
     test: tests/batch.rs

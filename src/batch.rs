@@ -12,11 +12,29 @@
 
 mod kernel;
 
-pub use kernel::batch_kernel;
-
 use crate::error::Error;
 use crate::float::Float;
-use kernel::{LANES, cqc_correlation_chunk, rayleigh_ratio_chunk};
+use kernel::{LANES, NAME, cqc_correlation_chunk, rayleigh_ratio_chunk};
+
+/// The name of the kernel in use: `"scalar"` in this build.
+///
+/// # Usage
+/// Call it to log which kernel the batch functions run.
+///
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_dynamics::batch::batch_kernel(), "scalar");
+/// ```
+///
+/// # See also
+/// - [`rayleigh_ratio_batch`]: a batch function.
+///
+/// # Units and range
+/// Units: none. Range: no input; the result is a fixed name.
+#[must_use]
+pub fn batch_kernel() -> &'static str {
+    NAME
+}
 
 /// Why a batch function gave a full or partial result.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -83,7 +101,7 @@ fn same_len<T>(name: &'static str, expected: usize, actual: usize) -> Result<(),
 /// - [`rayleigh_ratio`](crate::rayleigh_ratio): the scalar function.
 ///
 /// # Units and range
-/// As the scalar function, for each lane.
+/// Units: as the scalar function. Range: as the scalar function, for each lane.
 pub fn rayleigh_ratio_batch<T: Float>(
     a0: &[T],
     a1: &[T],
@@ -130,7 +148,7 @@ pub fn rayleigh_ratio_batch<T: Float>(
 /// - [`cqc_correlation`](crate::cqc_correlation): the scalar function.
 ///
 /// # Units and range
-/// As the scalar function, for each lane.
+/// Units: as the scalar function. Range: as the scalar function, for each lane.
 pub fn cqc_correlation_batch<T: Float>(
     beta: &[T],
     zeta: &[T],

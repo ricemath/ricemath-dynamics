@@ -50,7 +50,8 @@ fn fixture_rows_match_scalar() {
 
 /// Inputs from a counter; lane `bad` gets `special` in the first input.
 fn lanes<T: Float>(n: usize, bad: usize, special: T) -> (Vec<T>, Vec<T>, Vec<T>) {
-    let f = |i: usize, s: f64| T::from_f64(s + (i % 17) as f64 * 0.125);
+    let f =
+        |i: usize, s: f64| T::from_f64(s + f64::from(u32::try_from(i % 17).unwrap_or(0)) * 0.125);
     let mut a0: Vec<T> = (0..n).map(|i| f(i, 0.1)).collect();
     let a1: Vec<T> = (0..n).map(|i| f(i, 0.01)).collect();
     let w: Vec<T> = (0..n).map(|i| f(i, 0.5)).collect();
@@ -133,7 +134,7 @@ fn length_errors_write_nothing() {
         assert!(
             matches!(r, Err(BatchError::Length { name: n, expected: 3, actual: 2 }) if n == name)
         );
-        assert!(out.iter().all(|&x| x == 7.0));
+        assert!(out.iter().all(|&x| x.to_bits() == 7.0_f64.to_bits()));
     }
     let mut out = [7.0_f32; 3];
     assert!(matches!(
@@ -144,7 +145,7 @@ fn length_errors_write_nothing() {
         cqc_correlation_batch(&[1.0_f32; 3], &[1.0; 3], &mut out[..1]),
         Err(BatchError::Length { name: "out", .. })
     ));
-    assert_eq!(out, [7.0; 3]);
+    assert!(out.iter().all(|&x| x.to_bits() == 7.0_f32.to_bits()));
 }
 
 #[test]

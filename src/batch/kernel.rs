@@ -11,25 +11,8 @@ use crate::modal::cqc_correlation;
 /// The largest chunk, in lanes. A chunk lives on the stack; nothing is allocated.
 pub(crate) const LANES: usize = 64;
 
-/// The name of the kernel in use: `"scalar"` in this build.
-///
-/// # Usage
-/// Call it to log which kernel the batch functions run.
-///
-/// # Examples
-/// ```
-/// assert_eq!(ricemath_dynamics::batch::batch_kernel(), "scalar");
-/// ```
-///
-/// # See also
-/// - [`rayleigh_ratio_batch`](crate::batch::rayleigh_ratio_batch): a batch function.
-///
-/// # Units and range
-/// No input; the result is a fixed name.
-#[must_use]
-pub fn batch_kernel() -> &'static str {
-    "scalar"
-}
+/// The name of the kernel in use.
+pub(crate) const NAME: &str = "scalar";
 
 /// Stores `r` in `slot` (NaN on error) and keeps the first error with its lane index.
 fn store<T: Float>(
