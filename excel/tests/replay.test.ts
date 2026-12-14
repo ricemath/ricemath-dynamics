@@ -1,0 +1,143 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+import { load } from "../../wasm/js/dynamics.js";
+import { setEngine } from "../src/engine.ts";
+import * as x from "../src/functions.ts";
+import { bitsOf, readResults, readTsv } from "./lib/fixtures.ts";
+
+type Value = number | number[][];
+
+const NUM = "#NUM!";
+const VALUE = "#VALUE!";
+
+/** The value at flat argument `i`; a missing value is NaN. */
+const at = (a: readonly number[], i: number): number => a[i] ?? Number.NaN;
+/** A range (one column) of `len` values from flat argument `from`; no length: to the end. */
+const rng = (a: readonly number[], from: number, len?: number): number[][] =>
+  a.slice(from, len === undefined ? undefined : from + len).map((v) => [v]);
+/** Length of a square block of dimension `n`; a bad dimension gives 0. */
+const sq = (n: number): number => (Number.isInteger(n) && n > 0 ? n * n : 0);
+const vec = (n: number): number => (Number.isInteger(n) && n > 0 ? n : 0);
+
+/** Each bound custom function over the flat call arguments of the results file. */
+const BOUND: Readonly<Record<string, (a: readonly number[]) => Value>> = {
+  zeta_from_decay: (a) => x.zetaFromDecay(at(a, 0), at(a, 1), at(a, 2)),
+  zeta_from_half_power: (a) => x.zetaFromHalfPower(at(a, 0), at(a, 1)),
+  rayleigh_damping_matrix: (a) => {
+    const n = at(a, 2);
+    return x.rayleighDampingMatrix(at(a, 0), at(a, 1), n, rng(a, 3, sq(n)), rng(a, 3 + sq(n), sq(n)));
+  },
+  modal_damping_matrix: (a) => {
+    const n = at(a, 0);
+    const [s, v] = [sq(n), vec(n)];
+    return x.modalDampingMatrix(n, rng(a, 1, s), rng(a, 1 + s, s), rng(a, 1 + 2 * s, v), rng(a, 1 + 2 * s + v, v));
+  },
+  modal_damping_ratios: (a) => {
+    const n = at(a, 0);
+    const [s, v] = [sq(n), vec(n)];
+    return x.modalDampingRatios(n, rng(a, 1, s), rng(a, 1 + s, s), rng(a, 1 + 2 * s, v));
+  },
+  harmonic_response: (a) => x.harmonicResponse(at(a, 0), at(a, 1)),
+  resonance_peak: (a) => x.resonancePeak(at(a, 0)),
+  modes_work_len: (a) => x.modesWorkLen(at(a, 0)),
+  modes: (a) => {
+    const s = sq(at(a, 0));
+    return x.modes(at(a, 0), rng(a, 1, s), rng(a, 1 + s, s));
+  },
+  newmark: (a) =>
+    x.newmark(at(a, 0), at(a, 1), at(a, 2), at(a, 3), at(a, 4), at(a, 5), at(a, 6), rng(a, 7)),
+  newmark_bilinear: (a) =>
+    x.newmarkBilinear(at(a, 0), at(a, 1), at(a, 2), at(a, 3), at(a, 4), rng(a, 5)),
+  newmark_mdof_work_len: (a) => x.newmarkMdofWorkLen(at(a, 0)),
+  newmark_mdof: (a) => {
+    const n = at(a, 0);
+    const [s, v] = [sq(n), vec(n)];
+    return x.newmarkMdof(
+      n,
+      at(a, 1),
+      rng(a, 2, s),
+      rng(a, 2 + s, s),
+      rng(a, 2 + 2 * s, s),
+      rng(a, 2 + 3 * s, v),
+      rng(a, 2 + 3 * s + v, v),
+      rng(a, 2 + 3 * s + 2 * v),
+    );
+  },
+  piecewise_exact: (a) =>
+    x.piecewiseExact(at(a, 0), at(a, 1), at(a, 2), at(a, 3), at(a, 4), rng(a, 5)),
+  piecewise_peak: (a) => x.piecewisePeak(at(a, 0), at(a, 1), at(a, 2), rng(a, 3)),
+  energy_history: (a) => x.energyHistory(at(a, 0), at(a, 1), at(a, 2), rng(a, 3)),
+  input_energy_spectrum: (a) => {
+    const c = at(a, 2);
+    return x.inputEnergySpectrum(at(a, 0), at(a, 1), rng(a, 3, vec(c)), rng(a, 3 + vec(c)));
+  },
+};
+
+/** The Excel error that a C status gives (the mapping of `call`). */
+function excelError(status: number): string {
+  const code = status & 255;
+  return code === 1 || code === 4 ? NUM : VALUE;
+}
+
+function flatten(v: Value): number[] {
+  return typeof v === "number" ? [v] : v.flat();
+}
+
+async function engineLoaded(): Promise<readonly string[]> {
+  const path = process.env.RICEMATH_DYNAMICS_WASM;
+  assert.ok(path !== undefined && path !== "", "RICEMATH_DYNAMICS_WASM is not set");
+  const module = await load(await readFile(path));
+  setEngine(module);
+  return module.functionNames;
+}
+
+const FIXTURES = new URL("../../tests/", import.meta.url).pathname;
+
+await test("the fixture files have their row counts", async (): Promise<void> => {
+  const counts: Record<string, number> = {
+    "fixtures/cases.tsv": 1935,
+    "fixtures/cases_f32.tsv": 1935,
+    "fixtures/records.tsv": 4,
+    "data/damping_matrix.tsv": 13,
+  };
+  for (const [file, n] of Object.entries(counts)) {
+    assert.equal((await readTsv(`${FIXTURES}${file}`)).length, n, file);
+  }
+});
+
+await test("every result line of a bound function replays with equal bits", async (): Promise<void> => {
+  const path = process.env.RICEMATH_DYNAMICS_RESULTS;
+  assert.ok(path !== undefined && path !== "", "RICEMATH_DYNAMICS_RESULTS is not set");
+  const names = await engineLoaded();
+  const tables = new Map<string, Awaited<ReturnType<typeof readTsv>>>();
+  let replayed = 0;
+  const unbound = new Map<string, number>();
+  for (const line of await readResults(path)) {
+    const name = names[line.fn] ?? `#${String(line.fn)}`;
+    const bound = BOUND[name];
+    if (bound === undefined) {
+      unbound.set(name, (unbound.get(name) ?? 0) + 1);
+      continue;
+    }
+    const [file = "", row = ""] = line.label.split(":");
+    if (!tables.has(file) && file !== "work_len") {
+      tables.set(file, await readTsv(`${FIXTURES}${file}`));
+    }
+    if (file !== "work_len") {
+      assert.equal(tables.get(file)?.[Number(row) - 1]?.["function"], name, line.label);
+    }
+    if (line.status === 0) {
+      assert.deepEqual(flatten(bound(line.args)).map(bitsOf), line.out.map(bitsOf), line.label);
+    } else {
+      assert.throws(
+        () => bound(line.args),
+        (e: unknown): boolean => e instanceof Error && e.message.startsWith(excelError(line.status)),
+        line.label,
+      );
+    }
+    replayed += 1;
+  }
+  console.log(`replayed ${String(replayed)} lines; not bound yet:`, Object.fromEntries(unbound));
+  assert.ok(replayed > 0, "no line replayed");
+});
