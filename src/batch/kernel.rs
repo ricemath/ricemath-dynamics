@@ -12,6 +12,20 @@ use crate::modal::cqc_correlation;
 pub(crate) const LANES: usize = 64;
 
 /// The name of the kernel in use: `"scalar"` in this build.
+///
+/// # Usage
+/// Call it to log which kernel the batch functions run.
+///
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_dynamics::batch::batch_kernel(), "scalar");
+/// ```
+///
+/// # See also
+/// - [`rayleigh_ratio_batch`](crate::batch::rayleigh_ratio_batch): a batch function.
+///
+/// # Units and range
+/// No input; the result is a fixed name.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     "scalar"

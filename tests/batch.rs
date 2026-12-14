@@ -11,7 +11,7 @@ use ricemath_dynamics::{Error, Float, cqc_correlation, rayleigh_ratio};
 fn lane_error<T>(e: BatchError<T>) -> Error<T> {
     match e {
         BatchError::Lane { index: 0, error } => error,
-        BatchError::Lane { .. } | BatchError::Length { .. } => panic!("not a lane error of lane 0"),
+        _ => panic!("not a lane error of lane 0"),
     }
 }
 
