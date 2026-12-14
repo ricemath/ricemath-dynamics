@@ -1961,3 +1961,12 @@ tests/test_pyo3_functions.py::test_wrong_buffers_raise_ctypes_classes
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 146 passed, 1 warning in 37.87s
+
+== Python: maturin wheel build, install and replay through pyrmathdynamics._native_pyo3
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+📦 Including files matching "pyrmathdynamics/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathdynamics-0.1.1-cp311-abi3-linux_x86_64.whl
+.
