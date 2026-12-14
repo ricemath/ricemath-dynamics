@@ -24,7 +24,10 @@ sub read_text {
 # Given the dist, when its manifest is read, then both file lists agree.
 sub generated {
     my ($name) = @_;
-    return $name =~ m{\A(?:META[.](?:yml|json)|MYMETA[.].*|Makefile(?:[.]old)?|pm_to_blib|blib/.*)\z}xms;
+    return 1 if $name =~ m{\A(?:MY)?META[.]}xms;
+    return 1 if $name =~ m{\Ablib/}xms;
+    return 1 if $name =~ m{\A(?:Makefile|Makefile[.]old|pm_to_blib)\z}xms;
+    return 0;
 }
 my @manifest = sort grep { length && !generated($_) } split /\n/xms, read_text("$dist/MANIFEST");
 my @files;
