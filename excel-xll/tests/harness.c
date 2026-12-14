@@ -17,7 +17,7 @@ __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 
 int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result) {
     static XCHAR filename[] = {3, 'x', 'l', 'l'};
     if (function == xlGetName) { result->xltype = xltypeStr; result->val.str = filename; return xlretSuccess; }
-    if (function == xlFree) { return xlretSuccess; }
+    if (function == xlFree || function == xlfUnregister) { return xlretSuccess; }
     if (function == xlCoerce && count == 2 && args[0]->xltype == xltypeMulti) { *result = *args[0]; return xlretSuccess; }
     if (function == xlfRegister && count == 10) {
         static const char *const names[] = {"FREE", "CENTRAL", "RAYLEIGH_COEFFICIENTS", "RAYLEIGH_RATIO"};
@@ -53,12 +53,18 @@ int main(int argc, char **argv) {
     typedef XLOPER12 *(WINAPI *CentralUdf)(double, double, double, double, double, XLOPER12 *);
     typedef XLOPER12 *(WINAPI *CoefficientsUdf)(double, double, double, double);
     typedef XLOPER12 *(WINAPI *RatioUdf)(double, double, double);
-    Lifecycle open = (Lifecycle)(void *)GetProcAddress(module, "xlAutoOpen");
-    Lifecycle close = (Lifecycle)(void *)GetProcAddress(module, "xlAutoClose");
-    FreeUdf free_udf = (FreeUdf)(void *)GetProcAddress(module, "xll_free_response");
-    CentralUdf central_udf = (CentralUdf)(void *)GetProcAddress(module, "xll_central_difference");
-    CoefficientsUdf coefficients = (CoefficientsUdf)(void *)GetProcAddress(module, "xll_rayleigh_coefficients");
-    RatioUdf ratio = (RatioUdf)(void *)GetProcAddress(module, "xll_rayleigh_ratio");
+    union { FARPROC address; Lifecycle call; } open_entry = {.address = GetProcAddress(module, "xlAutoOpen")};
+    Lifecycle open = open_entry.call;
+    union { FARPROC address; Lifecycle call; } close_entry = {.address = GetProcAddress(module, "xlAutoClose")};
+    Lifecycle close = close_entry.call;
+    union { FARPROC address; FreeUdf call; } free_udf_entry = {.address = GetProcAddress(module, "xll_free_response")};
+    FreeUdf free_udf = free_udf_entry.call;
+    union { FARPROC address; CentralUdf call; } central_udf_entry = {.address = GetProcAddress(module, "xll_central_difference")};
+    CentralUdf central_udf = central_udf_entry.call;
+    union { FARPROC address; CoefficientsUdf call; } coefficients_entry = {.address = GetProcAddress(module, "xll_rayleigh_coefficients")};
+    CoefficientsUdf coefficients = coefficients_entry.call;
+    union { FARPROC address; RatioUdf call; } ratio_entry = {.address = GetProcAddress(module, "xll_rayleigh_ratio")};
+    RatioUdf ratio = ratio_entry.call;
     if (open == NULL || close == NULL || free_udf == NULL || central_udf == NULL || coefficients == NULL || ratio == NULL) { return 1; }
     check(open() == 1);
     for (size_t i = 0; i < 4; ++i) { check(registrations[i] == 1); }

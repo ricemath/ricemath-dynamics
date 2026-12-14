@@ -115,7 +115,8 @@ static int register_one(struct Registration *row, XLOPER12 *module) {
 }
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 int WINAPI xlAutoOpen(void) {
-    callback = (ExcelCallback)(void *)GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
+    union { FARPROC address; ExcelCallback call; } entry = {.address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12")};
+    callback = entry.call;
     if (callback == NULL) { return 0; }
     (void)xlAutoClose();
     XLOPER12 module = {0};
