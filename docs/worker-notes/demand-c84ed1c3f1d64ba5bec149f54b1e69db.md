@@ -6,3 +6,4 @@ Found extra old imports in the Go README tests and one repository-only Perl-page
 Confirmed TestModule fails with the new expected path before the implementation. Updated imports, cgo tags, fixture copies, repository helpers, and the Go gate steps; running focused tests.
 Started the full gate and pure-Go test suite. Repository-only paths now go through helpers; fixture replay reads the copied module testdata.
 Pure-Go tests passed with repository checks required. Added regression coverage for missing paths and for the gate rejecting changed fixture copies while naming both files.
+The focused regression tests passed in 0.111 seconds. Staticcheck needs a writable cache here; rerunning it with a cache under target/. Helpers now locate go.mod upward for both Go package directories.
