@@ -1,28 +1,30 @@
-# Changelog
+# Release notes
 
 ## Unreleased
 
-- Private Python ctypes package in f64 and f32, with equal-bit fixture and thread tests, documentation and a checked example (`docs/python.md`); not published, no wheel.
+- A C library is in this repository, in no package registry. You build it from a checkout. It has static and shared libraries, a header file, and the functions of `docs/c-api.md` in f64 and f32.
+- A Go package and a Perl module are in this repository, in no package registry. You build them from a checkout. See `docs/go.md` and `docs/perl.md`.
 
-- Private WebAssembly module and JavaScript wrapper in f64 and f32, with build and usage documentation and a Node example checked by the gate (`docs/wasm.md`); not published.
-- C library `capi/` (stateless, static and shared library, `no_std` static library, generated header `capi/include/ricemath_dynamics.h`, caller-owned error details, the functions listed in `docs/c-api.md` in f64 and f32, not published).
+## Python 0.1.1 (2026-12-09)
 
-## 0.1.0 (not yet published)
+- First release of the Python package `pyrmathdynamics` on PyPI. It works with f64 and f32 numbers. See `docs/python.md`.
 
-- Shared API: sealed `Float` for f32/f64 through libm, `Error`, `Sdof` constructors and helpers,
-  and root re-exports of every calculation function.
-- Closed-form free vibration for every damping ratio, harmonic amplification and resonance peak,
-  and responses from rest to a step, rectangular pulse and ramp.
-- Newmark-beta (average and linear acceleration), central difference with its stability check,
-  and piecewise exact response and sampled peak displacement.
-- Elastic response spectra: spectral displacement, pseudo-velocity and pseudo-acceleration.
-- Rayleigh damping coefficients and ratios; damping estimates from decay and half-power frequencies.
-- Generalized symmetric eigen modes with caller-provided work memory, mass normalization,
-  participation factors, effective modal masses, and SRSS/CQC combination.
-- Allocation-free, no unsafe code, no_std without the default std feature; libm is the only dependency.
-- Independent mpmath reference routes, scipy/numpy checks, property tests, fixture integrity checks,
-  and lint standard v1 in `tools/gate.sh`.
-- [Validation report](docs/validation-report.json): committed f64/f32 route O maxima, replayed and
-  compared by `tests/validation_report.rs`; README lists the measured errors and stated ranges.
-- [Owner release checklist](docs/release-checklist-0.1.md), including package contents and open points.
-  Publication remains disabled until the owner performs the first publish.
+## JavaScript 0.1.1 (2026-12-11)
+
+- First release of the JavaScript and TypeScript package `@ricemath/dynamics` on npm. It runs on WebAssembly with f64 and f32 numbers. See `docs/wasm.md`.
+
+## Rust 0.1.1 (2026-12-08)
+
+- The README of the crate now explains the library for users.
+
+## Rust 0.1.0 (2026-12-07)
+
+- First release of the Rust crate `ricemath-dynamics` on crates.io.
+- Shared types: the `Float` trait for f32 and f64, the `Error` type and the `Sdof` one-mass system, with functions to make it from a frequency, a period, or mass and stiffness.
+- Free vibration for every damping ratio, harmonic amplification and resonance peak, and responses from rest to a step, a rectangular pulse and a ramp.
+- Step-by-step responses: Newmark-beta (average and linear acceleration), central difference with its stability check, and the exact response to a load that is a straight line between samples, with its peak displacement.
+- Elastic response spectra: spectral displacement, pseudo speed and pseudo acceleration.
+- Rayleigh damping numbers and ratios, and damping estimates from a free decay or from half-power frequencies.
+- Modes of a many-mass system with memory that you provide, mass normalization, participation factors, effective modal masses, and SRSS and CQC combination.
+- The library does not allocate memory and has no unsafe code. It works without the standard library (`no_std`). Its only dependency is `libm`.
+- A [validation report](docs/validation-report.json) lists the measured errors of the functions.

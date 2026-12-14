@@ -1,7 +1,3 @@
-DYN-WASM-2: JavaScript wrapper, declarations, package.json and docs/wasm.md
-
-wasm/js/dynamics.js, dynamics.d.ts, package.json; docs/wasm.md created (it was missing).
-Module built with cargo build --release --target wasm32-unknown-unknown: OK.
-Not run here: node checks and tools/gate.sh (the sandbox refused node and the gate).
+check_pages: clear the ruff findings so the gate is green
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
