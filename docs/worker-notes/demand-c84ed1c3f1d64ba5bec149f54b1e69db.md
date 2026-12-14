@@ -14,3 +14,4 @@ Reviewed the complete change against the initial head. Fixture sources are uncha
 No further implementation change is needed after review. Waiting for the full gate; its Rust and no_std tests have passed so far. The retry will use writable tool caches and system Git for archive output.
 Restarting the full gate with writable caches and system Git after the initial run reached the Go checks. All focused Go checks remain green.
 - 2026-12-14T18:55:17Z launcher: no commit for 60 s; 550 s elapsed. Files changed so far: docs/go.md, docs/worker-notes/demand-c84ed1c3f1d64ba5bec149f54b1e69db.md, go/README.md, go/cgo/doc.go, go/cgo/dynamicscgo.go, go/cgo/dynamicscgo_test.go, go/cgo/extensions.go, go/cgo/repo_test.go, go/damping_test.go, go/docs_test.go, go/dynamics_test.go, go/example_test.go.
+The full gate retry is active. No source changes are pending; waiting for its remaining validation steps.
