@@ -29,10 +29,12 @@ sub generated {
     return 1 if $name =~ m{\A(?:Makefile|Makefile[.]old|pm_to_blib)\z}xms;
     return 0;
 }
-my @manifest = sort grep { length && !generated($_) } split /\n/xms, read_text("$dist/MANIFEST");
+my @manifest = sort grep { length && !generated($_) } split /\n/xms,
+  read_text("$dist/MANIFEST");
 my @files;
 find(
-    {   no_chdir => 1,
+    {
+        no_chdir => 1,
         wanted   => sub {
             return if !-f $File::Find::name;
             my $name = $File::Find::name;
@@ -42,7 +44,11 @@ find(
     },
     $dist,
 );
-is( \@manifest, [ sort @files ], 'MANIFEST lists every distribution file exactly once' );
+is(
+    \@manifest,
+    [ sort @files ],
+    'MANIFEST lists every distribution file exactly once'
+);
 for my $name (@manifest) {
     ok( -f "$dist/$name", "MANIFEST file exists: $name" );
 }
@@ -50,9 +56,11 @@ for my $name (@manifest) {
 # Given the crate version, when the module loads, then its version matches.
 require Math::RiceMath::Dynamics;
 pass('Math::RiceMath::Dynamics loads');
-ok( version::is_strict($Math::RiceMath::Dynamics::VERSION), 'version is strict' );
+ok( version::is_strict($Math::RiceMath::Dynamics::VERSION),
+    'version is strict' );
 if ( -f "$dist/../Cargo.toml" ) {
-    my ($version) = read_text("$dist/../Cargo.toml") =~ /^version\s*=\s*"([^"]+)"/xms;
+    my ($version) =
+      read_text("$dist/../Cargo.toml") =~ /^version\s*=\s*"([^"]+)"/xms;
     ok( defined $version, 'Cargo.toml declares a version' );
     ( my $perl = $Math::RiceMath::Dynamics::VERSION ) =~ s/\Av//xms;
     is( $perl, $version, 'Perl and Cargo versions agree' );
@@ -60,12 +68,36 @@ if ( -f "$dist/../Cargo.toml" ) {
 
 # Given the CPAN workflow, when the distribution checks it, then release paths are safe.
 my $workflow = read_text("$dist/../.github/workflows/cpan.yml");
-like( $workflow, qr/^\s*tags:\s*\['v\*',\s*'perl-v\*'\]/xm, 'workflow triggers on both release tag forms' );
-like( $workflow, qr/^\s*workflow_dispatch:\s*$/xm, 'workflow supports manual test runs' );
-like( $workflow, qr/^\s*environment:\s*cpan\s*$/xm, 'publish uses the cpan environment' );
-like( $workflow, qr{fastapi[.]metacpan[.]org/v1/release/Math-RiceMath-Dynamics-}, 'publish checks MetaCPAN for duplicates' );
-like( $workflow, qr/^\s*if: github[.]event_name == 'push'.*startsWith\(github[.]ref, 'refs\/tags\/v'\).*startsWith\(github[.]ref, 'refs\/tags\/perl-v'\)/xm, 'publish is limited to tag pushes' );
-like( $workflow, qr/^\s*run: cpan-upload .*$/xm, 'tag publish uploads with cpan-upload' );
+like(
+    $workflow,
+    qr/^\s*tags:\s*\['v\*',\s*'perl-v\*'\]/xm,
+    'workflow triggers on both release tag forms'
+);
+like(
+    $workflow,
+    qr/^\s*workflow_dispatch:\s*$/xm,
+    'workflow supports manual test runs'
+);
+like(
+    $workflow,
+    qr/^\s*environment:\s*cpan\s*$/xm,
+    'publish uses the cpan environment'
+);
+like(
+    $workflow,
+    qr{fastapi[.]metacpan[.]org/v1/release/Math-RiceMath-Dynamics-},
+    'publish checks MetaCPAN for duplicates'
+);
+like(
+    $workflow,
+qr/^\s*if: github[.]event_name == 'push'.*startsWith\(github[.]ref, 'refs\/tags\/v'\).*startsWith\(github[.]ref, 'refs\/tags\/perl-v'\)/xm,
+    'publish is limited to tag pushes'
+);
+like(
+    $workflow,
+    qr/^\s*run: cpan-upload .*$/xm,
+    'tag publish uploads with cpan-upload'
+);
 
 done_testing;
 
