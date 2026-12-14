@@ -76,6 +76,32 @@ invalid input: true
 t: must be finite and not negative
 invalid input t: must be finite and not negative
 ```
+Program 3 is the first example of the package on pkg.go.dev. A system with a natural frequency of 2π radians per second and no damping is pulled 1 metre and let go. It reads its state at time 0.
+```go
+package main
+
+import (
+	"fmt"
+
+	dynamics "ricemath.com/dynamics"
+)
+
+func main() {
+	sys, err := dynamics.NewSdof(6.283185307179586, 0.0)
+	if err != nil {
+		panic(err)
+	}
+	state, err := dynamics.FreeResponse(sys, 1.0, 0.0, 0.0)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("u=%.10g v=%.10g a=%.10g\n", state[0], state[1], state[2])
+}
+```
+Prints:
+```text
+u=1 v=0 a=-39.4784176
+```
 ## Functions
 In the examples, `sys, _ :=` skips the error check of the system to keep the example short. Check the error in your own program, as the quick start does.
 [`NewSdof`](#newsdof) · [`(*Sdof[T]).SdofFromPeriod`](#sdoftsdoffromperiod) · [`SdofFromMassStiffness`](#sdoffrommassstiffness) · [`(*Sdof[T]).Period`](#sdoftperiod) · [`(*Sdof[T]).DampedOmega`](#sdoftdampedomega) · [`FreeResponse`](#freeresponse) · [`StepResponse`](#stepresponse) · [`RectangularPulseResponse`](#rectangularpulseresponse) · [`RampStepResponse`](#rampstepresponse) · [`HarmonicResponse`](#harmonicresponse) · [`ResonancePeak`](#resonancepeak) · [`PiecewiseExact`](#piecewiseexact) · [`PiecewisePeak`](#piecewisepeak) · [`Newmark`](#newmark) · [`CentralDifference`](#centraldifference) · [`ResponseSpectrum`](#responsespectrum) · [`RayleighCoefficients`](#rayleighcoefficients) · [`RayleighRatio`](#rayleighratio) · [`ZetaFromDecay`](#zetafromdecay) · [`ZetaFromHalfPower`](#zetafromhalfpower) · [`ModesWorkLen`](#modesworklen) · [`Modes`](#modes) · [`Participation`](#participation) · [`Srss`](#srss) · [`CqcCorrelation`](#cqccorrelation) · [`Cqc`](#cqc)
