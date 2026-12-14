@@ -4,3 +4,4 @@ Copy generated fixtures byte for byte so module tests can run alone.
 Check focused Go tests, then run the configured gate without network access.
 Found extra old imports in the Go README tests and one repository-only Perl-page check; include them so the copied module can pass.
 Confirmed TestModule fails with the new expected path before the implementation. Updated imports, cgo tags, fixture copies, repository helpers, and the Go gate steps; running focused tests.
+Started the full gate and pure-Go test suite. Repository-only paths now go through helpers; fixture replay reads the copied module testdata.
