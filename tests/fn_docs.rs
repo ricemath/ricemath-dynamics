@@ -205,6 +205,4 @@ fn readme_scope_names_the_shipped_extension_api() {
         );
     }
     assert!(missing.is_empty(), "README does not name {missing:?}");
-    assert!(readme.contains("PLAN.md"));
-    assert!(readme.contains("Scope of release 0.1"));
 }

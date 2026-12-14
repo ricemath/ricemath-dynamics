@@ -20,18 +20,45 @@ fn first_line_is_the_crate_name() {
     assert_eq!(README.lines().next(), Some("# ricemath-dynamics"));
 }
 
-// Given the README, when its headings are read, then Install, Example and Citations come in order.
+// Given the README, when its headings are read, then they come in the planned order.
 #[test]
-fn install_example_and_citations_come_in_order() {
-    let install = heading_at("## Install").expect("## Install");
-    let example = heading_at("## Example").expect("## Example");
-    let citations = heading_at("## Citations and licence").expect("## Citations and licence");
-    assert!(install < example, "Install comes before Example");
-    assert!(
-        example < citations,
-        "Example comes before Citations and licence"
-    );
+fn sections_come_in_order() {
+    let mut last = 0;
+    for heading in [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ] {
+        let at = heading_at(heading).expect(heading);
+        assert!(last < at, "{heading} is in order");
+        last = at;
+    }
     assert!(README.contains("cargo add ricemath-dynamics"));
+}
+
+// Given the README, when its start is read, then the Languages line comes before Install.
+#[test]
+fn languages_line_comes_before_install() {
+    let install = heading_at("## Install").expect("## Install");
+    let at = README.find("**Languages:** ").expect("Languages line");
+    assert!(at < install);
+    assert!(heading_at("## Other languages").is_none());
+}
+
+// Given the README, when it is searched, then it has dated release notes and the footer.
+#[test]
+fn release_notes_and_footer() {
+    assert!(README.contains("### Rust 0.1.1 (2026-12-08)"));
+    assert!(README.contains("justanyone.com"));
+    assert!(README.contains("Copyright (c) 2026"));
+    assert!(README.trim_end().ends_with("<!-- user-page -->"));
+    assert!(!README.contains("not yet published"));
 }
 
 // Given the README, when the paragraph after the title is read, then it describes the calculations.
@@ -60,36 +87,5 @@ fn no_repository_work_text() {
         "ready for the",
     ] {
         assert!(!README.contains(text), "README contains {text:?}");
-    }
-}
-
-// Given the README, when Other languages exists, then it comes after Example and has each language.
-#[test]
-fn other_languages_follow_the_example() {
-    let Some(other) = heading_at("## Other languages") else {
-        return;
-    };
-    let example = heading_at("## Example").expect("## Example");
-    assert!(example < other, "Other languages comes after Example");
-    let mut last = other;
-    for (heading, doc) in [
-        ("### Python", "docs/python.md"),
-        ("### C", "docs/c-api.md"),
-        ("### WebAssembly and JavaScript", "docs/wasm.md"),
-        ("### Go", "docs/go.md"),
-        ("### Perl", "docs/perl.md"),
-    ] {
-        let at = heading_at(heading).expect(heading);
-        assert!(last <= at, "{heading} is in order");
-        last = at;
-        let section = README.get(at..).unwrap_or_default();
-        let section = section.split("\n## ").next().unwrap_or_default();
-        let section = section.get(heading.len()..).unwrap_or_default();
-        let section = section.split("\n### ").next().unwrap_or_default();
-        assert!(section.contains("Status: "), "{heading} has a status");
-        assert!(
-            section.contains(&format!("]({doc})")),
-            "{heading} links {doc}"
-        );
     }
 }
