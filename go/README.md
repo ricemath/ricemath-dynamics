@@ -6,20 +6,14 @@ An engineer who checks a building for an earthquake uses it. So does a person wh
 Example: a tank on a tower has a natural period of 0.5 seconds and 5 percent damping. You give it a record of an earthquake. The library gives you the largest sideways movement of the tank.
 The library only does the calculation. It does not read files and it does not draw graphs. It has no design code rules in it.
 ## Install
-The Go package is in this repository. It is not in a package registry, and `go get` does not work yet. Build it from a checkout.
-- Go 1.24 or newer. The package uses the standard library only.
+Run this command in your module:
+```sh
+go get ricemath.com/dynamics@latest
+```
+- Go 1.24 or newer. The package uses the standard library only. It needs no cgo and no other module.
 - Linux, macOS and Windows. It also builds for ARM64, WebAssembly and big-endian s390x.
 - Module path: `ricemath.com/dynamics`. Package name: `dynamics`.
-Get a checkout of the repository. In the `go.mod` of your program, point to its `go/` folder with a `replace` line. Change the relative path to fit your folders.
-```go.mod
-module example.com/vibration
-
-go 1.24
-
-require ricemath.com/dynamics v0.0.0
-
-replace ricemath.com/dynamics => ../ricemath-dynamics-rust/go
-```
+See [INSTALL.md](INSTALL.md) for more ways to install.
 Import it with:
 ```go
 import dynamics "ricemath.com/dynamics"
@@ -81,6 +75,32 @@ Prints:
 invalid input: true
 t: must be finite and not negative
 invalid input t: must be finite and not negative
+```
+Program 3 is the first example of the package on pkg.go.dev. A system with a natural frequency of 2π radians per second and no damping is pulled 1 metre and let go. It reads its state at time 0.
+```go
+package main
+
+import (
+	"fmt"
+
+	dynamics "ricemath.com/dynamics"
+)
+
+func main() {
+	sys, err := dynamics.NewSdof(6.283185307179586, 0.0)
+	if err != nil {
+		panic(err)
+	}
+	state, err := dynamics.FreeResponse(sys, 1.0, 0.0, 0.0)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("u=%.10g v=%.10g a=%.10g\n", state[0], state[1], state[2])
+}
+```
+Prints:
+```text
+u=1 v=0 a=-39.4784176
 ```
 ## Functions
 In the examples, `sys, _ :=` skips the error check of the system to keep the example short. Check the error in your own program, as the quick start does.
@@ -583,13 +603,13 @@ See the [validation report](https://github.com/ricemath/ricemath-dynamics/blob/m
 The Go code uses the Go `math` package. A Go result can differ from the Rust result in the last bits. It is not bit for bit the same.
 ## Release notes
 Newest first. Only changes that a Go user can see are here.
-- Unreleased: a Go package is in this repository, in no package registry. You build it from a checkout. It has the functions of the Rust crate, for `float32` and `float64`.
-The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-dynamics/blob/main/CHANGELOG.md).
+- 0.1.1: first Go release, as the git tag `go/v0.1.1`. It has the functions of the Rust crate, for `float32` and `float64`. Tags have the form `go/vX.Y.Z`. The version is the version of the Rust crate. Version 0 makes no promise of a stable API.
+The full list is in the [CHANGELOG](CHANGELOG.md) of this folder.
 ## Help
 If something is wrong or not clear, open an issue on the [issues page](https://github.com/ricemath/ricemath-dynamics/issues).
 ## Technical notes
 The Go functions follow the steps and the order of operations of the Rust code. A product that feeds a sum is rounded as `T(x*y) + z`, so that no machine fuses them. The tests replay the reference tables of the repository for both number types.
-Notes for maintainers: [docs/go.md](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/go.md).
+Documentation: https://pkg.go.dev/ricemath.com/dynamics. Notes for maintainers: [docs/go.md](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/go.md).
 To check the examples of this page, run `(cd go && go test -run Readme -v ./...)`.
 
 ---

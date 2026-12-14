@@ -22,18 +22,13 @@ The module path is `ricemath.com/dynamics`; its package name
 is `dynamics`. It requires Go 1.24 or newer and uses the standard library only.
 There are no third-party modules, `require` directives, or `go.sum`.
 
-Use a clone until publication. In your application's `go.mod`, use a local replacement
-pointing at the clone's `go/` directory (adjust the relative path):
+Install from the module proxy:
 
-```go.mod
-module example.com/vibration
-
-go 1.24
-
-require ricemath.com/dynamics v0.0.0
-
-replace ricemath.com/dynamics => ../ricemath-dynamics-rust/go
+```sh
+go get ricemath.com/dynamics@latest
 ```
+
+See [go/README.md](../go/README.md) for the user page.
 
 Import it with:
 
