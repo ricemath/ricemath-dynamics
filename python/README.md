@@ -61,7 +61,7 @@ system = dynamics.Sdof(omega=20.0, zeta=0.05)
 try:
     dynamics.central_difference(system, 0.2, [0.0, 1.0], [0.0, 0.0], [0.0] * 6)
 except dynamics.UnstableError as error:
-    print(type(error).__name__, error.kind_name, error.name)
+    print(type(error).__name__, error.kind_name)
     print(f"stable limit: {error.expected_value:.6g}")
 try:
     dynamics.free_response(system, u0=float("nan"), v0=0.0, t=0.1)
@@ -70,7 +70,7 @@ except ValueError as error:
 ```
 
 ```text
-UnstableError unstable 
+UnstableError unstable
 stable limit: 0.1
 InvalidInputError u0 1
 ```
