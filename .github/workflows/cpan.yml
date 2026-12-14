@@ -25,6 +25,7 @@ jobs:
           make dist
           archive=$(find . -maxdepth 1 -name 'Math-RiceMath-Dynamics-*.tar.gz' -print -quit)
           test -n "$archive"
+          archive="$GITHUB_WORKSPACE/perl/$archive"
           temp=$(mktemp -d)
           tar -xzf "$archive" -C "$temp"
           cd "$temp"/Math-RiceMath-Dynamics-*
