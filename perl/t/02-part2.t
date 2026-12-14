@@ -7,6 +7,8 @@ use Test2::V0;
 use Carp                     qw(croak);
 use FindBin                  qw($Bin);
 use Math::RiceMath::Dynamics ();
+plan( skip_all => 'repository checkout or RICEMATH_DYNAMICS_RESULTS required' )
+    if !-e "$Bin/../../.git" && !defined $ENV{RICEMATH_DYNAMICS_RESULTS};
 # Given the public API, when loaded, then every requested precision is exported.
 my @names = qw(free_response central_difference rayleigh_coefficients rayleigh_ratio
     zeta_from_decay zeta_from_half_power rayleigh_damping_matrix modal_damping_matrix
