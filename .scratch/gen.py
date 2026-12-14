@@ -89,9 +89,9 @@ for f in sorted((ROOT / "go").glob("*.go")):
     if f.name.endswith("_test.go"):
         continue
     for line in f.read_text().splitlines():
-        m = re.match(r"func ([A-Z]\w*)(\[.*)", line)
+        m = re.match(r"func ([A-Z]\w*)[\[(]", line)
         if m:
-            GO_SIG[m.group(1)] = "func " + line[5:].rstrip(" {")
+            GO_SIG[m.group(1)] = "func " + re.sub(r" \{.*$", "", line[5:])
 ERRKIND = {"central_difference": ["ErrUnstable"], "modes": ["ErrNotPositiveDefinite", "ErrNotConverged"]}
 
 

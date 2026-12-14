@@ -1,161 +1,37 @@
-# Perl binding
+# Math::RiceMath::Dynamics, for Perl (ricemath-dynamics)
 
-## Status
+**Languages:** [Rust](https://github.com/ricemath/ricemath-dynamics/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-dynamics/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-dynamics/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-dynamics/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#vb)
 
-`Math::RiceMath::Dynamics` version 0.1.1 lives in `perl/`. It is not on CPAN.
-The dist binds the local shared C library; its tarball does not bundle that library.
+Some things shake: a building in an earthquake, a bridge under a truck, a machine on a floor. This library tells you how they shake.
+You describe the thing with a few numbers. You give the push, for example a sudden load or a ground movement. The library gives you how far it moves, how fast it moves and how hard it speeds up.
+An engineer who checks a building for an earthquake uses it. So does a person who wants to know if a machine will shake its floor.
+Example: a tank on a tower has a natural period of 0.5 seconds and 5 percent damping. You give it a record of an earthquake. The library gives you the largest sideways movement of the tank.
+The library only does the calculation. It does not read files and it does not draw graphs. It has no design code rules in it.
 
-## Why this route
+## Install
 
-FFI::Platypus calls the stateless [C library](c-api.md), which calls the Rust core.
-There is no second implementation of the numerical methods in Perl and no XS build.
-FFI::Platypus 2.00 or newer is the only runtime dependency outside the Perl standard
-library. Tests use Test2::V0. The binding supplies Perl hashes for fixed results and
-copies caller-sized Perl arrays to and from native buffers.
+The Perl module is in this repository. It is not on CPAN. Build it from a checkout.
 
-## Setup
+- Perl 5.20 or newer.
+- Linux or macOS (a platform with shared libraries). Cargo builds the C library.
+- The module needs `FFI::Platypus` 2.00 or newer. The tests need `Test2::V0`.
 
-Use Perl 5.20 or newer, Cargo and a C-compatible shared-library platform. Install
-FFI::Platypus and Test2::V0 in your Perl environment before running the tests.
 From the repository root:
 
 ```sh
-nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-dynamics-capi
+cargo build --release -p ricemath-dynamics-capi
 export PERL5LIB="$PWD/perl/lib${PERL5LIB:+:$PERL5LIB}"
 export RICEMATH_DYNAMICS_LIB="$PWD/target/release/libricemath_dynamics_capi.so"
 perl perl/examples/example.pl
 ```
 
-On macOS use `libricemath_dynamics_capi.dylib`. The loader uses
-`RICEMATH_DYNAMICS_LIB` when set, otherwise the repository's `target/release/`
-library (`.so`, or `.dylib` on macOS). For an installed dist, set the override to
-an absolute path to the matching C library. Missing libraries throw
-`Math::RiceMath::Dynamics::Error::LibraryNotFound` with both lookup paths.
+On macOS, use `libricemath_dynamics_capi.dylib`. If the library is not found, the module throws `Math::RiceMath::Dynamics::Error::LibraryNotFound`. The error names both places that it looked in.
+To install the modules, run `perl Makefile.PL`, `make`, `make test` and `make install` in the `perl/` folder.
+Import functions with `use Math::RiceMath::Dynamics qw(free_response);`. The module exports nothing by default.
 
-To install the Perl modules locally, run `perl Makefile.PL`, `make`, `make test`
-and `make install` inside `perl/`, using your usual Perl installation prefix.
-The full repository tests also need the repository fixtures and generated native
-results; use the gate below to prepare and run them in the checkout.
+## Quick start
 
-## API
-
-Import selected functions with `use Math::RiceMath::Dynamics qw(free_response);`.
-Nothing is exported by default. Arguments are positional. The table names every
-export: the unsuffixed name computes in f64; `_f32` rounds inputs and computes in
-f32. Both work-length twins return the same precision-independent element count.
-Perl numbers hold returned values in either case.
-
-Use one consistent unit system. `omega` and `w` are circular frequencies in radians
-per unit time; `zeta` is a damping ratio. A system is `{ omega => ..., zeta => ... }`.
-There are no Perl system constructors: each native system call validates this hash.
-`p` is force per unit mass and `ag` is ground acceleration (equivalent load `-ag`).
-A pulse returns displacement and velocity per unit static deflection.
-
-Arrays below mean array references, with scalar counts rather than byte counts.
-Allocate arrays to the stated lengths before calling; buffer calls return `undef`
-and modify the named arrays. Buffers must not alias. Output tails are preserved.
-Short arrays throw `InvalidInput` with `expected` and `found` counts. Counts and
-products must fit the native address space.
-
-Let `N` be the number of samples, `P` the number of periods, and `n` the matrix order.
-Matrices are flat row-major arrays of `n*n` elements; mode shapes use
-`phi[j*n+i]` for component `i` of mode `j`. Modes are mass-normalized and sorted
-by ascending squared frequency. A modal basis is `{ omega2, phi, n, gamma }` with
-arrays of lengths `n`, `n*n`, and `n` respectively. SDOF `init` is `[u0,v0]`.
-MDOF `matrices` is `{ m => \@m, c => \@c, k => \@k }` and its `init` is
-`[\@u0,\@v0]`, each initial array of length `n`; its flat `p` has `N*n` values.
-
-| Functions (f64 / f32) | Arguments in order | Result or modified buffers |
-|---|---|---|
-| `free_response` / `free_response_f32` | `sys, u0, v0, t` | Hash `{u,v,a}`. |
-| `central_difference` / `central_difference_f32` | `sys, dt, p, init, out` | `out`: `3*N`, `[u,v,a]` per sample; requires `dt < 2/omega`. |
-| `rayleigh_coefficients` / `rayleigh_coefficients_f32` | `omega_i, omega_j, zeta_i, zeta_j` | Hash `{a0,a1}`. |
-| `rayleigh_ratio` / `rayleigh_ratio_f32` | `a0, a1, omega` | Scalar damping ratio. |
-| `zeta_from_decay` / `zeta_from_decay_f32` | `u_first, u_last, cycles` | Scalar damping ratio; positive peaks and integer cycles. |
-| `zeta_from_half_power` / `zeta_from_half_power_f32` | `f1, f2` | Scalar damping ratio; `0 < f1 < f2`. |
-| `rayleigh_damping_matrix` / `rayleigh_damping_matrix_f32` | `a0, a1, m, k, n, c` | `c`: `n*n` damping matrix. |
-| `modal_damping_matrix` / `modal_damping_matrix_f32` | `m, phi, omega2, zeta, n, work, c` | `c`: `n*n`; `work`: `n*n`; `zeta`: `n` ratios. |
-| `modal_damping_ratios` / `modal_damping_ratios_f32` | `c, phi, omega2, n, zeta` | `zeta`: `n` ratios. |
-| `harmonic_response` / `harmonic_response_f32` | `zeta, r` | Hash `{rd,phase,rv,ra,tr}`; `r` is forcing/natural frequency ratio. |
-| `resonance_peak` / `resonance_peak_f32` | `zeta` | Hash `{r_peak,rd_peak}`. |
-| `modes_work_len` / `modes_work_len_f32` | `n` | Scalar work length, `3*n*n`. |
-| `modes` / `modes_f32` | `k, m, n, omega2, phi, work` | `omega2`: `n`; `phi`: `n*n`; `work`: `modes_work_len(n)`. |
-| `newmark` / `newmark_f32` | `sys, gamma, beta, dt, p, init, out` | `out`: `3*N`, `[u,v,a]` per sample. |
-| `newmark_bilinear` / `newmark_bilinear_f32` | `sys, yield_force, hardening, dt, p, out` | `out`: `4*N`, `[u,v,a,plastic displacement]` per sample; starts from rest. |
-| `newmark_mdof_work_len` / `newmark_mdof_work_len_f32` | `n` | Scalar work length, `2*n*n+2*n`. |
-| `newmark_mdof` / `newmark_mdof_f32` | `matrices, n, dt, p, init, work, out` | `out`: `3*N*n`, rows of `n` displacements, velocities, accelerations; `work`: `newmark_mdof_work_len(n)`. |
-| `piecewise_exact` / `piecewise_exact_f32` | `sys, dt, p, init, out` | `out`: `3*N`, `[u,v,a]` per sample. |
-| `piecewise_peak` / `piecewise_peak_f32` | `sys, dt, p` | Scalar maximum sampled absolute displacement from rest. |
-| `energy_history` / `energy_history_f32` | `sys, dt, ag, out` | `out`: `4*N`, `[kinetic,strain,damping,input]` per sample. |
-| `input_energy_spectrum` / `input_energy_spectrum_f32` | `ag, dt, zeta, periods, out` | `out`: `2*P`, `[input energy,equivalent velocity]` per period. |
-| `participation` / `participation_f32` | `m, n, phi, iota` | Hash `{gamma,effective_mass}` for one mode. |
-| `srss` / `srss_f32` | `r` | Scalar combined modal peak. |
-| `cqc_correlation` / `cqc_correlation_f32` | `beta, zeta` | Scalar correlation; `beta` is a frequency ratio. |
-| `cqc` / `cqc_f32` | `r, omega, zeta` | Scalar combined peak; matching `r` and `omega` lengths. |
-| `modal_time_history` / `modal_time_history_f32` | `basis, zeta, ag, dt, dof, work, out` | `out`: `N` displacements at zero-based `dof`; `work`: `3*N`. |
-| `modal_force_frf` / `modal_force_frf_f32` | `omega2, phi, n, zeta, force, w, out` | `out`: `2*n`, `[real,imaginary]` per DOF. |
-| `modal_ground_frf` / `modal_ground_frf_f32` | `basis, zeta, w, out` | `out`: `2*n`, `[real,imaginary]` per DOF. |
-| `step_response` / `step_response_f32` | `sys, t` | Hash `{u,v}`; response from rest. |
-| `rectangular_pulse_response` / `rectangular_pulse_response_f32` | `sys, td, t` | Hash `{u,v}`; response from rest. |
-| `ramp_step_response` / `ramp_step_response_f32` | `sys, tr, t` | Hash `{u,v}`; response from rest. |
-| `half_sine_pulse_response` / `half_sine_pulse_response_f32` | `sys, td, t` | Hash `{u,v}`; response from rest. |
-| `triangular_pulse_response` / `triangular_pulse_response_f32` | `sys, td, t` | Hash `{u,v}`; response from rest. |
-| `response_spectrum` / `response_spectrum_f32` | `ag, dt, zeta, periods, out` | `out`: `3*P`, `[SD,PSV,PSA]` per period. |
-| `response_spectrum_total` / `response_spectrum_total_f32` | `ag, dt, zeta, periods, work, out` | `out`: `2*P`, `[SD,total acceleration]`; `work`: `3*N`. |
-| `ductility_demand` / `ductility_demand_f32` | `sys, yield_force, hardening, dt, ag, work` | Scalar displacement ductility; `work`: `4*N`. |
-| `yield_strength_for_ductility` / `yield_strength_for_ductility_f32` | `sys, mu, hardening, dt, ag, work` | Scalar yield force per unit mass; `work`: `4*N`. |
-| `constant_ductility_spectrum` / `constant_ductility_spectrum_f32` | `ag, dt, zeta, mu, hardening, periods, work, out` | `out`: `3*P`, `[yield force,SD,ductility]`; `work`: `4*N`. |
-
-Histories and spectra use sampled peaks; they do not search between samples.
-Elastic PSA is pseudo-acceleration; the total spectrum returns total acceleration.
-`response_spectrum`, `response_spectrum_total`, `input_energy_spectrum` and
-`constant_ductility_spectrum` can modify earlier output rows before a later error.
-Work buffers can change on error. Other output buffers are preserved on error.
-See the [C API](c-api.md) and [specifications](../spec/) for numerical domains.
-
-## Errors
-
-Calls throw objects derived from `Math::RiceMath::Dynamics::Error`; use `eval`,
-save `$@` immediately and check `->isa` as the example does. Classes are
-`InvalidInput`, `Unstable`, `NotPositiveDefinite`, `NotConverged`, `NullPointer`,
-`Panic` and `UnknownError` under that namespace, plus `LibraryNotFound` for loading.
-`undef` for a required native pointer produces `NullPointer`.
-
-Native error accessors are `status` (full C code), `kind`, `kind_name`, `field`,
-`reason` and `position` (zero-based C argument position, or `undef`). `field`
-retains the core name, even when `position` identifies `sys` or `init`.
-`expected`, `found`, `index`, `expected_value` and `found_value` are `undef`
-unless present. For `Unstable`, `expected_value` is the exclusive time-step limit;
-for `NotPositiveDefinite`, `index` is the zero-based column; for `NotConverged`,
-`found` is the sweep count. Errors stringify to a message and keep their own
-copied details across later calls. See [C error codes](c-api.md#codes-and-error-details).
-
-## Lint and tests
-
-Run `bash tools/gate.sh` from the repository root. A successful run ends with
-`GATE GREEN`. The Perl steps check:
-
-- `perl -c` for modules, tests and examples, and `podchecker` for module POD.
-- `perlcritic --profile perl/.perlcriticrc` at severity 3 and the named-exception syntax.
-- `perltidy --profile=perl/.perltidyrc -st` with no formatting difference.
-- A release build of the C library and generation of direct Rust results with
-  `cargo run --offline --locked -j 2 --quiet -p ricemath-dynamics-wasm --example fixture_results`.
-- `prove -I perl/lib -r perl/t` with `RICEMATH_DYNAMICS_LIB` and
-  `RICEMATH_DYNAMICS_RESULTS` set to the gate's native library and generated results.
-
-The gate reports missing optional Perl tooling or test dependencies as skipped.
-Lint exceptions use `## no critic (Policy::Name) -- reason` on the smallest scope.
-`20-docs.t` compares this document's Perl block, all export names and each output
-line with the example. `21-dist.t` copies the distribution to a temporary directory
-outside the checkout, runs `perl Makefile.PL`, `make distcheck` and `make dist`,
-checks that a tarball exists and leaves the source tree untouched. It skips with
-a reason if `make` is missing; it neither installs nor uploads the distribution.
-The tarball contains Perl modules and tests, not the repository fixtures or docs.
-
-## Example
-
-[`perl/examples/example.pl`](../perl/examples/example.pl) makes calls in five
-modules and catches one invalid system. Its fixed output uses six decimal places.
+Program 1 gets five results and then shows one error. A system is a hash: `{ omega => 2, zeta => 0.05 }`.
 
 ```perl
 package main;
@@ -203,3 +79,891 @@ spectrum: SD=0.008734 PSV=0.054878 PSA=0.344809
 srss: 5.000000
 error: invalid_input field=omega position=0
 ```
+
+Program 2 shows how to catch an error and read its fields.
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Dynamics qw(free_response);
+
+my $ok = eval { free_response( { omega => 2, zeta => 0.05 }, 1, 0, -1 ); 1 };
+if ( !$ok ) {
+    my $error = $@;
+    printf "invalid input: %s\n", $error->isa('Math::RiceMath::Dynamics::Error::InvalidInput') ? 'yes' : 'no';
+    printf "field=%s reason=%s\n", $error->field, $error->reason;
+    printf "%s\n", $error;
+}
+```
+
+Prints:
+
+```text
+```
+
+## Functions
+
+Each function has a twin with the suffix `_f32` for single precision. Arrays are array references. Buffer functions change the arrays that you give them and return `undef`.
+
+Not in this language: `Sdof::new`, `Sdof::from_period`, `Sdof::from_mass_stiffness`, `Sdof::period`, `Sdof::damped_omega`. A system is a hash `{ omega => ..., zeta => ... }`, and each call checks it.
+
+| Function | What it does |
+|---|---|
+| [`free_response`](#free_response) | Tells you where a system is, how fast it moves and how hard it accelerates at one time, when you pull it away or hit it at the start and then let it go |
+| [`step_response`](#step_response) | Tells you how a system moves from rest when a load starts at once and then stays, for example a weight put on a spring |
+| [`rectangular_pulse_response`](#rectangular_pulse_response) | Tells you how a system moves when a constant load acts for a short time and then stops |
+| [`ramp_step_response`](#ramp_step_response) | Tells you how a system moves when a load grows in a straight line for a time and then stays |
+| [`harmonic_response`](#harmonic_response) | Tells you how strongly a system shakes when a push goes up and down at a steady rate |
+| [`resonance_peak`](#resonance_peak) | Tells you the worst case of a steady up and down push: at which frequency ratio the shaking is largest, and how large it is |
+| [`piecewise_exact`](#piecewise_exact) | Tells you the full movement of a system, at every time step, under a load that you give as a list of numbers |
+| [`piecewise_peak`](#piecewise_peak) | Tells you the largest movement of a system that starts at rest, under a load that you give as a list |
+| [`newmark`](#newmark) | Tells you the movement of a system at every time step, with a step-by-step method that you set up yourself |
+| [`central_difference`](#central_difference) | Tells you the movement of a system at every time step, with a fast step-by-step method |
+| [`response_spectrum`](#response_spectrum) | Tells you how large a movement a ground record causes in systems of many different periods |
+| [`rayleigh_coefficients`](#rayleigh_coefficients) | Tells you the two numbers that make damping from the mass and the stiffness, so that two chosen frequencies get the damping that you want |
+| [`rayleigh_ratio`](#rayleigh_ratio) | Tells you the damping ratio that Rayleigh damping gives at one frequency |
+| [`zeta_from_decay`](#zeta_from_decay) | Tells you the damping ratio of a system from a measurement of its free shake |
+| [`zeta_from_half_power`](#zeta_from_half_power) | Tells you the damping ratio of a system from a measured resonance curve |
+| [`modes_work_len`](#modes_work_len) | Tells you how much work memory `modes` needs |
+| [`modes`](#modes) | Tells you the natural frequencies and the shake patterns of a system with many masses |
+| [`participation`](#participation) | Tells you how strongly one mode takes part in a ground movement, and how much mass that mode moves |
+| [`srss`](#srss) | Adds the largest values of several modes into one value, when the mode frequencies are far from each other |
+| [`cqc_correlation`](#cqc_correlation) | Tells you how strongly two modes work together |
+| [`cqc`](#cqc) | Adds the largest values of several modes into one value, also when some mode frequencies are close |
+
+### `free_response`
+
+- **In plain words:** Tells you where a system is, how fast it moves and how hard it accelerates at one time, when you pull it away or hit it at the start and then let it go. Use it for a shake with no outside load.
+- **Call:** `free_response(sys, u0, v0, t)`. Single precision: `free_response_f32(sys, u0, v0, t)`. Import it with `use Math::RiceMath::Dynamics qw(free_response);`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sys` | hash ref | see meaning | the system | none |
+| `u0` | number | length units | start displacement | It must be finite. |
+| `v0` | number | length per time | start speed | It must be finite. |
+| `t` | number | time units | time after the start | It must be finite and 0 or more. |
+
+- **Result:** `[u, v, a]`: displacement, speed and acceleration at time `t`. `free_response_f32` rounds the inputs to single precision and computes in single precision. It still gives Perl numbers.
+- **Errors:** The call throws an exception object. Catch it with `eval`. Test it with `$@->isa('Math::RiceMath::Dynamics::Error::InvalidInput')`. Cause: `u0` or `v0` is not finite. Or `t` is not finite or is less than 0. Or the answer is too large for the number type. Correct the named input.
+- **Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Dynamics qw(free_response);
+
+my $sys = { omega => 2, zeta => 0.05 };
+my $r = free_response( $sys, 1, 0, 0.1 );
+printf "u=%.6f v=%.6f a=%.6f\n", @{$r}{qw(u v a)};
+```
+
+Prints:
+
+```text
+```
+
+- **Method:** It uses the closed-form solution for under, critical and over damping, in a form that stays exact near critical damping.
+
+### `step_response`
+
+- **In plain words:** Tells you how a system moves from rest when a load starts at once and then stays, for example a weight put on a spring. Use it for sudden loads that do not end.
+- **Call:** `step_response(sys, t)`. Single precision: `step_response_f32(sys, t)`. Import it with `use Math::RiceMath::Dynamics qw(step_response);`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sys` | hash ref | see meaning | the system | none |
+| `t` | number | time units | time after the load starts | It must be finite and 0 or more. |
+
+- **Result:** `[u, v]`: displacement and speed per unit of static deflection. Multiply both by the load divided by the stiffness to get real values. `step_response_f32` rounds the inputs to single precision and computes in single precision. It still gives Perl numbers.
+- **Errors:** The call throws an exception object. Catch it with `eval`. Test it with `$@->isa('Math::RiceMath::Dynamics::Error::InvalidInput')`. Cause: `t` is not finite or is less than 0, or the answer is too large for the number type. Correct the named input.
+- **Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Dynamics qw(step_response);
+
+my $sys = { omega => 2, zeta => 0.05 };
+my $r = step_response( $sys, 1 );
+printf "u=%.6f v=%.6f\n", @{$r}{qw(u v)};
+```
+
+Prints:
+
+```text
+```
+
+- **Method:** It adds 1 to the free response that starts at minus 1.
+
+### `rectangular_pulse_response`
+
+- **In plain words:** Tells you how a system moves when a constant load acts for a short time and then stops. Use it for a blast or a knock of known length.
+- **Call:** `rectangular_pulse_response(sys, td, t)`. Single precision: `rectangular_pulse_response_f32(sys, td, t)`. Import it with `use Math::RiceMath::Dynamics qw(rectangular_pulse_response);`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sys` | hash ref | see meaning | the system | none |
+| `td` | number | time units | how long the load acts | It must be finite and greater than 0. |
+| `t` | number | time units | time after the load starts | It must be finite and 0 or more. |
+
+- **Result:** `[u, v]`: displacement and speed per unit of static deflection. `rectangular_pulse_response_f32` rounds the inputs to single precision and computes in single precision. It still gives Perl numbers.
+- **Errors:** The call throws an exception object. Catch it with `eval`. Test it with `$@->isa('Math::RiceMath::Dynamics::Error::InvalidInput')`. Cause: `td` is not finite or not greater than 0. Or `t` is not finite or is less than 0. Or a state is too large for the number type. Correct the named input.
+- **Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Dynamics qw(rectangular_pulse_response);
+
+my $sys = { omega => 2, zeta => 0.05 };
+my $r = rectangular_pulse_response( $sys, 1, 2 );
+printf "u=%.6f v=%.6f\n", @{$r}{qw(u v)};
+```
+
+Prints:
+
+```text
+```
+
+- **Method:** Before `td` it uses the step response. After `td` it uses the free response from the state at `td`.
+
+### `ramp_step_response`
+
+- **In plain words:** Tells you how a system moves when a load grows in a straight line for a time and then stays. Use it when a load arrives slowly and not at once.
+- **Call:** `ramp_step_response(sys, tr, t)`. Single precision: `ramp_step_response_f32(sys, tr, t)`. Import it with `use Math::RiceMath::Dynamics qw(ramp_step_response);`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sys` | hash ref | see meaning | the system | none |
+| `tr` | number | time units | the rise time | It must be finite and greater than 0. |
+| `t` | number | time units | time after the load starts | It must be finite and 0 or more. |
+
+- **Result:** `[u, v]`: displacement and speed per unit of static deflection. `ramp_step_response_f32` rounds the inputs to single precision and computes in single precision. It still gives Perl numbers.
+- **Errors:** The call throws an exception object. Catch it with `eval`. Test it with `$@->isa('Math::RiceMath::Dynamics::Error::InvalidInput')`. Cause: `tr` is not finite or not greater than 0. Or `t` is not finite or is less than 0. Or a state is too large for the number type. Correct the named input.
+- **Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Dynamics qw(ramp_step_response);
+
+my $sys = { omega => 2, zeta => 0.05 };
+my $r = ramp_step_response( $sys, 1, 2 );
+printf "u=%.6f v=%.6f\n", @{$r}{qw(u v)};
+```
+
+Prints:
+
+```text
+```
+
+- **Method:** It adds the straight-line load to a free response during the rise, and then uses a free response from the state at `tr`.
+
+### `harmonic_response`
+
+- **In plain words:** Tells you how strongly a system shakes when a push goes up and down at a steady rate. Use it to find out how much a machine or a wind push is made larger by the system.
+- **Call:** `harmonic_response(zeta, r)`. Single precision: `harmonic_response_f32(zeta, r)`. Import it with `use Math::RiceMath::Dynamics qw(harmonic_response);`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `zeta` | number | none | damping ratio | It must be finite and 0 or more. |
+| `r` | array ref of numbers | none | the frequency of the push divided by the natural frequency | It must be finite and 0 or more. |
+
+- **Result:** `[rd, phase, rv, ra, tr]`: the factors for displacement, the phase lag in radians (between 0 and pi), the factors for speed and acceleration, and the transmissibility. `harmonic_response_f32` rounds the inputs to single precision and computes in single precision. It still gives Perl numbers.
+- **Errors:** The call throws an exception object. Catch it with `eval`. Test it with `$@->isa('Math::RiceMath::Dynamics::Error::InvalidInput')`. Cause: `zeta` is not finite or is less than 0. Or `r` is not finite or is less than 0. Or `zeta` is 0 and `r` is 1, because then the shaking has no end. Or a factor is too large for the number type. Correct the named input.
+- **Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Dynamics qw(harmonic_response);
+
+my $r = harmonic_response( 0.05, 1 );
+printf "rd=%.6f phase=%.6f rv=%.6f ra=%.6f tr=%.6f\n", @{$r}{qw(rd phase rv ra tr)};
+```
+
+Prints:
+
+```text
+```
+
+- **Method:** It uses the closed-form steady-state formulas for a one-mass system.
+
+### `resonance_peak`
+
+- **In plain words:** Tells you the worst case of a steady up and down push: at which frequency ratio the shaking is largest, and how large it is. Use it for a quick check of the worst case.
+- **Call:** `resonance_peak(zeta)`. Single precision: `resonance_peak_f32(zeta)`. Import it with `use Math::RiceMath::Dynamics qw(resonance_peak);`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `zeta` | number | none | damping ratio | It must be finite and greater than 0. |
+
+- **Result:** `[r_peak, rd_peak]`: the frequency ratio of the peak and the largest displacement factor. If the damping is large (above about 0.707), the peak is at ratio 0 and the factor is 1. `resonance_peak_f32` rounds the inputs to single precision and computes in single precision. It still gives Perl numbers.
+- **Errors:** The call throws an exception object. Catch it with `eval`. Test it with `$@->isa('Math::RiceMath::Dynamics::Error::InvalidInput')`. Cause: `zeta` is not finite or not greater than 0. Correct the named input.
+- **Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Dynamics qw(resonance_peak);
+
+my $r = resonance_peak(0.05);
+printf "r_peak=%.6f rd_peak=%.6f\n", @{$r}{qw(r_peak rd_peak)};
+```
+
+Prints:
+
+```text
+```
+
+- **Method:** It uses the closed-form place of the maximum of the displacement factor.
+
+### `piecewise_exact`
+
+- **In plain words:** Tells you the full movement of a system, at every time step, under a load that you give as a list of numbers. Use it for a measured force or ground record. It stays exact for any step size, if the load is a straight line between two numbers.
+- **Call:** `piecewise_exact(sys, dt, p, init, out)`. Single precision: `piecewise_exact_f32(sys, dt, p, init, out)`. Import it with `use Math::RiceMath::Dynamics qw(piecewise_exact);`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sys` | hash ref | see meaning | the system | none |
+| `dt` | number | time units | time step | It must be finite and greater than 0. |
+| `p` | array ref of numbers | length per time squared | the load per unit mass, one value for each step | It must not be empty. Every value must be finite. |
+| `init` | array ref of numbers | see meaning | `[u0, v0]`, the start displacement and speed | Both must be finite. |
+| `out` | array ref of numbers | see meaning | a list of rows to fill | It needs at least as many rows as `p`. |
+
+- **Result:** In row `i` of `out`: `[u, v, a]` at time `i` times `dt`. Extra rows stay as they were. `piecewise_exact_f32` rounds the inputs to single precision and computes in single precision. It still gives Perl numbers.
+- **Errors:** The call throws an exception object. Catch it with `eval`. Test it with `$@->isa('Math::RiceMath::Dynamics::Error::InvalidInput')`. Cause: `dt` is not finite or not greater than 0. Or `p` is empty or has a value that is not finite. Or `u0` or `v0` is not finite. Or `out` has fewer rows than `p`. Correct the named input.
+- **Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Dynamics qw(piecewise_exact);
+
+my $sys = { omega => 2, zeta => 0.05 };
+my @p   = ( 0, 1, 0 );
+my @out = (0) x ( 3 * @p );
+piecewise_exact( $sys, 0.1, \@p, [ 0, 0 ], \@out );
+printf "last: u=%.6f v=%.6f a=%.6f\n", @out[ 6 .. 8 ];
+```
+
+Prints:
+
+```text
+```
+
+- **Method:** It solves each step exactly, for a load that is a straight line between two samples.
+
+### `piecewise_peak`
+
+- **In plain words:** Tells you the largest movement of a system that starts at rest, under a load that you give as a list. Use it when you do not need the whole history.
+- **Call:** `piecewise_peak(sys, dt, p)`. Single precision: `piecewise_peak_f32(sys, dt, p)`. Import it with `use Math::RiceMath::Dynamics qw(piecewise_peak);`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sys` | hash ref | see meaning | the system | none |
+| `dt` | number | time units | time step | It must be finite and greater than 0. |
+| `p` | array ref of numbers | length per time squared | the load per unit mass | It must not be empty. Every value must be finite. |
+
+- **Result:** The largest absolute displacement at the sample times, in length units. It is 0 or more. `piecewise_peak_f32` rounds the inputs to single precision and computes in single precision. It still gives Perl numbers.
+- **Errors:** The call throws an exception object. Catch it with `eval`. Test it with `$@->isa('Math::RiceMath::Dynamics::Error::InvalidInput')`. Cause: `dt` is not finite or not greater than 0, or `p` is empty or has a value that is not finite. Correct the named input.
+- **Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Dynamics qw(piecewise_peak);
+
+printf "peak=%.6f\n", piecewise_peak( $sys, 0.1, [ 0, 1, 0 ] );
+```
+
+Prints:
+
+```text
+```
+
+- **Method:** It runs the steps of `piecewise_exact` from rest and keeps the largest absolute displacement.
+
+### `newmark`
+
+- **In plain words:** Tells you the movement of a system at every time step, with a step-by-step method that you set up yourself. Use it when you want the common Newmark method with your own settings.
+- **Call:** `newmark(sys, gamma, beta, dt, p, init, out)`. Single precision: `newmark_f32(sys, gamma, beta, dt, p, init, out)`. Import it with `use Math::RiceMath::Dynamics qw(newmark);`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sys` | hash ref | see meaning | the system | none |
+| `dt` | number | time units | time step | It must be finite and greater than 0. |
+| `p` | array ref of numbers | length per time squared | the load per unit mass | It must not be empty. Every value must be finite. |
+| `init` | array ref of numbers | see meaning | `[u0, v0]`, the start displacement and speed | Both must be finite. |
+| `out` | array ref of numbers | see meaning | a list of rows to fill | It needs at least as many rows as `p`. |
+
+- **Result:** In row `i` of `out`: `[u, v, a]` at time `i` times `dt`. `newmark_f32` rounds the inputs to single precision and computes in single precision. It still gives Perl numbers.
+- **Errors:** The call throws an exception object. Catch it with `eval`. Test it with `$@->isa('Math::RiceMath::Dynamics::Error::InvalidInput')`. Cause: `gamma`, `beta` or `dt` is not finite or not greater than 0. Or `p` is empty or has a value that is not finite. Or `u0` or `v0` is not finite. Or `out` has fewer rows than `p`. Correct the named input.
+- **Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Dynamics qw(newmark);
+
+my $sys = { omega => 2, zeta => 0.05 };
+my @p   = ( 0, 1, 0 );
+my @out = (0) x ( 3 * @p );
+newmark( $sys, 0.5, 0.25, 0.1, \@p, [ 0, 0 ], \@out );
+printf "last: u=%.6f v=%.6f a=%.6f\n", @out[ 6 .. 8 ];
+```
+
+Prints:
+
+```text
+```
+
+- **Method:** It uses the Newmark-beta update with the balance of forces at each sample.
+
+### `central_difference`
+
+- **In plain words:** Tells you the movement of a system at every time step, with a fast step-by-step method. Use it when the time step is small. The method gives wrong answers when the step is too large, so the function stops you.
+- **Call:** `central_difference(sys, dt, p, init, out)`. Single precision: `central_difference_f32(sys, dt, p, init, out)`. Import it with `use Math::RiceMath::Dynamics qw(central_difference);`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sys` | hash ref | see meaning | the system | none |
+| `dt` | number | time units | time step | It must be finite and greater than 0. The value of `omega` times `dt` must be less than 2. |
+| `p` | array ref of numbers | length per time squared | the load per unit mass | It must not be empty. Every value must be finite. |
+| `init` | array ref of numbers | see meaning | `[u0, v0]`, the start displacement and speed | Both must be finite. |
+| `out` | array ref of numbers | see meaning | a list of rows to fill | It needs at least as many rows as `p`. |
+
+- **Result:** In row `i` of `out`: `[u, v, a]` at time `i` times `dt`. `central_difference_f32` rounds the inputs to single precision and computes in single precision. It still gives Perl numbers.
+- **Errors:** The call throws an exception object. Catch it with `eval`. Test it with `$@->isa('Math::RiceMath::Dynamics::Error::InvalidInput')`. A step that is too large throws `Error::Unstable`. Its `expected_value` is the step limit. Cause: `dt` is not finite or not greater than 0. Or `p` is empty or has a value that is not finite. Or `u0` or `v0` is not finite. Or `out` has fewer rows than `p`. Or `omega` times `dt` is 2 or more (the error is "unstable"). Correct the named input.
+- **Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Dynamics qw(central_difference);
+
+my $sys = { omega => 2, zeta => 0.05 };
+my @p   = ( 0, 1, 0 );
+my @out = (0) x ( 3 * @p );
+central_difference( $sys, 0.1, \@p, [ 0, 0 ], \@out );
+printf "last: u=%.6f v=%.6f a=%.6f\n", @out[ 6 .. 8 ];
+```
+
+Prints:
+
+```text
+```
+
+- **Method:** It uses the explicit central difference formulas.
+
+### `response_spectrum`
+
+- **In plain words:** Tells you how large a movement a ground record causes in systems of many different periods. Use it to see which systems an earthquake hits hardest.
+- **Call:** `response_spectrum(ag, dt, zeta, periods, out)`. Single precision: `response_spectrum_f32(ag, dt, zeta, periods, out)`. Import it with `use Math::RiceMath::Dynamics qw(response_spectrum);`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ag` | array ref of numbers | see meaning | the ground acceleration record, for example in m/s² | It must not be empty. Every value must be finite. |
+| `dt` | number | time units | time step of the record | It must be finite and greater than 0. |
+| `zeta` | number | none | damping ratio | It must be finite and 0 or more. |
+| `periods` | array ref of numbers | the time unit of `dt` | the natural periods to check | The list must not be empty. Each period must be finite and greater than 0. |
+| `out` | array ref of numbers | see meaning | a list of rows to fill | It needs at least one row for each period. |
+
+- **Result:** In row `j` of `out`: `[SD, PSV, PSA]` for period `j`. These are the largest displacement, the pseudo speed (`omega` times `SD`) and the pseudo acceleration (`omega` times `PSV`). With `ag` in m/s², they are in m, m/s and m/s². `response_spectrum_f32` rounds the inputs to single precision and computes in single precision. It still gives Perl numbers.
+- **Errors:** The call throws an exception object. Catch it with `eval`. Test it with `$@->isa('Math::RiceMath::Dynamics::Error::InvalidInput')`. Cause: `ag` is empty or has a value that is not finite. Or `dt` is not finite or not greater than 0. Or `zeta` is not finite or is less than 0. Or `periods` is empty or has a period that is not finite or not greater than 0. Or `out` has fewer rows than `periods`. Or a period makes `omega` too large for the number type. Correct the named input.
+- **Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Dynamics qw(response_spectrum);
+
+my @out = (0) x 3;
+response_spectrum( [ 0, 1, 0 ], 0.1, 0.05, [1], \@out );
+printf "SD=%.6f PSV=%.6f PSA=%.6f\n", @out;
+```
+
+Prints:
+
+```text
+```
+
+- **Method:** For each period it makes a system and takes the largest displacement from `piecewise_peak` under the load `-ag`.
+
+### `rayleigh_coefficients`
+
+- **In plain words:** Tells you the two numbers that make damping from the mass and the stiffness, so that two chosen frequencies get the damping that you want. Use it to set up a damping model for a many-mass system.
+- **Call:** `rayleigh_coefficients(omega_i, omega_j, zeta_i, zeta_j)`. Single precision: `rayleigh_coefficients_f32(omega_i, omega_j, zeta_i, zeta_j)`. Import it with `use Math::RiceMath::Dynamics qw(rayleigh_coefficients);`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+
+- **Result:** `[a0, a1]`: the part of the mass (1/time) and the part of the stiffness (time). They can be negative. `rayleigh_coefficients_f32` rounds the inputs to single precision and computes in single precision. It still gives Perl numbers.
+- **Errors:** The call throws an exception object. Catch it with `eval`. Test it with `$@->isa('Math::RiceMath::Dynamics::Error::InvalidInput')`. Cause: a frequency is not finite or not greater than 0. Or the two frequencies are equal. Or a damping ratio is not finite or is less than 0. Correct the named input.
+- **Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Dynamics qw(rayleigh_coefficients);
+
+my $c = rayleigh_coefficients( 10, 30, 0.05, 0.05 );
+printf "a0=%.6f a1=%.6f\n", @{$c}{qw(a0 a1)};
+```
+
+Prints:
+
+```text
+```
+
+- **Method:** It solves two equations of the Rayleigh damping formula for the two numbers.
+
+### `rayleigh_ratio`
+
+- **In plain words:** Tells you the damping ratio that Rayleigh damping gives at one frequency. Use it to check how the damping changes with frequency.
+- **Call:** `rayleigh_ratio(a0, a1, omega)`. Single precision: `rayleigh_ratio_f32(a0, a1, omega)`. Import it with `use Math::RiceMath::Dynamics qw(rayleigh_ratio);`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a0` | number | 1/time | the part of the mass | It must be finite. |
+| `a1` | number | time | the part of the stiffness | It must be finite. |
+| `omega` | number | radians per unit time | the frequency | It must be finite and greater than 0. |
+
+- **Result:** The damping ratio, no unit. `rayleigh_ratio_f32` rounds the inputs to single precision and computes in single precision. It still gives Perl numbers.
+- **Errors:** The call throws an exception object. Catch it with `eval`. Test it with `$@->isa('Math::RiceMath::Dynamics::Error::InvalidInput')`. Cause: `a0` or `a1` is not finite, or `omega` is not finite or not greater than 0. Correct the named input.
+- **Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Dynamics qw(rayleigh_ratio);
+
+printf "zeta=%.6f\n", rayleigh_ratio( 0.5, 0.001, 10 );
+```
+
+Prints:
+
+```text
+```
+
+- **Method:** It computes `a0` over twice `omega`, plus `a1` times `omega` over 2.
+
+### `zeta_from_decay`
+
+- **In plain words:** Tells you the damping ratio of a system from a measurement of its free shake. Use it when you hit a structure, record how the shaking dies out and want its damping.
+- **Call:** `zeta_from_decay(u_first, u_last, cycles)`. Single precision: `zeta_from_decay_f32(u_first, u_last, cycles)`. Import it with `use Math::RiceMath::Dynamics qw(zeta_from_decay);`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `u_first` | number | any unit | a peak at the start | It must be finite and greater than 0. |
+| `u_last` | number | the same unit | a later peak | It must be greater than 0 and not larger than `u_first`. |
+| `cycles` | integer | see meaning | the number of full cycles between the two peaks, as a whole number of 1 or more | none |
+
+- **Result:** The damping ratio, no unit. `zeta_from_decay_f32` rounds the inputs to single precision and computes in single precision. It still gives Perl numbers.
+- **Errors:** The call throws an exception object. Catch it with `eval`. Test it with `$@->isa('Math::RiceMath::Dynamics::Error::InvalidInput')`. Cause: a peak is not finite or not greater than 0. Or `u_last` is larger than `u_first`. Or `cycles` is 0. Correct the named input.
+- **Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Dynamics qw(zeta_from_decay);
+
+printf "zeta=%.6f\n", zeta_from_decay( 1, 0.5, 1 );
+```
+
+Prints:
+
+```text
+```
+
+- **Method:** It takes the logarithmic decrement of the two peaks and converts it to the exact damping ratio.
+
+### `zeta_from_half_power`
+
+- **In plain words:** Tells you the damping ratio of a system from a measured resonance curve. Use it when you shake a structure at many frequencies and read two frequencies from the peak.
+- **Call:** `zeta_from_half_power(f1, f2)`. Single precision: `zeta_from_half_power_f32(f1, f2)`. Import it with `use Math::RiceMath::Dynamics qw(zeta_from_half_power);`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `f1` | number | see meaning | the lower frequency, where the shaking is the peak divided by the square root of 2 | It must be finite and greater than 0. |
+| `f2` | number | the same unit as `f1` (hertz or radians per second) | the upper frequency | It must be finite and greater than `f1`. |
+
+- **Result:** The damping ratio, no unit. `zeta_from_half_power_f32` rounds the inputs to single precision and computes in single precision. It still gives Perl numbers.
+- **Errors:** The call throws an exception object. Catch it with `eval`. Test it with `$@->isa('Math::RiceMath::Dynamics::Error::InvalidInput')`. Cause: a frequency is not finite or not greater than 0, or `f2` is not greater than `f1`. Correct the named input.
+- **Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Dynamics qw(zeta_from_half_power);
+
+printf "zeta=%.6f\n", zeta_from_half_power( 9.5, 10.5 );
+```
+
+Prints:
+
+```text
+```
+
+- **Method:** It uses the exact relation between the half-power frequencies and the damping ratio.
+
+### `modes_work_len`
+
+- **In plain words:** Tells you how much work memory `modes` needs. Use it to make the work list the right size before you call `modes`.
+- **Call:** `modes_work_len(n)`. Single precision: `modes_work_len_f32(n)`. Import it with `use Math::RiceMath::Dynamics qw(modes_work_len);`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | integer | see meaning | the number of masses (the order of the matrices) | It must be 1 or more, and the result must fit in a `usize`. |
+
+- **Result:** The needed length of the work list: 3 times `n` times `n`. `modes_work_len_f32` rounds the inputs to single precision and computes in single precision. It still gives Perl numbers.
+- **Errors:** The call throws an exception object. Catch it with `eval`. Test it with `$@->isa('Math::RiceMath::Dynamics::Error::InvalidInput')`. Cause: it never fails. For a very large `n` the answer is not valid, and `modes` rejects it. Correct the named input.
+- **Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Dynamics qw(modes_work_len);
+
+print modes_work_len(2), "\n";
+```
+
+Prints:
+
+```text
+```
+
+- **Method:** It multiplies 3 by `n` by `n`.
+
+### `modes`
+
+- **In plain words:** Tells you the natural frequencies and the shake patterns of a system with many masses. Use it when you have a mass matrix and a stiffness matrix and you want to know how the system shakes by itself.
+- **Call:** `modes(k, m, n, omega2, phi, work)`. Single precision: `modes_f32(k, m, n, omega2, phi, work)`. Import it with `use Math::RiceMath::Dynamics qw(modes);`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | array ref of numbers | see meaning | the stiffness matrix, `n` by `n`, row by row, force per length | It must be symmetric and finite. |
+| `m` | array ref of numbers | mass units | the mass matrix, `n` by `n`, row by row | It must be symmetric, finite and positive definite (a real physical mass matrix is). |
+| `n` | integer | see meaning | the number of masses | It must be 1 or more. |
+| `omega2` | array ref of numbers | (radians per unit time) squared | a list of `n` places for the squares of the natural frequencies | none |
+| `phi` | array ref of numbers | see meaning | a list of `n` times `n` places for the mode shapes | Entry `j` times `n` plus `i` is the part `i` of mode `j`. |
+| `work` | array ref of numbers | see meaning | a list with at least `modes_work_len(n)` places | none |
+
+- **Result:** The function fills `omega2` (smallest first) and `phi` (mass-normalized). Take the square root of `omega2` to get `omega`. `modes_f32` rounds the inputs to single precision and computes in single precision. It still gives Perl numbers.
+- **Errors:** The call throws an exception object. Catch it with `eval`. Test it with `$@->isa('Math::RiceMath::Dynamics::Error::InvalidInput')`. `Error::NotPositiveDefinite` gives the zero-based column in `index`. `Error::NotConverged` gives the sweep count in `found`. Cause: `n` is 0 or too large. Or a matrix is too short, not finite or not symmetric. Or `m` is not positive definite. Or the method does not settle within 30 sweeps. Correct the named input.
+- **Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Dynamics qw(modes modes_work_len);
+
+my @k = ( 2, -1, -1, 2 );
+my @m = ( 1, 0, 0, 1 );
+my @omega2 = (0) x 2;
+my @phi    = (0) x 4;
+my @work   = (0) x modes_work_len(2);
+modes( \@k, \@m, 2, \@omega2, \@phi, \@work );
+printf "omega2=%.6f %.6f\n", @omega2;
+```
+
+Prints:
+
+```text
+```
+
+- **Method:** It splits `m` with a Cholesky split and then finds the modes with the cyclic Jacobi method.
+
+### `participation`
+
+- **In plain words:** Tells you how strongly one mode takes part in a ground movement, and how much mass that mode moves. Use it to see which modes matter for an earthquake.
+- **Call:** `participation(m, n, phi, iota)`. Single precision: `participation_f32(m, n, phi, iota)`. Import it with `use Math::RiceMath::Dynamics qw(participation);`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | array ref of numbers | mass units | the mass matrix, `n` by `n` | All entries must be finite. |
+| `n` | integer | see meaning | the number of masses | It must be 1 or more. |
+| `phi` | array ref of numbers | see meaning | one mode shape of `n` finite values | none |
+| `iota` | array ref of numbers | see meaning | the influence vector of `n` finite values (1 for each mass that moves with the ground) | none |
+
+- **Result:** `[gamma, m_eff]`: the participation factor and the effective modal mass. `participation_f32` rounds the inputs to single precision and computes in single precision. It still gives Perl numbers.
+- **Errors:** The call throws an exception object. Catch it with `eval`. Test it with `$@->isa('Math::RiceMath::Dynamics::Error::InvalidInput')`. Cause: `n` is 0. Or a list is too short or has a value that is not finite. Or the modal mass of `phi` is not greater than 0. Correct the named input.
+- **Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Dynamics qw(participation);
+
+my $r = participation( [ 1, 0, 0, 1 ], 2, [ 1, 0 ], [ 1, 1 ] );
+printf "gamma=%.6f effective mass=%.6f\n", @{$r}{qw(gamma effective_mass)};
+```
+
+Prints:
+
+```text
+```
+
+- **Method:** It divides `phi` times `m` times `iota` by `phi` times `m` times `phi`.
+
+### `srss`
+
+- **In plain words:** Adds the largest values of several modes into one value, when the mode frequencies are far from each other. Use it for a quick combination of peak modal results.
+- **Call:** `srss(r)`. Single precision: `srss_f32(r)`. Import it with `use Math::RiceMath::Dynamics qw(srss);`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r` | array ref of numbers | see meaning | the peak value of each mode, all in one unit | The list must not be empty. Every value must be finite. A value can be negative. |
+
+- **Result:** The combined value, in the unit of `r`. It is 0 or more. `srss_f32` rounds the inputs to single precision and computes in single precision. It still gives Perl numbers.
+- **Errors:** The call throws an exception object. Catch it with `eval`. Test it with `$@->isa('Math::RiceMath::Dynamics::Error::InvalidInput')`. Cause: `r` is empty or has a value that is not finite. Correct the named input.
+- **Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Dynamics qw(srss);
+
+printf "srss=%.6f\n", srss( [ 3, 4 ] );
+```
+
+Prints:
+
+```text
+```
+
+- **Method:** It takes the square root of the sum of the squares, and it scales first so that large and small values do not overflow.
+
+### `cqc_correlation`
+
+- **In plain words:** Tells you how strongly two modes work together. Use it to see if two modes are close enough that SRSS is not good.
+- **Call:** `cqc_correlation(beta, zeta)`. Single precision: `cqc_correlation_f32(beta, zeta)`. Import it with `use Math::RiceMath::Dynamics qw(cqc_correlation);`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `beta` | number | none | the frequency of one mode divided by the frequency of the other | It must be finite and greater than 0. |
+| `zeta` | number | none | the damping ratio of both modes | It must be finite and greater than 0. |
+
+- **Result:** The correlation, between 0 and 1. It is 1 when `beta` is 1. `cqc_correlation_f32` rounds the inputs to single precision and computes in single precision. It still gives Perl numbers.
+- **Errors:** The call throws an exception object. Catch it with `eval`. Test it with `$@->isa('Math::RiceMath::Dynamics::Error::InvalidInput')`. Cause: `beta` or `zeta` is not finite or not greater than 0. Correct the named input.
+- **Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Dynamics qw(cqc_correlation);
+
+printf "correlation=%.6f\n", cqc_correlation( 0.9, 0.05 );
+```
+
+Prints:
+
+```text
+```
+
+- **Method:** It uses the closed-form CQC formula for equal damping.
+
+### `cqc`
+
+- **In plain words:** Adds the largest values of several modes into one value, also when some mode frequencies are close. Use it when SRSS can be wrong because modes are near each other.
+- **Call:** `cqc(r, omega, zeta)`. Single precision: `cqc_f32(r, omega, zeta)`. Import it with `use Math::RiceMath::Dynamics qw(cqc);`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r` | array ref of numbers | see meaning | the peak value of each mode, all in one unit | The list must not be empty. Every value must be finite. |
+| `omega` | array ref of numbers | the same order as `r` | the natural frequency of each mode | It has the same length as `r`. Each value must be finite and greater than 0. Give `omega`, not `omega` squared. |
+| `zeta` | number | none | one damping ratio for all modes | It must be finite and greater than 0. |
+
+- **Result:** The combined value, in the unit of `r`. It is 0 or more. `cqc_f32` rounds the inputs to single precision and computes in single precision. It still gives Perl numbers.
+- **Errors:** The call throws an exception object. Catch it with `eval`. Test it with `$@->isa('Math::RiceMath::Dynamics::Error::InvalidInput')`. Cause: `r` is empty or has a value that is not finite. Or `omega` has another length than `r`, or a value that is not finite or not greater than 0. Or `zeta` is not finite or not greater than 0. Correct the named input.
+- **Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Dynamics qw(cqc);
+
+printf "cqc=%.6f\n", cqc( [ 3, 4 ], [ 10, 10.5 ], 0.05 );
+```
+
+Prints:
+
+```text
+```
+
+- **Method:** It sums the products of the peaks and the correlations of all pairs of modes, and then takes the square root.
+
+### More functions
+
+These Perl functions have no section of their own yet. Their calls are in the module POD: `perldoc Math::RiceMath::Dynamics`.
+
+| Function | What it does | Result |
+|---|---|---|
+| `newmark_bilinear` | Step-by-step response of a spring that yields (bilinear), from rest. | `[u, v, a, fs]` per sample |
+| `newmark_mdof` | Step-by-step response of a many-mass system. | displacement, speed and acceleration vectors per sample |
+| `newmark_mdof_work_len` | Work list size for the many-mass step method: `2*n*n+2*n`. | one integer |
+| `energy_history` | Energy of a one-mass system under a ground record, per unit mass. | `[EK, ED, ES, EI]` per sample |
+| `input_energy_spectrum` | Largest input energy for each period. | `[max EI, sqrt(2*max EI)]` per period |
+| `response_spectrum_total` | Response spectrum with total acceleration. | peak velocity and total acceleration per period |
+| `half_sine_pulse_response` | Response to a half-sine pulse, from rest. | `[u, v]` |
+| `triangular_pulse_response` | Response to a triangular pulse, from rest. | `[u, v]` |
+| `ductility_demand` | Peak displacement divided by yield displacement. | one number |
+| `yield_strength_for_ductility` | Yield force per mass for a target ductility. | one number |
+| `constant_ductility_spectrum` | Yield strength, yield displacement and reduction factor for each period. | three numbers per period |
+| `rayleigh_damping_matrix` | Writes the damping matrix `C = a0*M + a1*K`. | fills `c` |
+| `modal_damping_matrix` | Writes a damping matrix from mode shapes and modal damping ratios. | fills `c` |
+| `modal_damping_ratios` | Writes the modal damping ratios of a damping matrix. | fills `zeta` |
+| `modal_time_history` | Displacement history at one degree of freedom, from modes. | fills `out` |
+| `modal_force_frf` | Displacement frequency response to a force vector. | `[real, imag]` per degree of freedom |
+| `modal_ground_frf` | Relative displacement frequency response per ground acceleration. | `[real, imag]` per degree of freedom |
+
+## Errors
+
+A call that fails throws an object. Its class is under `Math::RiceMath::Dynamics::Error`. Save `$@` at once, then test it with `->isa`. Quick start program 2 shows the code.
+
+- Classes: `InvalidInput`, `Unstable`, `NotPositiveDefinite`, `NotConverged`, `NullPointer`, `Panic`, `UnknownError`, and `LibraryNotFound` (the C library is not found).
+- Methods of the object: `status`, `kind`, `kind_name`, `field`, `reason` and `position` (the zero-based place of the argument, or `undef`).
+- These methods give `undef` when the error has no such value: `expected`, `found`, `index`, `expected_value`, `found_value`.
+- `Unstable`: `expected_value` is the step limit. The step must be less than it.
+- `NotPositiveDefinite`: `index` is the zero-based column.
+- `NotConverged`: `found` is the sweep count.
+- The object gives a message when you print it.
+
+## Number types
+
+- A Perl number holds every result. The plain name computes in f64. The name with `_f32` rounds the inputs to f32 and computes in f32.
+- Use one unit system. `omega` is in radians per unit time. `zeta` has no unit. A load `p` is a force per unit mass. For a ground record, use `-ag`.
+- Matrices are flat arrays, row by row. Entry `phi[j*n+i]` is part `i` of mode `j`.
+- Counts are numbers of items, not bytes. A short array throws `InvalidInput` with `expected` and `found`.
+
+## Accuracy
+
+The Rust code was compared with reference values. This module calls it through the C library.
+The validation report holds 3,870 rows, in f64 and f32. 120 rows test error cases.
+The reference values come from mpmath at 60 digits. Some rows also compare with scipy and numpy.
+The largest error is in units of `eps * scale`. `eps` is the smallest step of the number type. `scale` is the size of the values in the row.
+Each number in the table is the largest over all rows of that function.
+
+| Function | f64 rows | f64 largest error | f32 rows | f32 largest error |
+|---|---|---|---|---|
+| `sdof` | 42 | 1.25 | 42 | 0.599 |
+| `free_response` | 605 | 0.985 | 605 | 0.564 |
+| `harmonic_response` | 279 | 1.64 | 279 | 1.23 |
+| `resonance_peak` | 15 | 1 | 15 | 0.432 |
+| `step_response` | 49 | 0.352 | 49 | 0.345 |
+| `rectangular_pulse_response` | 97 | 0.362 | 97 | 0.523 |
+| `ramp_step_response` | 97 | 4 | 97 | 4 |
+| `newmark` | 240 | 789 | 240 | 992 |
+| `central_difference` | 129 | 126 | 129 | 186 |
+| `piecewise_exact` | 165 | 597 | 165 | 324 |
+| `piecewise_peak` | 6 | 340 | 6 | 103 |
+| `response_spectrum` | 53 | 340 | 53 | 103 |
+| `rayleigh_coefficients` | 14 | 0.534 | 14 | 0.535 |
+| `rayleigh_ratio` | 4 | 0 | 4 | 0.188 |
+| `zeta_from_decay` | 8 | 25.2 | 8 | 33.8 |
+| `zeta_from_half_power` | 7 | 0.61 | 7 | 0.417 |
+| `modes` | 66 | 2.44 | 66 | 2.46 |
+| `participation` | 24 | 0.272 | 24 | 0.408 |
+| `srss` | 8 | 0 | 8 | 0.211 |
+| `cqc_correlation` | 20 | 2.26 | 20 | 1.35 |
+| `cqc` | 7 | 0.246 | 7 | 0.0831 |
+
+These numbers do not guarantee the accuracy for every input.
+See the [validation report](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/validation-report.json).
+
+## Release notes
+
+Newest first. Only changes that a Perl user can see are here.
+
+- Unreleased: a Perl module is in this repository, in no package registry. You build it from a checkout. It calls the C library, in f64 and f32.
+
+The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-dynamics/blob/main/CHANGELOG.md).
+
+## Help
+
+If something is wrong or not clear, open an issue on the [issues page](https://github.com/ricemath/ricemath-dynamics/issues).
+
+## Technical notes
+
+### Why this route
+
+FFI::Platypus calls the stateless [C library](c-api.md), which calls the Rust core.
+There is no second implementation of the numerical methods in Perl and no XS build.
+FFI::Platypus 2.00 or newer is the only runtime dependency outside the Perl standard
+library. Tests use Test2::V0. The binding supplies Perl hashes for fixed results and
+copies caller-sized Perl arrays to and from native buffers.
+
+
+### Lint and tests
+
+Run `bash tools/gate.sh` from the repository root. A successful run ends with
+`GATE GREEN`. The Perl steps check:
+
+- `perl -c` for modules, tests and examples, and `podchecker` for module POD.
+- `perlcritic --profile perl/.perlcriticrc` at severity 3 and the named-exception syntax.
+- `perltidy --profile=perl/.perltidyrc -st` with no formatting difference.
+- A release build of the C library and generation of direct Rust results with
+  `cargo run --offline --locked -j 2 --quiet -p ricemath-dynamics-wasm --example fixture_results`.
+- `prove -I perl/lib -r perl/t` with `RICEMATH_DYNAMICS_LIB` and
+  `RICEMATH_DYNAMICS_RESULTS` set to the gate's native library and generated results.
+
+The gate reports missing optional Perl tooling or test dependencies as skipped.
+Lint exceptions use `## no critic (Policy::Name) -- reason` on the smallest scope.
+`20-docs.t` compares this document's first Perl block, all export names and each output
+line with the example. `21-dist.t` copies the distribution to a temporary directory
+outside the checkout, runs `perl Makefile.PL`, `make distcheck` and `make dist`,
+checks that a tarball exists and leaves the source tree untouched. It skips with
+a reason if `make` is missing; it neither installs nor uploads the distribution.
+The tarball contains Perl modules and tests, not the repository fixtures or docs.
+
+`22-page-examples.t` runs each example of this page and compares its output with the text under it.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-dynamics/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-dynamics/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
