@@ -69,7 +69,7 @@ func TestRepositoryMissingPaths(t *testing.T) {
 	}
 	for _, kind := range []string{"file", "dir"} {
 		for _, strict := range []string{"0", "1"} {
-			cmd := exec.Command(os.Args[0], "-test.run=^TestRepositoryMissingPaths$", "-test.v")
+			cmd := exec.Command("go", "test", "-count=1", "-run=^TestRepositoryMissingPaths$", "-v", ".")
 			cmd.Env = append(os.Environ(), "RICEMATH_REPO_PROBE="+kind, "RICEMATH_REPO_TESTS="+strict)
 			out, err := cmd.CombinedOutput()
 			text := string(out)
@@ -96,6 +96,15 @@ func TestGateFixtureCopies(t *testing.T) {
 	}
 	check := "fail() { printf '%s\\n' \"$*\" >&2; exit 1; }\nfor copy in go/testdata/fixtures/*; do\n" + body + "\ndone\n"
 	dir := t.TempDir()
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := root.Close(); err != nil {
+			t.Error(err)
+		}
+	})
 	original, copyPath := "tests/fixtures/records.tsv", "go/testdata/fixtures/records.tsv"
 	data, err := os.ReadFile("testdata/fixtures/records.tsv")
 	if err != nil {
@@ -106,21 +115,32 @@ func TestGateFixtureCopies(t *testing.T) {
 		if err := os.MkdirAll(filepath.Dir(path), 0o750); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(path, data, 0o600); err != nil {
-			t.Fatal(err)
-		}
+		repoWrite(t, root, rel, data)
 	}
 	for _, changed := range []bool{false, true} {
 		if changed {
-			if err := os.WriteFile(filepath.Join(dir, filepath.FromSlash(copyPath)), data[:len(data)-1], 0o600); err != nil {
-				t.Fatal(err)
-			}
+			repoWrite(t, root, copyPath, data[:len(data)-1])
 		}
-		cmd := exec.Command("bash", "-c", check)
+		cmd := exec.Command("bash", "-s")
+		cmd.Stdin = strings.NewReader(check)
 		cmd.Dir = dir
 		out, err := cmd.CombinedOutput()
 		if (err != nil) != changed || (changed && (!strings.Contains(string(out), original) || !strings.Contains(string(out), copyPath))) {
 			t.Fatalf("changed=%t: %v\n%s", changed, err, out)
 		}
+	}
+}
+
+// repoWrite confines temporary test files to their opened root.
+func repoWrite(t *testing.T, root *os.Root, path string, data []byte) {
+	t.Helper()
+	file, err := root.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, writeErr := file.Write(data)
+	closeErr := file.Close()
+	if writeErr != nil || closeErr != nil {
+		t.Fatal(writeErr, closeErr)
 	}
 }
