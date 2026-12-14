@@ -19,7 +19,10 @@ test('functions equal the wrapper f64 members bit for bit', async (): Promise<vo
   const s = f.freeResponse(20, 0.05, 0.01, 0, 0.1);
   assert.deepEqual(free(20, 0.05, 0.01, 0, 0.1), [[s.u, s.v, s.a]]);
 
-  const p = [[1, 2], [3, 4]];
+  const p = [
+    [1, 2],
+    [3, 4],
+  ];
   const c = f.centralDifference(20, 0.05, 0.01, 0, 0, [1, 2, 3, 4]);
   assert.deepEqual(
     central(20, 0.05, 0.01, 0, 0, p),
@@ -37,6 +40,7 @@ test('an invalid input throws #NUM! naming the input', async (): Promise<void> =
   setEngine(await load(await readFile(path)));
   assert.throws(
     () => call(() => free(-1, 0.05, 0, 0, 1)),
-    (e: unknown): boolean => e instanceof Error && e.message.startsWith('#NUM!') && /omega/u.test(e.message),
+    (e: unknown): boolean =>
+      e instanceof Error && e.message.startsWith('#NUM!') && /omega/u.test(e.message),
   );
 });

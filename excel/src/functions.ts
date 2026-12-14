@@ -47,7 +47,12 @@ export function central(
  * @param zetaJ Damping ratio at the second frequency, dimensionless.
  * @returns One row: a0 in 1/s, a1 in s.
  */
-export function rayleighCoefficients(omegaI: number, omegaJ: number, zetaI: number, zetaJ: number): number[][] {
+export function rayleighCoefficients(
+  omegaI: number,
+  omegaJ: number,
+  zetaI: number,
+  zetaJ: number,
+): number[][] {
   const r = call(() => engine().f64.rayleighCoefficients(omegaI, omegaJ, zetaI, zetaJ));
   return [[r.a0, r.a1]];
 }
