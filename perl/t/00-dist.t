@@ -58,6 +58,15 @@ if ( -f "$dist/../Cargo.toml" ) {
     is( $perl, $version, 'Perl and Cargo versions agree' );
 }
 
+# Given the CPAN workflow, when the distribution checks it, then release paths are safe.
+my $workflow = read_text("$dist/../.github/workflows/cpan.yml");
+like( $workflow, qr/^\s*tags:\s*\['v\*',\s*'perl-v\*'\]/xm, 'workflow triggers on both release tag forms' );
+like( $workflow, qr/^\s*workflow_dispatch:\s*$/xm, 'workflow supports manual test runs' );
+like( $workflow, qr/^\s*environment:\s*cpan\s*$/xm, 'publish uses the cpan environment' );
+like( $workflow, qr{fastapi[.]metacpan[.]org/v1/release/Math-RiceMath-Dynamics-}, 'publish checks MetaCPAN for duplicates' );
+like( $workflow, qr/^\s*if: github[.]event_name == 'push'.*startsWith\(github[.]ref, 'refs\/tags\/v'\).*startsWith\(github[.]ref, 'refs\/tags\/perl-v'\)/xm, 'publish is limited to tag pushes' );
+like( $workflow, qr/^\s*run: cpan-upload .*$/xm, 'tag publish uploads with cpan-upload' );
+
 done_testing;
 
 1;

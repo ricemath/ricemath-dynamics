@@ -1,0 +1,82 @@
+name: cpan
+on:
+  push:
+    tags: ['v*', 'perl-v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: build the C library
+        run: cargo build --locked --release -p ricemath-dynamics-capi
+      - name: install Perl test dependencies
+        run: cpanm --notest FFI::Platypus Test2::V0
+      - name: build and test the CPAN archive
+        shell: bash
+        env:
+          RICEMATH_DYNAMICS_LIB: ${{ github.workspace }}/target/release/libricemath_dynamics_capi.so
+        run: |
+          cd perl
+          perl Makefile.PL
+          make distcheck
+          make dist
+          archive=$(find . -maxdepth 1 -name 'Math-RiceMath-Dynamics-*.tar.gz' -print -quit)
+          test -n "$archive"
+          temp=$(mktemp -d)
+          tar -xzf "$archive" -C "$temp"
+          cd "$temp"/Math-RiceMath-Dynamics-*
+          perl Makefile.PL
+          make test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cpan-dist
+          path: perl/Math-RiceMath-Dynamics-*.tar.gz
+          if-no-files-found: error
+  publish:
+    needs: test
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))
+    runs-on: ubuntu-24.04
+    environment: cpan
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: cpan-dist
+          path: dist
+      - name: check tag version and skip existing MetaCPAN release
+        id: release
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=${TAG#perl-}
+          version=${version#v}
+          archive=$(find dist -maxdepth 1 -name 'Math-RiceMath-Dynamics-*.tar.gz' -print -quit)
+          test -n "$archive"
+          archive_version=$(basename "$archive" .tar.gz | sed 's/^Math-RiceMath-Dynamics-v//')
+          if [ "$archive_version" != "$version" ]; then
+            echo "tag version '$version' does not match archive version '$archive_version'" >&2
+            exit 1
+          fi
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' \
+            "https://fastapi.metacpan.org/v1/release/Math-RiceMath-Dynamics-$version")
+          if [ "$status" = 200 ]; then
+            echo 'skip=true' >> "$GITHUB_OUTPUT"
+            echo "Math-RiceMath-Dynamics-$version already exists on MetaCPAN"
+          elif [ "$status" = 404 ]; then
+            echo 'skip=false' >> "$GITHUB_OUTPUT"
+          else
+            echo "MetaCPAN returned HTTP $status" >&2
+            exit 1
+          fi
+      - name: install CPAN::Uploader
+        if: steps.release.outputs.skip != 'true'
+        run: cpanm --notest CPAN::Uploader
+      - name: upload to CPAN
+        if: steps.release.outputs.skip != 'true'
+        env:
+          PAUSE_USER: ${{ secrets.PAUSE_USER }}
+          PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
+        run: cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" dist/Math-RiceMath-Dynamics-*.tar.gz
