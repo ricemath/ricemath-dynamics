@@ -108,7 +108,8 @@ jobs:
                               with path.open('rb') as source:
                                   output.addfile(info, source)
           digest = hashlib.sha256(archive.read_bytes()).hexdigest()
-          archive.with_name(archive.name + '.sha256').write_text(f'{digest}  {archive.name}\n')
+          archive.with_name(archive.name + '.sha256').write_text(
+              f'{digest}  {archive.name}\n', encoding='utf-8', newline='\n')
           with Path(os.environ['GITHUB_ENV']).open('a') as output:
               output.write(f'ARCHIVE_ROOT={root.as_posix()}\n')
           PY
