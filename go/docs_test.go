@@ -228,7 +228,7 @@ func TestDocsPageHoldsFirstMarkedExample(t *testing.T) {
 	}
 }
 
-var docsLink = regexp.MustCompile(`\]\(([^)]+)\)`)
+var docsLink = regexp.MustCompile("(?s)```.*?```|`[^`]*`|\\[[^\\]]*\\]\\(([^)\\s]+)\\)")
 
 // Given the pages, when their links are read, then each is a file of this folder or starts with https://.
 func TestDocsPageLinks(t *testing.T) {
