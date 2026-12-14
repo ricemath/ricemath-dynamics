@@ -10,7 +10,7 @@ export default tseslint.config(
   ...tseslint.configs.strictTypeChecked,
   ...tseslint.configs.stylisticTypeChecked,
   {
-    files: ['src/**/*.ts', 'tests/**/*.ts'],
+    files: ['excel/src/**/*.ts', 'excel/tests/**/*.ts'],
     languageOptions: {
       parserOptions: {
         projectService: {
