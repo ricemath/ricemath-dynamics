@@ -7,3 +7,4 @@ Confirmed TestModule fails with the new expected path before the implementation.
 Started the full gate and pure-Go test suite. Repository-only paths now go through helpers; fixture replay reads the copied module testdata.
 Pure-Go tests passed with repository checks required. Added regression coverage for missing paths and for the gate rejecting changed fixture copies while naming both files.
 The focused regression tests passed in 0.111 seconds. Staticcheck needs a writable cache here; rerunning it with a cache under target/. Helpers now locate go.mod upward for both Go package directories.
+The standalone archive check hit invalid tar output from git archive; investigating the local Git command before changing the gate. The full gate is still running its Rust checks.
