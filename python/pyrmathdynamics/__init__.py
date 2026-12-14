@@ -51,11 +51,7 @@ def _positioned(name: str, function: Callable[..., object]) -> Callable[..., obj
             return function(*arguments, **keywords)
         except DynamicsError as error:
             field = error.name if error.name in parameters else _ALIASES.get(error.name)
-            if (
-                error.kind in _POSITIONED_KINDS
-                and error.position is None
-                and field in parameters
-            ):
+            if error.kind in _POSITIONED_KINDS and error.position is None and field in parameters:
                 error.position = parameters.index(field)
                 error.status = error.kind + 256 * (error.position + 1)
             raise

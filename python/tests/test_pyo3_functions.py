@@ -107,15 +107,11 @@ def test_buffer_inputs(native: ModuleType) -> None:
     expected32 = bits(dynamics.srss_f32(values))
     doubles = array.array("d", values)
     require(bits(native.srss(doubles)) == expected, "array d")
-    require(
-        bits(native.srss(memoryview(doubles.tobytes()).cast("d"))) == expected, "bytes"
-    )
+    require(bits(native.srss(memoryview(doubles.tobytes()).cast("d"))) == expected, "bytes")
     require(bits(native.srss_f32(array.array("f", values))) == expected32, "array f")
     spread = array.array("d", [v for value in values for v in (value, -9.0)])
     require(bits(native.srss(memoryview(spread)[::2])) == expected, "non-contiguous")
-    require(
-        bits(native.srss(array.array("f", values))) == expected, "f to f64 as ctypes"
-    )
+    require(bits(native.srss(array.array("f", values))) == expected, "f to f64 as ctypes")
 
 
 def test_wrong_buffers_raise_ctypes_classes(native: ModuleType) -> None:
@@ -142,8 +138,7 @@ def test_wrong_buffers_raise_ctypes_classes(native: ModuleType) -> None:
         expected = raised(getattr(dynamics, name), *arguments)
         found = raised(getattr(native, name), *arguments)
         require(
-            [c.__name__ for c in found.__mro__]
-            == [c.__name__ for c in expected.__mro__],
+            [c.__name__ for c in found.__mro__] == [c.__name__ for c in expected.__mro__],
             f"{name}: {found} is not {expected}",
         )
 

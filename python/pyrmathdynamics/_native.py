@@ -112,9 +112,7 @@ def load() -> ct.CDLL:
     An explicit `RICEMATH_DYNAMICS_LIB` is the only candidate when it is set.
     """
     suffix = {"darwin": ".dylib", "win32": ".dll"}.get(sys.platform, ".so")
-    filename = (
-        ("" if sys.platform == "win32" else "lib") + "ricemath_dynamics_capi" + suffix
-    )
+    filename = ("" if sys.platform == "win32" else "lib") + "ricemath_dynamics_capi" + suffix
     here = Path(__file__).resolve().parent
     bundled = here / "_lib" / filename
     fallback = here.parent.parent / "target" / "release" / filename
@@ -122,9 +120,7 @@ def load() -> ct.CDLL:
     if requested:
         candidates = [Path(requested).resolve()]
     else:
-        candidates = [path for path in (bundled, fallback) if path.is_file()] or [
-            fallback
-        ]
+        candidates = [path for path in (bundled, fallback) if path.is_file()] or [fallback]
     errors = []
     for candidate in candidates:
         try:

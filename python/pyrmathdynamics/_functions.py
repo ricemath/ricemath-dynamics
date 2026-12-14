@@ -9,9 +9,7 @@ from dataclasses import make_dataclass
 from ._native import DECLARATIONS, LIB, SYSTEMS, Detail, check
 
 Sdof = make_dataclass("Sdof", [("omega", float), ("zeta", float)], frozen=True)
-MdofMatrices = make_dataclass(
-    "MdofMatrices", [(p, object) for p in ("m", "c", "k")], frozen=True
-)
+MdofMatrices = make_dataclass("MdofMatrices", [(p, object) for p in ("m", "c", "k")], frozen=True)
 ModalBasis = make_dataclass(
     "ModalBasis",
     [(p, object) for p in ("omega2", "phi", "n", "gamma")],
@@ -58,9 +56,7 @@ yield_strength_for_ductility sys mu hardening dt ag work
 constant_ductility_spectrum ag dt zeta mu hardening periods work out
 """
 C_PARAMS: dict[str, str] = {
-    line.split(" ", 1)[0]: line.split(" ", 1)[1]
-    for line in DECLARATIONS.splitlines()
-    if line
+    line.split(" ", 1)[0]: line.split(" ", 1)[1] for line in DECLARATIONS.splitlines() if line
 }
 
 
@@ -70,9 +66,7 @@ def buffers(name: str, values: dict) -> dict[str, int]:
         values.update((p, getattr(values["matrices"], p)) for p in ("m", "c", "k"))
         values["u0"], values["v0"] = values["init"]
     if "basis" in values:
-        values.update(
-            (p, getattr(values["basis"], p)) for p in ("omega2", "phi", "n", "gamma")
-        )
+        values.update((p, getattr(values["basis"], p)) for p in ("omega2", "phi", "n", "gamma"))
     if name == "srss":
         values["n"] = len(values["r"])
     n = values.get("n", len(values.get("p", values.get("ag", ()))))
@@ -155,9 +149,7 @@ def integer(kind: str, field: str, values: dict) -> int:
     value = values.get(field, len(values.get(source, ())))
     if (
         not isinstance(value, int)
-        or not 0
-        <= value
-        <= (1 << (32 if kind == "i" else ct.sizeof(ct.c_size_t) * 8)) - 1
+        or not 0 <= value <= (1 << (32 if kind == "i" else ct.sizeof(ct.c_size_t) * 8)) - 1
     ):
         message = f"{field} must fit its unsigned C integer type"
         raise ValueError(message)
@@ -207,15 +199,10 @@ def invoke(name: str, precision: int, values: dict) -> object:
     return None
 
 
-def factory(
-    name: str, parameters: Sequence[str], precision: int
-) -> Callable[..., object]:
+def factory(name: str, parameters: Sequence[str], precision: int) -> Callable[..., object]:
     """Create one wrapper with an inspectable core signature."""
     signature = inspect.Signature(
-        [
-            inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD)
-            for p in parameters
-        ],
+        [inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD) for p in parameters],
     )
 
     def function(*args: object, **kwargs: object) -> object:

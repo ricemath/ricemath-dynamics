@@ -43,11 +43,7 @@ def test_threads_equal_serial_bits() -> None:
     )
     require(
         {(row.precision, row.number) for row in rows}
-        == {
-            (precision, number)
-            for precision in ("f64", "f32")
-            for number in range(len(CALLS))
-        },
+        == {(precision, number) for precision in ("f64", "f32") for number in range(len(CALLS))},
         "Every function and precision must be exercised",
     )
     serial = [snapshot(row) for row in rows]
@@ -61,6 +57,4 @@ def test_threads_equal_serial_bits() -> None:
                 f"Concurrent mismatch: {row.precision} {row.number} {row.label}",
             )
     elapsed = monotonic() - started
-    require(
-        elapsed < TIME_LIMIT, f"Concurrent replay took {elapsed:.3f} s (limit 20 s)"
-    )
+    require(elapsed < TIME_LIMIT, f"Concurrent replay took {elapsed:.3f} s (limit 20 s)")

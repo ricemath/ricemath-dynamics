@@ -67,9 +67,7 @@ def test_install_page() -> None:
 def test_wheels_page() -> None:
     """Given wheels.yml, when the wheels page is read, then its table has each built platform."""
     workflow = read(".github/workflows/wheels.yml")
-    targets = re.findall(
-        r"^\s+target: ([a-z0-9_]+-[a-z0-9_-]+)$", workflow, re.MULTILINE
-    )
+    targets = re.findall(r"^\s+target: ([a-z0-9_]+-[a-z0-9_-]+)$", workflow, re.MULTILINE)
     tags = {
         "x86_64-unknown-linux-gnu": "manylinux_2_28_x86_64",
         "aarch64-unknown-linux-gnu": "manylinux_2_28_aarch64",
@@ -100,6 +98,4 @@ def test_python_blocks_run(name: str) -> None:
     require(blocks, f"{name}: no Python block")
     for block in blocks:
         if not block.startswith("# not run\n"):
-            subprocess.run(
-                [sys.executable, "-"], input=block, check=True, text=True, timeout=20
-            )
+            subprocess.run([sys.executable, "-"], input=block, check=True, text=True, timeout=20)

@@ -83,9 +83,7 @@ def test_each_public_function_has_a_full_section() -> None:
         "Example:",
     )
     for name in names:
-        match = re.search(
-            rf"^### `{name}`\n(.*?)(?=^### |^## )", README, re.MULTILINE | re.DOTALL
-        )
+        match = re.search(rf"^### `{name}`\n(.*?)(?=^### |^## )", README, re.MULTILINE | re.DOTALL)
         require(match is not None, f"No section for {name}")
         section = match.group(1) if match else ""
         for part in parts:

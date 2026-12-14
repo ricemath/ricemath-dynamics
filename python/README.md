@@ -590,9 +590,7 @@ k = [2.0, -1.0, -1.0, 2.0]
 matrices = dynamics.MdofMatrices(m=m, c=[0.0] * 4, k=k)
 work = [0.0] * dynamics.newmark_mdof_work_len(2)
 out = [0.0] * 12
-dynamics.newmark_mdof(
-    matrices, 2, 0.1, [1.0, 1.0, 0.0, 0.0], [[0.0, 0.0], [0.0, 0.0]], work, out
-)
+dynamics.newmark_mdof(matrices, 2, 0.1, [1.0, 1.0, 0.0, 0.0], [[0.0, 0.0], [0.0, 0.0]], work, out)
 print([round(x, 6) for x in out[6:12]])
 ```
 
@@ -1376,9 +1374,7 @@ This function also has the form `srss_f32`. It rounds the inputs to f32 and calc
 ```python
 import pyrmathdynamics as dynamics
 
-print(
-    f"{dynamics.cqc_correlation(1.0, 0.05):.6g} {dynamics.cqc_correlation(2.0, 0.05):.6g}"
-)
+print(f"{dynamics.cqc_correlation(1.0, 0.05):.6g} {dynamics.cqc_correlation(2.0, 0.05):.6g}")
 ```
 
 ```text

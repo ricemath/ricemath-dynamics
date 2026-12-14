@@ -53,9 +53,7 @@ def test_workspace_excludes_pyo3() -> None:
     Given the root Cargo.toml, when the [workspace] table is read, then its exclude list
     contains "python/pyo3" and no other workspace key changed.
     """
-    workspace = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))[
-        "workspace"
-    ]
+    workspace = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["workspace"]
     require(
         workspace["exclude"] == ["python/pyo3"],
         'workspace["exclude"] == ["python/pyo3"]',
@@ -78,9 +76,7 @@ def test_pyo3_manifest() -> None:
     tables equal the root lint tables.
     """
     root = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
-    package = tomllib.loads(
-        (ROOT / "python/pyo3/Cargo.toml").read_text(encoding="utf-8")
-    )
+    package = tomllib.loads((ROOT / "python/pyo3/Cargo.toml").read_text(encoding="utf-8"))
     require(
         package["lib"]["crate-type"] == ["cdylib"],
         'package["lib"]["crate-type"] == ["cdylib"]',
@@ -135,9 +131,7 @@ def test_exception_classes_match(native: ModuleType) -> None:
     compared, then the name, base classes, field names and status number are the same.
     """
     name, bases = _errors.BASE
-    require(
-        native.DynamicsError.__name__ == name, "native.DynamicsError.__name__ == name"
-    )
+    require(native.DynamicsError.__name__ == name, "native.DynamicsError.__name__ == name")
     require(
         tuple(base.__name__ for base in native.DynamicsError.__bases__) == bases,
         "tuple(base.__name__ for base in native.DynamicsError.__bases__) == bases",

@@ -74,15 +74,11 @@ def test_backend() -> None:
     expected = os.environ.get("RICEMATH_DYNAMICS_BACKEND")
     if expected is None:
         pytest.fail("RICEMATH_DYNAMICS_BACKEND names no expected backend")
-    require(
-        expected == dynamics.BACKEND, f"backend {dynamics.BACKEND}, expected {expected}"
-    )
+    require(expected == dynamics.BACKEND, f"backend {dynamics.BACKEND}, expected {expected}")
     if expected == "pyo3":
         _native_pyo3 = importlib.import_module("pyrmathdynamics._native_pyo3")
 
-        require(
-            Path(_native_pyo3.__file__).suffix in {".so", ".pyd"}, "compiled module"
-        )
+        require(Path(_native_pyo3.__file__).suffix in {".so", ".pyd"}, "compiled module")
         served = [
             n
             for n in vars(dynamics)["__all__"]
@@ -91,9 +87,7 @@ def test_backend() -> None:
         ]
         require(len(served) > 1, "pyo3 serves no function")
         for name in served:
-            require(
-                getattr(dynamics, name).__wrapped__ is getattr(_native_pyo3, name), name
-            )
+            require(getattr(dynamics, name).__wrapped__ is getattr(_native_pyo3, name), name)
 
 
 def test_switch_keeps_names_signatures_and_errors(tmp_path: Path) -> None:
@@ -139,9 +133,7 @@ def test_switch_keeps_names_signatures_and_errors(tmp_path: Path) -> None:
 
 def test_stub_names() -> None:
     """Given __init__.pyi, when its public names are read, then they equal __all__."""
-    tree = ast.parse(
-        (ROOT / "python" / "pyrmathdynamics" / "__init__.pyi").read_text("utf-8")
-    )
+    tree = ast.parse((ROOT / "python" / "pyrmathdynamics" / "__init__.pyi").read_text("utf-8"))
     names: set[str] = set()
     for node in tree.body:
         if isinstance(node, (ast.FunctionDef, ast.ClassDef)):
@@ -151,12 +143,8 @@ def test_stub_names() -> None:
         elif isinstance(node, ast.Assign):
             names.update(t.id for t in node.targets if isinstance(t, ast.Name))
         elif isinstance(node, ast.ImportFrom):
-            names.update(
-                alias.asname or alias.name for alias in node.names if alias.asname
-            )
-    public = {name for name in names if not name.startswith("_")} | {
-        "__version__"
-    } & names
+            names.update(alias.asname or alias.name for alias in node.names if alias.asname)
+    public = {name for name in names if not name.startswith("_")} | {"__version__"} & names
     exported = set(vars(dynamics)["__all__"])
     require(public == exported, f"stub differs: {public ^ exported}")
 
@@ -188,9 +176,7 @@ def test_wheels_workflow() -> None:
     for word in ("secrets", "twine", "gh release", "command: upload"):
         require(word not in text.lower(), word)
     for os_name, arch in PLATFORMS:
-        require(
-            f"- os: {os_name}\n            archs: {arch}\n" in text, f"{os_name} {arch}"
-        )
+        require(f"- os: {os_name}\n            archs: {arch}\n" in text, f"{os_name} {arch}")
     require(text.count("- os: ") == len(PLATFORMS), "platform count")
 
 
