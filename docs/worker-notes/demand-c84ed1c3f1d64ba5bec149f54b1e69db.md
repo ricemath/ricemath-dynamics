@@ -9,3 +9,4 @@ Pure-Go tests passed with repository checks required. Added regression coverage 
 The focused regression tests passed in 0.111 seconds. Staticcheck needs a writable cache here; rerunning it with a cache under target/. Helpers now locate go.mod upward for both Go package directories.
 The standalone archive check hit invalid tar output from git archive; investigating the local Git command before changing the gate. The full gate is still running its Rust checks.
 The local Git shim corrupts binary archive output; /usr/bin/git produces a valid archive. Retesting standalone with system Git. Reworked regression subprocesses and temporary-file writes to meet gosec without lint exceptions.
+System-Git archive passed standalone build, vet, tests, and tidy with no diff. Verbose checks confirmed repository-only SKIPs and fixture replay PASS. Go linters report zero issues; focused regressions passed in 9.632 seconds.
