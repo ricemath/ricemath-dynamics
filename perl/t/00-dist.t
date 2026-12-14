@@ -96,11 +96,7 @@ like(
     qr/$push_only\s*\(\s*$tag_v\s*\|\|\s*$tag_perl\s*\)\s*$/xm,
     'publish is limited to tag pushes'
 );
-like(
-    $workflow,
-    qr/^\s*run: cpan-upload .*$/xm,
-    'tag publish uploads with cpan-upload'
-);
+like( $workflow, qr/^\s*run: cpan-upload .*$/xm, 'tag publish uploads with cpan-upload' );
 
 done_testing;
 
