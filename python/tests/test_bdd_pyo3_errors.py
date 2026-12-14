@@ -54,18 +54,12 @@ def test_workspace_excludes_pyo3() -> None:
     contains "python/pyo3" and no other workspace key changed.
     """
     workspace = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["workspace"]
-    require(
-        workspace["exclude"] == ["python/pyo3"],
-        'workspace["exclude"] == ["python/pyo3"]',
-    )
+    require(workspace["exclude"] == ["python/pyo3"], 'workspace["exclude"] == ["python/pyo3"]')
     require(
         sorted(workspace) == ["exclude", "lints", "members"],
         'sorted(workspace) == ["exclude", "lints", "members"]',
     )
-    require(
-        workspace["members"] == ["capi", "wasm"],
-        'workspace["members"] == ["capi", "wasm"]',
-    )
+    require(workspace["members"] == ["capi", "wasm"], 'workspace["members"] == ["capi", "wasm"]')
 
 
 def test_pyo3_manifest() -> None:
@@ -98,10 +92,7 @@ def test_pyo3_manifest() -> None:
         package["workspace"]["lints"] == root["workspace"]["lints"],
         'package["workspace"]["lints"] == root["workspace"]["lints"]',
     )
-    require(
-        package["lints"] == {"workspace": True},
-        'package["lints"] == {"workspace": True}',
-    )
+    require(package["lints"] == {"workspace": True}, 'package["lints"] == {"workspace": True}')
     require(
         (ROOT / "python/pyo3/Cargo.lock").is_file(),
         '(ROOT / "python/pyo3/Cargo.lock").is_file()',
@@ -177,10 +168,7 @@ def test_status_raises_ctypes_class(native: ModuleType) -> None:
         )
         require(vars(error) == vars(reference), "vars(error) == vars(reference)")
         require(str(error) == str(reference), "str(error) == str(reference)")
-        require(
-            isinstance(error, native.DynamicsError),
-            "isinstance(error, native.DynamicsError)",
-        )
+        require(isinstance(error, native.DynamicsError), "isinstance(error, native.DynamicsError)")
 
 
 def test_core_error_raises_ctypes_class(native: ModuleType) -> None:

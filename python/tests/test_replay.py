@@ -42,12 +42,7 @@ CALLS = {
         "",
     ),
     "rayleigh_ratio": (public_function("rayleigh_ratio"), (), "a0 a1 omega", ""),
-    "zeta_from_decay": (
-        public_function("zeta_from_decay"),
-        (2,),
-        "u_first u_last cycles",
-        "",
-    ),
+    "zeta_from_decay": (public_function("zeta_from_decay"), (2,), "u_first u_last cycles", ""),
     "zeta_from_half_power": (public_function("zeta_from_half_power"), (), "f1 f2", ""),
     "rayleigh_damping_matrix": (
         public_function("rayleigh_damping_matrix"),
@@ -70,18 +65,8 @@ CALLS = {
     "harmonic_response": (public_function("harmonic_response"), (), "zeta r", ""),
     "resonance_peak": (public_function("resonance_peak"), (), "zeta", ""),
     "modes_work_len": (public_function("modes_work_len"), (0,), "n", ""),
-    "modes": (
-        public_function("modes"),
-        (0,),
-        "n k:nn m:nn",
-        "omega2:n phi:nn work:3nn",
-    ),
-    "newmark": (
-        public_function("newmark"),
-        (),
-        "sys gamma beta dt init:2 p:*",
-        "out:3h",
-    ),
+    "modes": (public_function("modes"), (0,), "n k:nn m:nn", "omega2:n phi:nn work:3nn"),
+    "newmark": (public_function("newmark"), (), "sys gamma beta dt init:2 p:*", "out:3h"),
     "newmark_bilinear": (
         public_function("newmark_bilinear"),
         (),
@@ -95,12 +80,7 @@ CALLS = {
         "n dt m:nn c:nn k:nn u0:n v0:n p:*",
         "out:3h work:mdof",
     ),
-    "piecewise_exact": (
-        public_function("piecewise_exact"),
-        (),
-        "sys dt init:2 p:*",
-        "out:3h",
-    ),
+    "piecewise_exact": (public_function("piecewise_exact"), (), "sys dt init:2 p:*", "out:3h"),
     "piecewise_peak": (public_function("piecewise_peak"), (), "sys dt p:*", ""),
     "energy_history": (public_function("energy_history"), (), "sys dt ag:*", "out:4h"),
     "input_energy_spectrum": (
@@ -109,12 +89,7 @@ CALLS = {
         "dt zeta q periods:q ag:*",
         "out:2q",
     ),
-    "participation": (
-        public_function("participation"),
-        (0,),
-        "n m:nn phi:n iota:n",
-        "",
-    ),
+    "participation": (public_function("participation"), (0,), "n m:nn phi:n iota:n", ""),
     "srss": (public_function("srss"), (), "r:*", ""),
     "cqc_correlation": (public_function("cqc_correlation"), (), "beta zeta", ""),
     "cqc": (public_function("cqc"), (1,), "zeta n r:n omega:n", ""),
@@ -144,18 +119,8 @@ CALLS = {
         "",
     ),
     "ramp_step_response": (public_function("ramp_step_response"), (), "sys tr t", ""),
-    "half_sine_pulse_response": (
-        public_function("half_sine_pulse_response"),
-        (),
-        "sys td t",
-        "",
-    ),
-    "triangular_pulse_response": (
-        public_function("triangular_pulse_response"),
-        (),
-        "sys td t",
-        "",
-    ),
+    "half_sine_pulse_response": (public_function("half_sine_pulse_response"), (), "sys td t", ""),
+    "triangular_pulse_response": (public_function("triangular_pulse_response"), (), "sys td t", ""),
     "response_spectrum": (
         public_function("response_spectrum"),
         (2,),
@@ -293,10 +258,7 @@ def call_arguments(row: Row) -> tuple[Callable, dict, list[str]]:
     if function is public_function("newmark_mdof"):
         values["matrices"] = dynamics.MdofMatrices(*(values.pop(key) for key in ("m", "c", "k")))
         values["init"] = [values.pop("u0"), values.pop("v0")]
-    if function in (
-        public_function("modal_time_history"),
-        public_function("modal_ground_frf"),
-    ):
+    if function in (public_function("modal_time_history"), public_function("modal_ground_frf")):
         values["basis"] = dynamics.ModalBasis(
             *(values.pop(key) for key in ("omega2", "phi", "n", "gamma")),
         )
@@ -345,10 +307,7 @@ def test_fixture_rows_replay() -> None:
             count += 1
             if len(differences) < DIFFERENCE_LIMIT:
                 differences.append(difference)
-    require(
-        count == 0,
-        f"{count} fixture differences (first ten):\n" + "\n".join(differences),
-    )
+    require(count == 0, f"{count} fixture differences (first ten):\n" + "\n".join(differences))
 
 
 def test_every_function_covered() -> None:
@@ -461,10 +420,7 @@ def test_declaration_inventory() -> None:
         f"Stub inventory differs: {set(CALLS) ^ set(declarations)}",
     )
     twins = {name + "_f32": name for name in declarations}
-    require(
-        aliases == twins,
-        f"Incorrect precision aliases: {aliases.keys() ^ twins.keys()}",
-    )
+    require(aliases == twins, f"Incorrect precision aliases: {aliases.keys() ^ twins.keys()}")
     require(set(EXPORTS) == set(declarations) | set(twins), "Factory inventory differs")
     for name, node in declarations.items():
         returns = node.returns if node.returns is not None else ast.Constant(None)
@@ -472,10 +428,7 @@ def test_declaration_inventory() -> None:
         for suffix in ("", "_f32"):
             signature = inspect.signature(public_function(name + suffix))
             require(list(signature.parameters) == [arg.arg for arg in node.args.args], name)
-            require(
-                not node.args.defaults and not node.args.kw_defaults,
-                f"Defaults: {name}",
-            )
+            require(not node.args.defaults and not node.args.kw_defaults, f"Defaults: {name}")
             require(node.args.vararg is node.args.kwarg is None, f"Variadic: {name}")
         for arg in node.args.args:
             annotation = arg.annotation if arg.annotation is not None else ast.Constant(None)

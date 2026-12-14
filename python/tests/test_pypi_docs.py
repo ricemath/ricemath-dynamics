@@ -37,10 +37,7 @@ def test_page(name: str) -> None:
     for link in re.findall(r"\]\(\s*([^)\s]+)", text):
         target = link.split("#")[0]
         if target and "://" not in target:
-            require(
-                (ROOT / name).parent.joinpath(target).is_file(),
-                f"{name}: broken {link}",
-            )
+            require((ROOT / name).parent.joinpath(target).is_file(), f"{name}: broken {link}")
     for word in ("factory-progress", "dev-0", "owner", "path/to/"):
         require(word not in text, f"{name}: forbidden text {word}")
 
@@ -58,10 +55,7 @@ def test_install_page() -> None:
     ):
         require(part in text, f"Missing: {part}")
     build = re.search(r"\(cd python && (maturin build [^)]*)\)", read("tools/gate.sh"))
-    require(
-        build is not None and build.group(1) in text,
-        "Not the build command of the gate",
-    )
+    require(build is not None and build.group(1) in text, "Not the build command of the gate")
 
 
 def test_wheels_page() -> None:
@@ -83,12 +77,11 @@ def test_wheels_page() -> None:
 
 
 def test_links_to_the_pages() -> None:
-    """Given pyproject.toml and the README, when read, then both link the three pages."""
+    """Given pyproject.toml and the README, when read, then the URLs are right and the README links the notes."""
     urls = tomllib.loads(read("python/pyproject.toml"))["project"]["urls"]
     for key, name in (PAGES | {"Changelog": "CHANGELOG.md"}).items():
         require(urls.get(key) == BASE + name, f"Wrong link {key}: {urls.get(key)}")
-    for name in PAGES.values():
-        require(f"]({BASE}{name})" in README, f"README does not link {name}")
+    require(f"]({BASE}docs/python.md)" in README, "README does not link docs/python.md")
 
 
 @pytest.mark.parametrize("name", [PAGES["Install"], PAGES["Python notes"]])

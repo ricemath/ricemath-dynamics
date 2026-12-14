@@ -122,20 +122,13 @@ def buffers(name: str, values: dict) -> dict[str, int]:
         "yield_strength_for_ductility",
     ):
         sizes["out"] = 1
-    if name.endswith("pulse_response") or name in (
-        "step_response",
-        "ramp_step_response",
-    ):
+    if name.endswith("pulse_response") or name in ("step_response", "ramp_step_response"):
         sizes["out"] = 2
     if name in ("modal_force_frf", "modal_ground_frf"):
         sizes["out"] = 2 * n
     if name in ("modal_time_history", "response_spectrum_total"):
         sizes["work"] = 3 * history
-    if name in (
-        "ductility_demand",
-        "yield_strength_for_ductility",
-        "constant_ductility_spectrum",
-    ):
+    if name in ("ductility_demand", "yield_strength_for_ductility", "constant_ductility_spectrum"):
         sizes["work"] = 4 * history
     return sizes
 

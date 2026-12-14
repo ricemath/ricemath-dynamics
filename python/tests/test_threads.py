@@ -33,11 +33,7 @@ def test_threads_equal_serial_bits() -> None:
     # Fixture components repeat full calls; retain every distinct argument bit pattern.
     rows = list(
         {
-            (
-                row.precision,
-                row.number,
-                struct.pack(f">{len(row.args)}d", *row.args),
-            ): row
+            (row.precision, row.number, struct.pack(f">{len(row.args)}d", *row.args)): row
             for row in fixture_rows
         }.values(),
     )

@@ -121,14 +121,8 @@ def test_wrong_buffers_raise_ctypes_classes(native: ModuleType) -> None:
         ("srss_f32", (array.array("f"),)),
         ("srss", (array.array("u", "ab"),)),
         ("cqc", (array.array("d", [1.0, 2.0]), array.array("d", [1.0]), 0.05)),
-        (
-            "participation",
-            (array.array("d", [2.0, 0.0, 0.0]), 2, [0.5, 0.5], [1.0, 1.0]),
-        ),
-        (
-            "participation",
-            ([2.0, 0.0, 0.0, 1.0], 2, array.array("d", [0.5]), [1.0, 1.0]),
-        ),
+        ("participation", (array.array("d", [2.0, 0.0, 0.0]), 2, [0.5, 0.5], [1.0, 1.0])),
+        ("participation", ([2.0, 0.0, 0.0, 1.0], 2, array.array("d", [0.5]), [1.0, 1.0])),
         ("participation", ([2.0, 0.0, 0.0, 1.0], -1, [0.5, 0.5], [1.0, 1.0])),
         ("zeta_from_decay", (1.0, 0.4, 1 << 32)),
         ("piecewise_peak", (SYS, 0.01, array.array("d"))),

@@ -118,10 +118,7 @@ def test_switch_keeps_names_signatures_and_errors(tmp_path: Path) -> None:
     require(found["backend"] == "pyo3", "backend with the pyo3 module")
     require(found["all"] == sorted(vars(dynamics)["__all__"]), "public names")
     require(found["signatures"] == signatures(), "signatures")
-    require(
-        {"srss", "srss_f32", "free_response", "cqc"} <= set(found["pyo3"]),
-        "pyo3 functions",
-    )
+    require({"srss", "srss_f32", "free_response", "cqc"} <= set(found["pyo3"]), "pyo3 functions")
     require(found["errors"], "exception classes")
     expected = None
     try:
@@ -183,8 +180,5 @@ def test_wheels_workflow() -> None:
 def test_docs() -> None:
     """Given docs/python.md, when read, then it names the compiled module and the overhead."""
     text = (ROOT / "docs" / "python.md").read_text("utf-8")
-    require(
-        "wheel uses the compiled pyo3 module `pyrmathdynamics._native_pyo3`" in text,
-        "wheel",
-    )
+    require("wheel uses the compiled pyo3 module `pyrmathdynamics._native_pyo3`" in text, "wheel")
     require("Call overhead: ctypes and pyo3" in text, "overhead note")
