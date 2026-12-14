@@ -105,24 +105,20 @@ Index of the functions:
 - Modes and modal combination: [`modes`](#modes), [`modes_work_len`](#modes_work_len), [`participation`](#participation), [`modal_time_history`](#modal_time_history), [`modal_force_frf`](#modal_force_frf), [`modal_ground_frf`](#modal_ground_frf), [`srss`](#srss), [`cqc`](#cqc), [`cqc_correlation`](#cqc_correlation)
 
 ### `free_response`
-
 - **In plain words:** Tells you where a system is, how fast it moves and how hard it accelerates at one time, when you pull it away or hit it at the start and then let it go. Use it for a shake with no outside load.
-- **Call:** `free_response(sys: Sdof, u0: float, v0: float, t: float) -> tuple[float, float, float]`
+- **Call:** `free_response(sys: Sdof, u0: float, v0: float, t: float) -> tuple[float, float, float]` Also `free_response_f32`: it rounds inputs to f32 and calculates in f32.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning and limits |
   | --- | --- | --- | --- |
   | `sys` | `Sdof` | none | the system. |
   | `u0` | `float` | length | Start displacement. Finite. |
   | `v0` | `float` | length/time | Start speed. Finite. |
   | `t` | `float` | time | time after the start, in time units. It must be finite and 0 or more. |
-
 - **Result:** Tuple `(u, v, a)`: displacement (length), speed (length/time) and acceleration (length/time²) at time `t`.
 - **Errors:**
   - `InvalidInputError` (`ValueError`): `u0` or `v0` is not finite. Or `t` is not finite or is less than 0. Or the answer is too large for the number type. Correct the input.
 - **Method:** It uses the closed-form solution for under, critical and over damping, in a form that stays exact near critical damping.
 - **Example:**
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -134,26 +130,19 @@ print(f"u={u:.6g} v={v:.6g} a={a:.6g}")
 ```text
 u=-0.00333249 v=-0.164947 a=1.66289
 ```
-
-This function also has the form `free_response_f32`. It rounds the inputs to f32 and calculates in f32.
-
 ### `step_response`
-
 - **In plain words:** Tells you how a system moves from rest when a load starts at once and then stays, for example a weight put on a spring. Use it for sudden loads that do not end.
-- **Call:** `step_response(sys: Sdof, t: float) -> tuple[float, float]`
+- **Call:** `step_response(sys: Sdof, t: float) -> tuple[float, float]` Also `step_response_f32`: it rounds inputs to f32 and calculates in f32.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning and limits |
   | --- | --- | --- | --- |
   | `sys` | `Sdof` | none | the system. |
   | `t` | `float` | time | time after the load starts, in time units. It must be finite and 0 or more. |
-
 - **Result:** Tuple `(u, v)`: displacement and speed per unit of static deflection (no unit). Multiply by load over stiffness for real values.
 - **Errors:**
   - `InvalidInputError` (`ValueError`): `t` is not finite or is less than 0, or the answer is too large for the number type. Correct the input.
 - **Method:** It adds 1 to the free response that starts at minus 1.
 - **Example:**
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -165,27 +154,20 @@ print(f"u={u:.6g} v={v:.6g}")
 ```text
 u=1.56914 v=-12.3541
 ```
-
-This function also has the form `step_response_f32`. It rounds the inputs to f32 and calculates in f32.
-
 ### `rectangular_pulse_response`
-
 - **In plain words:** Tells you how a system moves when a constant load acts for a short time and then stops. Use it for a blast or a knock of known length.
-- **Call:** `rectangular_pulse_response(sys: Sdof, td: float, t: float) -> tuple[float, float]`
+- **Call:** `rectangular_pulse_response(sys: Sdof, td: float, t: float) -> tuple[float, float]` Also `rectangular_pulse_response_f32`: it rounds inputs to f32 and calculates in f32.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning and limits |
   | --- | --- | --- | --- |
   | `sys` | `Sdof` | none | the system. |
   | `td` | `float` | time | how long the load acts, in time units. It must be finite and greater than 0. |
   | `t` | `float` | time | time after the load starts, in time units. It must be finite and 0 or more. |
-
 - **Result:** Tuple `(u, v)`: displacement and speed per unit of static deflection.
 - **Errors:**
   - `InvalidInputError` (`ValueError`): `td` is not finite or not greater than 0. Or `t` is not finite or is less than 0. Or a state is too large for the number type. Correct the input.
 - **Method:** Before `td` it uses the step response. After `td` it uses the free response from the state at `td`.
 - **Example:**
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -197,27 +179,20 @@ print(f"u={u:.6g} v={v:.6g}")
 ```text
 u=0.235888 v=-28.8488
 ```
-
-This function also has the form `rectangular_pulse_response_f32`. It rounds the inputs to f32 and calculates in f32.
-
 ### `ramp_step_response`
-
 - **In plain words:** Tells you how a system moves when a load grows in a straight line for a time and then stays. Use it when a load arrives slowly and not at once.
-- **Call:** `ramp_step_response(sys: Sdof, tr: float, t: float) -> tuple[float, float]`
+- **Call:** `ramp_step_response(sys: Sdof, tr: float, t: float) -> tuple[float, float]` Also `ramp_step_response_f32`: it rounds inputs to f32 and calculates in f32.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning and limits |
   | --- | --- | --- | --- |
   | `sys` | `Sdof` | none | the system. |
   | `tr` | `float` | time | Rise time. Finite and greater than 0. |
   | `t` | `float` | time | time after the load starts, in time units. It must be finite and 0 or more. |
-
 - **Result:** Tuple `(u, v)`: displacement and speed per unit of static deflection.
 - **Errors:**
   - `InvalidInputError` (`ValueError`): `tr` is not finite or not greater than 0. Or `t` is not finite or is less than 0. Or a state is too large for the number type. Correct the input.
 - **Method:** It adds the straight-line load to a free response during the rise, and then uses a free response from the state at `tr`.
 - **Example:**
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -229,27 +204,20 @@ print(f"u={u:.6g} v={v:.6g}")
 ```text
 u=1.70943 v=2.35888
 ```
-
-This function also has the form `ramp_step_response_f32`. It rounds the inputs to f32 and calculates in f32.
-
 ### `half_sine_pulse_response`
-
 - **In plain words:** Tells you how a system moves from rest when the load is one half of a sine wave: it grows, peaks and falls back to 0 in time `td`. Use it for a smooth knock or a short shock.
-- **Call:** `half_sine_pulse_response(sys: Sdof, td: float, t: float) -> tuple[float, float]`
+- **Call:** `half_sine_pulse_response(sys: Sdof, td: float, t: float) -> tuple[float, float]` Also `half_sine_pulse_response_f32`: it rounds inputs to f32 and calculates in f32.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning and limits |
   | --- | --- | --- | --- |
   | `sys` | `Sdof` | none | The system (`Sdof`). Its `omega` must be finite and greater than 0, and its `zeta` finite and 0 or more. |
   | `td` | `float` | time | Length of the pulse. Finite and greater than 0. |
   | `t` | `float` | time | Time after the start. Finite and 0 or more. |
-
 - **Result:** Tuple `(u, v)`: displacement and speed per unit of static deflection.
 - **Errors:**
   - `InvalidInputError` (`ValueError`): an input is not valid Correct the input.
 - **Method:** It uses the closed-form response to a half sine wave of length `td`, then free vibration after `td`.
 - **Example:**
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -261,27 +229,20 @@ print(f"u={u:.6g} v={v:.6g}")
 ```text
 u=0.154027 v=-19.8374
 ```
-
-This function also has the form `half_sine_pulse_response_f32`. It rounds the inputs to f32 and calculates in f32.
-
 ### `triangular_pulse_response`
-
 - **In plain words:** Tells you how a system moves from rest when the load rises in a straight line, then falls in a straight line back to 0 in time `td`. Use it for a simple shock shape.
-- **Call:** `triangular_pulse_response(sys: Sdof, td: float, t: float) -> tuple[float, float]`
+- **Call:** `triangular_pulse_response(sys: Sdof, td: float, t: float) -> tuple[float, float]` Also `triangular_pulse_response_f32`: it rounds inputs to f32 and calculates in f32.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning and limits |
   | --- | --- | --- | --- |
   | `sys` | `Sdof` | none | The system (`Sdof`). Its `omega` must be finite and greater than 0, and its `zeta` finite and 0 or more. |
   | `td` | `float` | time | Length of the pulse. Finite and greater than 0. |
   | `t` | `float` | time | Time after the start. Finite and 0 or more. |
-
 - **Result:** Tuple `(u, v)`: displacement and speed per unit of static deflection.
 - **Errors:**
   - `InvalidInputError` (`ValueError`): an input is not valid Correct the input.
 - **Method:** It uses the closed-form response to a load that rises in a straight line to its peak at `td/2` and falls in a straight line to 0 at `td`.
 - **Example:**
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -293,26 +254,19 @@ print(f"u={u:.6g} v={v:.6g}")
 ```text
 u=0.121439 v=-15.768
 ```
-
-This function also has the form `triangular_pulse_response_f32`. It rounds the inputs to f32 and calculates in f32.
-
 ### `harmonic_response`
-
 - **In plain words:** Tells you how strongly a system shakes when a push goes up and down at a steady rate. Use it to find out how much a machine or a wind push is made larger by the system.
-- **Call:** `harmonic_response(zeta: float, r: float) -> tuple[float, float, float, float, float]`
+- **Call:** `harmonic_response(zeta: float, r: float) -> tuple[float, float, float, float, float]` Also `harmonic_response_f32`: it rounds inputs to f32 and calculates in f32.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning and limits |
   | --- | --- | --- | --- |
   | `zeta` | `float` | none | damping ratio, no unit. It must be finite and 0 or more. |
   | `r` | `float` | none | Load frequency divided by natural frequency. Finite and 0 or more. |
-
 - **Result:** Tuple `(rd, phase, rv, ra, tr)`: displacement factor, phase lag (radians, 0 to pi), speed factor, acceleration factor and transmissibility. All have no unit except `phase`.
 - **Errors:**
   - `InvalidInputError` (`ValueError`): `zeta` is not finite or is less than 0. Or `r` is not finite or is less than 0. Or `zeta` is 0 and `r` is 1, because then the shaking has no end. Or a factor is too large for the number type. Correct the input.
 - **Method:** It uses the closed-form steady-state formulas for a one-mass system.
 - **Example:**
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -323,25 +277,18 @@ print(f"rd={rd:.6g} phase={phase:.6g} tr={tr:.6g}")
 ```text
 rd=10 phase=1.5708 tr=10.0499
 ```
-
-This function also has the form `harmonic_response_f32`. It rounds the inputs to f32 and calculates in f32.
-
 ### `resonance_peak`
-
 - **In plain words:** Tells you the worst case of a steady up and down push: at which frequency ratio the shaking is largest, and how large it is. Use it for a quick check of the worst case.
-- **Call:** `resonance_peak(zeta: float) -> tuple[float, float]`
+- **Call:** `resonance_peak(zeta: float) -> tuple[float, float]` Also `resonance_peak_f32`: it rounds inputs to f32 and calculates in f32.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning and limits |
   | --- | --- | --- | --- |
   | `zeta` | `float` | none | Damping ratio. Finite and greater than 0. |
-
 - **Result:** Tuple `(r_peak, rd_peak)`: frequency ratio of the peak and the largest displacement factor (no unit).
 - **Errors:**
   - `InvalidInputError` (`ValueError`): `zeta` is not finite or not greater than 0. Correct the input.
 - **Method:** It uses the closed-form place of the maximum of the displacement factor.
 - **Example:**
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -352,15 +299,10 @@ print(f"r_peak={r_peak:.6g} rd_peak={rd_peak:.6g}")
 ```text
 r_peak=0.997497 rd_peak=10.0125
 ```
-
-This function also has the form `resonance_peak_f32`. It rounds the inputs to f32 and calculates in f32.
-
 ### `piecewise_exact`
-
 - **In plain words:** Tells you the full movement of a system, at every time step, under a load that you give as a list of numbers. Use it for a measured force or ground record. It stays exact for any step size, if the load is a straight line between two numbers.
-- **Call:** `piecewise_exact(sys: Sdof, dt: float, p: Sequence[float], init: Sequence[float], out: MutableSequence[float]) -> None`
+- **Call:** `piecewise_exact(sys: Sdof, dt: float, p: Sequence[float], init: Sequence[float], out: MutableSequence[float]) -> None` Also `piecewise_exact_f32`: it rounds inputs to f32 and calculates in f32.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning and limits |
   | --- | --- | --- | --- |
   | `sys` | `Sdof` | none | the system. |
@@ -368,13 +310,11 @@ This function also has the form `resonance_peak_f32`. It rounds the inputs to f3
   | `p` | `Sequence[float]` | length/time² | the load per unit mass, one value for each step, in length per time squared. It must not be empty. Every value must be finite. |
   | `init` | `Sequence[float]` | length, length/time | `[u0, v0]`, the start displacement and speed. Both must be finite. |
   | `out` | `MutableSequence[float]` | see Result | a list of rows to fill. It needs at least as many rows as `p`. |
-
 - **Result:** None. Step `i` of `out` (3 flat places each) holds `u, v, a` at time `i*dt`. `out` needs `3*len(p)` places.
 - **Errors:**
   - `InvalidInputError` (`ValueError`): an input is not valid, or `out` is too short. See Inputs.
 - **Method:** It solves each step exactly, for a load that is a straight line between two samples.
 - **Example:**
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -387,27 +327,20 @@ print([round(x, 6) for x in out[3:6]])
 ```text
 [0.000387, 0.02225, 0.80079]
 ```
-
-This function also has the form `piecewise_exact_f32`. It rounds the inputs to f32 and calculates in f32.
-
 ### `piecewise_peak`
-
 - **In plain words:** Tells you the largest movement of a system that starts at rest, under a load that you give as a list. Use it when you do not need the whole history.
-- **Call:** `piecewise_peak(sys: Sdof, dt: float, p: Sequence[float]) -> float`
+- **Call:** `piecewise_peak(sys: Sdof, dt: float, p: Sequence[float]) -> float` Also `piecewise_peak_f32`: it rounds inputs to f32 and calculates in f32.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning and limits |
   | --- | --- | --- | --- |
   | `sys` | `Sdof` | none | the system. |
   | `dt` | `float` | time | time step, in time units. It must be finite and greater than 0. |
   | `p` | `Sequence[float]` | length/time² | the load per unit mass, in length per time squared. It must not be empty. Every value must be finite. |
-
 - **Result:** Float: the largest absolute displacement at the sample times (length), 0 or more.
 - **Errors:**
   - `InvalidInputError` (`ValueError`): `dt` is not finite or not greater than 0, or `p` is empty or has a value that is not finite. Correct the input.
 - **Method:** It runs the steps of `piecewise_exact` from rest and keeps the largest absolute displacement.
 - **Example:**
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -419,15 +352,10 @@ print(f"peak={peak:.6g}")
 ```text
 peak=0.003735
 ```
-
-This function also has the form `piecewise_peak_f32`. It rounds the inputs to f32 and calculates in f32.
-
 ### `newmark`
-
 - **In plain words:** Tells you the movement of a system at every time step, with a step-by-step method that you set up yourself. Use it when you want the common Newmark method with your own settings.
-- **Call:** `newmark(sys: Sdof, gamma: float, beta: float, dt: float, p: Sequence[float], init: Sequence[float], out: MutableSequence[float]) -> None`
+- **Call:** `newmark(sys: Sdof, gamma: float, beta: float, dt: float, p: Sequence[float], init: Sequence[float], out: MutableSequence[float]) -> None` Also `newmark_f32`: it rounds inputs to f32 and calculates in f32.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning and limits |
   | --- | --- | --- | --- |
   | `sys` | `Sdof` | none | the system. |
@@ -437,13 +365,11 @@ This function also has the form `piecewise_peak_f32`. It rounds the inputs to f3
   | `p` | `Sequence[float]` | length/time² | the load per unit mass, in length per time squared. It must not be empty. Every value must be finite. |
   | `init` | `Sequence[float]` | length, length/time | `[u0, v0]`, the start displacement and speed. Both must be finite. |
   | `out` | `MutableSequence[float]` | see Result | a list of rows to fill. It needs at least as many rows as `p`. |
-
 - **Result:** None. Step `i` of `out` (3 flat places each) holds `u, v, a` at time `i*dt`. `out` needs `3*len(p)` places.
 - **Errors:**
   - `InvalidInputError` (`ValueError`): an input is not valid, or `out` is too short. See Inputs.
 - **Method:** It uses the Newmark-beta update with the balance of forces at each sample.
 - **Example:**
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -456,15 +382,10 @@ print([round(x, 6) for x in out[3:6]])
 ```text
 [0.000481, 0.019231, 0.769231]
 ```
-
-This function also has the form `newmark_f32`. It rounds the inputs to f32 and calculates in f32.
-
 ### `central_difference`
-
 - **In plain words:** Tells you the movement of a system at every time step, with a fast step-by-step method. Use it when the time step is small. The method gives wrong answers when the step is too large, so the function stops you.
-- **Call:** `central_difference(sys: Sdof, dt: float, p: Sequence[float], init: Sequence[float], out: MutableSequence[float]) -> None`
+- **Call:** `central_difference(sys: Sdof, dt: float, p: Sequence[float], init: Sequence[float], out: MutableSequence[float]) -> None` Also `central_difference_f32`: it rounds inputs to f32 and calculates in f32.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning and limits |
   | --- | --- | --- | --- |
   | `sys` | `Sdof` | none | the system. |
@@ -472,14 +393,12 @@ This function also has the form `newmark_f32`. It rounds the inputs to f32 and c
   | `p` | `Sequence[float]` | length/time² | the load per unit mass, in length per time squared. It must not be empty. Every value must be finite. |
   | `init` | `Sequence[float]` | length, length/time | `[u0, v0]`, the start displacement and speed. Both must be finite. |
   | `out` | `MutableSequence[float]` | see Result | a list of rows to fill. It needs at least as many rows as `p`. |
-
 - **Result:** None. Step `i` of `out` (3 flat places each) holds `u, v, a` at time `i*dt`. `out` needs `3*len(p)` places.
 - **Errors:**
   - `InvalidInputError` (`ValueError`): an input is not valid, or `out` is too short. See Inputs.
   - `UnstableError` (`ArithmeticError`): `omega*dt` is 2 or more. Read `expected_value` (the stable limit) and use a smaller `dt`.
 - **Method:** It uses the explicit central difference formulas.
 - **Example:**
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -492,15 +411,10 @@ print([round(x, 6) for x in out[3:6]])
 ```text
 [0.0, 0.00495, 0.990099]
 ```
-
-This function also has the form `central_difference_f32`. It rounds the inputs to f32 and calculates in f32.
-
 ### `newmark_bilinear`
-
 - **In plain words:** Tells you the movement of a system with a spring that yields, at every time step, from rest. Use it when the spring can go past its elastic limit.
-- **Call:** `newmark_bilinear(sys: Sdof, yield_force: float, hardening: float, dt: float, p: Sequence[float], out: MutableSequence[float]) -> None`
+- **Call:** `newmark_bilinear(sys: Sdof, yield_force: float, hardening: float, dt: float, p: Sequence[float], out: MutableSequence[float]) -> None` Also `newmark_bilinear_f32`: it rounds inputs to f32 and calculates in f32.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning and limits |
   | --- | --- | --- | --- |
   | `sys` | `Sdof` | none | The system (`Sdof`). Its `omega` must be finite and greater than 0, and its `zeta` finite and 0 or more. |
@@ -509,13 +423,11 @@ This function also has the form `central_difference_f32`. It rounds the inputs t
   | `dt` | `float` | time | Time step. Finite and greater than 0. |
   | `p` | `Sequence[float]` | length/time² | Load per unit mass, one value for each time step. Not empty. Every value finite. |
   | `out` | `MutableSequence[float]` | see Result | List that the function fills. It must be long enough (see Result). Extra places stay as they were. |
-
 - **Result:** None. Step `i` of `out` (4 flat places each) holds `u, v, a` and the restoring force at time `i*dt`. `out` needs `4*len(p)` places.
 - **Errors:**
   - `InvalidInputError` (`ValueError`): an input is not valid or `out` is too short. See Inputs.
 - **Method:** It uses average-acceleration Newmark with a spring that yields at `yield_force` and then follows the hardening slope.
 - **Example:**
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -528,25 +440,18 @@ print([round(x, 6) for x in out[4:8]])
 ```text
 [0.000481, 0.019231, 0.769231, 0.192308]
 ```
-
-This function also has the form `newmark_bilinear_f32`. It rounds the inputs to f32 and calculates in f32.
-
 ### `newmark_mdof_work_len`
-
 - **In plain words:** Tells you how much work memory `newmark_mdof` needs. Use it to make the work list the right size.
-- **Call:** `newmark_mdof_work_len(n: int) -> int`
+- **Call:** `newmark_mdof_work_len(n: int) -> int` Also `newmark_mdof_work_len_f32`: it rounds inputs to f32 and calculates in f32.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning and limits |
   | --- | --- | --- | --- |
   | `n` | `int` | count | Number of masses (the order of the matrices). 1 or more. |
-
 - **Result:** Int: the length of the `work` list for `newmark_mdof` (`2*n*n + 2*n`).
 - **Errors:**
   - none: This function does not fail for a normal `n`.
 - **Method:** It computes `2*n*n + 2*n`.
 - **Example:**
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -556,15 +461,10 @@ print(dynamics.newmark_mdof_work_len(2))
 ```text
 12
 ```
-
-This function also has the form `newmark_mdof_work_len_f32`. It rounds the inputs to f32 and calculates in f32.
-
 ### `newmark_mdof`
-
 - **In plain words:** Tells you the movement of a system with many masses at every time step, under a load that you give for each mass. Use it for a full many-mass time history.
-- **Call:** `newmark_mdof(matrices: MdofMatrices, n: int, dt: float, p: Sequence[float], init: Sequence[Sequence[float]], work: MutableSequence[float], out: MutableSequence[float]) -> None`
+- **Call:** `newmark_mdof(matrices: MdofMatrices, n: int, dt: float, p: Sequence[float], init: Sequence[Sequence[float]], work: MutableSequence[float], out: MutableSequence[float]) -> None` Also `newmark_mdof_f32`: it rounds inputs to f32 and calculates in f32.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning and limits |
   | --- | --- | --- | --- |
   | `matrices` | `MdofMatrices` | none | The matrices (`MdofMatrices`): `m`, `c`, `k`, each `n*n`, finite and symmetric. `m` is positive definite. |
@@ -574,14 +474,12 @@ This function also has the form `newmark_mdof_work_len_f32`. It rounds the input
   | `init` | `Sequence[Sequence[float]]` | length, length/time | `[u0, v0]`: two lists of `n` start values. |
   | `work` | `MutableSequence[float]` | none | Scratch list for the function. Do not use its content as a result. |
   | `out` | `MutableSequence[float]` | see Result | List that the function fills. It must be long enough (see Result). Extra places stay as they were. |
-
 - **Result:** None. Step `i` of `out` (`3*n` flat places each) holds `u`, then `v`, then `a`, each with `n` values, at time `i*dt`. `out` needs `3*len(p)` places.
 - **Errors:**
   - `InvalidInputError` (`ValueError`): an input is not valid or a list is too short. See Inputs.
   - `NotPositiveDefiniteError` (`ArithmeticError`): the mass matrix is not positive definite. Read `index` (the failing column) and correct `m`.
 - **Method:** It uses average-acceleration Newmark for `M a + C v + K u = p`.
 - **Example:**
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -597,15 +495,10 @@ print([round(x, 6) for x in out[6:12]])
 ```text
 [0.002494, 0.002494, 0.049875, 0.049875, -0.002494, -0.002494]
 ```
-
-This function also has the form `newmark_mdof_f32`. It rounds the inputs to f32 and calculates in f32.
-
 ### `response_spectrum`
-
 - **In plain words:** Tells you how large a movement a ground record causes in systems of many different periods. Use it to see which systems an earthquake hits hardest.
-- **Call:** `response_spectrum(ag: Sequence[float], dt: float, zeta: float, periods: Sequence[float], out: MutableSequence[float]) -> None`
+- **Call:** `response_spectrum(ag: Sequence[float], dt: float, zeta: float, periods: Sequence[float], out: MutableSequence[float]) -> None` Also `response_spectrum_f32`: it rounds inputs to f32 and calculates in f32.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning and limits |
   | --- | --- | --- | --- |
   | `ag` | `Sequence[float]` | length/time² | the ground acceleration record, for example in m/s². It must not be empty. Every value must be finite. |
@@ -613,13 +506,11 @@ This function also has the form `newmark_mdof_f32`. It rounds the inputs to f32 
   | `zeta` | `float` | none | damping ratio, no unit. It must be finite and 0 or more. |
   | `periods` | `Sequence[float]` | time | the natural periods to check, in the time unit of `dt`. The list must not be empty. Each period must be finite and greater than 0. |
   | `out` | `MutableSequence[float]` | see Result | a list of rows to fill. It needs at least one row for each period. |
-
 - **Result:** None. Period `j` of `out` (3 flat places each) holds `SD, PSV, PSA`: largest displacement, pseudo speed and pseudo acceleration. `out` needs `3*len(periods)` places.
 - **Errors:**
   - `InvalidInputError` (`ValueError`): an input is not valid, `out` is too short, or a period is so small that `omega` is too large. See Inputs.
 - **Method:** For each period it makes a system and takes the largest displacement from `piecewise_peak` under the load `-ag`.
 - **Example:**
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -632,15 +523,10 @@ print(f"SD={out[0]:.6g} PSV={out[1]:.6g} PSA={out[2]:.6g}")
 ```text
 SD=0.000329124 PSV=0.0041359 PSA=0.0519732
 ```
-
-This function also has the form `response_spectrum_f32`. It rounds the inputs to f32 and calculates in f32.
-
 ### `response_spectrum_total`
-
 - **In plain words:** Tells you the largest speed and the largest total acceleration of systems with many different periods under one ground record. Use it when you need these two values and not the displacement.
-- **Call:** `response_spectrum_total(ag: Sequence[float], dt: float, zeta: float, periods: Sequence[float], work: MutableSequence[float], out: MutableSequence[float]) -> None`
+- **Call:** `response_spectrum_total(ag: Sequence[float], dt: float, zeta: float, periods: Sequence[float], work: MutableSequence[float], out: MutableSequence[float]) -> None` Also `response_spectrum_total_f32`: it rounds inputs to f32 and calculates in f32.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning and limits |
   | --- | --- | --- | --- |
   | `ag` | `Sequence[float]` | length/time² | Ground acceleration record, one value for each time step. Not empty. Every value finite. |
@@ -649,13 +535,11 @@ This function also has the form `response_spectrum_f32`. It rounds the inputs to
   | `periods` | `Sequence[float]` | time | Natural periods to check. Not empty. Each period finite and greater than 0. |
   | `work` | `MutableSequence[float]` | none | Scratch list of at least `3*len(ag)` places. |
   | `out` | `MutableSequence[float]` | see Result | List that the function fills. It must be long enough (see Result). Extra places stay as they were. |
-
 - **Result:** None. Period `j` of `out` (2 flat places each) holds `SV, SA`: largest relative speed and largest total (absolute) acceleration. `out` needs `2*len(periods)` places.
 - **Errors:**
   - `InvalidInputError` (`ValueError`): an input is not valid or a list is too short. See Inputs.
 - **Method:** For each period it runs the exact step response under `-ag` and keeps the largest speed and the largest `2*zeta*omega*v + omega²*u`.
 - **Example:**
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -669,15 +553,10 @@ print(f"SV={out[0]:.6g} SA={out[1]:.6g}")
 ```text
 SV=0.00978433 SA=0.0555466
 ```
-
-This function also has the form `response_spectrum_total_f32`. It rounds the inputs to f32 and calculates in f32.
-
 ### `constant_ductility_spectrum`
-
 - **In plain words:** Tells you, for systems of many periods, how strong each one must be to stay under a chosen ductility (a chosen amount of yielding) in one ground record. Use it to compare strength needs between periods.
-- **Call:** `constant_ductility_spectrum(ag: Sequence[float], dt: float, zeta: float, mu: float, hardening: float, periods: Sequence[float], work: MutableSequence[float], out: MutableSequence[float]) -> None`
+- **Call:** `constant_ductility_spectrum(ag: Sequence[float], dt: float, zeta: float, mu: float, hardening: float, periods: Sequence[float], work: MutableSequence[float], out: MutableSequence[float]) -> None` Also `constant_ductility_spectrum_f32`: it rounds inputs to f32 and calculates in f32.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning and limits |
   | --- | --- | --- | --- |
   | `ag` | `Sequence[float]` | length/time² | Ground acceleration record, one value for each time step. Not empty. Every value finite. |
@@ -688,13 +567,11 @@ This function also has the form `response_spectrum_total_f32`. It rounds the inp
   | `periods` | `Sequence[float]` | time | Natural periods to check. Not empty. Each period finite and greater than 0. |
   | `work` | `MutableSequence[float]` | none | Scratch list of at least `4*len(ag)` places. |
   | `out` | `MutableSequence[float]` | see Result | List that the function fills. It must be long enough (see Result). Extra places stay as they were. |
-
 - **Result:** None. Period `j` of `out` (3 flat places each) holds `fy, uy, f0/fy`: yield strength per unit mass, yield displacement and reduction factor. `out` needs `3*len(periods)` places.
 - **Errors:**
   - `InvalidInputError` (`ValueError`): an input is not valid, a list is too short, or the ductility cannot be reached. See Inputs.
 - **Method:** For each period it searches the yield strength at which the bilinear Newmark response reaches the target ductility.
 - **Example:**
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -708,15 +585,10 @@ print([f"{x:.6g}" for x in out])
 ```text
 ['0.0256339', '0.000162328', '1.96891']
 ```
-
-This function also has the form `constant_ductility_spectrum_f32`. It rounds the inputs to f32 and calculates in f32.
-
 ### `ductility_demand`
-
 - **In plain words:** Tells you how far a system that can yield goes past its yield point under a ground record. A result of 1 means it just reaches yield. Use it to check a chosen strength.
-- **Call:** `ductility_demand(sys: Sdof, yield_force: float, hardening: float, dt: float, ag: Sequence[float], work: MutableSequence[float]) -> float`
+- **Call:** `ductility_demand(sys: Sdof, yield_force: float, hardening: float, dt: float, ag: Sequence[float], work: MutableSequence[float]) -> float` Also `ductility_demand_f32`: it rounds inputs to f32 and calculates in f32.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning and limits |
   | --- | --- | --- | --- |
   | `sys` | `Sdof` | none | The system (`Sdof`). Its `omega` must be finite and greater than 0, and its `zeta` finite and 0 or more. |
@@ -725,13 +597,11 @@ This function also has the form `constant_ductility_spectrum_f32`. It rounds the
   | `dt` | `float` | time | Time step. Finite and greater than 0. |
   | `ag` | `Sequence[float]` | length/time² | Ground acceleration record, one value for each time step. Not empty. Every value finite. |
   | `work` | `MutableSequence[float]` | none | Scratch list of at least `4*len(ag)` places. |
-
 - **Result:** Float: peak displacement divided by yield displacement (no unit).
 - **Errors:**
   - `InvalidInputError` (`ValueError`): an input is not valid or `work` is too short. See Inputs.
 - **Method:** It runs `newmark_bilinear` from rest under `-ag` and divides the largest absolute displacement by the yield displacement `yield_force/omega²`.
 - **Example:**
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -745,15 +615,10 @@ print(f"demand={demand:.6g}")
 ```text
 demand=0.205999
 ```
-
-This function also has the form `ductility_demand_f32`. It rounds the inputs to f32 and calculates in f32.
-
 ### `yield_strength_for_ductility`
-
 - **In plain words:** Tells you the yield strength that gives a chosen ductility for one system and one ground record. Use it to size the strength for a given amount of yielding.
-- **Call:** `yield_strength_for_ductility(sys: Sdof, mu: float, hardening: float, dt: float, ag: Sequence[float], work: MutableSequence[float]) -> float`
+- **Call:** `yield_strength_for_ductility(sys: Sdof, mu: float, hardening: float, dt: float, ag: Sequence[float], work: MutableSequence[float]) -> float` Also `yield_strength_for_ductility_f32`: it rounds inputs to f32 and calculates in f32.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning and limits |
   | --- | --- | --- | --- |
   | `sys` | `Sdof` | none | The system (`Sdof`). Its `omega` must be finite and greater than 0, and its `zeta` finite and 0 or more. |
@@ -762,13 +627,11 @@ This function also has the form `ductility_demand_f32`. It rounds the inputs to 
   | `dt` | `float` | time | Time step. Finite and greater than 0. |
   | `ag` | `Sequence[float]` | length/time² | Ground acceleration record, one value for each time step. Not empty. Every value finite. |
   | `work` | `MutableSequence[float]` | none | Scratch list of at least `4*len(ag)` places. |
-
 - **Result:** Float: the yield force per unit mass at which the demand equals `mu`.
 - **Errors:**
   - `InvalidInputError` (`ValueError`): an input is not valid, `work` is too short, or no strength gives the target ductility. See Inputs.
 - **Method:** It scans lower yield strengths from the elastic peak force, then bisects the first crossing of the target ductility.
 - **Example:**
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -782,28 +645,21 @@ print(f"fy={fy:.6g}")
 ```text
 fy=0.0547127
 ```
-
-This function also has the form `yield_strength_for_ductility_f32`. It rounds the inputs to f32 and calculates in f32.
-
 ### `energy_history`
-
 - **In plain words:** Tells you where the energy of a ground record goes in a system, at every time step: motion, damping, spring and total input. Use it to see how much the damping takes.
-- **Call:** `energy_history(sys: Sdof, dt: float, ag: Sequence[float], out: MutableSequence[float]) -> None`
+- **Call:** `energy_history(sys: Sdof, dt: float, ag: Sequence[float], out: MutableSequence[float]) -> None` Also `energy_history_f32`: it rounds inputs to f32 and calculates in f32.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning and limits |
   | --- | --- | --- | --- |
   | `sys` | `Sdof` | none | The system (`Sdof`). Its `omega` must be finite and greater than 0, and its `zeta` finite and 0 or more. |
   | `dt` | `float` | time | Time step. Finite and greater than 0. |
   | `ag` | `Sequence[float]` | length/time² | Ground acceleration record, one value for each time step. Not empty. Every value finite. |
   | `out` | `MutableSequence[float]` | see Result | List that the function fills. It must be long enough (see Result). Extra places stay as they were. |
-
 - **Result:** None. Step `i` of `out` (4 flat places each) holds kinetic, damping, strain and input energy per unit mass at time `i*dt`. `out` needs `4*len(ag)` places.
 - **Errors:**
   - `InvalidInputError` (`ValueError`): an input is not valid or `out` is too short. See Inputs.
 - **Method:** It runs the exact step response under `-ag` and sums the energy terms with the trapezoid rule.
 - **Example:**
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -817,15 +673,10 @@ print([f"{x:.4g}" for x in out[4:8]])
 ```text
 ['1.225e-05', '2.451e-07', '5.478e-08', '2.475e-05']
 ```
-
-This function also has the form `energy_history_f32`. It rounds the inputs to f32 and calculates in f32.
-
 ### `input_energy_spectrum`
-
 - **In plain words:** Tells you the largest input energy that a ground record puts into systems of many periods. Use it to compare how hard a record hits each period.
-- **Call:** `input_energy_spectrum(ag: Sequence[float], dt: float, zeta: float, periods: Sequence[float], out: MutableSequence[float]) -> None`
+- **Call:** `input_energy_spectrum(ag: Sequence[float], dt: float, zeta: float, periods: Sequence[float], out: MutableSequence[float]) -> None` Also `input_energy_spectrum_f32`: it rounds inputs to f32 and calculates in f32.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning and limits |
   | --- | --- | --- | --- |
   | `ag` | `Sequence[float]` | length/time² | Ground acceleration record, one value for each time step. Not empty. Every value finite. |
@@ -833,13 +684,11 @@ This function also has the form `energy_history_f32`. It rounds the inputs to f3
   | `zeta` | `float` | none | Damping ratio. Finite and 0 or more. |
   | `periods` | `Sequence[float]` | time | Natural periods to check. Not empty. Each period finite and greater than 0. |
   | `out` | `MutableSequence[float]` | see Result | List that the function fills. It must be long enough (see Result). Extra places stay as they were. |
-
 - **Result:** None. Period `j` of `out` (2 flat places each) holds the largest input energy and the equivalent speed `sqrt(2*energy)`. `out` needs `2*len(periods)` places.
 - **Errors:**
   - `InvalidInputError` (`ValueError`): an input is not valid or `out` is too short. See Inputs.
 - **Method:** For each period it takes the largest input energy of `energy_history` and its equivalent speed.
 - **Example:**
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -852,28 +701,21 @@ print([f"{x:.4g}" for x in out])
 ```text
 ['4.973e-05', '0.009973']
 ```
-
-This function also has the form `input_energy_spectrum_f32`. It rounds the inputs to f32 and calculates in f32.
-
 ### `rayleigh_coefficients`
-
 - **In plain words:** Tells you the two numbers that make damping from the mass and the stiffness, so that two chosen frequencies get the damping that you want. Use it to set up a damping model for a many-mass system.
-- **Call:** `rayleigh_coefficients(omega_i: float, omega_j: float, zeta_i: float, zeta_j: float) -> tuple[float, float]`
+- **Call:** `rayleigh_coefficients(omega_i: float, omega_j: float, zeta_i: float, zeta_j: float) -> tuple[float, float]` Also `rayleigh_coefficients_f32`: it rounds inputs to f32 and calculates in f32.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning and limits |
   | --- | --- | --- | --- |
   | `omega_i` | `float` | rad/time | two natural frequencies, in radians per unit time. Both must be finite and greater than 0. They must be different. |
   | `omega_j` | `float` | rad/time | two natural frequencies, in radians per unit time. Both must be finite and greater than 0. They must be different. |
   | `zeta_i` | `float` | none | the wanted damping ratios at those frequencies, no unit. Both must be finite and 0 or more. |
   | `zeta_j` | `float` | none | the wanted damping ratios at those frequencies, no unit. Both must be finite and 0 or more. |
-
 - **Result:** Tuple `(a0, a1)`: part of the mass (1/time) and part of the stiffness (time). They can be negative.
 - **Errors:**
   - `InvalidInputError` (`ValueError`): a frequency is not finite or not greater than 0. Or the two frequencies are equal. Or a damping ratio is not finite or is less than 0. Correct the input.
 - **Method:** It solves two equations of the Rayleigh damping formula for the two numbers.
 - **Example:**
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -884,27 +726,20 @@ print(f"a0={a0:.6g} a1={a1:.6g}")
 ```text
 a0=0.8 a1=0.002
 ```
-
-This function also has the form `rayleigh_coefficients_f32`. It rounds the inputs to f32 and calculates in f32.
-
 ### `rayleigh_ratio`
-
 - **In plain words:** Tells you the damping ratio that Rayleigh damping gives at one frequency. Use it to check how the damping changes with frequency.
-- **Call:** `rayleigh_ratio(a0: float, a1: float, omega: float) -> float`
+- **Call:** `rayleigh_ratio(a0: float, a1: float, omega: float) -> float` Also `rayleigh_ratio_f32`: it rounds inputs to f32 and calculates in f32.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning and limits |
   | --- | --- | --- | --- |
   | `a0` | `float` | 1/time | the part of the mass, in 1/time. It must be finite. |
   | `a1` | `float` | time | the part of the stiffness, in time. It must be finite. |
   | `omega` | `float` | rad/time | the frequency, in radians per unit time. It must be finite and greater than 0. |
-
 - **Result:** Float: the damping ratio (no unit).
 - **Errors:**
   - `InvalidInputError` (`ValueError`): `a0` or `a1` is not finite, or `omega` is not finite or not greater than 0. Correct the input.
 - **Method:** It computes `a0` over twice `omega`, plus `a1` times `omega` over 2.
 - **Example:**
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -914,27 +749,20 @@ print(f"{dynamics.rayleigh_ratio(0.5, 0.002, 20.0):.6g}")
 ```text
 0.0325
 ```
-
-This function also has the form `rayleigh_ratio_f32`. It rounds the inputs to f32 and calculates in f32.
-
 ### `zeta_from_decay`
-
 - **In plain words:** Tells you the damping ratio of a system from a measurement of its free shake. Use it when you hit a structure, record how the shaking dies out and want its damping.
-- **Call:** `zeta_from_decay(u_first: float, u_last: float, cycles: int) -> float`
+- **Call:** `zeta_from_decay(u_first: float, u_last: float, cycles: int) -> float` Also `zeta_from_decay_f32`: it rounds inputs to f32 and calculates in f32.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning and limits |
   | --- | --- | --- | --- |
   | `u_first` | `float` | length | a peak at the start, in any unit. It must be finite and greater than 0. |
   | `u_last` | `float` | length | a later peak, in the same unit. It must be greater than 0 and not larger than `u_first`. |
   | `cycles` | `int` | count | the number of full cycles between the two peaks, as a whole number of 1 or more. |
-
 - **Result:** Float: the damping ratio (no unit).
 - **Errors:**
   - `InvalidInputError` (`ValueError`): a peak is not finite or not greater than 0. Or `u_last` is larger than `u_first`. Or `cycles` is 0. Correct the input.
 - **Method:** It takes the logarithmic decrement of the two peaks and converts it to the exact damping ratio.
 - **Example:**
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -944,26 +772,19 @@ print(f"{dynamics.zeta_from_decay(1.0, 0.5, 3):.6g}")
 ```text
 0.0367478
 ```
-
-This function also has the form `zeta_from_decay_f32`. It rounds the inputs to f32 and calculates in f32.
-
 ### `zeta_from_half_power`
-
 - **In plain words:** Tells you the damping ratio of a system from a measured resonance curve. Use it when you shake a structure at many frequencies and read two frequencies from the peak.
-- **Call:** `zeta_from_half_power(f1: float, f2: float) -> float`
+- **Call:** `zeta_from_half_power(f1: float, f2: float) -> float` Also `zeta_from_half_power_f32`: it rounds inputs to f32 and calculates in f32.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning and limits |
   | --- | --- | --- | --- |
   | `f1` | `float` | frequency | the lower frequency, where the shaking is the peak divided by the square root of 2. It must be finite and greater than 0. |
   | `f2` | `float` | frequency | the upper frequency, in the same unit as `f1` (hertz or radians per second). It must be finite and greater than `f1`. |
-
 - **Result:** Float: the damping ratio (no unit).
 - **Errors:**
   - `InvalidInputError` (`ValueError`): a frequency is not finite or not greater than 0, or `f2` is not greater than `f1`. Correct the input.
 - **Method:** It uses the exact relation between the half-power frequencies and the damping ratio.
 - **Example:**
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -973,15 +794,10 @@ print(f"{dynamics.zeta_from_half_power(9.5, 10.5):.6g}")
 ```text
 0.0496904
 ```
-
-This function also has the form `zeta_from_half_power_f32`. It rounds the inputs to f32 and calculates in f32.
-
 ### `rayleigh_damping_matrix`
-
 - **In plain words:** Builds the damping matrix of a many-mass system from the two Rayleigh numbers. Use it with `rayleigh_coefficients`.
-- **Call:** `rayleigh_damping_matrix(a0: float, a1: float, m: Sequence[float], k: Sequence[float], n: int, c: MutableSequence[float]) -> None`
+- **Call:** `rayleigh_damping_matrix(a0: float, a1: float, m: Sequence[float], k: Sequence[float], n: int, c: MutableSequence[float]) -> None` Also `rayleigh_damping_matrix_f32`: it rounds inputs to f32 and calculates in f32.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning and limits |
   | --- | --- | --- | --- |
   | `a0` | `float` | 1/time | Part of the mass. Finite. |
@@ -990,13 +806,11 @@ This function also has the form `zeta_from_half_power_f32`. It rounds the inputs
   | `k` | `Sequence[float]` | force/length | Stiffness matrix, `n` by `n`, flat, row by row. Finite and symmetric. |
   | `n` | `int` | count | Number of masses (the order of the matrices). 1 or more. |
   | `c` | `MutableSequence[float]` | force·time/length | List of `n*n` places that the function fills. |
-
 - **Result:** None. The function fills `c` (`n*n` flat places): the damping matrix `a0*M + a1*K`.
 - **Errors:**
   - `InvalidInputError` (`ValueError`): an input is not valid or a list is too short. See Inputs.
 - **Method:** It computes `a0*m + a1*k` for each entry.
 - **Example:**
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -1010,15 +824,10 @@ print([round(x, 6) for x in c])
 ```text
 [0.12, -0.01, -0.01, 0.12]
 ```
-
-This function also has the form `rayleigh_damping_matrix_f32`. It rounds the inputs to f32 and calculates in f32.
-
 ### `modal_damping_matrix`
-
 - **In plain words:** Builds the damping matrix of a many-mass system from a damping ratio for each mode. Use it when you want a different damping for each mode.
-- **Call:** `modal_damping_matrix(m: Sequence[float], phi: Sequence[float], omega2: Sequence[float], zeta: Sequence[float], n: int, work: MutableSequence[float], c: MutableSequence[float]) -> None`
+- **Call:** `modal_damping_matrix(m: Sequence[float], phi: Sequence[float], omega2: Sequence[float], zeta: Sequence[float], n: int, work: MutableSequence[float], c: MutableSequence[float]) -> None` Also `modal_damping_matrix_f32`: it rounds inputs to f32 and calculates in f32.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning and limits |
   | --- | --- | --- | --- |
   | `m` | `Sequence[float]` | mass | Mass matrix, `n` by `n`, flat, row by row. Finite and symmetric. |
@@ -1028,13 +837,11 @@ This function also has the form `rayleigh_damping_matrix_f32`. It rounds the inp
   | `n` | `int` | count | Number of masses (the order of the matrices). 1 or more. |
   | `work` | `MutableSequence[float]` | none | Scratch list of at least `n*n` places. |
   | `c` | `MutableSequence[float]` | force·time/length | List of `n*n` places that the function fills. |
-
 - **Result:** None. The function fills `c` (`n*n` flat places): the damping matrix.
 - **Errors:**
   - `InvalidInputError` (`ValueError`): an input is not valid or a list is too short. See Inputs.
 - **Method:** It computes `M·Phi·diag(2·zeta·omega)·Phiᵀ·M` and makes it symmetric.
 - **Example:**
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -1052,15 +859,10 @@ print([round(x, 6) for x in c])
 ```text
 [0.136603, -0.036603, -0.036603, 0.136603]
 ```
-
-This function also has the form `modal_damping_matrix_f32`. It rounds the inputs to f32 and calculates in f32.
-
 ### `modal_damping_ratios`
-
 - **In plain words:** Tells you the damping ratio that a damping matrix gives to each mode. Use it to check a damping matrix.
-- **Call:** `modal_damping_ratios(c: Sequence[float], phi: Sequence[float], omega2: Sequence[float], n: int, zeta: MutableSequence[float]) -> None`
+- **Call:** `modal_damping_ratios(c: Sequence[float], phi: Sequence[float], omega2: Sequence[float], n: int, zeta: MutableSequence[float]) -> None` Also `modal_damping_ratios_f32`: it rounds inputs to f32 and calculates in f32.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning and limits |
   | --- | --- | --- | --- |
   | `c` | `Sequence[float]` | force·time/length | Damping matrix, `n` by `n`, flat. Finite. |
@@ -1068,13 +870,11 @@ This function also has the form `modal_damping_matrix_f32`. It rounds the inputs
   | `omega2` | `Sequence[float]` | (rad/time)² | Squares of the natural frequencies. Each finite and greater than 0. |
   | `n` | `int` | count | Number of masses (the order of the matrices). 1 or more. |
   | `zeta` | `MutableSequence[float]` | none | List of `n` places that the function fills. |
-
 - **Result:** None. The function fills `zeta` (`n` places): the damping ratio of each mode.
 - **Errors:**
   - `InvalidInputError` (`ValueError`): an input is not valid or a list is too short. See Inputs.
 - **Method:** For mode `j` it computes `phi_jᵀ·C·phi_j / (2·omega_j)`.
 - **Example:**
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -1091,25 +891,18 @@ print([round(x, 6) for x in zeta])
 ```text
 [0.1, 0.057735]
 ```
-
-This function also has the form `modal_damping_ratios_f32`. It rounds the inputs to f32 and calculates in f32.
-
 ### `modes_work_len`
-
 - **In plain words:** Tells you how much work memory `modes` needs. Use it to make the work list the right size before you call `modes`.
-- **Call:** `modes_work_len(n: int) -> int`
+- **Call:** `modes_work_len(n: int) -> int` Also `modes_work_len_f32`: it rounds inputs to f32 and calculates in f32.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning and limits |
   | --- | --- | --- | --- |
   | `n` | `int` | count | the number of masses (the order of the matrices). It must be 1 or more, and the result must fit in a `usize`. |
-
 - **Result:** Int: the length of the `work` list for `modes` (`3*n*n`).
 - **Errors:**
   - none: This function does not fail for a normal `n`. For a very large `n`, `modes` rejects the answer.
 - **Method:** It multiplies 3 by `n` by `n`.
 - **Example:**
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -1119,15 +912,10 @@ print(dynamics.modes_work_len(2))
 ```text
 12
 ```
-
-This function also has the form `modes_work_len_f32`. It rounds the inputs to f32 and calculates in f32.
-
 ### `modes`
-
 - **In plain words:** Tells you the natural frequencies and the shake patterns of a system with many masses. Use it when you have a mass matrix and a stiffness matrix and you want to know how the system shakes by itself.
-- **Call:** `modes(k: Sequence[float], m: Sequence[float], n: int, omega2: MutableSequence[float], phi: MutableSequence[float], work: MutableSequence[float]) -> None`
+- **Call:** `modes(k: Sequence[float], m: Sequence[float], n: int, omega2: MutableSequence[float], phi: MutableSequence[float], work: MutableSequence[float]) -> None` Also `modes_f32`: it rounds inputs to f32 and calculates in f32.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning and limits |
   | --- | --- | --- | --- |
   | `k` | `Sequence[float]` | force/length | the stiffness matrix, `n` by `n`, row by row, force per length. It must be symmetric and finite. |
@@ -1136,7 +924,6 @@ This function also has the form `modes_work_len_f32`. It rounds the inputs to f3
   | `omega2` | `MutableSequence[float]` | (rad/time)² | List of `n` places that the function fills. |
   | `phi` | `MutableSequence[float]` | none | List of `n*n` places that the function fills. |
   | `work` | `MutableSequence[float]` | none | Scratch list of at least `modes_work_len(n)` places. |
-
 - **Result:** None. The function fills `omega2` (smallest first) and `phi` (mass-normalized). Take the square root of `omega2` to get `omega`.
 - **Errors:**
   - `InvalidInputError` (`ValueError`): `n` is 0 or too large, a list is too short, or a matrix is not finite or not symmetric.
@@ -1144,7 +931,6 @@ This function also has the form `modes_work_len_f32`. It rounds the inputs to f3
   - `NotConvergedError` (`ArithmeticError`): the method did not settle in 30 sweeps. Read `found` (the sweep count) and check the matrices.
 - **Method:** It splits `m` with a Cholesky split and then finds the modes with the cyclic Jacobi method.
 - **Example:**
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -1158,28 +944,21 @@ print([round(x, 6) for x in omega2])
 ```text
 [1.0, 3.0]
 ```
-
-This function also has the form `modes_f32`. It rounds the inputs to f32 and calculates in f32.
-
 ### `participation`
-
 - **In plain words:** Tells you how strongly one mode takes part in a ground movement, and how much mass that mode moves. Use it to see which modes matter for an earthquake.
-- **Call:** `participation(m: Sequence[float], n: int, phi: Sequence[float], iota: Sequence[float]) -> tuple[float, float]`
+- **Call:** `participation(m: Sequence[float], n: int, phi: Sequence[float], iota: Sequence[float]) -> tuple[float, float]` Also `participation_f32`: it rounds inputs to f32 and calculates in f32.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning and limits |
   | --- | --- | --- | --- |
   | `m` | `Sequence[float]` | mass | Mass matrix, `n` by `n`, flat. All entries finite. |
   | `n` | `int` | count | the number of masses. It must be 1 or more. |
   | `phi` | `Sequence[float]` | none | One mode shape of `n` finite values. |
   | `iota` | `Sequence[float]` | none | Influence vector of `n` finite values (1 for each mass that moves with the ground). |
-
 - **Result:** Tuple `(gamma, m_eff)`: participation factor and effective modal mass (mass units).
 - **Errors:**
   - `InvalidInputError` (`ValueError`): `n` is 0. Or a list is too short or has a value that is not finite. Or the modal mass of `phi` is not greater than 0. Correct the input.
 - **Method:** It divides `phi` times `m` times `iota` by `phi` times `m` times `phi`.
 - **Example:**
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -1194,15 +973,10 @@ print(f"gamma={gamma:.6g} m_eff={m_eff:.6g}")
 ```text
 gamma=1.41421 m_eff=2
 ```
-
-This function also has the form `participation_f32`. It rounds the inputs to f32 and calculates in f32.
-
 ### `modal_time_history`
-
 - **In plain words:** Tells you the displacement of one point of a many-mass system at every time step of a ground record, by adding the response of each mode. Use it when you already have the modes.
-- **Call:** `modal_time_history(basis: ModalBasis, zeta: float, ag: Sequence[float], dt: float, dof: int, work: MutableSequence[float], out: MutableSequence[float]) -> None`
+- **Call:** `modal_time_history(basis: ModalBasis, zeta: float, ag: Sequence[float], dt: float, dof: int, work: MutableSequence[float], out: MutableSequence[float]) -> None` Also `modal_time_history_f32`: it rounds inputs to f32 and calculates in f32.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning and limits |
   | --- | --- | --- | --- |
   | `basis` | `ModalBasis` | none | The modal data (`ModalBasis`). |
@@ -1212,13 +986,11 @@ This function also has the form `participation_f32`. It rounds the inputs to f32
   | `dof` | `int` | index | Degree of freedom to read, from 0 to `n-1`. |
   | `work` | `MutableSequence[float]` | none | Scratch list of at least `3*len(ag)` places. |
   | `out` | `MutableSequence[float]` | length | List of at least `len(ag)` places that the function fills. |
-
 - **Result:** None. The function fills `out` (`len(ag)` places): the displacement of degree of freedom `dof` at each time step.
 - **Errors:**
   - `InvalidInputError` (`ValueError`): an input is not valid or a list is too short. See Inputs.
 - **Method:** It adds the exact step response of each mode under `-ag`, each times its mode shape at `dof` and its participation factor.
 - **Example:**
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -1241,15 +1013,10 @@ print([f"{x:.4g}" for x in out[:4]])
 ```text
 ['0', '-1.666e-05', '-9.994e-05', '-0.0001831']
 ```
-
-This function also has the form `modal_time_history_f32`. It rounds the inputs to f32 and calculates in f32.
-
 ### `modal_force_frf`
-
 - **In plain words:** Tells you the steady shake of each mass when a force goes up and down at one frequency. The answer is a complex number for each mass. Use it to see how a many-mass system answers at one frequency.
-- **Call:** `modal_force_frf(omega2: Sequence[float], phi: Sequence[float], n: int, zeta: float, force: Sequence[float], w: float, out: MutableSequence[float]) -> None`
+- **Call:** `modal_force_frf(omega2: Sequence[float], phi: Sequence[float], n: int, zeta: float, force: Sequence[float], w: float, out: MutableSequence[float]) -> None` Also `modal_force_frf_f32`: it rounds inputs to f32 and calculates in f32.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning and limits |
   | --- | --- | --- | --- |
   | `omega2` | `Sequence[float]` | (rad/time)² | Squares of the natural frequencies. Each finite and greater than 0. |
@@ -1259,13 +1026,11 @@ This function also has the form `modal_time_history_f32`. It rounds the inputs t
   | `force` | `Sequence[float]` | force | Load vector, one value for each mass. Finite. |
   | `w` | `float` | rad/time | Frequency of the load. Finite and 0 or more. With `zeta` 0 it must not equal a natural frequency. |
   | `out` | `MutableSequence[float]` | length per unit force | List of at least `2*n` places that the function fills. |
-
 - **Result:** None. The function fills `out` (`2*n` places): the real and imaginary part of the displacement of each mass, in pairs.
 - **Errors:**
   - `InvalidInputError` (`ValueError`): an input is not valid, a list is too short, or `zeta` is 0 and `w` equals a natural frequency. See Inputs.
 - **Method:** It adds the response of each mode, `1/(omega² - w² + i·2·zeta·omega·w)`, times its mode shape.
 - **Example:**
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -1281,28 +1046,21 @@ print([f"{x:.4g}" for x in out])
 ```text
 ['0.8454', '-0.04997', '0.4821', '-0.03853']
 ```
-
-This function also has the form `modal_force_frf_f32`. It rounds the inputs to f32 and calculates in f32.
-
 ### `modal_ground_frf`
-
 - **In plain words:** Tells you the steady shake of each mass when the ground goes up and down at one frequency. The answer is a complex number for each mass. Use it to see how a many-mass system answers to ground shaking.
-- **Call:** `modal_ground_frf(basis: ModalBasis, zeta: float, w: float, out: MutableSequence[float]) -> None`
+- **Call:** `modal_ground_frf(basis: ModalBasis, zeta: float, w: float, out: MutableSequence[float]) -> None` Also `modal_ground_frf_f32`: it rounds inputs to f32 and calculates in f32.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning and limits |
   | --- | --- | --- | --- |
   | `basis` | `ModalBasis` | none | The modal data (`ModalBasis`). |
   | `zeta` | `float` | none | Damping ratio. Finite and 0 or more. |
   | `w` | `float` | rad/time | Frequency of the ground movement. Finite and 0 or more. With `zeta` 0 it must not equal a natural frequency. |
   | `out` | `MutableSequence[float]` | length per unit acceleration | List of at least `2*n` places that the function fills. |
-
 - **Result:** None. The function fills `out` (`2*n` places): the real and imaginary part of the displacement of each mass, in pairs.
 - **Errors:**
   - `InvalidInputError` (`ValueError`): an input is not valid, a list is too short, or `zeta` is 0 and `w` equals a natural frequency. See Inputs.
 - **Method:** It adds `-phi·gamma/(omega² - w² + i·2·zeta·omega·w)` for each mode.
 - **Example:**
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -1323,25 +1081,18 @@ print([f"{x:.4g}" for x in out])
 ```text
 ['-1.327', '0.0885', '-1.327', '0.0885']
 ```
-
-This function also has the form `modal_ground_frf_f32`. It rounds the inputs to f32 and calculates in f32.
-
 ### `srss`
-
 - **In plain words:** Adds the largest values of several modes into one value, when the mode frequencies are far from each other. Use it for a quick combination of peak modal results.
-- **Call:** `srss(r: Sequence[float]) -> float`
+- **Call:** `srss(r: Sequence[float]) -> float` Also `srss_f32`: it rounds inputs to f32 and calculates in f32.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning and limits |
   | --- | --- | --- | --- |
   | `r` | `Sequence[float]` | any, one unit | Peak value of each mode. Not empty. Every value finite. A value can be negative. |
-
 - **Result:** Float: the combined value, in the unit of `r`. 0 or more.
 - **Errors:**
   - `InvalidInputError` (`ValueError`): `r` is empty or has a value that is not finite. Correct the input.
 - **Method:** It takes the square root of the sum of the squares, and it scales first so that large and small values do not overflow.
 - **Example:**
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -1351,26 +1102,19 @@ print(f"{dynamics.srss([3.0, 4.0]):.6g}")
 ```text
 5
 ```
-
-This function also has the form `srss_f32`. It rounds the inputs to f32 and calculates in f32.
-
 ### `cqc_correlation`
-
 - **In plain words:** Tells you how strongly two modes work together. Use it to see if two modes are close enough that SRSS is not good.
-- **Call:** `cqc_correlation(beta: float, zeta: float) -> float`
+- **Call:** `cqc_correlation(beta: float, zeta: float) -> float` Also `cqc_correlation_f32`: it rounds inputs to f32 and calculates in f32.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning and limits |
   | --- | --- | --- | --- |
   | `beta` | `float` | none | Frequency of one mode divided by the frequency of the other. Finite and greater than 0. |
   | `zeta` | `float` | none | Damping ratio of both modes. Finite and greater than 0. |
-
 - **Result:** Float: the correlation, from 0 to 1 (1 when `beta` is 1).
 - **Errors:**
   - `InvalidInputError` (`ValueError`): `beta` or `zeta` is not finite or not greater than 0. Correct the input.
 - **Method:** It uses the closed-form CQC formula for equal damping.
 - **Example:**
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -1380,27 +1124,20 @@ print(f"{dynamics.cqc_correlation(1.0, 0.05):.6g} {dynamics.cqc_correlation(2.0,
 ```text
 1 0.0184865
 ```
-
-This function also has the form `cqc_correlation_f32`. It rounds the inputs to f32 and calculates in f32.
-
 ### `cqc`
-
 - **In plain words:** Adds the largest values of several modes into one value, also when some mode frequencies are close. Use it when SRSS can be wrong because modes are near each other.
-- **Call:** `cqc(r: Sequence[float], omega: Sequence[float], zeta: float) -> float`
+- **Call:** `cqc(r: Sequence[float], omega: Sequence[float], zeta: float) -> float` Also `cqc_f32`: it rounds inputs to f32 and calculates in f32.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning and limits |
   | --- | --- | --- | --- |
   | `r` | `Sequence[float]` | any, one unit | Peak value of each mode. Not empty. Every value finite. |
   | `omega` | `Sequence[float]` | rad/time | Natural frequency of each mode, same order and length as `r`. Each finite and greater than 0. Give `omega`, not `omega²`. |
   | `zeta` | `float` | none | One damping ratio for all modes. Finite and greater than 0. |
-
 - **Result:** Float: the combined value, in the unit of `r`. 0 or more.
 - **Errors:**
   - `InvalidInputError` (`ValueError`): `r` is empty or has a value that is not finite. Or `omega` has another length than `r`, or a value that is not finite or not greater than 0. Or `zeta` is not finite or not greater than 0. Correct the input.
 - **Method:** It sums the products of the peaks and the correlations of all pairs of modes, and then takes the square root.
 - **Example:**
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -1410,8 +1147,6 @@ print(f"{dynamics.cqc([3.0, 4.0], [10.0, 10.5], 0.05):.6g}")
 ```text
 6.66175
 ```
-
-This function also has the form `cqc_f32`. It rounds the inputs to f32 and calculates in f32.
 
 ## Errors
 
