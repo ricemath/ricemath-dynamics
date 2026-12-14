@@ -8,3 +8,4 @@ Started the full gate and pure-Go test suite. Repository-only paths now go throu
 Pure-Go tests passed with repository checks required. Added regression coverage for missing paths and for the gate rejecting changed fixture copies while naming both files.
 The focused regression tests passed in 0.111 seconds. Staticcheck needs a writable cache here; rerunning it with a cache under target/. Helpers now locate go.mod upward for both Go package directories.
 The standalone archive check hit invalid tar output from git archive; investigating the local Git command before changing the gate. The full gate is still running its Rust checks.
+The local Git shim corrupts binary archive output; /usr/bin/git produces a valid archive. Retesting standalone with system Git. Reworked regression subprocesses and temporary-file writes to meet gosec without lint exceptions.
