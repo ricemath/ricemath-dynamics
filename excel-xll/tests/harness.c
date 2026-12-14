@@ -1,17 +1,15 @@
 /* Given the XLL, when opened and called, then registration and C result bits agree. */
 #include <stdio.h>
 #include <string.h>
-#include <windows.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
+#include "xll_abi.h"
 #include <minwindef.h>
 #include <winnt.h>
 #include <libloaderapi.h>
 #include <errhandlingapi.h>
 #include <stringapiset.h>
 #include <winnls.h>
-#include "xll_abi.h"
 #include "ricemath_dynamics.h"
 static unsigned registrations[4];
 static int failures;
