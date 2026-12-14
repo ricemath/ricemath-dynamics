@@ -14,7 +14,11 @@ from .test_replay import require
 PACKAGE = Path(__file__).resolve().parents[1]
 DESCRIPTION_LIMIT = 120
 README = (PACKAGE / "README.md").read_text(encoding="utf-8")
-EXAMPLE = re.compile(r"^```python\n((?:(?!```).*\n)*)```\n\n```text\n((?:(?!```).*\n)*)```$", re.MULTILINE)
+MIN_EXAMPLES = 40
+MIN_FUNCTIONS = 38
+MIN_KEYWORDS = 5
+BODY = r"((?:(?!```).*\n)*)"
+EXAMPLE = re.compile(rf"^```python\n{BODY}```\n\n```text\n{BODY}```$", re.MULTILINE)
 STUB = (PACKAGE / "pyrmathdynamics" / "__init__.pyi").read_text(encoding="utf-8")
 
 
@@ -36,7 +40,7 @@ def run_example(code: str) -> str:
 def test_every_example_prints_the_documented_output() -> None:
     """Given the README, when each python block runs, then stdout equals the text block after it."""
     examples = EXAMPLE.findall(README)
-    require(len(examples) >= 40, f"Too few examples: {len(examples)}")
+    require(len(examples) >= MIN_EXAMPLES, f"Too few examples: {len(examples)}")
     for code, expected in examples:
         output = run_example(code)
         require(output == expected, f"Example output differs: {output!r} for {code!r}")
@@ -65,7 +69,7 @@ def test_each_public_function_has_a_full_section() -> None:
     """Given the stubs, when compared with the README, then each function has all its parts."""
     tree = ast.parse(STUB)
     names = [n.name for n in tree.body if isinstance(n, ast.FunctionDef)]
-    require(len(names) >= 38, f"Too few functions: {len(names)}")
+    require(len(names) >= MIN_FUNCTIONS, f"Too few functions: {len(names)}")
     parts = ("In plain words:", "Call:", "Inputs:", "Result:", "Errors:", "Method:", "Example:")
     for name in names:
         match = re.search(rf"^### `{name}`\n(.*?)(?=^### |^## )", README, re.MULTILINE | re.DOTALL)
@@ -85,7 +89,7 @@ def test_project_metadata() -> None:
     require(len(project["description"]) <= DESCRIPTION_LIMIT, "Description is too long")
     keys = {"Homepage", "Documentation", "Repository", "Issues", "Changelog"}
     require(keys <= project["urls"].keys(), f"Missing links: {keys - project['urls'].keys()}")
-    require(len(project["keywords"]) >= 5, "Too few keywords")
+    require(len(project["keywords"]) >= MIN_KEYWORDS, "Too few keywords")
     require(
         not any(c.startswith("License ::") for c in project["classifiers"]),
         "A licence classifier occurs with a licence expression",
