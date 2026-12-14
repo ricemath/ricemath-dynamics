@@ -103,7 +103,7 @@ def fmt_in(kinds: str, args: list[str], *, f32: bool) -> list[str]:
             parts.append(f"(uint32_t)in[{slot}]")
             slot += 1
         else:
-            parts.append(f"({cast})in[{slot}]")
+            parts.append(f"({cast})in[{slot}]" if f32 else f"in[{slot}]")
             slot += 1
         del a
     return parts
@@ -130,10 +130,10 @@ def adapter(e: dict[str, Any], *, f32: bool) -> str:
     fn = PREFIX + e["name"] + ("_f32" if f32 else "")
     if out_kind == "struct":
         s = "rm_dynamics_sdof_f32" if f32 else "rm_dynamics_sdof"
-        body.append(f"    {s} res;")
+        body.append(f"    {s} res = {{0}};")
         arg = "&res"
     else:
-        body.append(f"    {typ} res[{n_out}];")
+        body.append(f"    {typ} res[{n_out}] = {{0}};")
         arg = "res"
     body.append(f"    const int32_t status = {fn}({', '.join([*call, arg, 'detail'])});")
     if out_kind == "struct":
@@ -201,8 +201,8 @@ def wrapper(e: dict[str, Any], copy: str) -> str:
             f"%   out = ricemath.dynamics.{n}({args})",
             "%",
             f"%   Inputs: {args}. Real double or single arrays; scalars are broadcast. A struct",
-            "%   input has the fields omega and zeta. Use one consistent unit system; angles are in",
-            "%   radians. A single input calls the single precision export and gives single.",
+            "%   input has the fields omega and zeta. Use one consistent unit system; angles are",
+            "%   in radians. A single input calls the single precision export and gives single.",
             f"%   Output: {outdoc}.",
             "%   Errors: ricemath:dynamics:<kind name> with the detail text of the C library.",
             "%",

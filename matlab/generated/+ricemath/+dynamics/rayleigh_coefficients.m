@@ -3,8 +3,8 @@ function out = rayleigh_coefficients(omega_i, omega_j, zeta_i, zeta_j)
 %   out = ricemath.dynamics.rayleigh_coefficients(omega_i, omega_j, zeta_i, zeta_j)
 %
 %   Inputs: omega_i, omega_j, zeta_i, zeta_j. Real double or single arrays; scalars are broadcast. A struct
-%   input has the fields omega and zeta. Use one consistent unit system; angles are in
-%   radians. A single input calls the single precision export and gives single.
+%   input has the fields omega and zeta. Use one consistent unit system; angles are
+%   in radians. A single input calls the single precision export and gives single.
 %   Output: 2 values per element, as the last dimension.
 %   Errors: ricemath:dynamics:<kind name> with the detail text of the C library.
 %
