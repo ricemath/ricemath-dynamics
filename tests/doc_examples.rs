@@ -7,8 +7,8 @@
 mod common;
 
 use common::Case;
+use core::cell::RefCell;
 use ricemath_dynamics::{Error, Float, Sdof};
-use std::cell::RefCell;
 
 const README: &str = include_str!("../README.md");
 
@@ -92,6 +92,19 @@ macro_rules! program_example {
     };
 }
 
+/// A test for a README example that is a whole program with `fn main` that returns nothing.
+macro_rules! plain_program_example {
+    ($index:expr, $name:ident, $($code:tt)*) => {
+        #[test]
+        fn $name() {
+            check_example($index, stringify!($($code)*), || {
+                $($code)*
+                main();
+            });
+        }
+    };
+}
+
 #[rustfmt::skip]
 program_example!(0, readme_quick1,
 use ricemath_dynamics::{Error, Sdof, free_response};
@@ -105,15 +118,14 @@ fn main() -> Result<(), Error<f64>> {
 );
 
 #[rustfmt::skip]
-program_example!(1, readme_quick2,
-use ricemath_dynamics::{Error, Sdof};
+plain_program_example!(1, readme_quick2,
+use ricemath_dynamics::Sdof;
 
-fn main() -> Result<(), Error<f64>> {
+fn main() {
     match Sdof::new(-1.0_f64, 0.05) {
         Ok(sys) => println!("omega = {}", sys.omega),
         Err(error) => println!("Error: {}", error),
     }
-    Ok(())
 }
 );
 

@@ -67,14 +67,13 @@ This program gives an input that is not valid.
 The error says which input is wrong and why.
 
 ```rust
-use ricemath_dynamics::{Error, Sdof};
+use ricemath_dynamics::Sdof;
 
-fn main() -> Result<(), Error<f64>> {
+fn main() {
     match Sdof::new(-1.0_f64, 0.05) {
         Ok(sys) => println!("omega = {}", sys.omega),
         Err(error) => println!("Error: {}", error),
     }
-    Ok(())
 }
 ```
 
