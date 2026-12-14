@@ -179,7 +179,7 @@ Ok::<(), Error<f64>>(())
 );
 
 #[rustfmt::skip]
-body_example!(8, readme_harmonic_response,
+body_example!(11, readme_harmonic_response,
 use ricemath_dynamics::{Error, harmonic_response};
 let [rd, phase, rv, ra, tr] = harmonic_response(0.05_f64, 0.9)?;
 println!("{:.4} {:.4} {:.4} {:.4} {:.4}", rd, phase, rv, ra, tr);
@@ -187,7 +187,7 @@ Ok::<(), Error<f64>>(())
 );
 
 #[rustfmt::skip]
-body_example!(9, readme_resonance_peak,
+body_example!(12, readme_resonance_peak,
 use ricemath_dynamics::{Error, resonance_peak};
 let [ratio, factor] = resonance_peak(0.05_f64)?;
 println!("{:.4} {:.4}", ratio, factor);
@@ -195,7 +195,7 @@ Ok::<(), Error<f64>>(())
 );
 
 #[rustfmt::skip]
-body_example!(10, readme_step_response,
+body_example!(8, readme_step_response,
 use ricemath_dynamics::{Error, Sdof, step_response};
 let sys = Sdof::new(10.0_f64, 0.05)?;
 let [u, v] = step_response(&sys, 0.5)?;
@@ -204,7 +204,7 @@ Ok::<(), Error<f64>>(())
 );
 
 #[rustfmt::skip]
-body_example!(11, readme_rectangular_pulse_response,
+body_example!(9, readme_rectangular_pulse_response,
 use ricemath_dynamics::{Error, Sdof, rectangular_pulse_response};
 let sys = Sdof::new(10.0_f64, 0.05)?;
 let [u, v] = rectangular_pulse_response(&sys, 0.2, 0.5)?;
@@ -213,7 +213,7 @@ Ok::<(), Error<f64>>(())
 );
 
 #[rustfmt::skip]
-body_example!(12, readme_ramp_step_response,
+body_example!(10, readme_ramp_step_response,
 use ricemath_dynamics::{Error, Sdof, ramp_step_response};
 let sys = Sdof::new(10.0_f64, 0.05)?;
 let [u, v] = ramp_step_response(&sys, 0.3, 0.5)?;
@@ -222,7 +222,7 @@ Ok::<(), Error<f64>>(())
 );
 
 #[rustfmt::skip]
-body_example!(13, readme_newmark,
+body_example!(15, readme_newmark,
 use ricemath_dynamics::{Error, Sdof, newmark};
 let sys = Sdof::new(10.0_f64, 0.05)?;
 let p = [0.0_f64, 1.0, 2.0, 1.0, 0.0];
@@ -235,7 +235,7 @@ Ok::<(), Error<f64>>(())
 );
 
 #[rustfmt::skip]
-body_example!(14, readme_central_difference,
+body_example!(16, readme_central_difference,
 use ricemath_dynamics::{Error, Sdof, central_difference};
 let sys = Sdof::new(10.0_f64, 0.05)?;
 let p = [0.0_f64, 1.0, 2.0, 1.0, 0.0];
@@ -248,7 +248,7 @@ Ok::<(), Error<f64>>(())
 );
 
 #[rustfmt::skip]
-body_example!(15, readme_piecewise_exact,
+body_example!(13, readme_piecewise_exact,
 use ricemath_dynamics::{Error, Sdof, piecewise_exact};
 let sys = Sdof::new(10.0_f64, 0.05)?;
 let p = [0.0_f64, 1.0, 2.0, 1.0, 0.0];
@@ -261,7 +261,7 @@ Ok::<(), Error<f64>>(())
 );
 
 #[rustfmt::skip]
-body_example!(16, readme_piecewise_peak,
+body_example!(14, readme_piecewise_peak,
 use ricemath_dynamics::{Error, Sdof, piecewise_peak};
 let sys = Sdof::new(10.0_f64, 0.05)?;
 let p = [0.0_f64, 1.0, 2.0, 1.0, 0.0];
