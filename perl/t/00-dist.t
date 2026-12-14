@@ -88,9 +88,11 @@ like(
     qr{fastapi[.]metacpan[.]org/v1/release/Math-RiceMath-Dynamics-}x,
     'publish checks MetaCPAN for duplicates'
 );
-my $publish_if = qr/^\s*if: github[.]event_name == 'push'/x;
-$publish_if .= qr/.* startsWith\(github[.]ref, 'refs\/tags\/v'\)/x;
-$publish_if .= qr/.* startsWith\(github[.]ref, 'refs\/tags\/perl-v'\)/xs;
+my $publish_if = qr{
+    ^\s*if:\s*github[.]event_name\s*==\s*'push'\s*&&\s*
+    \(startsWith\(github[.]ref,\s*'refs/tags/v'\)\s*\|\|\s*
+    startsWith\(github[.]ref,\s*'refs/tags/perl-v'\)\)\s*$
+}xm;
 like(
     $workflow,
     $publish_if,
