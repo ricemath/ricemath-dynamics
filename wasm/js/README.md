@@ -585,11 +585,11 @@ console.log(JSON.stringify(Array.from(m.f64.modes(2, [2, -1, -1, 2], [1, 0, 0, 1
 - **Example:**
 
 ```js
-console.log(JSON.stringify(m.f64.participation(2, [1, 0, 0, 1], [1, 0, 0, 1], [1, 1])));
+console.log(JSON.stringify(m.f64.participation(2, [1, 0, 0, 1], [1, 0], [1, 1])));
 ```
 
 ```text
-ERR console.log(JSON.stringify(m.f64.participation(2, [1, 0, 0, 1], [1, 0, 0, 1], [1, 1]))); bad_call: too many values
+{"gamma":1,"mEff":1}
 ```
 
 - **Method:** It divides `phi` times `m` times `iota` by `phi` times `m` times `phi`.
