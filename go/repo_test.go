@@ -68,3 +68,45 @@ func TestRepositoryMissingPaths(t *testing.T) {
 		}
 	}
 }
+
+// Given fixture copies, when the gate compares them, then a changed copy fails with both paths.
+func TestGateFixtureCopies(t *testing.T) {
+	gate := string(repoFile(t, "tools/gate.sh"))
+	_, after, ok := strings.Cut(gate, "for copy in go/testdata/fixtures/*; do\n")
+	if !ok {
+		t.Fatal("missing fixture copy check")
+	}
+	body, _, ok := strings.Cut(after, "\ndone\n")
+	if !ok {
+		t.Fatal("unterminated fixture copy check")
+	}
+	check := "fail() { printf '%s\\n' \"$*\" >&2; exit 1; }\nfor copy in go/testdata/fixtures/*; do\n" + body + "\ndone\n"
+	dir := t.TempDir()
+	original, copyPath := "tests/fixtures/records.tsv", "go/testdata/fixtures/records.tsv"
+	data, err := os.ReadFile("testdata/fixtures/records.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, rel := range []string{original, copyPath} {
+		path := filepath.Join(dir, filepath.FromSlash(rel))
+		if err := os.MkdirAll(filepath.Dir(path), 0o750); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, data, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, changed := range []bool{false, true} {
+		if changed {
+			if err := os.WriteFile(filepath.Join(dir, filepath.FromSlash(copyPath)), data[:len(data)-1], 0o600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		cmd := exec.Command("bash", "-c", check)
+		cmd.Dir = dir
+		out, err := cmd.CombinedOutput()
+		if (err != nil) != changed || (changed && (!strings.Contains(string(out), original) || !strings.Contains(string(out), copyPath))) {
+			t.Fatalf("changed=%t: %v\n%s", changed, err, out)
+		}
+	}
+}
