@@ -1187,3 +1187,369 @@ running 4 tests
 test result_is_linear_in_the_record ... ok
 test peak_is_below_the_sum_of_modal_peaks ... ok
 test one_mode_is_the_scaled_sdof_history ... ok
+test replay_all_rows ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/modes.rs (target/debug/build/ricemath-dynamics/e1896e36dd2b427b/out/modes-e1896e36dd2b427b)
+
+running 4 tests
+test diagonal_sorted_and_equal_modes_keep_order ... ok
+test input_errors_and_indefinite_mass ... ok
+test validation_order_and_scalar_output_tails ... ok
+test replay_modes_and_shear_building_identities ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/mutants_1_modes_free.rs (target/debug/build/ricemath-dynamics/13eb4b116c1ffa5d/out/mutants_1_modes_free-13eb4b116c1ffa5d)
+
+running 7 tests
+test equality_at_positive_and_negative_yield_keeps_the_elastic_state ... ok
+test overdamped_fast_eigenmotion_at_the_series_boundary ... ok
+test overflow_is_an_error_even_when_displacement_and_velocity_are_finite ... ok
+test dense_mass_preserves_eigen_equations_and_mass_orthogonality ... ok
+test scalar_stiffness_near_the_type_limit_stays_finite ... ok
+test repeated_eigenvalues_preserve_coordinate_order ... ok
+test participation_fixtures_and_nonunit_influence ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/mutants_2_spectrum.rs (target/debug/build/ricemath-dynamics/8fa87b99103229f2/out/mutants_2_spectrum-8fa87b99103229f2)
+
+running 7 tests
+test total_spectrum_starts_at_rest_and_preserves_buffer_tails ... ok
+test hardening_limits_in_spectrum ... ok
+test total_spectrum_buffer_limits ... ok
+test strength_stops_at_width_limit ... ok
+test total_spectrum_matches_exact_history ... ok
+test check_ductility_rules_and_order ... ok
+test elastic_fixture_routes ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/mutants_3_damping_modal.rs (target/debug/build/ricemath-dynamics/d8a20beb58a1ad27/out/mutants_3_damping_modal-d8a20beb58a1ad27)
+
+running 6 tests
+test diagonal_is_not_averaged_with_itself ... ok
+test exact_yield_keeps_the_elastic_state ... ok
+test nearby_undamped_frequency_is_not_resonance ... ok
+test modal_workspace_retains_mass_times_shapes ... ok
+test underflow_in_resonance_guard_preserves_output ... ok
+test peak_fixture_routes ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/mutants_4_free_harmonic.rs (target/debug/build/ricemath-dynamics/35bacb689a12b46c/out/mutants_4_free_harmonic-35bacb689a12b46c)
+
+running 3 tests
+test bilinear_trial_force_exactly_at_yield_stays_elastic ... ok
+test damped_omega_at_critical_damping_is_positive_zero ... ok
+test resonance_peak_near_the_cut_has_no_peak_above_it ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_5_modal_harmonic.rs (target/debug/build/ricemath-dynamics/21e8d96b366ef544/out/mutants_5_modal_harmonic-21e8d96b366ef544)
+
+running 6 tests
+test cqc_correlation_equal_frequencies_with_huge_zeta_is_one ... ok
+test cqc_correlation_huge_zeta_tends_to_two_sqrt_beta_over_one_plus_beta ... ok
+test cqc_correlation_huge_beta_and_zeta ... ok
+test harmonic_response_rescues_an_overflowed_two_zeta ... ok
+test harmonic_response_rejects_a_q_that_still_overflows ... ok
+test harmonic_response_subnormal_rd_takes_the_ratio_for_tr ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_6_modal_harmonic.rs (target/debug/build/ricemath-dynamics/ff66de9e29cd93ed/out/mutants_6_modal_harmonic-ff66de9e29cd93ed)
+
+running 1 test
+test newmark_bilinear_force_exactly_at_yield_stays_elastic ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_7_modal_harmonic.rs (target/debug/build/ricemath-dynamics/215beb7887996166/out/mutants_7_modal_harmonic-215beb7887996166)
+
+running 2 tests
+test cqc_correlation_equal_frequencies_with_vanishing_damping_gives_no_other_value ... ok
+test cqc_correlation_overflow_branch_stays_inside_exact_bounds ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_8_harmonic_free.rs (target/debug/build/ricemath-dynamics/c82c9dc76366c8dd/out/mutants_8_harmonic_free-c82c9dc76366c8dd)
+
+running 3 tests
+test damped_omega_at_zeta_one_is_positive_zero ... ok
+test cqc_correlation_at_unit_beta_and_large_beta_is_finite ... ok
+test no_double_zeta_gives_x_exactly_zero_near_the_cut ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_9_harmonic_free.rs (target/debug/build/ricemath-dynamics/a07a351fc10c5e34/out/mutants_9_harmonic_free-a07a351fc10c5e34)
+
+running 2 tests
+test bilinear_trial_force_exactly_at_yield_is_elastic ... ok
+test no_float_near_the_resonance_cut_has_two_zeta_squared_equal_one ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/newmark.rs (target/debug/build/ricemath-dynamics/2ce7431cc7a68341/out/newmark-2ce7431cc7a68341)
+
+running 5 tests
+test average_acceleration_conserves_undamped_energy ... ok
+test invalid_inputs_are_checked_before_output_is_written ... ok
+test displacement_error_is_second_order ... ok
+test one_sample_initializes_state_and_preserves_output_tail ... ok
+test replay_average_and_linear_f64_and_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/newmark_mdof.rs (target/debug/build/ricemath-dynamics/98200545d4a1268e/out/newmark_mdof-98200545d4a1268e)
+
+running 3 tests
+test rayleigh_modal_history ... ok
+test scalar_equivalence ... ok
+test oracle_rows_and_errors ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.68s
+
+     Running tests/piecewise.rs (target/debug/build/ricemath-dynamics/67923608e4e3d0b5/out/piecewise-67923608e4e3d0b5)
+
+running 7 tests
+test constant_load_matches_step_response ... ok
+test input_errors_name_dt_p_and_out ... ok
+test one_sample_keeps_the_initial_state ... ok
+test overdamped_constant_load_rises_without_overshoot ... ok
+test peak_of_negated_load_matches_bit_for_bit ... ok
+test piecewise_peak_rows_f64_and_f32 ... ok
+test piecewise_exact_rows_f64_and_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/pulse.rs (target/debug/build/ricemath-dynamics/beb9883d8b94fd7a/out/pulse-beb9883d8b94fd7a)
+
+running 8 tests
+test all_responses_start_from_rest ... ok
+test inputs_are_checked_in_argument_order ... ok
+test long_pulse_equals_step_before_unloading ... ok
+test undamped_step_peaks_at_twice_static_deflection ... ok
+test short_ramp_approaches_step ... ok
+test step_response_rows_f64_and_f32 ... ok
+test ramp_step_response_rows_f64_and_f32 ... ok
+test rectangular_pulse_response_rows_f64_and_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/pulse_shapes.rs (target/debug/build/ricemath-dynamics/3885da765d31402e/out/pulse_shapes-3885da765d31402e)
+
+running 2 tests
+test properties ... ok
+test oracle_rows_f64_and_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-dynamics/59188d77626eb271/out/readme_for_users-59188d77626eb271)
+
+running 6 tests
+test first_line_is_the_crate_name ... ok
+test introduction_comes_before_install ... ok
+test languages_line_comes_before_install ... ok
+test release_notes_and_footer ... ok
+test no_repository_work_text ... ok
+test sections_come_in_order ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-dynamics/df4132eac62220f1/out/replay_guard-df4132eac62220f1)
+
+running 3 tests
+test moved_value_fails ... ok
+test oracle_values_pass ... ok
+test wrong_or_missing_error_fails ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/spectrum.rs (target/debug/build/ricemath-dynamics/155ab29c45362a07/out/spectrum-155ab29c45362a07)
+
+running 6 tests
+test input_errors_name_ag_dt_zeta_periods_and_out ... ok
+test negated_record_matches_bit_for_bit ... ok
+test rest_records_and_spare_row ... ok
+test short_period_psa_near_peak_ground_acceleration ... ok
+test several_periods_match_one_period_calls_bit_for_bit ... ok
+test response_spectrum_rows_f64_and_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/spectrum_total.rs (target/debug/build/ricemath-dynamics/910f53b969ed60c7/out/spectrum_total-910f53b969ed60c7)
+
+running 2 tests
+test includes_fixture_tables ... ok
+test undamped_total_acceleration_matches_pseudo_acceleration ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-dynamics/aa3a16f1de2e29cc/out/sverif-aa3a16f1de2e29cc)
+
+running 57 tests
+test central_difference_stability_boundary ... ok
+test constructors_at_the_ends ... ok
+test d2_14_modes_work_length ... ok
+test d2_16_d4_10_d4_11_srss_cqc_correlation ... ok
+test d2_10_response_spectrum_identities ... ok
+test d2_7_central_difference_start_value_and_recurrence ... ok
+test d2_5_d2_8_ramp_equals_exact_piecewise_run_for_a_linear_load ... ok
+test d2_5_pulse_functions_match_step_superposition ... ok
+test d2_8_piecewise_exact_undamped_linear_load_closed_form ... ok
+test d2_15_d4_7_participation_and_completeness ... ok
+test d3_14_omega_square_overflow_strict ... ignored, F4: omega-square overflow gives Ok with non-finite values; needs a source row
+test d2_9_piecewise_peak_is_the_maximum_of_exact_u ... ok
+test d2_6_newmark_equals_its_recurrence ... ok
+test d3_12_d3_14_history_edges_and_cqc_both_types ... ok
+test d3_14_omega_square_overflow_both_types ... ok
+test d3_15_independent_extreme_steps_f32 ... ok
+test d3_17_modes_n1_and_repeated_frequencies ... ok
+test d3_1_each_range_end_is_accepted_and_just_outside_is_rejected ... ok
+test d3_1_each_range_end_of_the_time_functions_is_checked ... ok
+test d3_3_nan_in_any_scalar_input_is_invalid_input ... ok
+test d3_3_nan_in_the_time_history_inputs_is_invalid_input ... ok
+test d3_2_special_values_never_panic_or_give_nan ... ok
+test d3_6_modes_names_the_first_bad_column ... ok
+test d3_15_independent_extreme_steps_f64 ... ok
+test d2_13_d3_17_d3_18_d4_5_modes_identities ... ok
+test d3_8_each_error_variant_is_reachable ... ok
+test d3_9_free_response_is_continuous_across_critical_damping ... ok
+test d3_16_independent_endpoint_spectra_f32 ... ok
+test d4_14_newmark_average_acceleration_is_stable_and_central_difference_is_not ... ok
+test d4_13_methods_agree_and_newmark_is_second_order ... ok
+test d4_1_d4_2_energy_is_constant_undamped_and_falls_when_damped ... ok
+test d4_8_damping_round_trips ... ok
+test d4_6_mass_and_stiffness_scaling ... ok
+test d3_16_independent_endpoint_spectra_f64 ... ok
+test damping_helpers_reject_bad_inputs ... ok
+test first_bad_argument_is_named ... ok
+test d4_9_half_power_bandwidth_gives_zeta ... ok
+test d4_12_linearity_of_the_time_history_functions ... ok
+test fresh_points_header_and_count ... ok
+test huge_finite_inputs_have_no_nan ... ok
+test fresh_points_ten_per_function ... ok
+test fresh_points_f32 ... ok
+test fresh_points_f64 ... ok
+test d4_4_step_response_overshoot_and_limit ... ok
+test srss_does_not_overflow_or_underflow_in_f32 ... ok
+test subnormal_omega_is_rejected ... ok
+test d4_3_harmonic_limits_and_peak_location ... ok
+test time_history_one_sample_and_bad_out ... ok
+test independent_scans_f32 ... ok
+test independent_total_spectrum_values_f32 ... ok
+test independent_scans_f64 ... ok
+test time_zero_returns_initial_state_exactly ... ok
+test zero_damping_resonance_is_an_error ... ok
+test total_spectrum_errors_preserve_buffers_both_types ... ok
+test independent_total_spectrum_values_f64 ... ok
+test d3_7_modes_converges_on_random_systems ... ok
+test fixture_replay_helper_runs ... ok
+
+test result: ok. 56 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/system.rs (target/debug/build/ricemath-dynamics/b39d70823c15c32e/out/system-b39d70823c15c32e)
+
+running 2 tests
+test round_trip_of_the_constructors ... ok
+test sdof_rows_f64_and_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/validation_report.rs (target/debug/build/ricemath-dynamics/d83038ceb4446250/out/validation_report-d83038ceb4446250)
+
+running 1 test
+test report_equals_the_committed_file ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.21s
+
+   Doc-tests ricemath_dynamics
+
+running 49 tests
+test src/damping.rs - damping::modal_damping_matrix (line 262) ... ok
+test src/central.rs - central::central_difference (line 66) ... ok
+test src/damping.rs - damping::modal_damping_ratios (line 322) ... ok
+test src/damping.rs - damping::rayleigh_damping_matrix (line 226) ... ok
+test src/damping.rs - damping::rayleigh_coefficients (line 71) ... ok
+test src/damping.rs - damping::rayleigh_ratio (line 119) ... ok
+test src/damping.rs - damping::zeta_from_half_power (line 198) ... ok
+test src/free.rs - free::free_response (line 95) ... ok
+test src/harmonic.rs - harmonic::harmonic_response (line 54) ... ok
+test src/damping.rs - damping::zeta_from_decay (line 153) ... ok
+test src/lib.rs - (line 41) ... ok
+test src/error.rs - error::Error (line 13) ... ok
+test src/harmonic.rs - harmonic::resonance_peak (line 122) ... ok
+test src/lib.rs - (line 28) ... ok
+test src/modal.rs - modal::ModalBasis (line 306) ... ok
+test src/modal.rs - modal::modal_ground_frf (line 489) ... ok
+test src/modal.rs - modal::cqc_correlation (line 209) ... ok
+test src/modal.rs - modal::participation (line 80) ... ok
+test src/modal.rs - modal::cqc (line 265) ... ok
+test src/modal.rs - modal::modal_force_frf (line 453) ... ok
+test src/modal.rs - modal::srss (line 169) ... ok
+test src/modal.rs - modal::modal_time_history (line 356) ... ok
+test src/modes.rs - modes::modes (line 268) ... ok
+test src/modes.rs - modes::modes_work_len (line 65) ... ok
+test src/newmark.rs - newmark::newmark (line 77) ... ok
+test src/piecewise.rs - piecewise::piecewise_exact (line 90) ... ok
+test src/newmark.rs - newmark::newmark_mdof (line 298) ... ok
+test src/newmark.rs - newmark::newmark_bilinear (line 176) ... ok
+test src/newmark.rs - newmark::MdofMatrices (line 259) ... ok
+test src/piecewise.rs - piecewise::piecewise_peak (line 171) ... ok
+test src/piecewise.rs - piecewise::input_energy_spectrum (line 294) ... ok
+test src/pulse.rs - pulse::half_sine_pulse_response (line 247) ... ok
+test src/newmark.rs - newmark::newmark_mdof_work_len (line 277) ... ok
+test src/piecewise.rs - piecewise::energy_history (line 232) ... ok
+test src/pulse.rs - pulse::ramp_step_response (line 173) ... ok
+test src/pulse.rs - pulse::triangular_pulse_response (line 292) ... ok
+test src/pulse.rs - pulse::rectangular_pulse_response (line 115) ... ok
+test src/pulse.rs - pulse::step_response (line 67) ... ok
+test src/spectrum.rs - spectrum::constant_ductility_spectrum (line 348) ... ok
+test src/spectrum.rs - spectrum::ductility_demand (line 247) ... ok
+test src/spectrum.rs - spectrum::response_spectrum (line 68) ... ok
+test src/system.rs - system::Sdof (line 16) ... ok
+test src/spectrum.rs - spectrum::yield_strength_for_ductility (line 286) ... ok
+test src/spectrum.rs - spectrum::response_spectrum_total (line 168) ... ok
+test src/system.rs - system::Sdof<T>::from_period (line 93) ... ok
+test src/system.rs - system::Sdof<T>::from_mass_stiffness (line 135) ... ok
+test src/system.rs - system::Sdof<T>::damped_omega (line 202) ... ok
+test src/system.rs - system::Sdof<T>::period (line 171) ... ok
+test src/system.rs - system::Sdof<T>::new (line 49) ... ok
+
+test result: ok. 49 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+all doctests ran in 0.90s; merged doctests compilation took 0.86s
+
+== cargo doc, warnings are errors
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.05s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-126484-d16c2eaf85ea49febef18d38978f24d1/demand-4eab5ec09aa14c819015fcbd610b2572-20261214-145846/work/target/doc/ricemath_dynamics/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.05s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== C library: header names equal the exported symbols
+
+== C library: header is valid C99 and C++11
+
+== C library: no_std static library (thumbv7em-none-eabihf)
+    Finished `release` profile [optimized] target(s) in 0.02s
+
+== C library: C99 smoke test
+707 checks
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
