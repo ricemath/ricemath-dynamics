@@ -1,0 +1,15 @@
+with "aunit";
+with "../ricemath_dynamics.gpr";
+project Ricemath_Dynamics_Tests is
+   Obj := external ("RICEMATH_ADA_OBJ", "obj");
+   for Languages use ("Ada");
+   for Source_Dirs use (".");
+   for Object_Dir use Obj & "/tests";
+   for Exec_Dir use Obj & "/tests";
+   for Main use ("test_main.adb");
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa", "-gnatVF",
+         "-ffp-contract=off", "-O1");
+   end Compiler;
+end Ricemath_Dynamics_Tests;
