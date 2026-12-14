@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package dynamicscgo
 
@@ -7,7 +7,7 @@ package dynamicscgo
 */
 import "C"
 
-import dynamics "github.com/ricemath/ricemath-dynamics-rust/go"
+import dynamics "ricemath.com/dynamics"
 
 // NewmarkMdofWorkLen returns the C workspace length, saturated to a Go int.
 func NewmarkMdofWorkLen(n int) int {

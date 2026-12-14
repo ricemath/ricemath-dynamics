@@ -61,7 +61,7 @@ func docsOutputCheck(document, expected string) error {
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	document := docsRead(t, "../docs/go.md")
+	document := string(repoFile(t, "docs/go.md"))
 	source := docsRead(t, "example_test.go")
 	set, file := docsParse(t, "example_test.go", source)
 	outputs := map[string]string{}
@@ -102,7 +102,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	document := docsRead(t, "../docs/go.md")
+	document := string(repoFile(t, "docs/go.md"))
 	_, file := docsParse(t, "spectrum_test.go", docsRead(t, "spectrum_test.go"))
 	count := 0
 	for _, decl := range file.Decls {

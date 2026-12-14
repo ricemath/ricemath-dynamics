@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package dynamicscgo
 
@@ -11,8 +11,8 @@ import (
 	"sync"
 	"testing"
 
-	dynamics "github.com/ricemath/ricemath-dynamics-rust/go"
-	"github.com/ricemath/ricemath-dynamics-rust/go/internal/fixture"
+	dynamics "ricemath.com/dynamics"
+	"ricemath.com/dynamics/internal/fixture"
 )
 
 func must[V any](v V, e error) V {
@@ -82,7 +82,7 @@ func choose(single bool, a, b any) any { return map[bool]any{false: a, true: b}[
 
 func records() map[string][]float64 {
 	r := map[string][]float64{}
-	for _, row := range must(fixture.Read("../../tests/fixtures/records.tsv")).Rows {
+	for _, row := range must(fixture.Read("../testdata/fixtures/records.tsv")).Rows {
 		r[row[0]] = must(fixture.Floats(row[1], ","))
 	}
 	return r
@@ -90,7 +90,7 @@ func records() map[string][]float64 {
 
 func rows(single bool) [][]string {
 	name := as[string](choose(single, "cases.tsv", "cases_f32.tsv"))
-	return must(fixture.Read("../../tests/fixtures/" + name)).Rows
+	return must(fixture.Read("../testdata/fixtures/" + name)).Rows
 }
 
 func flat[T dynamics.Float](out [][3]T) []T {
@@ -463,7 +463,7 @@ func modalHistoryRow[T dynamics.Float](f []string, fn any) ([]T, error) {
 	e, phi, g := a[5:5+m], a[5+m:5+m+m*m], a[5+m+m*m:]
 	b := dynamics.ModalBasis[T]{Omega2: e[:cut("omega2", m)], Phi: phi[:cut("phi", m*m)], N: n, Gamma: g[:cut("gamma", m)]}
 	var ag []T
-	for _, r := range must(fixture.Read("../../tests/fixtures/records.tsv")).Rows {
+	for _, r := range must(fixture.Read("../testdata/fixtures/records.tsv")).Rows {
 		if r[0] == f[4] {
 			ag = convert[T](must(fixture.Floats(r[1], ",")))
 		}
@@ -624,7 +624,7 @@ func extensionReplay[T dynamics.Float](t *testing.T, single bool) {
 	covered := map[string]bool{}
 	rows, equal := 0, 0
 	for _, stem := range []string{"damping_matrix", "elastoplastic", "newmark_mdof", "energy", "modal_frf", "modal_history", "spectrum_total", "ductility", "pulse_shapes"} {
-		table := must(fixture.Read("../../tests/data/" + stem + selectValue("_f32.tsv", ".tsv", single)))
+		table := must(fixture.ReadFS(repoDir(t, "tests/data"), stem+selectValue("_f32.tsv", ".tsv", single)))
 		for _, raw := range table.Rows {
 			r := raw
 			if stem == "energy" {

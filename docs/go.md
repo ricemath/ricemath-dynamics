@@ -18,7 +18,7 @@ The pure Go package ports every public function of the Rust crate. It is not pub
 
 ## Use
 
-The module path is `github.com/ricemath/ricemath-dynamics-rust/go`; its package name
+The module path is `ricemath.com/dynamics`; its package name
 is `dynamics`. It requires Go 1.24 or newer and uses the standard library only.
 There are no third-party modules, `require` directives, or `go.sum`.
 
@@ -30,15 +30,15 @@ module example.com/vibration
 
 go 1.24
 
-require github.com/ricemath/ricemath-dynamics-rust/go v0.0.0
+require ricemath.com/dynamics v0.0.0
 
-replace github.com/ricemath/ricemath-dynamics-rust/go => ../ricemath-dynamics-rust/go
+replace ricemath.com/dynamics => ../ricemath-dynamics-rust/go
 ```
 
 Import it with:
 
 ```go
-import dynamics "github.com/ricemath/ricemath-dynamics-rust/go"
+import dynamics "ricemath.com/dynamics"
 ```
 
 Construct a system with `NewSdof`, `SdofFromPeriod`, or `SdofFromMassStiffness`
@@ -253,7 +253,7 @@ invalid input t: must be finite and not negative
 
 ## cgo package
 
-Import `github.com/ricemath/ricemath-dynamics-rust/go/cgo` as `dynamicscgo` to
+Import `ricemath.com/dynamics/cgo` as `dynamicscgo` to
 obtain the Rust results through the C library. Build the static library from
 the repository root before building Go code that imports this package:
 

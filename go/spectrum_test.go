@@ -2,12 +2,11 @@ package dynamics
 
 import (
 	"math"
-	"os"
 	"regexp"
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-dynamics-rust/go/internal/fixture"
+	"ricemath.com/dynamics/internal/fixture"
 )
 
 func spectrumCase[T Float](c *replayCase[T]) ([]T, error) {
@@ -221,11 +220,11 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	pub := regexp.MustCompile(`(?m)^pub (?:const )?fn (\w+)`)
 	found := map[string]bool{}
 	for _, source := range [][]byte{
-		must(os.ReadFile("../src/central.rs")), must(os.ReadFile("../src/damping.rs")),
-		must(os.ReadFile("../src/free.rs")), must(os.ReadFile("../src/harmonic.rs")),
-		must(os.ReadFile("../src/modal.rs")), must(os.ReadFile("../src/modes.rs")),
-		must(os.ReadFile("../src/newmark.rs")), must(os.ReadFile("../src/piecewise.rs")),
-		must(os.ReadFile("../src/pulse.rs")), must(os.ReadFile("../src/spectrum.rs")),
+		repoFile(t, "src/central.rs"), repoFile(t, "src/damping.rs"),
+		repoFile(t, "src/free.rs"), repoFile(t, "src/harmonic.rs"),
+		repoFile(t, "src/modal.rs"), repoFile(t, "src/modes.rs"),
+		repoFile(t, "src/newmark.rs"), repoFile(t, "src/piecewise.rs"),
+		repoFile(t, "src/pulse.rs"), repoFile(t, "src/spectrum.rs"),
 	} {
 		text := string(source)
 		text, _, _ = strings.Cut(text, "#[cfg(test)]")
