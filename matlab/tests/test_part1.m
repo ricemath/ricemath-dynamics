@@ -1,10 +1,10 @@
 function test_part1()
-%TEST_PART1 Octave tests of the MEX gateway and the generated wrappers (part 1).
-%   Run through run_tests.m. The expected bits come from one run of the Rust library through
-%   the C library: free_response(sdof_new(2, 0.05), 1, 0, 0.7), resonance_peak(0.1) and
-%   zeta_from_decay(1, 0.5, 2).
-%
-%   Copyright (c) 2026 Kevin J. Rice
+    % TEST_PART1 Octave tests of the MEX gateway and the generated wrappers (part 1).
+    %   Run through run_tests.m. The expected bits come from one run of the Rust library through
+    %   the C library: free_response(sdof_new(2, 0.05), 1, 0, 0.7), resonance_peak(0.1) and
+    %   zeta_from_decay(1, 0.5, 2).
+    %
+    %   Copyright (c) 2026 Kevin J. Rice
     error('test_part1 holds test blocks only; run it through run_tests.m');
 end
 

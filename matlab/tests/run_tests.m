@@ -1,8 +1,8 @@
 function failures = run_tests()
-%RUN_TESTS Run the %!test blocks of every matlab/tests/test_*.m file.
-%   failures = run_tests() returns the number of failed blocks.
-%
-%   Copyright (c) 2026 Kevin J. Rice
+    % RUN_TESTS Run the %!test blocks of every matlab/tests/test_*.m file.
+    %   failures = run_tests() returns the number of failed blocks.
+    %
+    %   Copyright (c) 2026 Kevin J. Rice
     here = fileparts(mfilename('fullpath'));
     files = dir(fullfile(here, 'test_*.m'));
     failures = 0;
