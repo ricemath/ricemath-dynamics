@@ -27,7 +27,7 @@ is(length ${Math::RiceMath::Dynamics::FFI::Detail->new}, 208, 'detail ABI');
     local $ENV{RICEMATH_DYNAMICS_LIB} = "$Bin/missing-library";
     my $error = dies { Math::RiceMath::Dynamics::rayleigh_ratio( 1, 1, 2 ) };
     isa_ok( $error, ['Math::RiceMath::Dynamics::Error::LibraryNotFound'] );
-    like( "$error", qr/missing-library.*target\/release/xms, 'loader describes both locations' );
+    like( "$error", qr/RICEMATH_DYNAMICS_LIB.*missing-library/xms, 'loader names the variable and path' );
 }
 my @recipes = map { [ split /;/xms, $_, -1 ] } split /\n/xms, <<'RECIPES';
 sys u0 v0 t;sys u0 v0 t;u v a;;
