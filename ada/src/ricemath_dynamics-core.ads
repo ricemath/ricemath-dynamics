@@ -3,10 +3,11 @@ pragma Ada_2022;
 with Ada.Strings.Bounded;
 
 --  Result and error types for a float type.
+
 generic
    type Real is digits <>;
-package Ricemath_Dynamics.Core
-  with SPARK_Mode => Off  --  float formatting of the error text
+package Ricemath_Dynamics.Core with
+    SPARK_Mode => Off  --  float formatting of the error text
 is
 
    package Names is new Ada.Strings.Bounded.Generic_Bounded_Length (64);
@@ -16,10 +17,13 @@ is
          when Invalid_Input =>
             Name   : Names.Bounded_String;
             Reason : Names.Bounded_String;
+
          when Unstable =>
             Limit : Real;
+
          when Not_Positive_Definite =>
             Column : Natural;
+
          when Not_Converged =>
             Sweeps : Natural;
       end case;
@@ -39,8 +43,11 @@ is
    --  A result is a value or an error; never an exception.
    type Sdof_Result (Ok : Boolean := False) is record
       case Ok is
-         when True  => Value : Sdof;
-         when False => Failure : Error;
+         when True =>
+            Value : Sdof;
+
+         when False =>
+            Failure : Error;
       end case;
    end record;
 

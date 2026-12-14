@@ -120,3 +120,8 @@ Use compact `Fault` errors and `finish` to write the whole detail once, after pa
 Order: null checks, system build, core call, outputs on success, detail write, return code.
 The code identifies the C argument; `field` retains the core field name before aliasing.
 Each call in progress uses its own struct; no error state is stored between calls.
+
+## 6. Ada rows
+
+1. An Ada row edits only `ada/` (the crate `ricemath_dynamics`) and its own tests. Only the row DYN-ADA-1 edits `tools/gate.sh`.
+2. A lint exception is a local `pragma Warnings (Off, "...", Reason => "...")` or a `pragma Annotate (GNATcheck, Exempt_On, "rule", "reason")` on the smallest span, with a one-line reason. No exception is written for a switch of the project file.

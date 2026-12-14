@@ -1,6 +1,7 @@
 pragma Ada_2022;
 
 --  Root package: version and the error kinds.
+
 package Ricemath_Dynamics
   with SPARK_Mode => On, Pure
 is
