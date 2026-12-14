@@ -466,8 +466,7 @@ my $ok = eval { free_response( { omega => 2, zeta => 0.05 }, 1, 0, -1 ); 1 };
 if ( !$ok ) {
     my $error = $@;
     printf "invalid input: %s\\n", $error->isa('Math::RiceMath::Dynamics::Error::InvalidInput') ? 'yes' : 'no';
-    printf "field=%s reason=%s\\n", $error->field, $error->reason;
-    printf "%s\\n", $error;
+    printf "kind=%s field=%s\\n", $error->kind_name, $error->field;
 }
 ```
 

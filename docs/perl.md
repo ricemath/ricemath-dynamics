@@ -92,14 +92,15 @@ my $ok = eval { free_response( { omega => 2, zeta => 0.05 }, 1, 0, -1 ); 1 };
 if ( !$ok ) {
     my $error = $@;
     printf "invalid input: %s\n", $error->isa('Math::RiceMath::Dynamics::Error::InvalidInput') ? 'yes' : 'no';
-    printf "field=%s reason=%s\n", $error->field, $error->reason;
-    printf "%s\n", $error;
+    printf "kind=%s field=%s\n", $error->kind_name, $error->field;
 }
 ```
 
 Prints:
 
 ```text
+invalid input: yes
+kind=invalid_input field=t
 ```
 
 ## Functions
@@ -163,6 +164,7 @@ printf "u=%.6f v=%.6f a=%.6f\n", @{$r}{qw(u v a)};
 Prints:
 
 ```text
+u=0.980199 v=-0.393392 a=-3.842117
 ```
 
 - **Method:** It uses the closed-form solution for under, critical and over damping, in a form that stays exact near critical damping.
@@ -196,6 +198,7 @@ printf "u=%.6f v=%.6f\n", @{$r}{qw(u v)};
 Prints:
 
 ```text
+u=1.333249 v=1.649475
 ```
 
 - **Method:** It adds 1 to the free response that starts at minus 1.
@@ -230,6 +233,7 @@ printf "u=%.6f v=%.6f\n", @{$r}{qw(u v)};
 Prints:
 
 ```text
+u=0.235888 v=-2.884884
 ```
 
 - **Method:** Before `td` it uses the step response. After `td` it uses the free response from the state at `td`.
@@ -264,6 +268,7 @@ printf "u=%.6f v=%.6f\n", @{$r}{qw(u v)};
 Prints:
 
 ```text
+u=1.709427 v=0.235888
 ```
 
 - **Method:** It adds the straight-line load to a free response during the rise, and then uses a free response from the state at `tr`.
@@ -296,6 +301,7 @@ printf "rd=%.6f phase=%.6f rv=%.6f ra=%.6f tr=%.6f\n", @{$r}{qw(rd phase rv ra t
 Prints:
 
 ```text
+rd=10.000000 phase=1.570796 rv=10.000000 ra=10.000000 tr=10.049876
 ```
 
 - **Method:** It uses the closed-form steady-state formulas for a one-mass system.
@@ -327,6 +333,7 @@ printf "r_peak=%.6f rd_peak=%.6f\n", @{$r}{qw(r_peak rd_peak)};
 Prints:
 
 ```text
+r_peak=0.997497 rd_peak=10.012523
 ```
 
 - **Method:** It uses the closed-form place of the maximum of the displacement factor.
@@ -365,6 +372,7 @@ printf "last: u=%.6f v=%.6f a=%.6f\n", @out[ 6 .. 8 ];
 Prints:
 
 ```text
+last: u=0.009786 v=0.095743 a=-0.058293
 ```
 
 - **Method:** It solves each step exactly, for a load that is a straight line between two samples.
@@ -398,6 +406,7 @@ printf "peak=%.6f\n", piecewise_peak( $sys, 0.1, [ 0, 1, 0 ] );
 Prints:
 
 ```text
+peak=0.009786
 ```
 
 - **Method:** It runs the steps of `piecewise_exact` from rest and keeps the largest absolute displacement.
@@ -436,6 +445,7 @@ printf "last: u=%.6f v=%.6f a=%.6f\n", @out[ 6 .. 8 ];
 Prints:
 
 ```text
+last: u=0.009660 v=0.095156 a=-0.057670
 ```
 
 - **Method:** It uses the Newmark-beta update with the balance of forces at each sample.
@@ -474,6 +484,7 @@ printf "last: u=%.6f v=%.6f a=%.6f\n", @out[ 6 .. 8 ];
 Prints:
 
 ```text
+last: u=0.009901 v=0.096069 a=-0.058818
 ```
 
 - **Method:** It uses the explicit central difference formulas.
@@ -510,6 +521,7 @@ printf "SD=%.6f PSV=%.6f PSA=%.6f\n", @out;
 Prints:
 
 ```text
+SD=0.008734 PSV=0.054878 PSA=0.344809
 ```
 
 - **Method:** For each period it makes a system and takes the largest displacement from `piecewise_peak` under the load `-ag`.
@@ -540,6 +552,7 @@ printf "a0=%.6f a1=%.6f\n", @{$c}{qw(a0 a1)};
 Prints:
 
 ```text
+a0=0.750000 a1=0.002500
 ```
 
 - **Method:** It solves two equations of the Rayleigh damping formula for the two numbers.
@@ -572,6 +585,7 @@ printf "zeta=%.6f\n", rayleigh_ratio( 0.5, 0.001, 10 );
 Prints:
 
 ```text
+zeta=0.030000
 ```
 
 - **Method:** It computes `a0` over twice `omega`, plus `a1` times `omega` over 2.
@@ -604,6 +618,7 @@ printf "zeta=%.6f\n", zeta_from_decay( 1, 0.5, 1 );
 Prints:
 
 ```text
+zeta=0.109653
 ```
 
 - **Method:** It takes the logarithmic decrement of the two peaks and converts it to the exact damping ratio.
@@ -635,6 +650,7 @@ printf "zeta=%.6f\n", zeta_from_half_power( 9.5, 10.5 );
 Prints:
 
 ```text
+zeta=0.049690
 ```
 
 - **Method:** It uses the exact relation between the half-power frequencies and the damping ratio.
@@ -665,6 +681,7 @@ print modes_work_len(2), "\n";
 Prints:
 
 ```text
+12
 ```
 
 - **Method:** It multiplies 3 by `n` by `n`.
@@ -706,6 +723,7 @@ printf "omega2=%.6f %.6f\n", @omega2;
 Prints:
 
 ```text
+omega2=1.000000 3.000000
 ```
 
 - **Method:** It splits `m` with a Cholesky split and then finds the modes with the cyclic Jacobi method.
@@ -740,6 +758,7 @@ printf "gamma=%.6f effective mass=%.6f\n", @{$r}{qw(gamma effective_mass)};
 Prints:
 
 ```text
+gamma=1.000000 effective mass=1.000000
 ```
 
 - **Method:** It divides `phi` times `m` times `iota` by `phi` times `m` times `phi`.
@@ -770,6 +789,7 @@ printf "srss=%.6f\n", srss( [ 3, 4 ] );
 Prints:
 
 ```text
+srss=5.000000
 ```
 
 - **Method:** It takes the square root of the sum of the squares, and it scales first so that large and small values do not overflow.
@@ -801,6 +821,7 @@ printf "correlation=%.6f\n", cqc_correlation( 0.9, 0.05 );
 Prints:
 
 ```text
+correlation=0.473028
 ```
 
 - **Method:** It uses the closed-form CQC formula for equal damping.
@@ -833,6 +854,7 @@ printf "cqc=%.6f\n", cqc( [ 3, 4 ], [ 10, 10.5 ], 0.05 );
 Prints:
 
 ```text
+cqc=6.661745
 ```
 
 - **Method:** It sums the products of the peaks and the correlations of all pairs of modes, and then takes the square root.
