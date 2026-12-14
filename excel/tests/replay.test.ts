@@ -172,14 +172,14 @@ await test("integer arguments reject invalid values through the Excel error fact
   try {
     for (const n of [-1, 0.5, NaN, Infinity, 16777217, 2 ** 53]) {
       const invocations: (() => Value)[] = [
-        () => x.zetaFromDecay(2, 1, n),
-        () => x.modesWorkLen(n),
-        () => x.newmarkMdofWorkLen(n),
-        () => x.rayleighDampingMatrix(0, 0, n, [], []),
-        () => x.modalDampingMatrix(n, [], [], [], []),
-        () => x.modalDampingRatios(n, [], [], []),
-        () => x.modes(n, [], []),
-        () => x.newmarkMdof(n, 0.1, [], [], [], [], [], []),
+        (): Value => x.zetaFromDecay(2, 1, n),
+        (): Value => x.modesWorkLen(n),
+        (): Value => x.newmarkMdofWorkLen(n),
+        (): Value => x.rayleighDampingMatrix(0, 0, n, [], []),
+        (): Value => x.modalDampingMatrix(n, [], [], [], []),
+        (): Value => x.modalDampingRatios(n, [], [], []),
+        (): Value => x.modes(n, [], []),
+        (): Value => x.newmarkMdof(n, 0.1, [], [], [], [], [], []),
       ];
       for (const invoke of invocations) {
         assert.throws(invoke, (e: unknown) => e === marker);
@@ -197,4 +197,16 @@ await test("absent result fields and signed zero decode without losing bits", ()
     "0000000000000000",
     "8000000000000000",
   ]);
+});
+
+await test("matrix lists spill as columns with row-major range inputs", async () => {
+  await engineLoaded();
+  const m = [[2, 0], [0, 2]];
+  const phi = [[1, 0], [0, 1]];
+  const omega2 = [[4, 9]];
+  const zeta = [[0.05, 0.1]];
+  const c = x.rayleighDampingMatrix(0.1, 0.2, 2, m, m);
+  assert.deepEqual(c.map((row) => row.length), [1, 1, 1, 1]);
+  const modal = x.modalDampingMatrix(2, m, phi, omega2, zeta);
+  assert.deepEqual(modal.map((row) => row.length), [1, 1, 1, 1]);
 });
