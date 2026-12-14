@@ -529,34 +529,14 @@ The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-dynamic
 ## Help
 If something is wrong or not clear, open an issue on the [issues page](https://github.com/ricemath/ricemath-dynamics/issues).
 ## Technical notes
-### Why this route
-FFI::Platypus calls the stateless [C library](c-api.md), which calls the Rust core.
-There is no second implementation of the numerical methods in Perl and no XS build.
-FFI::Platypus 2.00 or newer is the only runtime dependency outside the Perl standard
-library. Tests use Test2::V0. The binding supplies Perl hashes for fixed results and
-copies caller-sized Perl arrays to and from native buffers.
-### Lint and tests
-Run `bash tools/gate.sh` from the repository root. A successful run ends with
-`GATE GREEN`. The Perl steps check:
-- `perl -c` for modules, tests and examples, and `podchecker` for module POD.
-- `perlcritic --profile perl/.perlcriticrc` at severity 3 and the named-exception syntax.
-- `perltidy --profile=perl/.perltidyrc -st` with no formatting difference.
-- A release build of the C library and generation of direct Rust results with
-  `cargo run --offline --locked -j 2 --quiet -p ricemath-dynamics-wasm --example fixture_results`.
-- `prove -I perl/lib -r perl/t` with `RICEMATH_DYNAMICS_LIB` and
-  `RICEMATH_DYNAMICS_RESULTS` set to the gate's native library and generated results.
-The gate reports missing optional Perl tooling or test dependencies as skipped.
-Lint exceptions use `## no critic (Policy::Name) -- reason` on the smallest scope.
-`20-docs.t` compares this document's first Perl block, all export names and each output
-line with the example. `21-dist.t` copies the distribution to a temporary directory
-outside the checkout, runs `perl Makefile.PL`, `make distcheck` and `make dist`,
-checks that a tarball exists and leaves the source tree untouched. It skips with
-a reason if `make` is missing; it neither installs nor uploads the distribution.
-The tarball contains Perl modules and tests, not the repository fixtures or docs.
+FFI::Platypus calls the stateless [C library](c-api.md), which calls the Rust core. There is no second implementation in Perl and no XS build. FFI::Platypus 2.00 or newer is the only runtime dependency outside the Perl standard library. Tests use Test2::V0.
+Run `bash tools/gate.sh` from the repository root. A successful run ends with `GATE GREEN`. The Perl steps run `perl -c`, `podchecker`, `perlcritic --profile perl/.perlcriticrc` at severity 3, `perltidy --profile=perl/.perltidyrc -st`, a release build of the C library, and `prove -I perl/lib -r perl/t` with `RICEMATH_DYNAMICS_LIB` and `RICEMATH_DYNAMICS_RESULTS` set. The gate reports missing optional Perl tooling as skipped. Lint exceptions use `## no critic (Policy::Name) -- reason` on the smallest scope.
+`20-docs.t` compares the first Perl block of this document, all export names and each output line with the example. `21-dist.t` copies the distribution to a temporary directory, runs `perl Makefile.PL`, `make distcheck` and `make dist`, and checks that a tarball exists. It skips with a reason if `make` is missing. It never installs or uploads. The tarball holds Perl modules and tests, not the repository fixtures or docs.
 `22-page-examples.t` runs each example of this page and compares its output with the text under it.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-dynamics/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-dynamics/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
