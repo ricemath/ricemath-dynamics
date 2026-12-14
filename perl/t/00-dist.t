@@ -90,7 +90,9 @@ like(
 );
 like(
     $workflow,
-qr/^\s*if: github[.]event_name == 'push'.*startsWith\(github[.]ref, 'refs\/tags\/v'\).*startsWith\(github[.]ref, 'refs\/tags\/perl-v'\)/xs,
+    qr/^\s*if: github[.]event_name == 'push'
+        .* startsWith\(github[.]ref, 'refs\/tags\/v'\)
+        .* startsWith\(github[.]ref, 'refs\/tags\/perl-v'\) /xs,
     'publish is limited to tag pushes'
 );
 like(
