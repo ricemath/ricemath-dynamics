@@ -1,23 +1,16 @@
 # dynamics, for Go (ricemath-dynamics)
-
 **Languages:** [Rust](https://github.com/ricemath/ricemath-dynamics/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-dynamics/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-dynamics/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-dynamics/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#vb)
-
 Some things shake: a building in an earthquake, a bridge under a truck, a machine on a floor. This library tells you how they shake.
 You describe the thing with a few numbers. You give the push, for example a sudden load or a ground movement. The library gives you how far it moves, how fast it moves and how hard it speeds up.
 An engineer who checks a building for an earthquake uses it. So does a person who wants to know if a machine will shake its floor.
 Example: a tank on a tower has a natural period of 0.5 seconds and 5 percent damping. You give it a record of an earthquake. The library gives you the largest sideways movement of the tank.
 The library only does the calculation. It does not read files and it does not draw graphs. It has no design code rules in it.
-
 ## Install
-
 The Go package is in this repository. It is not in a package registry, and `go get` does not work yet. Build it from a checkout.
-
 - Go 1.24 or newer. The package uses the standard library only.
 - Linux, macOS and Windows. It also builds for ARM64, WebAssembly and big-endian s390x.
 - Module path: `github.com/ricemath/ricemath-dynamics-rust/go`. Package name: `dynamics`.
-
 Get a checkout of the repository. In the `go.mod` of your program, point to its `go/` folder with a `replace` line. Change the relative path to fit your folders.
-
 ```go.mod
 module example.com/vibration
 
@@ -27,17 +20,12 @@ require github.com/ricemath/ricemath-dynamics-rust/go v0.0.0
 
 replace github.com/ricemath/ricemath-dynamics-rust/go => ../ricemath-dynamics-rust/go
 ```
-
 Import it with:
-
 ```go
 import dynamics "github.com/ricemath/ricemath-dynamics-rust/go"
 ```
-
 ## Quick start
-
 Program 1 gets a result. A system has a natural frequency of 2 radians per second and 5 percent damping. It is pulled 1 metre and let go.
-
 ```go
 package main
 
@@ -63,9 +51,7 @@ Prints:
 ```text
 u=0.980199 v=-0.393392 a=-3.842117
 ```
-
 Program 2 shows an error. The time is negative, so the call fails.
-
 ```go
 package main
 
@@ -96,17 +82,11 @@ invalid input: true
 t: must be finite and not negative
 invalid input t: must be finite and not negative
 ```
-
 ## Functions
-
 In the examples, `sys, _ :=` skips the error check of the system to keep the example short. Check the error in your own program, as the quick start does.
-
 [`NewSdof`](#newsdof) · [`(*Sdof[T]).SdofFromPeriod`](#sdoftsdoffromperiod) · [`SdofFromMassStiffness`](#sdoffrommassstiffness) · [`(*Sdof[T]).Period`](#sdoftperiod) · [`(*Sdof[T]).DampedOmega`](#sdoftdampedomega) · [`FreeResponse`](#freeresponse) · [`StepResponse`](#stepresponse) · [`RectangularPulseResponse`](#rectangularpulseresponse) · [`RampStepResponse`](#rampstepresponse) · [`HarmonicResponse`](#harmonicresponse) · [`ResonancePeak`](#resonancepeak) · [`PiecewiseExact`](#piecewiseexact) · [`PiecewisePeak`](#piecewisepeak) · [`Newmark`](#newmark) · [`CentralDifference`](#centraldifference) · [`ResponseSpectrum`](#responsespectrum) · [`RayleighCoefficients`](#rayleighcoefficients) · [`RayleighRatio`](#rayleighratio) · [`ZetaFromDecay`](#zetafromdecay) · [`ZetaFromHalfPower`](#zetafromhalfpower) · [`ModesWorkLen`](#modesworklen) · [`Modes`](#modes) · [`Participation`](#participation) · [`Srss`](#srss) · [`CqcCorrelation`](#cqccorrelation) · [`Cqc`](#cqc)
-
 Other Go functions are in the table at the end of this part.
-
 First, make a system. These functions make it and ask it questions.
-
 ### `NewSdof`
 - **In plain words:** Makes a one-mass system when you know how fast it shakes by itself and how much damping it has. Use it when you have `omega` and `zeta`. If you know the period or the mass and the stiffness, use the other two.
 - **Call:** `func NewSdof[T Float](omega, zeta T) (*Sdof[T], error)`
@@ -126,7 +106,6 @@ Prints:
 omega=6.283185 zeta=0.050000
 ```
 - **Method:** It checks the two numbers and keeps them.
-
 ### `(*Sdof[T]).SdofFromPeriod`
 - **In plain words:** Makes a one-mass system when you know the time of one full shake. Use it when you have a measured or planned period instead of a frequency.
 - **Call:** `func SdofFromPeriod[T Float](period, zeta T) (*Sdof[T], error)`  (a method of the system that `NewSdof` returns)
@@ -146,7 +125,6 @@ Prints:
 omega=12.566371 zeta=0.050000
 ```
 - **Method:** It divides 2 pi by the period and then checks the result as `Sdof::new` does.
-
 ### `SdofFromMassStiffness`
 - **In plain words:** Makes a one-mass system from real values: the mass, the stiffness of the spring and the damping of the damper. Use it when you know the parts and not the frequency.
 - **Call:** `func SdofFromMassStiffness[T Float](m, k, c T) (*Sdof[T], error)`
@@ -166,7 +144,6 @@ Prints:
 omega=20.000000 zeta=0.100000
 ```
 - **Method:** It sets `omega` to the square root of `k` over `m`, and `zeta` to `c` over twice the square root of `k` times `m`.
-
 ### `(*Sdof[T]).Period`
 - **In plain words:** Tells you the time of one full shake of the system with no damping. Use it when you have an `Sdof` and need its period.
 - **Call:** `func (s *Sdof[T]) Period() T`  (a method of the system that `NewSdof` returns)
@@ -183,7 +160,6 @@ Prints:
 period=3.141593
 ```
 - **Method:** It divides 2 pi by `omega`.
-
 ### `(*Sdof[T]).DampedOmega`
 - **In plain words:** Tells you how fast the system really shakes when it has damping. Use it when you want the frequency that you would measure on a free shake. The answer is 0 when the damping is 1 or more, because then nothing swings.
 - **Call:** `func (s *Sdof[T]) DampedOmega() T`  (a method of the system that `NewSdof` returns)
@@ -200,9 +176,7 @@ Prints:
 damped omega=1.997498
 ```
 - **Method:** It multiplies `omega` by the square root of 1 minus `zeta` squared, or gives 0 if `zeta` is 1 or more.
-
 The functions below give responses and results.
-
 ### `FreeResponse`
 - **In plain words:** Tells you where a system is, how fast it moves and how hard it accelerates at one time, when you pull it away or hit it at the start and then let it go. Use it for a shake with no outside load.
 - **Call:** `func FreeResponse[T Float](sys *Sdof[T], u0, v0, t T) ([3]T, error)`
@@ -220,7 +194,6 @@ Prints:
 u=0.980199 v=-0.393392 a=-3.842117
 ```
 - **Method:** It uses the closed-form solution for under, critical and over damping, in a form that stays exact near critical damping.
-
 ### `StepResponse`
 - **In plain words:** Tells you how a system moves from rest when a load starts at once and then stays, for example a weight put on a spring. Use it for sudden loads that do not end.
 - **Call:** `func StepResponse[T Float](sys *Sdof[T], t T) ([2]T, error)`
@@ -238,7 +211,6 @@ Prints:
 u=1.333249 v=1.649475
 ```
 - **Method:** It adds 1 to the free response that starts at minus 1.
-
 ### `RectangularPulseResponse`
 - **In plain words:** Tells you how a system moves when a constant load acts for a short time and then stops. Use it for a blast or a knock of known length.
 - **Call:** `func RectangularPulseResponse[T Float](sys *Sdof[T], td, t T) ([2]T, error)`
@@ -256,7 +228,6 @@ Prints:
 u=0.235888 v=-2.884884
 ```
 - **Method:** Before `td` it uses the step response. After `td` it uses the free response from the state at `td`.
-
 ### `RampStepResponse`
 - **In plain words:** Tells you how a system moves when a load grows in a straight line for a time and then stays. Use it when a load arrives slowly and not at once.
 - **Call:** `func RampStepResponse[T Float](sys *Sdof[T], tr, t T) ([2]T, error)`
@@ -274,7 +245,6 @@ Prints:
 u=1.709427 v=0.235888
 ```
 - **Method:** It adds the straight-line load to a free response during the rise, and then uses a free response from the state at `tr`.
-
 ### `HarmonicResponse`
 - **In plain words:** Tells you how strongly a system shakes when a push goes up and down at a steady rate. Use it to find out how much a machine or a wind push is made larger by the system.
 - **Call:** `func HarmonicResponse[T Float](zeta, r T) ([5]T, error)`
@@ -291,7 +261,6 @@ Prints:
 rd=10.000000 phase=1.570796 rv=10.000000 ra=10.000000 tr=10.049876
 ```
 - **Method:** It uses the closed-form steady-state formulas for a one-mass system.
-
 ### `ResonancePeak`
 - **In plain words:** Tells you the worst case of a steady up and down push: at which frequency ratio the shaking is largest, and how large it is. Use it for a quick check of the worst case.
 - **Call:** `func ResonancePeak[T Float](zeta T) ([2]T, error)`
@@ -308,7 +277,6 @@ Prints:
 r_peak=0.997497 rd_peak=10.012523
 ```
 - **Method:** It uses the closed-form place of the maximum of the displacement factor.
-
 ### `PiecewiseExact`
 - **In plain words:** Tells you the full movement of a system, at every time step, under a load that you give as a list of numbers. Use it for a measured force or ground record. It stays exact for any step size, if the load is a straight line between two numbers.
 - **Call:** `func PiecewiseExact[T Float](sys *Sdof[T], dt T, p []T, init [2]T, out [][3]T) error`
@@ -328,7 +296,6 @@ Prints:
 last: u=0.009786 v=0.095743 a=-0.058293
 ```
 - **Method:** It solves each step exactly, for a load that is a straight line between two samples.
-
 ### `PiecewisePeak`
 - **In plain words:** Tells you the largest movement of a system that starts at rest, under a load that you give as a list. Use it when you do not need the whole history.
 - **Call:** `func PiecewisePeak[T Float](sys *Sdof[T], dt T, p []T) (T, error)`
@@ -346,7 +313,6 @@ Prints:
 peak=0.009786
 ```
 - **Method:** It runs the steps of `piecewise_exact` from rest and keeps the largest absolute displacement.
-
 ### `Newmark`
 - **In plain words:** Tells you the movement of a system at every time step, with a step-by-step method that you set up yourself. Use it when you want the common Newmark method with your own settings.
 - **Call:** `func Newmark[T Float](sys *Sdof[T], gamma, beta, dt T, p []T, init [2]T, out [][3]T) error`
@@ -366,7 +332,6 @@ Prints:
 last: u=0.009660 v=0.095156 a=-0.057670
 ```
 - **Method:** It uses the Newmark-beta update with the balance of forces at each sample.
-
 ### `CentralDifference`
 - **In plain words:** Tells you the movement of a system at every time step, with a fast step-by-step method. Use it when the time step is small. The method gives wrong answers when the step is too large, so the function stops you.
 - **Call:** `func CentralDifference[T Float](sys *Sdof[T], dt T, p []T, init [2]T, out [][3]T) error`
@@ -386,7 +351,6 @@ Prints:
 last: u=0.009901 v=0.096069 a=-0.058818
 ```
 - **Method:** It uses the explicit central difference formulas.
-
 ### `ResponseSpectrum`
 - **In plain words:** Tells you how large a movement a ground record causes in systems of many different periods. Use it to see which systems an earthquake hits hardest.
 - **Call:** `func ResponseSpectrum[T Float](ag []T, dt, zeta T, periods []T, out [][3]T) error`
@@ -404,7 +368,6 @@ Prints:
 SD=0.008734 PSV=0.054878 PSA=0.344809
 ```
 - **Method:** For each period it makes a system and takes the largest displacement from `piecewise_peak` under the load `-ag`.
-
 ### `RayleighCoefficients`
 - **In plain words:** Tells you the two numbers that make damping from the mass and the stiffness, so that two chosen frequencies get the damping that you want. Use it to set up a damping model for a many-mass system.
 - **Call:** `func RayleighCoefficients[T Float](omegaI, omegaJ, zetaI, zetaJ T) ([2]T, error)`
@@ -421,7 +384,6 @@ Prints:
 a0=0.750000 a1=0.002500
 ```
 - **Method:** It solves two equations of the Rayleigh damping formula for the two numbers.
-
 ### `RayleighRatio`
 - **In plain words:** Tells you the damping ratio that Rayleigh damping gives at one frequency. Use it to check how the damping changes with frequency.
 - **Call:** `func RayleighRatio[T Float](a0, a1, omega T) (T, error)`
@@ -438,7 +400,6 @@ Prints:
 zeta=0.030000
 ```
 - **Method:** It computes `a0` over twice `omega`, plus `a1` times `omega` over 2.
-
 ### `ZetaFromDecay`
 - **In plain words:** Tells you the damping ratio of a system from a measurement of its free shake. Use it when you hit a structure, record how the shaking dies out and want its damping.
 - **Call:** `func ZetaFromDecay[T Float](uFirst, uLast T, cycles uint32) (T, error)`
@@ -455,7 +416,6 @@ Prints:
 zeta=0.109653
 ```
 - **Method:** It takes the logarithmic decrement of the two peaks and converts it to the exact damping ratio.
-
 ### `ZetaFromHalfPower`
 - **In plain words:** Tells you the damping ratio of a system from a measured resonance curve. Use it when you shake a structure at many frequencies and read two frequencies from the peak.
 - **Call:** `func ZetaFromHalfPower[T Float](f1, f2 T) (T, error)`
@@ -472,7 +432,6 @@ Prints:
 zeta=0.049690
 ```
 - **Method:** It uses the exact relation between the half-power frequencies and the damping ratio.
-
 ### `ModesWorkLen`
 - **In plain words:** Tells you how much work memory `modes` needs. Use it to make the work list the right size before you call `modes`.
 - **Call:** `func ModesWorkLen(n int) int`
@@ -488,7 +447,6 @@ Prints:
 12
 ```
 - **Method:** It multiplies 3 by `n` by `n`.
-
 ### `Modes`
 - **In plain words:** Tells you the natural frequencies and the shake patterns of a system with many masses. Use it when you have a mass matrix and a stiffness matrix and you want to know how the system shakes by itself.
 - **Call:** `func Modes[T Float](k, m []T, n int, omega2, phi, work []T) error`
@@ -510,7 +468,6 @@ Prints:
 omega2=1.000000 3.000000
 ```
 - **Method:** It splits `m` with a Cholesky split and then finds the modes with the cyclic Jacobi method.
-
 ### `Participation`
 - **In plain words:** Tells you how strongly one mode takes part in a ground movement, and how much mass that mode moves. Use it to see which modes matter for an earthquake.
 - **Call:** `func Participation[T Float](m []T, n int, phi, influence []T) ([2]T, error)`
@@ -527,7 +484,6 @@ Prints:
 gamma=1.000000 effective mass=1.000000
 ```
 - **Method:** It divides `phi` times `m` times `iota` by `phi` times `m` times `phi`.
-
 ### `Srss`
 - **In plain words:** Adds the largest values of several modes into one value, when the mode frequencies are far from each other. Use it for a quick combination of peak modal results.
 - **Call:** `func Srss[T Float](r []T) (T, error)`
@@ -544,7 +500,6 @@ Prints:
 srss=5.000000
 ```
 - **Method:** It takes the square root of the sum of the squares, and it scales first so that large and small values do not overflow.
-
 ### `CqcCorrelation`
 - **In plain words:** Tells you how strongly two modes work together. Use it to see if two modes are close enough that SRSS is not good.
 - **Call:** `func CqcCorrelation[T Float](beta, zeta T) (T, error)`
@@ -561,7 +516,6 @@ Prints:
 correlation=0.473028
 ```
 - **Method:** It uses the closed-form CQC formula for equal damping.
-
 ### `Cqc`
 - **In plain words:** Adds the largest values of several modes into one value, also when some mode frequencies are close. Use it when SRSS can be wrong because modes are near each other.
 - **Call:** `func Cqc[T Float](r, omega []T, zeta T) (T, error)`
@@ -578,7 +532,6 @@ Prints:
 cqc=6.661745
 ```
 - **Method:** It sums the products of the peaks and the correlations of all pairs of modes, and then takes the square root.
-
 ### More functions
 These Go functions have no section of their own yet. Read their comments in the `go/` folder.
 
@@ -601,9 +554,7 @@ These Go functions have no section of their own yet. Read their comments in the 
 | `ModalTimeHistory` | Displacement history at one degree of freedom, from modes. | fills `out` |
 | `ModalForceFrf` | Displacement frequency response to a force vector. | `[real, imag]` per degree of freedom |
 | `ModalGroundFrf` | Relative displacement frequency response per ground acceleration. | `[real, imag]` per degree of freedom |
-
 ## Errors
-
 A function that can fail gives an `error`. It is `nil` when the call works. Check it before you use the result.
 
 | Test with `errors.Is` | Type for `errors.As` | Fields | Message |
@@ -612,54 +563,37 @@ A function that can fail gives an `error`. It is `nil` when the call works. Chec
 | `dynamics.ErrUnstable` | `*dynamics.UnstableError[T]` | `Limit` (the step must be less than it) | `unstable: dt must be less than {limit}` |
 | `dynamics.ErrNotPositiveDefinite` | `*dynamics.NotPositiveDefiniteError` | `Column` (from 0) | `mass matrix not positive definite at column {column}` |
 | `dynamics.ErrNotConverged` | `*dynamics.NotConvergedError` | `Sweeps` | `no convergence after {sweeps} sweeps` |
-
 Declare a pointer variable and pass its address to `errors.As`. For a stability error, use the type of the call, for example `var detail *dynamics.UnstableError[float32]`. Quick start program 2 shows the code.
-
 ## Number types
-
 - The functions are generic. The type `Float` means `float32` or `float64`, or a type that has one of them as base type.
 - The result has the type of the inputs. `NewSdof(float32(6), float32(0.05))` gives `*Sdof[float32]`.
 - Slice sizes and indexes are `int`. Cycle counts are `uint32`.
 - Use one unit system. With metres, seconds and kilograms, `omega` is in radians per second, `zeta` has no unit, and periods and `dt` are in seconds.
 - A load `p` for one mass is a force per unit mass (m/s²). For a ground record, use `-ag`.
 - Matrices are stored row by row. Entry `phi[j*n+i]` is part `i` of mode `j`.
-
 ## Accuracy
-
 The Rust code was compared with reference values. The Go code follows its steps.
 The validation report holds 3,870 rows, in f64 and f32. 120 rows test error cases.
 The reference values come from mpmath at 60 digits. Some rows also compare with scipy and numpy.
 The largest error is in units of `eps * scale`. `eps` is the smallest step of the number type. `scale` is the size of the values in the row.
 Each number in the table is the largest over all rows of that function.
-
 Largest error for each function, f64 / f32, in units of `eps * scale`: `sdof` 1.25 / 0.599; `free_response` 0.985 / 0.564; `harmonic_response` 1.64 / 1.23; `resonance_peak` 1 / 0.432; `step_response` 0.352 / 0.345; `rectangular_pulse_response` 0.362 / 0.523; `ramp_step_response` 4 / 4; `newmark` 789 / 992; `central_difference` 126 / 186; `piecewise_exact` 597 / 324; `piecewise_peak` 340 / 103; `response_spectrum` 340 / 103; `rayleigh_coefficients` 0.534 / 0.535; `rayleigh_ratio` 0 / 0.188; `zeta_from_decay` 25.2 / 33.8; `zeta_from_half_power` 0.61 / 0.417; `modes` 2.44 / 2.46; `participation` 0.272 / 0.408; `srss` 0 / 0.211; `cqc_correlation` 2.26 / 1.35; `cqc` 0.246 / 0.0831.
-
 These numbers do not guarantee the accuracy for every input.
 See the [validation report](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/validation-report.json).
-
 The Go code uses the Go `math` package. A Go result can differ from the Rust result in the last bits. It is not bit for bit the same.
-
 ## Release notes
-
 Newest first. Only changes that a Go user can see are here.
-
 - Unreleased: a Go package is in this repository, in no package registry. You build it from a checkout. It has the functions of the Rust crate, for `float32` and `float64`.
-
 The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-dynamics/blob/main/CHANGELOG.md).
-
 ## Help
-
 If something is wrong or not clear, open an issue on the [issues page](https://github.com/ricemath/ricemath-dynamics/issues).
-
 ## Technical notes
-
 The Go functions follow the steps and the order of operations of the Rust code. A product that feeds a sum is rounded as `T(x*y) + z`, so that no machine fuses them. The tests replay the reference tables of the repository for both number types.
 Notes for maintainers: [docs/go.md](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/go.md).
 To check the examples of this page, run `(cd go && go test -run Readme -v ./...)`.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-dynamics/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-dynamics/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
