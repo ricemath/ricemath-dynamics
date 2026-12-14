@@ -110,7 +110,7 @@ static int register_one(struct Registration *row, XLOPER12 *module) {
         if (string(&operands[i], storage[i], texts[i]) == 0) { return 0; }
         args[i + 1] = &operands[i];
     }
-    operands[4].xltype = xltypeNum; operands[4].val.num = 1;
+    XLOPER12 macro_type = {.val.num = 1, .xltype = xltypeNum}; args[5] = &macro_type;
     if (excel(xlfRegister, &registered, 10, args) != xlretSuccess || registered.xltype != xltypeNum) { return 0; }
     row->id = registered.val.num; return 1;
 }

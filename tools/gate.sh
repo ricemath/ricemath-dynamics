@@ -630,9 +630,9 @@ step "XLL: clang-tidy and cppcheck"
 xll_require
 require_tool clang-tidy
 require_tool cppcheck
-XLL_INCLUDE=$($XLL_CC -print-file-name=include)
+XLL_INCLUDE="$(dirname "$($XLL_CC -print-file-name=libkernel32.a)")/../include"
 for file in excel-xll/src/xll.c excel-xll/tests/harness.c; do
-  clang-tidy --config-file=excel-xll/.clang-tidy --quiet "$file" -- --target=x86_64-w64-mingw32 -std=c11 -isystem "$XLL_INCLUDE" -isystem /usr/x86_64-w64-mingw32/include -Icapi/include -Iexcel-xll/src
+  clang-tidy --config-file=excel-xll/.clang-tidy --quiet "$file" -- --target=x86_64-w64-mingw32 -std=c11 -isystem "$XLL_INCLUDE" -Icapi/include -Iexcel-xll/src
   cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src "$file"
 done
 

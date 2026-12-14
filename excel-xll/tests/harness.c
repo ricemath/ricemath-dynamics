@@ -86,7 +86,7 @@ int main(int argc, char **argv) {
     equal(coefficients(2, 5, 0.02, 0.05), expected, 2, 1, 2); invalid(coefficients(2, 2, 0.02, 0.05));
     check(rm_dynamics_rayleigh_ratio(0.1, 0.02, 3, expected, NULL) == 0);
     equal(ratio(0.1, 0.02, 3), expected, 1, 1, 1); invalid(ratio(0.1, 0.02, 0));
-    double p[] = {1, 2, 3, 4}; const double init[] = {1, 0.2}; XLOPER12 cells[4] = {0};
+    const double p[] = {1, 2, 3, 4}; const double init[] = {1, 0.2}; XLOPER12 cells[4] = {0};
     for (size_t i = 0; i < 4; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = p[i]; }
     XLOPER12 range = {.val.array = {cells, 2, 2}, .xltype = xltypeMulti};
     check(rm_dynamics_central_difference(&sys, 0.1, p, 4, init, expected, NULL) == 0);
