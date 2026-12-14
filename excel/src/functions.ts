@@ -24,8 +24,8 @@ export function free(omega: number, zeta: number, u0: number, v0: number, t: num
  * @param dt Time step in seconds, above 0.
  * @param u0 Initial displacement in length units.
  * @param v0 Initial velocity in length units per second.
- * @param p Load history per unit mass, a range read row by row.
- * @returns A column of the response, one value per step.
+ * @param p Load per unit mass in length/s2, a nonempty finite range read row by row.
+ * @returns A column of u, v, a per step: length, length/s, length/s2.
  */
 export function central(
   omega: number,
@@ -81,17 +81,12 @@ function column(v: ArrayLike<number>): number[][] {
   return Array.from(v, (x) => [x]);
 }
 
-function square(v: ArrayLike<number>, n: number): number[][] {
-  const flat = Array.from(v);
-  return Array.from({ length: n }, (_, i) => flat.slice(i * n, i * n + n));
-}
-
 /**
  * Damping ratio from the decay of free vibration peaks.
  * @customfunction ZETA_FROM_DECAY
  * @param uFirst First peak amplitude in length units, above 0.
- * @param uLast Last peak amplitude in length units, above 0.
- * @param cycles Number of cycles between the peaks, a whole number above 0.
+ * @param uLast Last peak amplitude in length units, above 0 and no greater than uFirst.
+ * @param cycles Number of cycles between the peaks, a whole number from 1 to 16777216.
  * @returns Damping ratio, dimensionless.
  */
 export function zetaFromDecay(uFirst: number, uLast: number, cycles: number): number {
@@ -114,10 +109,10 @@ export function zetaFromHalfPower(f1: number, f2: number): number {
  * @customfunction RAYLEIGH_DAMPING_MATRIX
  * @param a0 Mass-proportional coefficient in 1/s.
  * @param a1 Stiffness-proportional coefficient in s.
- * @param n Number of degrees of freedom, a whole number above 0.
- * @param m Mass matrix, an n by n range.
- * @param k Stiffness matrix, an n by n range.
- * @returns The n by n damping matrix.
+ * @param n Number of degrees of freedom, a whole number from 1 to 16777216.
+ * @param m Mass matrix in mass units, a finite n by n range.
+ * @param k Stiffness matrix in force/length, a finite n by n range.
+ * @returns A column of n*n damping entries in mass/s, in row-major order.
  */
 export function rayleighDampingMatrix(
   a0: number,
@@ -127,21 +122,18 @@ export function rayleighDampingMatrix(
   k: number[][],
 ): number[][] {
   const f = engine().f64;
-  return square(
-    call(() => f.rayleighDampingMatrix(a0, a1, whole(n, "n"), m.flat(), k.flat())),
-    n,
-  );
+  return column(call(() => f.rayleighDampingMatrix(a0, a1, whole(n, "n"), m.flat(), k.flat())));
 }
 
 /**
  * Damping matrix from modal damping ratios.
  * @customfunction MODAL_DAMPING_MATRIX
- * @param n Number of degrees of freedom, a whole number above 0.
- * @param m Mass matrix, an n by n range.
- * @param phi Mode shapes, an n by n range.
- * @param omega2 Squared circular frequencies in rad2/s2, a range of n values.
- * @param zeta Modal damping ratios, dimensionless, a range of n values.
- * @returns The n by n damping matrix.
+ * @param n Number of degrees of freedom, a whole number from 1 to 16777216.
+ * @param m Mass matrix in mass units, a finite n by n range.
+ * @param phi Mass-normalized mode shapes in 1/sqrt(mass), a finite n by n range.
+ * @param omega2 Squared circular frequencies in rad2/s2, n finite values above 0.
+ * @param zeta Modal damping ratios, dimensionless, n finite values of 0 or more.
+ * @returns A column of n*n damping entries in mass/s, in row-major order.
  */
 export function modalDampingMatrix(
   n: number,
@@ -152,19 +144,18 @@ export function modalDampingMatrix(
 ): number[][] {
   const f = engine().f64;
   const [fm, fp, fo, fz] = [m, phi, omega2, zeta].map((x) => x.flat());
-  return square(
+  return column(
     call(() => f.modalDampingMatrix(whole(n, "n"), fm ?? [], fp ?? [], fo ?? [], fz ?? [])),
-    n,
   );
 }
 
 /**
  * Modal damping ratios of a damping matrix.
  * @customfunction MODAL_DAMPING_RATIOS
- * @param n Number of degrees of freedom, a whole number above 0.
- * @param c Damping matrix, an n by n range.
- * @param phi Mode shapes, an n by n range.
- * @param omega2 Squared circular frequencies in rad2/s2, a range of n values.
+ * @param n Number of degrees of freedom, a whole number from 1 to 16777216.
+ * @param c Damping matrix in mass/s, a finite n by n range.
+ * @param phi Mass-normalized mode shapes in 1/sqrt(mass), a finite n by n range.
+ * @param omega2 Squared circular frequencies in rad2/s2, n finite values above 0.
  * @returns A column of n damping ratios, dimensionless.
  */
 export function modalDampingRatios(
@@ -194,7 +185,7 @@ export function harmonicResponse(zeta: number, r: number): number[][] {
 /**
  * Peak of the displacement amplification factor.
  * @customfunction RESONANCE_PEAK
- * @param zeta Damping ratio, dimensionless, 0 or more.
+ * @param zeta Damping ratio, dimensionless, above 0.
  * @returns One row: frequency ratio r and amplification rd, dimensionless.
  */
 export function resonancePeak(zeta: number): number[][] {
@@ -205,7 +196,7 @@ export function resonancePeak(zeta: number): number[][] {
 /**
  * Length of the work area that MODES needs.
  * @customfunction MODES_WORK_LEN
- * @param n Number of degrees of freedom, a whole number above 0.
+ * @param n Number of degrees of freedom, a whole number from 1 to 16777216.
  * @returns Number of values.
  */
 export function modesWorkLen(n: number): number {
@@ -215,9 +206,9 @@ export function modesWorkLen(n: number): number {
 /**
  * Squared circular frequencies and mode shapes of K and M.
  * @customfunction MODES
- * @param n Number of degrees of freedom, a whole number above 0.
- * @param k Stiffness matrix, an n by n range.
- * @param m Mass matrix, an n by n range.
+ * @param n Number of degrees of freedom, a whole number from 1 to 16777216.
+ * @param k Stiffness matrix in force/length, a finite n by n range.
+ * @param m Mass matrix in mass units, a finite n by n range.
  * @returns A column: n values omega2 in rad2/s2, then the mode shapes row by row.
  */
 export function modes(n: number, k: number[][], m: number[][]): number[][] {
@@ -230,13 +221,13 @@ export function modes(n: number, k: number[][], m: number[][]): number[][] {
  * @customfunction NEWMARK
  * @param omega Natural circular frequency in rad/s, above 0.
  * @param zeta Damping ratio, dimensionless, 0 or more.
- * @param gamma Newmark gamma, dimensionless.
- * @param beta Newmark beta, dimensionless.
+ * @param gamma Newmark gamma, dimensionless, finite and above 0.
+ * @param beta Newmark beta, dimensionless, finite and above 0.
  * @param dt Time step in seconds, above 0.
  * @param u0 Initial displacement in length units.
  * @param v0 Initial velocity in length units per second.
- * @param p Load history per unit mass, a range read row by row.
- * @returns A column of the response, one value per step.
+ * @param p Load per unit mass in length/s2, a nonempty finite range read row by row.
+ * @returns A column of u, v, a per step: length, length/s, length/s2.
  */
 export function newmark(
   omega: number,
@@ -258,10 +249,10 @@ export function newmark(
  * @param omega Initial circular frequency in rad/s, above 0.
  * @param zeta Damping ratio, dimensionless, 0 or more.
  * @param yieldForce Yield force per unit mass, above 0.
- * @param hardening Post-yield stiffness ratio, dimensionless.
+ * @param hardening Post-yield stiffness ratio, dimensionless, finite and between 0 and 1.
  * @param dt Time step in seconds, above 0.
- * @param p Load history per unit mass, a range read row by row.
- * @returns A column of the response, one value per step.
+ * @param p Load per unit mass in length/s2, a nonempty finite range read row by row.
+ * @returns A column of u, v, a, fs per step: length, length/s, length/s2, force/mass.
  */
 export function newmarkBilinear(
   omega: number,
@@ -278,7 +269,7 @@ export function newmarkBilinear(
 /**
  * Length of the work area that NEWMARK_MDOF needs.
  * @customfunction NEWMARK_MDOF_WORK_LEN
- * @param n Number of degrees of freedom, a whole number above 0.
+ * @param n Number of degrees of freedom, a whole number from 1 to 16777216.
  * @returns Number of values.
  */
 export function newmarkMdofWorkLen(n: number): number {
@@ -288,15 +279,15 @@ export function newmarkMdofWorkLen(n: number): number {
 /**
  * Newmark time stepping of a multi-degree-of-freedom system.
  * @customfunction NEWMARK_MDOF
- * @param n Number of degrees of freedom, a whole number above 0.
+ * @param n Number of degrees of freedom, a whole number from 1 to 16777216.
  * @param dt Time step in seconds, above 0.
- * @param m Mass matrix, an n by n range.
- * @param c Damping matrix, an n by n range.
- * @param k Stiffness matrix, an n by n range.
- * @param u0 Initial displacements, a range of n values.
- * @param v0 Initial velocities, a range of n values.
- * @param p Load history, a range read row by row, n values per step.
- * @returns A column of displacement, velocity and acceleration for each step.
+ * @param m Mass matrix in mass units, a finite n by n range.
+ * @param c Damping matrix in mass/s, a finite n by n range.
+ * @param k Stiffness matrix in force/length, a finite n by n range.
+ * @param u0 Initial displacements in length units, n finite values.
+ * @param v0 Initial velocities in length/s, n finite values.
+ * @param p Force history, a nonempty finite range read row by row, n values per step.
+ * @returns A column of u, v, a blocks per step in length, length/s, length/s2.
  */
 export function newmarkMdof(
   n: number,
@@ -325,8 +316,8 @@ export function newmarkMdof(
  * @param dt Time step in seconds, above 0.
  * @param u0 Initial displacement in length units.
  * @param v0 Initial velocity in length units per second.
- * @param p Load history per unit mass, a range read row by row.
- * @returns A column of the response, one value per step.
+ * @param p Load per unit mass in length/s2, a nonempty finite range read row by row.
+ * @returns A column of u, v, a per step: length, length/s, length/s2.
  */
 export function piecewiseExact(
   omega: number,
@@ -346,7 +337,7 @@ export function piecewiseExact(
  * @param omega Natural circular frequency in rad/s, above 0.
  * @param zeta Damping ratio, dimensionless, 0 or more.
  * @param dt Time step in seconds, above 0.
- * @param p Load history per unit mass, a range read row by row.
+ * @param p Load per unit mass in length/s2, a nonempty finite range read row by row.
  * @returns Peak absolute displacement in length units.
  */
 export function piecewisePeak(omega: number, zeta: number, dt: number, p: number[][]): number {
@@ -359,8 +350,8 @@ export function piecewisePeak(omega: number, zeta: number, dt: number, p: number
  * @param omega Natural circular frequency in rad/s, above 0.
  * @param zeta Damping ratio, dimensionless, 0 or more.
  * @param dt Time step in seconds, above 0.
- * @param ag Ground acceleration history, a range read row by row.
- * @returns A column of energy values per unit mass.
+ * @param ag Ground acceleration in length/s2, a nonempty finite range read row by row.
+ * @returns A column of kinetic, damping, strain, input energy per step, in length2/s2.
  */
 export function energyHistory(omega: number, zeta: number, dt: number, ag: number[][]): number[][] {
   return column(call(() => engine().f64.energyHistory(omega, zeta, dt, ag.flat())));
@@ -372,8 +363,8 @@ export function energyHistory(omega: number, zeta: number, dt: number, ag: numbe
  * @param dt Time step in seconds, above 0.
  * @param zeta Damping ratio, dimensionless, 0 or more.
  * @param periods Periods in seconds, above 0, a range read row by row.
- * @param ag Ground acceleration history, a range read row by row.
- * @returns A column of input energy per unit mass, one value for each period.
+ * @param ag Ground acceleration in length/s2, a nonempty finite range read row by row.
+ * @returns A column of peak input energy (length2/s2), equivalent velocity (length/s) per period.
  */
 export function inputEnergySpectrum(
   dt: number,

@@ -201,12 +201,24 @@ await test("absent result fields and signed zero decode without losing bits", ()
 
 await test("matrix lists spill as columns with row-major range inputs", async () => {
   await engineLoaded();
-  const m = [[2, 0], [0, 2]];
-  const phi = [[1, 0], [0, 1]];
+  const m = [
+    [2, 0],
+    [0, 2],
+  ];
+  const phi = [
+    [1, 0],
+    [0, 1],
+  ];
   const omega2 = [[4, 9]];
   const zeta = [[0.05, 0.1]];
   const c = x.rayleighDampingMatrix(0.1, 0.2, 2, m, m);
-  assert.deepEqual(c.map((row) => row.length), [1, 1, 1, 1]);
+  assert.deepEqual(
+    c.map((row) => row.length),
+    [1, 1, 1, 1],
+  );
   const modal = x.modalDampingMatrix(2, m, phi, omega2, zeta);
-  assert.deepEqual(modal.map((row) => row.length), [1, 1, 1, 1]);
+  assert.deepEqual(
+    modal.map((row) => row.length),
+    [1, 1, 1, 1],
+  );
 });
