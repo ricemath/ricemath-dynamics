@@ -498,8 +498,8 @@ pub fn resonance_peak<T: Float>(zeta: T) -> Result<[T; 2], Error<T>>
 
 ```rust
 use ricemath_dynamics::{Error, resonance_peak};
-let [r_peak, rd_peak] = resonance_peak(0.05_f64)?;
-println!("{:.4} {:.4}", r_peak, rd_peak);
+let [ratio, factor] = resonance_peak(0.05_f64)?;
+println!("{:.4} {:.4}", ratio, factor);
 Ok::<(), Error<f64>>(())
 ```
 

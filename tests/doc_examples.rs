@@ -92,6 +92,7 @@ macro_rules! program_example {
     };
 }
 
+#[rustfmt::skip]
 program_example!(0, readme_quick1,
 use ricemath_dynamics::{Error, Sdof, free_response};
 
@@ -103,6 +104,7 @@ fn main() -> Result<(), Error<f64>> {
 }
 );
 
+#[rustfmt::skip]
 program_example!(1, readme_quick2,
 use ricemath_dynamics::{Error, Sdof};
 
@@ -115,6 +117,7 @@ fn main() -> Result<(), Error<f64>> {
 }
 );
 
+#[rustfmt::skip]
 body_example!(2, readme_sdof_new,
 use ricemath_dynamics::{Error, Sdof};
 let sys = Sdof::new(10.0_f64, 0.05)?;
@@ -122,6 +125,7 @@ println!("omega = {}, zeta = {}", sys.omega, sys.zeta);
 Ok::<(), Error<f64>>(())
 );
 
+#[rustfmt::skip]
 body_example!(3, readme_sdof_from_period,
 use ricemath_dynamics::{Error, Sdof};
 let sys = Sdof::from_period(0.5_f64, 0.05)?;
@@ -129,6 +133,7 @@ println!("omega = {:.4}", sys.omega);
 Ok::<(), Error<f64>>(())
 );
 
+#[rustfmt::skip]
 body_example!(4, readme_sdof_from_mass_stiffness,
 use ricemath_dynamics::{Error, Sdof};
 let sys = Sdof::from_mass_stiffness(2.0_f64, 800.0, 4.0)?;
@@ -136,6 +141,7 @@ println!("omega = {:.4}, zeta = {:.4}", sys.omega, sys.zeta);
 Ok::<(), Error<f64>>(())
 );
 
+#[rustfmt::skip]
 body_example!(5, readme_sdof_period,
 use ricemath_dynamics::{Error, Sdof};
 let sys = Sdof::new(10.0_f64, 0.05)?;
@@ -143,6 +149,7 @@ println!("period = {:.4}", sys.period());
 Ok::<(), Error<f64>>(())
 );
 
+#[rustfmt::skip]
 body_example!(6, readme_sdof_damped_omega,
 use ricemath_dynamics::{Error, Sdof};
 let sys = Sdof::new(10.0_f64, 0.05)?;
@@ -150,6 +157,7 @@ println!("damped omega = {:.4}", sys.damped_omega());
 Ok::<(), Error<f64>>(())
 );
 
+#[rustfmt::skip]
 body_example!(7, readme_free_response,
 use ricemath_dynamics::{Error, Sdof, free_response};
 let sys = Sdof::new(10.0_f64, 0.05)?;
@@ -158,6 +166,7 @@ println!("{:.6} {:.6} {:.6}", u, v, a);
 Ok::<(), Error<f64>>(())
 );
 
+#[rustfmt::skip]
 body_example!(8, readme_harmonic_response,
 use ricemath_dynamics::{Error, harmonic_response};
 let [rd, phase, rv, ra, tr] = harmonic_response(0.05_f64, 0.9)?;
@@ -165,13 +174,15 @@ println!("{:.4} {:.4} {:.4} {:.4} {:.4}", rd, phase, rv, ra, tr);
 Ok::<(), Error<f64>>(())
 );
 
+#[rustfmt::skip]
 body_example!(9, readme_resonance_peak,
 use ricemath_dynamics::{Error, resonance_peak};
-let [r_peak, rd_peak] = resonance_peak(0.05_f64)?;
-println!("{:.4} {:.4}", r_peak, rd_peak);
+let [ratio, factor] = resonance_peak(0.05_f64)?;
+println!("{:.4} {:.4}", ratio, factor);
 Ok::<(), Error<f64>>(())
 );
 
+#[rustfmt::skip]
 body_example!(10, readme_step_response,
 use ricemath_dynamics::{Error, Sdof, step_response};
 let sys = Sdof::new(10.0_f64, 0.05)?;
@@ -180,6 +191,7 @@ println!("{:.4} {:.4}", u, v);
 Ok::<(), Error<f64>>(())
 );
 
+#[rustfmt::skip]
 body_example!(11, readme_rectangular_pulse_response,
 use ricemath_dynamics::{Error, Sdof, rectangular_pulse_response};
 let sys = Sdof::new(10.0_f64, 0.05)?;
@@ -188,6 +200,7 @@ println!("{:.4} {:.4}", u, v);
 Ok::<(), Error<f64>>(())
 );
 
+#[rustfmt::skip]
 body_example!(12, readme_ramp_step_response,
 use ricemath_dynamics::{Error, Sdof, ramp_step_response};
 let sys = Sdof::new(10.0_f64, 0.05)?;
@@ -196,6 +209,7 @@ println!("{:.4} {:.4}", u, v);
 Ok::<(), Error<f64>>(())
 );
 
+#[rustfmt::skip]
 body_example!(13, readme_newmark,
 use ricemath_dynamics::{Error, Sdof, newmark};
 let sys = Sdof::new(10.0_f64, 0.05)?;
@@ -208,6 +222,7 @@ for row in &out {
 Ok::<(), Error<f64>>(())
 );
 
+#[rustfmt::skip]
 body_example!(14, readme_central_difference,
 use ricemath_dynamics::{Error, Sdof, central_difference};
 let sys = Sdof::new(10.0_f64, 0.05)?;
@@ -220,6 +235,7 @@ for row in &out {
 Ok::<(), Error<f64>>(())
 );
 
+#[rustfmt::skip]
 body_example!(15, readme_piecewise_exact,
 use ricemath_dynamics::{Error, Sdof, piecewise_exact};
 let sys = Sdof::new(10.0_f64, 0.05)?;
@@ -232,6 +248,7 @@ for row in &out {
 Ok::<(), Error<f64>>(())
 );
 
+#[rustfmt::skip]
 body_example!(16, readme_piecewise_peak,
 use ricemath_dynamics::{Error, Sdof, piecewise_peak};
 let sys = Sdof::new(10.0_f64, 0.05)?;
@@ -241,6 +258,7 @@ println!("{:.6}", peak);
 Ok::<(), Error<f64>>(())
 );
 
+#[rustfmt::skip]
 body_example!(17, readme_response_spectrum,
 use ricemath_dynamics::{Error, response_spectrum};
 let ag = [0.0_f64, 0.2, -0.1, 0.0];
@@ -253,6 +271,7 @@ for row in &out {
 Ok::<(), Error<f64>>(())
 );
 
+#[rustfmt::skip]
 body_example!(18, readme_rayleigh_coefficients,
 use ricemath_dynamics::{Error, rayleigh_coefficients};
 let [a0, a1] = rayleigh_coefficients(5.0_f64, 20.0, 0.05, 0.05)?;
@@ -260,6 +279,7 @@ println!("{:.5} {:.5}", a0, a1);
 Ok::<(), Error<f64>>(())
 );
 
+#[rustfmt::skip]
 body_example!(19, readme_rayleigh_ratio,
 use ricemath_dynamics::{Error, rayleigh_ratio};
 let zeta = rayleigh_ratio(0.4_f64, 0.002, 10.0)?;
@@ -267,6 +287,7 @@ println!("{:.4}", zeta);
 Ok::<(), Error<f64>>(())
 );
 
+#[rustfmt::skip]
 body_example!(20, readme_zeta_from_decay,
 use ricemath_dynamics::{Error, zeta_from_decay};
 let zeta = zeta_from_decay(1.0_f64, 0.5, 5)?;
@@ -274,6 +295,7 @@ println!("{:.5}", zeta);
 Ok::<(), Error<f64>>(())
 );
 
+#[rustfmt::skip]
 body_example!(21, readme_zeta_from_half_power,
 use ricemath_dynamics::{Error, zeta_from_half_power};
 let zeta = zeta_from_half_power(9.5_f64, 10.5)?;
@@ -281,6 +303,7 @@ println!("{:.5}", zeta);
 Ok::<(), Error<f64>>(())
 );
 
+#[rustfmt::skip]
 body_example!(22, readme_modes_work_len,
 use ricemath_dynamics::{Error, modes_work_len};
 let len = modes_work_len(2);
@@ -288,6 +311,7 @@ println!("{}", len);
 Ok::<(), Error<f64>>(())
 );
 
+#[rustfmt::skip]
 body_example!(23, readme_modes,
 use ricemath_dynamics::{Error, modes};
 let k = [1200.0_f64, -400.0, -400.0, 400.0];
@@ -301,6 +325,7 @@ println!("{:.4?}", phi);
 Ok::<(), Error<f64>>(())
 );
 
+#[rustfmt::skip]
 body_example!(24, readme_participation,
 use ricemath_dynamics::{Error, participation};
 let m = [2.0_f64, 0.0, 0.0, 1.0];
@@ -311,6 +336,7 @@ println!("{:.4} {:.4}", gamma, m_eff);
 Ok::<(), Error<f64>>(())
 );
 
+#[rustfmt::skip]
 body_example!(25, readme_srss,
 use ricemath_dynamics::{Error, srss};
 let total = srss(&[3.0_f64, 4.0])?;
@@ -318,6 +344,7 @@ println!("{:.4}", total);
 Ok::<(), Error<f64>>(())
 );
 
+#[rustfmt::skip]
 body_example!(26, readme_cqc_correlation,
 use ricemath_dynamics::{Error, cqc_correlation};
 let rho = cqc_correlation(0.95_f64, 0.05)?;
@@ -325,6 +352,7 @@ println!("{:.4}", rho);
 Ok::<(), Error<f64>>(())
 );
 
+#[rustfmt::skip]
 body_example!(27, readme_cqc,
 use ricemath_dynamics::{Error, cqc};
 let total = cqc(&[3.0_f64, 4.0], &[10.0, 10.5], 0.05)?;
