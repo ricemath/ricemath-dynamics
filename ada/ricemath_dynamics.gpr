@@ -9,7 +9,7 @@ library project Ricemath_Dynamics is
    package Compiler is
       for Default_Switches ("Ada") use
         ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa", "-gnatVF",
-         "-ffp-contract=off", "-O1", "-gnaty");
+         "-ffp-contract=off", "-O1", "-gnatyabcefhiklmnprtM99");
    end Compiler;
 
    package Builder is

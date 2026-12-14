@@ -1,5 +1,6 @@
 pragma Ada_2022;
 
+with Ada.Strings.Fixed;
 with Ada.Text_IO;
 
 package body Ricemath_Dynamics.Core
@@ -19,6 +20,38 @@ is
               Reason => Names.To_Bounded_String (Reason, Ada.Strings.Right));
    end Invalid;
 
+   --  Turn "-d.ddde+XX" into plain digits with a point, no trailing zeros.
+   function Plain (T : String) return String is
+      E_Pos : constant Natural := Ada.Strings.Fixed.Index (T, "E");
+      Neg   : constant Boolean := T (T'First) = '-';
+      Start : constant Positive := (if Neg then T'First + 1 else T'First);
+      Exp   : constant Integer := Integer'Value (T (E_Pos + 1 .. T'Last));
+      Digs  : String (1 .. T'Length) := [others => '0'];
+      N     : Natural := 0;
+   begin
+      for I in Start .. E_Pos - 1 loop
+         if T (I) /= '.' then
+            N := N + 1;
+            Digs (N) := T (I);
+         end if;
+      end loop;
+      while N > 1 and then Digs (N) = '0' loop
+         N := N - 1;
+      end loop;
+      declare
+         Point : constant Integer := 1 + Exp;  --  digits before the point
+         Sign  : constant String := (if Neg then "-" else "");
+      begin
+         if Point <= 0 then
+            return Sign & "0." & [1 .. -Point => '0'] & Digs (1 .. N);
+         elsif Point >= N then
+            return Sign & Digs (1 .. N) & [1 .. Point - N => '0'];
+         else
+            return Sign & Digs (1 .. Point) & "." & Digs (Point + 1 .. N);
+         end if;
+      end;
+   end Plain;
+
    --  Shortest decimal text of V that reads back to V, in plain form
    --  (as the Rust Display of a float).
    function Real_Text (V : Real) return String is
@@ -37,7 +70,7 @@ is
       for Aft in 0 .. Real'Digits + 2 loop
          FIO.Put (Buf, V, Aft => Aft, Exp => 3);
          declare
-            T : constant String := Ada.Strings.Fixed_Trim (Buf);
+            T : constant String := Ada.Strings.Fixed.Trim (Buf, Ada.Strings.Both);
          begin
             if Real'Value (T) = V or else Aft = Real'Digits + 2 then
                return Plain (T);
