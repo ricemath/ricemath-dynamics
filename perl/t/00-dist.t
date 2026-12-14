@@ -5,7 +5,7 @@ use strict;
 use warnings;
 
 use Test2::V0;
-use version ();
+use version    ();
 use Carp       qw(croak);
 use Cwd        qw(abs_path);
 use File::Find qw(find);
