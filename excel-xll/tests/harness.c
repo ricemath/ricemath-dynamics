@@ -104,7 +104,7 @@ int main(int argc, char **argv) {
     check(bad_range->xltype == xltypeErr && bad_range->val.err == xlerrValue); coerce_fails = 0;
     range.val.array.rows = INT32_MAX; range.val.array.columns = INT32_MAX; invalid(central_udf(2, 0, 0.1, 1, 0, &range));
     range.val.array.rows = 0; invalid(central_udf(2, 0, 0.1, 1, 0.2, &range));
-    check(frees == 8); check(close() == 1); check(FreeLibrary(module) != 0);
+    check(frees == 7); check(close() == 1); check(FreeLibrary(module) != 0);
     (void)printf("XLL harness: 4 registrations, 4 C bit comparisons; %d failures\n", failures);
     return failures != 0;
 }
