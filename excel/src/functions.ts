@@ -68,3 +68,315 @@ export function rayleighCoefficients(
 export function rayleighRatio(a0: number, a1: number, omega: number): number {
   return call(() => engine().f64.rayleighRatio(a0, a1, omega));
 }
+
+function whole(x: number, name: string): number {
+  if (!Number.isInteger(x) || x < 0) {
+    throw new Error(`#NUM! invalid input ${name}: not a whole number`);
+  }
+  return x;
+}
+
+function column(v: ArrayLike<number>): number[][] {
+  return Array.from(v, (x) => [x]);
+}
+
+function square(v: ArrayLike<number>, n: number): number[][] {
+  const flat = Array.from(v);
+  return Array.from({ length: n }, (_, i) => flat.slice(i * n, i * n + n));
+}
+
+/**
+ * Damping ratio from the decay of free vibration peaks.
+ * @customfunction ZETA_FROM_DECAY
+ * @param uFirst First peak amplitude in length units, above 0.
+ * @param uLast Last peak amplitude in length units, above 0.
+ * @param cycles Number of cycles between the peaks, a whole number above 0.
+ * @returns Damping ratio, dimensionless.
+ */
+export function zetaFromDecay(uFirst: number, uLast: number, cycles: number): number {
+  return call(() => engine().f64.zetaFromDecay(uFirst, uLast, whole(cycles, "cycles")));
+}
+
+/**
+ * Damping ratio from the half-power bandwidth.
+ * @customfunction ZETA_FROM_HALF_POWER
+ * @param f1 Lower half-power frequency in Hz, above 0.
+ * @param f2 Upper half-power frequency in Hz, above f1.
+ * @returns Damping ratio, dimensionless.
+ */
+export function zetaFromHalfPower(f1: number, f2: number): number {
+  return call(() => engine().f64.zetaFromHalfPower(f1, f2));
+}
+
+/**
+ * Rayleigh damping matrix C = a0 M + a1 K.
+ * @customfunction RAYLEIGH_DAMPING_MATRIX
+ * @param a0 Mass-proportional coefficient in 1/s.
+ * @param a1 Stiffness-proportional coefficient in s.
+ * @param n Number of degrees of freedom, a whole number above 0.
+ * @param m Mass matrix, an n by n range.
+ * @param k Stiffness matrix, an n by n range.
+ * @returns The n by n damping matrix.
+ */
+export function rayleighDampingMatrix(
+  a0: number,
+  a1: number,
+  n: number,
+  m: number[][],
+  k: number[][],
+): number[][] {
+  const f = engine().f64;
+  return square(
+    call(() => f.rayleighDampingMatrix(a0, a1, whole(n, "n"), m.flat(), k.flat())),
+    n,
+  );
+}
+
+/**
+ * Damping matrix from modal damping ratios.
+ * @customfunction MODAL_DAMPING_MATRIX
+ * @param n Number of degrees of freedom, a whole number above 0.
+ * @param m Mass matrix, an n by n range.
+ * @param phi Mode shapes, an n by n range.
+ * @param omega2 Squared circular frequencies in rad2/s2, a range of n values.
+ * @param zeta Modal damping ratios, dimensionless, a range of n values.
+ * @returns The n by n damping matrix.
+ */
+export function modalDampingMatrix(
+  n: number,
+  m: number[][],
+  phi: number[][],
+  omega2: number[][],
+  zeta: number[][],
+): number[][] {
+  const f = engine().f64;
+  const args = [m, phi, omega2, zeta].map((x) => x.flat());
+  return square(
+    call(() => f.modalDampingMatrix(whole(n, "n"), ...args)),
+    n,
+  );
+}
+
+/**
+ * Modal damping ratios of a damping matrix.
+ * @customfunction MODAL_DAMPING_RATIOS
+ * @param n Number of degrees of freedom, a whole number above 0.
+ * @param c Damping matrix, an n by n range.
+ * @param phi Mode shapes, an n by n range.
+ * @param omega2 Squared circular frequencies in rad2/s2, a range of n values.
+ * @returns A column of n damping ratios, dimensionless.
+ */
+export function modalDampingRatios(
+  n: number,
+  c: number[][],
+  phi: number[][],
+  omega2: number[][],
+): number[][] {
+  const f = engine().f64;
+  return column(
+    call(() => f.modalDampingRatios(whole(n, "n"), c.flat(), phi.flat(), omega2.flat())),
+  );
+}
+
+/**
+ * Steady-state response of a damped oscillator to harmonic load.
+ * @customfunction HARMONIC_RESPONSE
+ * @param zeta Damping ratio, dimensionless, 0 or more.
+ * @param r Frequency ratio, dimensionless, 0 or more.
+ * @returns One row: rd, phase in rad, rv, ra, tr (dimensionless factors).
+ */
+export function harmonicResponse(zeta: number, r: number): number[][] {
+  const h = call(() => engine().f64.harmonicResponse(zeta, r));
+  return [[h.rd, h.phase, h.rv, h.ra, h.tr]];
+}
+
+/**
+ * Peak of the displacement amplification factor.
+ * @customfunction RESONANCE_PEAK
+ * @param zeta Damping ratio, dimensionless, 0 or more.
+ * @returns One row: frequency ratio r and amplification rd, dimensionless.
+ */
+export function resonancePeak(zeta: number): number[][] {
+  const p = call(() => engine().f64.resonancePeak(zeta));
+  return [[p.r, p.rd]];
+}
+
+/**
+ * Length of the work area that MODES needs.
+ * @customfunction MODES_WORK_LEN
+ * @param n Number of degrees of freedom, a whole number above 0.
+ * @returns Number of values.
+ */
+export function modesWorkLen(n: number): number {
+  return call(() => engine().f64.modesWorkLen(whole(n, "n")));
+}
+
+/**
+ * Squared circular frequencies and mode shapes of K and M.
+ * @customfunction MODES
+ * @param n Number of degrees of freedom, a whole number above 0.
+ * @param k Stiffness matrix, an n by n range.
+ * @param m Mass matrix, an n by n range.
+ * @returns A column: n values omega2 in rad2/s2, then the mode shapes row by row.
+ */
+export function modes(n: number, k: number[][], m: number[][]): number[][] {
+  const f = engine().f64;
+  return column(call(() => f.modes(whole(n, "n"), k.flat(), m.flat())));
+}
+
+/**
+ * Newmark time stepping of a damped oscillator.
+ * @customfunction NEWMARK
+ * @param omega Natural circular frequency in rad/s, above 0.
+ * @param zeta Damping ratio, dimensionless, 0 or more.
+ * @param gamma Newmark gamma, dimensionless.
+ * @param beta Newmark beta, dimensionless.
+ * @param dt Time step in seconds, above 0.
+ * @param u0 Initial displacement in length units.
+ * @param v0 Initial velocity in length units per second.
+ * @param p Load history per unit mass, a range read row by row.
+ * @returns A column of the response, one value per step.
+ */
+export function newmark(
+  omega: number,
+  zeta: number,
+  gamma: number,
+  beta: number,
+  dt: number,
+  u0: number,
+  v0: number,
+  p: number[][],
+): number[][] {
+  const f = engine().f64;
+  return column(call(() => f.newmark(omega, zeta, gamma, beta, dt, u0, v0, p.flat())));
+}
+
+/**
+ * Newmark time stepping of a bilinear oscillator.
+ * @customfunction NEWMARK_BILINEAR
+ * @param omega Initial circular frequency in rad/s, above 0.
+ * @param zeta Damping ratio, dimensionless, 0 or more.
+ * @param yieldForce Yield force per unit mass, above 0.
+ * @param hardening Post-yield stiffness ratio, dimensionless.
+ * @param dt Time step in seconds, above 0.
+ * @param p Load history per unit mass, a range read row by row.
+ * @returns A column of the response, one value per step.
+ */
+export function newmarkBilinear(
+  omega: number,
+  zeta: number,
+  yieldForce: number,
+  hardening: number,
+  dt: number,
+  p: number[][],
+): number[][] {
+  const f = engine().f64;
+  return column(call(() => f.newmarkBilinear(omega, zeta, yieldForce, hardening, dt, p.flat())));
+}
+
+/**
+ * Length of the work area that NEWMARK_MDOF needs.
+ * @customfunction NEWMARK_MDOF_WORK_LEN
+ * @param n Number of degrees of freedom, a whole number above 0.
+ * @returns Number of values.
+ */
+export function newmarkMdofWorkLen(n: number): number {
+  return call(() => engine().f64.newmarkMdofWorkLen(whole(n, "n")));
+}
+
+/**
+ * Newmark time stepping of a multi-degree-of-freedom system.
+ * @customfunction NEWMARK_MDOF
+ * @param n Number of degrees of freedom, a whole number above 0.
+ * @param dt Time step in seconds, above 0.
+ * @param m Mass matrix, an n by n range.
+ * @param c Damping matrix, an n by n range.
+ * @param k Stiffness matrix, an n by n range.
+ * @param u0 Initial displacements, a range of n values.
+ * @param v0 Initial velocities, a range of n values.
+ * @param p Load history, a range read row by row, n values per step.
+ * @returns A column of displacement, velocity and acceleration for each step.
+ */
+export function newmarkMdof(
+  n: number,
+  dt: number,
+  m: number[][],
+  c: number[][],
+  k: number[][],
+  u0: number[][],
+  v0: number[][],
+  p: number[][],
+): number[][] {
+  const f = engine().f64;
+  const args = [m, c, k, u0, v0, p].map((x) => x.flat());
+  return column(call(() => f.newmarkMdof(whole(n, "n"), dt, ...args)));
+}
+
+/**
+ * Exact response of a damped oscillator to a piecewise linear load.
+ * @customfunction PIECEWISE_EXACT
+ * @param omega Natural circular frequency in rad/s, above 0.
+ * @param zeta Damping ratio, dimensionless, 0 or more.
+ * @param dt Time step in seconds, above 0.
+ * @param u0 Initial displacement in length units.
+ * @param v0 Initial velocity in length units per second.
+ * @param p Load history per unit mass, a range read row by row.
+ * @returns A column of the response, one value per step.
+ */
+export function piecewiseExact(
+  omega: number,
+  zeta: number,
+  dt: number,
+  u0: number,
+  v0: number,
+  p: number[][],
+): number[][] {
+  const f = engine().f64;
+  return column(call(() => f.piecewiseExact(omega, zeta, dt, u0, v0, p.flat())));
+}
+
+/**
+ * Peak displacement of a damped oscillator under a piecewise linear load.
+ * @customfunction PIECEWISE_PEAK
+ * @param omega Natural circular frequency in rad/s, above 0.
+ * @param zeta Damping ratio, dimensionless, 0 or more.
+ * @param dt Time step in seconds, above 0.
+ * @param p Load history per unit mass, a range read row by row.
+ * @returns Peak absolute displacement in length units.
+ */
+export function piecewisePeak(omega: number, zeta: number, dt: number, p: number[][]): number {
+  return call(() => engine().f64.piecewisePeak(omega, zeta, dt, p.flat()));
+}
+
+/**
+ * Energy history of a damped oscillator under ground acceleration.
+ * @customfunction ENERGY_HISTORY
+ * @param omega Natural circular frequency in rad/s, above 0.
+ * @param zeta Damping ratio, dimensionless, 0 or more.
+ * @param dt Time step in seconds, above 0.
+ * @param ag Ground acceleration history, a range read row by row.
+ * @returns A column of energy values per unit mass.
+ */
+export function energyHistory(omega: number, zeta: number, dt: number, ag: number[][]): number[][] {
+  return column(call(() => engine().f64.energyHistory(omega, zeta, dt, ag.flat())));
+}
+
+/**
+ * Input energy spectrum for a list of periods.
+ * @customfunction INPUT_ENERGY_SPECTRUM
+ * @param dt Time step in seconds, above 0.
+ * @param zeta Damping ratio, dimensionless, 0 or more.
+ * @param periods Periods in seconds, above 0, a range read row by row.
+ * @param ag Ground acceleration history, a range read row by row.
+ * @returns A column of input energy per unit mass, one value for each period.
+ */
+export function inputEnergySpectrum(
+  dt: number,
+  zeta: number,
+  periods: number[][],
+  ag: number[][],
+): number[][] {
+  const t = periods.flat();
+  const f = engine().f64;
+  return column(call(() => f.inputEnergySpectrum(dt, zeta, t.length, t, ag.flat())));
+}
