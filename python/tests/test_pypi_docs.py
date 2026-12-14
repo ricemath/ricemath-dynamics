@@ -77,7 +77,7 @@ def test_wheels_page() -> None:
 
 
 def test_links_to_the_pages() -> None:
-    """Given pyproject.toml and the README, when read, then the URLs and the README link are right."""
+    """Given pyproject.toml and the README, when read, then their links are right."""
     urls = tomllib.loads(read("python/pyproject.toml"))["project"]["urls"]
     for key, name in (PAGES | {"Changelog": "CHANGELOG.md"}).items():
         require(urls.get(key) == BASE + name, f"Wrong link {key}: {urls.get(key)}")
