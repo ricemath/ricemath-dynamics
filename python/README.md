@@ -7,29 +7,21 @@ You describe the thing with a few numbers. You give the push, for example a sudd
 The package gives you how far it moves, how fast it moves and how hard it speeds up.
 It only does the calculation. It does not read files and it does not draw graphs. It has no design code rules in it.
 You do not need to know Rust. The calculation runs in compiled code that comes inside the package.
-
 ## Install
-
 ```sh
 pip install pyrmathdynamics
 ```
-
 ```python
 import pyrmathdynamics as dynamics
 ```
 
 - The package needs Python 3.11 or later.
 - Wheels exist for Linux x86_64 and aarch64, macOS x86_64 and arm64 (macOS 11.0 or later), and Windows x86_64.
-- A wheel has no other package to install.
-- Release 0.1.1 is on PyPI.
-
+- A wheel has no other package to install. Release 0.1.1 is on PyPI.
 The [Python document](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/python.md) has the build from source and the technical notes.
-
 ## Quick start
-
 This program gets three results. The system has `omega = 20` rad/s and a damping ratio of 0.05.
 The ground acceleration is in m/s² and time is in seconds.
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -51,9 +43,7 @@ free: u=-0.00333249 m, v=-0.164947 m/s, a=1.66289 m/s2
 spectrum: SD=0.000329124 m, PSV=0.0041359 m/s, PSA=0.0519732 m/s2
 srss: 5
 ```
-
 This program shows two errors. A time step that is too large makes the central difference method unstable. A `nan` is not a valid number.
-
 ```python
 import pyrmathdynamics as dynamics
 
@@ -74,36 +64,27 @@ UnstableError unstable
 stable limit: 0.1
 InvalidInputError u0 1
 ```
-
 ## Functions
 
 Use one unit system for all inputs. Angles are in radians. `omega` is in radians per time unit.
-Matrices are flat lists, row by row. A function that needs room for its answer takes a list that you make, and fills it.
-Each function also has an `_f32` form, for example `srss_f32`. It rounds the inputs to f32 and calculates in f32. It returns Python floats that hold the f32 values exactly.
-
+Matrices are flat lists, row by row. A function that needs room for its answer takes a list that you make, and fills it. Each function also has an `_f32` form, for example `srss_f32`. It rounds the inputs to f32 and calculates in f32. It returns Python floats that hold the f32 values exactly.
 Words to know:
-
 - **SDOF**: a system with one mass that moves in one direction. The class `Sdof` holds it.
 - **Damping ratio (`zeta`)**: how fast shaking dies out. 0 means never. 1 means the least damping that stops all swinging. 5 percent is 0.05.
-- **Mode**: one pattern in which a many-mass system shakes by itself. Each mode has its own frequency.
+- **Mode**: one pattern in which a many-mass system shakes by itself, with its own frequency.
 - **Ground acceleration record (`ag`)**: a list of ground accelerations at equal time steps `dt`.
 - **Load per unit mass (`p`)**: force divided by mass. A ground record gives it as `-ag`.
-
 The data classes hold input data:
-
 - `Sdof(omega, zeta)`: the one-mass system. `omega` is the natural frequency in radians per time unit (finite, greater than 0). `zeta` is the damping ratio, no unit (finite, 0 or more). Making it does not check the numbers. Each function that takes it checks them.
 - `MdofMatrices(m, c, k)`: three flat row-major `n` by `n` lists for `newmark_mdof`: mass, damping and stiffness.
 - `ModalBasis(omega2, phi, n, gamma)`: the modes of a system for `modal_time_history` and `modal_ground_frf`: squares of the frequencies, mode shapes, the number of masses and the participation factors.
-
 Index of the functions:
-
 - Free, harmonic and resonance response: [`free_response`](#free_response), [`harmonic_response`](#harmonic_response), [`resonance_peak`](#resonance_peak)
 - Step, ramp and pulse response: [`step_response`](#step_response), [`ramp_step_response`](#ramp_step_response), [`rectangular_pulse_response`](#rectangular_pulse_response), [`half_sine_pulse_response`](#half_sine_pulse_response), [`triangular_pulse_response`](#triangular_pulse_response)
 - Time histories: [`newmark`](#newmark), [`central_difference`](#central_difference), [`piecewise_exact`](#piecewise_exact), [`piecewise_peak`](#piecewise_peak), [`newmark_bilinear`](#newmark_bilinear), [`newmark_mdof`](#newmark_mdof), [`newmark_mdof_work_len`](#newmark_mdof_work_len)
 - Response spectra, ductility and energy: [`response_spectrum`](#response_spectrum), [`response_spectrum_total`](#response_spectrum_total), [`constant_ductility_spectrum`](#constant_ductility_spectrum), [`ductility_demand`](#ductility_demand), [`yield_strength_for_ductility`](#yield_strength_for_ductility), [`energy_history`](#energy_history), [`input_energy_spectrum`](#input_energy_spectrum)
 - Damping: [`rayleigh_coefficients`](#rayleigh_coefficients), [`rayleigh_ratio`](#rayleigh_ratio), [`zeta_from_decay`](#zeta_from_decay), [`zeta_from_half_power`](#zeta_from_half_power), [`rayleigh_damping_matrix`](#rayleigh_damping_matrix), [`modal_damping_matrix`](#modal_damping_matrix), [`modal_damping_ratios`](#modal_damping_ratios)
 - Modes and modal combination: [`modes`](#modes), [`modes_work_len`](#modes_work_len), [`participation`](#participation), [`modal_time_history`](#modal_time_history), [`modal_force_frf`](#modal_force_frf), [`modal_ground_frf`](#modal_ground_frf), [`srss`](#srss), [`cqc`](#cqc), [`cqc_correlation`](#cqc_correlation)
-
 ### `free_response`
 - **In plain words:** Tells you where a system is, how fast it moves and how hard it accelerates at one time, when you pull it away or hit it at the start and then let it go. Use it for a shake with no outside load.
 - **Call:** `free_response(sys: Sdof, u0: float, v0: float, t: float) -> tuple[float, float, float]` Also `free_response_f32`: it rounds inputs to f32 and calculates in f32.
@@ -1147,31 +1128,24 @@ print(f"{dynamics.cqc([3.0, 4.0], [10.0, 10.5], 0.05):.6g}")
 ```text
 6.66175
 ```
-
 ## Errors
 
 `DynamicsError` is the base class of the calculation errors. It has these subclasses:
-
 - `InvalidInputError` (also a `ValueError`): an input is not valid. Correct the input.
 - `UnstableError` (also an `ArithmeticError`): the time step is at or above the stable limit. Use a smaller step.
 - `NotPositiveDefiniteError` (also an `ArithmeticError`): the mass matrix is not positive definite. Correct the mass matrix.
 - `NotConvergedError` (also an `ArithmeticError`): the mode calculation did not converge.
 - `NullPointerError` (also a `ValueError`): a required value was missing.
-- `PanicError` (also an `ArithmeticError`): the library caught an internal failure.
-- `UnknownError` (also an `ArithmeticError`): the library reported an unknown failure.
-
+- `PanicError` and `UnknownError` (also `ArithmeticError`): the library caught an internal or unknown failure.
 `LibraryNotFoundError` (a subclass of `OSError`) occurs at import when the compiled library does not load.
 Argument checks in Python can raise `TypeError`, `ValueError` or `OverflowError`.
-
 Each calculation error has these attributes:
-
 - `kind_name`: the name of the kind of error.
 - `name`: the input that caused the error.
 - `position`: the zero-based position of that argument, or `None`.
 - `reason`: the text of the check that failed.
 - `expected_value` and `found_value`: for example the stable limit of an `UnstableError`. They exist only when the library gives them.
-- `expected`, `found` and `index`: counts and the failing column, when the library gives them.
-
+- `expected`, `found` and `index`: counts and the failing column, when given.
 ```python
 import pyrmathdynamics as dynamics
 
@@ -1191,16 +1165,12 @@ field: u0
 argument position: 1
 reason: must be finite
 ```
-
 ## Number types
 
 - Give Python `float` or `int` values for real numbers.
-- Counts, for example `n` and `cycles`, must be `int` values.
-- Give arrays as flat sequences, for example lists.
+- Counts, for example `n` and `cycles`, must be `int` values. Give arrays as flat sequences, for example lists.
 - Some functions write their results into lists that you supply. Other functions return the results.
-- The `_f32` functions round the inputs to f32 and calculate in f32.
-  They return Python floats that hold the f32 values exactly.
-
+- The `_f32` functions round the inputs to f32 and calculate in f32. They return Python floats that hold the f32 values exactly.
 ## Accuracy
 
 The Rust crate is checked against 3,870 reference rows in f32 and f64.
@@ -1209,7 +1179,6 @@ Reference values come from mpmath at 60 digits.
 The Python tests compare the results of the package with the Rust results, bit for bit.
 The [validation report](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/validation-report.json) lists the largest measured error of each function.
 These measurements do not guarantee the accuracy for every input.
-
 ## Release notes
 
 - **Unreleased**
@@ -1217,9 +1186,7 @@ These measurements do not guarantee the accuracy for every input.
 - **Python 0.1.1 (2026-12-09)**
   - First release of `pyrmathdynamics` on PyPI. It works with f64 and f32 numbers.
 - **Rust 0.1.1 (2026-12-08)** and **Rust 0.1.0 (2026-12-07)**: the Rust crate `ricemath-dynamics` on crates.io. This package calls it.
-
 The [full change log](https://github.com/ricemath/ricemath-dynamics/blob/main/CHANGELOG.md) has the notes of all languages.
-
 ## Help
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-dynamics/issues).
