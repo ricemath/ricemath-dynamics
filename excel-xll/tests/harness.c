@@ -100,7 +100,7 @@ int main(int argc, char **argv) {
     invalid(central_udf(0, 0, 0.1, 1, 0.2, &range));
     const XLOPER12 *unstable = central_udf(2, 0, 2, 1, 0, &range);
     check(unstable->xltype == xltypeErr && unstable->val.err == xlerrValue);
-    cells[1].xltype = xltypeStr; invalid(central_udf(2, 0, 0.1, 1, 0, &range));
+    range.val.array.lparray[1].xltype = xltypeStr; invalid(central_udf(2, 0, 0.1, 1, 0, &range));
     coerce_fails = 1; const XLOPER12 *bad_range = central_udf(2, 0, 0.1, 1, 0, &range);
     check(bad_range->xltype == xltypeErr && bad_range->val.err == xlerrValue); coerce_fails = 0;
     range.val.array.rows = INT32_MAX; range.val.array.columns = INT32_MAX; invalid(central_udf(2, 0, 0.1, 1, 0, &range));
