@@ -150,9 +150,9 @@ export function modalDampingMatrix(
   zeta: number[][],
 ): number[][] {
   const f = engine().f64;
-  const args = [m, phi, omega2, zeta].map((x) => x.flat());
+  const [fm, fp, fo, fz] = [m, phi, omega2, zeta].map((x) => x.flat());
   return square(
-    call(() => f.modalDampingMatrix(whole(n, "n"), ...args)),
+    call(() => f.modalDampingMatrix(whole(n, "n"), fm ?? [], fp ?? [], fo ?? [], fz ?? [])),
     n,
   );
 }
@@ -308,8 +308,12 @@ export function newmarkMdof(
   p: number[][],
 ): number[][] {
   const f = engine().f64;
-  const args = [m, c, k, u0, v0, p].map((x) => x.flat());
-  return column(call(() => f.newmarkMdof(whole(n, "n"), dt, ...args)));
+  const [fm, fc, fk, fu, fv, fp] = [m, c, k, u0, v0, p].map((x) => x.flat());
+  return column(
+    call(() =>
+      f.newmarkMdof(whole(n, "n"), dt, fm ?? [], fc ?? [], fk ?? [], fu ?? [], fv ?? [], fp ?? []),
+    ),
+  );
 }
 
 /**
