@@ -37,7 +37,10 @@ def test_page(name: str) -> None:
     for link in re.findall(r"\]\(\s*([^)\s]+)", text):
         target = link.split("#")[0]
         if target and "://" not in target:
-            require((ROOT / name).parent.joinpath(target).is_file(), f"{name}: broken {link}")
+            require(
+                (ROOT / name).parent.joinpath(target).is_file(),
+                f"{name}: broken {link}",
+            )
     for word in ("factory-progress", "dev-0", "owner", "path/to/"):
         require(word not in text, f"{name}: forbidden text {word}")
 
@@ -55,13 +58,18 @@ def test_install_page() -> None:
     ):
         require(part in text, f"Missing: {part}")
     build = re.search(r"\(cd python && (maturin build [^)]*)\)", read("tools/gate.sh"))
-    require(build is not None and build.group(1) in text, "Not the build command of the gate")
+    require(
+        build is not None and build.group(1) in text,
+        "Not the build command of the gate",
+    )
 
 
 def test_wheels_page() -> None:
     """Given wheels.yml, when the wheels page is read, then its table has each built platform."""
     workflow = read(".github/workflows/wheels.yml")
-    targets = re.findall(r"^\s+target: ([a-z0-9_]+-[a-z0-9_-]+)$", workflow, re.MULTILINE)
+    targets = re.findall(
+        r"^\s+target: ([a-z0-9_]+-[a-z0-9_-]+)$", workflow, re.MULTILINE
+    )
     tags = {
         "x86_64-unknown-linux-gnu": "manylinux_2_28_x86_64",
         "aarch64-unknown-linux-gnu": "manylinux_2_28_aarch64",
@@ -92,4 +100,6 @@ def test_python_blocks_run(name: str) -> None:
     require(blocks, f"{name}: no Python block")
     for block in blocks:
         if not block.startswith("# not run\n"):
-            subprocess.run([sys.executable, "-"], input=block, check=True, text=True, timeout=20)
+            subprocess.run(
+                [sys.executable, "-"], input=block, check=True, text=True, timeout=20
+            )

@@ -53,13 +53,21 @@ def test_workspace_excludes_pyo3() -> None:
     Given the root Cargo.toml, when the [workspace] table is read, then its exclude list
     contains "python/pyo3" and no other workspace key changed.
     """
-    workspace = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["workspace"]
-    require(workspace["exclude"] == ["python/pyo3"], 'workspace["exclude"] == ["python/pyo3"]')
+    workspace = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))[
+        "workspace"
+    ]
+    require(
+        workspace["exclude"] == ["python/pyo3"],
+        'workspace["exclude"] == ["python/pyo3"]',
+    )
     require(
         sorted(workspace) == ["exclude", "lints", "members"],
         'sorted(workspace) == ["exclude", "lints", "members"]',
     )
-    require(workspace["members"] == ["capi", "wasm"], 'workspace["members"] == ["capi", "wasm"]')
+    require(
+        workspace["members"] == ["capi", "wasm"],
+        'workspace["members"] == ["capi", "wasm"]',
+    )
 
 
 def test_pyo3_manifest() -> None:
@@ -70,7 +78,9 @@ def test_pyo3_manifest() -> None:
     tables equal the root lint tables.
     """
     root = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
-    package = tomllib.loads((ROOT / "python/pyo3/Cargo.toml").read_text(encoding="utf-8"))
+    package = tomllib.loads(
+        (ROOT / "python/pyo3/Cargo.toml").read_text(encoding="utf-8")
+    )
     require(
         package["lib"]["crate-type"] == ["cdylib"],
         'package["lib"]["crate-type"] == ["cdylib"]',
@@ -92,7 +102,10 @@ def test_pyo3_manifest() -> None:
         package["workspace"]["lints"] == root["workspace"]["lints"],
         'package["workspace"]["lints"] == root["workspace"]["lints"]',
     )
-    require(package["lints"] == {"workspace": True}, 'package["lints"] == {"workspace": True}')
+    require(
+        package["lints"] == {"workspace": True},
+        'package["lints"] == {"workspace": True}',
+    )
     require(
         (ROOT / "python/pyo3/Cargo.lock").is_file(),
         '(ROOT / "python/pyo3/Cargo.lock").is_file()',
@@ -122,7 +135,9 @@ def test_exception_classes_match(native: ModuleType) -> None:
     compared, then the name, base classes, field names and status number are the same.
     """
     name, bases = _errors.BASE
-    require(native.DynamicsError.__name__ == name, "native.DynamicsError.__name__ == name")
+    require(
+        native.DynamicsError.__name__ == name, "native.DynamicsError.__name__ == name"
+    )
     require(
         tuple(base.__name__ for base in native.DynamicsError.__bases__) == bases,
         "tuple(base.__name__ for base in native.DynamicsError.__bases__) == bases",
@@ -168,7 +183,10 @@ def test_status_raises_ctypes_class(native: ModuleType) -> None:
         )
         require(vars(error) == vars(reference), "vars(error) == vars(reference)")
         require(str(error) == str(reference), "str(error) == str(reference)")
-        require(isinstance(error, native.DynamicsError), "isinstance(error, native.DynamicsError)")
+        require(
+            isinstance(error, native.DynamicsError),
+            "isinstance(error, native.DynamicsError)",
+        )
 
 
 def test_core_error_raises_ctypes_class(native: ModuleType) -> None:

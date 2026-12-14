@@ -590,7 +590,9 @@ k = [2.0, -1.0, -1.0, 2.0]
 matrices = dynamics.MdofMatrices(m=m, c=[0.0] * 4, k=k)
 work = [0.0] * dynamics.newmark_mdof_work_len(2)
 out = [0.0] * 12
-dynamics.newmark_mdof(matrices, 2, 0.1, [1.0, 1.0, 0.0, 0.0], [[0.0, 0.0], [0.0, 0.0]], work, out)
+dynamics.newmark_mdof(
+    matrices, 2, 0.1, [1.0, 1.0, 0.0, 0.0], [[0.0, 0.0], [0.0, 0.0]], work, out
+)
 print([round(x, 6) for x in out[6:12]])
 ```
 
@@ -1226,8 +1228,10 @@ m = [1.0, 0.0, 0.0, 1.0]
 k = [2.0, -1.0, -1.0, 2.0]
 omega2, phi, work = [0.0] * 2, [0.0] * 4, [0.0] * dynamics.modes_work_len(2)
 dynamics.modes(k, m, 2, omega2, phi, work)
-gamma = [dynamics.participation(m, 2, phi[0:2], [1.0, 1.0])[0],
-         dynamics.participation(m, 2, phi[2:4], [1.0, 1.0])[0]]
+gamma = [
+    dynamics.participation(m, 2, phi[0:2], [1.0, 1.0])[0],
+    dynamics.participation(m, 2, phi[2:4], [1.0, 1.0])[0],
+]
 basis = dynamics.ModalBasis(omega2, phi, 2, gamma)
 ag = [0.0, 1.0, 0.0, -1.0, 0.0, 1.0, 0.0, -1.0]
 work = [0.0] * 24
@@ -1308,8 +1312,10 @@ m = [1.0, 0.0, 0.0, 1.0]
 k = [2.0, -1.0, -1.0, 2.0]
 omega2, phi, work = [0.0] * 2, [0.0] * 4, [0.0] * dynamics.modes_work_len(2)
 dynamics.modes(k, m, 2, omega2, phi, work)
-gamma = [dynamics.participation(m, 2, phi[0:2], [1.0, 1.0])[0],
-         dynamics.participation(m, 2, phi[2:4], [1.0, 1.0])[0]]
+gamma = [
+    dynamics.participation(m, 2, phi[0:2], [1.0, 1.0])[0],
+    dynamics.participation(m, 2, phi[2:4], [1.0, 1.0])[0],
+]
 basis = dynamics.ModalBasis(omega2, phi, 2, gamma)
 out = [0.0] * 4
 dynamics.modal_ground_frf(basis, 0.05, 0.5, out)
@@ -1370,7 +1376,9 @@ This function also has the form `srss_f32`. It rounds the inputs to f32 and calc
 ```python
 import pyrmathdynamics as dynamics
 
-print(f"{dynamics.cqc_correlation(1.0, 0.05):.6g} {dynamics.cqc_correlation(2.0, 0.05):.6g}")
+print(
+    f"{dynamics.cqc_correlation(1.0, 0.05):.6g} {dynamics.cqc_correlation(2.0, 0.05):.6g}"
+)
 ```
 
 ```text

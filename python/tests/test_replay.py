@@ -42,7 +42,12 @@ CALLS = {
         "",
     ),
     "rayleigh_ratio": (public_function("rayleigh_ratio"), (), "a0 a1 omega", ""),
-    "zeta_from_decay": (public_function("zeta_from_decay"), (2,), "u_first u_last cycles", ""),
+    "zeta_from_decay": (
+        public_function("zeta_from_decay"),
+        (2,),
+        "u_first u_last cycles",
+        "",
+    ),
     "zeta_from_half_power": (public_function("zeta_from_half_power"), (), "f1 f2", ""),
     "rayleigh_damping_matrix": (
         public_function("rayleigh_damping_matrix"),
@@ -65,8 +70,18 @@ CALLS = {
     "harmonic_response": (public_function("harmonic_response"), (), "zeta r", ""),
     "resonance_peak": (public_function("resonance_peak"), (), "zeta", ""),
     "modes_work_len": (public_function("modes_work_len"), (0,), "n", ""),
-    "modes": (public_function("modes"), (0,), "n k:nn m:nn", "omega2:n phi:nn work:3nn"),
-    "newmark": (public_function("newmark"), (), "sys gamma beta dt init:2 p:*", "out:3h"),
+    "modes": (
+        public_function("modes"),
+        (0,),
+        "n k:nn m:nn",
+        "omega2:n phi:nn work:3nn",
+    ),
+    "newmark": (
+        public_function("newmark"),
+        (),
+        "sys gamma beta dt init:2 p:*",
+        "out:3h",
+    ),
     "newmark_bilinear": (
         public_function("newmark_bilinear"),
         (),
@@ -80,7 +95,12 @@ CALLS = {
         "n dt m:nn c:nn k:nn u0:n v0:n p:*",
         "out:3h work:mdof",
     ),
-    "piecewise_exact": (public_function("piecewise_exact"), (), "sys dt init:2 p:*", "out:3h"),
+    "piecewise_exact": (
+        public_function("piecewise_exact"),
+        (),
+        "sys dt init:2 p:*",
+        "out:3h",
+    ),
     "piecewise_peak": (public_function("piecewise_peak"), (), "sys dt p:*", ""),
     "energy_history": (public_function("energy_history"), (), "sys dt ag:*", "out:4h"),
     "input_energy_spectrum": (
@@ -89,7 +109,12 @@ CALLS = {
         "dt zeta q periods:q ag:*",
         "out:2q",
     ),
-    "participation": (public_function("participation"), (0,), "n m:nn phi:n iota:n", ""),
+    "participation": (
+        public_function("participation"),
+        (0,),
+        "n m:nn phi:n iota:n",
+        "",
+    ),
     "srss": (public_function("srss"), (), "r:*", ""),
     "cqc_correlation": (public_function("cqc_correlation"), (), "beta zeta", ""),
     "cqc": (public_function("cqc"), (1,), "zeta n r:n omega:n", ""),
@@ -119,8 +144,18 @@ CALLS = {
         "",
     ),
     "ramp_step_response": (public_function("ramp_step_response"), (), "sys tr t", ""),
-    "half_sine_pulse_response": (public_function("half_sine_pulse_response"), (), "sys td t", ""),
-    "triangular_pulse_response": (public_function("triangular_pulse_response"), (), "sys td t", ""),
+    "half_sine_pulse_response": (
+        public_function("half_sine_pulse_response"),
+        (),
+        "sys td t",
+        "",
+    ),
+    "triangular_pulse_response": (
+        public_function("triangular_pulse_response"),
+        (),
+        "sys td t",
+        "",
+    ),
     "response_spectrum": (
         public_function("response_spectrum"),
         (2,),
@@ -179,13 +214,17 @@ def decode_line(line: str) -> Row:
     require(len(fields) == FIELD_COUNT, f"Expected eight fields: {line!r}")
     tag, precision, number, label, args, expected, status, field = fields
     require(tag == "R" and precision in ("f64", "f32"), f"Invalid row: {line!r}")
-    values = () if args == "-" else tuple(decode_bits(value) for value in args.split(","))
+    values = (
+        () if args == "-" else tuple(decode_bits(value) for value in args.split(","))
+    )
     return Row(precision, int(number), label, values, expected, int(status), field)
 
 
 def decode_bits(value: str) -> float:
     """Decode exactly sixteen hexadecimal digits as an IEEE binary64 value."""
-    require(len(value) == HEX_WIDTH and all(c in "0123456789abcdef" for c in value), value)
+    require(
+        len(value) == HEX_WIDTH and all(c in "0123456789abcdef" for c in value), value
+    )
     return struct.unpack(">d", bytes.fromhex(value))[0]
 
 
@@ -240,7 +279,9 @@ def call_arguments(row: Row) -> tuple[Callable, dict, list[str]]:
     offset = 0
     for descriptor in layout.split():
         name, _, size = descriptor.partition(":")
-        count = len(args) - offset if size == "*" else extent(size, values) if size else 1
+        count = (
+            len(args) - offset if size == "*" else extent(size, values) if size else 1
+        )
         if name == "sys":
             values[name] = dynamics.Sdof(*args[offset : offset + 2])
             count = 2
@@ -256,9 +297,14 @@ def call_arguments(row: Row) -> tuple[Callable, dict, list[str]]:
         if name != "work":
             outputs.append(name)
     if function is public_function("newmark_mdof"):
-        values["matrices"] = dynamics.MdofMatrices(*(values.pop(key) for key in ("m", "c", "k")))
+        values["matrices"] = dynamics.MdofMatrices(
+            *(values.pop(key) for key in ("m", "c", "k"))
+        )
         values["init"] = [values.pop("u0"), values.pop("v0")]
-    if function in (public_function("modal_time_history"), public_function("modal_ground_frf")):
+    if function in (
+        public_function("modal_time_history"),
+        public_function("modal_ground_frf"),
+    ):
         values["basis"] = dynamics.ModalBasis(
             *(values.pop(key) for key in ("omega2", "phi", "n", "gamma")),
         )
@@ -307,7 +353,10 @@ def test_fixture_rows_replay() -> None:
             count += 1
             if len(differences) < DIFFERENCE_LIMIT:
                 differences.append(difference)
-    require(count == 0, f"{count} fixture differences (first ten):\n" + "\n".join(differences))
+    require(
+        count == 0,
+        f"{count} fixture differences (first ten):\n" + "\n".join(differences),
+    )
 
 
 def test_every_function_covered() -> None:
@@ -315,7 +364,11 @@ def test_every_function_covered() -> None:
     rows, end = read_results()
     require(len(rows) == end, f"R count {len(rows)} != END {end}")
     seen = {(row.precision, row.number) for row in rows}
-    expected = {(precision, number) for precision in ("f64", "f32") for number in range(len(CALLS))}
+    expected = {
+        (precision, number)
+        for precision in ("f64", "f32")
+        for number in range(len(CALLS))
+    }
     require(seen == expected, f"Missing/unknown function numbers: {seen ^ expected}")
     for function, _, _, _ in CALLS.values():
         require(callable(function), "Expected callable wrapper")
@@ -391,8 +444,12 @@ def argument_type(name: str, field: str) -> str:
     if field == "init":
         return "Sequence[_I]" if name == "newmark_mdof" else "_I"
     special = {
-        "zeta": {"modal_damping_matrix": "_I", "modal_damping_ratios": "_O"}.get(name, "_F"),
-        "c": "_O" if name in ("rayleigh_damping_matrix", "modal_damping_matrix") else "_I",
+        "zeta": {"modal_damping_matrix": "_I", "modal_damping_ratios": "_O"}.get(
+            name, "_F"
+        ),
+        "c": "_O"
+        if name in ("rayleigh_damping_matrix", "modal_damping_matrix")
+        else "_I",
         "phi": "_O" if name == "modes" else "_I",
         "omega2": "_O" if name == "modes" else "_I",
         "r": "_I" if name in ("srss", "cqc") else "_F",
@@ -407,7 +464,9 @@ def test_declaration_inventory() -> None:
     """Given every factory twin, when inspecting the stub, then signatures and layouts agree."""
     stub = Path(dynamics.__file__).with_suffix(".pyi")
     tree = ast.parse(stub.read_text(encoding="utf-8"))
-    declarations = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
+    declarations = {
+        node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)
+    }
     aliases = {
         node.targets[0].id: node.value.id
         for node in tree.body
@@ -420,18 +479,30 @@ def test_declaration_inventory() -> None:
         f"Stub inventory differs: {set(CALLS) ^ set(declarations)}",
     )
     twins = {name + "_f32": name for name in declarations}
-    require(aliases == twins, f"Incorrect precision aliases: {aliases.keys() ^ twins.keys()}")
+    require(
+        aliases == twins,
+        f"Incorrect precision aliases: {aliases.keys() ^ twins.keys()}",
+    )
     require(set(EXPORTS) == set(declarations) | set(twins), "Factory inventory differs")
     for name, node in declarations.items():
         returns = node.returns if node.returns is not None else ast.Constant(None)
-        require(ast.unparse(returns) == RETURNS.get(name, "None"), f"Return layout: {name}")
+        require(
+            ast.unparse(returns) == RETURNS.get(name, "None"), f"Return layout: {name}"
+        )
         for suffix in ("", "_f32"):
             signature = inspect.signature(public_function(name + suffix))
-            require(list(signature.parameters) == [arg.arg for arg in node.args.args], name)
-            require(not node.args.defaults and not node.args.kw_defaults, f"Defaults: {name}")
+            require(
+                list(signature.parameters) == [arg.arg for arg in node.args.args], name
+            )
+            require(
+                not node.args.defaults and not node.args.kw_defaults,
+                f"Defaults: {name}",
+            )
             require(node.args.vararg is node.args.kwarg is None, f"Variadic: {name}")
         for arg in node.args.args:
-            annotation = arg.annotation if arg.annotation is not None else ast.Constant(None)
+            annotation = (
+                arg.annotation if arg.annotation is not None else ast.Constant(None)
+            )
             require(arg.annotation is not None, f"Untyped argument: {name}.{arg.arg}")
             require(
                 ast.unparse(annotation) == argument_type(name, arg.arg),
@@ -468,7 +539,8 @@ def test_real_not_converged(suffix: str) -> None:
     )
     public_function("srss" + suffix)([5.0, 12.0])
     require(
-        getattr(error, "found", None) == 0 and error.status == dynamics.ErrorKind.NOT_CONVERGED,
+        getattr(error, "found", None) == 0
+        and error.status == dynamics.ErrorKind.NOT_CONVERGED,
         "Later call changed saved native error",
     )
 
@@ -476,11 +548,14 @@ def test_real_not_converged(suffix: str) -> None:
 def close_values(actual: Sequence[float], expected: tuple | list, suffix: str) -> None:
     """Compare independent formulas with a precision-scaled bound, including zeros."""
     require(isinstance(actual, (tuple, list)), f"Expected a flat result: {actual!r}")
-    require(len(actual) == len(expected), f"Result extent: {len(actual)} != {len(expected)}")
+    require(
+        len(actual) == len(expected), f"Result extent: {len(actual)} != {len(expected)}"
+    )
     epsilon = 2.0 ** (-23 if suffix else -52)
     for index, (found, wanted) in enumerate(zip(actual, expected, strict=True)):
         require(
-            math.isfinite(found) and abs(found - wanted) <= 128 * epsilon * max(1.0, abs(wanted)),
+            math.isfinite(found)
+            and abs(found - wanted) <= 128 * epsilon * max(1.0, abs(wanted)),
             f"{suffix or 'f64'} component {index}: {found} != {wanted}",
         )
 
@@ -494,7 +569,9 @@ def test_independent_free_and_harmonic(suffix: str, time: float) -> None:
     u = u0 * math.cos(angle) + v0 / omega * math.sin(angle)
     v = v0 * math.cos(angle) - omega * u0 * math.sin(angle)
     close_values(
-        public_function("free_response" + suffix)(dynamics.Sdof(omega, 0.0), u0, v0, time),
+        public_function("free_response" + suffix)(
+            dynamics.Sdof(omega, 0.0), u0, v0, time
+        ),
         (u, v, -omega * omega * u),
         suffix,
     )
@@ -525,13 +602,17 @@ def test_independent_modal_values(suffix: str) -> None:
     close_values(phi, [0.5, 0.0, 0.0, 1.0], suffix)
     c = [0.0] * 4
     public_function("rayleigh_damping_matrix" + suffix)(0.125, 0.0625, m, k, 2, c)
-    expected_c = [0.125 * mass + 0.0625 * stiff for mass, stiff in zip(m, k, strict=True)]
+    expected_c = [
+        0.125 * mass + 0.0625 * stiff for mass, stiff in zip(m, k, strict=True)
+    ]
     close_values(c, expected_c, suffix)
     damping = [0.0] * 2
     public_function("modal_damping_ratios" + suffix)(c, phi, omega2, 2, damping)
     expected_zeta = [(0.125 / w + 0.0625 * w) / 2 for w in (1.5, 5.0)]
     close_values(damping, expected_zeta, suffix)
-    public_function("modal_damping_matrix" + suffix)(m, phi, omega2, expected_zeta, 2, work, c)
+    public_function("modal_damping_matrix" + suffix)(
+        m, phi, omega2, expected_zeta, 2, work, c
+    )
     close_values(c, expected_c, suffix)
     close_values(
         public_function("participation" + suffix)(m, 2, [0.5, 0.0], [1.0, 1.0]),
@@ -555,6 +636,8 @@ def test_independent_equilibrium_history(name: str, suffix: str) -> None:
         "out": [71.0] * 29,
     }
     function = public_function(name + suffix)
-    result = function(**{key: values[key] for key in inspect.signature(function).parameters})
+    result = function(
+        **{key: values[key] for key in inspect.signature(function).parameters}
+    )
     require(result is None, f"{name} must return None")
     close_values(values["out"], [0.5, 0.0, 0.0] * 9 + [71.0, 71.0], suffix)

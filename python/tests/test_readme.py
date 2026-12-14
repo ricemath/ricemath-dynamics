@@ -62,7 +62,10 @@ def test_sections_are_in_order() -> None:
         "Help",
     ]
     require(headings == wanted, f"Sections differ: {headings}")
-    require(README.rstrip().endswith("<!-- user-page -->"), "The page ends with the page marker")
+    require(
+        README.rstrip().endswith("<!-- user-page -->"),
+        "The page ends with the page marker",
+    )
 
 
 def test_each_public_function_has_a_full_section() -> None:
@@ -70,9 +73,19 @@ def test_each_public_function_has_a_full_section() -> None:
     tree = ast.parse(STUB)
     names = [n.name for n in tree.body if isinstance(n, ast.FunctionDef)]
     require(len(names) >= MIN_FUNCTIONS, f"Too few functions: {len(names)}")
-    parts = ("In plain words:", "Call:", "Inputs:", "Result:", "Errors:", "Method:", "Example:")
+    parts = (
+        "In plain words:",
+        "Call:",
+        "Inputs:",
+        "Result:",
+        "Errors:",
+        "Method:",
+        "Example:",
+    )
     for name in names:
-        match = re.search(rf"^### `{name}`\n(.*?)(?=^### |^## )", README, re.MULTILINE | re.DOTALL)
+        match = re.search(
+            rf"^### `{name}`\n(.*?)(?=^### |^## )", README, re.MULTILINE | re.DOTALL
+        )
         require(match is not None, f"No section for {name}")
         section = match.group(1) if match else ""
         for part in parts:
@@ -88,7 +101,10 @@ def test_project_metadata() -> None:
     require(project["readme"] == "README.md", f"Wrong readme: {project['readme']!r}")
     require(len(project["description"]) <= DESCRIPTION_LIMIT, "Description is too long")
     keys = {"Homepage", "Documentation", "Repository", "Issues", "Changelog"}
-    require(keys <= project["urls"].keys(), f"Missing links: {keys - project['urls'].keys()}")
+    require(
+        keys <= project["urls"].keys(),
+        f"Missing links: {keys - project['urls'].keys()}",
+    )
     require(len(project["keywords"]) >= MIN_KEYWORDS, "Too few keywords")
     require(
         not any(c.startswith("License ::") for c in project["classifiers"]),
