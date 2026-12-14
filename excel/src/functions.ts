@@ -1,4 +1,4 @@
-import { call, engine } from './engine.ts';
+import { call, engine } from "./engine.ts";
 
 /**
  * Free vibration of a single-degree-of-freedom oscillator with initial state.

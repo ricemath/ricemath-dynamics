@@ -1,6 +1,6 @@
-import type { Dynamics } from '../../wasm/js/dynamics.d.ts';
+import type { Dynamics } from "../../wasm/js/dynamics.d.ts";
 
-export type ExcelErrorCode = '#NUM!' | '#N/A' | '#VALUE!';
+export type ExcelErrorCode = "#NUM!" | "#N/A" | "#VALUE!";
 
 type ErrorFactory = (code: ExcelErrorCode, message: string) => Error;
 
@@ -24,7 +24,7 @@ export function setEngine(module: Dynamics): void {
 /** The loaded module; throws before `setEngine`. */
 export function engine(): Dynamics {
   if (current === undefined) {
-    throw new Error('engine not loaded: call setEngine first');
+    throw new Error("engine not loaded: call setEngine first");
   }
   return current;
 }
@@ -35,7 +35,7 @@ export function setErrorFactory(factory: ErrorFactory): void {
 }
 
 function isDynamicsError(e: unknown): e is DynamicsErrorLike {
-  return e instanceof Error && e.name === 'DynamicsError' && 'status' in e;
+  return e instanceof Error && e.name === "DynamicsError" && "status" in e;
 }
 
 /** Run a wrapper call; a `DynamicsError` becomes an Excel error, other exceptions pass. */
@@ -47,8 +47,8 @@ export function call<T>(fn: () => T): T {
       throw e;
     }
     if (e.status === INVALID_INPUT || e.status === NOT_CONVERGED) {
-      throw makeError('#NUM!', `invalid input ${e.input}: ${e.reason}`);
+      throw makeError("#NUM!", `invalid input ${e.input}: ${e.reason}`);
     }
-    throw makeError('#VALUE!', e.reason);
+    throw makeError("#VALUE!", e.reason);
   }
 }

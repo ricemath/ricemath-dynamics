@@ -1,17 +1,17 @@
-import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import { test } from 'node:test';
-import { load } from '../../wasm/js/dynamics.js';
-import { call, engine, setEngine } from '../src/engine.ts';
-import { central, free, rayleighCoefficients, rayleighRatio } from '../src/functions.ts';
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+import { load } from "../../wasm/js/dynamics.js";
+import { call, engine, setEngine } from "../src/engine.ts";
+import { central, free, rayleighCoefficients, rayleighRatio } from "../src/functions.ts";
 
-test('engine() before setEngine throws', (): void => {
+await test("engine() before setEngine throws", (): void => {
   assert.throws(() => engine(), /setEngine/u);
 });
 
-test('functions equal the wrapper f64 members bit for bit', async (): Promise<void> => {
+await test("functions equal the wrapper f64 members bit for bit", async (): Promise<void> => {
   const path = process.env.RICEMATH_DYNAMICS_WASM;
-  assert.ok(path !== undefined && path !== '', 'RICEMATH_DYNAMICS_WASM is not set');
+  assert.ok(path !== undefined && path !== "", "RICEMATH_DYNAMICS_WASM is not set");
   const module = await load(await readFile(path));
   setEngine(module);
   const f = module.f64;
@@ -34,13 +34,13 @@ test('functions equal the wrapper f64 members bit for bit', async (): Promise<vo
   assert.equal(rayleighRatio(r.a0, r.a1, 15), f.rayleighRatio(r.a0, r.a1, 15));
 });
 
-test('an invalid input throws #NUM! naming the input', async (): Promise<void> => {
+await test("an invalid input throws #NUM! naming the input", async (): Promise<void> => {
   const path = process.env.RICEMATH_DYNAMICS_WASM;
-  assert.ok(path !== undefined && path !== '', 'RICEMATH_DYNAMICS_WASM is not set');
+  assert.ok(path !== undefined && path !== "", "RICEMATH_DYNAMICS_WASM is not set");
   setEngine(await load(await readFile(path)));
   assert.throws(
     () => call(() => free(-1, 0.05, 0, 0, 1)),
     (e: unknown): boolean =>
-      e instanceof Error && e.message.startsWith('#NUM!') && /omega/u.test(e.message),
+      e instanceof Error && e.message.startsWith("#NUM!") && e.message.includes("omega"),
   );
 });
