@@ -2006,4 +2006,19 @@ SKIPPED: data/newmark_mdof_f32.tsv:556:order_work (newmark_mdof)
 SKIPPED: data/newmark_mdof_f32.tsv:557:order_out (newmark_mdof)
 ........................................................................ [ 49%]
 ........................................................................ [ 98%]
-.
+..                                                                       [100%]
+=============================== warnings summary ===============================
+tests/test_pyo3_functions.py::test_wrong_buffers_raise_ctypes_classes
+  /home/kevin/.cache/skybuild-keeper-runs/run-126484-d16c2eaf85ea49febef18d38978f24d1/demand-4eab5ec09aa14c819015fcbd610b2572-20261214-145846/work/python/tests/test_pyo3_functions.py:122: DeprecationWarning: The 'u' type code is deprecated and will be removed in Python 3.16
+    ("srss", (array.array("u", "ab"),)),
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+146 passed, 1 warning in 43.46s
+
+== Python: maturin wheel build, install and replay through pyrmathdynamics._native_pyo3
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+📦 Including files matching "pyrmathdynamics/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathdynamics-0.1.1-cp311-abi3-linux_x86_64.whl
