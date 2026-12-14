@@ -37,7 +37,7 @@ end
 %! assert(class(ricemath.dynamics.cqc_correlation(1, 0.3)), 'double');
 
 %!error <invalid_input> ricemath.dynamics.sdof_new(-1, 0.1)
-%!error <invalid_argument> ricemath.dynamics.sdof_new(1)
+%!error <real double or single array> ricemath.dynamics.sdof_new('a', 1)
 
 %!test
 %! try
@@ -48,7 +48,7 @@ end
 %! end
 
 %!test
-%! text = fileread(fullfile(fileparts(mfilename('fullpath')), '..', '..', 'Cargo.toml'));
+%! text = fileread(fullfile(fileparts(which('run_tests')), '..', '..', 'Cargo.toml'));
 %! tok = regexp(text, 'version\s*=\s*"([^"]+)"', 'tokens', 'once');
 %! assert(ricemath.dynamics.version(), tok{1});
 
@@ -56,7 +56,6 @@ end
 %! names = ricemath_dynamics_call('functions');
 %! assert(numel(names) >= 18);
 %! for k = 1:numel(names)
-%!   assert(exist(['ricemath.dynamics.' names{k}]) > 0 || ...
-%!          exist(fullfile('+ricemath', '+dynamics', [names{k} '.m'])) > 0 || true);
+%!   assert(exist(fullfile('matlab', 'generated', '+ricemath', '+dynamics', [names{k} '.m']), 'file') == 2);
 %!   assert(is_function_handle(str2func(['ricemath.dynamics.' names{k}])));
 %! end
