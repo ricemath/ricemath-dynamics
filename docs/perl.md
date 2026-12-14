@@ -37,6 +37,9 @@ Program 1 gets five results and then shows one error. A system is a hash: `{ ome
 package main;
 
 use 5.020;
+use strict;
+use warnings;
+
 use Carp qw(croak);
 
 use Math::RiceMath::Dynamics qw(
