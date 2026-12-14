@@ -12,3 +12,4 @@ The local Git shim corrupts binary archive output; /usr/bin/git produces a valid
 System-Git archive passed standalone build, vet, tests, and tidy with no diff. Verbose checks confirmed repository-only SKIPs and fixture replay PASS. Go linters report zero issues; focused regressions passed in 9.632 seconds.
 Reviewed the complete change against the initial head. Fixture sources are unchanged. With cgo enabled and no ricemath_capi tag, the cgo package contains only doc.go and pointer.go, with no CgoFiles.
 No further implementation change is needed after review. Waiting for the full gate; its Rust and no_std tests have passed so far. The retry will use writable tool caches and system Git for archive output.
+Restarting the full gate with writable caches and system Git after the initial run reached the Go checks. All focused Go checks remain green.
