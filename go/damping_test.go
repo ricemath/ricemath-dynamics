@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-dynamics-rust/go/internal/fixture"
+	"ricemath.com/dynamics/internal/fixture"
 )
 
 func namedError(t *testing.T, e error, name string) {
@@ -150,7 +150,7 @@ func dampingMatrixCall[T Float](name string, a [][]T, n int, w, c []T) error {
 func dampingMatrixReplay[T Float](t *testing.T) {
 	t.Helper()
 	name := selectValue("damping_matrix_f32.tsv", "damping_matrix.tsv", is32[T]())
-	table := must(fixture.Read("../tests/data/" + name))
+	table := must(fixture.ReadFS(repoDir(t, "tests/data"), name))
 	errorsCount := 0
 	for _, f := range table.Rows {
 		n := int(number(f[2]))

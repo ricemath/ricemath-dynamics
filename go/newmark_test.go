@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-dynamics-rust/go/internal/fixture"
+	"ricemath.com/dynamics/internal/fixture"
 )
 
 func newmarkCase[T Float](c *replayCase[T]) ([]T, error) {
@@ -104,7 +104,7 @@ func bilinearCompute[T Float](a []T, short bool) ([]T, error) {
 func newmarkDataReplay[T Float](t *testing.T, name string) {
 	t.Helper()
 	suffix := selectValue("_f32.tsv", ".tsv", is32[T]())
-	table := must(fixture.Read("../tests/data/" + name + suffix))
+	table := must(fixture.ReadFS(repoDir(t, "tests/data"), name + suffix))
 	report := replayReport{}
 	for _, f := range table.Rows {
 		a := convert[T](must(fixture.Floats(f[3], ",")))

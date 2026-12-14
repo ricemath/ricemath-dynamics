@@ -2,3 +2,4 @@ Read the repository plan, rules, and Go files before edits.
 Change the module path and isolate repository-only Go tests.
 Copy generated fixtures byte for byte so module tests can run alone.
 Check focused Go tests, then run the configured gate without network access.
+Found extra old imports in the Go README tests and one repository-only Perl-page check; include them so the copied module can pass.

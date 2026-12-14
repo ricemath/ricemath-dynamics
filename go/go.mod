@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-dynamics-rust/go
+module ricemath.com/dynamics
 
 go 1.24

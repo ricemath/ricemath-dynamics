@@ -37,8 +37,8 @@ func readmeRun(t *testing.T, source string) string {
 		t.Fatal(err)
 	}
 	dir := t.TempDir()
-	mod := "module example.com/docs\n\ngo 1.24\n\nrequire github.com/ricemath/ricemath-dynamics-rust/go v0.0.0\n\n" +
-		"replace github.com/ricemath/ricemath-dynamics-rust/go => " + here + "\n"
+	mod := "module example.com/docs\n\ngo 1.24\n\nrequire ricemath.com/dynamics v0.0.0\n\n" +
+		"replace ricemath.com/dynamics => " + here + "\n"
 	for name, text := range map[string]string{"go.mod": mod, "main.go": source} {
 		if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o600); err != nil {
 			t.Fatal(err)
@@ -62,7 +62,7 @@ func TestReadmeGoExamplesPrintTheShownOutput(t *testing.T) {
 	}
 	var body strings.Builder
 	var calls strings.Builder
-	body.WriteString("package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n\n\tdynamics \"github.com/ricemath/ricemath-dynamics-rust/go\"\n)\n\nvar _ = errors.Is\n\n")
+	body.WriteString("package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n\n\tdynamics \"ricemath.com/dynamics\"\n)\n\nvar _ = errors.Is\n\n")
 	var bodies []int
 	for i, e := range examples {
 		if strings.HasPrefix(e.code, "package main") {
@@ -92,7 +92,7 @@ func TestReadmeGoExamplesPrintTheShownOutput(t *testing.T) {
 func TestReadmePerlPageShowsTheValuesOfTheGoPage(t *testing.T) {
 	section := regexp.MustCompile("(?s)### `(\\w+)`\n.*?Prints:\n```text\n(.*?)```")
 	perl := map[string]string{}
-	for _, m := range section.FindAllStringSubmatch(docsRead(t, "../docs/perl.md"), -1) {
+	for _, m := range section.FindAllStringSubmatch(string(repoFile(t, "docs/perl.md")), -1) {
 		perl[m[1]] = m[2]
 	}
 	checked := 0

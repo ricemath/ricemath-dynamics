@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-dynamics-rust/go/internal/fixture"
+	"ricemath.com/dynamics/internal/fixture"
 )
 
 func piecewisePeakCase[T Float](c *replayCase[T]) ([]T, error) {
@@ -33,7 +33,7 @@ func TestPiecewisePeakReplay(t *testing.T) {
 
 func piecewiseRecords[T Float]() map[string][]T {
 	records := map[string][]T{}
-	for _, row := range must(fixture.Read("../tests/fixtures/records.tsv")).Rows {
+	for _, row := range must(fixture.Read("testdata/fixtures/records.tsv")).Rows {
 		records[row[0]] = convert[T](must(fixture.Floats(row[1], ",")))
 	}
 	return records
@@ -75,7 +75,7 @@ func replayEnergy[T Float](t *testing.T) {
 	records := piecewiseRecords[T]()
 	require(t, len(records) == 4, len(records))
 	name := selectValue("energy_f32.tsv", "energy.tsv", is32[T]())
-	table := must(fixture.Read("../tests/data/" + name))
+	table := must(fixture.ReadFS(repoDir(t, "tests/data"), name))
 	require(t, strings.Join(table.Columns, ",") == "function,case,args,record,index,error,o,scale,k,x", table.Columns)
 	report := replayReport{}
 	for _, r := range table.Rows {

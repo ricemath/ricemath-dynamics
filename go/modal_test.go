@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-dynamics-rust/go/internal/fixture"
+	"ricemath.com/dynamics/internal/fixture"
 )
 
 func modalReplay[T Float](t *testing.T) {
@@ -90,7 +90,7 @@ func modalHistoryRow[T Float](f []string) ([]T, error) {
 	e, phi, g := a[5:5+m], a[5+m:5+m+m*m], a[5+m+m*m:]
 	b := ModalBasis[T]{e[:cut("omega2", m)], phi[:cut("phi", m*m)], n, g[:cut("gamma", m)]}
 	var ag []T
-	for _, r := range must(fixture.Read("../tests/fixtures/records.tsv")).Rows {
+	for _, r := range must(fixture.Read("testdata/fixtures/records.tsv")).Rows {
 		if r[0] == f[4] {
 			ag = convert[T](must(fixture.Floats(r[1], ",")))
 		}
@@ -108,7 +108,7 @@ func modalHistoryRow[T Float](f []string) ([]T, error) {
 func modalDataReplay[T Float](t *testing.T, stem string, rows, errs int, run func([]string) ([]T, error)) {
 	t.Helper()
 	name := stem + selectValue("_f32.tsv", ".tsv", is32[T]())
-	table := must(fixture.Read("../tests/data/" + name))
+	table := must(fixture.ReadFS(repoDir(t, "tests/data"), name))
 	report := replayReport{}
 	for _, f := range table.Rows {
 		report.rows++

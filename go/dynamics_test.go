@@ -10,18 +10,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-dynamics-rust/go/internal/fixture"
+	"ricemath.com/dynamics/internal/fixture"
 )
 
 func TestModule(t *testing.T) {
-	data, err := os.ReadFile("../Cargo.toml")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !strings.Contains(string(data), "version = \""+Version+"\"") {
-		t.Fatal("version differs from Cargo.toml")
-	}
-	data, err = os.ReadFile("go.mod")
+	data, err := os.ReadFile("go.mod")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -31,6 +24,14 @@ func TestModule(t *testing.T) {
 	if _, err := os.Stat("go.sum"); !errors.Is(err, os.ErrNotExist) {
 		t.Fatal("go.sum must not exist", err)
 	}
+}
+
+// Given a clone, when its versions are read, then the Go and Rust versions agree.
+func TestRepositoryVersion(t *testing.T) {
+    data := repoFile(t, "Cargo.toml")
+    if !strings.Contains(string(data), "version = \""+Version+"\"") {
+        t.Fatal("version differs from Cargo.toml")
+    }
 }
 
 func checkError[E error](t *testing.T, value E, sentinel error, text string) {
@@ -77,7 +78,7 @@ func TestFixtureTables(t *testing.T) {
 		{"cases_f32.tsv", "function method case args record index error o scale k x", 1935},
 		{"records.tsv", "record values", 4},
 	} {
-		table, err := fixture.Read("../tests/fixtures/" + c.file)
+		table, err := fixture.Read("testdata/fixtures/" + c.file)
 		if err != nil {
 			t.Fatal(err)
 		}

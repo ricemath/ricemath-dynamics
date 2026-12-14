@@ -9,20 +9,20 @@ The library only does the calculation. It does not read files and it does not dr
 The Go package is in this repository. It is not in a package registry, and `go get` does not work yet. Build it from a checkout.
 - Go 1.24 or newer. The package uses the standard library only.
 - Linux, macOS and Windows. It also builds for ARM64, WebAssembly and big-endian s390x.
-- Module path: `github.com/ricemath/ricemath-dynamics-rust/go`. Package name: `dynamics`.
+- Module path: `ricemath.com/dynamics`. Package name: `dynamics`.
 Get a checkout of the repository. In the `go.mod` of your program, point to its `go/` folder with a `replace` line. Change the relative path to fit your folders.
 ```go.mod
 module example.com/vibration
 
 go 1.24
 
-require github.com/ricemath/ricemath-dynamics-rust/go v0.0.0
+require ricemath.com/dynamics v0.0.0
 
-replace github.com/ricemath/ricemath-dynamics-rust/go => ../ricemath-dynamics-rust/go
+replace ricemath.com/dynamics => ../ricemath-dynamics-rust/go
 ```
 Import it with:
 ```go
-import dynamics "github.com/ricemath/ricemath-dynamics-rust/go"
+import dynamics "ricemath.com/dynamics"
 ```
 ## Quick start
 Program 1 gets a result. A system has a natural frequency of 2 radians per second and 5 percent damping. It is pulled 1 metre and let go.
@@ -32,7 +32,7 @@ package main
 import (
 	"fmt"
 
-	dynamics "github.com/ricemath/ricemath-dynamics-rust/go"
+	dynamics "ricemath.com/dynamics"
 )
 
 func main() {
@@ -59,7 +59,7 @@ import (
 	"errors"
 	"fmt"
 
-	dynamics "github.com/ricemath/ricemath-dynamics-rust/go"
+	dynamics "ricemath.com/dynamics"
 )
 
 func main() {
