@@ -20,16 +20,66 @@ use FFI::Platypus;
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use File::Basename        qw(dirname);
 use Cwd qw(abs_path);
+use Config ();
 use Math::RiceMath::Dynamics::Error; my $ffi;
+my $releases = 'https://github.com/ricemath/ricemath-dynamics/releases';
+sub library_names {
+    my ($os) = @_;
+    $os //= $^O;
+    return ( 'ricemath_dynamics_capi.dll', 'libricemath_dynamics_capi.dll' ) if $os eq 'MSWin32';
+    return ('libricemath_dynamics_capi.dylib')                                if $os eq 'darwin';
+    return ('libricemath_dynamics_capi.so');
+}
+sub _not_found {
+    my ($detail) = @_;
+    my $name = join q{ or }, library_names();
+    return Math::RiceMath::Dynamics::Error::LibraryNotFound->throw(
+        message => "Library not found: set RICEMATH_DYNAMICS_LIB to $name ($detail); "
+            . "prebuilt archives: $releases" );
+}
+sub _first_in {
+    my ( $dirs, @names ) = @_;
+    for my $dir ( grep { defined && length } @{$dirs} ) {
+        for my $name (@names) {
+            return "$dir/$name" if -f "$dir/$name";
+        }
+    }
+    return;
+}
+sub _optional_paths {
+    my @found;
+    my $alien = eval { require Alien::RiceMath; [ Alien::RiceMath->dynamic_libs ] };
+    push @found, grep { -f } @{ $alien // [] };
+    my $check = eval { require FFI::CheckLib; [ FFI::CheckLib::find_lib( lib => 'ricemath_dynamics_capi' ) ] };
+    push @found, grep { -f } @{ $check // [] };
+    return @found;
+}
+sub find_library {
+    my ($root) = @_;
+    my @names = library_names();
+    my $env = $ENV{RICEMATH_DYNAMICS_LIB};
+    if ( defined $env && length $env ) {
+        return $env if -f $env;
+        _not_found("RICEMATH_DYNAMICS_LIB=$env does not exist");
+    }
+    my @alien = _optional_paths();
+    return $alien[0] if @alien;
+    my @share = map { "$_/auto/share/dist/Math-RiceMath-Dynamics" } grep { !ref } @INC;
+    my $hit = _first_in( \@share, @names );
+    return $hit if defined $hit;
+    my @dirs = map { split /\Q$Config::Config{path_sep}\E/xms, $ENV{$_} // q{} }
+        $^O eq 'MSWin32' ? qw(LD_LIBRARY_PATH PATH) : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
+    push @dirs, qw(/usr/local/lib /usr/lib /opt/homebrew/lib);
+    $hit = _first_in( \@dirs, @names );
+    return $hit if defined $hit;
+    $root //= abs_path( dirname(__FILE__) . '/../../../../..' );
+    $hit = _first_in( ["$root/target/release"], @names ) if defined $root;
+    return $hit if defined $hit;
+    return _not_found("searched share-dir, system paths and target/release");
+}
 sub library {
     return $ffi if $ffi;
-    my $root = abs_path(dirname(__FILE__) . '/../../../../..');
-    my $ext = $^O eq 'darwin' ? 'dylib' : 'so';
-    my $fallback = "$root/target/release/libricemath_dynamics_capi.$ext";
-    my $path = $ENV{RICEMATH_DYNAMICS_LIB} // $fallback;
-    Math::RiceMath::Dynamics::Error::LibraryNotFound->throw(
-        message => "Library not found: RICEMATH_DYNAMICS_LIB=$path; repository library=$fallback" )
-        if !-f $path;
+    my $path = find_library();
     $ffi = FFI::Platypus->new( api => 2 );
     $ffi->lib($path);
     return $ffi;

@@ -13,6 +13,7 @@ use FindBin qw($Bin);
 # Without FFI::Platypus the examples cannot run; the Go test go/readme_test.go then compares
 # the values of the page with the Go page, which uses the same numerical core.
 skip_all('FFI::Platypus is not installed') if !eval { require FFI::Platypus; 1 };
+skip_all('repository checkout required')   if !-e "$Bin/../../.git";
 
 my $dist = abs_path("$Bin/..");
 
