@@ -1,4 +1,4 @@
-"""Check the user pages of the repository. Standard library only. `--self-test` tests the checker."""
+"""Check the user pages of the repository. Standard library only. `--self-test` tests it."""
 import re
 import sys
 import tempfile
@@ -11,50 +11,58 @@ _LANGS = [
     ("JavaScript and TypeScript", B + "wasm/js/README.md"), ("C", B + "docs/c-api.md"),
     ("R (under construction)", UC + "r"), ("Perl", B + "docs/perl.md"),
     ("Java (under construction)", UC + "java"), ("Ada (under construction)", UC + "ada"),
-    ("Kotlin (under construction)", UC + "kotlin"), ("Fortran (under construction)", UC + "fortran"),
+    ("Kotlin (under construction)", UC + "kotlin"),
+    ("Fortran (under construction)", UC + "fortran"),
     ("MATLAB and Octave (under construction)", UC + "matlab"),
-    ("C# and .NET (under construction)", UC + "csharp"), ("Excel (under construction)", UC + "excel"),
+    ("C# and .NET (under construction)", UC + "csharp"),
+    ("Excel (under construction)", UC + "excel"),
     ("PHP (under construction)", UC + "php"), ("Swift (under construction)", UC + "swift"),
     ("Visual Basic (under construction)", UC + "vb"),
 ]
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in _LANGS)
 FOOTER = (
     "---\n"
-    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.\n\n"
-    "Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](" + B + "LICENSE-MIT) or the "
-    "[Apache Licence 2.0](" + B + "LICENSE-APACHE), at your option."
+    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
+    "who makes this library.\n\n"
+    "Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](" + B + "LICENSE-MIT) "
+    "or the [Apache Licence 2.0](" + B + "LICENSE-APACHE), at your option."
 )
 MARKER = "<!-- user-page -->"
-BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture", "route O",
-          "route X", "not yet published", "names no overlap"]
+BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
+          "route O", "route X", "not yet published", "names no overlap"]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
 PLAIN = "**In plain words:**"
 NO_RELEASE = ("functions.md", "under-construction.md")
 
 
-def norm(name):
+def norm(name: str) -> str:
+    """Compare names without case and without underscores."""
     return name.replace("_", "").lower()
 
 
-def same(a, b):
+def same(a: str, b: str) -> bool:
+    """Two normal names match, with an optional New prefix (Go) on the first."""
     return a == b or (a.startswith("new") and a[3:] == b)
 
 
-def ws(text):
+def ws(text: str) -> str:
+    """Collapse white space."""
     return " ".join(text.split())
 
 
-def public_functions(root):
+def public_functions(root: Path) -> list[str]:
+    """Return the lower-case names that the crate root re-exports."""
     text = (root / "src/lib.rs").read_text(encoding="utf-8")
-    names = []
+    names: list[str] = []
     for m in re.finditer(r"^pub use \w+::(\{[^}]*\}|\w+);", text, re.MULTILINE):
         names += [n.strip() for n in m.group(1).strip("{}").split(",") if n.strip()]
     return [n for n in names if n[0].islower()]
 
 
-def sections(text):
+def sections(text: str) -> dict[str, str]:
     """Map a header text to the text under it, up to the next header."""
-    out, head, buf = {}, None, []
+    out: dict[str, str] = {}
+    head, buf = None, []
     for line in text.splitlines():
         m = re.match(r"#{2,6} (.*)", line)
         if m:
@@ -68,17 +76,20 @@ def sections(text):
     return out
 
 
-def plain_words(section):
+def plain_words(section: str) -> str | None:
+    """Return the In plain words paragraph of a section, or None."""
     m = re.search(re.escape(PLAIN) + r"\s*(.*?)(?:\n\s*\n|\n\*\*|\Z)", section, re.DOTALL)
     return ws(m.group(1)) if m else None
 
 
-def check_functions_md(root, funcs):
+def check_functions_md(root: Path, funcs: list[str]) -> tuple[dict[str, str], list[str]]:
+    """Check functions.md; return the plain words of each function and the faults."""
     path = root / "docs/pages/functions.md"
     if not path.is_file():
         return {}, ["docs/pages/functions.md: missing"]
     secs = sections(path.read_text(encoding="utf-8"))
-    plain, errors = {}, []
+    plain: dict[str, str] = {}
+    errors: list[str] = []
     for f in funcs:
         sec = next((s for h, s in secs.items() if h.strip("`") == f), None)
         if sec is None:
@@ -86,11 +97,11 @@ def check_functions_md(root, funcs):
         elif plain_words(sec) is None:
             errors.append(f"docs/pages/functions.md: {f} has no In plain words paragraph")
         else:
-            plain[f] = plain_words(sec)
+            plain[f] = plain_words(sec) or ""
     return plain, errors
 
 
-def check_frame(rel, text):
+def check_frame(rel: str, text: str) -> tuple[str, list[str]]:
     """Check the Languages line, footer, release notes and banned text."""
     name, errors = Path(rel).name, []
     if LANGUAGES not in text:
@@ -100,13 +111,13 @@ def check_frame(rel, text):
     if name not in NO_RELEASE and not re.search(r"^## Release notes\s*$", text, re.MULTILINE):
         errors.append(f"{rel}: no ## Release notes section")
     body = re.split(r"^## Technical notes\s*$", text, flags=re.MULTILINE)[0]
-    for word in BANNED:
-        if word.lower() in body.lower():
-            errors.append(f"{rel}: banned text {word!r} outside ## Technical notes")
+    errors += [f"{rel}: banned text {w!r} outside ## Technical notes"
+               for w in BANNED if w.lower() in body.lower()]
     return body, errors
 
 
-def check_page(root, rel, funcs, plain):
+def check_page(root: Path, rel: str, funcs: list[str], plain: dict[str, str]) -> list[str]:
+    """Check one page that has the user-page line."""
     text = (root / rel).read_text(encoding="utf-8")
     if MARKER not in text:
         return []
@@ -117,16 +128,18 @@ def check_page(root, rel, funcs, plain):
     skip = {norm(n) for line in re.findall(r"^Not in this language:(.*)$", body, re.MULTILINE)
             for n in re.split(r"[,\s]+", line.replace("`", "")) if n}
     for f in funcs:
-        hit = [s for h, s in secs.items() if same(norm(re.sub(r"\(.*", "", h).strip("` ")), norm(f))]
+        hit = [s for h, s in secs.items()
+               if same(norm(re.sub(r"\(.*", "", h).strip("` ")), norm(f))]
         if not hit:
             if not any(same(s, norm(f)) for s in skip):
-                errors.append(f"{rel}: function {f} has no section and no 'Not in this language' line")
+                errors.append(f"{rel}: function {f} has no section and no 'Not in this language'")
         elif f in plain and plain[f] not in ws(" ".join(hit)):
             errors.append(f"{rel}: the In plain words text of {f} differs from functions.md")
     return errors
 
 
-def run(root):
+def run(root: Path) -> list[str]:
+    """Run all checks on the repository at root; return the faults."""
     funcs = public_functions(root)
     plain, errors = check_functions_md(root, funcs)
     rels = PAGES + sorted(str(p.relative_to(root)) for pat in ("docs/*.md", "docs/pages/*.md")
@@ -137,21 +150,28 @@ def run(root):
     return errors
 
 
-def self_test():
+def self_test() -> int:
+    """Run the cases of the checker on temporary trees; return 1 on a fault."""
     funcs_md = "# x\n" + "".join(f"## G\n### {f}\n{PLAIN} Says {f}.\n\n" for f in ("one_fn", "two_fn"))
-    page = f"# P\n## Release notes\n- ok\n### OneFn\n{PLAIN} Says one_fn.\n\n### two_fn\n{PLAIN} Says two_fn.\n\n"
+    page = (f"# P\n## Release notes\n- ok\n### OneFn\n{PLAIN} Says one_fn.\n\n"
+            f"### two_fn\n{PLAIN} Says two_fn.\n\n")
     tail = f"\n{LANGUAGES}\n\n{FOOTER}\n\n{MARKER}\n"
+    other = page.replace("### two_fn", "### other")
     cases = {
         "good": (funcs_md, page + tail, None),
-        "missing function section": (funcs_md, page.replace("### two_fn", "### other"), "two_fn"),
-        "not in this language": (funcs_md, page.replace("### two_fn", "### other") + "Not in this language: TwoFn\n", None),
-        "changed plain words": (funcs_md, page.replace("Says two_fn.", "Says more."), "differs"),
+        "missing function section": (funcs_md, other + tail, "two_fn"),
+        "not in this language": (funcs_md, other + "Not in this language: TwoFn\n" + tail, None),
+        "changed plain words": (funcs_md, page.replace("Says two_fn.", "Says more.") + tail,
+                                "differs"),
         "missing footer": (funcs_md, page + f"\n{LANGUAGES}\n{MARKER}\n", "footer"),
         "missing languages": (funcs_md, page + f"\n{FOOTER}\n{MARKER}\n", "Languages"),
-        "banned text": (funcs_md, page + "The fixture here.\n", "banned"),
-        "banned in technical notes": (funcs_md, page + "## Technical notes\nThe fixture here.\n", None),
-        "no release notes": (funcs_md, page.replace("## Release notes", "## Other"), "Release notes"),
-        "no plain words": (funcs_md.replace(PLAIN + " Says two_fn.", "text"), page, "two_fn"),
+        "banned text": (funcs_md, page + "The fixture here.\n" + tail, "banned"),
+        "banned in technical notes": (funcs_md, page + tail + "## Technical notes\nfixture.\n",
+                                      None),
+        "no release notes": (funcs_md, page.replace("## Release notes", "## Other") + tail,
+                             "Release notes"),
+        "no plain words": (funcs_md.replace(PLAIN + " Says two_fn.", "text"), page + tail,
+                           "two_fn"),
     }
     bad = 0
     for label, (fmd, body, want) in cases.items():
@@ -160,8 +180,9 @@ def self_test():
             (root / "src").mkdir()
             (root / "docs/pages").mkdir(parents=True)
             (root / "src/lib.rs").write_text("pub use a::{one_fn, two_fn};\npub use b::Thing;\n")
-            (root / "docs/pages/functions.md").write_text(fmd + "\n" + LANGUAGES + "\n\n" + FOOTER + "\n" + MARKER + "\n")
-            (root / "README.md").write_text(body if MARKER in body else body + tail)
+            (root / "docs/pages/functions.md").write_text(
+                fmd + "\n" + LANGUAGES + "\n\n" + FOOTER + "\n" + MARKER + "\n")
+            (root / "README.md").write_text(body)
             errs = run(root)
             ok = (not errs) if want is None else any(want in e for e in errs)
             if not ok:
@@ -171,7 +192,8 @@ def self_test():
     return 1 if bad else 0
 
 
-def main():
+def main() -> int:
+    """Run the self-test or the checks on this repository."""
     if "--self-test" in sys.argv:
         return self_test()
     errors = run(Path(__file__).resolve().parent.parent)
