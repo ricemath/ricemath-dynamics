@@ -624,7 +624,7 @@ func extensionReplay[T dynamics.Float](t *testing.T, single bool) {
 	covered := map[string]bool{}
 	rows, equal := 0, 0
 	for _, stem := range []string{"damping_matrix", "elastoplastic", "newmark_mdof", "energy", "modal_frf", "modal_history", "spectrum_total", "ductility", "pulse_shapes"} {
-		table := must(fixture.ReadFS(repoDir(t, "tests/data"), stem + selectValue("_f32.tsv", ".tsv", single)))
+		table := must(fixture.ReadFS(repoDir(t, "tests/data"), stem+selectValue("_f32.tsv", ".tsv", single)))
 		for _, raw := range table.Rows {
 			r := raw
 			if stem == "energy" {

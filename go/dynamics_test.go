@@ -28,10 +28,10 @@ func TestModule(t *testing.T) {
 
 // Given a clone, when its versions are read, then the Go and Rust versions agree.
 func TestRepositoryVersion(t *testing.T) {
-    data := repoFile(t, "Cargo.toml")
-    if !strings.Contains(string(data), "version = \""+Version+"\"") {
-        t.Fatal("version differs from Cargo.toml")
-    }
+	data := repoFile(t, "Cargo.toml")
+	if !strings.Contains(string(data), "version = \""+Version+"\"") {
+		t.Fatal("version differs from Cargo.toml")
+	}
 }
 
 func checkError[E error](t *testing.T, value E, sentinel error, text string) {

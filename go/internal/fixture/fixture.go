@@ -4,7 +4,7 @@ package fixture
 import (
 	"bufio"
 	"fmt"
-"io/fs"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strconv"

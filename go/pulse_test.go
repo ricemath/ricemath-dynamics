@@ -49,7 +49,7 @@ func TestPulseResponseRows(t *testing.T) { replayPulses[float64](t); replayPulse
 // dataRows reads a table of tests/data and checks its columns.
 func dataRows[T Float](t *testing.T, name, columns string) [][]string {
 	t.Helper()
-	table := must(fixture.ReadFS(repoDir(t, "tests/data"), name + selectValue("_f32", "", is32[T]()) + ".tsv"))
+	table := must(fixture.ReadFS(repoDir(t, "tests/data"), name+selectValue("_f32", "", is32[T]())+".tsv"))
 	require(t, strings.Join(table.Columns, ",") == columns, table.Columns)
 	return table.Rows
 }
