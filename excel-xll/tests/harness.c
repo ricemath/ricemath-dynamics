@@ -2,6 +2,15 @@
 #include <stdio.h>
 #include <string.h>
 #include <windows.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
+#include <minwindef.h>
+#include <winnt.h>
+#include <libloaderapi.h>
+#include <errhandlingapi.h>
+#include <stringapiset.h>
+#include <winnls.h>
 #include "xll_abi.h"
 #include "ricemath_dynamics.h"
 static unsigned registrations[4];
@@ -33,14 +42,18 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *resu
     }
     ++failures; return 1;
 }
+static int same_bits(double a, double b) {
+    uint64_t x = 0; uint64_t y = 0;
+    memcpy(&x, &a, sizeof x); memcpy(&y, &b, sizeof y); return x == y;
+}
 static void equal(const XLOPER12 *result, const double *expected, size_t n, int rows, int columns) {
     check(result != NULL);
     if (result == NULL) { return; }
     check(result->xltype == (n == 1 ? xltypeNum : xltypeMulti));
-    if (n == 1) { check(memcmp(&result->val.num, expected, sizeof(double)) == 0); return; }
+    if (n == 1) { check(same_bits(result->val.num, expected[0])); return; }
     if (result->xltype != xltypeMulti) { return; }
     check(result->val.array.rows == rows && result->val.array.columns == columns);
-    for (size_t i = 0; i < n; ++i) { check(result->val.array.lparray[i].xltype == xltypeNum); check(memcmp(&result->val.array.lparray[i].val.num, &expected[i], sizeof(double)) == 0); }
+    for (size_t i = 0; i < n; ++i) { check(result->val.array.lparray[i].xltype == xltypeNum); check(same_bits(result->val.array.lparray[i].val.num, expected[i])); }
 }
 static void invalid(const XLOPER12 *result) { check(result != NULL && result->xltype == xltypeErr && result->val.err == xlerrNum); }
 int main(int argc, char **argv) {
