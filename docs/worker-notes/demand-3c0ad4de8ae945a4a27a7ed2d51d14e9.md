@@ -1,3 +1,4 @@
 Plan: restructure README.md per task (headings, per-function sections), keep tests in step. Starting by reading README headings.
 README already restructured; fixed one relative link; rewrote tests/readme_for_users.rs; running gate
 doc_examples remapped, fmt/clippy fixed; running gate
+- 2026-12-14T09:24:14Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-3c0ad4de8ae945a4a27a7ed2d51d14e9.md, tests/doc_examples.rs, tests/readme_for_users.rs.
