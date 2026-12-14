@@ -146,9 +146,9 @@ static mxArray *rmx_new_array(const rmx_args *args, int single, size_t extra)
         if (args->shape == NULL || mxGetNumberOfElements(args->shape) == 1U) {
             nd = 2U;
             dims[0] = 1U;
-            dims[1] = extra;
+            dims[1] = (mwSize)extra;
         } else {
-            dims[nd] = extra;
+            dims[nd] = (mwSize)extra;
             nd++;
         }
     }
@@ -187,8 +187,8 @@ static void rmx_run(const rmx_entry *e, const rmx_args *args, mxArray *plhs[])
         res[0] = rmx_new_array(args, single, (e->out_kind == 1) ? e->n_out : 0U);
     }
     for (size_t i = 0; i < count; i++) {
-        double in[RMX_MAX_SLOTS];
-        double out[RMX_MAX_OUT];
+        double in[RMX_MAX_SLOTS] = {0.0};
+        double out[RMX_MAX_OUT] = {0.0};
         rm_dynamics_error_detail detail;
         (void)memset(&detail, 0, sizeof detail);
         if (!rmx_read_inputs(e, args, i, in)) {

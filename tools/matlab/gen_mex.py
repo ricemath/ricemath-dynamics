@@ -115,6 +115,7 @@ def adapter(e: dict[str, Any], *, f32: bool) -> str:
     typ = "float" if f32 else "double"
     kinds = e["kinds"]
     out_kind, n_out = e["out"]
+    cv = "(double)" if f32 else ""
     call = fmt_in(kinds, e["args"], f32=f32)
     body = [
         f"static int32_t rmx_{e['name']}_{sfx}(const double *in, double *out,",
@@ -137,11 +138,11 @@ def adapter(e: dict[str, Any], *, f32: bool) -> str:
         arg = "res"
     body.append(f"    const int32_t status = {fn}({', '.join([*call, arg, 'detail'])});")
     if out_kind == "struct":
-        body.append("    out[0] = (double)res.omega;")
-        body.append("    out[1] = (double)res.zeta;")
+        body.append(f"    out[0] = {cv}res.omega;")
+        body.append(f"    out[1] = {cv}res.zeta;")
     else:
         body.append(f"    for (size_t i = 0; i < {n_out}; i++) {{")
-        body.append("        out[i] = (double)res[i];")
+        body.append(f"        out[i] = {cv}res[i];")
         body.append("    }")
     body += ["    return status;", "}", ""]
     return "\n".join(body)

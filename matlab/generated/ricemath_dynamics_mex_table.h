@@ -20,8 +20,8 @@ static int32_t rmx_sdof_new_f64(const double *in, double *out,
 {
     rm_dynamics_sdof res = {0};
     const int32_t status = rm_dynamics_sdof_new(in[0], in[1], &res, detail);
-    out[0] = (double)res.omega;
-    out[1] = (double)res.zeta;
+    out[0] = res.omega;
+    out[1] = res.zeta;
     return status;
 }
 
@@ -40,8 +40,8 @@ static int32_t rmx_sdof_from_period_f64(const double *in, double *out,
 {
     rm_dynamics_sdof res = {0};
     const int32_t status = rm_dynamics_sdof_from_period(in[0], in[1], &res, detail);
-    out[0] = (double)res.omega;
-    out[1] = (double)res.zeta;
+    out[0] = res.omega;
+    out[1] = res.zeta;
     return status;
 }
 
@@ -60,8 +60,8 @@ static int32_t rmx_sdof_from_mass_stiffness_f64(const double *in, double *out,
 {
     rm_dynamics_sdof res = {0};
     const int32_t status = rm_dynamics_sdof_from_mass_stiffness(in[0], in[1], in[2], &res, detail);
-    out[0] = (double)res.omega;
-    out[1] = (double)res.zeta;
+    out[0] = res.omega;
+    out[1] = res.zeta;
     return status;
 }
 
@@ -81,7 +81,7 @@ static int32_t rmx_harmonic_response_f64(const double *in, double *out,
     double res[5] = {0};
     const int32_t status = rm_dynamics_harmonic_response(in[0], in[1], res, detail);
     for (size_t i = 0; i < 5; i++) {
-        out[i] = (double)res[i];
+        out[i] = res[i];
     }
     return status;
 }
@@ -103,7 +103,7 @@ static int32_t rmx_resonance_peak_f64(const double *in, double *out,
     double res[2] = {0};
     const int32_t status = rm_dynamics_resonance_peak(in[0], res, detail);
     for (size_t i = 0; i < 2; i++) {
-        out[i] = (double)res[i];
+        out[i] = res[i];
     }
     return status;
 }
@@ -125,7 +125,7 @@ static int32_t rmx_rayleigh_coefficients_f64(const double *in, double *out,
     double res[2] = {0};
     const int32_t status = rm_dynamics_rayleigh_coefficients(in[0], in[1], in[2], in[3], res, detail);
     for (size_t i = 0; i < 2; i++) {
-        out[i] = (double)res[i];
+        out[i] = res[i];
     }
     return status;
 }
@@ -147,7 +147,7 @@ static int32_t rmx_rayleigh_ratio_f64(const double *in, double *out,
     double res[1] = {0};
     const int32_t status = rm_dynamics_rayleigh_ratio(in[0], in[1], in[2], res, detail);
     for (size_t i = 0; i < 1; i++) {
-        out[i] = (double)res[i];
+        out[i] = res[i];
     }
     return status;
 }
@@ -169,7 +169,7 @@ static int32_t rmx_zeta_from_decay_f64(const double *in, double *out,
     double res[1] = {0};
     const int32_t status = rm_dynamics_zeta_from_decay(in[0], in[1], (uint32_t)in[2], res, detail);
     for (size_t i = 0; i < 1; i++) {
-        out[i] = (double)res[i];
+        out[i] = res[i];
     }
     return status;
 }
@@ -191,7 +191,7 @@ static int32_t rmx_zeta_from_half_power_f64(const double *in, double *out,
     double res[1] = {0};
     const int32_t status = rm_dynamics_zeta_from_half_power(in[0], in[1], res, detail);
     for (size_t i = 0; i < 1; i++) {
-        out[i] = (double)res[i];
+        out[i] = res[i];
     }
     return status;
 }
@@ -213,7 +213,7 @@ static int32_t rmx_cqc_correlation_f64(const double *in, double *out,
     double res[1] = {0};
     const int32_t status = rm_dynamics_cqc_correlation(in[0], in[1], res, detail);
     for (size_t i = 0; i < 1; i++) {
-        out[i] = (double)res[i];
+        out[i] = res[i];
     }
     return status;
 }
@@ -238,7 +238,7 @@ static int32_t rmx_sdof_period_f64(const double *in, double *out,
     double res[1] = {0};
     const int32_t status = rm_dynamics_sdof_period(&sys, res, detail);
     for (size_t i = 0; i < 1; i++) {
-        out[i] = (double)res[i];
+        out[i] = res[i];
     }
     return status;
 }
@@ -266,7 +266,7 @@ static int32_t rmx_sdof_damped_omega_f64(const double *in, double *out,
     double res[1] = {0};
     const int32_t status = rm_dynamics_sdof_damped_omega(&sys, res, detail);
     for (size_t i = 0; i < 1; i++) {
-        out[i] = (double)res[i];
+        out[i] = res[i];
     }
     return status;
 }
@@ -294,7 +294,7 @@ static int32_t rmx_free_response_f64(const double *in, double *out,
     double res[3] = {0};
     const int32_t status = rm_dynamics_free_response(&sys, in[2], in[3], in[4], res, detail);
     for (size_t i = 0; i < 3; i++) {
-        out[i] = (double)res[i];
+        out[i] = res[i];
     }
     return status;
 }
@@ -322,7 +322,7 @@ static int32_t rmx_step_response_f64(const double *in, double *out,
     double res[2] = {0};
     const int32_t status = rm_dynamics_step_response(&sys, in[2], res, detail);
     for (size_t i = 0; i < 2; i++) {
-        out[i] = (double)res[i];
+        out[i] = res[i];
     }
     return status;
 }
@@ -350,7 +350,7 @@ static int32_t rmx_rectangular_pulse_response_f64(const double *in, double *out,
     double res[2] = {0};
     const int32_t status = rm_dynamics_rectangular_pulse_response(&sys, in[2], in[3], res, detail);
     for (size_t i = 0; i < 2; i++) {
-        out[i] = (double)res[i];
+        out[i] = res[i];
     }
     return status;
 }
@@ -378,7 +378,7 @@ static int32_t rmx_ramp_step_response_f64(const double *in, double *out,
     double res[2] = {0};
     const int32_t status = rm_dynamics_ramp_step_response(&sys, in[2], in[3], res, detail);
     for (size_t i = 0; i < 2; i++) {
-        out[i] = (double)res[i];
+        out[i] = res[i];
     }
     return status;
 }
@@ -406,7 +406,7 @@ static int32_t rmx_half_sine_pulse_response_f64(const double *in, double *out,
     double res[2] = {0};
     const int32_t status = rm_dynamics_half_sine_pulse_response(&sys, in[2], in[3], res, detail);
     for (size_t i = 0; i < 2; i++) {
-        out[i] = (double)res[i];
+        out[i] = res[i];
     }
     return status;
 }
@@ -434,7 +434,7 @@ static int32_t rmx_triangular_pulse_response_f64(const double *in, double *out,
     double res[2] = {0};
     const int32_t status = rm_dynamics_triangular_pulse_response(&sys, in[2], in[3], res, detail);
     for (size_t i = 0; i < 2; i++) {
-        out[i] = (double)res[i];
+        out[i] = res[i];
     }
     return status;
 }
