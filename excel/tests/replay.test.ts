@@ -125,7 +125,7 @@ await test("every result line of a bound function replays with equal bits", asyn
       tables.set(file, await readTsv(`${FIXTURES}${file}`));
     }
     if (file !== "work_len") {
-      assert.equal(tables.get(file)?.[Number(row) - 1]?.["function"], name, line.label);
+      assert.equal(tables.get(file)?.[Number(row) - 1]?.function, name, line.label);
     }
     if (line.status === 0) {
       assert.deepEqual(flatten(bound(line.args)).map(bitsOf), line.out.map(bitsOf), line.label);
