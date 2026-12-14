@@ -25,7 +25,7 @@ sub read_text {
 }
 
 my $doc   = read_text("$dist/../docs/perl.md");
-my @found = $doc =~ /```perl\n((?:(?!```).)*)```\n\nPrints:\n\n```text\n(.*?)```/gxms;
+my @found = $doc =~ /```perl\n((?:(?!```).)*)```\nPrints:\n```text\n(.*?)```/gxms;
 ok( @found >= 44, 'the page has examples with printed output' );
 
 while ( my ( $code, $printed ) = splice @found, 0, 2 ) {

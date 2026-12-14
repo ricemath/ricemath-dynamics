@@ -15,7 +15,7 @@ type readmeExample struct {
 	code, printed string
 }
 
-var readmeBlock = regexp.MustCompile("(?s)```(go|perl)\n((?:(?:[^`]|`[^`]|``[^`])*))```\n\nPrints:\n\n```text\n(.*?)```")
+var readmeBlock = regexp.MustCompile("(?s)```(go|perl)\n((?:(?:[^`]|`[^`]|``[^`])*))```\nPrints:\n```text\n(.*?)```")
 
 // readmeExamples returns the blocks of one language that have a Prints block.
 func readmeExamples(t *testing.T, page, lang string) []readmeExample {
@@ -90,7 +90,7 @@ func TestReadmeGoExamplesPrintTheShownOutput(t *testing.T) {
 // Given the Perl page, when its function examples are compared with the Go page, then the printed values are equal.
 // Both bindings call the same numerical core with the same inputs and the same print format.
 func TestReadmePerlPageShowsTheValuesOfTheGoPage(t *testing.T) {
-	section := regexp.MustCompile("(?s)### `(\\w+)`\n.*?Prints:\n\n```text\n(.*?)```")
+	section := regexp.MustCompile("(?s)### `(\\w+)`\n.*?Prints:\n```text\n(.*?)```")
 	perl := map[string]string{}
 	for _, m := range section.FindAllStringSubmatch(docsRead(t, "../docs/perl.md"), -1) {
 		perl[m[1]] = m[2]
