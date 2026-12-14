@@ -85,14 +85,15 @@ like(
 );
 like(
     $workflow,
-    qr{fastapi[.]metacpan[.]org/v1/release/Math-RiceMath-Dynamics-},
+    qr{fastapi[.]metacpan[.]org/v1/release/Math-RiceMath-Dynamics-}x,
     'publish checks MetaCPAN for duplicates'
 );
+my $publish_if = qr/^\s*if: github[.]event_name == 'push'/x;
+$publish_if .= qr/.* startsWith\(github[.]ref, 'refs\/tags\/v'\)/x;
+$publish_if .= qr/.* startsWith\(github[.]ref, 'refs\/tags\/perl-v'\)/xs;
 like(
     $workflow,
-    qr/^\s*if: github[.]event_name == 'push'
-        .* startsWith\(github[.]ref, 'refs\/tags\/v'\)
-        .* startsWith\(github[.]ref, 'refs\/tags\/perl-v'\) /xs,
+    $publish_if,
     'publish is limited to tag pushes'
 );
 like(
