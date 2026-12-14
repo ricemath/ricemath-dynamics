@@ -14,7 +14,7 @@ from .test_replay import require
 PACKAGE = Path(__file__).resolve().parents[1]
 DESCRIPTION_LIMIT = 120
 README = (PACKAGE / "README.md").read_text(encoding="utf-8")
-EXAMPLE = re.compile(r"^```python\n(.*?)^```\n\n```text\n(.*?)^```$", re.MULTILINE | re.DOTALL)
+EXAMPLE = re.compile(r"^```python\n((?:(?!```).*\n)*)```\n\n```text\n((?:(?!```).*\n)*)```$", re.MULTILINE)
 STUB = (PACKAGE / "pyrmathdynamics" / "__init__.pyi").read_text(encoding="utf-8")
 
 
