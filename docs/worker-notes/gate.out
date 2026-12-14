@@ -1841,3 +1841,10 @@ All checks passed!
    Compiling heck v0.5.0
    Compiling libm v0.2.16
    Compiling pyo3 v0.30.1
+   Compiling pyo3-macros v0.30.1
+   Compiling once_cell v1.21.4
+   Compiling ricemath-dynamics v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126484-d16c2eaf85ea49febef18d38978f24d1/demand-4eab5ec09aa14c819015fcbd610b2572-20261214-145846/work)
+   Compiling pyrmathdynamics-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126484-d16c2eaf85ea49febef18d38978f24d1/demand-4eab5ec09aa14c819015fcbd610b2572-20261214-145846/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 47.25s
+
+== Python package: pytest against the release C library
