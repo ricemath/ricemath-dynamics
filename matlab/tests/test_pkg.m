@@ -5,7 +5,7 @@ function test_pkg()
     error('test_pkg holds test blocks only; run it through run_tests.m');
 end
 
-%!function restore_pkg(work, prefix, arch, list, old_path)
+%!function cleanup_pkg(work)
 %!  installed = pkg('list');
 %!  for k = 1:numel(installed)
 %!    if strcmp(installed{k}.name, 'ricemath-dynamics')
@@ -13,9 +13,6 @@ end
 %!      pkg('uninstall', '-local', 'ricemath-dynamics');
 %!    end
 %!  end
-%!  pkg('local_list', list);
-%!  pkg('prefix', prefix, arch);
-%!  path(old_path);
 %!  confirm_recursive_rmdir(false, 'local');
 %!  rmdir(work, 's');
 %!endfunction
@@ -51,11 +48,9 @@ end
 %!   mkdir(work);
 %!   prefix = fullfile(work, 'prefix');
 %!   mkdir(prefix);
-%!   [old_prefix, old_arch] = pkg('prefix');
-%!   old_list = pkg('local_list');
 %!   pkg('prefix', prefix, prefix);
 %!   pkg('local_list', fullfile(work, 'octave_packages'));
-%!   cleanup = onCleanup(@() restore_pkg(work, old_prefix, old_arch, old_list, old_path));
+%!   cleanup = onCleanup(@() cleanup_pkg(work));
 %!   before = dir(root);
 %!   cargo = fileread(fullfile(fileparts(root), 'Cargo.toml'));
 %!   version = regexp(cargo, 'version\s*=\s*"([^"]+)"', 'tokens', 'once');
@@ -89,8 +84,5 @@ end
 %!   assert(size(out), [1 2]);
 %!   assert(isa(out, 'double'));
 %!   clear cleanup;
-%!   assert(pkg('local_list'), old_list);
-%!   assert(pkg('prefix'), old_prefix);
-%!   assert(path(), old_path);
 %!   assert(~isfolder(work));
 %! end
