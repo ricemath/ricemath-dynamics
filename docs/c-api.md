@@ -8,7 +8,6 @@ An engineer who checks a building for an earthquake uses it. So does a person wh
 Example: a tank on a tower has a natural period of 0.5 seconds and 5 percent damping. You give it a record of an earthquake. The library gives you the largest sideways movement of the tank.
 The library only does the calculation. It does not read files and it does not draw graphs. It has no design code rules in it.
 
-
 A single degree of freedom (SDOF) is one mass that moves in one direction.
 Natural frequency `omega` is the speed of its free shake, in radians per second.
 The damping ratio `zeta` describes how fast that shake dies out; 5 percent is 0.05.
@@ -4008,7 +4007,7 @@ The calculations supply no design-code limits or safety factors.
 
 ## Release notes
 
-Version 0.1.1 adds matrix damping, coupled histories, yielding springs,
+Version 0.1.1 provides matrix damping, coupled histories, yielding springs,
 energy results, extra pulse shapes, and modal frequency responses to the C API.
 Use a header and library from the same version.
 See [CHANGELOG.md](../CHANGELOG.md) for the release history.

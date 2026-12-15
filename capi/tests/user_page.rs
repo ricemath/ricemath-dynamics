@@ -1,6 +1,7 @@
 //! C user-page coverage and executable examples.
 
-use std::{fmt::Write as _, fs, path::PathBuf, process::Command};
+use core::fmt::Write as _;
+use std::{fs, path::PathBuf, process::Command};
 
 const PAGE: &str = include_str!("../../docs/c-api.md");
 const HEADER: &str = include_str!("../include/ricemath_dynamics.h");
@@ -24,7 +25,7 @@ fn library_in(dir: &std::path::Path) -> std::io::Result<Option<PathBuf>> {
 fn exports() -> Vec<&'static str> {
     HEADER
         .lines()
-        .filter(|line| line.ends_with(";"))
+        .filter(|line| line.ends_with(';'))
         .filter_map(|line| {
             let (_, tail) = line.split_once("rm_dynamics_")?;
             let (name, _) = tail.split_once('(')?;
@@ -119,7 +120,7 @@ fn every_export_has_a_complete_section() {
         );
         let declaration = HEADER
             .lines()
-            .find(|line| line.ends_with(";") && line.contains(&format!("rm_dynamics_{name}(")))
+            .find(|line| line.ends_with(';') && line.contains(&format!("rm_dynamics_{name}(")))
             .unwrap_or_default();
         assert!(section.contains(declaration), "declaration {name}");
     }
@@ -127,7 +128,7 @@ fn every_export_has_a_complete_section() {
 
 // Given all printed C examples, when compiled together and run, then their exact output matches the guide.
 #[test]
-fn examples_print_the_documented_output() -> Result<(), Box<dyn std::error::Error>> {
+fn examples_print_the_documented_output() -> Result<(), Box<dyn core::error::Error>> {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let dir = std::env::current_exe()?
         .parent()

@@ -9,3 +9,4 @@ Read page checks and the C header: all precision variants and newer exports need
 - 2026-12-15T02:13:29Z launcher: no commit for 60 s; 364 s elapsed. Files changed so far: capi/tests/user_page.rs, docs/worker-notes/demand-dea5662de81d43e5ad65c8b80aef47ee.md.
 Added three failing Rust doc tests. Drafted individual C export sections and executed all engineering examples before inserting their outputs; corrected the older descriptions of bilinear and total-spectrum outputs against core behavior.
 The rewritten page contains 87 export sections and verified C output blocks. Added C-prefix recognition to the shared page checker and kept its regression case; running focused tests and the full gate now.
+Fixed the doc test to parse declarations rather than header comments. Shared page checks pass; the gate has reached Rust lint checks. All 89 executable page examples use verified printed output.
