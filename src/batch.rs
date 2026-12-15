@@ -37,27 +37,12 @@ pub fn batch_kernel() -> &'static str {
     kernel::name()
 }
 
-/// Forces the scalar kernel (`true`) or lets the run-time check choose (`false`). Test hook.
+/// Test hook: while it holds `true`, the batch functions use the scalar kernel.
 ///
-/// # Usage
-/// Call it in a test to compare the scalar kernel with the vector kernel. It is global.
-///
-/// # Examples
-/// ```
-/// ricemath_dynamics::batch::force_scalar_kernel(true);
-/// assert_eq!(ricemath_dynamics::batch::batch_kernel(), "scalar");
-/// ricemath_dynamics::batch::force_scalar_kernel(false);
-/// ```
-///
-/// # See also
-/// - [`batch_kernel`]: the name of the kernel in use.
-///
-/// # Units and range
-/// Units: none. Range: any flag.
+/// Set it in a test to compare the scalar kernel with the AVX2 kernel. It is global.
 #[cfg(all(feature = "simd", target_arch = "x86_64"))]
-pub fn force_scalar_kernel(on: bool) {
-    kernel::force_scalar(on);
-}
+pub static FORCE_SCALAR_KERNEL: core::sync::atomic::AtomicBool =
+    core::sync::atomic::AtomicBool::new(false);
 
 /// Why a batch function gave a full or partial result.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

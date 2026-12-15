@@ -16,13 +16,10 @@ mod fast {
     use super::LANES;
     use crate::float::Float;
     use crate::simd::x86_64 as avx;
-    use core::sync::atomic::{AtomicBool, Ordering};
-
-    /// Set by the test hook: the scalar kernel runs although AVX2 exists.
-    pub(super) static FORCE_SCALAR: AtomicBool = AtomicBool::new(false);
+    use core::sync::atomic::Ordering;
 
     pub(super) fn in_use() -> bool {
-        !FORCE_SCALAR.load(Ordering::Relaxed) && avx::available()
+        !crate::batch::FORCE_SCALAR_KERNEL.load(Ordering::Relaxed) && avx::available()
     }
 
     /// Results of the vector part of a chunk: lanes `0..done` are in `r`.
@@ -106,12 +103,6 @@ mod fast {
 /// The name of the kernel in use.
 pub(crate) fn name() -> &'static str {
     if fast::in_use() { "avx2" } else { "scalar" }
-}
-
-/// Sets or clears the forced scalar kernel (test hook).
-#[cfg(all(feature = "simd", target_arch = "x86_64"))]
-pub(crate) fn force_scalar(on: bool) {
-    fast::FORCE_SCALAR.store(on, core::sync::atomic::Ordering::Relaxed);
 }
 
 /// A lane of the vector part is used when its inputs pass the checks of the scalar function.
