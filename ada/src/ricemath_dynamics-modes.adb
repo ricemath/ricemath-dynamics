@@ -7,12 +7,13 @@ package body Ricemath_Dynamics.Modes
 is
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
 
-   function Entry_Of (A : Vector; N, I, J : Natural) return Real
-   is (A (A'First + I * N + J));
+   function Entry_Of (A : Vector; Order, Row, Col : Natural) return Real
+   is (A (A'First + Row * Order + Col));
 
-   procedure Put (A : in out Vector; N, I, J : Natural; V : Real) is
+   procedure Put
+     (A : in out Vector; Order, Row, Col : Natural; V : Real) is
    begin
-      A (A'First + I * N + J) := V;
+      A (A'First + Row * Order + Col) := V;
    end Put;
 
    function Matrix_Check (A : Vector; Size : Natural; Name : String)
@@ -91,14 +92,14 @@ is
       end loop;
    end Transform;
 
-   procedure Columns (A : in out Vector; N, P, Q : Natural; C, S : Real) is
+   procedure Columns (A : in out Vector; Order, Col_P, Col_Q : Natural; Cs, Sn : Real) is
       X, Y : Real;
    begin
-      for R in 0 .. N - 1 loop
-         X := Entry_Of (A, N, R, P);
-         Y := Entry_Of (A, N, R, Q);
-         Put (A, N, R, P, C * X - S * Y);
-         Put (A, N, R, Q, S * X + C * Y);
+      for R in 0 .. Order - 1 loop
+         X := Entry_Of (A, Order, R, Col_P);
+         Y := Entry_Of (A, Order, R, Col_Q);
+         Put (A, Order, R, Col_P, Cs * X - Sn * Y);
+         Put (A, Order, R, Col_Q, Sn * X + Cs * Y);
       end loop;
    end Columns;
 
