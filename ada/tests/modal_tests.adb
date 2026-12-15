@@ -532,8 +532,8 @@ procedure Modal_Tests is
    procedure Modes_Errors is
       Empty : constant Mod_P.Vector (1 .. 0) := [others => 0.0];
       Unit  : constant Mod_P.Vector := [1.0];
-      Om    : Mod_P.Vector := [0.0, 17.0];
-      Phi   : Mod_P.Vector := [0.0, 19.0];
+      Om    : Mod_P.Vector (1 .. 2) := [0.0, 17.0];
+      Phi   : Mod_P.Vector (1 .. 2) := [0.0, 19.0];
       Work  : Mod_P.Vector (1 .. 12) := [others => 0.0];
       S     : Mod_P.Status;
       procedure Named (Expected : String) is
