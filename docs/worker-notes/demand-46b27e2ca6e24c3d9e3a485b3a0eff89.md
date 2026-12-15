@@ -17,3 +17,4 @@ Go build and formatting steps passed; staticcheck and golangci-lint are running.
 The gate stopped at staticcheck because its default cache is read-only. Retry with XDG_CACHE_HOME and the golangci-lint cache under /tmp, without changing repository settings.
 The cache-adjusted gate rerun passed prerequisites and lint checks and is repeating the cached Rust suites. The earlier failure was a cache filesystem restriction, not a test failure.
 With writable temporary caches, staticcheck and golangci-lint passed with zero issues. The gate is running Go race tests and benchmarks next.
+Go race validation is still running without a reported failure. No further edits are required for the merge conflict.
