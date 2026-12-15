@@ -88,8 +88,13 @@ procedure Dynamics_Tests is
       end;
    exception
       when E : others =>
-         raise Program_Error with To_String (R (1)) & " " & To_String (R (3))
-           & ": " & Ada.Exceptions.Exception_Message (E);
+         raise Program_Error
+           with
+             To_String (R (1))
+             & " "
+             & To_String (R (3))
+             & ": "
+             & Ada.Exceptions.Exception_Message (E);
    end Evaluate;
 
    --  Given each fixture row, when replayed, then O, X and errors pass.

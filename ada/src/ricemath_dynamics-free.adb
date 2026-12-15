@@ -1,6 +1,7 @@
 pragma Ada_2022;
 
 with Ada.Numerics.Generic_Elementary_Functions;
+with Ada.Assertions;
 
 package body Ricemath_Dynamics.Free
   with SPARK_Mode => Off  --  closed-form float arithmetic
@@ -68,7 +69,21 @@ is
            (Ok      => False,
             Failure => Invalid ("t", "must be finite and not negative"));
       end if;
-      Transition (Sys, T, EC, ES);
+      --  Elementary functions can reject nonfinite intermediate values.
+      --  Map that failure to the same response error as Rust arithmetic.
+      begin
+         Transition (Sys, T, EC, ES);
+      exception
+         when
+           Constraint_Error
+           | Ada.Numerics.Argument_Error
+           | Ada.Assertions.Assertion_Error
+         =>
+            return
+              (Ok      => False,
+               Failure =>
+                 Invalid ("t", "the response is not finite in the type"));
+      end;
       U := EC * U0 + ES * (V0 + S * U0);
       V := EC * V0 - ES * (S * V0 + W * W * U0);
       A := -(Two * S * V) - W * W * U;

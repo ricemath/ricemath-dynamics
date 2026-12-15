@@ -56,6 +56,7 @@ RV STATIC_DISPATCH_TABLES
 
 U test_main%b		test_main.adb		ee5292a4 NE OO SU
 W ada%s			ada.ads			ada.ali
+Z ada.assertions%s	a-assert.adb		a-assert.ali
 W ada.command_line%s	a-comlin.adb		a-comlin.ali
 W ada.containers%s	a-contai.ads		a-contai.ali
 W ada.directories%s	a-direct.adb		a-direct.ali
@@ -202,7 +203,7 @@ D ricemath_dynamics.adb	20261215044920 3a422db0 ricemath_dynamics%b
 D ricemath_dynamics-central.ads  20261215044920 0a5bff5f ricemath_dynamics.central%s
 D ricemath_dynamics-central.adb  20261215044920 2ec4ee50 ricemath_dynamics.central%b
 D ricemath_dynamics-free.ads  20261215044921 0a4e5afd ricemath_dynamics.free%s
-D ricemath_dynamics-free.adb  20261215044921 4aaa8dcf ricemath_dynamics.free%b
+D ricemath_dynamics-free.adb  20261215045010 7b24f7f0 ricemath_dynamics.free%b
 D ricemath_dynamics_counts.ads  20261215044921 080a309e ricemath_dynamics_counts%s
 D system.ads		20250523110204 14286b0f system%s
 D s-addima.ads		20250523110204 a1ec9d3a system.address_image%s
