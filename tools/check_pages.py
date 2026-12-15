@@ -37,8 +37,8 @@ NO_RELEASE = ("functions.md", "under-construction.md")
 
 
 def norm(name: str) -> str:
-    """Compare names without case and without underscores."""
-    return name.replace("_", "").lower()
+    """Compare names without case, underscores or the C export prefix."""
+    return name.removeprefix("rm_dynamics_").replace("_", "").lower()
 
 
 def same(a: str, b: str) -> bool:
@@ -104,7 +104,13 @@ def check_functions_md(root: Path, funcs: list[str]) -> tuple[dict[str, str], li
 def check_frame(rel: str, text: str) -> tuple[str, list[str]]:
     """Check the Languages line, footer, release notes and banned text."""
     name, errors = Path(rel).name, []
-    if LANGUAGES not in text:
+    languages = LANGUAGES
+    if rel in ("docs/matlab.md", "docs/pages/under-construction.md"):
+        languages = languages.replace(
+            f"[MATLAB and Octave (under construction)]({UC}matlab)",
+            f"[MATLAB and Octave]({B}docs/matlab.md)",
+        )
+    if languages not in text:
         errors.append(f"{rel}: the Languages line is missing or changed")
     if FOOTER not in text:
         errors.append(f"{rel}: the footer text is missing or changed")
@@ -159,6 +165,9 @@ def self_test() -> int:
     other = page.replace("### two_fn", "### other")
     cases = {
         "good": (funcs_md, page + tail, None),
+        "C export names": (
+            funcs_md, page.replace("OneFn", "rm_dynamics_one_fn").replace(
+                "### two_fn", "### rm_dynamics_two_fn") + tail, None),
         "missing function section": (funcs_md, other + tail, "two_fn"),
         "not in this language": (funcs_md, other + "Not in this language: TwoFn\n" + tail, None),
         "changed plain words": (funcs_md, (page + tail).replace("Says two_fn.", "X."), "differs"),

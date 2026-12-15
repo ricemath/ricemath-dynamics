@@ -1,12 +1,46 @@
-pragma Ada_2022;
-
 with Ada.Strings.Fixed;
+with Ada.Numerics.Generic_Elementary_Functions;
 with Ada.Text_IO;
 with Ricemath_Dynamics_Counts;
 
 package body Ricemath_Dynamics
-  with SPARK_Mode => Off  --  float formatting of the error text
+  with SPARK_Mode => Off  --  float arithmetic and error text formatting
 is
+   function Hypot (X, Y : Real) return Real is
+      package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
+      A : constant Real := Max (abs X, abs Y);
+      B : constant Real := Min (abs X, abs Y);
+      R : Real;
+   begin
+      if not Is_Finite (A) or else A = Zero then
+         return A;
+      end if;
+      R := B / A;
+      return A * Math.Sqrt (One + R * R);
+   end Hypot;
+   function From_F64 (V : Long_Float) return Real
+   is (Real (V));
+
+   function From_U32 (V : Interfaces.Unsigned_32) return Real
+   is (Real (Long_Float (V)));
+
+   function To_F64 (V : Real) return Long_Float
+   is (Long_Float (V));
+
+   function Abs_Value (V : Real) return Real
+   is (abs V);
+
+   function Min (X, Y : Real) return Real
+   is (if X < Y then X else Y);
+
+   function Max (X, Y : Real) return Real
+   is (if X > Y then X else Y);
+
+   function Is_NaN (V : Real) return Boolean
+   is (not (V <= 0.0 or else V > 0.0));
+
+   function Is_Finite (V : Real) return Boolean
+   is (V >= -Real'Last and then V <= Real'Last);
 
    function Invalid (Name, Reason : String) return Error is
    begin

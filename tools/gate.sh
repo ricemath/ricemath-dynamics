@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The gate: every check of the repository. Run from anywhere: nice -n 10 tools/gate.sh
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
-# "GATE GREEN". A missing tool or Rust target is an error, never a skipped step.
+# "GATE GREEN". Missing required tools or Rust targets are errors. ARM64 checks are optional.
 set -euo pipefail
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$PATH"
 cd "${BASH_SOURCE[0]%/*}/.."
@@ -355,6 +355,27 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
 step "cargo test"
 cargo test --offline --locked $J --workspace
+
+step "batch benchmark document and README checks"
+cargo test --offline --locked $J --bench batch
+
+step "cargo test --features simd (SIMD kernels equal the scalar kernels)"
+cargo test --offline --locked $J --features simd
+cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
+
+step "ARM64 gate regression tests"
+node --test tests/gate-neon.mjs
+
+step "cargo clippy for aarch64-unknown-linux-gnu with the feature simd (NEON kernels)"
+if rustup target list --installed 2>/dev/null | grep -qx aarch64-unknown-linux-gnu; then
+  cargo clippy --offline --locked $J --all-targets --features simd --target aarch64-unknown-linux-gnu -- -D warnings
+  step "batch tests under qemu-aarch64 (NEON kernels equal the scalar kernels)"
+  if command -v qemu-aarch64 >/dev/null && command -v aarch64-linux-gnu-gcc >/dev/null; then
+    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+      CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
+      cargo test --offline --locked $J --features simd --target aarch64-unknown-linux-gnu --test batch
+  else echo "SKIPPED: qemu-aarch64 or aarch64-linux-gnu-gcc is missing"; fi
+else echo "SKIPPED: ARM64 checks need the aarch64-unknown-linux-gnu target"; fi
 
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
@@ -747,9 +768,16 @@ done
 step "XLL: UDF harness under wine"
 xll_require
 require_tool wine
+node --test excel-xll/tests/runtime.mjs
 cargo run --offline --locked $J --quiet -p ricemath-dynamics-wasm --example fixture_results > target/xll/fixture_results.tsv
 mkdir -p target/xll/runtime target/xll/tmp
 chmod 700 target/xll/runtime
-WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" XDG_RUNTIME_DIR="$PWD/target/xll/runtime" TMPDIR="$PWD/target/xll/tmp" wine target/xll/harness.exe target/xll/ricemath_dynamics.xll target/xll/fixture_results.tsv tests/fixtures
+# Linux procfs keeps socket paths short while all files stay in this checkout.
+# Use the gate shell's cwd: the alias remains valid for Wine's child processes.
+XLL_RUNTIME_ROOT="$PWD"
+if [ "/proc/$$/cwd" -ef "$PWD" ]; then
+  XLL_RUNTIME_ROOT="/proc/$$/cwd"
+fi
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" XDG_RUNTIME_DIR="$XLL_RUNTIME_ROOT/target/xll/runtime" TMPDIR="$XLL_RUNTIME_ROOT/target/xll/tmp" wine target/xll/harness.exe target/xll/ricemath_dynamics.xll target/xll/fixture_results.tsv tests/fixtures
 
 printf '\nGATE GREEN\n'
