@@ -35,3 +35,4 @@ Python package and wheel tests passed. The gate continues through Perl, add-ins 
 The gate passed Ada warnings-as-errors build, formatter checks, GNATprove (all 5 checks proved), and all 11 AUnit tests. gnatcheck was unavailable and skipped by the gate. Waiting for the final XLL checks.
 All Ada gate checks passed. The final XLL Wine harness failed because /run/user/1000 is read-only. Rerunning the cached gate with XDG_RUNTIME_DIR under target/tool-runtime as well as writable caches.
 Final gate rerun uses writable cache and runtime directories. All requested Ada checks passed previously; waiting for the full gate to complete without environment permission failures.
+Final gate rerun uses writable cache and runtime directories. All requested Ada checks passed previously; waiting for the full gate to complete without environment permission failures.
