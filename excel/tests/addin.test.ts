@@ -79,3 +79,31 @@ await test("the map of register.ts holds every id of functions.json and no other
   const ids = [...map.matchAll(/^\s+(\w+): f\.\w+,$/gm)].map((m) => m[1]);
   assert.deepEqual(ids.sort(), json.functions.map((f) => f.id).sort());
 });
+
+await test("manifest rejects malformed XML and unresolved resource references", () => {
+  for (const [from, to] of [
+    ["</OfficeApp>", "</OfficeApp><"],
+    ['resid="Functions.Page.Url"', 'resid="Missing.Page.Url"'],
+    ['<bt:Url id="Functions.Script.Url"', '<bt:Url broken id="Functions.Script.Url"'],
+  ]) {
+    const root = scratch();
+    edit(join(root, "excel/manifest.xml"), from ?? "", to ?? "");
+    const r = run(root, "check-manifest");
+    assert.ok(!r.ok, `accepted ${to}: ${r.out}`);
+  }
+});
+
+await test("metadata rejects duplicate parameter descriptions and omits reserved ABI members", () => {
+  const root = scratch();
+  const file = join(root, "excel/src/functions.ts");
+  edit(file, "@param t Time in seconds, 0 or more.", "@param u0 Duplicate parameter text.");
+  assert.equal(run(root, "functions-json").ok, false);
+  const reserved = scratch();
+  const source = join(reserved, "excel/src/functions.ts");
+  edit(source, "Free vibration of a single-degree-of-freedom oscillator with initial state.", "Reserved ABI member.");
+  assert.ok(run(reserved, "functions-json").ok);
+  const json = JSON.parse(readFileSync(join(reserved, "excel/generated/functions.json"), "utf8")) as {
+    functions: { id: string }[];
+  };
+  assert.ok(!json.functions.some((f) => f.id === "FREE"));
+});
