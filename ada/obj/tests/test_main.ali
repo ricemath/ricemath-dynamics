@@ -45,6 +45,7 @@ RV NO_IMPLICIT_CONDITIONALS
 RV NO_LOCAL_TAGGED_TYPES
 RV NO_LOCAL_ALLOCATORS
 RV NO_NESTED_FINALIZATION
+RV NO_RECURSION
 RV NO_SECONDARY_STACK
 RV NO_STANDARD_ALLOCATORS_AFTER_ELABORATION
 RV NO_STANDARD_STORAGE_POOLS
@@ -55,7 +56,7 @@ RV NO_IMPLEMENTATION_PRAGMAS
 RV NO_IMPLICIT_LOOPS
 RV STATIC_DISPATCH_TABLES
 
-U test_main%b		test_main.adb		9de608b5 NE OO SU
+U test_main%b		test_main.adb		10264fa8 NE OO SU
 W ada%s			ada.ads			ada.ali
 Z ada.assertions%s	a-assert.adb		a-assert.ali
 W ada.characters%s	a-charac.ads		a-charac.ali
@@ -103,6 +104,7 @@ W modal_tests%s		modal_tests.adb		modal_tests.ali
 W newmark_support_tests%s  newmark_support_tests.adb  newmark_support_tests.ali
 W newmark_tests%s	newmark_tests.adb	newmark_tests.ali
 W piecewise_tests%s	piecewise_tests.adb	piecewise_tests.ali
+W pulse_spectrum_tests%s  pulse_spectrum_tests.adb  pulse_spectrum_tests.ali
 W ricemath_dynamics%s	ricemath_dynamics.adb	ricemath_dynamics.ali
 Z ricemath_dynamics.central%s  ricemath_dynamics-central.adb  ricemath_dynamics-central.ali
 Z ricemath_dynamics.damping%s  ricemath_dynamics-damping.adb  ricemath_dynamics-damping.ali
@@ -113,6 +115,8 @@ Z ricemath_dynamics.modes%s  ricemath_dynamics-modes.adb  ricemath_dynamics-mode
 Z ricemath_dynamics.newmark%s  ricemath_dynamics-newmark.adb  ricemath_dynamics-newmark.ali
 Z ricemath_dynamics.newmark.mdof_support%s  ricemath_dynamics-newmark-mdof_support.adb  ricemath_dynamics-newmark-mdof_support.ali
 Z ricemath_dynamics.piecewise%s  ricemath_dynamics-piecewise.adb  ricemath_dynamics-piecewise.ali
+Z ricemath_dynamics.pulse%s  ricemath_dynamics-pulse.adb  ricemath_dynamics-pulse.ali
+Z ricemath_dynamics.spectrum%s  ricemath_dynamics-spectrum.adb  ricemath_dynamics-spectrum.ali
 Z ricemath_dynamics_counts%s  ricemath_dynamics_counts.adb  ricemath_dynamics_counts.ali
 Z system%s		system.ads		system.ali
 Z system.address_image%s  s-addima.adb		s-addima.ali
@@ -208,45 +212,51 @@ D aunit-test_results.ads  20240312145141 b44de7dc aunit.test_results%s
 D aunit-test_suites.ads	20240312145141 6821dc24 aunit.test_suites%s
 D aunit-tests.ads	20240312145141 1da11d49 aunit.tests%s
 D aunit-time_measure.ads  20240312145141 d9c247b0 aunit.time_measure%s
-D dynamics_tests.ads	20261215110931 ca0aa77f dynamics_tests%s
-D dynamics_tests.adb	20261215110931 72e1c9ca dynamics_tests%b
-D fixture_reader.ads	20261215110931 de643b37 fixture_reader%s
-D fixture_replay.ads	20261215110931 b6331292 fixture_replay%s
+D dynamics_tests.ads	20261215113429 ca0aa77f dynamics_tests%s
+D dynamics_tests.adb	20261215113429 72e1c9ca dynamics_tests%b
+D fixture_reader.ads	20261215113429 de643b37 fixture_reader%s
+D fixture_replay.ads	20261215113429 b6331292 fixture_replay%s
 D gnat.ads		20250523110204 b5988c27 gnat%s
 D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
-D modal_replay_tests.ads  20261215111156 b26cb15b modal_replay_tests%s
-D modal_replay_tests.adb  20261215111215 8a70024f modal_replay_tests%b
-D modal_tests.ads	20261215110931 dfc0991b modal_tests%s
-D modal_tests.adb	20261215110931 7d67ed71 modal_tests%b
-D newmark_support_tests.ads  20261215110931 d6958cba newmark_support_tests%s
-D newmark_support_tests.adb  20261215110931 b4dc9df0 newmark_support_tests%b
-D newmark_tests.ads	20261215110931 9570e6ef newmark_tests%s
-D newmark_tests.adb	20261215110931 3c553ebd newmark_tests%b
-D piecewise_tests.ads	20261215110931 d05d43ad piecewise_tests%s
-D piecewise_tests.adb	20261215110931 060d465f piecewise_tests%b
-D ricemath_dynamics.ads	20261215110931 3c053c91 ricemath_dynamics%s
-D ricemath_dynamics.adb	20261215110931 9dc8a346 ricemath_dynamics%b
-D ricemath_dynamics-central.ads  20261215110931 234b931d ricemath_dynamics.central%s
-D ricemath_dynamics-central.adb  20261215110931 043290c5 ricemath_dynamics.central%b
-D ricemath_dynamics-damping.ads  20261215110931 b2300b83 ricemath_dynamics.damping%s
-D ricemath_dynamics-damping.adb  20261215110931 88cc72fb ricemath_dynamics.damping%b
-D ricemath_dynamics-free.ads  20261215110931 821aa33f ricemath_dynamics.free%s
-D ricemath_dynamics-free.adb  20261215110931 7b24f7f0 ricemath_dynamics.free%b
-D ricemath_dynamics-harmonic.ads  20261215110931 6a46532b ricemath_dynamics.harmonic%s
-D ricemath_dynamics-harmonic.adb  20261215110931 f1a44de0 ricemath_dynamics.harmonic%b
-D ricemath_dynamics-modal.ads  20261215111106 1ed27207 ricemath_dynamics.modal%s
-D ricemath_dynamics-modal.adb  20261215111106 26542cf7 ricemath_dynamics.modal%b
-D ricemath_dynamics-modes.ads  20261215110931 872d7d3b ricemath_dynamics.modes%s
-D ricemath_dynamics-modes.adb  20261215110931 ad947341 ricemath_dynamics.modes%b
-D ricemath_dynamics-newmark.ads  20261215110931 633b071a ricemath_dynamics.newmark%s
-D ricemath_dynamics-newmark.adb  20261215110931 f53ef8a3 ricemath_dynamics.newmark%b
-D ricemath_dynamics-newmark-mdof_support.ads  20261215110931 7dd87611 ricemath_dynamics.newmark.mdof_support%s
-D ricemath_dynamics-newmark-mdof_support.adb  20261215110931 c9366ce8 ricemath_dynamics.newmark.mdof_support%b
-D ricemath_dynamics-piecewise.ads  20261215110931 b8a717e4 ricemath_dynamics.piecewise%s
-D ricemath_dynamics-piecewise.adb  20261215110931 d42296d7 ricemath_dynamics.piecewise%b
-D ricemath_dynamics_counts.ads  20261215110931 080a309e ricemath_dynamics_counts%s
+D modal_replay_tests.ads  20261215113429 b26cb15b modal_replay_tests%s
+D modal_replay_tests.adb  20261215113429 8f05b9aa modal_replay_tests%b
+D modal_tests.ads	20261215113429 dfc0991b modal_tests%s
+D modal_tests.adb	20261215113429 7d67ed71 modal_tests%b
+D newmark_support_tests.ads  20261215113429 d6958cba newmark_support_tests%s
+D newmark_support_tests.adb  20261215113429 b4dc9df0 newmark_support_tests%b
+D newmark_tests.ads	20261215113429 9570e6ef newmark_tests%s
+D newmark_tests.adb	20261215113429 3c553ebd newmark_tests%b
+D piecewise_tests.ads	20261215113429 d05d43ad piecewise_tests%s
+D piecewise_tests.adb	20261215113429 060d465f piecewise_tests%b
+D pulse_spectrum_tests.ads  20261215113611 bdd42c34 pulse_spectrum_tests%s
+D pulse_spectrum_tests.adb  20261215113737 f5f4923f pulse_spectrum_tests%b
+D ricemath_dynamics.ads	20261215113429 3c053c91 ricemath_dynamics%s
+D ricemath_dynamics.adb	20261215113429 9dc8a346 ricemath_dynamics%b
+D ricemath_dynamics-central.ads  20261215113429 234b931d ricemath_dynamics.central%s
+D ricemath_dynamics-central.adb  20261215113429 043290c5 ricemath_dynamics.central%b
+D ricemath_dynamics-damping.ads  20261215113429 b2300b83 ricemath_dynamics.damping%s
+D ricemath_dynamics-damping.adb  20261215113429 88cc72fb ricemath_dynamics.damping%b
+D ricemath_dynamics-free.ads  20261215113429 821aa33f ricemath_dynamics.free%s
+D ricemath_dynamics-free.adb  20261215113429 7b24f7f0 ricemath_dynamics.free%b
+D ricemath_dynamics-harmonic.ads  20261215113429 6a46532b ricemath_dynamics.harmonic%s
+D ricemath_dynamics-harmonic.adb  20261215113429 f1a44de0 ricemath_dynamics.harmonic%b
+D ricemath_dynamics-modal.ads  20261215113429 1ed27207 ricemath_dynamics.modal%s
+D ricemath_dynamics-modal.adb  20261215113429 26542cf7 ricemath_dynamics.modal%b
+D ricemath_dynamics-modes.ads  20261215113429 872d7d3b ricemath_dynamics.modes%s
+D ricemath_dynamics-modes.adb  20261215113429 ad947341 ricemath_dynamics.modes%b
+D ricemath_dynamics-newmark.ads  20261215113429 633b071a ricemath_dynamics.newmark%s
+D ricemath_dynamics-newmark.adb  20261215113429 f53ef8a3 ricemath_dynamics.newmark%b
+D ricemath_dynamics-newmark-mdof_support.ads  20261215113429 7dd87611 ricemath_dynamics.newmark.mdof_support%s
+D ricemath_dynamics-newmark-mdof_support.adb  20261215113429 c9366ce8 ricemath_dynamics.newmark.mdof_support%b
+D ricemath_dynamics-piecewise.ads  20261215113429 b8a717e4 ricemath_dynamics.piecewise%s
+D ricemath_dynamics-piecewise.adb  20261215113429 d42296d7 ricemath_dynamics.piecewise%b
+D ricemath_dynamics-pulse.ads  20261215113516 9f53f419 ricemath_dynamics.pulse%s
+D ricemath_dynamics-pulse.adb  20261215113532 4f71bbb1 ricemath_dynamics.pulse%b
+D ricemath_dynamics-spectrum.ads  20261215113547 d25eda41 ricemath_dynamics.spectrum%s
+D ricemath_dynamics-spectrum.adb  20261215113603 82acc893 ricemath_dynamics.spectrum%b
+D ricemath_dynamics_counts.ads  20261215113429 080a309e ricemath_dynamics_counts%s
 D system.ads		20250523110204 14286b0f system%s
 D s-addima.ads		20250523110204 a1ec9d3a system.address_image%s
 D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
@@ -307,253 +317,257 @@ D s-vs_llu.ads		20250523110204 8f3536c5 system.vs_llu%s
 D s-vs_uns.ads		20250523110204 e7f47a27 system.vs_uns%s
 D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
 D s-wchstw.ads		20250523110204 2d112c01 system.wch_stw%s
-D test_main.adb		20261215111156 133612b2 test_main%b
+D test_main.adb		20261215113704 2322799b test_main%b
 G a e
-G c Z b b [test_main standard 24 11 none]
-G r i none [test_main standard 24 11 none] [ricemath_dynamics standard 6 9 none]
-G r i none [test_main standard 24 11 none] [gen_alloc aunit__memory__utils 40 13 none]
-G r s test_fixture [test_main standard 24 11 none] [test_fixtureIP aunit__test_fixtures 88 9 none]
-G r i none [test_main standard 24 11 none] [test_caller aunit 78 15 none]
-G r i none [test_main standard 24 11 none] [test_runner_with_status aunit__run 60 13 none]
-G r s text_reporter [test_main standard 24 11 none] [text_reporterIP aunit__reporter__text 62 9 none]
-G r s result [test_main standard 24 11 none] [resultIP aunit__test_results 140 9 none]
-G r c none [test_main standard 24 11 none] [clear aunit__test_results 133 14 none]
-G r s test_suite [test_main standard 24 11 none] [test_suiteIP aunit__test_suites 82 9 none]
-G r s test_case [test_main standard 24 11 none] [test_caseIP aunit__simple_test_cases 75 9 none]
-G r c none [test_main standard 24 11 none] [format aunit 44 13 none]
-G r c none [test_main standard 24 11 none] [add_test aunit__test_suites 48 14 none]
-G r c none [test_main standard 24 11 none] [run aunit__run 37 14 none]
+G c Z b b [test_main standard 25 11 none]
+G r i none [test_main standard 25 11 none] [ricemath_dynamics standard 6 9 none]
+G r i none [test_main standard 25 11 none] [gen_alloc aunit__memory__utils 40 13 none]
+G r s test_fixture [test_main standard 25 11 none] [test_fixtureIP aunit__test_fixtures 88 9 none]
+G r i none [test_main standard 25 11 none] [test_caller aunit 78 15 none]
+G r i none [test_main standard 25 11 none] [test_runner_with_status aunit__run 60 13 none]
+G r s text_reporter [test_main standard 25 11 none] [text_reporterIP aunit__reporter__text 62 9 none]
+G r s result [test_main standard 25 11 none] [resultIP aunit__test_results 140 9 none]
+G r c none [test_main standard 25 11 none] [clear aunit__test_results 133 14 none]
+G r s test_suite [test_main standard 25 11 none] [test_suiteIP aunit__test_suites 82 9 none]
+G r s test_case [test_main standard 25 11 none] [test_caseIP aunit__simple_test_cases 75 9 none]
+G r c none [test_main standard 25 11 none] [format aunit 44 13 none]
+G r c none [test_main standard 25 11 none] [add_test aunit__test_suites 48 14 none]
+G r c none [test_main standard 25 11 none] [run aunit__run 37 14 none]
 X 1 ada.ads
-16K9*Ada 20e8 168|1r6 9r6 10r6 11r6 12r6 13r6 33r11 35r7 35r28 38r36 42r16
-. 128r16 172r14 177r7 178r7 178r30 179r7 180r7 181r7 182r7 183r7 193r16 202r14
-. 206r7 207r7 207r30 208r7 209r7 210r7 228r14 232r11 234r7 235r7 235r30 236r7
-. 237r7 238r7 239r7 242r19 348r7 348r41
+16K9*Ada 20e8 174|1r6 9r6 10r6 11r6 12r6 13r6 34r11 36r7 36r28 39r36 43r16
+. 129r16 173r14 178r7 179r7 179r30 180r7 181r7 182r7 183r7 184r7 194r16 203r14
+. 207r7 208r7 208r30 209r7 210r7 211r7 229r14 233r11 235r7 236r7 236r30 237r7
+. 238r7 239r7 240r7 243r19 353r7 353r41
 X 7 a-comlin.ads
-36K13*Command_Line 144e21 168|1w10 348r11 348r45
+36K13*Command_Line 144e21 174|1w10 353r11 353r45
 70I9*Exit_Status<integer>
-73i4*Failure{70I9} 168|348r58
-75U14*Set_Exit_Status 168|348s24
+73i4*Failure{70I9} 174|353r58
+75U14*Set_Exit_Status 174|353s24
 X 8 a-contai.ads
-16K13*Containers 28e19 168|9w10 128r20 242r23
-22I9*Count_Type<integer> 168|128r31 242r34
+16K13*Containers 28e19 174|9w10 129r20 243r23
+22I9*Count_Type<integer> 174|129r31 243r34
 X 10 a-convec.ads
 91R9*Vector<13|43R9>
-175V13*Length{8|22I9} 168|131s55[71|24] 134s59[71|24] 137s57[71|24] 244s28[71|24]
+175V13*Length{8|22I9} 174|132s55[71|24] 135s59[71|24] 138s57[71|24] 245s28[71|24]
 X 11 a-direct.ads
-76K13*Directories 524e20 168|11w10 177r11 206r11 234r11
-118U14*Create_Path 168|177s23 206s23 234s23
+76K13*Directories 524e20 174|11w10 178r11 207r11 235r11
+118U14*Create_Path 174|178s23 207s23 235s23
 X 12 a-except.ads
-44K13*Exceptions 309e19 168|10w10 193r20
-84V13*Exception_Message{string} 168|193s31
+44K13*Exceptions 309e19 174|10w10 194r20
+84V13*Exception_Message{string} 174|194s31
 X 16 a-iteint.ads
 24h9 Forward_Iterator
 32h9 Reversible_Iterator<24R9[10|119]>
 X 28 a-string.ads
-16K13*Strings 35e16 168|13r10 232r15
+16K13*Strings 35e16 174|13r10 233r15
 X 36 a-strunb.ads
-85K21*Unbounded 772e26 168|13w18 232r23
-120V13*To_String{string} 168|245s18 246s18 247s18
+85K21*Unbounded 772e26 174|13w18 233r23
+120V13*To_String{string} 174|246s18 247s18 248s18
 246V14*"="{boolean} 10|65i19
 X 39 a-textio.ads
-58K13*Text_IO 785e16 168|12w10 33r15 35r11 35r32 38r40 42r20 172r18 178r11
-. 178r34 179r11 180r11 181r11 182r11 183r11 202r18 207r11 207r34 208r11 209r11
-. 210r11 228r18 235r11 235r34 236r11 237r11 238r11 239r11
-67P9*File_Type 168|33r23 172r26 202r26 228r26
-69n23*In_File{69E9} 168|35r40
-69n32*Out_File{69E9} 168|178r42 207r42 235r42
-99U14*Create 168|178s19 207s19 235s19
-115U14*Open 168|35s19
-131U14*Close 168|42s28 183s19 210s19 239s19
-549V13*Get_Line{string} 168|38s48
-555U14*Put_Line 168|179s19 180s19 181s19 182s19 208s19 209s19 236s19 237s19
-. 238s19
+58K13*Text_IO 785e16 174|12w10 34r15 36r11 36r32 39r40 43r20 173r18 179r11
+. 179r34 180r11 181r11 182r11 183r11 184r11 203r18 208r11 208r34 209r11 210r11
+. 211r11 229r18 236r11 236r34 237r11 238r11 239r11 240r11
+67P9*File_Type 174|34r23 173r26 203r26 229r26
+69n23*In_File{69E9} 174|36r40
+69n32*Out_File{69E9} 174|179r42 208r42 236r42
+99U14*Create 174|179s19 208s19 236s19
+115U14*Open 174|36s19
+131U14*Close 174|43s28 184s19 211s19 240s19
+549V13*Get_Line{string} 174|39s48
+555U14*Put_Line 174|180s19 181s19 182s19 183s19 209s19 210s19 237s19 238s19
+. 239s19
 X 48 ada_containers-aunit_lists.ads
 53R9*Cursor
 X 49 aunit.ads
-34K9*AUnit 48e10 168|2w6 3r6 3r28 4r6 5r6 6r6 7r6 8r6 29r24 314r26 316r26
-. 317r20 318r13 343r24 344r13 345r15 347r25
-40E9*Status 40e37 168|344r19
-40n20*Success{40E9} 168|347r31
+34K9*AUnit 48e10 174|2w6 3r6 3r28 4r6 5r6 6r6 7r6 8r6 30r24 319r26 321r26
+. 322r20 323r13 348r24 349r13 350r15 352r25
+40E9*Status 40e37 174|349r19
+40n20*Success{40E9} 174|352r31
 X 50 aunit-assertions.ads
-44K15*Assertions 155e21 168|3w12 3r34
-48U14*Assert 168|52s7 53s7 59s7 62s7 66s7 70s7 79s7 82s7 86s7 90s7 94s7 105s7
-. 109s7 113s7 117s7 130s7 133s7 136s7 139s7 150s7 151s7 152s7 153s7 154s7
-. 155s7 156s7 157s7 158s7 159s7 162s7 166s7 167s7 189s10 192s13 217s13 244s10
-. 245s10 246s10 247s10 248s10 259s7 260s7 261s7 262s7 263s7 265s7 266s7 269s7
-. 270s7 271s7 272s7 273s7 274s7 275s7 276s7 277s7 278s7 279s7 280s7 281s7
-. 282s7
+44K15*Assertions 155e21 174|3w12 3r34
+48U14*Assert 174|53s7 54s7 60s7 63s7 67s7 71s7 80s7 83s7 87s7 91s7 95s7 106s7
+. 110s7 114s7 118s7 131s7 134s7 137s7 140s7 151s7 152s7 153s7 154s7 155s7
+. 156s7 157s7 158s7 159s7 160s7 163s7 167s7 168s7 190s10 193s13 218s13 245s10
+. 246s10 247s10 248s10 249s10 260s7 261s7 262s7 263s7 264s7 266s7 267s7 270s7
+. 271s7 272s7 273s7 274s7 275s7 276s7 277s7 278s7 279s7 280s7 281s7 282s7
+. 283s7
 101U14*Init_Test
 104U14*Clear_Failures
 107V13*Has_Failures{boolean}
 110R9*Failure_Iter<48|53R9[145]>
 113V13*First_Failure{110R9}
 X 56 aunit-reporter.ads
-36K15*Reporter 58e19 168|4r12 345r21
+36K15*Reporter 58e19 174|4r12 350r21
 X 57 aunit-reporter-text.ads
-33K24*Text 66e24 168|4w21 345r30
-35R9*Text_Reporter<56|38R9> 64e14 168|345r35
+33K24*Text 66e24 174|4w21 350r30
+35R9*Text_Reporter<56|38R9> 64e14 174|350r35
 X 58 aunit-run.ads
-38K15*Run 65e14 168|5w12 343r30
-60v13*Test_Runner_With_Status 168|343r34
+38K15*Run 65e14 174|5w12 348r30
+60v13*Test_Runner_With_Status 174|348r34
 X 61 aunit-test_caller.ads
-78k15*Test_Caller 121e22 168|6w12 314r32
+78k15*Test_Caller 121e22 174|6w12 319r32
 80R9 Test_Case<60|44R9>
-81P9 Test_Case_Access(80R9[168|314])
-85V13 Create{81P9[168|314]} 168|321s17[314] 322s26[314] 324s17[314] 326s17[314]
-. 329s17[314] 330s26[314] 332s17[314] 334s17[314] 335s26[314] 336s26[314]
-. 338s17[314]
-112P9 Fixture_Access(168|29R9)
+81P9 Test_Case_Access(80R9[174|319])
+85V13 Create{81P9[174|319]} 174|326s17[319] 327s26[319] 329s17[319] 331s17[319]
+. 334s17[319] 335s26[319] 337s17[319] 339s17[319] 340s26[319] 341s26[319]
+. 343s17[319]
+112P9 Fixture_Access(174|30R9)
 X 62 aunit-test_caller.adb
-38V13 New_Fixture[53|40]{61|112P9[168|314]} 54|38b13[168|314]
-66P12 Access_Type(61|80R9[168|314])
-67V16 Alloc[53|40]{66P12[168|314]} 54|38b13[168|314]
+38V13 New_Fixture[53|40]{61|112P9[174|319]} 54|38b13[174|319]
+66P12 Access_Type(61|80R9[174|319])
+67V16 Alloc[53|40]{66P12[174|319]} 54|38b13[174|319]
 X 64 aunit-test_fixtures.ads
-76K15*Test_Fixtures 90e24 168|7w12 29r30
-78R9*Test_Fixture<50|96R9> 88e67 168|29r44
+76K15*Test_Fixtures 90e24 174|7w12 30r30
+78R9*Test_Fixture<50|96R9> 88e67 174|30r44
 80U14*Set_Up
 83U14*Tear_Down
 X 66 aunit-test_suites.ads
-41K15*Test_Suites 86e22 168|8w12 316r32 317r26 318r19
-43R9*Test_Suite<67|38R9> 84e14 168|318r31
-44P9*Access_Test_Suite(43R9) 168|316r44 317r38
-48U14*Add_Test 168|320s9 322s9 323s9 325s9 328s9 330s9 331s9 333s9 335s9
-. 336s9 337s9
+41K15*Test_Suites 86e22 174|8w12 321r32 322r26 323r19
+43R9*Test_Suite<67|38R9> 84e14 174|323r31
+44P9*Access_Test_Suite(43R9) 174|321r44 322r38
+48U14*Add_Test 174|325s9 327s9 328s9 330s9 333s9 335s9 336s9 338s9 340s9
+. 341s9 342s9
 X 69 dynamics_tests.ads
-5u11*Dynamics_Tests 168|17w6 287r34 288r33
+5u11*Dynamics_Tests 174|17w6 288r34 289r33
 X 71 fixture_reader.ads
-11K9*Fixture_Reader 41e19 168|14w6 131r10 134r10 137r10 140r10 140r33 147r11
-. 185r15 188r16 191r19 213r20 216r21 219r18 231r11 256r34 267r41 271r33
-17X4*Bad_Row 168|191r34 219r33
-27R9*Table 30e14 168|185r30 213r35 241r26
-29r7*Rows{10|91R9[24]} 168|131r50 134r54 137r52 244r23 245r34 246r34 247r34
-32V13*Read{27R9} 168|131s25 134s25 137s25 140s48 188s31 216s36 241s35
-35V13*Column{natural} 168|140s25 248s18
-39V13*Number{long_float} 168|150s15 150s31 151s15 152s15 153s15 154s26 154s42
-. 160s19 160s35 164s13 164s29 164s45 166s28 256s49 267s56 271s48
+11K9*Fixture_Reader 41e19 174|14w6 132r10 135r10 138r10 141r10 141r33 148r11
+. 186r15 189r16 192r19 214r20 217r21 220r18 232r11 257r34 268r41 272r33
+17X4*Bad_Row 174|192r34 220r33
+27R9*Table 30e14 174|186r30 214r35 242r26
+29r7*Rows{10|91R9[24]} 174|132r50 135r54 138r52 245r23 246r34 247r34 248r34
+32V13*Read{27R9} 174|132s25 135s25 138s25 141s48 189s31 217s36 242s35
+35V13*Column{natural} 174|141s25 249s18
+39V13*Number{long_float} 174|151s15 151s31 152s15 153s15 154s15 155s26 155s42
+. 161s19 161s35 165s13 165s29 165s45 167s28 257s49 268s56 272s48
 X 72 fixture_replay.ads
-11K9*Fixture_Replay 28e19 168|15w6 148r11 255r11
-20V13*Same_Bits{boolean} 168|154s15 155s19 273s15 274s15 279s15
-22V13*Same_Bits32{boolean} 168|280s15
-24V13*Route_O{boolean} 168|156s15 157s19 160s10 166s19
-26V13*Route_X{boolean} 168|158s15 163s10 167s19
+11K9*Fixture_Replay 28e19 174|15w6 149r11 256r11
+20V13*Same_Bits{boolean} 174|155s15 156s19 274s15 275s15 280s15
+22V13*Same_Bits32{boolean} 174|281s15
+24V13*Route_O{boolean} 174|157s15 158s19 161s10 167s19
+26V13*Route_X{boolean} 174|159s15 164s10 168s19
 X 77 modal_replay_tests.ads
-3u11*Modal_Replay_Tests 168|19w6 291r37 292r36
+3u11*Modal_Replay_Tests 174|19w6 292r37 293r36
 X 79 modal_tests.ads
-3u11*Modal_Tests 168|18w6 289r36 290r35
+3u11*Modal_Tests 174|18w6 290r36 291r35
 X 81 newmark_support_tests.ads
-3u11*Newmark_Support_Tests 168|22w6 297r38 298r37
+3u11*Newmark_Support_Tests 174|23w6 300r38 301r37
 X 83 newmark_tests.ads
-3u11*Newmark_Tests 168|20w6 295r38 296r37
+3u11*Newmark_Tests 174|20w6 298r38 299r37
 X 85 piecewise_tests.ads
-3u11*Piecewise_Tests 168|21w6 293r40 294r39
-X 87 ricemath_dynamics.ads
-6k9*Ricemath_Dynamics 101e22 168|16w6 26r22 27r22
-10a4 Version{string} 168|52r18[26] 53r18[27]
-20f4 Epsilon{float} 168|281r29[26] 282r29[27]
-25V13 From_F64{float} 168|261s18[26] 264s31[26] 265s29[26] 267s31[26]
-26V13 From_U32{float} 168|259s18[26] 260s18[27]
-27V13 To_F64{long_float} 168|262s18[26] 281s18[26] 282s18[27]
-28V13 Abs_Value{long_float} 168|279s29[27] 280s31[26]
-30V13 Min{long_float} 168|273s29[27] 275s18[27] 276s29[27]
-31V13 Max{long_float} 168|274s29[27] 277s18[27] 278s29[27]
-32V13 Is_NaN{boolean} 168|265s18[26] 269s18[27] 276s18[27] 278s18[27]
-33V13 Is_Finite{boolean} 168|264s17[26] 267s17[26] 270s22[27] 271s22[27]
-. 272s18[27]
+3u11*Piecewise_Tests 174|21w6 294r40 295r39
+X 87 pulse_spectrum_tests.ads
+3u11*Pulse_Spectrum_Tests 174|22w6 296r36 297r35
+X 89 ricemath_dynamics.ads
+6k9*Ricemath_Dynamics 101e22 174|16w6 27r22 28r22
+10a4 Version{string} 174|53r18[27] 54r18[28]
+20f4 Epsilon{float} 174|282r29[27] 283r29[28]
+25V13 From_F64{float} 174|262s18[27] 265s31[27] 266s29[27] 268s31[27]
+26V13 From_U32{float} 174|260s18[27] 261s18[28]
+27V13 To_F64{long_float} 174|263s18[27] 282s18[27] 283s18[28]
+28V13 Abs_Value{long_float} 174|280s29[28] 281s31[27]
+30V13 Min{long_float} 174|274s29[28] 276s18[28] 277s29[28]
+31V13 Max{long_float} 174|275s29[28] 278s18[28] 279s29[28]
+32V13 Is_NaN{boolean} 174|266s18[27] 270s18[28] 277s18[28] 279s18[28]
+33V13 Is_Finite{boolean} 174|265s17[27] 268s17[27] 271s22[28] 272s22[28]
+. 273s18[28]
 36E9 Error_Kind
-37n22 Unstable{36E9[168|26]} 168|63r37[26] 83r37[27] 87r37[27]
-37n32 Not_Positive_Definite{36E9[168|26]} 168|67r37[26] 91r37[27] 106r37[26]
-. 119r25[27]
-37n55 Not_Converged{36E9[168|26]} 168|71r37[26] 95r37[27] 110r37[27] 114r37[26]
+37n22 Unstable{36E9[174|27]} 174|64r37[27] 84r37[28] 88r37[28]
+37n32 Not_Positive_Definite{36E9[174|27]} 174|68r37[27] 92r37[28] 107r37[27]
+. 120r25[28]
+37n55 Not_Converged{36E9[174|27]} 174|72r37[27] 96r37[28] 111r37[28] 115r37[27]
 41R9 Error
-41e16 Kind{36E9[168|26]} 168|63m26[26] 67m26[26] 71m26[26] 83m26[27] 87m26[27]
-. 91m26[27] 95m26[27] 106m26[26] 110m26[27] 114m26[26] 119m14[27]
-48f13 Limit{float} 168|63m47[26] 83m47[27] 87m47[27]
-51i13 Column{natural} 168|67m60[26] 91m60[27] 106m60[26] 119m48[27]
-54i13 Sweeps{natural} 168|71m52[26] 95m52[27] 110m52[27] 114m52[26]
-79V13 Invalid{41R9[168|26]} 168|60s28[26] 80s28[27]
-82V13 Error_Text{string} 168|60s13[26] 63s13[26] 67s13[26] 71s13[26] 80s13[27]
-. 83s13[27] 87s13[27] 91s13[27] 95s13[27] 106s13[26] 110s13[27] 114s13[26]
-. 118s13[27]
-X 108 system.ads
+41e16 Kind{36E9[174|27]} 174|64m26[27] 68m26[27] 72m26[27] 84m26[28] 88m26[28]
+. 92m26[28] 96m26[28] 107m26[27] 111m26[28] 115m26[27] 120m14[28]
+48f13 Limit{float} 174|64m47[27] 84m47[28] 88m47[28]
+51i13 Column{natural} 174|68m60[27] 92m60[28] 107m60[27] 120m48[28]
+54i13 Sweeps{natural} 174|72m52[27] 96m52[28] 111m52[28] 115m52[27]
+79V13 Invalid{41R9[174|27]} 174|61s28[27] 81s28[28]
+82V13 Error_Text{string} 174|61s13[27] 64s13[27] 68s13[27] 72s13[27] 81s13[28]
+. 84s13[28] 88s13[28] 92s13[28] 96s13[28] 107s13[27] 111s13[28] 115s13[27]
+. 119s13[28]
+X 114 system.ads
 67M9*Address
-X 133 s-memory.ads
-51V13*Alloc{108|67M9} 101i<c,__gnat_malloc>22
+X 139 s-memory.ads
+51V13*Alloc{114|67M9} 101i<c,__gnat_malloc>22
 66U14*Free 102i<c,__gnat_free>22
-74V13*Realloc{108|67M9} 103i<c,__gnat_realloc>22
-X 145 s-stalib.adb
+74V13*Realloc{114|67M9} 103i<c,__gnat_realloc>22
+X 151 s-stalib.adb
 87U14 Break_Start 88i<c,__gnat_break_start>22
-X 168 test_main.adb
-24U11*Test_Main 24b11 350l5 350t14
-26K12 CF[87|6] 52r15 60r10 60r25 63r10 63r34 67r10 67r34 71r10 71r34 106r10
-. 106r34 114r10 114r34 259r15 261r15 262r15 264r14 264r28 265r15 265r26 267r14
-. 267r28 280r28 281r15 281r26
-27K12 CL[87|6] 53r15 80r10 80r25 83r10 83r34 87r10 87r34 91r10 91r34 95r10
-. 95r34 110r10 110r34 118r10 119r22 260r15 269r15 270r19 271r19 272r15 273r26
-. 274r26 275r15 276r15 276r26 277r15 278r15 278r26 279r26 282r15 282r26
-29R9 Fixture<64|78R9> 50|101p14 104p14 107p13 113p13 64|80p14 83p14 168|29e73
-. 49r39 56r42 76r41 100r44 125r42 145r39 170r39 200r38 226r38 253r45 285r40
-. 314r45
-32V13 Cargo_Version{string} 32b13 47l8 47t21 52s28 53s28
-33p7 F{39|67P9} 35m25 35r25 38r58 42m35 42r35
-38a13 L{string} 40r16 40r39 40r42 40r53 43r23 43r26 43r42
-49U14 Test_Version 49b14 49=28 54l8 54t20 321r54
-49r28 T{29R9} 50r28
-56U14 Test_Text_Float 56b14 56=31 74l8 74t23 322r55
-56r31 T{29R9} 57r28
-76U14 Test_Text_Long 76b14 76=30 98l8 98t22 324r51
-76r30 T{29R9} 77r28
-100U14 Test_Count_Bounds 100b14 100=33 122l8 122t25 327r46
-100r33 T{29R9} 101r28
-102a7 Last{string} 103r40 103r46 103r64
-103a7 Digits_Text{string} 115r38 120r61
-125U14 Test_Row_Counts 125b14 125=31 143l8 143t23 329r47
-125r31 T{29R9} 126r28
-127a7 Dir{string} 131r31 134r31 137r31 140r54
-145U14 Test_Numbers 145b14 145=28 168l8 168t20 330r53
-145r28 T{29R9} 146r28
-170U14 Test_Bad_Row 170b14 170=28 197l8 197t20 332r51
-170r28 T{29R9} 171r28
-172p7 F{39|67P9} 178m27 178r27 179r29 180r29 181r29 182r29 183m26 183r26
-173a7 Path{string} 178r52 188r37 193r59 194r18
-174e7 Tab{character} 180r38 181r38
-185r10 T1{71|27R9} 186r31 188m10 188r10
-191r15 E{12|53R9} 193r50
-200U14 Test_Reopen 200b14 200=27 223l8 223t19 334r52
-200r27 T{29R9} 201r28
-202p7 F{39|67P9} 207m27 207r27 208r29 209r29 210m26 210r26
-203a7 Path{string} 207r52 216r42
-204e7 Tab{character} 208r38
-211i11 I{integer}
-213r13 Data{71|27R9} 214r34 216m13 216r13
-226U14 Test_Fields 226b14 226=27 250l8 250t19 335r56
-226r27 T{29R9} 227r28
-228p7 F{39|67P9} 235m27 235r27 236r29 237r29 238r29 239m26 239r26
-229a7 Path{string} 235r52 241r41
-230e7 Tab{character} 237r38 237r50 238r32 238r49
-241r10 Data{71|27R9} 244r18 245r29 246r29 247r29 248r26
-253U14 Test_Float_Helpers 253b14 253=34 283l8 283t26 336r51
-253r34 T{29R9} 254r28
-256f7 N{long_float} 265r39 269r26 270r33 275r23 276r39 277r23 278r39
-257f7 Z{long_float} 273r39 273r43 274r34 279r40
-285U14 Test_Dynamics 285b14 285=29 312l8 312t21 339r55
-285r29 T{29R9} 286r28
-287U17 Run_Float[69|5] 70|12b11 168|300s7
-288U17 Run_Long[69|5] 70|12b11 168|301s7
-289U17 Modal_Float[79|3] 80|12b11 168|302s7
-290U17 Modal_Long[79|3] 80|12b11 168|303s7
-291U17 Replay_Float[77|3] 78|9b11 168|304s7
-292U17 Replay_Long[77|3] 78|9b11 168|305s7
-293U17 Piecewise_Float[85|3] 86|8b11 168|306s7
-294U17 Piecewise_Long[85|3] 86|8b11 168|307s7
-295U17 Newmark_Float[83|3] 84|8b11 168|308s7
-296U17 Newmark_Long[83|3] 84|8b11 168|309s7
-297U17 Support_Float[81|3] 82|6b11 168|310s7
-298U17 Support_Long[81|3] 82|6b11 168|311s7
-314K12 Caller[61|78] 321r10 322r19 324r10 326r10 329r10 330r19 332r10 334r10
-. 335r19 336r19 338r10
-316V13 Suite{66|44P9} 316b13 341l8 341t13 343r59
-317p7 S{66|44P9} 320r7 322r7 323r7 325r7 328r7 330r7 331r7 333r7 335r7 336r7
-. 337r7 340r14
-343V13 Run[58|60]{49|40E9} 59|94b13 168|347s7
-345r4 Reporter{57|35R9} 347r12
+X 174 test_main.adb
+25U11*Test_Main 25b11 355l5 355t14
+27K12 CF[89|6] 53r15 61r10 61r25 64r10 64r34 68r10 68r34 72r10 72r34 107r10
+. 107r34 115r10 115r34 260r15 262r15 263r15 265r14 265r28 266r15 266r26 268r14
+. 268r28 281r28 282r15 282r26
+28K12 CL[89|6] 54r15 81r10 81r25 84r10 84r34 88r10 88r34 92r10 92r34 96r10
+. 96r34 111r10 111r34 119r10 120r22 261r15 270r15 271r19 272r19 273r15 274r26
+. 275r26 276r15 277r15 277r26 278r15 279r15 279r26 280r26 283r15 283r26
+30R9 Fixture<64|78R9> 50|101p14 104p14 107p13 113p13 64|80p14 83p14 174|30e73
+. 50r39 57r42 77r41 101r44 126r42 146r39 171r39 201r38 227r38 254r45 286r40
+. 319r45
+33V13 Cargo_Version{string} 33b13 48l8 48t21 53s28 54s28
+34p7 F{39|67P9} 36m25 36r25 39r58 43m35 43r35
+39a13 L{string} 41r16 41r39 41r42 41r53 44r23 44r26 44r42
+50U14 Test_Version 50b14 50=28 55l8 55t20 326r54
+50r28 T{30R9} 51r28
+57U14 Test_Text_Float 57b14 57=31 75l8 75t23 327r55
+57r31 T{30R9} 58r28
+77U14 Test_Text_Long 77b14 77=30 99l8 99t22 329r51
+77r30 T{30R9} 78r28
+101U14 Test_Count_Bounds 101b14 101=33 123l8 123t25 332r46
+101r33 T{30R9} 102r28
+103a7 Last{string} 104r40 104r46 104r64
+104a7 Digits_Text{string} 116r38 121r61
+126U14 Test_Row_Counts 126b14 126=31 144l8 144t23 334r47
+126r31 T{30R9} 127r28
+128a7 Dir{string} 132r31 135r31 138r31 141r54
+146U14 Test_Numbers 146b14 146=28 169l8 169t20 335r53
+146r28 T{30R9} 147r28
+171U14 Test_Bad_Row 171b14 171=28 198l8 198t20 337r51
+171r28 T{30R9} 172r28
+173p7 F{39|67P9} 179m27 179r27 180r29 181r29 182r29 183r29 184m26 184r26
+174a7 Path{string} 179r52 189r37 194r59 195r18
+175e7 Tab{character} 181r38 182r38
+186r10 T1{71|27R9} 187r31 189m10 189r10
+192r15 E{12|53R9} 194r50
+201U14 Test_Reopen 201b14 201=27 224l8 224t19 339r52
+201r27 T{30R9} 202r28
+203p7 F{39|67P9} 208m27 208r27 209r29 210r29 211m26 211r26
+204a7 Path{string} 208r52 217r42
+205e7 Tab{character} 209r38
+212i11 I{integer}
+214r13 Data{71|27R9} 215r34 217m13 217r13
+227U14 Test_Fields 227b14 227=27 251l8 251t19 340r56
+227r27 T{30R9} 228r28
+229p7 F{39|67P9} 236m27 236r27 237r29 238r29 239r29 240m26 240r26
+230a7 Path{string} 236r52 242r41
+231e7 Tab{character} 238r38 238r50 239r32 239r49
+242r10 Data{71|27R9} 245r18 246r29 247r29 248r29 249r26
+254U14 Test_Float_Helpers 254b14 254=34 284l8 284t26 341r51
+254r34 T{30R9} 255r28
+257f7 N{long_float} 266r39 270r26 271r33 276r23 277r39 278r23 279r39
+258f7 Z{long_float} 274r39 274r43 275r34 280r40
+286U14 Test_Dynamics 286b14 286=29 317l8 317t21 344r55
+286r29 T{30R9} 287r28
+288U17 Run_Float[69|5] 70|12b11 174|303s7
+289U17 Run_Long[69|5] 70|12b11 174|304s7
+290U17 Modal_Float[79|3] 80|12b11 174|305s7
+291U17 Modal_Long[79|3] 80|12b11 174|306s7
+292U17 Replay_Float[77|3] 78|10b11 174|307s7
+293U17 Replay_Long[77|3] 78|10b11 174|308s7
+294U17 Piecewise_Float[85|3] 86|8b11 174|309s7
+295U17 Piecewise_Long[85|3] 86|8b11 174|310s7
+296U17 Pulse_Float[87|3] 88|11b11 174|311s7
+297U17 Pulse_Long[87|3] 88|11b11 174|312s7
+298U17 Newmark_Float[83|3] 84|8b11 174|313s7
+299U17 Newmark_Long[83|3] 84|8b11 174|314s7
+300U17 Support_Float[81|3] 82|6b11 174|315s7
+301U17 Support_Long[81|3] 82|6b11 174|316s7
+319K12 Caller[61|78] 326r10 327r19 329r10 331r10 334r10 335r19 337r10 339r10
+. 340r19 341r19 343r10
+321V13 Suite{66|44P9} 321b13 346l8 346t13 348r59
+322p7 S{66|44P9} 325r7 327r7 328r7 330r7 333r7 335r7 336r7 338r7 340r7 341r7
+. 342r7 345r14
+348V13 Run[58|60]{49|40E9} 59|94b13 174|352s7
+350r4 Reporter{57|35R9} 352r12
 
