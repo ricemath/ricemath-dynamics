@@ -609,7 +609,36 @@ else fail "node or target/wasm missing"; fi
 step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ] && command -v tsc >/dev/null 2>&1; then node excel/tools/addin.mjs build target/excel/dist; else echo "SKIPPED: excel/tools/addin.mjs or tsc missing"; fi
 
-<<<<<<< HEAD
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+for tool in mh_style mh_lint mh_metric; do require_tool "$tool"; done
+mh_style matlab
+mh_lint matlab
+mh_metric --ci matlab
+if grep -rnE 'mh:ignore_style' matlab --include='*.m' | grep -v 'mh:ignore_style -- .\+'; then fail "mh:ignore_style without a reason"; fi
+if grep -rnE 'pragma Justify' matlab --include='*.m' | grep -vE 'pragma Justify\([a-z_]+, "[a-z_]+", "[^"]+"\)'; then fail "pragma Justify without a reason"; fi
+
+step "MATLAB: MEX gateway C lint"
+require_tool mkoctfile
+MEX_INC=$(mkoctfile -p OCTINCLUDEDIR)
+MEX_FLAGS="-Icapi/include -Imatlab/src -Imatlab/generated"
+gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $MEX_FLAGS -isystem "$MEX_INC" -c matlab/src/mex_core.c -o /dev/null
+clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $MEX_FLAGS -isystem "$MEX_INC"
+cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $MEX_FLAGS -I "$MEX_INC" --suppress=missingIncludeSystem matlab/src/mex_core.c
+
+step "MATLAB: mkoctfile --mex build and Octave tests"
+require_tool octave
+require_tool mkoctfile
+MATLAB_START=$SECONDS
+cargo build --offline --locked $J --release -p ricemath-dynamics-capi
+mkdir -p target/matlab
+CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_dynamics_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_dynamics_mex.mex
+cargo run --offline --locked $J --quiet -p ricemath-dynamics-wasm --example fixture_results > target/matlab/fixture_results.tsv 2> /dev/null
+RICEMATH_DYNAMICS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+printf 'MATLAB steps: build and tests took %s s\n' "$((SECONDS - MATLAB_START))"
+
 step "Ada: missing-tool gate regression tests"
 node --input-type=module <<'ADA_GATE_TESTS'
 // Given no gprbuild, all Ada checks must skip without invoking other tools.
@@ -687,37 +716,6 @@ step "Ada: AUnit tests"
 if command -v gprbuild >/dev/null 2>&1 && gprbuild -P ada/ricemath_dynamics.gpr --implicit-with=aunit -j2 -q -c -u >/dev/null 2>&1; then
   (cd ada && gprbuild -P ricemath_dynamics.gpr -XRICEMATH_ADA_MODE=tests --implicit-with=aunit -j2 -q && "$RICEMATH_ADA_OBJ/tests/test_main")
 else echo "SKIPPED: gprbuild or AUnit"; fi
-=======
-step "MATLAB: generated files match the C header"
-python3 -I tools/matlab/gen_mex.py --check
-
-step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
-for tool in mh_style mh_lint mh_metric; do require_tool "$tool"; done
-mh_style matlab
-mh_lint matlab
-mh_metric --ci matlab
-if grep -rnE 'mh:ignore_style' matlab --include='*.m' | grep -v 'mh:ignore_style -- .\+'; then fail "mh:ignore_style without a reason"; fi
-if grep -rnE 'pragma Justify' matlab --include='*.m' | grep -vE 'pragma Justify\([a-z_]+, "[a-z_]+", "[^"]+"\)'; then fail "pragma Justify without a reason"; fi
-
-step "MATLAB: MEX gateway C lint"
-require_tool mkoctfile
-MEX_INC=$(mkoctfile -p OCTINCLUDEDIR)
-MEX_FLAGS="-Icapi/include -Imatlab/src -Imatlab/generated"
-gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $MEX_FLAGS -isystem "$MEX_INC" -c matlab/src/mex_core.c -o /dev/null
-clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $MEX_FLAGS -isystem "$MEX_INC"
-cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $MEX_FLAGS -I "$MEX_INC" --suppress=missingIncludeSystem matlab/src/mex_core.c
-
-step "MATLAB: mkoctfile --mex build and Octave tests"
-require_tool octave
-require_tool mkoctfile
-MATLAB_START=$SECONDS
-cargo build --offline --locked $J --release -p ricemath-dynamics-capi
-mkdir -p target/matlab
-CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_dynamics_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_dynamics_mex.mex
-cargo run --offline --locked $J --quiet -p ricemath-dynamics-wasm --example fixture_results > target/matlab/fixture_results.tsv 2> /dev/null
-RICEMATH_DYNAMICS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
-printf 'MATLAB steps: build and tests took %s s\n' "$((SECONDS - MATLAB_START))"
->>>>>>> origin/dev-002
 
 step "XLL: capi static library (windows-gnu)"
 XLL_CC=x86_64-w64-mingw32-gcc
