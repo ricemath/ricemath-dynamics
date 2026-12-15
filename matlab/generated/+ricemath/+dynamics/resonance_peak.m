@@ -1,4 +1,4 @@
-function out = resonance_peak(zeta)
+function varargout = resonance_peak(zeta)
     % RESONANCE_PEAK Returns the resonance peak `[r_peak, rd_peak]`.
     %   out = ricemath.dynamics.resonance_peak(zeta)
     %
@@ -6,8 +6,9 @@ function out = resonance_peak(zeta)
     %   input has the fields omega and zeta. Use one consistent unit system; angles
     %   are in radians. A single input calls the single export and gives single.
     %   Output: 2 values per element, as the last dimension.
-    %   Errors: ricemath:dynamics:<kind name> with the detail text of the C code.
+    %   Errors: ricemath:dynamics:<kind name> with the Display text of the core error;
+    %   [out, err] = ... never throws for a C status: out is [] and err holds the detail.
     %
     %   Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_dynamics_call('resonance_peak', zeta);
+    [varargout{1:max(nargout, 1)}] = ricemath_dynamics_call('resonance_peak', zeta);
 end
