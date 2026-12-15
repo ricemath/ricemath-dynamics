@@ -16,7 +16,9 @@ is
    end record;
 
    --  u = EC*u0 + ES*(v0 + zeta*omega*u0); a = -2*zeta*omega*v - omega**2*u.
-   --  Units: u0 length, v0 length/time, t time; result [u,v,a].
+   --  v = EC*v0 - ES*(zeta*omega*v0 + omega**2*u0).
+   --  Units: u0 length, v0 length/time, t time; result [u,v,a]
+   --  in length, length/time and length/time**2.
    --  Errors: finite u0, finite v0, finite nonnegative t, then finite response.
    --  Invalid_Input names u0, v0 or t in that order. Sys must be valid.
    function Free_Response (Sys : Sdof; U0, V0, T : Real) return State_Result;

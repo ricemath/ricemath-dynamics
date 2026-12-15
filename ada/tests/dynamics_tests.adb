@@ -97,77 +97,78 @@ procedure Dynamics_Tests is
              & Ada.Exceptions.Exception_Message (E);
    end Evaluate;
 
+   procedure Check_Value (R : Row; Result : Free.State_Result) is
+      J          : constant Positive :=
+        Natural'Value (To_String (R (6))) mod 3 + 1;
+      Y          : constant Long_Float := Long_Float (Result.Value (J));
+      O          : constant Long_Float := Number (To_String (R (8)));
+      Scale      : constant Long_Float := Number (To_String (R (9)));
+      K          : constant Long_Float := Number (To_String (R (10)));
+      Label_Text : constant String :=
+        To_String (R (1)) & " " & To_String (R (3)) & " " & To_String (R (6));
+   begin
+      Assert
+        (Fixture_Replay.Route_O (Y, O, Scale, K, Long_Float (Epsilon)),
+         Label_Text & " O");
+      if To_String (R (11)) /= "-" then
+         Assert
+           (Fixture_Replay.Route_X
+              (Y,
+               Number (To_String (R (11))),
+               O,
+               Scale,
+               K,
+               Long_Float (Epsilon)),
+            Label_Text & " X");
+      end if;
+   end Check_Value;
+
    --  Given each fixture row, when replayed, then O, X and errors pass.
    procedure Replay is
-      Path                              : constant String :=
+      Path                 : constant String :=
         (if Real'Machine_Mantissa = 24 then "cases_f32.tsv" else "cases.tsv");
-      Data                              : constant Table :=
+      Data                 : constant Table :=
         Read ("../tests/fixtures/" & Path);
-      Free_Count, Central_Count, Errors : Natural := 0;
+      type Counts is array (Boolean) of Natural;
+      Rows, Errors, X_Rows : Counts := [others => 0];
    begin
       for R of Data.Rows loop
          if To_String (R (1)) in "free_response" | "central_difference" then
             declare
                Result     : constant Free.State_Result := Evaluate (R);
                Expected   : constant String := To_String (R (7));
+               Is_Free    : constant Boolean :=
+                 To_String (R (1)) = "free_response";
                Label_Text : constant String :=
-                 To_String (R (1))
-                 & " "
-                 & To_String (R (3))
-                 & " "
-                 & To_String (R (6));
+                 To_String (R (1)) & " " & To_String (R (3));
             begin
-               if To_String (R (1)) = "free_response" then
-                  Free_Count := Free_Count + 1;
-               else
-                  Central_Count := Central_Count + 1;
-               end if;
+               Rows (Is_Free) := Rows (Is_Free) + 1;
                Assert
                  (Result.Ok = (Expected = "-"), Label_Text & " result kind");
                if not Result.Ok then
-                  Errors := Errors + 1;
+                  Errors (Is_Free) := Errors (Is_Free) + 1;
                   Assert
                     ((if Result.Failure.Kind = Unstable
                       then "Unstable"
-                      else
-                        "InvalidInput:"
-                        & Names.To_String (Result.Failure.Name))
+                      elsif Result.Failure.Kind = Invalid_Input
+                      then
+                        "InvalidInput:" & Names.To_String (Result.Failure.Name)
+                      else "unexpected error kind")
                      = Expected,
                      Label_Text & " error");
                else
-                  declare
-                     J     : constant Positive :=
-                       Natural'Value (To_String (R (6))) mod 3 + 1;
-                     Y     : constant Long_Float :=
-                       Long_Float (Result.Value (J));
-                     O     : constant Long_Float := Number (To_String (R (8)));
-                     Scale : constant Long_Float := Number (To_String (R (9)));
-                     K     : constant Long_Float :=
-                       Number (To_String (R (10)));
-                  begin
-                     Assert
-                       (Fixture_Replay.Route_O
-                          (Y, O, Scale, K, Long_Float (Epsilon)),
-                        Label_Text & " O");
-                     if To_String (R (11)) /= "-" then
-                        Assert
-                          (Fixture_Replay.Route_X
-                             (Y,
-                              Number (To_String (R (11))),
-                              O,
-                              Scale,
-                              K,
-                              Long_Float (Epsilon)),
-                           Label_Text & " X");
-                     end if;
-                  end;
+                  Check_Value (R, Result);
+                  if To_String (R (11)) /= "-" then
+                     X_Rows (Is_Free) := X_Rows (Is_Free) + 1;
+                  end if;
                end if;
             end;
          end if;
       end loop;
-      Assert
-        (Free_Count = 605 and Central_Count = 129 and Errors = 8,
-         "row counts");
+      Assert (Rows (True) = 605 and Errors (True) = 5, "free row counts");
+      Assert (X_Rows (True) = 600, "free X coverage");
+      Assert (Rows (False) = 129 and Errors (False) = 3, "central row counts");
+      Assert (X_Rows (False) > 0, "central X coverage");
    end Replay;
 
    --  Given an undamped state, when evolved, then energy stays constant.
@@ -277,6 +278,20 @@ procedure Dynamics_Tests is
       end;
    end Stability;
 
+   --  Given one load sample, when marched, then only the initial row is written.
+   procedure Single_Sample is
+      H : Central.History (-1 .. 0) := [others => [others => 9.0]];
+      R : constant Central.Step_Result :=
+        Central.Central_Difference
+          ((2.0, 0.5), 0.25, [7 .. 7 => 3.0], [1.0, -2.0], H);
+      use type Central.State;
+   begin
+      Assert (R.Ok, "single sample succeeds");
+      Assert (H (-1) = Central.State'[1.0, -2.0, 3.0], "initial equilibrium");
+      Assert
+        (H (0) = Central.State'[others => 9.0], "whole extra row untouched");
+   end Single_Sample;
+
    procedure Check_Error (R : Central.Step_Result; Name, Reason : String) is
    begin
       Assert
@@ -343,6 +358,12 @@ procedure Dynamics_Tests is
          "out",
          "must hold one row per load sample");
       Assert (H (1) (1) = 9.0, "no writes on error");
+   end Input_Errors;
+
+   --  Given invalid free inputs, when checked, then order and text match Rust.
+   procedure Free_Errors is
+      Sys : constant Sdof := (2.0, 0.05);
+   begin
       declare
          R        : constant Free.State_Result :=
            Free.Free_Response (Sys, NaN, NaN, -1.0);
@@ -358,7 +379,7 @@ procedure Dynamics_Tests is
                      = "invalid input t: the response is not finite in the type",
             "free overflow");
       end;
-   end Input_Errors;
+   end Free_Errors;
 begin
    Replay;
    Free_Properties;
@@ -366,4 +387,6 @@ begin
    Static_Load;
    Stability;
    Input_Errors;
+   Free_Errors;
+   Single_Sample;
 end Dynamics_Tests;

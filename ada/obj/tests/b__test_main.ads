@@ -536,7 +536,7 @@ package ada_main is
    pragma Export (C, u00247, "aunit__test_fixturesB");
    u00248 : constant Version_32 := 16#3b99f1a5#;
    pragma Export (C, u00248, "aunit__test_fixturesS");
-   u00249 : constant Version_32 := 16#0f7334f9#;
+   u00249 : constant Version_32 := 16#4d077052#;
    pragma Export (C, u00249, "dynamics_testsB");
    u00250 : constant Version_32 := 16#ca0aa77f#;
    pragma Export (C, u00250, "dynamics_testsS");
