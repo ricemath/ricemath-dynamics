@@ -61,7 +61,8 @@
 //! cqc(&[1.0_f64, 0.5], &[1.0, 2.0], 0.05).unwrap();
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
-#![forbid(unsafe_code)]
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
+#![cfg_attr(feature = "simd", deny(unsafe_code))]
 
 mod error;
 mod float;
@@ -70,6 +71,9 @@ mod system;
 pub mod free;
 
 pub mod batch;
+
+#[cfg(feature = "simd")]
+mod simd;
 
 pub mod central;
 pub mod damping;
