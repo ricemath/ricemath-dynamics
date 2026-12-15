@@ -302,6 +302,26 @@ static int rmx_read_inputs(const rmx_entry *e, const rmx_args *args, size_t i, d
     return 1;
 }
 
+static void rmx_destroy_results(mxArray *res[2], int is_struct)
+{
+    mxDestroyArray(res[0]);
+    if (is_struct) {
+        mxDestroyArray(res[1]);
+    }
+}
+
+static void rmx_store_outputs(const rmx_entry *e, mxArray *res[2], const double *out, size_t i,
+                              size_t count, int single)
+{
+    for (size_t k = 0; k < e->n_out; k++) {
+        if (e->out_kind == 2) {
+            rmx_store(mxGetData(res[k]), single, i, out[k]);
+        } else {
+            rmx_store(mxGetData(res[0]), single, i + (k * count), out[k]);
+        }
+    }
+}
+
 static void rmx_run(const rmx_entry *e, const rmx_args *args, mxArray *plhs[], int nlhs)
 {
     const size_t count = (args->shape != NULL) ? mxGetNumberOfElements(args->shape) : 1U;
@@ -309,11 +329,9 @@ static void rmx_run(const rmx_entry *e, const rmx_args *args, mxArray *plhs[], i
     const int is_struct = (e->out_kind == 2);
     const char *names[2] = {"omega", "zeta"};
     mxArray *res[2] = {NULL, NULL};
+    res[0] = rmx_new_array(args, single, (e->out_kind == 1) ? e->n_out : 0U);
     if (is_struct) {
-        res[0] = rmx_new_array(args, single, 0U);
         res[1] = rmx_new_array(args, single, 0U);
-    } else {
-        res[0] = rmx_new_array(args, single, (e->out_kind == 1) ? e->n_out : 0U);
     }
     for (size_t i = 0; i < count; i++) {
         double in[RMX_MAX_SLOTS] = {0.0};
@@ -327,27 +345,17 @@ static void rmx_run(const rmx_entry *e, const rmx_args *args, mxArray *plhs[], i
         }
         const int32_t status = single ? e->f32(in, out, &detail) : e->f64(in, out, &detail);
         if (status != 0) {
-            mxDestroyArray(res[0]);
-            if (is_struct) {
-                mxDestroyArray(res[1]);
-            }
+            rmx_destroy_results(res, is_struct);
             rmx_status_error(status, &detail, plhs, nlhs);
             return;
         }
-        for (size_t k = 0; k < e->n_out; k++) {
-            if (is_struct) {
-                rmx_store(mxGetData(res[k]), single, i, out[k]);
-            } else {
-                rmx_store(mxGetData(res[0]), single, i + (k * count), out[k]);
-            }
-        }
+        rmx_store_outputs(e, res, out, i, count, single);
     }
+    plhs[0] = res[0];
     if (is_struct) {
         plhs[0] = mxCreateStructMatrix(1, 1, 2, names);
         mxSetField(plhs[0], 0, "omega", res[0]);
         mxSetField(plhs[0], 0, "zeta", res[1]);
-    } else {
-        plhs[0] = res[0];
     }
 }
 
