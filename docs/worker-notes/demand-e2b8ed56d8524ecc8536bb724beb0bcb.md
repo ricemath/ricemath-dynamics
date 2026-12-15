@@ -8,3 +8,4 @@ Confirmed README differs from the base only by the intended Perl installation en
 Focused Perl tests pass (92 assertions). Full gate passed Rust tests in both modes and C checks, then staticcheck failed writing its read-only external cache. Retrying the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE in writable temporary directories.
 Cache-adjusted full gate is running; no product changes have been necessary because the checkout already contains the intended conflict resolution. Whitespace and unmerged-index checks are clean.
 The unchanged gate retry continues using writable caches; retaining the existing README resolution and monitoring the complete check rather than changing tests or gate configuration.
+Writable caches resolved the staticcheck environment failure. The full gate now passes the Go lint stage and continues through cross-language fixture checks without a reported test failure.
