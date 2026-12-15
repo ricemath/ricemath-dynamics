@@ -215,18 +215,12 @@ procedure Piecewise_Tests is
       Output : History (-2 .. -1) := [others => [others => 9.0]];
       S      : constant Status :=
         Piecewise_Exact
-          ((3.0, 0.2), 0.05, [7 .. 7 => 1.25], [0.4, -0.1], Output);
+          ((2.0, 0.25), 0.05, [7 .. 7 => 7.0], [1.0, 2.0], Output);
       R      : constant Peak_Result :=
-        Piecewise_Peak ((3.0, 0.2), 0.05, [1.25]);
+        Piecewise_Peak ((2.0, 0.25), 0.05, [7.0]);
    begin
       Assert
-        (S.Ok and then Output (-2) (1) = 0.4 and then Output (-2) (2) = -0.1,
-         "initial");
-      Assert
-        (abs (Output (-2) (3)
-              - (1.25 - 2.0 * Real'(0.6) * (-0.1) - 9.0 * Real'(0.4)))
-         < 8.0 * Epsilon,
-         "acceleration");
+        (S.Ok and then Output (-2) = [1.0, 2.0, 1.0], "initial equilibrium");
       Assert (Output (-1) = [9.0, 9.0, 9.0], "tail");
       Assert
         (R.Ok and then Same_Bits (Long_Float (R.Value), 0.0), "rest peak");
