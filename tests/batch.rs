@@ -150,5 +150,86 @@ fn length_errors_write_nothing() {
 
 #[test]
 fn kernel_name() {
-    assert_eq!(batch_kernel(), "scalar");
+    let want = if cfg!(all(feature = "simd", target_arch = "x86_64")) && has_avx2() {
+        "avx2"
+    } else {
+        "scalar"
+    };
+    let _g = KERNEL
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    assert_eq!(batch_kernel(), want);
+}
+
+static KERNEL: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+fn has_avx2() -> bool {
+    #[cfg(target_arch = "x86_64")]
+    {
+        std::is_x86_feature_detected!("avx2")
+    }
+    #[cfg(not(target_arch = "x86_64"))]
+    {
+        false
+    }
+}
+
+/// Both kernels give the same bits for the same lanes, in every lane count and for bad lanes.
+#[cfg(all(feature = "simd", target_arch = "x86_64"))]
+mod both {
+    use super::*;
+    use ricemath_dynamics::batch::force_scalar_kernel;
+
+    fn run<T: Float>() -> Vec<u64> {
+        let mut bits = Vec::new();
+        for n in [0_usize, 1, 3, 4, 7, 8, 9, 63, 64, 65, 200] {
+            for special in [
+                T::NAN,
+                T::INFINITY,
+                T::from_f64(1.0),
+                T::from_f64(-1.0),
+                T::ZERO,
+            ] {
+                let (a0, a1, w) = lanes::<T>(n, n / 2, special);
+                let mut o = vec![T::ONE; n];
+                let _ = rayleigh_ratio_batch(&a0, &a1, &w, &mut o);
+                bits.extend(o.iter().map(|v| v.to_f64().to_bits()));
+                let _ = cqc_correlation_batch(&a0, &a1, &mut o);
+                bits.extend(o.iter().map(|v| v.to_f64().to_bits()));
+                let big = vec![T::from_f64(1e300); n];
+                let _ = cqc_correlation_batch(&big, &a1, &mut o);
+                bits.extend(o.iter().map(|v| v.to_f64().to_bits()));
+            }
+        }
+        bits
+    }
+
+    #[test]
+    fn avx2_has_the_bits_of_scalar() {
+        if !has_avx2() {
+            return;
+        }
+        let _g = KERNEL
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        force_scalar_kernel(true);
+        assert_eq!(batch_kernel(), "scalar");
+        let (s64, s32) = (run::<f64>(), run::<f32>());
+        force_scalar_kernel(false);
+        assert_eq!(batch_kernel(), "avx2");
+        assert_eq!(s64, run::<f64>());
+        assert_eq!(s32, run::<f32>());
+    }
+
+    #[test]
+    fn forced_scalar_passes_the_cases() {
+        let _g = KERNEL
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        force_scalar_kernel(true);
+        check_counts::<f64>();
+        check_counts::<f32>();
+        fixture_rows_match_scalar();
+        force_scalar_kernel(false);
+    }
 }

@@ -50,7 +50,10 @@ mod fast {
         } else {
             avx::rayleigh_f32(&x, &y, &z, &mut r)
         };
-        Done { r, done: done.min(a0.len()) }
+        Done {
+            r,
+            done: done.min(a0.len()),
+        }
     }
 
     pub(super) fn cqc<T: Float>(b: &[T], z: &[T]) -> Done {
@@ -64,7 +67,10 @@ mod fast {
         } else {
             avx::cqc_f32(&x, &y, &mut r)
         };
-        Done { r, done: done.min(b.len()) }
+        Done {
+            r,
+            done: done.min(b.len()),
+        }
     }
 }
 
@@ -83,11 +89,17 @@ mod fast {
     }
 
     pub(super) fn rayleigh<T: Float>(_: &[T], _: &[T], _: &[T]) -> Done {
-        Done { r: [0.0; LANES], done: 0 }
+        Done {
+            r: [0.0; LANES],
+            done: 0,
+        }
     }
 
     pub(super) fn cqc<T: Float>(_: &[T], _: &[T]) -> Done {
-        Done { r: [0.0; LANES], done: 0 }
+        Done {
+            r: [0.0; LANES],
+            done: 0,
+        }
     }
 }
 

@@ -271,7 +271,7 @@ def self_test(root: pathlib.Path) -> list[str]:
     faults = []
     plants = [
         ("src/lib.rs", lambda t: t.replace(
-            "#![forbid(unsafe_code)]", "#![forbid(unsafe_code)]\n#[allow(dead_code)]\nfn x() {}")),
+            "forbid(unsafe_code))]", "forbid(unsafe_code))]\n#[allow(dead_code)]\nfn x() {}", 1)),
         ("Cargo.toml", lambda t: t.replace('pedantic = { level = "deny", priority = -1 }',
                                            'pedantic = { level = "warn", priority = -1 }')),
         ("src/lib.rs", lambda t: t + '\n#[expect(clippy::unwrap_used, reason = "x")]\nfn y() {}\n'),

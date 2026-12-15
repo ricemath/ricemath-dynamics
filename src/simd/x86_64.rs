@@ -10,9 +10,9 @@
 )]
 
 use core::arch::x86_64::{
-    __m128, __m256, __m256d, _mm_cvtpd_ps, _mm256_add_pd, _mm256_add_ps, _mm256_castps256_ps128,
+    __m128, __m256, __m256d, _mm256_add_pd, _mm256_add_ps, _mm256_castps256_ps128, _mm256_cvtpd_ps,
     _mm256_cvtps_pd, _mm256_div_pd, _mm256_div_ps, _mm256_extractf128_ps, _mm256_loadu_pd,
-    _mm256_mul_pd, _mm256_mul_ps, _mm256_set1_pd, _mm256_set1_ps, _mm256_set_m128,
+    _mm256_mul_pd, _mm256_mul_ps, _mm256_set_m128, _mm256_set1_pd, _mm256_set1_ps,
     _mm256_setzero_pd, _mm256_sqrt_pd, _mm256_sqrt_ps, _mm256_storeu_pd, _mm256_sub_pd,
     _mm256_sub_ps,
 };
@@ -83,10 +83,30 @@ macro_rules! formulas {
     };
 }
 
-formulas!(ray4, cqc4, __m256d, f64, _mm256_set1_pd, _mm256_add_pd, _mm256_sub_pd, _mm256_mul_pd,
-    _mm256_div_pd, _mm256_sqrt_pd);
-formulas!(ray8, cqc8, __m256, f32, _mm256_set1_ps, _mm256_add_ps, _mm256_sub_ps, _mm256_mul_ps,
-    _mm256_div_ps, _mm256_sqrt_ps);
+formulas!(
+    ray4,
+    cqc4,
+    __m256d,
+    f64,
+    _mm256_set1_pd,
+    _mm256_add_pd,
+    _mm256_sub_pd,
+    _mm256_mul_pd,
+    _mm256_div_pd,
+    _mm256_sqrt_pd
+);
+formulas!(
+    ray8,
+    cqc8,
+    __m256,
+    f32,
+    _mm256_set1_ps,
+    _mm256_add_ps,
+    _mm256_sub_ps,
+    _mm256_mul_ps,
+    _mm256_div_ps,
+    _mm256_sqrt_ps
+);
 
 /// Defines a kernel: whole groups of `$n` lanes; it returns the number of lanes done.
 macro_rules! kernel {
@@ -114,7 +134,23 @@ macro_rules! kernel {
     };
 }
 
-kernel!(rayleigh_f64, rayleigh_f64_avx2, 4, ld, st, ray4, (a0, a1, w));
-kernel!(rayleigh_f32, rayleigh_f32_avx2, 8, ld8, st8, ray8, (a0, a1, w));
+kernel!(
+    rayleigh_f64,
+    rayleigh_f64_avx2,
+    4,
+    ld,
+    st,
+    ray4,
+    (a0, a1, w)
+);
+kernel!(
+    rayleigh_f32,
+    rayleigh_f32_avx2,
+    8,
+    ld8,
+    st8,
+    ray8,
+    (a0, a1, w)
+);
 kernel!(cqc_f64, cqc_f64_avx2, 4, ld, st, cqc4, (b, z));
 kernel!(cqc_f32, cqc_f32_avx2, 8, ld8, st8, cqc8, (b, z));
