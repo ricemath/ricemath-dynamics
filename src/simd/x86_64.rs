@@ -14,7 +14,7 @@ use core::arch::x86_64::{
     _mm256_cvtps_pd, _mm256_div_pd, _mm256_div_ps, _mm256_extractf128_ps, _mm256_loadu_pd,
     _mm256_mul_pd, _mm256_mul_ps, _mm256_set1_pd, _mm256_set1_ps, _mm256_set_m128,
     _mm256_setzero_pd, _mm256_sqrt_pd, _mm256_sqrt_ps, _mm256_storeu_pd, _mm256_sub_pd,
-    _mm256_sub_ps, _mm256_loadu_pd as ldp,
+    _mm256_sub_ps,
 };
 
 /// True when the processor has AVX2 (checked at run time; false without `std`).
@@ -60,19 +60,20 @@ fn st8(x: &mut [f64], v: __m256) {
     st(hi, _mm256_cvtps_pd(_mm256_extractf128_ps::<1>(v)));
 }
 
-/// The scalar formulas with one vector type; `$k` makes a constant.
+/// The scalar formulas with one vector type `$v` and scalar type `$c`.
 macro_rules! formulas {
-    ($ray:ident, $cqc:ident, $v:ty, $k:ident, $add:ident, $sub:ident, $mul:ident, $div:ident,
-     $sqrt:ident) => {
+    ($ray:ident, $cqc:ident, $v:ty, $c:ty, $k:ident, $add:ident, $sub:ident, $mul:ident,
+     $div:ident, $sqrt:ident) => {
         #[target_feature(enable = "avx2")]
         fn $ray(a0: $v, a1: $v, w: $v) -> $v {
-            let two = $k(2.0);
+            let two = $k(<$c>::from(2_u8));
             $add($div(a0, $mul(two, w)), $div($mul(a1, w), two))
         }
 
         #[target_feature(enable = "avx2")]
         fn $cqc(b: $v, z: $v) -> $v {
-            let (one, four, eight) = ($k(1.0), $k(4.0), $k(8.0));
+            let one = $k(<$c>::from(1_u8));
+            let (four, eight) = ($k(<$c>::from(4_u8)), $k(<$c>::from(8_u8)));
             let (ob, d0) = ($add(one, b), $sub(one, b));
             let d = $mul(d0, ob);
             let num = $mul($mul($mul($mul(eight, z), z), ob), $mul(b, $sqrt(b)));
@@ -82,51 +83,38 @@ macro_rules! formulas {
     };
 }
 
-formulas!(ray4, cqc4, __m256d, _mm256_set1_pd, _mm256_add_pd, _mm256_sub_pd, _mm256_mul_pd,
+formulas!(ray4, cqc4, __m256d, f64, _mm256_set1_pd, _mm256_add_pd, _mm256_sub_pd, _mm256_mul_pd,
     _mm256_div_pd, _mm256_sqrt_pd);
-formulas!(ray8, cqc8, __m256, _mm256_set1_ps_f64, _mm256_add_ps, _mm256_sub_ps, _mm256_mul_ps,
+formulas!(ray8, cqc8, __m256, f32, _mm256_set1_ps, _mm256_add_ps, _mm256_sub_ps, _mm256_mul_ps,
     _mm256_div_ps, _mm256_sqrt_ps);
 
-#[target_feature(enable = "avx2")]
-fn _mm256_set1_ps_f64(x: f64) -> __m256 {
-    _mm256_set1_ps(x as f32)
-}
-
-/// Runs `f` over whole groups of `N` lanes; `f` loads, computes and stores one group.
-fn run<const N: usize>(
-    inputs: &[&[f64]],
-    out: &mut [f64],
-    f: impl Fn(&[&[f64]], &mut [f64]) + Copy,
-) -> usize {
-    let mut done = 0;
-    for (k, o) in out.chunks_exact_mut(N).enumerate() {
-        let start = k * N;
-        let group: [&[f64]; 3] = core::array::from_fn(|i| {
-            inputs.get(i).and_then(|s| s.get(start..start + N)).unwrap_or(&[])
-        });
-        f(&group, o);
-        done += N;
-    }
-    done
-}
-
+/// Defines a kernel: whole groups of `$n` lanes; it returns the number of lanes done.
 macro_rules! kernel {
-    ($name:ident, $n:literal, $inner:ident, $body:expr) => {
-        /// A kernel: whole groups of lanes of `inputs`; returns the number of lanes done.
-        pub(crate) fn $name(inputs: &[&[f64]], out: &mut [f64]) -> usize {
+    ($name:ident, $inner:ident, $n:literal, $load:ident, $store:ident, $f:ident, ($($x:ident),+)) => {
+        /// Computes whole groups of lanes of the inputs into `out`; returns the lanes done.
+        pub(crate) fn $name($($x: &[f64],)+ out: &mut [f64]) -> usize {
             if !available() {
                 return 0;
             }
             // SAFETY: AVX2 is available (checked above).
-            run::<$n>(inputs, out, |g, o| unsafe { $inner(g, o) })
+            unsafe { $inner($($x,)+ out) }
         }
 
         #[target_feature(enable = "avx2")]
-        fn $inner(g: &[&[f64]], o: &mut [f64]) {
-            let mut it = g.iter().copied();
-            let (a, b, c) = (it.next(), it.next(), it.next());
-            let f: fn(&[f64], &[f64], &[f64], &mut [f64]) = $body;
-            f(a.unwrap_or(&[]), b.unwrap_or(&[]), c.unwrap_or(&[]), o);
+        fn $inner($($x: &[f64],)+ out: &mut [f64]) -> usize {
+            let mut done = 0;
+            $(let mut $x = $x.chunks_exact($n);)+
+            for o in out.chunks_exact_mut($n) {
+                $(let Some($x) = $x.next() else { break };)+
+                $store(o, $f($($load($x)),+));
+                done += $n;
+            }
+            done
         }
     };
 }
+
+kernel!(rayleigh_f64, rayleigh_f64_avx2, 4, ld, st, ray4, (a0, a1, w));
+kernel!(rayleigh_f32, rayleigh_f32_avx2, 8, ld8, st8, ray8, (a0, a1, w));
+kernel!(cqc_f64, cqc_f64_avx2, 4, ld, st, cqc4, (b, z));
+kernel!(cqc_f32, cqc_f32_avx2, 8, ld8, st8, cqc8, (b, z));

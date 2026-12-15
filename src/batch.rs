@@ -1,8 +1,8 @@
 //! Batch functions: slices in, slices out, for the functions that a user calls for many inputs.
 //!
 //! The scalar function is the definition. Lane `i` of a batch result has the same bits as the
-//! scalar function for element `i`, or its error. The kernels are scalar in this build:
-//! [`batch_kernel`] returns `"scalar"`. The functions allocate nothing.
+//! scalar function for element `i`, or its error. The kernels are scalar, or AVX2
+//! with the feature `simd`; [`batch_kernel`] returns the name. The functions allocate nothing.
 //!
 //! Chosen: [`rayleigh_ratio_batch`] and [`cqc_correlation_batch`]. Their work is a fixed
 //! sequence of add, multiply, divide and square root. Left out: the spectrum and time-step
@@ -14,9 +14,10 @@ mod kernel;
 
 use crate::error::Error;
 use crate::float::Float;
-use kernel::{LANES, NAME, cqc_correlation_chunk, rayleigh_ratio_chunk};
+use kernel::{LANES, cqc_correlation_chunk, rayleigh_ratio_chunk};
 
-/// The name of the kernel in use: `"scalar"` in this build.
+/// The name of the kernel in use: `"avx2"` with the feature `simd` on a processor with AVX2,
+/// else `"scalar"`.
 ///
 /// # Usage
 /// Call it to log which kernel the batch functions run.
@@ -33,7 +34,29 @@ use kernel::{LANES, NAME, cqc_correlation_chunk, rayleigh_ratio_chunk};
 /// Units: none. Range: no input; the result is a fixed name.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
-    NAME
+    kernel::name()
+}
+
+/// Forces the scalar kernel (`true`) or lets the run-time check choose (`false`). Test hook.
+///
+/// # Usage
+/// Call it in a test to compare the scalar kernel with the vector kernel. It is global.
+///
+/// # Examples
+/// ```
+/// ricemath_dynamics::batch::force_scalar_kernel(true);
+/// assert_eq!(ricemath_dynamics::batch::batch_kernel(), "scalar");
+/// ricemath_dynamics::batch::force_scalar_kernel(false);
+/// ```
+///
+/// # See also
+/// - [`batch_kernel`]: the name of the kernel in use.
+///
+/// # Units and range
+/// Units: none. Range: any flag.
+#[cfg(all(feature = "simd", target_arch = "x86_64"))]
+pub fn force_scalar_kernel(on: bool) {
+    kernel::force_scalar(on);
 }
 
 /// Why a batch function gave a full or partial result.
