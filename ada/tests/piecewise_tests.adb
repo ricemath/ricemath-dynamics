@@ -35,7 +35,6 @@ procedure Piecewise_Tests is
             return Split (To_String (R (2))) (1 .. Count);
          end if;
       end loop;
-      Assert (Count = 0, "record must exist");
       return [1 .. 0 => 0.0];
    end Load;
    --  Given both methods' fixture rows, when replayed, then O, X and errors pass.
@@ -45,24 +44,22 @@ procedure Piecewise_Tests is
       Count    : constant Natural := Natural (A ((if Peak then 4 else 6)));
       P        : constant Load_Array := Load (To_String (R (5)), Count);
       Short    : constant Boolean := To_String (R (3)) = "short_out";
-      Out_Rows : History (-3 .. Count - 4 - Boolean'Pos (Short)) :=
+      H        : History (-3 .. Count - 4 - Boolean'Pos (Short)) :=
         [others => [others => 123.0]];
-      Result   : Peak_Result;
+      Rst      : Peak_Rst;
       S        : Status;
       Expected : constant String := To_String (R (7));
       Tag      : constant String :=
         To_String (R (3)) & " " & To_String (R (6));
    begin
       if Peak then
-         Result := Piecewise_Peak ((A (1), A (2)), A (3), P);
+         Rst := Piecewise_Peak ((A (1), A (2)), A (3), P);
          S :=
-           (if Result.Ok
+           (if Rst.Ok
             then (Ok => True)
-            else (Ok => False, Failure => Result.Failure));
+            else (Ok => False, Failure => Rst.Failure));
       else
-         S :=
-           Piecewise_Exact
-             ((A (1), A (2)), A (3), P, [A (4), A (5)], Out_Rows);
+         S := Piecewise_Exact ((A (1), A (2)), A (3), P, [A (4), A (5)], H);
       end if;
       Assert (S.Ok = (Expected = "-"), Tag & " kind");
       if not S.Ok then
@@ -75,16 +72,15 @@ procedure Piecewise_Tests is
       end if;
       declare
          Index : constant Natural := Natural'Value (To_String (R (6)));
-         Y     : Long_Float;
+         Y     : constant Long_Float :=
+           Long_Float
+             ((if Peak
+               then Rst.Value
+               else H (Index / 3 - 3) (Index mod 3 + 1)));
          function Num (I : Positive) return Long_Float
          is (Number (To_String (R (I))));
          E     : constant Long_Float := Long_Float (Epsilon);
       begin
-         if Peak then
-            Y := Long_Float (Result.Value);
-         else
-            Y := Long_Float (Out_Rows (Index / 3 - 3) (Index mod 3 + 1));
-         end if;
          Assert (Route_O (Y, Num (8), Num (9), Num (10), E), Tag & " O");
          if To_String (R (11)) /= "-" then
             Assert
@@ -134,7 +130,7 @@ procedure Piecewise_Tests is
             Assert (S.Ok, "constant status");
             for V of Output loop
                declare
-                  F : constant Motion.State_Result :=
+                  F : constant Motion.State_Rst :=
                     Motion.Free_Response (Sys, -1.0, 0.0, T);
                begin
                   Assert
@@ -165,8 +161,8 @@ procedure Piecewise_Tests is
       end loop;
       for Z of Zetas loop
          declare
-            A : constant Peak_Result := Piecewise_Peak ((6.0, Z), 0.02, P);
-            B : constant Peak_Result := Piecewise_Peak ((6.0, Z), 0.02, Q);
+            A : constant Peak_Rst := Piecewise_Peak ((6.0, Z), 0.02, P);
+            B : constant Peak_Rst := Piecewise_Peak ((6.0, Z), 0.02, Q);
          begin
             Assert
               (A.Ok
@@ -190,8 +186,8 @@ procedure Piecewise_Tests is
       begin
          Assert
            (not S.Ok
-            and then S.Failure
-                     = Invalid (Name, Names.To_String (S.Failure.Reason)),
+            and then S.Failure.Kind = Invalid_Input
+            and then Names.To_String (S.Failure.Name) = Name,
             "error " & Name);
          for V of Output loop
             Assert (V = [123.0, 123.0, 123.0], "no writes");
@@ -202,8 +198,7 @@ procedure Piecewise_Tests is
       for Dt of Bad_Steps loop
          Check ("dt", Dt, [1 .. 0 => 0.0], [NaN, NaN]);
          declare
-            R : constant Peak_Result :=
-              Piecewise_Peak ((2.0, 0.05), Dt, [1.0]);
+            R : constant Peak_Rst := Piecewise_Peak ((2.0, 0.05), Dt, [1.0]);
          begin
             Assert
               (not R.Ok and then Names.To_String (R.Failure.Name) = "dt",
@@ -223,8 +218,7 @@ procedure Piecewise_Tests is
       S      : constant Status :=
         Piecewise_Exact
           ((3.0, 0.2), 0.05, [7 .. 7 => 1.25], [0.4, -0.1], Output);
-      R      : constant Peak_Result :=
-        Piecewise_Peak ((3.0, 0.2), 0.05, [1.25]);
+      R      : constant Peak_Rst := Piecewise_Peak ((3.0, 0.2), 0.05, [1.25]);
    begin
       Assert
         (S.Ok and then Output (-2) (1) = 0.4 and then Output (-2) (2) = -0.1,

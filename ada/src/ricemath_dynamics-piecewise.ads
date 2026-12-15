@@ -17,11 +17,10 @@ is
    end record;
    --  up = (p + dp*t/dt)/omega**2 - 2*zeta*dp/(dt*omega**3), plus free motion.
    --  a = p - 2*zeta*omega*v - omega**2*u; samples are at i*dt.
-   --  Units: dt time, p length/time**2, init [length,length/time],
-   --  Out_Rows [length,length/time,length/time**2]. Sys must be valid.
+   --  dt time; p length/time**2; init [length,length/time]; Out_Rows [u,v,a].
    --  Invalid_Input in order: positive finite dt, nonempty finite p,
    --  finite u0, finite v0, then out with one row per sample.
-   --  Checks preserve output; extra rows stay unchanged. No allocation.
+   --  Sys must be valid. Checks preserve output; extra rows stay. No allocation.
    function Piecewise_Exact
      (Sys      : Sdof;
       Dt       : Real;
