@@ -25,3 +25,4 @@ Go race tests passed. The gate is building the Go package for the declared cross
 Go cross builds and standalone module tests passed. Static/shared C example outputs match the page; WebAssembly checks passed with 7486 equal-bit rows. Python binding checks are in progress.
 WebAssembly and its page examples passed. Python lint, formatting, native binding builds, and the C-backed test suite are completing; no further source changes were needed.
 Python reported 146 passing tests; the built wheel passed its 19 tests. The gate has reached Perl syntax, documentation, formatting, lint, and runtime checks.
+Perl passed all 866 repository tests and the standalone package smoke test. Excel checks and its 13 Node tests passed; MATLAB and XLL checks are the remaining gate stages.
