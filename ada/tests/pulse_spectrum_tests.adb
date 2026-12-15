@@ -13,6 +13,8 @@ procedure Pulse_Spectrum_Tests is
    package P is new Core.Pulse;
    package S is new Core.Spectrum;
    use Core;
+   use type S.Row3;
+   use type S.Row2;
    Records : constant Table := Read ("../tests/fixtures/records.tsv");
 
    function Split (Text : String) return S.Load_Array is
@@ -261,6 +263,7 @@ procedure Pulse_Spectrum_Tests is
       Work    : S.Row3_Array (1 .. 2) := [others => [0.0, 0.0, 0.0]];
       Out_2   : S.Row2_Array (1 .. 1) := [others => [0.0, 0.0]];
       No_Work : S.Row3_Array (1 .. 1) := [others => [0.0, 0.0, 0.0]];
+      No_Out  : S.Row2_Array (1 .. 0) := [];
       procedure Named (St : Status; Name : String) is
       begin
          Assert
@@ -280,7 +283,7 @@ procedure Pulse_Spectrum_Tests is
          "work");
       Named
         (S.Response_Spectrum_Total
-           (Ag, 1.0, 0.0, Periods, Work, [1 .. 0 => [0.0, 0.0]]),
+           (Ag, 1.0, 0.0, Periods, Work, No_Out),
          "out");
    end Spectrum_Errors;
 

@@ -40,7 +40,7 @@ package ada_main is
    pragma Export (C, main, "main");
 
    type Version_32 is mod 2 ** 32;
-   u00001 : constant Version_32 := 16#9de608b5#;
+   u00001 : constant Version_32 := 16#10264fa8#;
    pragma Export (C, u00001, "test_mainB");
    u00002 : constant Version_32 := 16#30305195#;
    pragma Export (C, u00002, "system__standard_libraryB");
@@ -618,7 +618,7 @@ package ada_main is
    pragma Export (C, u00288, "ricemath_dynamics__freeB");
    u00289 : constant Version_32 := 16#be1f9fae#;
    pragma Export (C, u00289, "ricemath_dynamics__freeS");
-   u00290 : constant Version_32 := 16#178616dc#;
+   u00290 : constant Version_32 := 16#12f3ad39#;
    pragma Export (C, u00290, "modal_replay_testsB");
    u00291 : constant Version_32 := 16#b26cb15b#;
    pragma Export (C, u00291, "modal_replay_testsS");
@@ -666,6 +666,18 @@ package ada_main is
    pragma Export (C, u00312, "piecewise_testsB");
    u00313 : constant Version_32 := 16#d05d43ad#;
    pragma Export (C, u00313, "piecewise_testsS");
+   u00314 : constant Version_32 := 16#424556a1#;
+   pragma Export (C, u00314, "pulse_spectrum_testsB");
+   u00315 : constant Version_32 := 16#bdd42c34#;
+   pragma Export (C, u00315, "pulse_spectrum_testsS");
+   u00316 : constant Version_32 := 16#6d78ced2#;
+   pragma Export (C, u00316, "ricemath_dynamics__pulseB");
+   u00317 : constant Version_32 := 16#a356c888#;
+   pragma Export (C, u00317, "ricemath_dynamics__pulseS");
+   u00318 : constant Version_32 := 16#6a4fa609#;
+   pragma Export (C, u00318, "ricemath_dynamics__spectrumB");
+   u00319 : constant Version_32 := 16#ee5be6d0#;
+   pragma Export (C, u00319, "ricemath_dynamics__spectrumS");
 
    --  BEGIN ELABORATION ORDER
    --  ada%s
@@ -980,6 +992,12 @@ package ada_main is
    --  ricemath_dynamics.modal%b
    --  modal_replay_tests%s
    --  modal_replay_tests%b
+   --  ricemath_dynamics.pulse%s
+   --  ricemath_dynamics.pulse%b
+   --  ricemath_dynamics.spectrum%s
+   --  ricemath_dynamics.spectrum%b
+   --  pulse_spectrum_tests%s
+   --  pulse_spectrum_tests%b
    --  test_main%b
    --  END ELABORATION ORDER
 
