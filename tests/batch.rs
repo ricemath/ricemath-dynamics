@@ -178,8 +178,8 @@ fn has_avx2() -> bool {
 #[cfg(all(feature = "simd", target_arch = "x86_64"))]
 mod both {
     use super::*;
-    use ricemath_dynamics::batch::FORCE_SCALAR_KERNEL;
     use core::sync::atomic::Ordering;
+    use ricemath_dynamics::batch::FORCE_SCALAR_KERNEL;
 
     fn force_scalar_kernel(on: bool) {
         FORCE_SCALAR_KERNEL.store(on, Ordering::Relaxed);
