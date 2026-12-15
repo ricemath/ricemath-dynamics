@@ -129,6 +129,16 @@ procedure Newmark_Tests is
             and then S.Failure.Kind = Invalid_Input
             and then Names.To_String (S.Failure.Name) = Name,
             "error order: " & Name);
+         Assert
+           (Names.To_String (S.Failure.Reason)
+            = (if Name in "gamma" | "beta" | "dt"
+               then "must be finite and greater than 0"
+               elsif Name = "out"
+               then "must have at least p.len() rows"
+               elsif P'Length = 0
+               then "must not be empty"
+               else "must be finite"),
+            "error text: " & Name);
          for V of Output loop
             Assert (V = [123.0, 123.0, 123.0], "no writes");
          end loop;
@@ -147,6 +157,10 @@ procedure Newmark_Tests is
          Size  => 0);
       Check ("beta", Beta => Inf, Dt => 0.0, P => [1 .. 0 => 0.0], Size => 0);
       Check ("dt", Dt => -0.01);
+      Check ("gamma", Gamma => 0.0);
+      Check ("beta", Beta => -1.0);
+      Check ("dt", Dt => Inf);
+      Check ("dt", Dt => NaN);
       Check ("p", P => [0.0, NaN], Size => 2);
       Check ("u0", Init => [Inf, 0.0]);
       Check ("v0", Init => [0.0, NaN]);
