@@ -20,3 +20,4 @@ The full project gate is still running; no gate failure has been reported. Ada f
 Detected that the Git display shim truncates binary reads; restored the inherited build files with the system Git read-only blob command. No Git metadata was written.
 Gate passed SIMD and ARM64/QEMU batch tests and is now checking no_std. The delivered diff contains only Ada source/tests and the required worker notes; generated artifacts match the initial checkout.
 Waiting for the full project gate; focused Ada replay and properties passed. No new source change is needed while the remaining checks run.
+The gate stopped at Go staticcheck because its default home cache is read-only. Rust, SIMD, no_std, ARM64 and C smoke tests passed. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/.
