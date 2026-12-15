@@ -1,5 +1,6 @@
 /* Given the XLL, when opened and called, then registration and C result bits agree. */
 #include <stdio.h>
+#include <math.h>
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -71,10 +72,23 @@ static void integer_checks(HMODULE module) {
     check(decode(none,&scratch,1) == 0); check(decode(malformed,&scratch,1) == SIZE_MAX);
     union { FARPROC address; XLOPER12 *(WINAPI *call)(double); } entry = {.address = GetProcAddress(module,"xll_modes_work_len")};
     check(entry.call != NULL);
-    if (entry.call != NULL) { invalid(entry.call(above[0])); invalid(entry.call(-1)); invalid(entry.call(1.5)); }
+    if (entry.call != NULL) { invalid(entry.call(above[0])); invalid(entry.call(-1)); invalid(entry.call(1.5)); invalid(entry.call(NAN)); invalid(entry.call(INFINITY)); }
     union { FARPROC address; XLOPER12 *(WINAPI *call)(double,double,double); } decay = {.address = GetProcAddress(module,"xll_zeta_from_decay")};
     check(decay.call != NULL);
     if (decay.call != NULL) { invalid(decay.call(2,1,4294967296.0)); invalid(decay.call(2,1,1.5)); }
+}
+/* Given a range, preserve row order and reject malformed or nonnumeric operands. */
+static void range_checks(HMODULE module) {
+    union { FARPROC address; XLOPER12 *(WINAPI *call)(XLOPER12 *); } entry = {.address = GetProcAddress(module,"xll_srss")};
+    check(entry.call != NULL); if (entry.call == NULL) { return; }
+    XLOPER12 cells[4] = {0}; const double input[] = {1,2,3,4}; double expected = 0;
+    for (size_t i = 0; i < 4; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = input[i]; }
+    XLOPER12 range = {.val.array = {cells,2,2}, .xltype = xltypeMulti};
+    check(rm_dynamics_srss(input,4,&expected,NULL) == 0); equal(entry.call(&range),&expected,1,1,1);
+    cells[1].xltype = xltypeStr; invalid(entry.call(&range)); cells[1].xltype = xltypeNum;
+    range.val.array.rows = INT32_MAX; range.val.array.columns = INT32_MAX; invalid(entry.call(&range));
+    coerce_fails = 1; const XLOPER12 *refused = entry.call(&range);
+    check(refused != NULL && refused->xltype == xltypeErr && refused->val.err == xlerrValue); coerce_fails = 0;
 }
 int main(int argc, char **argv) {
     WCHAR path[1024];
@@ -121,7 +135,7 @@ int main(int argc, char **argv) {
     check(bad_range->xltype == xltypeErr && bad_range->val.err == xlerrValue); coerce_fails = 0;
     range.val.array.rows = INT32_MAX; range.val.array.columns = INT32_MAX; invalid(central_udf(2, 0, 0.1, 1, 0, &range));
     range.val.array.rows = 0; invalid(central_udf(2, 0, 0.1, 1, 0.2, &range));
-    check(frees == 7); integer_checks(module); check(argc >= 3 && replay(module, argv[2]) == 0); check(close() == 1); check(unregisters == 38); check(FreeLibrary(module) != 0);
+    check(frees == 7); integer_checks(module); range_checks(module); check(argc >= 3 && replay(module, argv[2]) == 0); check(close() == 1); check(unregisters == 38); check(FreeLibrary(module) != 0);
     (void)printf("XLL harness: 38 registrations, native C bit comparisons; %d failures\n", failures);
     return failures != 0;
 }
