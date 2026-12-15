@@ -13,3 +13,4 @@ The gate stopped in Go staticcheck because its default cache is read-only in thi
 The gate retry is active with a writable tool cache; awaiting its final outcome.
 The gate retry is active with a writable tool cache; awaiting its final outcome.
 The gate retry is active with a writable tool cache; awaiting its final outcome.
+The gate retry is active with a writable tool cache; awaiting its final outcome.
