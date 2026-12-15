@@ -10,3 +10,4 @@ POD and Perl documentation tests passed (180 assertions). Full gate stopped at s
 Direct Wine validation now gets past the long socket path but cannot create its server lock under read-only /run/user/1000. The full gate is rerunning with workspace-local Go caches.
 Reviewed the final runtime change: no checks removed, files remain under target/xll, and the new tests bind a real Unix socket using the gate-provided path.
 Full gate continues through Rust build variants and documentation examples with no new failures; Wine server-lock access remains the known sandbox limitation.
+Rust default/no_std suites, doctests, microcontroller builds, and C smoke checks passed. Gate is rebuilding Go checks with writable local caches.
