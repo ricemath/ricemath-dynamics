@@ -11,10 +11,13 @@ use crate::modal::cqc_correlation;
 /// The largest chunk, in lanes. A chunk lives on the stack; nothing is allocated.
 pub(crate) const LANES: usize = 64;
 
-#[cfg(all(feature = "simd", target_arch = "x86_64"))]
+#[cfg(all(feature = "simd", any(target_arch = "x86_64", target_arch = "aarch64")))]
 mod fast {
     use super::LANES;
     use crate::float::Float;
+    #[cfg(target_arch = "aarch64")]
+    use crate::simd::aarch64 as avx;
+    #[cfg(target_arch = "x86_64")]
     use crate::simd::x86_64 as avx;
     use core::sync::atomic::Ordering;
 
@@ -71,7 +74,7 @@ mod fast {
     }
 }
 
-#[cfg(not(all(feature = "simd", target_arch = "x86_64")))]
+#[cfg(not(all(feature = "simd", any(target_arch = "x86_64", target_arch = "aarch64"))))]
 mod fast {
     use super::LANES;
     use crate::float::Float;
@@ -102,7 +105,13 @@ mod fast {
 
 /// The name of the kernel in use.
 pub(crate) fn name() -> &'static str {
-    if fast::in_use() { "avx2" } else { "scalar" }
+    if !fast::in_use() {
+        "scalar"
+    } else if cfg!(target_arch = "aarch64") {
+        "neon"
+    } else {
+        "avx2"
+    }
 }
 
 /// A lane of the vector part is used when its inputs pass the checks of the scalar function.
