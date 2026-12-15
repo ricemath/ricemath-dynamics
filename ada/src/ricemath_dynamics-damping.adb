@@ -50,14 +50,17 @@ is
    function Rayleigh_Coefficients
      (Omega_I, Omega_J, Zeta_I, Zeta_J : Real) return Pair_Result
    is
-      S : constant Status := First_Error
-        ([Check ("omega_i", Omega_I, Positive_Rule),
-          Check ("omega_j", Omega_J, Positive_Rule),
-          (if Omega_J = Omega_I then
-            (Ok => False, Failure => Invalid ("omega_j", "must differ from omega_i"))
-           else (Ok => True)),
-          Check ("zeta_i", Zeta_I, Nonnegative),
-          Check ("zeta_j", Zeta_J, Nonnegative)]);
+      S         : constant Status :=
+        First_Error
+          ([Check ("omega_i", Omega_I, Positive_Rule),
+            Check ("omega_j", Omega_J, Positive_Rule),
+            (if Omega_J = Omega_I
+             then
+               (Ok      => False,
+                Failure => Invalid ("omega_j", "must differ from omega_i"))
+             else (Ok => True)),
+            Check ("zeta_i", Zeta_I, Nonnegative),
+            Check ("zeta_j", Zeta_J, Nonnegative)]);
       D, A0, A1 : Real;
    begin
       if not S.Ok then

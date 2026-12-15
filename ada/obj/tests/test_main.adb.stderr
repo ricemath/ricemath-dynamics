@@ -1,0 +1,2 @@
+modal_tests.adb:140:04: error: duplicate body for "Wrap" declared at line 134
+modal_tests.adb:140:13: error: "Wrap" conflicts with declaration at line 134
