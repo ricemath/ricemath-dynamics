@@ -256,6 +256,12 @@ procedure Test_Main is
       Assert (CL.From_U32 (16_777_217) = 16_777_217.0, "exact u32 to Long");
       Assert (CF.From_F64 (16_777_217.0) = 16_777_216.0, "round f64");
       Assert (CF.To_F64 (0.5) = 0.5, "extend Float");
+      Assert
+        (not CF.Is_Finite (CF.From_F64 (Long_Float'Last)), "overflow rounds");
+      Assert (CF.Is_NaN (CF.From_F64 (N)), "NaN conversion");
+      Assert
+        (not CF.Is_Finite (CF.From_F64 (Fixture_Reader.Number ("inf"))),
+         "infinity conversion");
       Assert (CL.Is_NaN (N), "NaN classification");
       Assert (not CL.Is_Finite (N), "NaN is not finite");
       Assert (not CL.Is_Finite (Fixture_Reader.Number ("inf")), "infinity");
