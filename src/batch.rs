@@ -1,7 +1,7 @@
 //! Batch functions: slices in, slices out, for the functions that a user calls for many inputs.
 //!
 //! The scalar function is the definition. Lane `i` of a batch result has the same bits as the
-//! scalar function for element `i`, or its error. The kernels are scalar, or AVX2
+//! scalar function for element `i`, or its error. The kernels are scalar, AVX2 or NEON
 //! with the feature `simd`; [`batch_kernel`] returns the name. The functions allocate nothing.
 //!
 //! Chosen: [`rayleigh_ratio_batch`] and [`cqc_correlation_batch`]. Their work is a fixed
@@ -24,7 +24,7 @@ use kernel::{LANES, cqc_correlation_chunk, rayleigh_ratio_chunk};
 ///
 /// # Examples
 /// ```
-/// assert!(["scalar", "avx2"].contains(&ricemath_dynamics::batch::batch_kernel()));
+/// assert!(["scalar", "avx2", "neon"].contains(&ricemath_dynamics::batch::batch_kernel()));
 /// ```
 ///
 /// # See also
@@ -40,7 +40,7 @@ pub fn batch_kernel() -> &'static str {
 /// Test hook: while it holds `true`, the batch functions use the scalar kernel.
 ///
 /// Set it in a test to compare the scalar kernel with the AVX2 kernel. It is global.
-#[cfg(all(feature = "simd", target_arch = "x86_64"))]
+#[cfg(all(feature = "simd", any(target_arch = "x86_64", target_arch = "aarch64")))]
 pub static FORCE_SCALAR_KERNEL: core::sync::atomic::AtomicBool =
     core::sync::atomic::AtomicBool::new(false);
 

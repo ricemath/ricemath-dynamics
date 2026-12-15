@@ -11,10 +11,13 @@ use crate::modal::cqc_correlation;
 /// The largest chunk, in lanes. A chunk lives on the stack; nothing is allocated.
 pub(crate) const LANES: usize = 64;
 
-#[cfg(all(feature = "simd", target_arch = "x86_64"))]
+#[cfg(all(feature = "simd", any(target_arch = "x86_64", target_arch = "aarch64")))]
 mod fast {
     use super::LANES;
     use crate::float::Float;
+    #[cfg(target_arch = "aarch64")]
+    use crate::simd::aarch64 as avx;
+    #[cfg(target_arch = "x86_64")]
     use crate::simd::x86_64 as avx;
     use core::sync::atomic::Ordering;
 
@@ -71,7 +74,7 @@ mod fast {
     }
 }
 
-#[cfg(not(all(feature = "simd", target_arch = "x86_64")))]
+#[cfg(not(all(feature = "simd", any(target_arch = "x86_64", target_arch = "aarch64"))))]
 mod fast {
     use super::LANES;
     use crate::float::Float;

@@ -150,8 +150,8 @@ fn length_errors_write_nothing() {
 
 #[test]
 fn kernel_name() {
-    let want = if cfg!(all(feature = "simd", target_arch = "x86_64")) && has_avx2() {
-        "avx2"
+    let want = if cfg!(feature = "simd") && has_simd() {
+        simd_name()
     } else {
         "scalar"
     };
@@ -163,19 +163,31 @@ fn kernel_name() {
 
 static KERNEL: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
-fn has_avx2() -> bool {
+fn simd_name() -> &'static str {
+    if cfg!(target_arch = "aarch64") {
+        "neon"
+    } else {
+        "avx2"
+    }
+}
+
+fn has_simd() -> bool {
+    #[cfg(target_arch = "aarch64")]
+    {
+        true
+    }
     #[cfg(target_arch = "x86_64")]
     {
         std::is_x86_feature_detected!("avx2")
     }
-    #[cfg(not(target_arch = "x86_64"))]
+    #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
     {
         false
     }
 }
 
 /// Both kernels give the same bits for the same lanes, in every lane count and for bad lanes.
-#[cfg(all(feature = "simd", target_arch = "x86_64"))]
+#[cfg(all(feature = "simd", any(target_arch = "x86_64", target_arch = "aarch64")))]
 mod both {
     use super::*;
     use core::sync::atomic::Ordering;
@@ -210,8 +222,8 @@ mod both {
     }
 
     #[test]
-    fn avx2_has_the_bits_of_scalar() {
-        if !has_avx2() {
+    fn simd_has_the_bits_of_scalar() {
+        if !has_simd() {
             return;
         }
         let _g = KERNEL
@@ -221,7 +233,7 @@ mod both {
         assert_eq!(batch_kernel(), "scalar");
         let (s64, s32) = (run::<f64>(), run::<f32>());
         force_scalar_kernel(false);
-        assert_eq!(batch_kernel(), "avx2");
+        assert_eq!(batch_kernel(), simd_name());
         assert_eq!(s64, run::<f64>());
         assert_eq!(s32, run::<f32>());
     }
