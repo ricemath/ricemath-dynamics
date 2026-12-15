@@ -196,7 +196,7 @@ procedure Pulse_Spectrum_Tests is
                A : constant Pair_Result := P.Rectangular_Pulse_Response (Sys, 1.0E6, 1.7);
                B : constant Pair_Result := P.Step_Response (Sys, 1.7);
             begin
-               Assert (A.Ok and B.Ok and then A.Value = B.Value, "long pulse");
+               Assert (A.Ok and then B.Ok and then A.Value = B.Value, "long pulse");
             end;
             declare
                Tr : constant Real := 1.0E-6 * Tau / Sys.Omega;
@@ -205,7 +205,7 @@ procedure Pulse_Spectrum_Tests is
             begin
                Assert
                  (A.Ok
-                  and B.Ok
+                  and then B.Ok
                   and then Near (A.Value (1), B.Value (1), 1.0E-4)
                   and then Near (A.Value (2), B.Value (2), 1.0E-4),
                   "short ramp");

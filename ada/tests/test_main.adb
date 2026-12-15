@@ -293,6 +293,8 @@ procedure Test_Main is
       procedure Replay_Long is new Modal_Replay_Tests (Long_Float);
       procedure Piecewise_Float is new Piecewise_Tests (Float);
       procedure Piecewise_Long is new Piecewise_Tests (Long_Float);
+      procedure Pulse_Float is new Pulse_Spectrum_Tests (Float);
+      procedure Pulse_Long is new Pulse_Spectrum_Tests (Long_Float);
       procedure Newmark_Float is new Newmark_Tests (Float);
       procedure Newmark_Long is new Newmark_Tests (Long_Float);
       procedure Support_Float is new Newmark_Support_Tests (Float);
@@ -306,6 +308,8 @@ procedure Test_Main is
       Replay_Long;
       Piecewise_Float;
       Piecewise_Long;
+      Pulse_Float;
+      Pulse_Long;
       Newmark_Float;
       Newmark_Long;
       Support_Float;
