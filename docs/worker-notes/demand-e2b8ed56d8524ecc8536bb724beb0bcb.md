@@ -15,3 +15,4 @@ Python wheel replay passed 19 tests. Perl syntax, POD, critic and formatting che
 Full Perl suite passed 874 assertions, standalone archive passed, and Excel passed 13 tests. MATLAB static checks passed and Octave tests are now running at the location near the prior reported timeout.
 Octave passed 9 of 9 tests in 14 seconds; prior timeout did not recur. XLL cross-build and static analysis passed; awaiting Wine harness and final gate result.
 Wine failed creating its runtime directory under read-only /run/user/1000. Retrying the complete unchanged gate with XDG_RUNTIME_DIR in a private writable temporary directory, alongside the earlier cache overrides.
+Final gate attempt is running with writable cache and runtime directories; source, tests, fixtures and gate remain unchanged.
