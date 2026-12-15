@@ -612,21 +612,22 @@ if [ -f excel/tools/addin.mjs ] && command -v tsc >/dev/null 2>&1; then node exc
 export RICEMATH_ADA_OBJ="$PWD/target/ada"
 mkdir -p "$RICEMATH_ADA_OBJ/lib" "$RICEMATH_ADA_OBJ/libdir" "$RICEMATH_ADA_OBJ/tests"
 step "Ada: build with warnings as errors"
-if command -v gprbuild >/dev/null 2>&1; then (cd ada && gprbuild -P ricemath_dynamics.gpr -q); else echo "SKIPPED: gprbuild"; fi
+if command -v gprbuild >/dev/null 2>&1; then (cd ada && gprbuild -P ricemath_dynamics.gpr $J -q); else echo "SKIPPED: gprbuild"; fi
 
 step "Ada: gnatformat --check"
-if command -v gnatformat >/dev/null 2>&1; then (cd ada && gnatformat --check -P ricemath_dynamics.gpr); else echo "SKIPPED: gnatformat"; fi
+if command -v gnatformat >/dev/null 2>&1 && command -v gprbuild >/dev/null 2>&1; then (cd ada && gnatformat --check -P ricemath_dynamics.gpr); else echo "SKIPPED: gnatformat"; fi
 
 step "Ada: gnatcheck"
-if command -v gnatcheck >/dev/null 2>&1; then (cd ada && gnatcheck -P ricemath_dynamics.gpr -rules -from=gnatcheck.rules); else echo "SKIPPED: gnatcheck"; fi
+if command -v gnatcheck >/dev/null 2>&1 && command -v gprbuild >/dev/null 2>&1; then (cd ada && gnatcheck -P ricemath_dynamics.gpr -rules -from=gnatcheck.rules); else echo "SKIPPED: gnatcheck"; fi
 
 step "Ada: gnatprove level 2, silver"
-if command -v gnatprove >/dev/null 2>&1 && command -v gprbuild >/dev/null 2>&1; then (cd ada && gnatprove -P ricemath_dynamics.gpr --level=2 --mode=silver --warnings=error); else echo "SKIPPED: gnatprove"; fi
+if command -v gnatprove >/dev/null 2>&1 && command -v gprbuild >/dev/null 2>&1; then (cd ada && gnatprove -P ricemath_dynamics.gpr $J --level=2 --mode=silver --warnings=error); else echo "SKIPPED: gnatprove"; fi
 
 step "Ada: AUnit tests"
-if command -v gprbuild >/dev/null 2>&1 && gprbuild -P ada/tests/ricemath_dynamics_tests.gpr -q -c -u 2>/dev/null; then
-  (cd ada && gprbuild -P tests/ricemath_dynamics_tests.gpr -q && "$RICEMATH_ADA_OBJ/tests/test_main" | tee "$RICEMATH_ADA_OBJ/tests/out.txt" && ! grep -q 'Failed Assertions: [1-9]\|Unexpected Errors: [1-9]' "$RICEMATH_ADA_OBJ/tests/out.txt")
+if command -v gprbuild >/dev/null 2>&1 && gprbuild -P ada/tests/ricemath_dynamics_tests.gpr $J -q -c -u 2>/dev/null; then
+  (cd ada && gprbuild -P tests/ricemath_dynamics_tests.gpr $J -q && "$RICEMATH_ADA_OBJ/tests/test_main" | tee "$RICEMATH_ADA_OBJ/tests/out.txt" && ! grep -q 'Failed Assertions: [1-9]\|Unexpected Errors: [1-9]' "$RICEMATH_ADA_OBJ/tests/out.txt")
 else echo "SKIPPED: gprbuild or AUnit"; fi
+
 step "XLL: capi static library (windows-gnu)"
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu
