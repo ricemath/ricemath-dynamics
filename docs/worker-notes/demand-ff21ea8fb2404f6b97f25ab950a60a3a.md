@@ -6,3 +6,4 @@ I will run focused Ada validation and the declared project gate before finishing
 The existing port is complete; repeated assertion and replay wrappers account for much of the excess. I will consolidate them while retaining all test cases.
 Consolidated scalar replay adapters and invalid-name assertions. The first focused build rejected an unconstrained result record; I replaced it with a fixed-capacity aggregate.
 Matrix validation now uses one shared runner for the existing invalid-input cases; focused rebuild is in progress.
+The first refactors removed about 100 lines after formatting. More consolidation is needed; I will shorten matrix access and reuse replay conversion helpers next.
