@@ -152,6 +152,12 @@ procedure Test_Main is
       Assert (Route_O (1.0, 1.0, 1.0, 16.0, 1.0E-16), "route O");
       Assert (not Route_O (2.0, 1.0, 1.0, 16.0, 1.0E-16), "route O fails");
       Assert (Route_X (1.0, 1.0, 1.0, 1.0, 16.0, 1.0E-16), "route X");
+      Assert (Route_O (Number ("inf"), Number ("inf"), 1.0, 1.0, 1.0),
+              "route O uses the Rust greater-than rejection");
+      Assert (Route_X (Number ("inf"), Number ("inf"), Number ("inf"),
+                       1.0, 1.0, 1.0), "route X infinity");
+      Assert (not Route_O (Number ("nan"), 0.0, 1.0, 1.0, 1.0), "reject NaN");
+      Assert (not Route_X (4.0, 1.0, 1.0, 1.0, 1.0, 1.0), "route X fails");
    end Test_Numbers;
 
    procedure Test_Bad_Row (T : in out Fixture) is
@@ -169,9 +175,10 @@ procedure Test_Main is
       Ada.Text_IO.Put_Line (F, "3");
       Ada.Text_IO.Close (F);
       declare
-         T1 : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
+         T1 : Fixture_Reader.Table;
          pragma Unreferenced (T1);
       begin
+         T1 := Fixture_Reader.Read (Path);
          Assert (False, "bad row must raise");
       exception
          when E : Fixture_Reader.Bad_Row =>
@@ -196,9 +203,10 @@ procedure Test_Main is
       Ada.Text_IO.Close (F);
       for I in 1 .. 2 loop
          declare
-            Data : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
+            Data : Fixture_Reader.Table;
             pragma Unreferenced (Data);
          begin
+            Data := Fixture_Reader.Read (Path);
             Assert (False, "bad row must raise");
          exception
             when Fixture_Reader.Bad_Row =>
