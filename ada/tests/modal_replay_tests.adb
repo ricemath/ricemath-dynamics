@@ -173,7 +173,8 @@ procedure Modal_Replay_Tests is
               A (4 + K + K * K .. 3 + 2 * K + K * K);
             Load   : constant Vector :=
               A (4 + 2 * K + K * K .. 3 + 3 * K + K * K - Cut_L);
-            Output : Pair_Array (0 .. N - Cut_O) := [others => [1.0, 1.0]];
+            Output : Pair_Array (1 .. (1 - Cut_O) * (N + 1)) :=
+              [others => [1.0, 1.0]];
             S      : Status;
             Index  : constant Natural := Natural'Value (To_String (R (6)));
             Y      : Real := Zero;
@@ -185,9 +186,9 @@ procedure Modal_Replay_Tests is
                S := Modal_Ground_Frf (E, Phi, N, Gamma, A (2), A (3), Output);
             end if;
             if S.Ok then
-               Y := Output (Index / 2) (Index mod 2 + 1);
+               Y := Output (1 + Index / 2) (Index mod 2 + 1);
                Assert
-                 (Cut_O = 1 or else Output (N) = [1.0, 1.0], "tail kept");
+                 (Cut_O = 1 or else Output (N + 1) = [1.0, 1.0], "tail kept");
             else
                for P of Output loop
                   Assert (P = [1.0, 1.0], "error leaves out");
