@@ -6,7 +6,16 @@ An engineer who checks a building for an earthquake uses it. So does a person wh
 Example: a tank on a tower has a natural period of 0.5 seconds and 5 percent damping. You give it a record of an earthquake. The library gives you the largest sideways movement of the tank.
 The library only does the calculation. It does not read files and it does not draw graphs. It has no design code rules in it.
 ## Install
-The Perl module is in this repository. It is not on CPAN. Build it from a checkout.
+Install the C library from the [release page](https://github.com/ricemath/ricemath-dynamics/releases),
+or install it on your system. Set `RICEMATH_DYNAMICS_LIB` to its path when it is not in a system
+library directory.
+
+Install the Perl module from [MetaCPAN](https://metacpan.org/pod/Math::RiceMath::Dynamics):
+
+```sh
+cpanm Math::RiceMath::Dynamics
+```
+
 - Perl 5.20 or newer.
 - Linux or macOS (a platform with shared libraries). Cargo builds the C library.
 - The module needs `FFI::Platypus` 2.00 or newer. The tests need `Test2::V0`.

@@ -11,8 +11,104 @@ use crate::modal::cqc_correlation;
 /// The largest chunk, in lanes. A chunk lives on the stack; nothing is allocated.
 pub(crate) const LANES: usize = 64;
 
+#[cfg(all(feature = "simd", target_arch = "x86_64"))]
+mod fast {
+    use super::LANES;
+    use crate::float::Float;
+    use crate::simd::x86_64 as avx;
+    use core::sync::atomic::Ordering;
+
+    pub(super) fn in_use() -> bool {
+        !crate::batch::FORCE_SCALAR_KERNEL.load(Ordering::Relaxed) && avx::available()
+    }
+
+    /// Results of the vector part of a chunk: lanes `0..done` are in `r`.
+    pub(super) struct Done {
+        pub(super) r: [f64; LANES],
+        pub(super) done: usize,
+    }
+
+    fn widen<T: Float>(x: &[T]) -> [f64; LANES] {
+        let mut a = [0.0; LANES];
+        for (d, s) in a.iter_mut().zip(x) {
+            *d = s.to_f64();
+        }
+        a
+    }
+
+    pub(super) fn rayleigh<T: Float>(a0: &[T], a1: &[T], w: &[T]) -> Done {
+        let mut r = [0.0; LANES];
+        if !in_use() {
+            return Done { r, done: 0 };
+        }
+        let (x, y, z) = (widen(a0), widen(a1), widen(w));
+        let done = if size_of::<T>() == 8 {
+            avx::rayleigh_f64(&x, &y, &z, &mut r)
+        } else {
+            avx::rayleigh_f32(&x, &y, &z, &mut r)
+        };
+        Done {
+            r,
+            done: done.min(a0.len()),
+        }
+    }
+
+    pub(super) fn cqc<T: Float>(b: &[T], z: &[T]) -> Done {
+        let mut r = [0.0; LANES];
+        if !in_use() {
+            return Done { r, done: 0 };
+        }
+        let (x, y) = (widen(b), widen(z));
+        let done = if size_of::<T>() == 8 {
+            avx::cqc_f64(&x, &y, &mut r)
+        } else {
+            avx::cqc_f32(&x, &y, &mut r)
+        };
+        Done {
+            r,
+            done: done.min(b.len()),
+        }
+    }
+}
+
+#[cfg(not(all(feature = "simd", target_arch = "x86_64")))]
+mod fast {
+    use super::LANES;
+    use crate::float::Float;
+
+    pub(super) fn in_use() -> bool {
+        false
+    }
+
+    pub(super) struct Done {
+        pub(super) r: [f64; LANES],
+        pub(super) done: usize,
+    }
+
+    pub(super) fn rayleigh<T: Float>(_: &[T], _: &[T], _: &[T]) -> Done {
+        Done {
+            r: [0.0; LANES],
+            done: 0,
+        }
+    }
+
+    pub(super) fn cqc<T: Float>(_: &[T], _: &[T]) -> Done {
+        Done {
+            r: [0.0; LANES],
+            done: 0,
+        }
+    }
+}
+
 /// The name of the kernel in use.
-pub(crate) const NAME: &str = "scalar";
+pub(crate) fn name() -> &'static str {
+    if fast::in_use() { "avx2" } else { "scalar" }
+}
+
+/// A lane of the vector part is used when its inputs pass the checks of the scalar function.
+fn valid<T: Float>(x: T) -> bool {
+    x.is_finite()
+}
 
 /// Stores `r` in `slot` (NaN on error) and keeps the first error with its lane index.
 fn store<T: Float>(
@@ -41,8 +137,14 @@ pub(crate) fn rayleigh_ratio_chunk<T: Float>(
     base: usize,
     first: &mut Option<(usize, Error<T>)>,
 ) {
+    let fast = fast::rayleigh(a0, a1, omega);
     for (i, (((s, &x), &y), &w)) in out.iter_mut().zip(a0).zip(a1).zip(omega).enumerate() {
-        store(s, rayleigh_ratio(x, y, w), base + i, first);
+        match fast.r.get(i) {
+            Some(&v) if i < fast.done && valid(x) && valid(y) && valid(w) && w > T::ZERO => {
+                *s = T::from_f64(v);
+            }
+            _ => store(s, rayleigh_ratio(x, y, w), base + i, first),
+        }
     }
 }
 
@@ -54,7 +156,20 @@ pub(crate) fn cqc_correlation_chunk<T: Float>(
     base: usize,
     first: &mut Option<(usize, Error<T>)>,
 ) {
+    let fast = fast::cqc(beta, zeta);
     for (i, ((s, &b), &z)) in out.iter_mut().zip(beta).zip(zeta).enumerate() {
-        store(s, cqc_correlation(b, z), base + i, first);
+        match fast.r.get(i) {
+            Some(&v)
+                if i < fast.done
+                    && valid(b)
+                    && valid(z)
+                    && b > T::ZERO
+                    && z > T::ZERO
+                    && valid(T::from_f64(v)) =>
+            {
+                *s = T::from_f64(v);
+            }
+            _ => store(s, cqc_correlation(b, z), base + i, first),
+        }
     }
 }
