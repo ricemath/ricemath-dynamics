@@ -56,7 +56,6 @@ for (const z of [0.05, 0.1]) {
             : [Object.values(r as Record<string, number>)];
       const actual: unknown = Reflect.apply(x[name], x, args);
       assert.deepEqual(actual, expected, name);
-
     }
   });
 }

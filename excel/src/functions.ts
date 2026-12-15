@@ -437,9 +437,12 @@ export function modalTimeHistory(
   ag: Range,
 ): Range {
   const f = engine().f64;
-  const w = omega2.flat(), p = phi.flat(), g = gamma.flat();
-  return column(call(() => f.modalTimeHistory(zeta, dt, whole(n, "n"), whole(dof, "dof"), w, p, g, ag.flat())));
-
+  const w = omega2.flat(),
+    p = phi.flat(),
+    g = gamma.flat();
+  return column(
+    call(() => f.modalTimeHistory(zeta, dt, whole(n, "n"), whole(dof, "dof"), w, p, g, ag.flat())),
+  );
 }
 /** Modal displacement frequency response to a harmonic force.
  * @customfunction MODAL_FORCE_FRF
@@ -552,7 +555,8 @@ export function triangularPulseResponse(omega: number, zeta: number, td: number,
  * @param ag Ground acceleration in length/s2, nonempty finite range read row by row.
  * @returns A column of SD (length), PSV (length/s), PSA (length/s2) per period. */
 export function responseSpectrum(dt: number, zeta: number, periods: Range, ag: Range): Range {
-  const f = engine().f64, t = periods.flat();
+  const f = engine().f64,
+    t = periods.flat();
   return column(call(() => f.responseSpectrum(dt, zeta, t.length, t, ag.flat())));
 }
 /** Relative velocity and total acceleration response spectrum.
@@ -563,7 +567,8 @@ export function responseSpectrum(dt: number, zeta: number, periods: Range, ag: R
  * @param ag Ground acceleration in length/s2, nonempty finite range read row by row.
  * @returns A column of SV (length/s), SA (length/s2) per period. */
 export function responseSpectrumTotal(dt: number, zeta: number, periods: Range, ag: Range): Range {
-  const f = engine().f64, t = periods.flat();
+  const f = engine().f64,
+    t = periods.flat();
   return column(call(() => f.responseSpectrumTotal(dt, zeta, t.length, t, ag.flat())));
 }
 /** Peak displacement divided by yield displacement.
@@ -625,6 +630,9 @@ export function constantDuctilitySpectrum(
   periods: Range,
   ag: Range,
 ): Range {
-  const f = engine().f64, t = periods.flat();
-  return column(call(() => f.constantDuctilitySpectrum(dt, zeta, mu, hardening, t.length, t, ag.flat())));
+  const f = engine().f64,
+    t = periods.flat();
+  return column(
+    call(() => f.constantDuctilitySpectrum(dt, zeta, mu, hardening, t.length, t, ag.flat())),
+  );
 }

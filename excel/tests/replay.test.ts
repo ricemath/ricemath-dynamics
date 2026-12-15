@@ -141,7 +141,10 @@ await test("every f64 wrapper member has exactly one custom function", async () 
   const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
   const ids = [...source.matchAll(/@customfunction (\w+)/gu)].map((m) => m[1]);
   for (const name of names) {
-    const aliases: Record<string, string> = { free_response: "FREE", central_difference: "CENTRAL" };
+    const aliases: Record<string, string> = {
+      free_response: "FREE",
+      central_difference: "CENTRAL",
+    };
     const id = aliases[name] ?? name.toUpperCase();
     assert.equal(ids.filter((v) => v === id).length, 1, name);
   }
