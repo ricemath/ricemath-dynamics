@@ -1,0 +1,3 @@
+DYN-MATLAB-3: fix ruff E501 in gen_mex.py (lint-only, generated text unchanged)
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
