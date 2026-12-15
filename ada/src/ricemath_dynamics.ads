@@ -8,7 +8,7 @@ with Interfaces;
 generic
    type Real is digits <>;
 package Ricemath_Dynamics with
-    SPARK_Mode => Off  --  float formatting of the error text
+    SPARK_Mode => Off  --  float arithmetic and error text formatting
 is
 
    Version : constant String := "0.1.1";

@@ -8,7 +8,9 @@ with Ada.Strings.Unbounded;
 --  A row with another field count raises Bad_Row, and the message names
 --  the file and the line.
 
-package Fixture_Reader is
+package Fixture_Reader
+  with SPARK_Mode => Off  --  IEEE nonfinite values in fixture tests
+is
 
    use Ada.Strings.Unbounded;
 

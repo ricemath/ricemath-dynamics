@@ -5,7 +5,7 @@ with Ada.Text_IO;
 with Ricemath_Dynamics_Counts;
 
 package body Ricemath_Dynamics
-  with SPARK_Mode => Off  --  float formatting of the error text
+  with SPARK_Mode => Off  --  float arithmetic and error text formatting
 is
 
    function From_F64 (V : Long_Float) return Real

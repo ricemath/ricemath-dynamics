@@ -4,7 +4,9 @@ with Ada.Text_IO;
 with Ada.Unchecked_Conversion;
 with Interfaces;
 
-package body Fixture_Reader is
+package body Fixture_Reader
+  with SPARK_Mode => Off  --  IEEE nonfinite values in fixture tests
+is
 
    Tab : constant Character := Character'Val (9);
 

@@ -2,7 +2,9 @@ pragma Ada_2022;
 
 with Ada.Unchecked_Conversion;
 
-package body Fixture_Replay is
+package body Fixture_Replay
+  with SPARK_Mode => Off  --  IEEE nonfinite values in fixture tests
+is
 
    use type Interfaces.Unsigned_64;
    use type Interfaces.Unsigned_32;

@@ -5,9 +5,12 @@ with Interfaces;
 --  The comparison rules of tests/common (replay), as functions (test code).
 --  Route O: |y - o| <= k * eps * scale and y is not a NaN.
 --  Route X: |y - x| <= k * eps * scale + |x - o|.
+--  Bounds use Rust greater-than rejection, including nonfinite differences.
 --  A libm port is compared by its bits.
 
-package Fixture_Replay is
+package Fixture_Replay
+  with SPARK_Mode => Off  --  IEEE nonfinite values in fixture tests
+is
 
    function Bits (X : Long_Float) return Interfaces.Unsigned_64;
 
