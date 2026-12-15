@@ -12,7 +12,7 @@ The XLL is for 64-bit Excel for Windows only. It is not signed and it is not pub
 
 ## Functions
 
-Each function returns a number, or a column or row block of numbers. A range argument is read row by row. Units must be consistent (for example kg, m, s, N). Matrix inputs have n*n values in row order; mode j has component i at phi[j*n+i]. Mass-normalized phi has units mass^-1/2 and its participation factor gamma has units mass^1/2. Scalars such as n, cycles, dof and periods_len are counts or indices, with no physical units.
+Each function returns a number, or a column or row block of numbers. A range argument is read row by row. Units must be consistent (for example kg, m, s, N). Matrix inputs have n*n values in row order; mode j has component i at phi[j*n+i]. For mass-normalized modes, phi has units mass^-1/2 and the corresponding participation factor gamma has units mass^1/2. Scalars such as n, cycles, dof and periods_len are counts or indices, with no physical units.
 
 | Excel name | Arguments | Units | C function |
 |---|---|---|---|
@@ -55,7 +55,7 @@ Each function returns a number, or a column or row block of numbers. A range arg
 | `DYNAMICS.YIELD_STRENGTH_FOR_DUCTILITY` | `omega,zeta,mu,hardening,dt,ag` | omega rad/time; zeta, mu and hardening dimensionless; dt time; ag length/time^2; returns yield force per mass. | `rm_dynamics_yield_strength_for_ductility` |
 | `DYNAMICS.CONSTANT_DUCTILITY_SPECTRUM` | `dt,zeta,mu,hardening,periods_len,periods,ag` | dt and periods time; zeta, mu and hardening dimensionless; periods_len integer count; ag length/time^2; returns yield force/mass, yield displacement and strength reduction ratio. | `rm_dynamics_constant_ductility_spectrum` |
 
-Outputs spill as a row, except CENTRAL, which spills as a column. Histories flatten each sample in time order: [u,v,a], or [u,v,a,fs] for NEWMARK_BILINEAR. NEWMARK_MDOF uses [u,v,a] for each DOF within each sample. MODES returns omega2 followed by phi in mode order; complex results use [real,imaginary] per DOF. The C API document describes the other output layouts.
+Outputs spill as a row, except CENTRAL, which spills as a column. Histories flatten each sample in time order: [u,v,a], or [u,v,a,fs] for NEWMARK_BILINEAR. NEWMARK_MDOF returns all n displacements, then all n velocities, then all n accelerations within each sample. MODES returns omega2 followed by phi in mode order; complex results use [real,imaginary] per DOF. The C API document describes the other output layouts.
 
 Enum numbers used by the XLL: the result types are `xltypeNum` 1, `xltypeStr` 2, `xltypeBool` 4, `xltypeErr` 16, `xltypeMulti` 64 and `xltypeInt` 2048. The error codes are `xlerrValue` 15 and `xlerrNum` 36. An integer argument must be a whole number; a value above 2^53 gives `#NUM!`.
 
