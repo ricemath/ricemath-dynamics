@@ -14,3 +14,4 @@ Go race tests, benchmarks, cross builds and isolated module tests passed. The ga
 WebAssembly replay passed all 7,486 rows with equal native bits and documentation examples passed. The earlier timeout stage completed; Python checks are next.
 Python native extension formatting, linting and release build passed; Python tests are progressing without a reported failure.
 Python tests passed: 146 tests in 46.29 seconds. The gate is building and testing the local wheel; no upload or publishing command was run.
+Installed-wheel tests passed (19); the gate reached Perl syntax, POD and lint checks after all 146 main Python tests passed.
