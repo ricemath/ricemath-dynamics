@@ -74,10 +74,12 @@ like(
 );
 my $publish_if = qr/^\s*if:\s*github[.]event_name\s*==\s*'push'/xm;
 like( $workflow, $publish_if, 'publish requires a push event' );
-like( $workflow, qr/startsWith\(github[.]ref,\s*'refs\/tags\/v'\)/x,
-    'publish accepts v tags' );
-like( $workflow, qr/startsWith\(github[.]ref,\s*'refs\/tags\/perl-v'\)/x,
-    'publish accepts perl-v tags' );
+like( $workflow, qr/startsWith\(github[.]ref,\s*'refs\/tags\/v'\)/x, 'publish accepts v tags' );
+like(
+    $workflow,
+    qr/startsWith\(github[.]ref,\s*'refs\/tags\/perl-v'\)/x,
+    'publish accepts perl-v tags'
+);
 like( $workflow, qr/^\s*run:\s*cpan-upload\b/xm, 'tag publish uploads with cpan-upload' );
 
 done_testing;
