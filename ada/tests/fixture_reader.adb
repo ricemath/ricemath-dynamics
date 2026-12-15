@@ -1,10 +1,18 @@
 pragma Ada_2022;
 
 with Ada.Text_IO;
+with Ada.Unchecked_Conversion;
+with Interfaces;
 
 package body Fixture_Reader is
 
    Tab : constant Character := Character'Val (9);
+
+   function From_Bits is new
+     Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
+
+   Infinity : constant Long_Float := From_Bits (16#7FF0_0000_0000_0000#);
+   Not_A_Number : constant Long_Float := From_Bits (16#7FF8_0000_0000_0000#);
 
    function Split (Line : String; Sep : Character) return Row is
       Result : Row;
@@ -67,14 +75,13 @@ package body Fixture_Reader is
    end Column;
 
    function Number (Field : String; Where : String := "") return Long_Float is
-      Zero : constant Long_Float := 0.0;
    begin
       if Field = "-" or else Field = "nan" or else Field = "NaN" then
-         return Zero / Zero;
+         return Not_A_Number;
       elsif Field = "inf" or else Field = "+inf" then
-         return Long_Float'Last * 2.0;
+         return Infinity;
       elsif Field = "-inf" then
-         return -Long_Float'Last * 2.0;
+         return -Infinity;
       end if;
       return Long_Float'Value (Field);
    exception
