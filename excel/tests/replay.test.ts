@@ -21,7 +21,7 @@ const sq = (n: number): number => (Number.isInteger(n) && n > 0 ? n * n : 0);
 const vec = (n: number): number => (Number.isInteger(n) && n > 0 ? n : 0);
 
 /** Each bound custom function over the flat call arguments of the results file. */
-const BOUND: Readonly<Record<string, (a: readonly number[]) => Value>> = {
+const BOUND: Record<string, (a: readonly number[]) => Value> = {
   free_response: (a) => x.free(at(a, 0), at(a, 1), at(a, 2), at(a, 3), at(a, 4)),
   central_difference: (a) => x.central(at(a, 0), at(a, 1), at(a, 2), at(a, 3), at(a, 4), rng(a, 5)),
   rayleigh_coefficients: (a) => x.rayleighCoefficients(at(a, 0), at(a, 1), at(a, 2), at(a, 3)),
@@ -89,6 +89,65 @@ const BOUND: Readonly<Record<string, (a: readonly number[]) => Value>> = {
     return x.inputEnergySpectrum(at(a, 0), at(a, 1), rng(a, 3, vec(c)), rng(a, 3 + vec(c)));
   },
 };
+// Shapes: scalar prefix, then 0 = n values, -1 = n*n, -2 = the remaining values.
+const EXTRA: Record<string, number[]> = {
+  participation: [1, -1, 0, 0],
+  srss: [0, -2],
+  cqc_correlation: [2],
+  cqc: [1, 0, 0],
+  modal_time_history: [4, 0, -1, 0, -2],
+  modal_force_frf: [3, 0, -1, 0],
+  modal_ground_frf: [3, 0, -1, 0],
+  step_response: [3],
+  rectangular_pulse_response: [4],
+  ramp_step_response: [4],
+  half_sine_pulse_response: [4],
+  triangular_pulse_response: [4],
+  response_spectrum: [2, 0, -2],
+  response_spectrum_total: [2, 0, -2],
+  ductility_demand: [5, -2],
+  yield_strength_for_ductility: [5, -2],
+  constant_ductility_spectrum: [4, 0, -2],
+};
+for (const [name, shape] of Object.entries(EXTRA)) {
+  const member = name.replace(/_([a-z])/gu, (_m, c: string): string => c.toUpperCase());
+  BOUND[name] = (a): Value => {
+    const prefix = shape[0] ?? 0;
+    const counted = name === "cqc" || name.includes("spectrum");
+    const n = counted ? at(a, prefix) : at(a, name === "participation" ? 0 : 2);
+    let offset = prefix + (counted ? 1 : 0);
+    const args: (number | number[][])[] = a.slice(0, prefix);
+    for (const size of shape.slice(1)) {
+      const len = size === -2 ? a.length - offset : size === -1 ? sq(n) : vec(n);
+      args.push(rng(a, offset, len));
+      offset += len;
+    }
+    return Reflect.apply(x[member as keyof typeof x], x, args) as Value;
+  };
+}
+function requireBindings(names: readonly string[], bound: typeof BOUND): void {
+  for (const name of names) assert.ok(bound[name], `missing custom function for ${name}`);
+}
+await test("missing wrapper binding fails and names the member", () => {
+  assert.throws(() => {
+    requireBindings(["srss"], {});
+  }, /srss/u);
+});
+await test("every f64 wrapper member has exactly one custom function", async () => {
+  const names = await engineLoaded();
+  requireBindings(names, BOUND);
+  const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
+  const ids = [...source.matchAll(/@customfunction (\w+)/gu)].map((m) => m[1]);
+  for (const name of names) {
+    const aliases: Record<string, string> = {
+      free_response: "FREE",
+      central_difference: "CENTRAL",
+    };
+    const id = aliases[name] ?? name.toUpperCase();
+    assert.equal(ids.filter((v) => v === id).length, 1, name);
+  }
+  assert.equal(ids.length, names.length);
+});
 
 /** The Excel error that a C status gives (the mapping of `call`). */
 function excelError(status: number): string {
@@ -105,6 +164,15 @@ async function engineLoaded(): Promise<readonly string[]> {
   assert.ok(path !== undefined && path !== "", "RICEMATH_DYNAMICS_WASM is not set");
   const module = await load(await readFile(path));
   setEngine(module);
+  const members = module.functionNames.map((name) =>
+    name.replace(/_([a-z])/gu, (_m, c: string): string => c.toUpperCase()),
+  );
+  assert.deepEqual(
+    Object.keys(module.f64)
+      .filter((name) => name !== "call")
+      .sort(),
+    members.sort(),
+  );
   return module.functionNames;
 }
 
@@ -129,13 +197,12 @@ await test("every result line of a bound function replays with equal bits", asyn
   const tables = new Map<string, Awaited<ReturnType<typeof readTsv>>>();
   let replayed = 0;
   const seen = new Set<string>();
-  const unbound = new Map<string, number>();
+  requireBindings(names, BOUND);
   for (const line of await readResults(path)) {
     const name = names[line.fn] ?? `#${String(line.fn)}`;
     const bound = BOUND[name];
     if (bound === undefined) {
-      unbound.set(name, (unbound.get(name) ?? 0) + 1);
-      continue;
+      assert.fail(`missing custom function for ${name}`);
     }
     const [file = "", row = ""] = line.label.split(":");
     if (!tables.has(file) && file !== "work_len") {
@@ -157,9 +224,9 @@ await test("every result line of a bound function replays with equal bits", asyn
     seen.add(name);
     replayed += 1;
   }
-  console.log(`replayed ${String(replayed)} lines; not bound yet:`, Object.fromEntries(unbound));
+  console.log(`replayed ${String(replayed)} f64 lines`);
   assert.deepEqual([...seen].sort(), Object.keys(BOUND).sort(), "every binding must replay");
-  assert.equal(replayed, 2756, "bound f64 result line count");
+  assert.equal(replayed, 3743, "bound f64 result line count");
 });
 
 await test("integer arguments reject invalid values through the Excel error factory", async () => {
@@ -172,6 +239,10 @@ await test("integer arguments reject invalid values through the Excel error fact
   try {
     for (const n of [-1, 0.5, NaN, Infinity, 16777217, 2 ** 53]) {
       const invocations: (() => Value)[] = [
+        (): Value => x.participation(n, [], [], []),
+        (): Value => x.modalTimeHistory(0, 1, 1, n, [[4]], [[1]], [[1]], [[0]]),
+        (): Value => x.modalForceFrf(0, 1, n, [], [], []),
+        (): Value => x.modalGroundFrf(0, 1, n, [], [], []),
         (): Value => x.zetaFromDecay(2, 1, n),
         (): Value => x.modesWorkLen(n),
         (): Value => x.newmarkMdofWorkLen(n),
