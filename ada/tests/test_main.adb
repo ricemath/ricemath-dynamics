@@ -16,6 +16,7 @@ with Fixture_Replay;
 with Ricemath_Dynamics;
 with Dynamics_Tests;
 with Modal_Tests;
+with Modal_Replay_Tests;
 with Newmark_Tests;
 with Piecewise_Tests;
 with Newmark_Support_Tests;
@@ -287,6 +288,8 @@ procedure Test_Main is
       procedure Run_Long is new Dynamics_Tests (Long_Float);
       procedure Modal_Float is new Modal_Tests (Float);
       procedure Modal_Long is new Modal_Tests (Long_Float);
+      procedure Replay_Float is new Modal_Replay_Tests (Float);
+      procedure Replay_Long is new Modal_Replay_Tests (Long_Float);
       procedure Piecewise_Float is new Piecewise_Tests (Float);
       procedure Piecewise_Long is new Piecewise_Tests (Long_Float);
       procedure Newmark_Float is new Newmark_Tests (Float);
@@ -298,6 +301,8 @@ procedure Test_Main is
       Run_Long;
       Modal_Float;
       Modal_Long;
+      Replay_Float;
+      Replay_Long;
       Piecewise_Float;
       Piecewise_Long;
       Newmark_Float;
