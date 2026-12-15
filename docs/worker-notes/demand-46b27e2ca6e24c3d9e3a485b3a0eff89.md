@@ -7,3 +7,4 @@ Started the full gate. The Wine step uses checkout-length runtime and temporary 
 Regression tests first reproduced the overlong socket path in both checkout cases. Added a procfs cwd alias for Wine runtime paths and wired the test into the gate.
 Both socket regression cases now pass in under one second total. The running full gate has passed initial lint checks and Rust tests; next verify Wine and final gate output.
 POD and Perl documentation tests passed (180 assertions). Full gate stopped at staticcheck writing its default cache outside the writable workspace; rerun with workspace-local cache directories.
+Direct Wine validation now gets past the long socket path but cannot create its server lock under read-only /run/user/1000. The full gate is rerunning with workspace-local Go caches.
