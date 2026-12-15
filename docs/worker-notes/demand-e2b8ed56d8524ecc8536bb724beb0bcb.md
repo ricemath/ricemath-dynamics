@@ -13,3 +13,4 @@ Writable temporary cache resolved the staticcheck failure; Go linting reports ze
 Go race tests, benchmarks, cross builds and isolated module tests passed. The gate reached WebAssembly fixture replay, the stage shown in the earlier timeout report.
 WebAssembly replay passed all 7,486 rows with equal native bits and documentation examples passed. The earlier timeout stage completed; Python checks are next.
 Python native extension formatting, linting and release build passed; Python tests are progressing without a reported failure.
+Python tests passed: 146 tests in 46.29 seconds. The gate is building and testing the local wheel; no upload or publishing command was run.
