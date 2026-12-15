@@ -19,3 +19,4 @@ Perl syntax, POD, perlcritic and perltidy passed. The full Perl test suite is no
 Full Perl suite passed (874 tests), and standalone CPAN tarball smoke tests passed (31 tests). Gate continues through Excel and remaining bindings.
 Excel type, lint, formatting and all 13 Node binding tests passed; MATLAB generation, style and lint checks passed, with Octave tests running.
 MATLAB/Octave passed all nine tests; XLL cross build passed and final lint checks are running.
+Gate reached the final Wine harness and stopped because /run/user/1000/wine is read-only. All prior checks passed. Preparing temporary Wine runtime paths without changing the gate.
