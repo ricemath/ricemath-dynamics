@@ -609,6 +609,7 @@ else fail "node or target/wasm missing"; fi
 step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ] && command -v tsc >/dev/null 2>&1; then node excel/tools/addin.mjs build target/excel/dist; else echo "SKIPPED: excel/tools/addin.mjs or tsc missing"; fi
 
+<<<<<<< HEAD
 export RICEMATH_ADA_OBJ="$PWD/target/ada"
 mkdir -p "$RICEMATH_ADA_OBJ/lib" "$RICEMATH_ADA_OBJ/libdir" "$RICEMATH_ADA_OBJ/tests"
 step "Ada: build with warnings as errors"
@@ -627,5 +628,41 @@ step "Ada: AUnit tests"
 if command -v gprbuild >/dev/null 2>&1 && gprbuild -P ada/tests/ricemath_dynamics_tests.gpr -q -c -u 2>/dev/null; then
   (cd ada && gprbuild -P tests/ricemath_dynamics_tests.gpr -q && "$RICEMATH_ADA_OBJ/tests/test_main" | tee "$RICEMATH_ADA_OBJ/tests/out.txt" && ! grep -q 'Failed Assertions: [1-9]\|Unexpected Errors: [1-9]' "$RICEMATH_ADA_OBJ/tests/out.txt")
 else echo "SKIPPED: gprbuild or AUnit"; fi
+=======
+step "XLL: capi static library (windows-gnu)"
+XLL_CC=x86_64-w64-mingw32-gcc
+XLL_TARGET=x86_64-pc-windows-gnu
+xll_require() { require_tool "$XLL_CC"; require_target "$XLL_TARGET"; }
+xll_require
+cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-dynamics-capi
+
+step "XLL: cross build with -Werror"
+xll_require
+mkdir -p target/xll
+XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
+NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-dynamics-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p')
+NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
+XLL_LIB="target/$XLL_TARGET/release/libricemath_dynamics_capi.a"
+$XLL_CC $XLL_FLAGS -shared -static-libgcc excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_dynamics.xll
+$XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+
+step "XLL: clang-tidy and cppcheck"
+xll_require
+require_tool clang-tidy
+require_tool cppcheck
+XLL_INCLUDE="$(dirname "$($XLL_CC -print-file-name=libkernel32.a)")/../include"
+for file in excel-xll/src/xll.c excel-xll/tests/harness.c; do
+  clang-tidy --config-file=excel-xll/.clang-tidy --quiet "$file" -- --target=x86_64-w64-mingw32 -std=c11 -isystem "$XLL_INCLUDE" -Icapi/include -Iexcel-xll/src
+  cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src "$file"
+done
+
+step "XLL: UDF harness under wine"
+xll_require
+require_tool wine
+cargo run --offline --locked $J --quiet -p ricemath-dynamics-wasm --example fixture_results > target/xll/fixture_results.tsv
+mkdir -p target/xll/runtime target/xll/tmp
+chmod 700 target/xll/runtime
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" XDG_RUNTIME_DIR="$PWD/target/xll/runtime" TMPDIR="$PWD/target/xll/tmp" wine target/xll/harness.exe target/xll/ricemath_dynamics.xll target/xll/fixture_results.tsv tests/fixtures
+>>>>>>> 93fb8c9d0d63821e209255e5e410ac3855ef7514
 
 printf '\nGATE GREEN\n'
