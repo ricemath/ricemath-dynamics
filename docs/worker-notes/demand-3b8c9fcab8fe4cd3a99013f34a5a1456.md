@@ -30,3 +30,5 @@ The final gate retry is active with writable cache and runtime paths; awaiting t
 The final gate retry is active with writable cache and runtime paths; awaiting the final result.
 The final gate retry is active with writable cache and runtime paths; awaiting the final result.
 The final gate retry is active with writable cache and runtime paths; awaiting the final result.
+Final verification: eight focused Node tests pass; TypeScript, ESLint, Prettier, metadata, manifest and the complete Excel gate/build pass. The full gate exits 1 only at the Wine harness, which still tries to create its server directory in read-only /run/user/1000 despite the runtime override; GATE GREEN was not reached.
+Stopped with metadata/manifest/build regression fixes on disk and NEEDS_INPUT.json requesting the official shared-runtime documentation. Required Microsoft documentation review remains open; no git writes, fixture edits or publication were performed.
