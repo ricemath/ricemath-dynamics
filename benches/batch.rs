@@ -1,17 +1,18 @@
 //! Dependency-free batch timings and checks of the published benchmark table.
 
 use core::hint::black_box;
+use core::time::Duration;
 use ricemath_dynamics::batch::{batch_kernel, cqc_correlation_batch, rayleigh_ratio_batch};
 use ricemath_dynamics::{Float, cqc_correlation, rayleigh_ratio};
 use std::io::{self, Write};
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 const FUNCTIONS: [&str; 2] = ["rayleigh_ratio_batch", "cqc_correlation_batch"];
 const COUNTS: [usize; 3] = [64, 1_000, 100_000];
 const HEADER: &str = "| Function | Type | Elements | Scalar loop (ns/element) | Scalar batch (ns/element) | SIMD batch (ns/element) |";
 
 #[test]
-fn document_has_all_measurements_and_repeat_command() -> Result<(), Box<dyn std::error::Error>> {
+fn document_has_all_measurements_and_repeat_command() -> Result<(), Box<dyn core::error::Error>> {
     let doc = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/docs/benchmarks.md"))?;
     assert!(doc.lines().any(|line| line == HEADER));
     let rows: Vec<_> = doc.lines().filter(|line| line.starts_with("| `")).collect();
