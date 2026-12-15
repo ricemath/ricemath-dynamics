@@ -1,17 +1,13 @@
-pragma Ada_2022;
 with Ada.Characters.Handling; use Ada.Characters.Handling;
 with Ada.Strings.Unbounded;   use Ada.Strings.Unbounded;
 with AUnit.Assertions;        use AUnit.Assertions;
 with Fixture_Reader;
 with Fixture_Replay;
-with Ricemath_Dynamics;
 with Ada.Numerics.Generic_Elementary_Functions;
 with Ricemath_Dynamics.Free;
 with Ricemath_Dynamics.Damping;
 with Ricemath_Dynamics.Harmonic;
 with Ricemath_Dynamics.Modes;
---  Replay of the fixture rows of damping, harmonic and modes, and ports of
---  the Rust tests of these modules.
 
 procedure Modal_Tests is
    package Core is new Ricemath_Dynamics (Real);

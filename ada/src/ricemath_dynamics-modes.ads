@@ -1,22 +1,17 @@
-pragma Ada_2022;
-
 generic
 package Ricemath_Dynamics.Modes with
     SPARK_Mode => Off  --  float arithmetic and math functions
 is
    type Vector is array (Integer range <>) of Real;
    subtype Status is Ricemath_Dynamics.Status;
-   --  Length of the work array that Modes needs: 3*n*n scalar slots.
-   --  Units: counts. Requires 3*n*n to fit in Natural; no result error.
+   --  3*n*n scalar slots; counts. Requires representable Natural, no error result.
    function Modes_Work_Len (N : Natural) return Natural
    is (3 * N * N);
-   --  Solves K phi = omega2 M phi for symmetric K and positive definite M.
-   --  Method: Cholesky M = L L', reduction to a standard problem, cyclic
-   --  Jacobi (at most 30 sweeps), back substitution. Row-major n by n
-   --  arrays; omega2 in rad**2/time**2, sorted up; phi holds one mode in
-   --  each row with M-orthonormal scaling; the first large entry is positive.
-   --  Errors in order: n (positive, fits), k, m finite, lengths of omega2,
-   --  phi, work, then Not_Positive_Definite (column) and Not_Converged (30).
+   --  K*phi=omega2*M*phi: Cholesky, cyclic Jacobi (30 sweeps), back substitution.
+   --  Row-major arrays; omega2 in rad**2/time**2, sorted; M-orthonormal modes
+   --  in phi rows, first large entry positive. M must be positive definite.
+   --  Errors: valid n, finite k, m, sufficient omega2, phi, work, then
+   --  Not_Positive_Definite (column) or Not_Converged (30), in that order.
    function Modes
      (K, M   : Vector;
       N      : Natural;

@@ -16,3 +16,4 @@ The formatted task code is down to 1254 lines plus shared-core additions. I am f
 Consolidation retains the Rust property tests and both fixture precisions. Redundant supplemental probes and verbose comments were removed; public formulas, units and error rules remain documented.
 The scalar replay conversion exposed unused declarations under warnings-as-errors; those are removed. Final source reductions reuse validation results and simplify the mode sign scan without changing its rule.
 The focused AUnit suite passes after scalar replay and shared-helper changes. The gate has passed Rust, Go and WebAssembly checks and is progressing through Python bindings.
+The final reduction removes redundant per-unit Ada-version pragmas because the project already requires Ada 2022. Formula documentation and fixture-row checks remain. The gate is now through Python and Perl validation.

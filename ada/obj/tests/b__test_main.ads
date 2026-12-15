@@ -40,7 +40,7 @@ package ada_main is
    pragma Export (C, main, "main");
 
    type Version_32 is mod 2 ** 32;
-   u00001 : constant Version_32 := 16#7faae4cc#;
+   u00001 : constant Version_32 := 16#3be1bba0#;
    pragma Export (C, u00001, "test_mainB");
    u00002 : constant Version_32 := 16#30305195#;
    pragma Export (C, u00002, "system__standard_libraryB");
@@ -614,21 +614,21 @@ package ada_main is
    pragma Export (C, u00286, "ricemath_dynamics__freeB");
    u00287 : constant Version_32 := 16#715aa112#;
    pragma Export (C, u00287, "ricemath_dynamics__freeS");
-   u00288 : constant Version_32 := 16#65456946#;
+   u00288 : constant Version_32 := 16#78d7647d#;
    pragma Export (C, u00288, "modal_testsB");
-   u00289 : constant Version_32 := 16#9b8bc677#;
+   u00289 : constant Version_32 := 16#dfc0991b#;
    pragma Export (C, u00289, "modal_testsS");
-   u00290 : constant Version_32 := 16#3019bc8f#;
+   u00290 : constant Version_32 := 16#3c81334f#;
    pragma Export (C, u00290, "ricemath_dynamics__dampingB");
-   u00291 : constant Version_32 := 16#75c0c817#;
+   u00291 : constant Version_32 := 16#c924f06c#;
    pragma Export (C, u00291, "ricemath_dynamics__dampingS");
-   u00292 : constant Version_32 := 16#ccfa76a5#;
+   u00292 : constant Version_32 := 16#cee46fa5#;
    pragma Export (C, u00292, "ricemath_dynamics__harmonicB");
-   u00293 : constant Version_32 := 16#8d7fbae5#;
+   u00293 : constant Version_32 := 16#1152a8c4#;
    pragma Export (C, u00293, "ricemath_dynamics__harmonicS");
-   u00294 : constant Version_32 := 16#a2c50257#;
+   u00294 : constant Version_32 := 16#7fbf7f14#;
    pragma Export (C, u00294, "ricemath_dynamics__modesB");
-   u00295 : constant Version_32 := 16#3daec3af#;
+   u00295 : constant Version_32 := 16#fc3986d4#;
    pragma Export (C, u00295, "ricemath_dynamics__modesS");
 
    --  BEGIN ELABORATION ORDER
