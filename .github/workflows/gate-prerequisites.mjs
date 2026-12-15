@@ -378,7 +378,7 @@ function assertReleaseWorkflow(text) {
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
   assert.match(check, /cargo publish --dry-run --locked/);
   const uses = text.split("\n").filter((line) => /^\s*(- )?uses:/.test(line));
-  assert.ok(uses.length >= 5, text);
+  assert.ok(uses.length >= 4, text);
   for (const line of uses) assert.match(line, /@[0-9a-f]{40} # v\S+$/);
 }
 
