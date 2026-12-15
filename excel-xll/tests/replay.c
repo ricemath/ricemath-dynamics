@@ -1,46 +1,7 @@
 /* Given native f64 rows, when each registered UDF runs, then all result bits agree. */
 #include <stdlib.h>
 #include <inttypes.h>
-static const char *const required[] = {
-    "free_response",
-    "central_difference",
-    "rayleigh_coefficients",
-    "rayleigh_ratio",
-    "zeta_from_decay",
-    "zeta_from_half_power",
-    "rayleigh_damping_matrix",
-    "modal_damping_matrix",
-    "modal_damping_ratios",
-    "harmonic_response",
-    "resonance_peak",
-    "modes_work_len",
-    "modes",
-    "newmark",
-    "newmark_bilinear",
-    "newmark_mdof_work_len",
-    "newmark_mdof",
-    "piecewise_exact",
-    "piecewise_peak",
-    "energy_history",
-    "input_energy_spectrum",
-    "participation",
-    "srss",
-    "cqc_correlation",
-    "cqc",
-    "modal_time_history",
-    "modal_force_frf",
-    "modal_ground_frf",
-    "step_response",
-    "rectangular_pulse_response",
-    "ramp_step_response",
-    "half_sine_pulse_response",
-    "triangular_pulse_response",
-    "response_spectrum",
-    "response_spectrum_total",
-    "ductility_demand",
-    "yield_strength_for_ductility",
-    "constant_ductility_spectrum",
-};
+static const char *const required[] = {     "free_response",     "central_difference",     "rayleigh_coefficients",     "rayleigh_ratio",     "zeta_from_decay",     "zeta_from_half_power",     "rayleigh_damping_matrix",     "modal_damping_matrix",     "modal_damping_ratios",     "harmonic_response",     "resonance_peak",     "modes_work_len",     "modes",     "newmark",     "newmark_bilinear",     "newmark_mdof_work_len",     "newmark_mdof",     "piecewise_exact",     "piecewise_peak",     "energy_history",     "input_energy_spectrum",     "participation",     "srss",     "cqc_correlation",     "cqc",     "modal_time_history",     "modal_force_frf",     "modal_ground_frf",     "step_response",     "rectangular_pulse_response",     "ramp_step_response",     "half_sine_pulse_response",     "triangular_pulse_response",     "response_spectrum",     "response_spectrum_total",     "ductility_demand",     "yield_strength_for_ductility",     "constant_ductility_spectrum", }; 
 static const char *const registered_names[] = {
 #define X(name, id, shape, args, help) #name,
 #include "udf_list.h"
@@ -193,6 +154,6 @@ static int replay(HMODULE module, const char *path) {
     }
     if (ferror(input) || end != stats.rows || stats.differences != 0) { ok = 0; }
     for (unsigned f = 0; f < 38; ++f) { if (!registered(f) || stats.successful[f] == 0) { (void)printf("XLL missing export coverage: rm_dynamics_%s\n",required[f]); ok = 0; } }
-    (void)printf("XLL replay: %zu f64 rows, %zu f32 rows, %zu integers above 2^53, %zu unregistered, %zu differences\n",stats.compared,stats.single_precision,stats.oversized,stats.absent,stats.differences);
+    (void)printf("XLL replay: %llu f64 rows, %llu f32 rows, %llu integers above 2^53, %llu unregistered, %llu differences\n",(unsigned long long)stats.compared,(unsigned long long)stats.single_precision,(unsigned long long)stats.oversized,(unsigned long long)stats.absent,(unsigned long long)stats.differences);
     free(line); free(a); free(expected); free(cells); (void)fclose(input); return !ok;
 }
