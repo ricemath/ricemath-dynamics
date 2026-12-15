@@ -57,6 +57,20 @@ end
 %! end
 
 %!test
+%! % Given numeric input tables, when read, then each row states its accepted class.
+%! text = doc_text();
+%! text = regexp(text, '(?ms)^## Functions\n(.*?)^## Errors\n', 'tokens');
+%! text = text{1}{1};
+%! rows = regexp(text, '(?m)^\| `[^`]+` \| ([^|]+) \|', 'tokens');
+%! assert(~isempty(rows));
+%! for k = 1:numel(rows)
+%!   assert(~isempty(regexp(rows{k}{1}, 'double|single|struct', 'once')), ...
+%!          'input type omits its numeric class: %s', rows{k}{1});
+%! end
+%! token = regexp(text, '(?ms)^### `sdof_new`\n(.*?)(?=^### )', 'tokens');
+%! assert(~isempty(strfind(token{1}{1}, 'normal')));
+
+%!test
 %! % Given each printed example, when run, then its output equals the page exactly.
 %! text = doc_text();
 %! pairs = regexp(text, '```matlab\n([^`]*?)```\n\s*```text\n([^`]*?)```', 'tokens');
