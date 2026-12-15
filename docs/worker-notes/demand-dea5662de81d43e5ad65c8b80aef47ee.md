@@ -17,3 +17,5 @@ The gate passed page checks, formatting, Rust lints, the unchanged lint baseline
 Workspace tests and Rust documentation examples passed, including all new C-page tests (1.30 seconds). The gate has moved to no_std and target/binding checks.
 The no_std host tests and all 52 core documentation examples passed. The full gate continues with generated documentation, C target builds, and language bindings.
 The gate passed Rust/no_std tests, target builds, C99/C++11 headers, and 707 C smoke checks. Go staticcheck stopped because its default cache is read-only; rerunning with XDG_CACHE_HOME in the writable target directory, without changing project settings.
+- 2026-12-15T02:21:09Z launcher: no commit for 60 s; 825 s elapsed. Files changed so far: capi/tests/user_page.rs, docs/c-api.md, docs/worker-notes/demand-dea5662de81d43e5ad65c8b80aef47ee.md, tools/check_pages.py.
+The cache-adjusted gate rerun passed documentation checks, lint checks, workspace tests and no_std tests again. Waiting for Go and remaining binding checks; no project settings or lint baselines were changed.
