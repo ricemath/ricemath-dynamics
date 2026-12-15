@@ -95,7 +95,11 @@ procedure Pulse_Spectrum_Tests is
    procedure Judge_Pair (V : Pair_Result; R : Row) is
       Index : constant Natural := Natural'Value (To_String (R (6)));
    begin
-      Judge (V.Ok, V.Failure, (if V.Ok then V.Value (Index + 1) else Zero), R);
+      if V.Ok then
+         Judge (True, Invalid ("", ""), V.Value (Index + 1), R);
+      else
+         Judge (False, V.Failure, Zero, R);
+      end if;
    end Judge_Pair;
 
    --  Rows of cases.tsv: step_response, rectangular_pulse_response,
@@ -118,11 +122,11 @@ procedure Pulse_Spectrum_Tests is
             St      : constant Status :=
               S.Response_Spectrum (Ag, A (1), A (2), Periods, Output);
          begin
-            Judge
-              (St.Ok,
-               St.Failure,
-               (if St.Ok then Output (1) (Index + 1) else Zero),
-               R);
+            if St.Ok then
+               Judge (True, Invalid ("", ""), Output (1) (Index + 1), R);
+            else
+               Judge (False, St.Failure, Zero, R);
+            end if;
          end;
       elsif not Sys.Ok then
          Judge (False, Sys.Failure, Zero, R);
