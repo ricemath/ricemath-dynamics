@@ -22,7 +22,7 @@ end
 %! root = fileparts(here);
 %! text = doc_text();
 %! script = fileread(fullfile(root, 'examples', 'example.m'));
-%! assert(strcmp(fenced(text, 1, 'matlab'), script), 'matlab block differs from example.m');
+%! assert(strcmp(fenced(text, strfind(text, '## Example'), 'matlab'), script), 'matlab block differs from example.m');
 
 %!test
 %! here = fileparts(which('run_tests'));
@@ -32,8 +32,8 @@ end
 %! at = strfind(text, marker);
 %! assert(numel(at) == 1, 'marker missing or repeated');
 %! want = strsplit(fenced(text, at, 'text'), "\n");
-%! addpath(fullfile(root, 'examples'));
-%! got = strsplit(evalc('example'), "\n");
+%! script = fileread(fullfile(root, 'examples', 'example.m'));
+%! got = strsplit(evalc(script), "\n");
 %! assert(numel(got), numel(want), 'output line count differs');
 %! for k = 1:numel(want)
 %!   assert(got{k}, want{k}, sprintf('line %d of the output differs from the document', k));

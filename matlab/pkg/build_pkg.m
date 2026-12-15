@@ -8,12 +8,19 @@ function tarball = build_pkg(out_dir, mex_file)
     here = fileparts(mfilename('fullpath'));
     root = fileparts(fileparts(here));
     desc = fileread(fullfile(here, 'DESCRIPTION'));
-    version = regexp(desc, 'Version:\s*(\S+)', 'tokens', 'once'){1};
+    tokens = regexp(desc, 'Version:\s*(\S+)', 'tokens', 'once');
+    version = tokens{1};
     name = ['ricemath-dynamics-' version];
     stage = fullfile(out_dir, name);
     inst = fullfile(stage, 'inst');
-    mkdir(out_dir);
+    if ~isfolder(out_dir)
+        mkdir(out_dir);
+    end
+    out_dir = canonicalize_file_name(out_dir);
+    stage = fullfile(out_dir, name);
+    inst = fullfile(stage, 'inst');
     mkdir(stage);
+    cleanup = onCleanup(@() delete_dir(stage));
     mkdir(inst);
     copyfile(fullfile(root, 'matlab', 'src', '*.m'), inst);
     copyfile(fullfile(root, 'matlab', 'generated', '+ricemath'), fullfile(inst, '+ricemath'));
@@ -30,16 +37,14 @@ function tarball = build_pkg(out_dir, mex_file)
     names = strsplit(strtrim(listing), "\n");
     fid = fopen(fullfile(stage, 'INDEX'), 'w');
     fprintf(fid, 'ricemath-dynamics >> Linear structural dynamics\nricemath.dynamics\n');
-    fprintf(fid, '  %s\n', names{:});
+    fprintf(fid, '  ricemath.dynamics.%s\n', names{:});
+    fprintf(fid, '  ricemath.dynamics.version\n');
     fclose(fid);
     tarball = fullfile(out_dir, [name '.tar.gz']);
-    here_dir = pwd();
-    back = onCleanup(@() cd(here_dir));
-    cd(out_dir);
-    tar([name '.tar'], name);
-    gzip([name '.tar']);
-    delete([name '.tar']);
-    delete_dir(stage);
+    archive = fullfile(out_dir, [name '.tar']);
+    tar(archive, name, out_dir);
+    gzip(archive);
+    delete(archive);
 end
 
 function delete_dir(path)

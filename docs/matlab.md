@@ -10,9 +10,9 @@ index entry. Build them from the source tree. The gate builds and tests the Octa
 From the repository root:
 
 ```sh
-cargo build --release -p ricemath-dynamics-capi
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-dynamics-capi
 mkdir -p target/matlab
-mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c \
+CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c \
     target/release/libricemath_dynamics_capi.a -ldl -lpthread -lm \
     -o target/matlab/ricemath_dynamics_mex.mex
 ```
@@ -29,7 +29,7 @@ folder that you give and writes nothing into the tree:
 ```octave
 addpath('matlab/pkg');
 tarball = build_pkg(tempname(), 'target/matlab/ricemath_dynamics_mex.mex');
-pkg install -local tarball
+pkg('install', '-local', tarball);
 pkg load ricemath-dynamics
 ```
 
@@ -133,5 +133,11 @@ fprintf('status %d, kind %s\n', err.status, err.kind_name);
 
 <!-- expected output of matlab/examples/example.m -->
 ```text
-PENDING: generate with the built MEX file
+omega = 2, zeta = 0.05
+free response: 0.206069956984 -1.83939733028 -0.456400361878
+resonance peak: 0.989949493661 5.0251890763
+zeta from decay: 0.0550751804337
+cqc correlation: 1
+value is empty: 1
+status 257, kind invalid_input
 ```
