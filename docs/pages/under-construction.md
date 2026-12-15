@@ -14,11 +14,6 @@ Under construction. The R package will give you the same functions as the Rust l
 
 Under construction. The Java package will give you the same functions as the Rust library, with the same names in the style of Java. Until then, use the C (call it through the Java foreign function interface) or Python page: see the Languages line at the top of this page.
 
-<a id="ada"></a>
-## Ada
-
-Under construction. The Ada package will give you the same functions as the Rust library, with the same names in the style of Ada. Until then, use the C (Ada can import C functions) page: see the Languages line at the top of this page.
-
 <a id="kotlin"></a>
 ## Kotlin
 
