@@ -18,3 +18,4 @@ Continuation required: port newmark_bilinear and newmark_mdof with MdofMatrices,
 Formatting checks passed for library and tests. Shared MDOF support and tests add fewer than 200 Ada lines; the row stops at this reusable boundary as requested. Full gate has passed Rust baseline tests and is running SIMD checks.
 No source changes after passing Ada tests. Awaiting full gate completion; continuation scope is recorded above rather than changing the work packet or plan.
 Gate is still running; no Ada source changes since focused tests passed.
+Gate stopped at Go staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target; no code or gate changes needed.
