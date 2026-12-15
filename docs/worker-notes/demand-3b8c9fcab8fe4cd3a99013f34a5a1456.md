@@ -12,3 +12,4 @@ The standard Rust suite and doctests passed. The gate has moved to no_std valida
 The gate stopped in Go staticcheck because its default cache is read-only in this sandbox. Retrying the same gate with XDG_CACHE_HOME under target/; this is an environment adjustment, with no gate source change.
 The gate retry is active with a writable tool cache; awaiting its final outcome.
 The gate retry is active with a writable tool cache; awaiting its final outcome.
+The gate retry is active with a writable tool cache; awaiting its final outcome.
