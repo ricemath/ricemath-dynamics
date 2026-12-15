@@ -8,8 +8,11 @@ is
    type History is array (Integer range <>) of State;
    type Peak_Result (Ok : Boolean := False) is record
       case Ok is
-         when True => Value : Real;
-         when False => Failure : Error;
+         when True =>
+            Value : Real;
+
+         when False =>
+            Failure : Error;
       end case;
    end record;
    --  up = (p + dp*t/dt)/omega**2 - 2*zeta*dp/(dt*omega**3), plus free motion.
@@ -20,10 +23,14 @@ is
    --  finite u0, finite v0, then out with one row per sample.
    --  Checks preserve output; extra rows stay unchanged. No allocation.
    function Piecewise_Exact
-     (Sys : Sdof; Dt : Real; P : Load_Array; Init : Initial_State;
+     (Sys      : Sdof;
+      Dt       : Real;
+      P        : Load_Array;
+      Init     : Initial_State;
       Out_Rows : in out History) return Status;
    --  max abs(u_i) of Piecewise_Exact from rest, including only supplied samples.
    --  Units: dt time, p length/time**2, result length. Sys must be valid.
    --  Invalid_Input: positive finite dt, then nonempty finite p, in order.
-   function Piecewise_Peak (Sys : Sdof; Dt : Real; P : Load_Array) return Peak_Result;
+   function Piecewise_Peak
+     (Sys : Sdof; Dt : Real; P : Load_Array) return Peak_Result;
 end Ricemath_Dynamics.Piecewise;

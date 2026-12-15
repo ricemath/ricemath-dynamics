@@ -1,0 +1,4 @@
+piecewise_tests.ads:1:06: warning: unit "Ricemath_Dynamics" is not instantiated in spec [-gnatwu]
+piecewise_tests.ads:1:06: warning: with clause can be moved to body [-gnatwu]
+piecewise_tests.ads:2:23: warning: unit "Ricemath_Dynamics.Piecewise" is not instantiated in spec [-gnatwu]
+piecewise_tests.ads:2:23: warning: with clause can be moved to body [-gnatwu]

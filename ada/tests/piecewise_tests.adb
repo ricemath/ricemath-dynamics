@@ -55,11 +55,14 @@ procedure Piecewise_Tests is
    begin
       if Peak then
          Result := Piecewise_Peak ((A (1), A (2)), A (3), P);
-         S := (if Result.Ok then (Ok => True)
-               else (Ok => False, Failure => Result.Failure));
+         S :=
+           (if Result.Ok
+            then (Ok => True)
+            else (Ok => False, Failure => Result.Failure));
       else
-         S := Piecewise_Exact
-           ((A (1), A (2)), A (3), P, [A (4), A (5)], Out_Rows);
+         S :=
+           Piecewise_Exact
+             ((A (1), A (2)), A (3), P, [A (4), A (5)], Out_Rows);
       end if;
       Assert (S.Ok = (Expected = "-"), Label_Text & " kind");
       if not S.Ok then
@@ -76,8 +79,10 @@ procedure Piecewise_Tests is
       declare
          Index : constant Natural := Natural'Value (To_String (R (6)));
          Y     : constant Long_Float :=
-           Long_Float ((if Peak then Result.Value
-                        else Out_Rows (Index / 3 - 3) (Index mod 3 + 1)));
+           Long_Float
+             ((if Peak
+               then Result.Value
+               else Out_Rows (Index / 3 - 3) (Index mod 3 + 1)));
          O     : constant Long_Float := Number (To_String (R (8)));
          Scale : constant Long_Float := Number (To_String (R (9)));
          K     : constant Long_Float := Number (To_String (R (10)));
@@ -121,27 +126,35 @@ procedure Piecewise_Tests is
    --  Given constant loads, when stepped, then the free solution and monotonicity agree.
    procedure Constant_Loads is
       Zetas : constant Load_Array := [0.05, 1.5];
-      Tol   : constant Real := (if Real'Machine_Mantissa = 24 then
-                                512.0 * Epsilon else Real (Long_Float'(1.0E-13)));
+      Tol   : constant Real :=
+        (if Real'Machine_Mantissa = 24
+         then 512.0 * Epsilon
+         else Real (Long_Float'(1.0E-13)));
    begin
       for Z of Zetas loop
          declare
-            W : constant Real := (if Z > 1.0 then 10.0 else 4.0);
-            Sys : constant Sdof := (W, Z);
-            P : constant Load_Array (1 .. 400) := [others => W * W];
-            Output : History (1 .. 400);
-            S : constant Status := Piecewise_Exact (Sys, 0.01, P, [0.0, 0.0], Output);
+            W           : constant Real := (if Z > 1.0 then 10.0 else 4.0);
+            Sys         : constant Sdof := (W, Z);
+            P           : constant Load_Array (1 .. 400) := [others => W * W];
+            Output      : History (1 .. 400);
+            S           : constant Status :=
+              Piecewise_Exact (Sys, 0.01, P, [0.0, 0.0], Output);
             T, Previous : Real := 0.0;
          begin
             Assert (S.Ok, "constant status");
             for V of Output loop
                declare
-                  F : constant Motion.State_Result := Motion.Free_Response (Sys, -1.0, 0.0, T);
+                  F : constant Motion.State_Result :=
+                    Motion.Free_Response (Sys, -1.0, 0.0, T);
                begin
-                  Assert (F.Ok and then abs (V (1) - (1.0 + F.Value (1))) < Tol, "step");
+                  Assert
+                    (F.Ok and then abs (V (1) - (1.0 + F.Value (1))) < Tol,
+                     "step");
                end;
                if Z > 1.0 then
-                  Assert (V (1) + Tol >= Previous and V (1) <= 1.0 + Tol, "monotone");
+                  Assert
+                    (V (1) + Tol >= Previous and V (1) <= 1.0 + Tol,
+                     "monotone");
                end if;
                Previous := V (1);
                T := T + 0.01;
@@ -153,8 +166,9 @@ procedure Piecewise_Tests is
    --  Given a load and its negative, when peaks are computed, then their bits agree.
    procedure Negation is
       Zetas : constant Load_Array := [0.0, 0.05, 1.5];
-      P : constant Load_Array := [0.0, 0.4, 1.2, -0.3, 0.8, 0.1, -1.5, 0.2];
-      Q : Load_Array (P'Range);
+      P     : constant Load_Array :=
+        [0.0, 0.4, 1.2, -0.3, 0.8, 0.1, -1.5, 0.2];
+      Q     : Load_Array (P'Range);
    begin
       for I in P'Range loop
          Q (I) := -P (I);
@@ -164,25 +178,42 @@ procedure Piecewise_Tests is
             A : constant Peak_Result := Piecewise_Peak ((6.0, Z), 0.02, P);
             B : constant Peak_Result := Piecewise_Peak ((6.0, Z), 0.02, Q);
          begin
-            Assert (A.Ok and then B.Ok and then Fixture_Replay.Same_Bits
-              (Long_Float (A.Value), Long_Float (B.Value)), "negation bits");
+            Assert
+              (A.Ok
+               and then B.Ok
+               and then Fixture_Replay.Same_Bits
+                          (Long_Float (A.Value), Long_Float (B.Value)),
+               "negation bits");
          end;
       end loop;
    end Negation;
    --  Given invalid inputs, when checked, then the first error wins without writes.
    procedure Invalid_Inputs is
-      procedure Check (Name : String; Dt : Real := 1.0;
-                       P : Load_Array := [1.0, 2.0, 3.0];
-                       Init : Initial_State := [0.0, 0.0]) is
+      procedure Check
+        (Name : String;
+         Dt   : Real := 1.0;
+         P    : Load_Array := [1.0, 2.0, 3.0];
+         Init : Initial_State := [0.0, 0.0])
+      is
          Output : History (1 .. 2) := [others => [others => 123.0]];
-         S : constant Status := Piecewise_Exact ((2.0, 0.05), Dt, P, Init, Output);
+         S      : constant Status :=
+           Piecewise_Exact ((2.0, 0.05), Dt, P, Init, Output);
       begin
-         Assert (not S.Ok and then S.Failure.Kind = Invalid_Input
-           and then Names.To_String (S.Failure.Name) = Name, "error " & Name);
-         Assert (Names.To_String (S.Failure.Reason) =
-           (if Name = "dt" then "must be finite and greater than 0"
-            elsif Name = "out" then "must have at least one row per sample"
-            elsif P'Length = 0 then "must not be empty" else "must be finite"), "reason");
+         Assert
+           (not S.Ok
+            and then S.Failure.Kind = Invalid_Input
+            and then Names.To_String (S.Failure.Name) = Name,
+            "error " & Name);
+         Assert
+           (Names.To_String (S.Failure.Reason)
+            = (if Name = "dt"
+               then "must be finite and greater than 0"
+               elsif Name = "out"
+               then "must have at least one row per sample"
+               elsif P'Length = 0
+               then "must not be empty"
+               else "must be finite"),
+            "reason");
          for V of Output loop
             Assert (V = [123.0, 123.0, 123.0], "no writes");
          end loop;
@@ -192,9 +223,12 @@ procedure Piecewise_Tests is
       for Dt of Bad_Steps loop
          Check ("dt", Dt, [1 .. 0 => 0.0], [NaN, NaN]);
          declare
-            R : constant Peak_Result := Piecewise_Peak ((2.0, 0.05), Dt, [1.0]);
+            R : constant Peak_Result :=
+              Piecewise_Peak ((2.0, 0.05), Dt, [1.0]);
          begin
-            Assert (not R.Ok and then Names.To_String (R.Failure.Name) = "dt", "peak dt");
+            Assert
+              (not R.Ok and then Names.To_String (R.Failure.Name) = "dt",
+               "peak dt");
          end;
       end loop;
       Check ("p", P => [1 .. 0 => 0.0]);
@@ -207,15 +241,24 @@ procedure Piecewise_Tests is
    --  Given one sample, when advanced, then initial state and extra rows stay intact.
    procedure One_Sample is
       Output : History (-2 .. -1) := [others => [others => 9.0]];
-      S : constant Status := Piecewise_Exact
-        ((3.0, 0.2), 0.05, [7 .. 7 => 1.25], [0.4, -0.1], Output);
-      R : constant Peak_Result := Piecewise_Peak ((3.0, 0.2), 0.05, [1.25]);
+      S      : constant Status :=
+        Piecewise_Exact
+          ((3.0, 0.2), 0.05, [7 .. 7 => 1.25], [0.4, -0.1], Output);
+      R      : constant Peak_Result :=
+        Piecewise_Peak ((3.0, 0.2), 0.05, [1.25]);
    begin
-      Assert (S.Ok and then Output (-2) (1) = 0.4 and then Output (-2) (2) = -0.1, "initial");
-      Assert (abs (Output (-2) (3) - (1.25 - 2.0 * Real'(0.6) * (-0.1) - 9.0 * Real'(0.4)))
-        < 8.0 * Epsilon, "acceleration");
+      Assert
+        (S.Ok and then Output (-2) (1) = 0.4 and then Output (-2) (2) = -0.1,
+         "initial");
+      Assert
+        (abs (Output (-2) (3)
+              - (1.25 - 2.0 * Real'(0.6) * (-0.1) - 9.0 * Real'(0.4)))
+         < 8.0 * Epsilon,
+         "acceleration");
       Assert (Output (-1) = [9.0, 9.0, 9.0], "tail");
-      Assert (R.Ok and then Fixture_Replay.Same_Bits (Long_Float (R.Value), 0.0), "rest peak");
+      Assert
+        (R.Ok and then Fixture_Replay.Same_Bits (Long_Float (R.Value), 0.0),
+         "rest peak");
    end One_Sample;
 begin
    Replay;
