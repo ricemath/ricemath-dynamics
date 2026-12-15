@@ -39,3 +39,4 @@ Final gate rerun uses writable cache and runtime directories. All requested Ada 
 Final gate rerun uses writable cache and runtime directories. All requested Ada checks passed previously; waiting for the full gate to complete without environment permission failures.
 Final gate rerun uses writable cache and runtime directories. All requested Ada checks passed previously; waiting for the full gate to complete without environment permission failures.
 Final gate rerun uses writable cache and runtime directories. All requested Ada checks passed previously; waiting for the full gate to complete without environment permission failures.
+About five minutes remain. All Ada code and tests are complete and passed in the gate. Direct XLL replay still fails at Wine server startup in read-only /run/user/1000 despite writable runtime overrides; the final gate rerun is finishing its remaining checks.
