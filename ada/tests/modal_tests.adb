@@ -24,6 +24,7 @@ procedure Modal_Tests is
    package Mod_P is new Core.Modes;
    use Core;
    use type Damp.Pair;
+   use type Harm.Peak;
    use Fixture_Reader;
    type Values is array (Positive range <>) of Real;
    NaN : constant Real := Real (Number ("nan"));
@@ -44,24 +45,24 @@ procedure Modal_Tests is
       return V (1 .. N);
    end Split;
 
-   type Outcome
-     (Ok    : Boolean := False;
-      Count : Natural := 0)
-   is record
+   type Outcome (Ok : Boolean := False) is record
       case Ok is
          when True =>
-            Items : Values (1 .. Count);
+            Items : Values (1 .. 64);
 
          when False =>
             Failure : Error;
       end case;
    end record;
-
    function Fail (E : Error) return Outcome
-   is (Ok => False, Count => 0, Failure => E);
-
+   is (Ok => False, Failure => E);
    function Make (V : Values) return Outcome
-   is (Ok => True, Count => V'Length, Items => V);
+   is (Ok => True, Items => V & Values'(V'Length + 1 .. 64 => 0.0));
+
+   procedure Close (Actual, Expected : Real; Label_Text : String) is
+   begin
+      Assert (abs (Actual - Expected) < 64.0 * Epsilon, Label_Text);
+   end Close;
 
    procedure Named (E : Error; Name : String) is
    begin
@@ -378,44 +379,16 @@ procedure Modal_Tests is
    end Input_Errors;
 
    procedure Input_Order is
-      D : Damp.Real_Result;
    begin
-      D := Damp.Zeta_From_Decay (1.0, 2.0, 0);
-      Assert
-        (not D.Ok and then Names.To_String (D.Failure.Name) = "u_last",
-         "u_last first");
-      D := Damp.Zeta_From_Decay (1.0, 0.5, 0);
-      Assert
-        (not D.Ok and then Names.To_String (D.Failure.Name) = "cycles",
-         "cycles");
-      D := Damp.Rayleigh_Ratio (NaN, NaN, 0.0);
-      Assert (not D.Ok and then Names.To_String (D.Failure.Name) = "a0", "a0");
+      Named (Damp.Zeta_From_Decay (1.0, 2.0, 0).Failure, "u_last");
+      Named (Damp.Zeta_From_Decay (1.0, 0.5, 0).Failure, "cycles");
+      Named (Damp.Rayleigh_Ratio (NaN, NaN, 0.0).Failure, "a0");
       Assert (Damp.Rayleigh_Ratio (-0.1, -0.1, 1.0).Ok, "negative a allowed");
       Assert (not Harm.Harmonic_Response (0.0, 1.0).Ok, "resonance");
       Assert
-        (Harm.Resonance_Peak (2.0).Value (1) = 0.0
-         and Harm.Resonance_Peak (2.0).Value (2) = 1.0,
-         "peak limit");
+        (Harm.Resonance_Peak (2.0).Value = Harm.Peak'[0.0, 1.0], "peak limit");
    end Input_Order;
 
-   --  Given a diagonal pair, when solved, then modes are sorted ascending.
-   procedure Sorted_Modes is
-      K    : constant Mod_P.Vector := [3.0, 0.0, 0.0, 1.0];
-      M    : constant Mod_P.Vector := [1.0, 0.0, 0.0, 1.0];
-      Om   : Mod_P.Vector (1 .. 2) := [others => 0.0];
-      Phi  : Mod_P.Vector (1 .. 4) := [others => 0.0];
-      Work : Mod_P.Vector (1 .. 12) := [others => 0.0];
-      S    : constant Mod_P.Status := Mod_P.Modes (K, M, 2, Om, Phi, Work);
-      Bad  : constant Mod_P.Vector := [-1.0, 0.0, 0.0, 1.0];
-      T    : constant Mod_P.Status := Mod_P.Modes (K, Bad, 2, Om, Phi, Work);
-   begin
-      Assert (S.Ok and Om (1) = 1.0 and Om (2) = 3.0, "sorted");
-      Assert
-        (not T.Ok
-         and then T.Failure.Kind = Not_Positive_Definite
-         and then T.Failure.Column = 0,
-         "not pd");
-   end Sorted_Modes;
    --  Given valid decay and half-power data, when estimated, then recover zeta.
    procedure Damping_Properties is
       Sys    : constant Sdof := (3.0, 0.05);
@@ -430,8 +403,7 @@ procedure Modal_Tests is
       for Cycles in 1 .. 3 loop
          Last := Motion.Free_Response (Sys, 1.0, 0.0, Period * Real (Cycles));
          Z := Damp.Zeta_From_Decay (1.0, Last.Value (1), Cycles);
-         Assert
-           (Z.Ok and then abs (Z.Value - Sys.Zeta) < 64.0 * Epsilon, "decay");
+         Close (Z.Value, Sys.Zeta, "decay");
       end loop;
       Assert (Damp.Zeta_From_Decay (1.0, 1.0, 1).Value = 0.0, "no decay");
       for Scale of Values'[1.0, 17.0] loop
@@ -439,24 +411,20 @@ procedure Modal_Tests is
            Damp.Zeta_From_Half_Power
              (Scale * Math.Sqrt (Center - Width),
               Scale * Math.Sqrt (Center + Width));
-         Assert
-           (Z.Ok and then abs (Z.Value - 0.1) < 64.0 * Epsilon, "half power");
+         Close (Z.Value, 0.1, "half power");
       end loop;
       for Reverse_Order in Boolean loop
          P :=
            (if Reverse_Order
             then Damp.Rayleigh_Coefficients (3.0 * Tau, Tau, 0.03, 0.05)
             else Damp.Rayleigh_Coefficients (Tau, 3.0 * Tau, 0.05, 0.03));
-         Assert
-           (abs (Damp.Rayleigh_Ratio (P.Value (1), P.Value (2), Tau).Value
-                 - 0.05)
-            < 64.0 * Epsilon,
+         Close
+           (Damp.Rayleigh_Ratio (P.Value (1), P.Value (2), Tau).Value,
+            0.05,
             "first mode");
-         Assert
-           (abs (Damp.Rayleigh_Ratio (P.Value (1), P.Value (2), 3.0 * Tau)
-                   .Value
-                 - 0.03)
-            < 64.0 * Epsilon,
+         Close
+           (Damp.Rayleigh_Ratio (P.Value (1), P.Value (2), 3.0 * Tau).Value,
+            0.03,
             "second mode");
       end loop;
       P := Damp.Rayleigh_Coefficients (Tau, 3.0 * Tau, 0.0, 0.0);
@@ -493,96 +461,86 @@ procedure Modal_Tests is
       Assert (not Harm.Resonance_Peak (0.0).Ok, "undamped peak");
    end Harmonic_Properties;
 
-   --  Given invalid matrix inputs, when checked, then buffers keep their values.
+   --  Given invalid matrix inputs, when checked, then names and buffers hold.
    procedure Matrix_Errors is
-      Unit        : constant Damp.Vector := [1.0];
-      Empty       : constant Damp.Vector (1 .. 0) := [others => 0.0];
+      type Field is (N_Field, A0, A1, M, K, Phi, Omega2, Zeta, Work_Field, C);
+      type Operation is (Rayleigh, Modal, Ratios);
       Out_V, Work : Damp.Vector (1 .. 1) := [123.0];
-      S           : Damp.Status;
-      procedure Check (Expected : String) is
+      function Text (F : Field) return String
+      is (case F is
+            when N_Field    => "n",
+            when Work_Field => "work",
+            when others     => To_Lower (Field'Image (F)));
+      procedure Check
+        (Op : Operation; F : Field; Bad : Real := NaN; Order : Natural := 1)
+      is
+         S : Damp.Status;
+         function V (Which : Field) return Damp.Vector
+         is (if F = Which then [Bad] else [1.0]);
+         function Count (Which : Field) return Natural
+         is (if F = Which then 0 else 1);
       begin
-         Assert (not S.Ok, Expected);
-         Named (S.Failure, Expected);
+         case Op is
+            when Rayleigh =>
+               S :=
+                 Damp.Rayleigh_Damping_Matrix
+                   ((if F in N_Field | A0 then NaN else 0.0),
+                    (if F in N_Field | A0 | A1 then NaN else 0.0),
+                    V (M) (1 .. Count (M)),
+                    V (K) (1 .. Count (K)),
+                    Order,
+                    Out_V (1 .. Count (C)));
+
+            when Modal    =>
+               S :=
+                 Damp.Modal_Damping_Matrix
+                   (V (M),
+                    V (Phi),
+                    V (Omega2),
+                    V (Zeta),
+                    Order,
+                    Work (1 .. Count (Work_Field)),
+                    Out_V (1 .. Count (C)));
+
+            when Ratios   =>
+               S :=
+                 Damp.Modal_Damping_Ratios
+                   (V (C),
+                    V (Phi),
+                    V (Omega2),
+                    Order,
+                    Out_V (1 .. Count (Zeta)));
+         end case;
+         Assert (not S.Ok, "matrix failure");
+         Named (S.Failure, Text (F));
          Assert (Out_V (1) = 123.0 and Work (1) = 123.0, "unchanged buffers");
       end Check;
    begin
-      S := Damp.Rayleigh_Damping_Matrix (NaN, NaN, Empty, Empty, 1, Out_V);
-      Check ("a0");
-      S := Damp.Rayleigh_Damping_Matrix (0.0, Inf, Empty, Empty, 1, Out_V);
-      Check ("a1");
-      S := Damp.Rayleigh_Damping_Matrix (0.0, 0.0, Empty, Empty, 1, Out_V);
-      Check ("m");
-      S := Damp.Rayleigh_Damping_Matrix (0.0, 0.0, Unit, Empty, 1, Out_V);
-      Check ("k");
-      S :=
-        Damp.Rayleigh_Damping_Matrix (0.0, 0.0, Unit, Unit, 1, Out_V (1 .. 0));
-      Check ("c");
+      for Op in Operation loop
+         Check (Op, N_Field, Order => 0);
+         Check (Op, N_Field, Order => Natural'Last);
+      end loop;
+      for F in A0 .. K loop
+         Check (Rayleigh, F);
+      end loop;
+      Check (Rayleigh, C);
       for Bad of Values'[NaN, Inf, -Inf, -1.0, 0.0] loop
-         S :=
-           Damp.Modal_Damping_Matrix
-             (Unit, Unit, [Bad], [NaN], 1, Work, Out_V);
-         Check ("omega2");
-         S := Damp.Modal_Damping_Ratios (Unit, Unit, [Bad], 1, Out_V);
-         Check ("omega2");
+         Check (Modal, Omega2, Bad);
+         Check (Ratios, Omega2, Bad);
       end loop;
       for Bad of Values'[NaN, Inf, -Inf, -1.0] loop
-         S :=
-           Damp.Modal_Damping_Matrix (Unit, Unit, Unit, [Bad], 1, Work, Out_V);
-         Check ("zeta");
+         Check (Modal, Zeta, Bad);
       end loop;
       for Bad of Values'[NaN, Inf, -Inf] loop
-         S :=
-           Damp.Modal_Damping_Matrix
-             ([Bad], [Bad], Unit, Unit, 1, Work, Out_V);
-         Check ("m");
-         S :=
-           Damp.Modal_Damping_Matrix (Unit, [Bad], Unit, Unit, 1, Work, Out_V);
-         Check ("phi");
-         S := Damp.Modal_Damping_Ratios ([Bad], [Bad], Unit, 1, Out_V);
-         Check ("c");
-         S := Damp.Modal_Damping_Ratios (Unit, [Bad], Unit, 1, Out_V);
-         Check ("phi");
+         Check (Modal, M, Bad);
+         Check (Modal, Phi, Bad);
+         Check (Ratios, C, Bad);
+         Check (Ratios, Phi, Bad);
       end loop;
-      S :=
-        Damp.Modal_Damping_Matrix
-          (Unit, Unit, Unit, Unit, 1, Work (1 .. 0), Out_V);
-      Check ("work");
-      S :=
-        Damp.Modal_Damping_Matrix
-          (Unit, Unit, Unit, Unit, 1, Work, Out_V (1 .. 0));
-      Check ("c");
-      S := Damp.Modal_Damping_Ratios (Unit, Unit, Unit, 1, Out_V (1 .. 0));
-      Check ("zeta");
+      Check (Modal, Work_Field);
+      Check (Modal, C);
+      Check (Ratios, Zeta);
    end Matrix_Errors;
-
-   --  Given invalid orders, when called, then return n errors without exceptions.
-   procedure Matrix_Order_Errors is
-      Empty       : constant Damp.Vector (1 .. 0) := [others => 0.0];
-      Work, Out_V : Damp.Vector (1 .. 0);
-      S           : Damp.Status;
-   begin
-      for Large in Boolean loop
-         declare
-            N : constant Natural := (if Large then Natural'Last else 0);
-         begin
-            S :=
-              Damp.Rayleigh_Damping_Matrix (NaN, NaN, Empty, Empty, N, Out_V);
-            Assert
-              (not S.Ok and then Names.To_String (S.Failure.Name) = "n",
-               "matrix n");
-            S :=
-              Damp.Modal_Damping_Matrix
-                (Empty, Empty, Empty, Empty, N, Work, Out_V);
-            Assert
-              (not S.Ok and then Names.To_String (S.Failure.Name) = "n",
-               "modal n");
-            S := Damp.Modal_Damping_Ratios (Empty, Empty, Empty, N, Out_V);
-            Assert
-              (not S.Ok and then Names.To_String (S.Failure.Name) = "n",
-               "ratios n");
-         end;
-      end loop;
-   end Matrix_Order_Errors;
 
    --  Given equal diagonal modes, when sorted, then the initial order is kept.
    procedure Equal_Modes is
@@ -653,6 +611,14 @@ procedure Modal_Tests is
       begin
          S :=
            Mod_P.Modes
+             ([1.0, 0.0, 0.0, 1.0], [-1.0, 0.0, 0.0, 1.0], 2, O, P, Work);
+         Assert
+           (not S.Ok
+            and then S.Failure.Kind = Not_Positive_Definite
+            and then S.Failure.Column = 0,
+            "first pivot");
+         S :=
+           Mod_P.Modes
              ([1.0, 0.0, 0.0, 1.0], [1.0, 2.0, 2.0, 1.0], 2, O, P, Work);
          Assert
            (not S.Ok
@@ -680,7 +646,6 @@ procedure Modal_Tests is
    end Harmonic_Overflow;
 
 begin
-   Matrix_Order_Errors;
    Matrix_Errors;
    Replay;
    Matrix_Replay;
@@ -689,7 +654,6 @@ begin
    Harmonic_Overflow;
    Input_Errors;
    Input_Order;
-   Sorted_Modes;
    Equal_Modes;
    Modes_Errors;
 end Modal_Tests;

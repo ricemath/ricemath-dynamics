@@ -4,3 +4,5 @@ I will preserve public functions, fixture replay, error checks and Rust test cov
 I will run focused Ada validation and the declared project gate before finishing.
 - 2026-12-15T07:09:03Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: CHANGELOG.md, ada/src/ricemath_dynamics-damping.adb, ada/src/ricemath_dynamics-damping.ads, ada/src/ricemath_dynamics-harmonic.adb, ada/src/ricemath_dynamics-modes.adb, ada/src/ricemath_dynamics-modes.ads, ada/tests/modal_tests.adb, ada/tests/test_main.adb, docs/worker-notes/demand-ff21ea8fb2404f6b97f25ab950a60a3a.md, src/batch.rs, src/batch/kernel.rs, src/simd/aarch64.rs.
 The existing port is complete; repeated assertion and replay wrappers account for much of the excess. I will consolidate them while retaining all test cases.
+Consolidated scalar replay adapters and invalid-name assertions. The first focused build rejected an unconstrained result record; I replaced it with a fixed-capacity aggregate.
+Matrix validation now uses one shared runner for the existing invalid-input cases; focused rebuild is in progress.

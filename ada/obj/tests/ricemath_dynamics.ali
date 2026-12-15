@@ -90,9 +90,9 @@ D a-tigeau.ads		20250523110204 e643cdf3 ada.text_io.generic_aux%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
-D ricemath_dynamics.ads	20261215045110 81d918a3 ricemath_dynamics%s
-D ricemath_dynamics.adb	20261215045110 3a422db0 ricemath_dynamics%b
-D ricemath_dynamics_counts.ads  20261215045110 080a309e ricemath_dynamics_counts%s
+D ricemath_dynamics.ads	20261215071051 81d918a3 ricemath_dynamics%s
+D ricemath_dynamics.adb	20261215071051 3a422db0 ricemath_dynamics%b
+D ricemath_dynamics_counts.ads  20261215071053 080a309e ricemath_dynamics_counts%s
 D system.ads		20250523110204 14286b0f system%s
 D s-crtl.ads		20250523110204 beb39b9e system.crtl%s
 D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
