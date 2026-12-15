@@ -1,0 +1,272 @@
+pragma Ada_2022;
+
+with Ada.Characters.Handling; use Ada.Characters.Handling;
+with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
+with AUnit.Assertions;      use AUnit.Assertions;
+with Fixture_Reader;
+with Fixture_Replay;
+with Ricemath_Dynamics;
+with Ricemath_Dynamics.Damping;
+with Ricemath_Dynamics.Harmonic;
+with Ricemath_Dynamics.Modes;
+
+--  Replay of the fixture rows of damping, harmonic and modes, and ports of
+--  the Rust tests of these modules.
+procedure Modal_Tests is
+   package Core is new Ricemath_Dynamics (Real);
+   package Damp is new Core.Damping;
+   package Harm is new Core.Harmonic;
+   package Mod_P is new Core.Modes;
+   use Core;
+   use Fixture_Reader;
+   type Values is array (Positive range <>) of Real;
+   NaN : constant Real := Real (Number ("nan"));
+   Inf : constant Real := Real (Number ("inf"));
+
+   function Split (S : String) return Values is
+      V     : Values (1 .. 200);
+      N     : Natural := 0;
+      Start : Positive := S'First;
+   begin
+      for I in S'First .. S'Last + 1 loop
+         if I > S'Last or else S (I) = ',' then
+            N := N + 1;
+            V (N) := Real (Number (S (Start .. I - 1)));
+            Start := I + 1;
+         end if;
+      end loop;
+      return V (1 .. N);
+   end Split;
+
+   type Outcome (Ok : Boolean := False) is record
+      case Ok is
+         when True =>
+            Count : Natural;
+            Items : Values (1 .. 64);
+
+         when False =>
+            Failure : Error;
+      end case;
+   end record;
+
+   function Fail (E : Error) return Outcome
+   is (Ok => False, Failure => E);
+
+   function Make (V : Values) return Outcome is
+      O : Outcome := (Ok => True, Count => V'Length, Items => [others => 0.0]);
+   begin
+      O.Items (1 .. V'Length) := V;
+      return O;
+   end Make;
+
+   function Evaluate (R : Row) return Outcome is
+      Name : constant String := To_String (R (1));
+      A    : constant Values := Split (To_String (R (4)));
+   begin
+      if Name = "rayleigh_coefficients" then
+         declare
+            X : constant Damp.Pair_Result :=
+              Damp.Rayleigh_Coefficients (A (1), A (2), A (3), A (4));
+         begin
+            return (if X.Ok then Make (Values (X.Value)) else Fail (X.Failure));
+         end;
+      elsif Name = "rayleigh_ratio" then
+         declare
+            X : constant Damp.Real_Result :=
+              Damp.Rayleigh_Ratio (A (1), A (2), A (3));
+         begin
+            return (if X.Ok then Make ([X.Value]) else Fail (X.Failure));
+         end;
+      elsif Name = "zeta_from_decay" then
+         declare
+            X : constant Damp.Real_Result :=
+              Damp.Zeta_From_Decay (A (1), A (2), Natural (A (3)));
+         begin
+            return (if X.Ok then Make ([X.Value]) else Fail (X.Failure));
+         end;
+      elsif Name = "zeta_from_half_power" then
+         declare
+            X : constant Damp.Real_Result :=
+              Damp.Zeta_From_Half_Power (A (1), A (2));
+         begin
+            return (if X.Ok then Make ([X.Value]) else Fail (X.Failure));
+         end;
+      elsif Name = "harmonic_response" then
+         declare
+            X : constant Harm.Response_Result :=
+              Harm.Harmonic_Response (A (1), A (2));
+         begin
+            return (if X.Ok then Make (Values (X.Value)) else Fail (X.Failure));
+         end;
+      elsif Name = "resonance_peak" then
+         declare
+            X : constant Harm.Peak_Result := Harm.Resonance_Peak (A (1));
+         begin
+            return (if X.Ok then Make (Values (X.Value)) else Fail (X.Failure));
+         end;
+      end if;
+      declare
+         N     : constant Natural := Natural (A (1));
+         NN    : constant Natural := N * N;
+         Short : constant Boolean := To_String (R (3)) = "short_work";
+         K     : constant Values :=
+           (if A'Length >= 1 + NN then A (2 .. 1 + NN) else A (1 .. 0));
+         M     : constant Values :=
+           (if A'Length >= 1 + 2 * NN then A (2 + NN .. 1 + 2 * NN)
+            else A (1 .. 0));
+         Om    : Mod_P.Vector (1 .. N) := [others => 0.0];
+         Phi   : Mod_P.Vector (1 .. NN) := [others => 0.0];
+         Work  : Mod_P.Vector (1 .. 3 * NN - Boolean'Pos (Short)) :=
+           [others => 0.0];
+         S     : constant Mod_P.Status :=
+           Mod_P.Modes
+             (Mod_P.Vector (K), Mod_P.Vector (M), N, Om, Phi, Work);
+         Out_V : Values (1 .. N + NN);
+      begin
+         if not S.Ok then
+            return Fail (S.Failure);
+         end if;
+         Out_V (1 .. N) := Values (Om);
+         Out_V (N + 1 .. N + NN) := Values (Phi);
+         return Make (Out_V);
+      end;
+   end Evaluate;
+
+   function Kind_Text (E : Error) return String
+   is (case E.Kind is
+         when Invalid_Input => "InvalidInput:" & Names.To_String (E.Name),
+         when Unstable => "Unstable",
+         when Not_Positive_Definite => "NotPositiveDefinite",
+         when Not_Converged => "NotConverged");
+
+   --  Given every fixture row of the three modules, when replayed, then
+   --  values pass routes O and X, and error rows match kind and name.
+   procedure Replay is
+      Path : constant String :=
+        (if Real'Machine_Mantissa = 24 then "cases_f32.tsv" else "cases.tsv");
+      Data : constant Table := Read ("../tests/fixtures/" & Path);
+      type Names_T is
+        (Rayleigh_Coefficients,
+         Rayleigh_Ratio,
+         Zeta_From_Decay,
+         Zeta_From_Half_Power,
+         Harmonic_Response,
+         Resonance_Peak,
+         Modes);
+      Counts : array (Names_T) of Natural := [others => 0];
+   begin
+      for R of Data.Rows loop
+         declare
+            Fn : constant String := To_String (R (1));
+         begin
+            for F in Names_T loop
+               if Fn = To_Lower (Names_T'Image (F)) then
+                  declare
+                     O        : constant Outcome := Evaluate (R);
+                     Expected : constant String := To_String (R (7));
+                     Index    : constant Natural :=
+                       Natural'Value (To_String (R (6)));
+                  begin
+                     Counts (F) := Counts (F) + 1;
+                     Assert (O.Ok = (Expected = "-"), Fn & " result kind");
+                     if not O.Ok then
+                        Assert (Kind_Text (O.Failure) = Expected, Fn & " error");
+                     else
+                        declare
+                           Y : constant Long_Float :=
+                             Long_Float (O.Items (Index + 1));
+                           Ov : constant Long_Float :=
+                             Number (To_String (R (8)));
+                           Sc : constant Long_Float :=
+                             Number (To_String (R (9)));
+                           Kk : constant Long_Float :=
+                             Number (To_String (R (10)));
+                        begin
+                           Assert
+                             (Fixture_Replay.Route_O
+                                (Y, Ov, Sc, Kk, Long_Float (Epsilon)),
+                              Fn & " " & To_String (R (3)) & " O");
+                           if To_String (R (11)) /= "-" then
+                              Assert
+                                (Fixture_Replay.Route_X
+                                   (Y,
+                                    Number (To_String (R (11))),
+                                    Ov, Sc, Kk, Long_Float (Epsilon)),
+                                 Fn & " " & To_String (R (3)) & " X");
+                           end if;
+                        end;
+                     end if;
+                  end;
+               end if;
+            end loop;
+         end;
+      end loop;
+      Assert
+        (Counts (Rayleigh_Coefficients) = 14
+         and Counts (Rayleigh_Ratio) = 4
+         and Counts (Zeta_From_Decay) = 8
+         and Counts (Zeta_From_Half_Power) = 7
+         and Counts (Harmonic_Response) = 279
+         and Counts (Resonance_Peak) = 15
+         and Counts (Modes) = 66,
+         "row counts");
+   end Replay;
+
+   --  Given a Rayleigh pair, when the ratio is read back, then it matches.
+   procedure Rayleigh_Roundtrip is
+      Wi : constant Real := Tau;
+      Wj : constant Real := 3.0 * Tau;
+      P  : constant Damp.Pair_Result :=
+        Damp.Rayleigh_Coefficients (Wi, Wj, 0.05, 0.03);
+      Z  : constant Damp.Real_Result :=
+        Damp.Rayleigh_Ratio (P.Value (1), P.Value (2), Wi);
+   begin
+      Assert (P.Ok and Z.Ok, "ok");
+      Assert (abs (Z.Value - 0.05) < 64.0 * Epsilon, "ratio at wi");
+   end Rayleigh_Roundtrip;
+
+   --  Given bad inputs, when checked, then the first bad name in Rust order.
+   procedure Input_Errors is
+      Bad : constant Values := [NaN, Inf, -Inf, 0.0, -1.0];
+      D   : Damp.Real_Result;
+   begin
+      for B of Bad loop
+         Assert
+           (Names.To_String (Damp.Rayleigh_Coefficients (B, 2.0, 0.1, 0.1).Failure.Name)
+            = "omega_i", "omega_i");
+         Assert
+           (Names.To_String (Damp.Zeta_From_Half_Power (1.0, B).Failure.Name)
+            = "f2", "f2");
+      end loop;
+      D := Damp.Zeta_From_Decay (1.0, 2.0, 0);
+      Assert (not D.Ok and then Names.To_String (D.Failure.Name) = "u_last", "u_last first");
+      D := Damp.Zeta_From_Decay (1.0, 0.5, 0);
+      Assert (not D.Ok and then Names.To_String (D.Failure.Name) = "cycles", "cycles");
+      D := Damp.Rayleigh_Ratio (NaN, NaN, 0.0);
+      Assert (not D.Ok and then Names.To_String (D.Failure.Name) = "a0", "a0");
+      Assert (Damp.Rayleigh_Ratio (-0.1, -0.1, 1.0).Ok, "negative a allowed");
+      Assert (not Harm.Harmonic_Response (0.0, 1.0).Ok, "resonance");
+      Assert (Harm.Resonance_Peak (2.0).Value = Harm.Peak'[0.0, 1.0], "peak limit");
+   end Input_Errors;
+
+   --  Given a diagonal pair, when solved, then modes are sorted ascending.
+   procedure Sorted_Modes is
+      K    : constant Mod_P.Vector := [3.0, 0.0, 0.0, 1.0];
+      M    : constant Mod_P.Vector := [1.0, 0.0, 0.0, 1.0];
+      Om   : Mod_P.Vector (1 .. 2) := [others => 0.0];
+      Phi  : Mod_P.Vector (1 .. 4) := [others => 0.0];
+      Work : Mod_P.Vector (1 .. 12) := [others => 0.0];
+      S    : constant Mod_P.Status := Mod_P.Modes (K, M, 2, Om, Phi, Work);
+      Bad  : constant Mod_P.Vector := [-1.0, 0.0, 0.0, 1.0];
+      T    : constant Mod_P.Status := Mod_P.Modes (K, Bad, 2, Om, Phi, Work);
+   begin
+      Assert (S.Ok and Om (1) = 1.0 and Om (2) = 3.0, "sorted");
+      Assert (not T.Ok and then T.Failure.Kind = Not_Positive_Definite
+              and then T.Failure.Column = 0, "not pd");
+   end Sorted_Modes;
+begin
+   Replay;
+   Rayleigh_Roundtrip;
+   Input_Errors;
+   Sorted_Modes;
+end Modal_Tests;
