@@ -3,12 +3,11 @@ name: batch
 module: batch
 status: implemented
 row: DYN-SIMD-1-BATCH-API-SCALAR-KERNELS
-items: [rayleigh_ratio_batch, cqc_correlation_batch, batch_kernel, force_scalar_kernel]
+items: [rayleigh_ratio_batch, cqc_correlation_batch, batch_kernel]
 signatures: |
   pub fn rayleigh_ratio_batch<T: Float>(a0: &[T], a1: &[T], omega: &[T], out: &mut [T]) -> Result<(), BatchError<T>>
   pub fn cqc_correlation_batch<T: Float>(beta: &[T], zeta: &[T], out: &mut [T]) -> Result<(), BatchError<T>>
   pub fn batch_kernel() -> &'static str
-  pub fn force_scalar_kernel(on: bool)
 summary: "Batch forms of rayleigh_ratio and cqc_correlation: each lane has the bits or the error of the scalar function"
 fixture: cases.tsv rayleigh_ratio
 formula: "out[i] = f(x[i]) with f the scalar function; no fused multiply-add, no reordered sum"

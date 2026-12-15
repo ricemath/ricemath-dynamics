@@ -179,7 +179,7 @@ fn has_avx2() -> bool {
 mod both {
     use super::*;
     use ricemath_dynamics::batch::FORCE_SCALAR_KERNEL;
-    use std::sync::atomic::Ordering;
+    use core::sync::atomic::Ordering;
 
     fn force_scalar_kernel(on: bool) {
         FORCE_SCALAR_KERNEL.store(on, Ordering::Relaxed);
