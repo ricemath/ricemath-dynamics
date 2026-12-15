@@ -6,7 +6,7 @@ function test_pkg()
 end
 
 %!test
-%! here = fileparts(mfilename('fullpath'));
+%! here = fileparts(which('run_tests'));
 %! root = fileparts(here);
 %! addpath(fullfile(root, 'pkg'));
 %! mex_file = which('ricemath_dynamics_mex');

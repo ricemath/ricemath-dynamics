@@ -6,7 +6,7 @@ function test_docs()
 end
 
 %!function text = doc_text()
-%!  here = fileparts(mfilename('fullpath'));
+%!  here = fileparts(which('run_tests'));
 %!  text = fileread(fullfile(fileparts(fileparts(here)), 'docs', 'matlab.md'));
 %!endfunction
 
@@ -18,14 +18,14 @@ end
 %!endfunction
 
 %!test
-%! here = fileparts(mfilename('fullpath'));
+%! here = fileparts(which('run_tests'));
 %! root = fileparts(here);
 %! text = doc_text();
 %! script = fileread(fullfile(root, 'examples', 'example.m'));
 %! assert(strcmp(fenced(text, 1, 'matlab'), script), 'matlab block differs from example.m');
 
 %!test
-%! here = fileparts(mfilename('fullpath'));
+%! here = fileparts(which('run_tests'));
 %! root = fileparts(here);
 %! text = doc_text();
 %! marker = '<!-- expected output of matlab/examples/example.m -->';
@@ -40,9 +40,12 @@ end
 %! end
 
 %!test
-%! here = fileparts(mfilename('fullpath'));
+%! root = fileparts(fileparts(which('run_tests')));
 %! text = doc_text();
-%! names = strsplit(strtrim(evalc('system(''python3 -I tools/matlab/gen_mex.py --list'')')), "\n");
+%! gen = fullfile(fileparts(root), 'tools', 'matlab', 'gen_mex.py');
+%! [status, listing] = system(['python3 -I "' gen '" --list']);
+%! assert(status, 0);
+%! names = strsplit(strtrim(listing), "\n");
 %! assert(numel(names) > 1);
 %! for k = 1:numel(names)
 %!   assert(~isempty(strfind(text, ['`' strtrim(names{k}) '`'])), 'undocumented: %s', names{k});

@@ -37,6 +37,7 @@ ricemath-dynamics = "0.1"
 - Platforms: any platform that Rust supports. The crate has no system dependency.
 - Go: run `go get ricemath.com/dynamics@latest`. The documentation is at https://pkg.go.dev/ricemath.com/dynamics.
 - [Excel XLL](docs/excel-xll.md)
+- MATLAB and Octave: the functions `ricemath.dynamics.*` are described in [docs/matlab.md](docs/matlab.md).
 - For `no_std`, use `ricemath-dynamics = { version = "0.1", default-features = false }`.
 
 Import what you need from the crate root:
