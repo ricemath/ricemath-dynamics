@@ -75,9 +75,9 @@ D a-stuten.ads		20250523110204 c6ced0ae ada.strings.utf_encoding%s
 D a-tags.ads		20250523110204 9eaa38c6 ada.tags%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
-D ricemath_dynamics.ads	20261215072316 7b14fbef ricemath_dynamics%s
-D ricemath_dynamics-harmonic.ads  20261215072316 6a46532b ricemath_dynamics.harmonic%s
-D ricemath_dynamics-harmonic.adb  20261215072317 f1a44de0 ricemath_dynamics.harmonic%b
+D ricemath_dynamics.ads	20261215072353 7b14fbef ricemath_dynamics%s
+D ricemath_dynamics-harmonic.ads  20261215072353 6a46532b ricemath_dynamics.harmonic%s
+D ricemath_dynamics-harmonic.adb  20261215072353 f1a44de0 ricemath_dynamics.harmonic%b
 D system.ads		20250523110204 14286b0f system%s
 D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
 D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
@@ -100,7 +100,7 @@ X 12 a-ngelfu.ads
 148V13 Arctan 26|26s60[6]
 X 24 ricemath_dynamics.ads
 9F9 Real 25|6r54 21r42 24r36 26|6r67 9r42 10r37 42r36 43r11
-10k9*Ricemath_Dynamics 107e22 25|2r9 7r20 17r27 25r5 26|3r14 60r5
+10k9*Ricemath_Dynamics 105e22 25|2r9 7r20 17r27 25r5 26|3r14 60r5
 17*4*Zero{9F9} 26|12r46 14r43 16r20 26r17 26r35 26r45 45r51 51r14 58r37
 18*4*One{9F9} 26|16r38 19r13 19r25 24r13 29r25 31r23 50r12 56r16 56r48 56r63
 . 58r43
@@ -109,22 +109,22 @@ X 24 ricemath_dynamics.ads
 37V13*Is_Finite{boolean} 26|12s14 14s17 21s14 30s40 33s15 34s24 35s24 36s24
 . 45s14
 45R9*Error 60e14 25|14r23
-72A9*Pair(9F9)<integer> 25|7r38
-73R9*Pair_Result 81e14 25|17r45
-73b22 Ok{boolean} 26|47m13 53m13 58m15
-76a13 Value{72A9} 26|54m13 58m27
-79r13 Failure{45R9} 26|48m13
-83V13*Hypot{9F9} 26|24s19 29s18 31s16 31s33
-85V13*Invalid{45R9} 26|8s32 48s24
+71A9*Pair(9F9)<integer> 25|7r38
+72R9*Pair_Result 80e14 25|17r45
+72b22 Ok{boolean} 26|47m13 53m13 58m15
+75a13 Value{71A9} 26|54m13 58m27
+78r13 Failure{45R9} 26|48m13
+82V13*Hypot{9F9} 26|24s19 29s18 31s16 31s33
+83V13*Invalid{45R9} 26|8s32 48s24
 X 25 ricemath_dynamics-harmonic.ads
 2k27 Harmonic 24|10k9 25|25l23 25e31 26|3b32 60l23 60t31
 6A9*Response(24|9F9)<integer> 11r21
-7A12*Peak{24|72A9}<integer>
+7A12*Peak{24|71A9}<integer>
 8R9*Response_Result 8d26 16e14 21r55 26|7r49 9r55
 8b26 Ok{boolean} 9r12 26|8m8 40m15
 11a13 Value{6A9} 26|40m27
 14r13 Failure{24|45R9} 26|8m21
-17R12*Peak_Result{24|73R9} 24r49 26|42r49
+17R12*Peak_Result{24|72R9} 24r49 26|42r49
 21V13*Harmonic_Response{8R9} 21>32 21>38 26|9b13 41l8 41t25
 21*32 Zeta{24|9F9} 26|9b32 12r25 12r39 16r13 20r18 22r15
 21*38 R{24|9F9} 26|9b38 14r28 14r39 16r34 19r19 19r31 20r25 22r29 27r13 28r13

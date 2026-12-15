@@ -59,7 +59,6 @@ is
       end case;
    end record;
 
-   --  Shared success/failure types for output buffers and pairs of scalars.
    type Status (Ok : Boolean := True) is record
       case Ok is
          when True =>
@@ -81,7 +80,6 @@ is
    end record;
    --  sqrt(x*x + y*y), scaled to avoid intermediate overflow. Same units as x,y.
    function Hypot (X, Y : Real) return Real;
-
    function Invalid (Name, Reason : String) return Error;
 
    --  The text that the Rust Display gives.

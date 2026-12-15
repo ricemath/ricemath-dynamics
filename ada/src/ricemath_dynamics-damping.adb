@@ -21,8 +21,6 @@ is
                   when Finite        => "must be finite",
                   when Positive_Rule => "must be finite and greater than 0",
                   when Nonnegative   => "must be finite and not negative"))));
-   function Fail_Pair (E : Error) return Pair_Result
-   is (Ok => False, Failure => E);
    function Fail_Real (E : Error) return Real_Result
    is (Ok => False, Failure => E);
    type Checks is array (Positive range <>) of Status;
@@ -52,7 +50,7 @@ is
       D, A0, A1 : Real;
    begin
       if not S.Ok then
-         return Fail_Pair (S.Failure);
+         return (Ok => False, Failure => S.Failure);
       end if;
       D := (Omega_J - Omega_I) * (Omega_J + Omega_I);
       A0 :=
@@ -92,20 +90,20 @@ is
       return (Ok => True, Value => Decay / Hypot (Tau, Decay));
    end Zeta_From_Decay;
    function Zeta_From_Half_Power (F1, F2 : Real) return Real_Result is
-      S   : constant Status :=
+      S        : constant Status :=
         First_Error
           ([Check ("f1", F1, Positive_Rule), Check ("f2", F2, Positive_Rule)]);
-      Num : constant Real := (F2 - F1) * (F2 + F1);
-      Den : constant Real := F1 * F1 + F2 * F2;
+      Num, Den : Real;
    begin
       if not S.Ok then
          return Fail_Real (S.Failure);
       elsif F2 <= F1 then
          return Fail_Real (Invalid ("f2", "must exceed f1"));
       end if;
+      Num := (F2 - F1) * (F2 + F1);
+      Den := F1 * F1 + F2 * F2;
       return (Ok => True, Value => Math.Sin (Math.Arctan (Num, Den) / Two));
    end Zeta_From_Half_Power;
-   --  The order must be positive and n*n must fit.
    function Order_Ok (N : Natural) return Boolean
    is (N > 0 and then N <= Natural'Last / N);
    function Bad_Order return Status

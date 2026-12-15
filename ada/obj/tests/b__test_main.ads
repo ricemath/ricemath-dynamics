@@ -618,7 +618,7 @@ package ada_main is
    pragma Export (C, u00288, "modal_testsB");
    u00289 : constant Version_32 := 16#dfc0991b#;
    pragma Export (C, u00289, "modal_testsS");
-   u00290 : constant Version_32 := 16#3c81334f#;
+   u00290 : constant Version_32 := 16#6ffa0816#;
    pragma Export (C, u00290, "ricemath_dynamics__dampingB");
    u00291 : constant Version_32 := 16#c924f06c#;
    pragma Export (C, u00291, "ricemath_dynamics__dampingS");

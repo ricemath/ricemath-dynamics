@@ -76,9 +76,9 @@ D a-stuten.ads		20250523110204 c6ced0ae ada.strings.utf_encoding%s
 D a-tags.ads		20250523110204 9eaa38c6 ada.tags%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
-D ricemath_dynamics.ads	20261215072316 7b14fbef ricemath_dynamics%s
-D ricemath_dynamics-modes.ads  20261215072317 872d7d3b ricemath_dynamics.modes%s
-D ricemath_dynamics-modes.adb  20261215072317 ad947341 ricemath_dynamics.modes%b
+D ricemath_dynamics.ads	20261215072353 7b14fbef ricemath_dynamics%s
+D ricemath_dynamics-modes.ads  20261215072353 872d7d3b ricemath_dynamics.modes%s
+D ricemath_dynamics-modes.adb  20261215072353 ad947341 ricemath_dynamics.modes%b
 D system.ads		20250523110204 14286b0f system%s
 D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
 D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
@@ -101,7 +101,7 @@ X 12 a-ngelfu.ads
 X 24 ricemath_dynamics.ads
 9F9 Real 25|5r47 26|6r67 7r65 27r23 54r16 85r66 87r14 96r67 97r31 99r22 100r22
 . 119r23 154r25
-10k9*Ricemath_Dynamics 107e22 25|2r9 6r22 21r5 26|3r14 253r5
+10k9*Ricemath_Dynamics 105e22 25|2r9 6r22 21r5 26|3r14 253r5
 17*4*Zero{9F9} 26|29r23 32r17 37r18 43r20 58r20 68r20 102r15 114r34 115r34
 . 119r31 121r23 129r17 142r24 159r20 184r21 190r44
 18*4*One{9F9} 26|99r30 99r67 105r12 105r37 123r37
@@ -112,17 +112,17 @@ X 24 ricemath_dynamics.ads
 37V13*Is_Finite{boolean} 26|19s17
 41n32*Not_Positive_Definite{40E9} 26|38r46
 41n55*Not_Converged{40E9} 26|148r40
-63R9*Status 71e14 25|6r40
-63b17 Ok{boolean} 26|11m8 23m15 38m21 50m15 137m21 148m15 216r19 235r19 243r19
+62R9*Status 70e14 25|6r40
+62b17 Ok{boolean} 26|11m8 23m15 38m21 50m15 137m21 148m15 216r19 235r19 243r19
 . 251m15
-69r13 Failure{45R9} 26|11m21 38m34 148m28
-85V13*Invalid{45R9} 26|11s32
+68r13 Failure{45R9} 26|11m21 38m34 148m28
+83V13*Invalid{45R9} 26|11s32
 X 25 ricemath_dynamics-modes.ads
 2k27 Modes 24|10k9 25|21l23 21e28 26|3b32 253l23 253t28
 5A9*Vector(24|9F9)<integer> 16r16 18r23 19r23 20r23 26|7r23 13r11 25r27 25r46
 . 53r29 53r48 85r18 96r36 118r35 152r14 152r51 152r72 201r16 203r23 204r23
 . 205r23 229r15 230r15 231r15 233r15
-6R12*Status{24|63R9} 20r38 26|10r70 13r57 25r74 118r63 205r38 209r33 232r15
+6R12*Status{24|62R9} 20r38 26|10r70 13r57 25r74 118r63 205r38 209r33 232r15
 8V13*Modes_Work_Len{natural} 8>29 26|224s27
 8i29 N{natural} 9r12 9r16
 15V13*Modes{6R12} 16>7 16>10 17>7 18=7 19=7 20=7 26|200b13 252l8 252t13

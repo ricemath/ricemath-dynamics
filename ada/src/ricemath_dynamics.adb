@@ -21,7 +21,6 @@ is
       R := B / A;
       return A * Math.Sqrt (One + R * R);
    end Hypot;
-
    function From_F64 (V : Long_Float) return Real
    is (Real (V));
 

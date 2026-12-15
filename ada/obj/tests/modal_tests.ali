@@ -135,25 +135,25 @@ D aunit-io.ads		20240312145141 fb5ed18b aunit.io%s
 D aunit-test_results.ads  20240312145141 b44de7dc aunit.test_results%s
 D aunit-tests.ads	20240312145141 1da11d49 aunit.tests%s
 D aunit-time_measure.ads  20240312145141 d9c247b0 aunit.time_measure%s
-D fixture_reader.ads	20261215072315 de643b37 fixture_reader%s
-D fixture_replay.ads	20261215072315 b6331292 fixture_replay%s
+D fixture_reader.ads	20261215072351 de643b37 fixture_reader%s
+D fixture_replay.ads	20261215072351 b6331292 fixture_replay%s
 D gnat.ads		20250523110204 b5988c27 gnat%s
 D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
-D modal_tests.ads	20261215072315 dfc0991b modal_tests%s
-D modal_tests.adb	20261215072316 5f191a62 modal_tests%b
-D ricemath_dynamics.ads	20261215072316 7b14fbef ricemath_dynamics%s
-D ricemath_dynamics.adb	20261215072316 6a227823 ricemath_dynamics%b
-D ricemath_dynamics-damping.ads  20261215072316 b2300b83 ricemath_dynamics.damping%s
-D ricemath_dynamics-damping.adb  20261215072316 dbb749a2 ricemath_dynamics.damping%b
-D ricemath_dynamics-free.ads  20261215072316 0a4e5afd ricemath_dynamics.free%s
-D ricemath_dynamics-free.adb  20261215072316 7b24f7f0 ricemath_dynamics.free%b
-D ricemath_dynamics-harmonic.ads  20261215072316 6a46532b ricemath_dynamics.harmonic%s
-D ricemath_dynamics-harmonic.adb  20261215072317 f1a44de0 ricemath_dynamics.harmonic%b
-D ricemath_dynamics-modes.ads  20261215072317 872d7d3b ricemath_dynamics.modes%s
-D ricemath_dynamics-modes.adb  20261215072317 ad947341 ricemath_dynamics.modes%b
-D ricemath_dynamics_counts.ads  20261215072317 080a309e ricemath_dynamics_counts%s
+D modal_tests.ads	20261215072351 dfc0991b modal_tests%s
+D modal_tests.adb	20261215072353 5f191a62 modal_tests%b
+D ricemath_dynamics.ads	20261215072353 7b14fbef ricemath_dynamics%s
+D ricemath_dynamics.adb	20261215072353 6a227823 ricemath_dynamics%b
+D ricemath_dynamics-damping.ads  20261215072353 b2300b83 ricemath_dynamics.damping%s
+D ricemath_dynamics-damping.adb  20261215072353 88cc72fb ricemath_dynamics.damping%b
+D ricemath_dynamics-free.ads  20261215072353 0a4e5afd ricemath_dynamics.free%s
+D ricemath_dynamics-free.adb  20261215072353 7b24f7f0 ricemath_dynamics.free%b
+D ricemath_dynamics-harmonic.ads  20261215072353 6a46532b ricemath_dynamics.harmonic%s
+D ricemath_dynamics-harmonic.adb  20261215072353 f1a44de0 ricemath_dynamics.harmonic%b
+D ricemath_dynamics-modes.ads  20261215072353 872d7d3b ricemath_dynamics.modes%s
+D ricemath_dynamics-modes.adb  20261215072353 ad947341 ricemath_dynamics.modes%b
+D ricemath_dynamics_counts.ads  20261215072353 080a309e ricemath_dynamics_counts%s
 D system.ads		20250523110204 14286b0f system%s
 D s-atocou.ads		20250523110204 dc18efc3 system.atomic_counters%s
 D s-crtl.ads		20250523110204 beb39b9e system.crtl%s
@@ -392,7 +392,7 @@ X 59 modal_tests.adb
 284*11 B{58|2F9} 285r52 286r57
 288*11 B{58|2F9} 289r35 290r40
 300U14 Damping_Properties 300b14 339l8 339t26 494s4
-301r7 Sys{60|91R9[13]} 303r16 303r45 303r56 311r40 313r26
+301r7 Sys{60|89R9[13]} 303r16 303r45 303r56 311r40 313r26
 302*7 Period{58|2F9} 311r55
 304r7 Last{64|8R9[14]} 311m10 312r39
 305r7 Z{62|7R9[16]} 312m10 313r17 317m10 321r17
@@ -463,7 +463,7 @@ X 59 modal_tests.adb
 454a7 M{68|5A9[18]} 481r24
 456r7 S{68|6R12[18]} 466m7 467r15 474m7 477r14 478r19 479r19 481m7 482r15
 X 60 ricemath_dynamics.ads
-10k9*Ricemath_Dynamics 59|7r6 8r6 9r6 10r6 13r24 60|107e22
+10k9*Ricemath_Dynamics 59|7r6 8r6 9r6 10r6 13r24 60|105e22
 23*4 Tau{58|2F9} 59|303r9[13] 326r49[13] 326r54[13] 327r43[13] 327r54[13]
 . 329r57[13] 333r63[13] 337r37[13] 337r48[13]
 24*4 Epsilon{58|2F9} 59|22r34[13] 75r48[13] 78r26[13] 212r62[13] 222r34[13]
@@ -478,26 +478,26 @@ X 60 ricemath_dynamics.ads
 45e16 Kind{40E9[59|13]} 59|51r12[13] 190r15[13] 478r29[13]
 48r13 Name{26|78R12[43[59|13]]} 59|51r61[13] 192r49[13]
 55i13 Column{natural} 59|479r29[13]
-63R9 Status
-63b17 Ok{boolean} 59|56r21[13] 99r16[13] 166r16[13] 176r23[13] 416r24[13]
+62R9 Status
+62b17 Ok{boolean} 59|56r21[13] 99r16[13] 166r16[13] 176r23[13] 416r24[13]
 . 467r17[13] 477r16[13] 482r17[13]
-69r13 Failure{45R9[59|13]} 59|57r16[13] 100r25[13] 167r25[13] 417r19[13]
+68r13 Failure{45R9[59|13]} 59|57r16[13] 100r25[13] 167r25[13] 417r19[13]
 . 478r21[13] 479r21[13]
-72A9 Pair(58|2F9)<integer>
-73R9 Pair_Result
-73b22 Ok{boolean} 59|108r13[13] 365r42[13]
-76a13 Value{72A9[59|13]} 59|108r37[13] 298r38[13] 329r33[13] 329r46[13] 333r33[13]
+71A9 Pair(58|2F9)<integer>
+72R9 Pair_Result
+72b22 Ok{boolean} 59|108r13[13] 365r42[13]
+75a13 Value{71A9[59|13]} 59|108r37[13] 298r38[13] 329r33[13] 329r46[13] 333r33[13]
 . 333r46[13] 338r17[13] 343r39[13]
-79r13 Failure{45R9[59|13]} 59|108r61[13] 276r60[13] 277r60[13] 285r60[13]
+78r13 Failure{45R9[59|13]} 59|108r61[13] 276r60[13] 277r60[13] 285r60[13]
 . 286r60[13] 292r59[13]
-91R9 Sdof 59|301r25[13]
-92*7 Omega{58|2F9} 59|303r20[13]
-93*7 Zeta{58|2F9} 59|303r49[13] 303r60[13] 313r30[13]
+89R9 Sdof 59|301r25[13]
+90*7 Omega{58|2F9} 59|303r20[13]
+91*7 Zeta{58|2F9} 59|303r49[13] 303r60[13] 313r30[13]
 X 62 ricemath_dynamics-damping.ads
 2k27 Damping 59|8w24 62|53e30
 5A9 Vector(58|2F9)<integer> 59|132r42[16] 138r23[16] 141r42[16] 150r47[16]
 . 173r24[16] 370r23[16] 380r46[16]
-6A12 Pair{60|72A9[59|13]}<integer> 59|338r27[16]
+6A12 Pair{60|71A9[59|13]}<integer> 59|338r27[16]
 7R9 Real_Result 59|39r25[16] 305r18[16]
 7b22 Ok{boolean} 59|41m8[16] 43m8[16] 203r17[16] 204r16[16] 296r50[16]
 10*13 Value{58|2F9} 59|43m20[16] 208r54[16] 313r19[16] 315r47[16] 321r19[16]
@@ -505,8 +505,8 @@ X 62 ricemath_dynamics-damping.ads
 13r13 Failure{60|45R9[59|13]} 59|41m21[16] 205r31[16] 278r48[16] 279r47[16]
 . 280r47[16] 281r49[16] 282r49[16] 289r48[16] 290r48[16] 293r46[16] 294r46[16]
 . 295r47[16]
-16R12 Pair_Result{60|73R9[59|13]} 59|107r25[16] 308r18[16]
-17R12 Status{60|63R9[59|13]} 59|139r23[16] 379r16[16]
+16R12 Pair_Result{60|72R9[59|13]} 59|107r25[16] 308r18[16]
+17R12 Status{60|62R9[59|13]} 59|139r23[16] 379r16[16]
 21V13 Rayleigh_Coefficients{16R12[59|16]} 59|116s25[16] 276s19[16] 277s19[16]
 . 285s19[16] 286s19[16] 292s16[16] 326s20[16] 327s20[16] 337s14[16]
 25V13 Rayleigh_Ratio{7R9[59|16]} 59|118s19[16] 278s19[16] 289s19[16] 290s19[16]
@@ -527,13 +527,13 @@ X 64 ricemath_dynamics-free.ads
 X 66 ricemath_dynamics-harmonic.ads
 2k27 Harmonic 59|9w24 66|25e31
 6A9 Response(58|2F9)<integer>
-7A12 Peak{60|72A9[59|13]}<integer> 59|298r48[17]
+7A12 Peak{60|71A9[59|13]}<integer> 59|298r48[17]
 8R9 Response_Result 59|109r25[17] 341r19[17]
 8b26 Ok{boolean} 59|110r13[17] 297r50[17] 349r15[17] 353r15[17] 357r12[17]
 11a13 Value{6A9[59|17]} 59|110r37[17] 344r64[17] 349r29[17] 349r56[17] 353r34[17]
 . 357r31[17] 360r58[17] 363r58[17]
 14r13 Failure{60|45R9[59|13]} 59|110r61[17]
-17R12 Peak_Result{60|73R9[59|13]} 59|342r28[17]
+17R12 Peak_Result{60|72R9[59|13]} 59|342r28[17]
 21V13 Harmonic_Response{8R9[59|17]} 59|124s25[17] 297s21[17] 344s36[17] 347s17[17]
 . 351s17[17] 355s14[17] 360s22[17] 363s22[17]
 24V13 Resonance_Peak{17R12[59|17]} 59|126s25[17] 298s17[17] 342s45[17] 365s21[17]
@@ -542,7 +542,7 @@ X 68 ricemath_dynamics-modes.ads
 5A9 Vector(58|2F9)<integer> 59|59r44[18] 93r17[18] 94r17[18] 95r17[18] 97r20[18]
 . 97r34[18] 103r24[18] 103r38[18] 447r26[18] 448r26[18] 449r17[18] 450r17[18]
 . 451r17[18] 452r26[18] 454r26[18]
-6R12 Status{60|63R9[59|13]} 59|54r27[18] 96r26[18] 456r17[18]
+6R12 Status{60|62R9[59|13]} 59|54r27[18] 96r26[18] 456r17[18]
 8V13 Modes_Work_Len{natural} 59|482s31[18]
 15V13 Modes{6R12[59|18]} 59|97s11[18] 458s16[18] 459s16[18] 460s16[18] 461s16[18]
 . 462s16[18] 463s16[18] 464s16[18] 465s16[18] 466s14[18] 475s11[18] 481s14[18]
