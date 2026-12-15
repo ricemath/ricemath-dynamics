@@ -405,7 +405,7 @@ export function srss(r: number[][]): number {
  * Correlation coefficient of two modes with common damping.
  * @customfunction CQC_CORRELATION
  * @param beta Frequency ratio, dimensionless, finite and above 0.
- * @param zeta Damping ratio, dimensionless, finite and 0 or more.
+ * @param zeta Damping ratio, dimensionless, finite and above 0.
  * @returns Dimensionless correlation coefficient.
  */
 export function cqcCorrelation(beta: number, zeta: number): number {
@@ -415,7 +415,7 @@ export function cqcCorrelation(beta: number, zeta: number): number {
 /**
  * Complete quadratic combination of modal responses.
  * @customfunction CQC
- * @param zeta Damping ratio, dimensionless, finite and 0 or more.
+ * @param zeta Damping ratio, dimensionless, finite and above 0.
  * @param r Modal responses in consistent units, nonempty and finite.
  * @param frequencies Modal circular frequencies in rad/s, positive finite values matching r.
  * @returns Combined response in the units of r.

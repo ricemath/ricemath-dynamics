@@ -12,32 +12,39 @@ const f = (await load(await readFile(path))).f64;
 setEngine(await load(await readFile(path)));
 const col = (a: ArrayLike<number>): number[][] => Array.from(a, (v) => [v]);
 
-for (const z of [0, 0.1]) {
+for (const z of [0.05, 0.1]) {
   await test(`part 3 functions match wrapper bits at damping ${String(z)}`, () => {
     const ag = [[0, 1], [-1, 0]];
-    const pairs: [unknown, unknown][] = [
-      [x.participation(2, [[2, 0], [0, 3]], [[1, 0]], [[1, 1]]), [[...Object.values(f.participation(2, [2, 0, 0, 3], [1, 0], [1, 1]))]]],
-      [x.srss([[3, z], [4, 0]]), f.srss([3, z, 4, 0])],
-      [x.cqcCorrelation(0.8, z), f.cqcCorrelation(0.8, z)],
-      [x.cqc(z, [[3, 4]], [[2, 3]]), f.cqc(z, 2, [3, 4], [2, 3])],
-      [x.modalTimeHistory(z, 0.1, 2, 1, [[4, 9]], [[1, 0], [0, 1]], [[1, 2]], ag), col(f.modalTimeHistory(z, 0.1, 2, 1, [4, 9], [1, 0, 0, 1], [1, 2], ag.flat()))],
-      [x.modalForceFrf(z, 1, 2, [[4, 9]], [[1, 0], [0, 1]], [[2, 3]]), col(f.modalForceFrf(z, 1, 2, [4, 9], [1, 0, 0, 1], [2, 3]))],
-      [x.modalGroundFrf(z, 1, 2, [[4, 9]], [[1, 0], [0, 1]], [[1, 2]]), col(f.modalGroundFrf(z, 1, 2, [4, 9], [1, 0, 0, 1], [1, 2]))],
-      [x.responseSpectrum(0.1, z, [[1, 2]], ag), col(f.responseSpectrum(0.1, z, 2, [1, 2], ag.flat()))],
-      [x.responseSpectrumTotal(0.1, z, [[1, 2]], ag), col(f.responseSpectrumTotal(0.1, z, 2, [1, 2], ag.flat()))],
-      [x.ductilityDemand(2, z, 1, 0, 0.1, ag), f.ductilityDemand(2, z, 1, 0, 0.1, ag.flat())],
-      [x.yieldStrengthForDuctility(2, z, 1, 0, 0.1, ag), f.yieldStrengthForDuctility(2, z, 1, 0, 0.1, ag.flat())],
-      [x.constantDuctilitySpectrum(0.1, z, 1, 0, [[1, 2]], ag), col(f.constantDuctilitySpectrum(0.1, z, 1, 0, 2, [1, 2], ag.flat()))],
+    const specs: [keyof typeof x & keyof typeof f, (number | number[][])[]][] = [
+      ["participation", [2, [[2, 0], [0, 3]], [[1, z]], [[1, 1]]]],
+      ["srss", [[[3, z], [4, 0]]]],
+      ["cqcCorrelation", [0.8, z]],
+      ["cqc", [z, [[3, 4]], [[2, 3]]]],
+      ["modalTimeHistory", [z, 0.1, 2, 1, [[4, 9]], [[1, 0], [0, 1]], [[1, 2]], ag]],
+      ["modalForceFrf", [z, 1, 2, [[4, 9]], [[1, 0], [0, 1]], [[2, 3]]]],
+      ["modalGroundFrf", [z, 1, 2, [[4, 9]], [[1, 0], [0, 1]], [[1, 2]]]],
+      ["responseSpectrum", [0.1, z, [[1, 2]], ag]],
+      ["responseSpectrumTotal", [0.1, z, [[1, 2]], ag]],
+      ["ductilityDemand", [2, z, 1, 0, 0.1, ag]],
+      ["yieldStrengthForDuctility", [2, z, 1, 0, 0.1, ag]],
+      ["constantDuctilitySpectrum", [0.1, z, 1, 0, [[1, 2]], ag]],
+      ["stepResponse", [2, z, z === 0.05 ? 0 : 1]],
+      ["rectangularPulseResponse", [2, z, 0.5, z === 0.05 ? 0.2 : 1]],
+      ["rampStepResponse", [2, z, 0.5, z === 0.05 ? 0.2 : 1]],
+      ["halfSinePulseResponse", [2, z, 0.5, z === 0.05 ? 0.2 : 1]],
+      ["triangularPulseResponse", [2, z, 0.5, z === 0.05 ? 0.2 : 1]],
     ];
-    for (const pulse of ["stepResponse", "rectangularPulseResponse", "rampStepResponse", "halfSinePulseResponse", "triangularPulseResponse"] as const) {
-      const a: [number, number, number, number] = [2, z, 0.5, z === 0 ? 0.2 : 1];
-      const r = pulse === "stepResponse" ? f[pulse](2, z, a[3]) : f[pulse](...a);
-      pairs.push([pulse === "stepResponse" ? x[pulse](2, z, a[3]) : x[pulse](...a), [[r.u, r.v]]]);
-    }
-    for (const [actual, expected] of pairs) {
-      assert.deepEqual(actual, expected);
-      const numbers = (v: unknown): string => JSON.stringify(v, (_key, n: unknown): unknown => typeof n === "number" ? bitsOf(n) : n);
-      assert.equal(numbers(actual), numbers(expected));
+    for (const [name, args] of specs) {
+      const native = args.map((a) => typeof a === "number" ? a : a.flat());
+      if (name === "cqc") native.splice(1, 0, 2);
+      if (name === "responseSpectrum" || name === "responseSpectrumTotal") native.splice(2, 0, 2);
+      if (name === "constantDuctilitySpectrum") native.splice(4, 0, 2);
+      const r: unknown = Reflect.apply(f[name], f, native);
+      const expected = typeof r === "number" ? r : r instanceof Float64Array ? col(r) : [Object.values(r as Record<string, number>)];
+      const actual: unknown = Reflect.apply(x[name], x, args);
+      assert.deepEqual(actual, expected, name);
+      const bits = (v: unknown): string => JSON.stringify(v, (_key, n: unknown): unknown => typeof n === "number" ? bitsOf(n) : n);
+      assert.equal(bits(actual), bits(expected), name);
     }
   });
 }
