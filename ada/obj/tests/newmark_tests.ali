@@ -39,7 +39,7 @@ RV NO_DYNAMIC_SIZED_OBJECTS
 RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
 RV NO_IMPLEMENTATION_PRAGMAS
 
-U newmark_tests%b	newmark_tests.adb	a99b3053 NE OO SU GE
+U newmark_tests%b	newmark_tests.adb	87384347 NE OO SU GE
 W ada%s			ada.ads			ada.ali
 Z ada.assertions%s	a-assert.adb		a-assert.ali
 W ada.numerics%s	a-numeri.ads		a-numeri.ali
@@ -141,8 +141,8 @@ D ricemath_dynamics.ads	20261215093134 3c053c91 ricemath_dynamics%s
 D ricemath_dynamics.adb	20261215093134 9dc8a346 ricemath_dynamics%b
 D ricemath_dynamics-free.ads  20261215093134 0a4e5afd ricemath_dynamics.free%s
 D ricemath_dynamics-free.adb  20261215093134 7b24f7f0 ricemath_dynamics.free%b
-D ricemath_dynamics-newmark.ads  20261215093134 4d98740e ricemath_dynamics.newmark%s
-D ricemath_dynamics-newmark.adb  20261215093134 ecf1c180 ricemath_dynamics.newmark%b
+D ricemath_dynamics-newmark.ads  20261215093415 633b071a ricemath_dynamics.newmark%s
+D ricemath_dynamics-newmark.adb  20261215093415 f53ef8a3 ricemath_dynamics.newmark%b
 D ricemath_dynamics_counts.ads  20261215093134 080a309e ricemath_dynamics_counts%s
 D system.ads		20250523110204 14286b0f system%s
 D s-atocou.ads		20250523110204 dc18efc3 system.atomic_counters%s
@@ -331,13 +331,13 @@ X 61 ricemath_dynamics-free.ads
 11a13 Value{7A9[58|10]} 58|198r49[10]
 24V13 Free_Response{8R9[58|10]} 58|186s16[10]
 X 63 ricemath_dynamics-newmark.ads
-2k27 Newmark 58|6w24 63|23e30
+2k27 Newmark 58|6w24 63|26e30
 5A9 Load_Array(57|2F9)<integer> 58|17r39[11] 18r15[11] 31r58[11] 43r29[11]
 . 45r29[11] 119r18[11] 163r25[11] 189r26[11] 192r28[11]
 6A9 Initial_State(57|2F9)<integer> 58|120r18[11]
 7A9 State(57|2F9)<integer>
 8A9 History(7A9[58|11])<integer> 58|47r20[11] 123r19[11] 164r16[11] 193r19[11]
 . 224r16[11]
-17V13 Newmark{59|58R9[58|9]} 58|50s9[11] 125s12[11] 166s9[11] 195s12[11]
+20V13 Newmark{59|58R9[58|9]} 58|50s9[11] 125s12[11] 166s9[11] 195s12[11]
 . 226s9[11]
 

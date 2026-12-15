@@ -1,6 +1,13 @@
 package body Ricemath_Dynamics.Newmark
   with SPARK_Mode => Off  --  time-step float arithmetic
 is
+   function Newmark_Mdof_Work_Len (N : Natural) return Natural is
+   begin
+      if N = Natural'Last or else N > (Natural'Last / 2) / (N + 1) then
+         return Natural'Last;
+      end if;
+      return N * (N + 1) * 2;
+   end Newmark_Mdof_Work_Len;
    function Positive_Check (Name : String; Value : Real) return Status is
    begin
       if not Is_Finite (Value) or else Value <= Zero then
