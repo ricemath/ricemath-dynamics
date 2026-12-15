@@ -281,7 +281,7 @@ S := Damping.Modal_Damping_Ratios (C, Phi, Omega2, 2, Zeta);
 
 ### `Modes_Work_Len`
 
-**In plain words:** Tells you how much work memory `Modes` needs. Use it to make the work list the right size before you call `Modes`.
+**In plain words:** Tells you how much work memory `modes` needs. Use it to make the work list the right size before you call `modes`.
 
 Ada call: `Modes.Modes_Work_Len (N)` returns `3*N*N`, a count of numbers. It has no error result.
 
@@ -376,6 +376,7 @@ These helpers are public too. Most programs do not need them.
 - `Transition`: the exact step of free motion, `EC` and `ES`, in package `Free`.
 - `Input_Check`, `Factor` and `Solve`: the matrix helpers of `Newmark.Mdof_Support`.
 - `From_F64`, `From_U32`, `To_F64`, `Abs_Value`, `Min`, `Max`, `Is_NaN`, `Is_Finite`: number helpers of the root package.
+- `Text`: the decimal text of a count, in package `Ricemath_Dynamics_Counts`.
 - `Hypot`, `Invalid` and `Error_Text`: the root helpers for errors and lengths.
 
 ## Example
