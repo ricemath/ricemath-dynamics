@@ -254,8 +254,12 @@ end
 %! assert(sort(setdiff(bound, function_names())), sort(no_row_names()));
 
 %!test
-%! lines = strsplit(fileread(results_path()), "\n");
-%! lines = lines(~cellfun(@isempty, lines));
+%! tic();
+%! fid = fopen(results_path(), 'r');
+%! assert(fid >= 0);
+%! closer = onCleanup(@() fclose(fid));
+%! content = textscan(fid, '%s', 'Delimiter', "\n", 'Whitespace', '');
+%! lines = content{1};
 %! last = strsplit(lines{end}, ' ');
 %! assert(last{1}, 'END');
 %! total = str2double(last{2});
@@ -265,7 +269,6 @@ end
 %! compared = 0;
 %! skipped = 0;
 %! diffs = {};
-%! tic();
 %! for k = 1:(numel(lines) - 1)
 %!   fields = strsplit(lines{k}, "\t");
 %!   assert(numel(fields), 8);
