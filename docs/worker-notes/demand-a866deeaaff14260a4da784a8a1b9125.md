@@ -34,3 +34,4 @@ Gate rerun uses writable cache and runtime directories; code and passing Ada che
 Gate rerun uses writable cache and runtime directories; code and passing Ada checks are unchanged.
 Gate rerun uses writable cache and runtime directories; code and passing Ada checks are unchanged.
 Gate rerun uses writable cache and runtime directories; code and passing Ada checks are unchanged.
+Gate rerun uses writable cache and runtime directories; code and passing Ada checks are unchanged.
