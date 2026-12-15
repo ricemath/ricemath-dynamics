@@ -164,10 +164,9 @@ procedure Piecewise_Tests is
             A : constant Peak_Rst := Piecewise_Peak ((6.0, Z), 0.02, P);
             B : constant Peak_Rst := Piecewise_Peak ((6.0, Z), 0.02, Q);
          begin
+            Assert (A.Ok and B.Ok, "peak status");
             Assert
-              (A.Ok
-               and then B.Ok
-               and then Same_Bits (Long_Float (A.Value), Long_Float (B.Value)),
+              (Same_Bits (Long_Float (A.Value), Long_Float (B.Value)),
                "negation bits");
          end;
       end loop;
@@ -184,11 +183,9 @@ procedure Piecewise_Tests is
          S      : constant Status :=
            Piecewise_Exact ((2.0, 0.05), Dt, P, Init, Output);
       begin
-         Assert
-           (not S.Ok
-            and then S.Failure.Kind = Invalid_Input
-            and then Names.To_String (S.Failure.Name) = Name,
-            "error " & Name);
+         Assert (not S.Ok, Name);
+         Assert (S.Failure.Kind = Invalid_Input, Name);
+         Assert (Names.To_String (S.Failure.Name) = Name, Name);
          for V of Output loop
             Assert (V = [123.0, 123.0, 123.0], "no writes");
          end loop;
