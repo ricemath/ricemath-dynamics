@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Batch functions `rayleigh_ratio_batch` and `cqc_correlation_batch` are in the Rust library only (module `batch`). Each lane has the bits of the scalar function. The kernel is scalar; `batch_kernel()` returns `"scalar"`.
 - A C library is in this repository, in no package registry. You build it from a checkout. It has static and shared libraries, a header file, and the functions of `docs/c-api.md` in f64 and f32.
 - A Go package and a Perl module are in this repository, in no package registry. You build them from a checkout. See `docs/go.md` and `docs/perl.md`.
 
