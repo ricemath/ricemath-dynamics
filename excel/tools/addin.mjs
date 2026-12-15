@@ -100,27 +100,34 @@ function cmdFunctionsJson() {
 }
 
 function wellFormed(xml) {
-  const stack = [], ids = new Set(), refs = [];
+  const stack = [],
+    ids = new Set(),
+    refs = [];
   const body = xml.replace(/<!--[\s\S]*?-->|<\?[\s\S]*?\?>/g, "");
   const token = /<([\/]?)([\w:.-]+)((?:[^<>"']|"[^"<]*"|'[^'<]*')*?)(\/?)>/g;
-  let end = 0, roots = 0;
+  let end = 0,
+    roots = 0;
   for (const m of body.matchAll(token)) {
     if (body.slice(end, m.index).includes("<")) fail("manifest: malformed XML");
     if (stack.length === 0 && body.slice(end, m.index).trim()) fail("manifest: text outside root");
     end = m.index + m[0].length;
     const attributes = new Set();
-    const residue = m[3].replace(/\s+([\w:.-]+)\s*=\s*(?:"([^"<]*)"|'([^'<]*)')/g, (_, key, a, b) => {
-      if (attributes.has(key)) fail(`manifest: duplicate attribute ${key}`);
-      attributes.add(key);
-      const value = a ?? b;
-      if (key === "id") {
-        if (ids.has(value)) fail(`manifest: duplicate resource ${value}`);
-        ids.add(value);
-      }
-      if (key === "resid") refs.push(value);
-      return "";
-    });
-    if (residue.trim() || (m[1] && (attributes.size || m[4]))) fail("manifest: malformed attributes");
+    const residue = m[3].replace(
+      /\s+([\w:.-]+)\s*=\s*(?:"([^"<]*)"|'([^'<]*)')/g,
+      (_, key, a, b) => {
+        if (attributes.has(key)) fail(`manifest: duplicate attribute ${key}`);
+        attributes.add(key);
+        const value = a ?? b;
+        if (key === "id") {
+          if (ids.has(value)) fail(`manifest: duplicate resource ${value}`);
+          ids.add(value);
+        }
+        if (key === "resid") refs.push(value);
+        return "";
+      },
+    );
+    if (residue.trim() || (m[1] && (attributes.size || m[4])))
+      fail("manifest: malformed attributes");
     if (m[1]) {
       if (stack.pop() !== m[2]) fail(`manifest: unbalanced tag ${m[2]}`);
     } else {

@@ -3,3 +3,4 @@ I will correct metadata, manifest, runtime registration and build behavior withi
 I will run focused Node checks and the declared project gate, recording failures and outcomes.
 No git writes or publication will be performed; the launcher records the changes.
 The merged implementation exists. Inspection found weak XML/resource validation; next I will add failing regression tests, then tighten checks and run the gate. Official Microsoft documentation is absent in this offline checkout.
+The new regression tests failed on the merged code as expected: malformed XML and duplicate parameter descriptions were accepted. The metadata parser and manifest validator now reject these, and numeric result types are explicit. The full gate is running.

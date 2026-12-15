@@ -100,9 +100,15 @@ await test("metadata rejects duplicate parameter descriptions and omits reserved
   assert.equal(run(root, "functions-json").ok, false);
   const reserved = scratch();
   const source = join(reserved, "excel/src/functions.ts");
-  edit(source, "Free vibration of a single-degree-of-freedom oscillator with initial state.", "Reserved ABI member.");
+  edit(
+    source,
+    "Free vibration of a single-degree-of-freedom oscillator with initial state.",
+    "Reserved ABI member.",
+  );
   assert.ok(run(reserved, "functions-json").ok);
-  const json = JSON.parse(readFileSync(join(reserved, "excel/generated/functions.json"), "utf8")) as {
+  const json = JSON.parse(
+    readFileSync(join(reserved, "excel/generated/functions.json"), "utf8"),
+  ) as {
     functions: { id: string }[];
   };
   assert.ok(!json.functions.some((f) => f.id === "FREE"));
