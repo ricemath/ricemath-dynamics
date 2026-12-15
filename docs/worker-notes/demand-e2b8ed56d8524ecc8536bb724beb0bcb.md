@@ -21,3 +21,5 @@ Final retry passed Go race tests, cross-builds and WebAssembly; Python fixture a
 Final retry passed all 146 Python tests again. Continuing the full gate through wheel, Perl and native bindings to verify the runtime-directory workaround.
 Final retry passed 19 wheel tests and Perl syntax/POD/critic checks; awaiting the remaining full-gate steps.
 Final retry passed Perl tests and standalone packaging again and reached Excel checks. Waiting for MATLAB and Wine before recording the final result.
+Final retry passed Excel (13 tests) and Octave (9 tests); XLL static checks and Wine harness are the remaining steps.
+Final result: existing README resolution verified, preserving Perl installation guidance and Excel XLL; no product edits needed. All gate steps before Wine passed, including Perl packaging, Python, Excel and Octave. Wine still requires read-only /run/user/1000 even with XDG_RUNTIME_DIR overridden, so GATE GREEN could not be obtained in this sandbox. Launcher retains responsibility for committing; no git writes performed.
