@@ -147,14 +147,7 @@ procedure Newmark_Tests is
       Check ("p", P => [1 .. 0 => 0.0]);
       Check ("out", Size => 0);
       Check ("beta", Beta => 0.0);
-      Check
-        ("gamma",
-         Gamma => NaN,
-         Beta  => 0.0,
-         Dt    => 0.0,
-         P     => [1 .. 0 => 0.0],
-         Init  => [NaN, NaN],
-         Size  => 0);
+      Check ("gamma", NaN, 0.0, 0.0, [1 .. 0 => 0.0], [NaN, NaN], 0);
       Check ("beta", Beta => Inf, Dt => 0.0, P => [1 .. 0 => 0.0], Size => 0);
       Check ("dt", Dt => -0.01);
       Check ("gamma", Gamma => 0.0);
