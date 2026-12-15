@@ -24,3 +24,4 @@ The gate stopped at Go staticcheck because its default home cache is read-only. 
 Rerun uses writable tool caches and is progressing through cached checks. Added explicit f32/f64 harmonic overflow and subnormal regressions from the Rust boundary behavior.
 The gate rerun passed the Go cache failure point with zero lint issues. Waiting for remaining bindings and Ada gate checks; no repository change is needed.
 All requested code and tests are written. Final verification is in progress; Ada replay covers 406 rows per precision, including all damping matrix rows, plus validation and numerical properties.
+The gate rerun passed the Go cache failure point with zero lint issues. Waiting for remaining bindings and Ada gate checks; no repository change is needed.
