@@ -2,6 +2,7 @@ with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with AUnit.Assertions;      use AUnit.Assertions;
 with Fixture_Reader;        use Fixture_Reader;
 with Fixture_Replay;        use Fixture_Replay;
+with Ada.Numerics.Long_Elementary_Functions;
 with Ricemath_Dynamics.Modal;
 
 --  Replay of the rows of src/modal.rs functions, and ports of tests/modal.rs.
@@ -10,6 +11,8 @@ procedure Modal_Replay_Tests is
    package M is new Core.Modal;
    use Core;
    use M;
+   function Cos (X : Long_Float) return Long_Float
+   is (Ada.Numerics.Long_Elementary_Functions.Cos (X));
    Records : constant Table := Read ("../tests/fixtures/records.tsv");
    Inf     : constant Real := Real (Number ("inf"));
    NaN     : constant Real := Real (Number ("nan"));
@@ -82,7 +85,7 @@ procedure Modal_Replay_Tests is
             N : constant Natural := Count_Of (A (1));
             P : constant Pair_Result :=
               Participation
-                (A (2 .. 1 + N * N),
+                (A (2 .. 1 + N * N), N,
                  A (2 + N * N .. 1 + N * N + N),
                  A (2 + N * N + N .. 1 + N * N + 2 * N));
          begin
@@ -118,9 +121,10 @@ procedure Modal_Replay_Tests is
       Path : constant String :=
         (if Real'Machine_Mantissa = 24 then "cases_f32.tsv" else "cases.tsv");
       Data : constant Table := Read ("../tests/fixtures/" & Path);
-      Rows, Errors : array (1 .. 4) of Natural := [others => 0];
-      Want_Rows    : constant array (1 .. 4) of Natural := [24, 8, 20, 7];
-      Want_Errors  : constant array (1 .. 4) of Natural := [2, 2, 2, 3];
+      type Counts is array (1 .. 4) of Natural;
+      Rows, Errors : Counts := [others => 0];
+      Want_Rows    : constant Counts := [24, 8, 20, 7];
+      Want_Errors  : constant Counts := [2, 2, 2, 3];
       Slot         : Natural;
    begin
       for R of Data.Rows loop
@@ -192,6 +196,17 @@ procedure Modal_Replay_Tests is
       Assert (Count > 20, "frf rows");
    end Replay_Frf;
 
+   --  The mode count m of Len = m + m*m + m values.
+   function Stored (Len : Natural) return Natural is
+   begin
+      for M in 1 .. 15 loop
+         if M * (M + 2) = Len then
+            return M;
+         end if;
+      end loop;
+      return 1;
+   end Stored;
+
    --  Rows of tests/data/modal_history.tsv.
    procedure Replay_History is
       Path : constant String :=
@@ -208,10 +223,8 @@ procedure Modal_Replay_Tests is
             N       : constant Natural := Count_Of (A (1));
             Dof     : constant Natural := Count_Of (A (2));
             Samples : constant Natural := Count_Of (A (5));
-            K       : constant Natural := (if A'Length - 5 = 3 then 1 else
-                                            Natural'Max (N, 1));
             Rest    : constant Vector := A (6 .. A'Last);
-            Len     : constant Natural := Rest'Length / (K + 2) * 0 + K;
+            Len     : constant Natural := Stored (Rest'Length);
             Cut     : constant Natural := 1;
             function Cut_If (Label : String) return Natural
             is (if Case_N = "short_" & Label then Cut else 0);
@@ -265,6 +278,9 @@ procedure Modal_Replay_Tests is
                  else (Ok => False, Failure => V.Failure));
       end Part;
       None : constant Vector (1 .. 0) := [others => 0.0];
+      Zetas : constant Vector := [0.02, 0.2];
+      Betas : constant Vector := [0.01, 0.5, 0.99, 2.0, 10.0];
+      Nonpositive : constant Vector := [0.0, -1.0];
       Bads : constant Vector := [NaN, Inf, -Inf];
       One_Mass : constant Pair_Result :=
         Participation ([2.0], 1, [1.0], [1.0]);
@@ -276,8 +292,8 @@ procedure Modal_Replay_Tests is
         (Cqc_Correlation (1.0, 0.05).Value = 1.0
          and Cqc_Correlation (1.0, 0.2).Value = 1.0,
          "correlation at one");
-      for Zeta of [Real (0.02), Real (0.2)] loop
-         for Beta of [Real (0.01), 0.5, 0.99, 2.0, 10.0] loop
+      for Zeta of Zetas loop
+         for Beta of Betas loop
             Assert
               (abs (Cqc_Correlation (Beta, Zeta).Value
                     - Cqc_Correlation (1.0 / Beta, Zeta).Value) < 1.0E3 * Tol,
@@ -314,7 +330,7 @@ procedure Modal_Replay_Tests is
       Named (Srss (None), "r");
       Named (Cqc ([0.0], None, 0.0), "omega");
       Named (Cqc ([0.0], [1.0, 2.0], 0.0), "omega");
-      for Bad of [Real (0.0), -1.0] loop
+      for Bad of Nonpositive loop
          Named (Cqc_Correlation (Bad, 0.0), "beta");
          Named (Cqc_Correlation (1.0, Bad), "zeta");
          Named (Cqc ([0.0], [Bad], 0.0), "omega");
@@ -336,7 +352,8 @@ procedure Modal_Replay_Tests is
            Work, Out3);
    begin
       Assert (S.Ok, "history ok");
-      Assert (abs (Out3 (3) - 0.0792) < 0.01 or else Out3 (3) > 0.0, "u(2)");
+      Assert
+        (abs (Out3 (3) - (1.0 - Real (Cos (0.4)))) < 1.0E-6, "u(2)");
       Assert (not Bad.Ok and then Names.To_String (Bad.Failure.Name) = "dof",
               "dof error");
    end History_Example;
