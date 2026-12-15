@@ -479,11 +479,11 @@ static int32_t rmx_newmark_f64(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const rm_dynamics_sdof sys = {
-        (double)rmx_scalar(mxGetField(args[0], 0, "omega")),
-        (double)rmx_scalar(mxGetField(args[0], 0, "zeta"))};
-    const double gamma = (double)rmx_scalar(args[1]);
-    const double beta = (double)rmx_scalar(args[2]);
-    const double dt = (double)rmx_scalar(args[3]);
+        rmx_scalar(mxGetField(args[0], 0, "omega")),
+        rmx_scalar(mxGetField(args[0], 0, "zeta"))};
+    const double gamma = rmx_scalar(args[1]);
+    const double beta = rmx_scalar(args[2]);
+    const double dt = rmx_scalar(args[3]);
     const size_t n = mxGetNumberOfElements(args[4]);
     const size_t len_p = rmx_product(n, 1U);
     double *p = rmx_vector(args[4], len_p, 0);
@@ -531,9 +531,9 @@ static int32_t rmx_central_difference_f64(const mxArray **args, mxArray **result
     rm_dynamics_error_detail *detail)
 {
     const rm_dynamics_sdof sys = {
-        (double)rmx_scalar(mxGetField(args[0], 0, "omega")),
-        (double)rmx_scalar(mxGetField(args[0], 0, "zeta"))};
-    const double dt = (double)rmx_scalar(args[1]);
+        rmx_scalar(mxGetField(args[0], 0, "omega")),
+        rmx_scalar(mxGetField(args[0], 0, "zeta"))};
+    const double dt = rmx_scalar(args[1]);
     const size_t n = mxGetNumberOfElements(args[2]);
     const size_t len_p = rmx_product(n, 1U);
     double *p = rmx_vector(args[2], len_p, 0);
@@ -579,9 +579,9 @@ static int32_t rmx_piecewise_exact_f64(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const rm_dynamics_sdof sys = {
-        (double)rmx_scalar(mxGetField(args[0], 0, "omega")),
-        (double)rmx_scalar(mxGetField(args[0], 0, "zeta"))};
-    const double dt = (double)rmx_scalar(args[1]);
+        rmx_scalar(mxGetField(args[0], 0, "omega")),
+        rmx_scalar(mxGetField(args[0], 0, "zeta"))};
+    const double dt = rmx_scalar(args[1]);
     const size_t n = mxGetNumberOfElements(args[2]);
     const size_t len_p = rmx_product(n, 1U);
     double *p = rmx_vector(args[2], len_p, 0);
@@ -627,9 +627,9 @@ static int32_t rmx_piecewise_peak_f64(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const rm_dynamics_sdof sys = {
-        (double)rmx_scalar(mxGetField(args[0], 0, "omega")),
-        (double)rmx_scalar(mxGetField(args[0], 0, "zeta"))};
-    const double dt = (double)rmx_scalar(args[1]);
+        rmx_scalar(mxGetField(args[0], 0, "omega")),
+        rmx_scalar(mxGetField(args[0], 0, "zeta"))};
+    const double dt = rmx_scalar(args[1]);
     const size_t n = mxGetNumberOfElements(args[2]);
     const size_t len_p = rmx_product(n, 1U);
     double *p = rmx_vector(args[2], len_p, 0);
@@ -669,8 +669,8 @@ static int32_t rmx_response_spectrum_f64(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const size_t ag_len = mxGetNumberOfElements(args[0]);
-    const double dt = (double)rmx_scalar(args[1]);
-    const double zeta = (double)rmx_scalar(args[2]);
+    const double dt = rmx_scalar(args[1]);
+    const double zeta = rmx_scalar(args[2]);
     const size_t periods_len = mxGetNumberOfElements(args[3]);
     const size_t len_ag = rmx_product(ag_len, 1U);
     double *ag = rmx_vector(args[0], len_ag, 0);
@@ -850,7 +850,7 @@ static int32_t rmx_cqc_f64(const mxArray **args, mxArray **result,
 {
     const size_t r_len = mxGetNumberOfElements(args[0]);
     const size_t omega_len = mxGetNumberOfElements(args[1]);
-    const double zeta = (double)rmx_scalar(args[2]);
+    const double zeta = rmx_scalar(args[2]);
     const size_t len_r = rmx_product(r_len, 1U);
     double *r = rmx_vector(args[0], len_r, 0);
     const size_t len_omega = rmx_product(omega_len, 1U);
@@ -892,8 +892,8 @@ static int32_t rmx_cqc_f32(const mxArray **args, mxArray **result,
 static int32_t rmx_rayleigh_damping_matrix_f64(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
-    const double a0 = (double)rmx_scalar(args[0]);
-    const double a1 = (double)rmx_scalar(args[1]);
+    const double a0 = rmx_scalar(args[0]);
+    const double a1 = rmx_scalar(args[1]);
     const size_t n = rmx_size(args[4]);
     const size_t len_m = rmx_product(rmx_product(n, n), 1U);
     double *m = rmx_vector(args[2], len_m, 0);
@@ -1041,11 +1041,11 @@ static int32_t rmx_newmark_bilinear_f64(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const rm_dynamics_sdof sys = {
-        (double)rmx_scalar(mxGetField(args[0], 0, "omega")),
-        (double)rmx_scalar(mxGetField(args[0], 0, "zeta"))};
-    const double yield_force = (double)rmx_scalar(args[1]);
-    const double hardening = (double)rmx_scalar(args[2]);
-    const double dt = (double)rmx_scalar(args[3]);
+        rmx_scalar(mxGetField(args[0], 0, "omega")),
+        rmx_scalar(mxGetField(args[0], 0, "zeta"))};
+    const double yield_force = rmx_scalar(args[1]);
+    const double hardening = rmx_scalar(args[2]);
+    const double dt = rmx_scalar(args[3]);
     const size_t samples = mxGetNumberOfElements(args[4]);
     const size_t len_p = rmx_product(samples, 1U);
     double *p = rmx_vector(args[4], len_p, 0);
@@ -1087,7 +1087,7 @@ static int32_t rmx_newmark_mdof_f64(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const size_t n = rmx_size(args[3]);
-    const double dt = (double)rmx_scalar(args[4]);
+    const double dt = rmx_scalar(args[4]);
     const size_t p_len = mxGetNumberOfElements(args[5]);
     const size_t len_m = rmx_product(rmx_product(n, n), 1U);
     double *m = rmx_vector(args[0], len_m, 0);
@@ -1161,9 +1161,9 @@ static int32_t rmx_energy_history_f64(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const rm_dynamics_sdof sys = {
-        (double)rmx_scalar(mxGetField(args[0], 0, "omega")),
-        (double)rmx_scalar(mxGetField(args[0], 0, "zeta"))};
-    const double dt = (double)rmx_scalar(args[1]);
+        rmx_scalar(mxGetField(args[0], 0, "omega")),
+        rmx_scalar(mxGetField(args[0], 0, "zeta"))};
+    const double dt = rmx_scalar(args[1]);
     const size_t samples = mxGetNumberOfElements(args[2]);
     const size_t len_ag = rmx_product(samples, 1U);
     double *ag = rmx_vector(args[2], len_ag, 0);
@@ -1203,8 +1203,8 @@ static int32_t rmx_input_energy_spectrum_f64(const mxArray **args, mxArray **res
     rm_dynamics_error_detail *detail)
 {
     const size_t samples = mxGetNumberOfElements(args[0]);
-    const double dt = (double)rmx_scalar(args[1]);
-    const double zeta = (double)rmx_scalar(args[2]);
+    const double dt = rmx_scalar(args[1]);
+    const double zeta = rmx_scalar(args[2]);
     const size_t periods_len = mxGetNumberOfElements(args[3]);
     const size_t len_ag = rmx_product(samples, 1U);
     double *ag = rmx_vector(args[0], len_ag, 0);
@@ -1249,9 +1249,9 @@ static int32_t rmx_modal_time_history_f64(const mxArray **args, mxArray **result
     rm_dynamics_error_detail *detail)
 {
     const size_t n = mxGetNumberOfElements(args[0]);
-    const double zeta = (double)rmx_scalar(args[3]);
+    const double zeta = rmx_scalar(args[3]);
     const size_t samples = mxGetNumberOfElements(args[4]);
-    const double dt = (double)rmx_scalar(args[5]);
+    const double dt = rmx_scalar(args[5]);
     const size_t dof = rmx_size(args[6]);
     const size_t len_omega2 = rmx_product(n, 1U);
     double *omega2 = rmx_vector(args[0], len_omega2, 0);
@@ -1315,8 +1315,8 @@ static int32_t rmx_modal_force_frf_f64(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const size_t n = mxGetNumberOfElements(args[0]);
-    const double zeta = (double)rmx_scalar(args[2]);
-    const double w = (double)rmx_scalar(args[4]);
+    const double zeta = rmx_scalar(args[2]);
+    const double w = rmx_scalar(args[4]);
     const size_t len_omega2 = rmx_product(n, 1U);
     double *omega2 = rmx_vector(args[0], len_omega2, 0);
     const size_t len_phi = rmx_product(rmx_product(n, n), 1U);
@@ -1365,8 +1365,8 @@ static int32_t rmx_modal_ground_frf_f64(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const size_t n = mxGetNumberOfElements(args[0]);
-    const double zeta = (double)rmx_scalar(args[3]);
-    const double w = (double)rmx_scalar(args[4]);
+    const double zeta = rmx_scalar(args[3]);
+    const double w = rmx_scalar(args[4]);
     const size_t len_omega2 = rmx_product(n, 1U);
     double *omega2 = rmx_vector(args[0], len_omega2, 0);
     const size_t len_phi = rmx_product(rmx_product(n, n), 1U);
@@ -1415,8 +1415,8 @@ static int32_t rmx_response_spectrum_total_f64(const mxArray **args, mxArray **r
     rm_dynamics_error_detail *detail)
 {
     const size_t samples = mxGetNumberOfElements(args[0]);
-    const double dt = (double)rmx_scalar(args[1]);
-    const double zeta = (double)rmx_scalar(args[2]);
+    const double dt = rmx_scalar(args[1]);
+    const double zeta = rmx_scalar(args[2]);
     const size_t periods_len = mxGetNumberOfElements(args[3]);
     const size_t len_ag = rmx_product(samples, 1U);
     double *ag = rmx_vector(args[0], len_ag, 0);
@@ -1467,11 +1467,11 @@ static int32_t rmx_ductility_demand_f64(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const rm_dynamics_sdof sys = {
-        (double)rmx_scalar(mxGetField(args[0], 0, "omega")),
-        (double)rmx_scalar(mxGetField(args[0], 0, "zeta"))};
-    const double yield_force = (double)rmx_scalar(args[1]);
-    const double hardening = (double)rmx_scalar(args[2]);
-    const double dt = (double)rmx_scalar(args[3]);
+        rmx_scalar(mxGetField(args[0], 0, "omega")),
+        rmx_scalar(mxGetField(args[0], 0, "zeta"))};
+    const double yield_force = rmx_scalar(args[1]);
+    const double hardening = rmx_scalar(args[2]);
+    const double dt = rmx_scalar(args[3]);
     const size_t samples = mxGetNumberOfElements(args[4]);
     const size_t len_ag = rmx_product(samples, 1U);
     double *ag = rmx_vector(args[4], len_ag, 0);
@@ -1519,11 +1519,11 @@ static int32_t rmx_yield_strength_for_ductility_f64(const mxArray **args, mxArra
     rm_dynamics_error_detail *detail)
 {
     const rm_dynamics_sdof sys = {
-        (double)rmx_scalar(mxGetField(args[0], 0, "omega")),
-        (double)rmx_scalar(mxGetField(args[0], 0, "zeta"))};
-    const double mu = (double)rmx_scalar(args[1]);
-    const double hardening = (double)rmx_scalar(args[2]);
-    const double dt = (double)rmx_scalar(args[3]);
+        rmx_scalar(mxGetField(args[0], 0, "omega")),
+        rmx_scalar(mxGetField(args[0], 0, "zeta"))};
+    const double mu = rmx_scalar(args[1]);
+    const double hardening = rmx_scalar(args[2]);
+    const double dt = rmx_scalar(args[3]);
     const size_t samples = mxGetNumberOfElements(args[4]);
     const size_t len_ag = rmx_product(samples, 1U);
     double *ag = rmx_vector(args[4], len_ag, 0);
@@ -1571,10 +1571,10 @@ static int32_t rmx_constant_ductility_spectrum_f64(const mxArray **args, mxArray
     rm_dynamics_error_detail *detail)
 {
     const size_t samples = mxGetNumberOfElements(args[0]);
-    const double dt = (double)rmx_scalar(args[1]);
-    const double zeta = (double)rmx_scalar(args[2]);
-    const double mu = (double)rmx_scalar(args[3]);
-    const double hardening = (double)rmx_scalar(args[4]);
+    const double dt = rmx_scalar(args[1]);
+    const double zeta = rmx_scalar(args[2]);
+    const double mu = rmx_scalar(args[3]);
+    const double hardening = rmx_scalar(args[4]);
     const size_t periods_len = mxGetNumberOfElements(args[5]);
     const size_t len_ag = rmx_product(samples, 1U);
     double *ag = rmx_vector(args[0], len_ag, 0);

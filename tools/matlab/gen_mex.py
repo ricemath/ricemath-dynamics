@@ -152,7 +152,7 @@ def buffer_adapter(e: dict[str, Any], *, f32: bool) -> str:
         )
     lines += [f"    mxFree({arg});" for arg in allocated]
     lines += ["    return status;", "}", ""]
-    return "\n".join(lines)
+    return "\n".join(lines).replace("(double)rmx_scalar", "rmx_scalar")
 
 
 def copyright_line() -> str:
