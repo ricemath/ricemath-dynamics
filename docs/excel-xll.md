@@ -1,0 +1,106 @@
+# Excel XLL add-in
+
+## Status
+
+The XLL is for 64-bit Excel for Windows only. It is not signed and it is not published. It has 38 user defined functions (UDFs) over the C library (see [the C API](c-api.md)); the XLL has no numerical formulas of its own.
+
+## Which route
+
+- The Office.js add-in works where Office.js exists: Excel on the web, on Mac and on Windows.
+- The XLL works in Excel for Windows desktop only. It needs no web server and it is faster on large sheets.
+- Both use the same names `DYNAMICS.<ID>`. Load only one of them at a time.
+
+## Functions
+
+Each function returns a number, or a column or row block of numbers. A range argument is read row by row. Units must be consistent (for example kg, m, s, N).
+
+| Excel name | Arguments | Units | C function |
+|---|---|---|---|
+| `DYNAMICS.FREE` | `omega,zeta,u0,v0,t` | Free vibration: omega rad/s, zeta dimensionless, u0 length, v0 length/s, t s; returns u,v,a. | `rm_dynamics_free_response` |
+| `DYNAMICS.CENTRAL` | `omega,zeta,dt,u0,v0,p` | Central difference: omega rad/s, dt s, p force/mass row by row; returns u,v,a in a column. | `rm_dynamics_central_difference` |
+| `DYNAMICS.RAYLEIGH_COEFFICIENTS` | `omegaI,omegaJ,zetaI,zetaJ` | Rayleigh coefficients: frequencies rad/s, damping ratios dimensionless; returns a0 1/s, a1 s. | `rm_dynamics_rayleigh_coefficients` |
+| `DYNAMICS.RAYLEIGH_RATIO` | `a0,a1,omega` | Rayleigh ratio: a0 1/s, a1 s, omega rad/s; returns dimensionless damping ratio. | `rm_dynamics_rayleigh_ratio` |
+| `DYNAMICS.ZETA_FROM_DECAY` | `u_first,u_last,cycles` | u_first,u_last: positive decay peaks in length units; cycles: uint32 integer; returns damping ratio. | `rm_dynamics_zeta_from_decay` |
+| `DYNAMICS.ZETA_FROM_HALF_POWER` | `f1,f2` | f1,f2: half-power frequencies in matching frequency units; returns damping ratio. | `rm_dynamics_zeta_from_half_power` |
+| `DYNAMICS.RAYLEIGH_DAMPING_MATRIX` | `a0,a1,n,m,k` | Matrices row by row: mass, stiffness mass/time^2, damping mass/time; omega2: rad^2/time^2; zeta: ratio. | `rm_dynamics_rayleigh_damping_matrix` |
+| `DYNAMICS.MODAL_DAMPING_MATRIX` | `n,m,phi,omega2,zeta` | Matrices row by row: mass, stiffness mass/time^2, damping mass/time; omega2: rad^2/time^2; zeta: ratio. | `rm_dynamics_modal_damping_matrix` |
+| `DYNAMICS.MODAL_DAMPING_RATIOS` | `n,c,phi,omega2` | Matrices row by row: mass, stiffness mass/time^2, damping mass/time; omega2: rad^2/time^2; zeta: ratio. | `rm_dynamics_modal_damping_ratios` |
+| `DYNAMICS.HARMONIC_RESPONSE` | `zeta,r` | zeta: damping ratio; r or beta: frequency ratio; phase in radians; amplification dimensionless. | `rm_dynamics_harmonic_response` |
+| `DYNAMICS.RESONANCE_PEAK` | `zeta` | zeta: damping ratio; r or beta: frequency ratio; phase in radians; amplification dimensionless. | `rm_dynamics_resonance_peak` |
+| `DYNAMICS.MODES_WORK_LEN` | `n` | n: nonnegative integer order; returns workspace count in double elements. | `rm_dynamics_modes_work_len` |
+| `DYNAMICS.MODES` | `n,k,m` | n: integer order; k: mass/time^2; m: mass; returns squared frequencies rad^2/time^2 then mass-normalized modes. | `rm_dynamics_modes` |
+| `DYNAMICS.NEWMARK` | `omega,zeta,gamma,beta,dt,u0,v0,p` | Consistent mass, length, time units: omega,w rad/time; w2 rad^2/time^2; zeta,hardening,mu ratios; dt time; loads force/mass. | `rm_dynamics_newmark` |
+| `DYNAMICS.NEWMARK_BILINEAR` | `omega,zeta,yield_force,hardening,dt,p` | Consistent mass, length, time units: omega,w rad/time; w2 rad^2/time^2; zeta,hardening,mu ratios; dt time; loads force/mass. | `rm_dynamics_newmark_bilinear` |
+| `DYNAMICS.NEWMARK_MDOF_WORK_LEN` | `n` | n: nonnegative integer order; returns workspace count in double elements. | `rm_dynamics_newmark_mdof_work_len` |
+| `DYNAMICS.NEWMARK_MDOF` | `n,dt,m,c,k,u0,v0,p` | Consistent mass, length, time units: omega,w rad/time; w2 rad^2/time^2; zeta,hardening,mu ratios; dt time; loads force/mass. | `rm_dynamics_newmark_mdof` |
+| `DYNAMICS.PIECEWISE_EXACT` | `omega,zeta,dt,u0,v0,p` | Consistent mass, length, time units: omega,w rad/time; w2 rad^2/time^2; zeta,hardening,mu ratios; dt time; loads force/mass. | `rm_dynamics_piecewise_exact` |
+| `DYNAMICS.PIECEWISE_PEAK` | `omega,zeta,dt,p` | Consistent mass, length, time units: omega,w rad/time; w2 rad^2/time^2; zeta,hardening,mu ratios; dt time; loads force/mass. | `rm_dynamics_piecewise_peak` |
+| `DYNAMICS.ENERGY_HISTORY` | `omega,zeta,dt,ag` | Consistent mass, length, time units: omega,w rad/time; w2 rad^2/time^2; zeta,hardening,mu ratios; dt time; loads force/mass. | `rm_dynamics_energy_history` |
+| `DYNAMICS.INPUT_ENERGY_SPECTRUM` | `dt,zeta,periods_len,periods,ag` | Consistent mass, length, time units: omega,w rad/time; w2 rad^2/time^2; zeta,hardening,mu ratios; dt time; loads force/mass. | `rm_dynamics_input_energy_spectrum` |
+| `DYNAMICS.PARTICIPATION` | `n,m,phi,iota` | Consistent mass, length, time units: omega,w rad/time; w2 rad^2/time^2; zeta,hardening,mu ratios; dt time; loads force/mass. | `rm_dynamics_participation` |
+| `DYNAMICS.SRSS` | `r` | r: modal responses in consistent units; returns combined response in the same units. | `rm_dynamics_srss` |
+| `DYNAMICS.CQC_CORRELATION` | `beta,zeta` | zeta: damping ratio; r or beta: frequency ratio; phase in radians; amplification dimensionless. | `rm_dynamics_cqc_correlation` |
+| `DYNAMICS.CQC` | `zeta,n,r,omega` | Consistent mass, length, time units: omega,w rad/time; w2 rad^2/time^2; zeta,hardening,mu ratios; dt time; loads force/mass. | `rm_dynamics_cqc` |
+| `DYNAMICS.MODAL_TIME_HISTORY` | `zeta,dt,n,dof,omega2,phi,gamma,ag` | Consistent mass, length, time units: omega,w rad/time; w2 rad^2/time^2; zeta,hardening,mu ratios; dt time; loads force/mass. | `rm_dynamics_modal_time_history` |
+| `DYNAMICS.MODAL_FORCE_FRF` | `zeta,w,n,omega2,phi,force` | Consistent mass, length, time units: omega,w rad/time; w2 rad^2/time^2; zeta,hardening,mu ratios; dt time; loads force/mass. | `rm_dynamics_modal_force_frf` |
+| `DYNAMICS.MODAL_GROUND_FRF` | `zeta,w,n,omega2,phi,gamma` | Consistent mass, length, time units: omega,w rad/time; w2 rad^2/time^2; zeta,hardening,mu ratios; dt time; loads force/mass. | `rm_dynamics_modal_ground_frf` |
+| `DYNAMICS.STEP_RESPONSE` | `omega,zeta,t` | omega: rad/time; zeta: damping ratio; td,tr,t: time; returns normalized displacement and velocity. | `rm_dynamics_step_response` |
+| `DYNAMICS.RECTANGULAR_PULSE_RESPONSE` | `omega,zeta,td,t` | omega: rad/time; zeta: damping ratio; td,tr,t: time; returns normalized displacement and velocity. | `rm_dynamics_rectangular_pulse_response` |
+| `DYNAMICS.RAMP_STEP_RESPONSE` | `omega,zeta,tr,t` | omega: rad/time; zeta: damping ratio; td,tr,t: time; returns normalized displacement and velocity. | `rm_dynamics_ramp_step_response` |
+| `DYNAMICS.HALF_SINE_PULSE_RESPONSE` | `omega,zeta,td,t` | omega: rad/time; zeta: damping ratio; td,tr,t: time; returns normalized displacement and velocity. | `rm_dynamics_half_sine_pulse_response` |
+| `DYNAMICS.TRIANGULAR_PULSE_RESPONSE` | `omega,zeta,td,t` | omega: rad/time; zeta: damping ratio; td,tr,t: time; returns normalized displacement and velocity. | `rm_dynamics_triangular_pulse_response` |
+| `DYNAMICS.RESPONSE_SPECTRUM` | `dt,zeta,periods_len,periods,ag` | Consistent mass, length, time units: omega,w rad/time; w2 rad^2/time^2; zeta,hardening,mu ratios; dt time; loads force/mass. | `rm_dynamics_response_spectrum` |
+| `DYNAMICS.RESPONSE_SPECTRUM_TOTAL` | `dt,zeta,periods_len,periods,ag` | Consistent mass, length, time units: omega,w rad/time; w2 rad^2/time^2; zeta,hardening,mu ratios; dt time; loads force/mass. | `rm_dynamics_response_spectrum_total` |
+| `DYNAMICS.DUCTILITY_DEMAND` | `omega,zeta,yield_force,hardening,dt,ag` | Consistent mass, length, time units: omega,w rad/time; w2 rad^2/time^2; zeta,hardening,mu ratios; dt time; loads force/mass. | `rm_dynamics_ductility_demand` |
+| `DYNAMICS.YIELD_STRENGTH_FOR_DUCTILITY` | `omega,zeta,mu,hardening,dt,ag` | Consistent mass, length, time units: omega,w rad/time; w2 rad^2/time^2; zeta,hardening,mu ratios; dt time; loads force/mass. | `rm_dynamics_yield_strength_for_ductility` |
+| `DYNAMICS.CONSTANT_DUCTILITY_SPECTRUM` | `dt,zeta,mu,hardening,periods_len,periods,ag` | Consistent mass, length, time units: omega,w rad/time; w2 rad^2/time^2; zeta,hardening,mu ratios; dt time; loads force/mass. | `rm_dynamics_constant_ductility_spectrum` |
+
+Enum numbers used by the XLL: the result types are `xltypeNum` 1, `xltypeStr` 2, `xltypeBool` 4, `xltypeErr` 16, `xltypeMulti` 64 and `xltypeInt` 2048. The error codes are `xlerrValue` 15 and `xlerrNum` 36. An integer argument must be a whole number; a value above 2^53 gives `#NUM!`.
+
+## Errors
+
+- `#NUM!`: the C library refused the input (invalid input or no convergence), or an integer argument is not valid.
+- `#VALUE!`: any other C status, an unusable range (a cell that is not a number) or an Excel call that failed.
+
+## Build
+
+The gate builds the XLL with these steps of `tools/gate.sh`:
+
+```sh
+tools/gate.sh
+```
+
+The steps are: the C library as a static library for `x86_64-pc-windows-gnu`, the cross build with mingw-w64 and `-Werror`, clang-tidy and cppcheck, and the harness under wine. The output is `target/xll/ricemath_dynamics.xll`.
+
+## Install and unblock
+
+These are owner steps. The build has no signing step and no certificate placeholder.
+
+1. Copy `ricemath_dynamics.xll` to a trusted folder (a folder that you have set as a trusted location in Excel).
+2. The add-in is never signed (owner decision D55). Windows marks a downloaded file. Right-click the file, choose Properties, tick Unblock, then choose OK.
+3. In Excel choose File > Options > Add-ins. In Manage choose Excel Add-ins, then Go, then Browse, and pick the file.
+4. Windows SmartScreen or Excel may warn about an unsigned add-in. If you trust the file, accept the warning.
+
+## The declarations
+
+The XLL declares the Excel types and the callback numbers in its own text (`excel-xll/src/xll_abi.h`). They are written from the public reference of the interface. No Microsoft SDK file is in the tree and none is fetched. The size checks (`_Static_assert` on the size and the tag offset of `XLOPER12`) pin the layout, so a wrong declaration stops the build.
+
+## Lint and tests
+
+- gcc flags: `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -fanalyzer` and more (see `tools/gate.sh`).
+- clang-tidy with `excel-xll/.clang-tidy`, and cppcheck with `--error-exitcode=1`.
+- The wine harness `excel-xll/tests/harness.c` loads the XLL, checks every registration and replays each fixture row against the C result bit for bit. It also reads this document (`excel-xll/tests/docs.c`).
+- The wine prefix is `target/xll/wine`. The gate sets `WINEDLLOVERRIDES="mscoree,mshtml="` so that wine does not ask for Mono or Gecko.
+- The harness calls the XLL functions directly; a fault in one of them ends the harness with a wine exception message, and the gate step fails.
+
+## Example
+
+The harness prints these lines with 12 significant digits. It checks that this block is equal to its own output. The last line is an error case.
+
+<!-- expected output of the XLL harness example -->
+```text
+=DYNAMICS.RAYLEIGH_RATIO(0.1, 0.02, 3) -> 0.0466666666667
+=DYNAMICS.HARMONIC_RESPONSE(0.05, 0.5) -> 1.33038021048
+=DYNAMICS.STEP_RESPONSE(2, 0.05, 1) -> 1.33324898608
+=DYNAMICS.RAYLEIGH_RATIO(0.1, 0.02, 0) -> #NUM!
+```
