@@ -74,6 +74,142 @@ XLOPER12 *WINAPI xll_##name(double wi, double wj, double zi, double zj) { \
 __declspec(dllexport) XLOPER12 *WINAPI xll_##name(double a0, double a1, double w); \
 XLOPER12 *WINAPI xll_##name(double a0, double a1, double w) { \
     double out = 0; int32_t code = rm_dynamics_##name(a0, a1, w, &out, NULL); return values(code, &out, 1, 1, 1); }
+/* Ranges are copied before xlFree; each call owns its work and input memory. */
+struct Frame { double *owned[8]; size_t used; int32_t code; };
+static double *allocate(struct Frame *f, size_t n) {
+    if (f->code != 0) { return NULL; }
+    if (n > 16777216 || f->used == 8) { f->code = RM_DYNAMICS_INVALID_INPUT; return NULL; }
+    double *p = calloc(n == 0 ? 1 : n, sizeof *p);
+    if (p == NULL) { f->code = RM_DYNAMICS_UNKNOWN_ERROR; return NULL; }
+    f->owned[f->used++] = p; return p;
+}
+static size_t integer(double x, double maximum, struct Frame *f) {
+    if (!(x >= 0 && x <= maximum)) { f->code = RM_DYNAMICS_INVALID_INPUT; return 0; }
+    size_t n = (size_t)x;
+    if ((double)n != x) { f->code = RM_DYNAMICS_INVALID_INPUT; return 0; } return n;
+}
+static double *copy_multi(struct Frame *f, const XLOPER12 *range, size_t expected, size_t *length) {
+    if ((range->xltype & 0x0FFFU) != xltypeMulti || range->val.array.rows < 0 || range->val.array.columns <= 0 || range->val.array.lparray == NULL) { f->code = RM_DYNAMICS_INVALID_INPUT; return NULL; }
+    size_t n = (size_t)range->val.array.rows * (size_t)range->val.array.columns;
+    if (n > 16777216 || (expected != SIZE_MAX && n != expected)) { f->code = RM_DYNAMICS_INVALID_INPUT; return NULL; }
+    double *data = allocate(f,n); *length = n;
+    if (data == NULL) { return NULL; }
+    for (size_t i = 0; i < n; ++i) {
+        if (range->val.array.lparray[i].xltype != xltypeNum) { f->code = RM_DYNAMICS_INVALID_INPUT; break; }
+        data[i] = range->val.array.lparray[i].val.num;
+    } return data;
+}
+static double *range_copy(struct Frame *f, XLOPER12 *input, size_t expected, size_t *length) {
+    XLOPER12 range = {0}; XLOPER12 type = {.val.w = xltypeMulti, .xltype = xltypeInt}; XLOPER12 *args[] = {input, &type};
+    if (f->code != 0) { return NULL; }
+    if (input == NULL || excel(xlCoerce, &range, 2, args) != xlretSuccess) { f->code = RM_DYNAMICS_UNKNOWN_ERROR; return NULL; }
+    double *data = copy_multi(f,&range,expected,length);
+    XLOPER12 *release[] = {&range}; (void)excel(xlFree, NULL, 1, release); return data;
+}
+static XLOPER12 *complete(struct Frame *f, int32_t code, const double *out, size_t n) {
+    XLOPER12 *answer = values(f->code != 0 ? f->code : code, out, n, 1, (int32_t)n);
+    for (size_t i = 0; i < f->used; ++i) { free(f->owned[i]); } return answer;
+}
+#define UDF(name, params, ...) \
+__declspec(dllexport) XLOPER12 *WINAPI xll_##name params; \
+XLOPER12 *WINAPI xll_##name params { struct Frame frame = {0}; __VA_ARGS__ }
+#define SH_zeta_from_decay(name) UDF(name, (double a, double b, double cycles), \
+    size_t nc = integer(cycles,UINT32_MAX,&frame); size_t count = 1; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_zeta_from_decay(a,b,(uint32_t)nc,out,NULL) : frame.code; return complete(&frame,code,out,count);)
+#define TYPE_SH_zeta_from_decay "QBBB$"
+#define SH_zeta_from_half_power(name) UDF(name, (double a, double b), size_t count = 1; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_zeta_from_half_power(a,b,out,NULL) : frame.code; return complete(&frame,code,out,count);)
+#define TYPE_SH_zeta_from_half_power "QBB$"
+#define SH_rayleigh_damping_matrix(name) UDF(name, (double a, double b, double dim, XLOPER12 *qm, XLOPER12 *qk), \
+    size_t n = integer(dim,16777216,&frame); size_t nn = n*n; size_t np = 0; double *m = range_copy(&frame,qm,nn,&np); double *k = range_copy(&frame,qk,nn,&np); size_t count = nn; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_rayleigh_damping_matrix(a,b,m,k,n,out,NULL) : frame.code; return complete(&frame,code,out,count);)
+#define TYPE_SH_rayleigh_damping_matrix "QBBBQQ$"
+#define SH_modal_damping_matrix(name) UDF(name, (double dim, XLOPER12 *qm, XLOPER12 *qphi, XLOPER12 *qw2, XLOPER12 *qz), \
+    size_t n = integer(dim,16777216,&frame); size_t nn = n*n; size_t np = 0; double *m = range_copy(&frame,qm,nn,&np); double *phi = range_copy(&frame,qphi,nn,&np); double *w2 = range_copy(&frame,qw2,n,&np); double *z = range_copy(&frame,qz,n,&np); size_t count = nn; double *out = allocate(&frame,count); double *work = allocate(&frame,nn); int32_t code = frame.code == 0 ? rm_dynamics_modal_damping_matrix(m,phi,w2,z,n,work,out,NULL) : frame.code; return complete(&frame,code,out,count);)
+#define TYPE_SH_modal_damping_matrix "QBQQQQ$"
+#define SH_modal_damping_ratios(name) UDF(name, (double dim, XLOPER12 *qc, XLOPER12 *qphi, XLOPER12 *qw2), \
+    size_t n = integer(dim,16777216,&frame); size_t nn = n*n; size_t np = 0; double *c = range_copy(&frame,qc,nn,&np); double *phi = range_copy(&frame,qphi,nn,&np); double *w2 = range_copy(&frame,qw2,n,&np); size_t count = n; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_modal_damping_ratios(c,phi,w2,n,out,NULL) : frame.code; return complete(&frame,code,out,count);)
+#define TYPE_SH_modal_damping_ratios "QBQQQ$"
+#define SH_harmonic_response(name) UDF(name, (double z, double r), size_t count = 5; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_harmonic_response(z,r,out,NULL) : frame.code; return complete(&frame,code,out,count);)
+#define TYPE_SH_harmonic_response "QBB$"
+#define SH_resonance_peak(name) UDF(name, (double z), size_t count = 2; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_resonance_peak(z,out,NULL) : frame.code; return complete(&frame,code,out,count);)
+#define TYPE_SH_resonance_peak "QB$"
+#define SH_modes_work_len(name) UDF(name, (double dim), \
+    size_t n = integer(dim,9007199254740992.0,&frame); size_t count = 1; double *out = allocate(&frame,count); if (frame.code == 0) { out[0] = (double)rm_dynamics_modes_work_len(n); } int32_t code = frame.code == 0 ? 0 : frame.code; return complete(&frame,code,out,count);)
+#define TYPE_SH_modes_work_len "QB$"
+#define SH_modes(name) UDF(name, (double dim, XLOPER12 *qk, XLOPER12 *qm), \
+    size_t n = integer(dim,16777216,&frame); size_t nn = n*n; size_t np = 0; double *k = range_copy(&frame,qk,nn,&np); double *m = range_copy(&frame,qm,nn,&np); size_t count = n+nn; double *out = allocate(&frame,count); double *work = allocate(&frame,3*nn); int32_t code = frame.code == 0 ? rm_dynamics_modes(k,m,n,out,out+n,work,NULL) : frame.code; return complete(&frame,code,out,count);)
+#define TYPE_SH_modes "QBQQ$"
+#define SH_newmark(name) UDF(name, (double w, double z, double g, double b, double dt, double u, double v, XLOPER12 *qp), \
+    rm_dynamics_sdof sys = {w,z}; const double init[] = {u,v}; size_t np = 0; double *p = range_copy(&frame,qp,SIZE_MAX,&np); size_t count = 3*np; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_newmark(&sys,g,b,dt,p,np,init,out,NULL) : frame.code; return complete(&frame,code,out,count);)
+#define TYPE_SH_newmark "QBBBBBBBQ$"
+#define SH_newmark_bilinear(name) UDF(name, (double w, double z, double x, double h, double dt, XLOPER12 *qp), \
+    rm_dynamics_sdof sys = {w,z}; size_t np = 0; double *p = range_copy(&frame,qp,SIZE_MAX,&np); size_t count = 4*np; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_newmark_bilinear(&sys,x,h,dt,p,np,out,NULL) : frame.code; return complete(&frame,code,out,count);)
+#define TYPE_SH_newmark_bilinear "QBBBBBQ$"
+#define SH_newmark_mdof_work_len(name) UDF(name, (double dim), \
+    size_t n = integer(dim,9007199254740992.0,&frame); size_t count = 1; double *out = allocate(&frame,count); if (frame.code == 0) { out[0] = (double)rm_dynamics_newmark_mdof_work_len(n); } int32_t code = frame.code == 0 ? 0 : frame.code; return complete(&frame,code,out,count);)
+#define TYPE_SH_newmark_mdof_work_len "QB$"
+#define SH_newmark_mdof(name) UDF(name, (double dim, double dt, XLOPER12 *qm, XLOPER12 *qc, XLOPER12 *qk, XLOPER12 *qu, XLOPER12 *qv, XLOPER12 *qp), \
+    size_t n = integer(dim,16777216,&frame); size_t nn = n*n; size_t np = 0; double *m = range_copy(&frame,qm,nn,&np); double *c = range_copy(&frame,qc,nn,&np); double *k = range_copy(&frame,qk,nn,&np); double *u = range_copy(&frame,qu,n,&np); double *v = range_copy(&frame,qv,n,&np); double *p = range_copy(&frame,qp,SIZE_MAX,&np); size_t count = 3*np; double *out = allocate(&frame,count); double *work = allocate(&frame,rm_dynamics_newmark_mdof_work_len(n)); int32_t code = frame.code == 0 ? rm_dynamics_newmark_mdof(m,c,k,n,dt,p,np,u,v,work,out,NULL) : frame.code; return complete(&frame,code,out,count);)
+#define TYPE_SH_newmark_mdof "QBBQQQQQQ$"
+#define SH_piecewise_exact(name) UDF(name, (double w, double z, double dt, double u, double v, XLOPER12 *qp), \
+    rm_dynamics_sdof sys = {w,z}; const double init[] = {u,v}; size_t np = 0; double *p = range_copy(&frame,qp,SIZE_MAX,&np); size_t count = 3*np; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_piecewise_exact(&sys,dt,p,np,init,out,NULL) : frame.code; return complete(&frame,code,out,count);)
+#define TYPE_SH_piecewise_exact "QBBBBBQ$"
+#define SH_piecewise_peak(name) UDF(name, (double w, double z, double dt, XLOPER12 *qp), \
+    rm_dynamics_sdof sys = {w,z}; size_t np = 0; double *p = range_copy(&frame,qp,SIZE_MAX,&np); size_t count = 1; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_piecewise_peak(&sys,dt,p,np,out,NULL) : frame.code; return complete(&frame,code,out,count);)
+#define TYPE_SH_piecewise_peak "QBBBQ$"
+#define SH_energy_history(name) UDF(name, (double w, double z, double dt, XLOPER12 *qp), \
+    rm_dynamics_sdof sys = {w,z}; size_t np = 0; double *p = range_copy(&frame,qp,SIZE_MAX,&np); size_t count = 4*np; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_energy_history(&sys,dt,p,np,out,NULL) : frame.code; return complete(&frame,code,out,count);)
+#define TYPE_SH_energy_history "QBBBQ$"
+#define SH_input_energy_spectrum(name) UDF(name, (double dt, double z, double dim, XLOPER12 *qperiods, XLOPER12 *qp), \
+    size_t n = integer(dim,16777216,&frame); size_t np = 0; double *periods = range_copy(&frame,qperiods,n,&np); double *p = range_copy(&frame,qp,SIZE_MAX,&np); size_t count = 2*n; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_input_energy_spectrum(p,np,dt,z,periods,n,out,NULL) : frame.code; return complete(&frame,code,out,count);)
+#define TYPE_SH_input_energy_spectrum "QBBBQQ$"
+#define SH_participation(name) UDF(name, (double dim, XLOPER12 *qm, XLOPER12 *qphi, XLOPER12 *qiota), \
+    size_t n = integer(dim,16777216,&frame); size_t nn = n*n; size_t np = 0; double *m = range_copy(&frame,qm,nn,&np); double *phi = range_copy(&frame,qphi,n,&np); double *iota = range_copy(&frame,qiota,n,&np); size_t count = 2; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_participation(m,n,phi,iota,out,NULL) : frame.code; return complete(&frame,code,out,count);)
+#define TYPE_SH_participation "QBQQQ$"
+#define SH_srss(name) UDF(name, (XLOPER12 *qp), \
+    size_t np = 0; double *p = range_copy(&frame,qp,SIZE_MAX,&np); size_t count = 1; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_srss(p,np,out,NULL) : frame.code; return complete(&frame,code,out,count);)
+#define TYPE_SH_srss "QQ$"
+#define SH_cqc_correlation(name) UDF(name, (double b, double z), size_t count = 1; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_cqc_correlation(b,z,out,NULL) : frame.code; return complete(&frame,code,out,count);)
+#define TYPE_SH_cqc_correlation "QBB$"
+#define SH_cqc(name) UDF(name, (double z, double dim, XLOPER12 *qr, XLOPER12 *qomega), \
+    size_t n = integer(dim,16777216,&frame); size_t np = 0; double *r = range_copy(&frame,qr,n,&np); double *omega = range_copy(&frame,qomega,n,&np); size_t count = 1; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_cqc(r,n,omega,n,z,out,NULL) : frame.code; return complete(&frame,code,out,count);)
+#define TYPE_SH_cqc "QBBQQ$"
+#define SH_modal_time_history(name) UDF(name, (double z, double dt, double dim, double dof, XLOPER12 *qw2, XLOPER12 *qphi, XLOPER12 *qgamma, XLOPER12 *qp), \
+    size_t n = integer(dim,16777216,&frame); size_t nn = n*n; size_t nd = integer(dof,9007199254740992.0,&frame); size_t np = 0; double *w2 = range_copy(&frame,qw2,n,&np); double *phi = range_copy(&frame,qphi,nn,&np); double *gamma = range_copy(&frame,qgamma,n,&np); double *p = range_copy(&frame,qp,SIZE_MAX,&np); size_t count = np; double *out = allocate(&frame,count); double *work = allocate(&frame,4*np); int32_t code = frame.code == 0 ? rm_dynamics_modal_time_history(w2,phi,n,gamma,z,p,np,dt,nd,work,out,NULL) : frame.code; return complete(&frame,code,out,count);)
+#define TYPE_SH_modal_time_history "QBBBBQQQQ$"
+#define SH_modal_force_frf(name) UDF(name, (double z, double w, double dim, XLOPER12 *qw2, XLOPER12 *qphi, XLOPER12 *qforce), \
+    size_t n = integer(dim,16777216,&frame); size_t nn = n*n; size_t np = 0; double *w2 = range_copy(&frame,qw2,n,&np); double *phi = range_copy(&frame,qphi,nn,&np); double *force = range_copy(&frame,qforce,n,&np); size_t count = 2*n; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_modal_force_frf(w2,phi,n,z,force,w,out,NULL) : frame.code; return complete(&frame,code,out,count);)
+#define TYPE_SH_modal_force_frf "QBBBQQQ$"
+#define SH_modal_ground_frf(name) UDF(name, (double z, double w, double dim, XLOPER12 *qw2, XLOPER12 *qphi, XLOPER12 *qgamma), \
+    size_t n = integer(dim,16777216,&frame); size_t nn = n*n; size_t np = 0; double *w2 = range_copy(&frame,qw2,n,&np); double *phi = range_copy(&frame,qphi,nn,&np); double *gamma = range_copy(&frame,qgamma,n,&np); size_t count = 2*n; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_modal_ground_frf(w2,phi,n,gamma,z,w,out,NULL) : frame.code; return complete(&frame,code,out,count);)
+#define TYPE_SH_modal_ground_frf "QBBBQQQ$"
+#define SH_step_response(name) UDF(name, (double w, double z, double t), rm_dynamics_sdof sys = {w,z}; size_t count = 2; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_step_response(&sys,t,out,NULL) : frame.code; return complete(&frame,code,out,count);)
+#define TYPE_SH_step_response "QBBB$"
+#define SH_rectangular_pulse_response(name) UDF(name, (double w, double z, double d, double t), \
+    rm_dynamics_sdof sys = {w,z}; size_t count = 2; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_rectangular_pulse_response(&sys,d,t,out,NULL) : frame.code; return complete(&frame,code,out,count);)
+#define TYPE_SH_rectangular_pulse_response "QBBBB$"
+#define SH_ramp_step_response(name) UDF(name, (double w, double z, double d, double t), \
+    rm_dynamics_sdof sys = {w,z}; size_t count = 2; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_ramp_step_response(&sys,d,t,out,NULL) : frame.code; return complete(&frame,code,out,count);)
+#define TYPE_SH_ramp_step_response "QBBBB$"
+#define SH_half_sine_pulse_response(name) UDF(name, (double w, double z, double d, double t), \
+    rm_dynamics_sdof sys = {w,z}; size_t count = 2; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_half_sine_pulse_response(&sys,d,t,out,NULL) : frame.code; return complete(&frame,code,out,count);)
+#define TYPE_SH_half_sine_pulse_response "QBBBB$"
+#define SH_triangular_pulse_response(name) UDF(name, (double w, double z, double d, double t), \
+    rm_dynamics_sdof sys = {w,z}; size_t count = 2; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_triangular_pulse_response(&sys,d,t,out,NULL) : frame.code; return complete(&frame,code,out,count);)
+#define TYPE_SH_triangular_pulse_response "QBBBB$"
+#define SH_response_spectrum(name) UDF(name, (double dt, double z, double dim, XLOPER12 *qperiods, XLOPER12 *qp), \
+    size_t n = integer(dim,16777216,&frame); size_t np = 0; double *periods = range_copy(&frame,qperiods,n,&np); double *p = range_copy(&frame,qp,SIZE_MAX,&np); size_t count = 3*n; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_response_spectrum(p,np,dt,z,periods,n,out,NULL) : frame.code; return complete(&frame,code,out,count);)
+#define TYPE_SH_response_spectrum "QBBBQQ$"
+#define SH_response_spectrum_total(name) UDF(name, (double dt, double z, double dim, XLOPER12 *qperiods, XLOPER12 *qp), \
+    size_t n = integer(dim,16777216,&frame); size_t np = 0; double *periods = range_copy(&frame,qperiods,n,&np); double *p = range_copy(&frame,qp,SIZE_MAX,&np); size_t count = 2*n; double *out = allocate(&frame,count); double *work = allocate(&frame,4*np); int32_t code = frame.code == 0 ? rm_dynamics_response_spectrum_total(p,np,dt,z,periods,n,work,out,NULL) : frame.code; return complete(&frame,code,out,count);)
+#define TYPE_SH_response_spectrum_total "QBBBQQ$"
+#define SH_ductility_demand(name) UDF(name, (double w, double z, double x, double h, double dt, XLOPER12 *qp), \
+    rm_dynamics_sdof sys = {w,z}; size_t np = 0; double *p = range_copy(&frame,qp,SIZE_MAX,&np); size_t count = 1; double *out = allocate(&frame,count); double *work = allocate(&frame,4*np); int32_t code = frame.code == 0 ? rm_dynamics_ductility_demand(&sys,x,h,dt,p,np,work,out,NULL) : frame.code; return complete(&frame,code,out,count);)
+#define TYPE_SH_ductility_demand "QBBBBBQ$"
+#define SH_yield_strength_for_ductility(name) UDF(name, (double w, double z, double x, double h, double dt, XLOPER12 *qp), \
+    rm_dynamics_sdof sys = {w,z}; size_t np = 0; double *p = range_copy(&frame,qp,SIZE_MAX,&np); size_t count = 1; double *out = allocate(&frame,count); double *work = allocate(&frame,4*np); int32_t code = frame.code == 0 ? rm_dynamics_yield_strength_for_ductility(&sys,x,h,dt,p,np,work,out,NULL) : frame.code; return complete(&frame,code,out,count);)
+#define TYPE_SH_yield_strength_for_ductility "QBBBBBQ$"
+#define SH_constant_ductility_spectrum(name) UDF(name, (double dt, double z, double mu, double h, double dim, XLOPER12 *qperiods, XLOPER12 *qp), \
+    size_t n = integer(dim,16777216,&frame); size_t np = 0; double *periods = range_copy(&frame,qperiods,n,&np); double *p = range_copy(&frame,qp,SIZE_MAX,&np); size_t count = 3*n; double *out = allocate(&frame,count); double *work = allocate(&frame,4*np); int32_t code = frame.code == 0 ? rm_dynamics_constant_ductility_spectrum(p,np,dt,z,mu,h,periods,n,work,out,NULL) : frame.code; return complete(&frame,code,out,count);)
+#define TYPE_SH_constant_ductility_spectrum "QBBBBBQQ$"
 #define X(name, id, shape, args, help) shape(name)
 #include "udf_list.h"
 #undef X
