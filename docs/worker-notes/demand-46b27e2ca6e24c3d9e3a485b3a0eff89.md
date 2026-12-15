@@ -2,3 +2,4 @@ Resolve the README merge conflict while preserving the documentation intent of b
 Read the repository plan and provenance before making the focused documentation edit.
 Run focused documentation checks and the project gate, investigating any concrete failure.
 Leave the resolved working tree for the launcher; do not write Git metadata.
+The resumed tree already contains the README resolution, preserving Perl installation and Excel XLL links; no conflict markers or unmerged entries remain. The full gate is running to check the reported timeout.
