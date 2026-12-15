@@ -116,8 +116,7 @@ XLOPER12 *WINAPI xll_##name params { struct Frame frame = {0}; __VA_ARGS__ }
 #define SH_zeta_from_decay(name) UDF(name, (double a, double b, double cycles), \
     size_t nc = integer(cycles,UINT32_MAX,&frame); size_t count = 1; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_zeta_from_decay(a,b,(uint32_t)nc,out,NULL) : frame.code; return complete(&frame,code,out,count);)
 #define TYPE_SH_zeta_from_decay "QBBB$"
-#define SH_zeta_from_half_power(name) UDF(name, (double a, double b), \
-    size_t count = 1; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_zeta_from_half_power(a,b,out,NULL) : frame.code; return complete(&frame,code,out,count);)
+#define SH_zeta_from_half_power(name) UDF(name, (double a, double b), size_t count = 1; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_zeta_from_half_power(a,b,out,NULL) : frame.code; return complete(&frame,code,out,count);)
 #define TYPE_SH_zeta_from_half_power "QBB$"
 #define SH_rayleigh_damping_matrix(name) UDF(name, (double a, double b, double dim, XLOPER12 *qm, XLOPER12 *qk), \
     size_t n = integer(dim,16777216,&frame); size_t nn = n*n; size_t np = 0; double *m = range_copy(&frame,qm,nn,&np); double *k = range_copy(&frame,qk,nn,&np); size_t count = nn; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_rayleigh_damping_matrix(a,b,m,k,n,out,NULL) : frame.code; return complete(&frame,code,out,count);)
@@ -128,11 +127,9 @@ XLOPER12 *WINAPI xll_##name params { struct Frame frame = {0}; __VA_ARGS__ }
 #define SH_modal_damping_ratios(name) UDF(name, (double dim, XLOPER12 *qc, XLOPER12 *qphi, XLOPER12 *qw2), \
     size_t n = integer(dim,16777216,&frame); size_t nn = n*n; size_t np = 0; double *c = range_copy(&frame,qc,nn,&np); double *phi = range_copy(&frame,qphi,nn,&np); double *w2 = range_copy(&frame,qw2,n,&np); size_t count = n; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_modal_damping_ratios(c,phi,w2,n,out,NULL) : frame.code; return complete(&frame,code,out,count);)
 #define TYPE_SH_modal_damping_ratios "QBQQQ$"
-#define SH_harmonic_response(name) UDF(name, (double z, double r), \
-    size_t count = 5; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_harmonic_response(z,r,out,NULL) : frame.code; return complete(&frame,code,out,count);)
+#define SH_harmonic_response(name) UDF(name, (double z, double r), size_t count = 5; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_harmonic_response(z,r,out,NULL) : frame.code; return complete(&frame,code,out,count);)
 #define TYPE_SH_harmonic_response "QBB$"
-#define SH_resonance_peak(name) UDF(name, (double z), \
-    size_t count = 2; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_resonance_peak(z,out,NULL) : frame.code; return complete(&frame,code,out,count);)
+#define SH_resonance_peak(name) UDF(name, (double z), size_t count = 2; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_resonance_peak(z,out,NULL) : frame.code; return complete(&frame,code,out,count);)
 #define TYPE_SH_resonance_peak "QB$"
 #define SH_modes_work_len(name) UDF(name, (double dim), \
     size_t n = integer(dim,9007199254740992.0,&frame); size_t count = 1; double *out = allocate(&frame,count); if (frame.code == 0) { out[0] = (double)rm_dynamics_modes_work_len(n); } int32_t code = frame.code == 0 ? 0 : frame.code; return complete(&frame,code,out,count);)
@@ -170,8 +167,7 @@ XLOPER12 *WINAPI xll_##name params { struct Frame frame = {0}; __VA_ARGS__ }
 #define SH_srss(name) UDF(name, (XLOPER12 *qp), \
     size_t np = 0; double *p = range_copy(&frame,qp,SIZE_MAX,&np); size_t count = 1; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_srss(p,np,out,NULL) : frame.code; return complete(&frame,code,out,count);)
 #define TYPE_SH_srss "QQ$"
-#define SH_cqc_correlation(name) UDF(name, (double b, double z), \
-    size_t count = 1; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_cqc_correlation(b,z,out,NULL) : frame.code; return complete(&frame,code,out,count);)
+#define SH_cqc_correlation(name) UDF(name, (double b, double z), size_t count = 1; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_cqc_correlation(b,z,out,NULL) : frame.code; return complete(&frame,code,out,count);)
 #define TYPE_SH_cqc_correlation "QBB$"
 #define SH_cqc(name) UDF(name, (double z, double dim, XLOPER12 *qr, XLOPER12 *qomega), \
     size_t n = integer(dim,16777216,&frame); size_t np = 0; double *r = range_copy(&frame,qr,n,&np); double *omega = range_copy(&frame,qomega,n,&np); size_t count = 1; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_cqc(r,n,omega,n,z,out,NULL) : frame.code; return complete(&frame,code,out,count);)
@@ -185,8 +181,7 @@ XLOPER12 *WINAPI xll_##name params { struct Frame frame = {0}; __VA_ARGS__ }
 #define SH_modal_ground_frf(name) UDF(name, (double z, double w, double dim, XLOPER12 *qw2, XLOPER12 *qphi, XLOPER12 *qgamma), \
     size_t n = integer(dim,16777216,&frame); size_t nn = n*n; size_t np = 0; double *w2 = range_copy(&frame,qw2,n,&np); double *phi = range_copy(&frame,qphi,nn,&np); double *gamma = range_copy(&frame,qgamma,n,&np); size_t count = 2*n; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_modal_ground_frf(w2,phi,n,gamma,z,w,out,NULL) : frame.code; return complete(&frame,code,out,count);)
 #define TYPE_SH_modal_ground_frf "QBBBQQQ$"
-#define SH_step_response(name) UDF(name, (double w, double z, double t), \
-    rm_dynamics_sdof sys = {w,z}; size_t count = 2; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_step_response(&sys,t,out,NULL) : frame.code; return complete(&frame,code,out,count);)
+#define SH_step_response(name) UDF(name, (double w, double z, double t), rm_dynamics_sdof sys = {w,z}; size_t count = 2; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_step_response(&sys,t,out,NULL) : frame.code; return complete(&frame,code,out,count);)
 #define TYPE_SH_step_response "QBBB$"
 #define SH_rectangular_pulse_response(name) UDF(name, (double w, double z, double d, double t), \
     rm_dynamics_sdof sys = {w,z}; size_t count = 2; double *out = allocate(&frame,count); int32_t code = frame.code == 0 ? rm_dynamics_rectangular_pulse_response(&sys,d,t,out,NULL) : frame.code; return complete(&frame,code,out,count);)
