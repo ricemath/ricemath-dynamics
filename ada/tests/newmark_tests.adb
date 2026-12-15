@@ -176,7 +176,8 @@ procedure Newmark_Tests is
    procedure Convergence is
       Sys     : constant Sdof := (3.0, 0.05);
       Exact   : constant Motion.State_Result :=
-        Motion.Free_Response (Sys, 1.0, 0.0, 1.0);
+        Motion.Free_Response
+          (Sys, 1.0, 0.0, (if Real'Machine_Mantissa = 24 then 0.5 else 1.0));
       Sixth64 : constant Long_Float := 1.0 / 6.0;
       Betas   : constant Load_Array := [0.25, Real (Sixth64)];
       function At_Error (Dt : Real; Count : Natural; Beta : Real) return Real
@@ -193,9 +194,9 @@ procedure Newmark_Tests is
       Assert (Exact.Ok, "exact status");
       for Beta of Betas loop
          declare
-            --  Coarser Float steps keep truncation error above roundoff.
+            --  Float uses t=1/2, away from the displacement extremum at t=1.
             Dt    : constant Real :=
-              (if Real'Machine_Mantissa = 24 then 0.125 else 0.02);
+              (if Real'Machine_Mantissa = 24 then 0.0625 else 0.02);
             Count : constant Natural :=
               (if Real'Machine_Mantissa = 24 then 8 else 50);
             Ratio : constant Real :=

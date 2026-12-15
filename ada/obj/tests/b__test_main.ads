@@ -630,7 +630,7 @@ package ada_main is
    pragma Export (C, u00294, "ricemath_dynamics__modesB");
    u00295 : constant Version_32 := 16#bb2841aa#;
    pragma Export (C, u00295, "ricemath_dynamics__modesS");
-   u00296 : constant Version_32 := 16#71b6f774#;
+   u00296 : constant Version_32 := 16#5cc50b9b#;
    pragma Export (C, u00296, "newmark_testsB");
    u00297 : constant Version_32 := 16#9570e6ef#;
    pragma Export (C, u00297, "newmark_testsS");

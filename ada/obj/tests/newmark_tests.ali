@@ -39,7 +39,7 @@ RV NO_DYNAMIC_SIZED_OBJECTS
 RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
 RV NO_IMPLEMENTATION_PRAGMAS
 
-U newmark_tests%b	newmark_tests.adb	71b6f774 NE OO SU GE
+U newmark_tests%b	newmark_tests.adb	5cc50b9b NE OO SU GE
 W ada%s			ada.ads			ada.ali
 Z ada.assertions%s	a-assert.adb		a-assert.ali
 W ada.numerics%s	a-numeri.ads		a-numeri.ali
@@ -136,7 +136,7 @@ D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
 D newmark_tests.ads	20261215085925 9570e6ef newmark_tests%s
-D newmark_tests.adb	20261215090023 e478f99a newmark_tests%b
+D newmark_tests.adb	20261215090053 c90b0575 newmark_tests%b
 D ricemath_dynamics.ads	20261215085637 3c053c91 ricemath_dynamics%s
 D ricemath_dynamics.adb	20261215085637 9dc8a346 ricemath_dynamics%b
 D ricemath_dynamics-free.ads  20261215085637 0a4e5afd ricemath_dynamics.free%s

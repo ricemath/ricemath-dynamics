@@ -211,7 +211,7 @@ D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
 D modal_tests.ads	20261215085637 dfc0991b modal_tests%s
 D modal_tests.adb	20261215085637 7d67ed71 modal_tests%b
 D newmark_tests.ads	20261215085925 9570e6ef newmark_tests%s
-D newmark_tests.adb	20261215090023 e478f99a newmark_tests%b
+D newmark_tests.adb	20261215090053 c90b0575 newmark_tests%b
 D ricemath_dynamics.ads	20261215085637 3c053c91 ricemath_dynamics%s
 D ricemath_dynamics.adb	20261215085637 9dc8a346 ricemath_dynamics%b
 D ricemath_dynamics-central.ads  20261215085637 234b931d ricemath_dynamics.central%s
