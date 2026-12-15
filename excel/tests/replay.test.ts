@@ -89,8 +89,7 @@ const BOUND: Record<string, (a: readonly number[]) => Value> = {
     return x.inputEnergySpectrum(at(a, 0), at(a, 1), rng(a, 3, vec(c)), rng(a, 3 + vec(c)));
   },
 };
-
-// New bindings describe scalar prefixes and range lengths in the flat wasm call.
+// Shapes: scalar prefix, then 0 = n values, -1 = n*n, -2 = the remaining values.
 const EXTRA: Record<string, number[]> = {
   participation: [1, -1, 0, 0],
   srss: [0, -2],
@@ -126,7 +125,6 @@ for (const [name, shape] of Object.entries(EXTRA)) {
     return Reflect.apply(x[member as keyof typeof x], x, args) as Value;
   };
 }
-
 function requireBindings(names: readonly string[], bound: typeof BOUND): void {
   for (const name of names) assert.ok(bound[name], `missing custom function for ${name}`);
 }

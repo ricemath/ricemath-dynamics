@@ -4,14 +4,12 @@ import { test } from "node:test";
 import { load } from "../../wasm/js/dynamics.js";
 import { setEngine } from "../src/engine.ts";
 import * as x from "../src/functions.ts";
-
 const path = process.env.RICEMATH_DYNAMICS_WASM;
 assert.ok(path, "RICEMATH_DYNAMICS_WASM is not set");
 const module = await load(await readFile(path));
 const f = module.f64;
 setEngine(module);
 const col = (a: ArrayLike<number>): number[][] => Array.from(a, (v) => [v]);
-
 for (const z of [0.05, 0.1]) {
   await test(`part 3 functions match wrapper bits at damping ${String(z)}`, () => {
     const ag = [col([0, 1]).flat(), col([-1, 0]).flat()],
@@ -55,7 +53,6 @@ for (const z of [0.05, 0.1]) {
     }
   });
 }
-
 await test("modal, pulse, and spectrum invalid inputs become Excel errors", () => {
   for (const invoke of [
     (): number => x.srss([]),
