@@ -28,3 +28,4 @@ Python reported 146 passing tests; the built wheel passed its 19 tests. The gate
 Perl passed all 866 repository tests and the standalone package smoke test. Excel checks and its 13 Node tests passed; MATLAB and XLL checks are the remaining gate stages.
 MATLAB passed 14 tests; XLL built and passed lint. The final Wine harness stopped because /run/user/1000 is read-only. Rerunning the unchanged gate with a private writable XDG_RUNTIME_DIR as well as the writable cache directory.
 - 2026-12-15T02:29:23Z launcher: no commit for 60 s; 1319 s elapsed. Files changed so far: capi/tests/user_page.rs, docs/c-api.md, docs/worker-notes/demand-dea5662de81d43e5ad65c8b80aef47ee.md, tools/check_pages.py.
+The final rerun uses writable cache and runtime directories without editing the gate. Rust, page validation, and lint stages have passed again; all requested documentation and tests are complete.
