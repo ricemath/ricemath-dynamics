@@ -51,7 +51,7 @@ end
 %!   end
 %!   assert(~isempty(strfind(section, '| Name | Type | Unit | Meaning | Limits |')));
 %!   assert(~isempty(regexp(section, ...
-%!     '```matlab\n([^`]*?)```\n\n```text\n([^`]*?)```', 'once')));
+%!     '```matlab\n([^`]*?)```\n\s*```text\n([^`]*?)```', 'once')));
 %!   assert(~isempty(strfind(section, ['ricemath.dynamics.' name '('])));
 %!   assert(~isempty(strfind(text, ['[`' name '`](#' name ')'])));
 %! end
@@ -59,7 +59,7 @@ end
 %!test
 %! % Given each printed example, when run, then its output equals the page exactly.
 %! text = doc_text();
-%! pairs = regexp(text, '```matlab\n([^`]*?)```\n\n```text\n([^`]*?)```', 'tokens');
+%! pairs = regexp(text, '```matlab\n([^`]*?)```\n\s*```text\n([^`]*?)```', 'tokens');
 %! wrappers = dir(fullfile(fileparts(fileparts(which('run_tests'))), ...
 %!                         'generated', '+ricemath', '+dynamics', '*.m'));
 %! assert(numel(pairs) >= numel(wrappers) + 2);
