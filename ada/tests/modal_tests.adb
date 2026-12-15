@@ -732,6 +732,23 @@ procedure Modal_Tests is
       end;
    end Modes_Errors;
 
+   --  Given large finite damping, when q overflows, then rescale or return r.
+   procedure Harmonic_Overflow is
+      X : Harm.Response_Result;
+   begin
+      X := Harm.Harmonic_Response (Max_Value * 0.75, 0.5);
+      Assert
+        (X.Ok and then X.Value (1) > 0.0 and then X.Value (1) < Min_Positive,
+         "rescued damping product");
+      Assert (X.Value (5) = 1.0, "subnormal ratio");
+      X := Harm.Harmonic_Response (Max_Value, 0.9);
+      Assert
+        (not X.Ok
+         and then X.Failure.Kind = Invalid_Input
+         and then Names.To_String (X.Failure.Name) = "r",
+         "unrepresentable response");
+   end Harmonic_Overflow;
+
 begin
    Matrix_Order_Errors;
    Matrix_Errors;
@@ -739,6 +756,7 @@ begin
    Matrix_Replay;
    Damping_Properties;
    Harmonic_Properties;
+   Harmonic_Overflow;
    Rayleigh_Roundtrip;
    Input_Errors;
    Input_Order;
