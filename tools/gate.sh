@@ -609,6 +609,9 @@ else fail "node or target/wasm missing"; fi
 step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ] && command -v tsc >/dev/null 2>&1; then node excel/tools/addin.mjs build target/excel/dist; else echo "SKIPPED: excel/tools/addin.mjs or tsc missing"; fi
 
+step "Ada: missing-tool gate regression tests"
+node --test ada/tests/gate.test.mjs
+
 export RICEMATH_ADA_OBJ="$PWD/target/ada"
 mkdir -p "$RICEMATH_ADA_OBJ/lib" "$RICEMATH_ADA_OBJ/libdir" "$RICEMATH_ADA_OBJ/tests"
 step "Ada: build with warnings as errors"
