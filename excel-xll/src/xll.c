@@ -88,23 +88,22 @@ static size_t integer(double x, double maximum, struct Frame *f) {
     size_t n = (size_t)x;
     if ((double)n != x) { f->code = RM_DYNAMICS_INVALID_INPUT; return 0; } return n;
 }
+static double *copy_multi(struct Frame *f, const XLOPER12 *range, size_t expected, size_t *length) {
+    if ((range->xltype & 0x0FFFU) != xltypeMulti || range->val.array.rows < 0 || range->val.array.columns <= 0 || range->val.array.lparray == NULL) { f->code = RM_DYNAMICS_INVALID_INPUT; return NULL; }
+    size_t n = (size_t)range->val.array.rows * (size_t)range->val.array.columns;
+    if (n > 16777216 || (expected != SIZE_MAX && n != expected)) { f->code = RM_DYNAMICS_INVALID_INPUT; return NULL; }
+    double *data = allocate(f,n); *length = n;
+    if (data == NULL) { return NULL; }
+    for (size_t i = 0; i < n; ++i) {
+        if (range->val.array.lparray[i].xltype != xltypeNum) { f->code = RM_DYNAMICS_INVALID_INPUT; break; }
+        data[i] = range->val.array.lparray[i].val.num;
+    } return data;
+}
 static double *range_copy(struct Frame *f, XLOPER12 *input, size_t expected, size_t *length) {
     XLOPER12 range = {0}; XLOPER12 type = {.val.w = xltypeMulti, .xltype = xltypeInt}; XLOPER12 *args[] = {input, &type};
     if (f->code != 0) { return NULL; }
     if (input == NULL || excel(xlCoerce, &range, 2, args) != xlretSuccess) { f->code = RM_DYNAMICS_UNKNOWN_ERROR; return NULL; }
-    double *data = NULL;
-    if ((range.xltype & 0x0FFFU) != xltypeMulti || range.val.array.rows < 0 || range.val.array.columns <= 0 || range.val.array.lparray == NULL) { f->code = RM_DYNAMICS_INVALID_INPUT; }
-    else {
-        size_t n = (size_t)range.val.array.rows * (size_t)range.val.array.columns;
-        if (n > 16777216 || (expected != SIZE_MAX && n != expected)) { f->code = RM_DYNAMICS_INVALID_INPUT; }
-        else {
-            data = allocate(f, n); *length = n;
-            if (data != NULL) { for (size_t i = 0; i < n; ++i) {
-                if (range.val.array.lparray[i].xltype != xltypeNum) { f->code = RM_DYNAMICS_INVALID_INPUT; break; }
-                data[i] = range.val.array.lparray[i].val.num;
-            } }
-        }
-    }
+    double *data = copy_multi(f,&range,expected,length);
     XLOPER12 *release[] = {&range}; (void)excel(xlFree, NULL, 1, release); return data;
 }
 static XLOPER12 *complete(struct Frame *f, int32_t code, const double *out, size_t n) {
