@@ -18,3 +18,4 @@ Installed-wheel tests passed (19); the gate reached Perl syntax, POD and lint ch
 Perl syntax, POD, perlcritic and perltidy passed. The full Perl test suite is now running; distribution/workflow tests passed again.
 Full Perl suite passed (874 tests), and standalone CPAN tarball smoke tests passed (31 tests). Gate continues through Excel and remaining bindings.
 Excel type, lint, formatting and all 13 Node binding tests passed; MATLAB generation, style and lint checks passed, with Octave tests running.
+MATLAB/Octave passed all nine tests; XLL cross build passed and final lint checks are running.
