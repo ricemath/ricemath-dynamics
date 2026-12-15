@@ -15,3 +15,4 @@ The no_std build is still active without a reported failure. Continue waiting fo
 No_std tests, generated documentation, microcontroller builds, and the C smoke test (707 checks) passed. The gate is now validating Go.
 Go build and formatting steps passed; staticcheck and golangci-lint are running. The README remains resolved, with both documentation intents retained.
 The gate stopped at staticcheck because its default cache is read-only. Retry with XDG_CACHE_HOME and the golangci-lint cache under /tmp, without changing repository settings.
+The cache-adjusted gate rerun passed prerequisites and lint checks and is repeating the cached Rust suites. The earlier failure was a cache filesystem restriction, not a test failure.
