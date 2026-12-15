@@ -15,3 +15,4 @@ Confirmed Rust rejects empty SRSS and empty period slices; tests will assert tho
 Used SHA-256 digests of canonical result hex bits to retain exact-bit tests in the 400-line budget and meet MATLAB line length. Empty slices assert the Rust rejection rather than assuming acceptance.
 MATLAB style checks pass after compact exact-bit digests. Full gate passed Rust/C checks, then staticcheck failed writing its read-only default cache; rerunning with writable task-local caches.
 Consolidating the repeated bit cases into a table so the implementation and tests stay within the 400-line limit; preserving native expectations and all invalid-input checks.
+The table-driven shape suite passes all 23 native f64/f32 cases and invalid-input checks; generator check passes and list-skipped emits exactly zero bytes. Non-generated additions remain below 400 lines.
