@@ -19,3 +19,4 @@ Python package tests passed (146 tests); full gate continues with local wheel in
 The rerun passed Python, Perl, Excel, MATLAB, and XLL cross-build/lint checks, then Wine could not create its runtime server in read-only /run/user/1000. Rerun with both XDG_CACHE_HOME and XDG_RUNTIME_DIR in writable /tmp directories; no repository setting changed.
 Final gate rerun continues with writable cache and Wine runtime paths. Resolution is unchanged; waiting to confirm the complete gate passes in the sandbox.
 Final gate rerun continues with writable cache and Wine runtime paths. Resolution is unchanged; waiting to confirm the complete gate passes in the sandbox.
+Final gate rerun continues with writable cache and Wine runtime paths. Resolution is unchanged; waiting to confirm the complete gate passes in the sandbox.
