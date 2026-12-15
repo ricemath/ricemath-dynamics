@@ -14,3 +14,4 @@ The full gate has reached Rust validation successfully. Shared pair/status resul
 The gate stopped at Go staticcheck because its default cache is read-only. I will rerun with XDG_CACHE_HOME under target/. Replay now selects each row's scalar directly instead of building padded result vectors.
 The formatted task code is down to 1254 lines plus shared-core additions. I am finishing the remaining reduction and fixing one missed row argument in the scalar replay adapter.
 Consolidation retains the Rust property tests and both fixture precisions. Redundant supplemental probes and verbose comments were removed; public formulas, units and error rules remain documented.
+The scalar replay conversion exposed unused declarations under warnings-as-errors; those are removed. Final source reductions reuse validation results and simplify the mode sign scan without changing its rule.

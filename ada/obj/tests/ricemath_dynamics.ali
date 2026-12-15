@@ -39,8 +39,15 @@ RV NO_DYNAMIC_SIZED_OBJECTS
 RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
 RV NO_IMPLEMENTATION_PRAGMAS
 
-U ricemath_dynamics%b	ricemath_dynamics.adb	97704856 NE OO PK GE
+U ricemath_dynamics%b	ricemath_dynamics.adb	68db8fe7 NE OO PK GE
 W ada%s			ada.ads			ada.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+W ada.numerics.generic_elementary_functions%s
 W ada.strings%s		a-string.ads		a-string.ali
 W ada.strings.fixed%s	a-strfix.adb		a-strfix.ali
 Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
@@ -58,7 +65,7 @@ Z system.val_flt%s	s-valflt.ads		s-valflt.ali
 Z system.val_lflt%s	s-vallfl.ads		s-vallfl.ali
 Z system.val_llf%s	s-valllf.ads		s-valllf.ali
 
-U ricemath_dynamics%s	ricemath_dynamics.ads	60aca32c BN EE NE OO PK GE
+U ricemath_dynamics%s	ricemath_dynamics.ads	9a614060 BN EE NE OO PK GE
 W ada%s			ada.ads			ada.ali
 W ada.strings%s		a-string.ads		a-string.ali
 W ada.strings.bounded%s	a-strbou.adb		a-strbou.ali
@@ -70,6 +77,15 @@ D a-charac.ads		20250523110204 2d3ec45b ada.characters%s
 D a-chlat1.ads		20250523110204 e0d72e76 ada.characters.latin_1%s
 D a-except.ads		20250523110204 e7970cd9 ada.exceptions%s
 D a-ioexce.ads		20250523110204 40018c65 ada.io_exceptions%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
 D a-stream.ads		20250523110204 119b8fb3 ada.streams%s
 D a-string.ads		20250523110204 90ac6797 ada.strings%s
 D a-strbou.ads		20250523110204 7064424e ada.strings.bounded%s
@@ -90,9 +106,9 @@ D a-tigeau.ads		20250523110204 e643cdf3 ada.text_io.generic_aux%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
-D ricemath_dynamics.ads	20261215071443 81d918a3 ricemath_dynamics%s
-D ricemath_dynamics.adb	20261215071443 3a422db0 ricemath_dynamics%b
-D ricemath_dynamics_counts.ads  20261215071443 080a309e ricemath_dynamics_counts%s
+D ricemath_dynamics.ads	20261215072048 7b14fbef ricemath_dynamics%s
+D ricemath_dynamics.adb	20261215072048 6a227823 ricemath_dynamics%b
+D ricemath_dynamics_counts.ads  20261215072050 080a309e ricemath_dynamics_counts%s
 D system.ads		20250523110204 14286b0f system%s
 D s-crtl.ads		20250523110204 beb39b9e system.crtl%s
 D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
@@ -129,42 +145,49 @@ D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
 G a e
 G c Z s b [ricemath_dynamics standard 10 9 none]
 X 1 ada.ads
-16K9*Ada 20e8 26|3r6 43r25 27|3r6 4r6 39r51 40r53 45r35 78r26 94r15 94r44
-X 7 a-string.ads
-16K13*Strings 35e16 26|3r10 43r29 27|3r10 39r55 40r57 45r39 94r19 94r48
-30n30*Right{30E9} 27|39r63 40r65
-33n37*Both{33E9} 27|94r56
-X 8 a-strbou.ads
-50K21*Bounded 3003e24 26|3w18 43r37
-60k12*Generic_Bounded_Length 3001e30 26|43r45
-78R12 Bounded_String<13|65R9> 26|48r28[43] 49r28[43]
-97V16 To_Bounded_String{78R12[26|43]} 27|39s26[26|43] 40s26[26|43]
-129V16 To_String{string} 27|110s23[26|43] 112s23[26|43]
-X 10 a-strfix.ads
-49K21*Fixed 1386e22 27|3w18 45r47 94r27
-252V13*Index{natural} 27|45s53
-1129V13*Trim{string} 27|94s33
-X 17 a-textio.ads
-58K13*Text_IO 785e16 27|4w10 78r30
+16K9*Ada 20e8 35|3r6 43r25 36|3r6 4r6 5r6 13r27 53r51 54r53 59r35 92r26 108r15
+. 108r44
+X 6 a-numeri.ads
+16K13*Numerics 35e17 36|4r10 13r31
+X 13 a-ngelfu.ads
+39k22*Generic_Elementary_Functions 208e46 36|4w19 13r40
+53V13 Sqrt 36|22s23[13]
+X 16 a-string.ads
+16K13*Strings 35e16 35|3r10 43r29 36|3r10 53r55 54r57 59r39 108r19 108r48
+30n30*Right{30E9} 36|53r63 54r65
+33n37*Both{33E9} 36|108r56
+X 17 a-strbou.ads
+50K21*Bounded 3003e24 35|3w18 43r37
+60k12*Generic_Bounded_Length 3001e30 35|43r45
+78R12 Bounded_String<22|65R9> 35|48r28[43] 49r28[43]
+97V16 To_Bounded_String{78R12[35|43]} 36|53s26[35|43] 54s26[35|43]
+129V16 To_String{string} 36|124s23[35|43] 126s23[35|43]
+X 19 a-strfix.ads
+49K21*Fixed 1386e22 36|3w18 59r47 108r27
+252V13*Index{natural} 36|59s53
+1129V13*Trim{string} 36|108s33
+X 26 a-textio.ads
+58K13*Text_IO 785e16 36|5w10 92r30
 89I12*Field{integer}
-X 20 a-tiflio.ads
-46k21*Float_IO 121e25 27|78r38
-108U14 Put 27|91s14[78]
-111i7 Aft{17|89I12} 27|91r27[78]
-112i7 Exp{17|89I12} 27|91r39[78]
-X 24 interfac.ads
-38K9*Interfaces 233e15 26|4w6 30r27 27|14r27
-81M9*Unsigned_32 26|30r38 27|14r38
-X 26 ricemath_dynamics.ads
+X 29 a-tiflio.ads
+46k21*Float_IO 121e25 36|92r38
+108U14 Put 36|105s14[92]
+111i7 Aft{26|89I12} 36|105r27[92]
+112i7 Exp{26|89I12} 36|105r39[92]
+X 33 interfac.ads
+38K9*Interfaces 233e15 35|4w6 30r27 36|28r27
+81M9*Unsigned_32 35|30r38 36|28r38
+X 35 ricemath_dynamics.ads
 9F9 Real 17r31 18r31 19r31 20r31 22r31 22r39 23r31 23r39 24r31 24r39 25r31
 . 25r39 26r31 26r39 26r51 27r43 29r46 30r58 31r25 32r28 32r41 34r25 34r38
-. 35r25 35r38 36r25 37r28 52r21 69r15 70r15 27|11r46 12r8 14r58 15r8 17r25
-. 20r28 20r41 23r25 23r38 26r25 26r38 29r25 32r28 33r14 33r38 77r28 78r48
-. 81r14 83r18 90r23 96r16 96r49
-10k9*Ricemath_Dynamics 9z9 84l5 84e22 27|7b14 130l5 130t22
+. 35r25 35r38 36r25 37r28 52r21 72r50 83r27 83r40 92r15 93r15 36|12r27 12r40
+. 13r70 14r20 15r20 16r11 25r46 26r8 28r58 29r8 31r25 34r28 34r41 37r25 37r38
+. 40r25 40r38 43r25 46r28 47r14 47r38 91r28 92r48 95r14 97r18 104r23 110r16
+. 110r49
+10k9*Ricemath_Dynamics 9z9 107l5 107e22 36|8b14 144l5 144t22
 14a4*Version{string}
-17*4*Zero{9F9}
-18*4*One{9F9}
+17*4*Zero{9F9} 36|18r40
+18*4*One{9F9} 36|22r29
 19*4*Two{9F9}
 20*4*Half{9F9}
 21f4*Pi64{long_float} 22r45 23r51
@@ -174,69 +197,84 @@ X 26 ricemath_dynamics.ads
 25*4*Max_Value{9F9}
 26*4*Min_Positive{9F9}
 27i4*Mantissa_Digits{positive}
-29V13*From_F64{9F9} 29>23 27|11b13
-29f23 V{long_float} 27|12r14
-30V13*From_U32{9F9} 30>23 27|14b13
-30m23 V{24|81M9} 27|15r26
-31V13*To_F64{long_float} 31>21 27|17b13
-31*21 V{9F9} 27|18r20
-32V13*Abs_Value{9F9} 32>24 27|20b13
-32*24 V{9F9} 27|21r12
-34V13*Min{9F9} 34>18 34>21 27|23b13
-34*18 X{9F9} 27|24r11 24r22
-34*21 Y{9F9} 27|24r15 24r29
-35V13*Max{9F9} 35>18 35>21 27|26b13
-35*18 X{9F9} 27|27r11 27r22
-35*21 Y{9F9} 27|27r15 27r29
-36V13*Is_NaN{boolean} 36>21 27|29b13
-36*21 V{9F9} 27|30r13 30r30
-37V13*Is_Finite{boolean} 37>24 27|32b13
-37*24 V{9F9} 27|33r8 33r33
+29V13*From_F64{9F9} 29>23 36|25b13
+29f23 V{long_float} 36|26r14
+30V13*From_U32{9F9} 30>23 36|28b13
+30m23 V{33|81M9} 36|29r26
+31V13*To_F64{long_float} 31>21 36|31b13
+31*21 V{9F9} 36|32r20
+32V13*Abs_Value{9F9} 32>24 36|34b13
+32*24 V{9F9} 36|35r12
+34V13*Min{9F9} 34>18 34>21 36|15s28 37b13
+34*18 X{9F9} 36|38r11 38r22
+34*21 Y{9F9} 36|38r15 38r29
+35V13*Max{9F9} 35>18 35>21 36|14s28 40b13
+35*18 X{9F9} 36|41r11 41r22
+35*21 Y{9F9} 36|41r15 41r29
+36V13*Is_NaN{boolean} 36>21 36|43b13
+36*21 V{9F9} 36|44r13 44r30
+37V13*Is_Finite{boolean} 37>24 36|18s14 46b13
+37*24 V{9F9} 36|47r8 47r33
 40E9*Error_Kind 41e69 45r23
-41n7*Invalid_Input{40E9} 45r37 47r15 27|38r20 107r15
-41n22*Unstable{40E9} 51r15 27|114r15
-41n32*Not_Positive_Definite{40E9} 54r15 27|117r15
-41n55*Not_Converged{40E9} 57r15 27|122r15
-43K12*Names[8|60] 48r22 49r22 27|39r20 40r20 110r17 112r17
-45R9*Error 45d16 60e14 62r52 65r29 80r23 27|35r52 104r29
-45e16 Kind{40E9} 46r12 27|38m10 106r14
-48r13 Name{8|78R12[43]} 27|39m10 110r36
-49r13 Reason{8|78R12[43]} 27|40m10 112r36
-52*13 Limit{9F9} 27|115r69
-55i13 Column{natural} 27|120r50
-58i13 Sweeps{natural} 27|125r50
-62V13*Invalid{45R9} 62>22 62>28 27|35b13 41l8 41t15
-62a22 Name{string} 27|35b22 39r45
-62a28 Reason{string} 27|35b28 40r45
-65V13*Error_Text{string} 65>25 27|104b13 128l8 128t18
-65r25 E{45R9} 27|104b25 106r12 110r34 112r34 115r67 120r48 125r48
-68R9*Sdof 71e14 77r21
-69*7 Omega{9F9}
-70*7 Zeta{9F9}
-74R9*Sdof_Result 74d22 82e14
-74b22 Ok{boolean} 75r12
-77r13 Value{68R9}
-80r13 Failure{45R9}
-X 27 ricemath_dynamics.adb
-44V13 Plain{string} 44b13 44>20 73l8 73t13 97s23
-44a20 T{string} 45r60 46r35 46r38 47r49 47r66 48r50 48r66 49r28 53r13 55r25
-45i7 E_Pos{natural} 48r53 52r25
-46b7 Neg{boolean} 47r40 63r41
-47i7 Start{positive} 52r16
-48i7 Exp{integer} 62r42
-49a7 Digs{string} 55m13 58r28 66r57 68r27 70r27 70r53
-50i7 N{natural} 54m13 54r18 55r19 58r13 58r34 59m10 59r15 66r68 67r25 68r38
-. 68r57 70r72
-52i11 I{integer} 53r16 55r28
-62i10 Point{integer} 65r13 66r41 67r16 68r49 70r38 70r59
-63a10 Sign{string} 66r20 68r20 70r20
-77V13 Real_Text{string} 77b13 77>24 102l8 102t17 115s56
-77*24 V{26|9F9} 81r10 83r13 85r13 85r18 87r13 91r24 96r33
-78K15 FIO[20|46] 91r10
-79a7 Buf{string} 91m19 94r39
-90i11 Aft{integer} 91r34 96r43
-93a13 T{string} 96r28 97r30
-X 28 ricemath_dynamics_counts.ads
-5K9*Ricemath_Dynamics_Counts 27|5w6 120r17 125r17 28|10e29
-8V13*Text{string} 27|120s42 125s42
+41n7*Invalid_Input{40E9} 45r37 47r15 36|52r20 121r15
+41n22*Unstable{40E9} 51r15 36|128r15
+41n32*Not_Positive_Definite{40E9} 54r15 36|131r15
+41n55*Not_Converged{40E9} 57r15 36|136r15
+43K12*Names[17|60] 48r22 49r22 36|53r20 54r20 124r17 126r17
+45R9*Error 45d16 60e14 69r23 79r23 85r52 88r29 103r23 36|49r52 118r29
+45e16 Kind{40E9} 46r12 36|52m10 120r14
+48r13 Name{17|78R12[43]} 36|53m10 124r36
+49r13 Reason{17|78R12[43]} 36|54m10 126r36
+52*13 Limit{9F9} 36|129r69
+55i13 Column{natural} 36|134r50
+58i13 Sweeps{natural} 36|139r50
+63R9*Status 63d17 71e14
+63b17 Ok{boolean} 64r12
+69r13 Failure{45R9}
+72A9*Pair(9F9)<integer> 76r21
+73R9*Pair_Result 73d22 81e14
+73b22 Ok{boolean} 74r12
+76a13 Value{72A9}
+79r13 Failure{45R9}
+83V13*Hypot{9F9} 83>20 83>23 36|12b13 23l8 23t13
+83*20 X{9F9} 36|12b20 14r37 15r37
+83*23 Y{9F9} 36|12b23 14r44 15r44
+85V13*Invalid{45R9} 85>22 85>28 36|49b13 55l8 55t15
+85a22 Name{string} 36|49b22 53r45
+85a28 Reason{string} 36|49b28 54r45
+88V13*Error_Text{string} 88>25 36|118b13 142l8 142t18
+88r25 E{45R9} 36|118b25 120r12 124r34 126r34 129r67 134r48 139r48
+91R9*Sdof 94e14 100r21
+92*7 Omega{9F9}
+93*7 Zeta{9F9}
+97R9*Sdof_Result 97d22 105e14
+97b22 Ok{boolean} 98r12
+100r13 Value{91R9}
+103r13 Failure{45R9}
+X 36 ricemath_dynamics.adb
+13K15 Math[13|39] 22r18
+14*7 A{35|9F9} 18r25 18r36 19r17 21r16 22r14
+15*7 B{35|9F9} 21r12
+16*7 R{35|9F9} 21m7 22r35 22r39
+58V13 Plain{string} 58b13 58>20 87l8 87t13 111s23
+58a20 T{string} 59r60 60r35 60r38 61r49 61r66 62r50 62r66 63r28 67r13 69r25
+59i7 E_Pos{natural} 62r53 66r25
+60b7 Neg{boolean} 61r40 77r41
+61i7 Start{positive} 66r16
+62i7 Exp{integer} 76r42
+63a7 Digs{string} 69m13 72r28 80r57 82r27 84r27 84r53
+64i7 N{natural} 68m13 68r18 69r19 72r13 72r34 73m10 73r15 80r68 81r25 82r38
+. 82r57 84r72
+66i11 I{integer} 67r16 69r28
+76i10 Point{integer} 79r13 80r41 81r16 82r49 84r38 84r59
+77a10 Sign{string} 80r20 82r20 84r20
+91V13 Real_Text{string} 91b13 91>24 116l8 116t17 129s56
+91*24 V{35|9F9} 95r10 97r13 99r13 99r18 101r13 105r24 110r33
+92K15 FIO[29|46] 105r10
+93a7 Buf{string} 105m19 108r39
+104i11 Aft{integer} 105r34 110r43
+107a13 T{string} 110r28 111r30
+X 37 ricemath_dynamics_counts.ads
+5K9*Ricemath_Dynamics_Counts 36|6w6 134r17 139r17 37|10e29
+8V13*Text{string} 36|134s42 139s42
 

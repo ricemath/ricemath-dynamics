@@ -11,11 +11,17 @@ is
        or else (R = Positive_Rule and then not (V > Zero))
        or else (R = Nonnegative and then V < Zero));
    function Check (Name : String; V : Real; R : Rule) return Status
-   is (if not Fails (V, R) then (Ok => True) else
-       (Ok => False, Failure => Invalid (Name,
-         (case R is when Finite => "must be finite",
-          when Positive_Rule => "must be finite and greater than 0",
-          when Nonnegative => "must be finite and not negative"))));
+   is (if not Fails (V, R)
+       then (Ok => True)
+       else
+         (Ok      => False,
+          Failure =>
+            Invalid
+              (Name,
+               (case R is
+                  when Finite        => "must be finite",
+                  when Positive_Rule => "must be finite and greater than 0",
+                  when Nonnegative   => "must be finite and not negative"))));
    function Fail_Pair (E : Error) return Pair_Result
    is (Ok => False, Failure => E);
    function Fail_Real (E : Error) return Real_Result
@@ -157,8 +163,8 @@ is
       Work                 : in out Vector;
       C                    : in out Vector) return Status
    is
-      Size : constant Natural := (if Order_Ok (N) then N * N else 0);
-      S    : Status;
+      Size        : constant Natural := (if Order_Ok (N) then N * N else 0);
+      S           : Status;
       Sum, Factor : Real;
    begin
       if Size = 0 then
@@ -188,9 +194,12 @@ is
          for L in 0 .. N - 1 loop
             Sum := Zero;
             for J in 0 .. N - 1 loop
-               Factor := Two * Zeta (Zeta'First + J)
+               Factor :=
+                 Two
+                 * Zeta (Zeta'First + J)
                  * Math.Sqrt (Omega2 (Omega2'First + J));
-               Sum := Sum + Cell (Work, N, I, J) * Factor * Cell (Work, N, L, J);
+               Sum :=
+                 Sum + Cell (Work, N, I, J) * Factor * Cell (Work, N, L, J);
             end loop;
             C (C'First + I * N + L) := Sum;
          end loop;
@@ -207,7 +216,7 @@ is
    function Modal_Damping_Ratios
      (C, Phi, Omega2 : Vector; N : Natural; Zeta : in out Vector) return Status
    is
-      Size : constant Natural := (if Order_Ok (N) then N * N else 0);
+      Size    : constant Natural := (if Order_Ok (N) then N * N else 0);
       S       : Status;
       Sum, Cp : Real;
    begin

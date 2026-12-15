@@ -1,3 +1,0 @@
-modal_tests.adb:24:04: warning: use clause for type "Pair" defined at ricemath_dynamics-damping.ads:8, instance at line 20 has no effect [-gnatwu]
-modal_tests.adb:25:04: warning: use clause for type "Peak" defined at ricemath_dynamics-harmonic.ads:9, instance at line 21 has no effect [-gnatwu]
-modal_tests.adb:204:07: warning: constant "Index" is not referenced [-gnatwu]

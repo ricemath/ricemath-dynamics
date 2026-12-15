@@ -21,8 +21,6 @@ procedure Modal_Tests is
    package H is new Core.Harmonic;
    package E is new Core.Modes;
    use Core;
-   use type D.Pair;
-   use type H.Peak;
    use Fixture_Reader;
    type Values is array (Positive range <>) of Real;
    Tol : constant Real := 64.0 * Epsilon;
@@ -201,7 +199,6 @@ procedure Modal_Tests is
          when Not_Converged         => "NotConverged");
    procedure Check_Row (R : Row; O : Outcome) is
       Expected : constant String := To_String (R (7));
-      Index    : constant Natural := Natural'Value (To_String (R (6)));
       Label    : constant String :=
         To_String (R (1)) & " " & To_String (R (3));
       function Num (I : Positive) return Long_Float
@@ -265,11 +262,11 @@ procedure Modal_Tests is
    end Replay;
    --  Given all matrix fixture rows, when replayed, then O and X bounds hold.
    procedure Matrix_Replay is
-      Path  : constant String :=
+      Path : constant String :=
         (if Real'Machine_Mantissa = 24
          then "damping_matrix_f32.tsv"
          else "damping_matrix.tsv");
-      Data  : constant Table := Read ("../tests/data/" & Path);
+      Data : constant Table := Read ("../tests/data/" & Path);
    begin
       for R of Data.Rows loop
          Check_Row (R, Matrix_Evaluate (R));
