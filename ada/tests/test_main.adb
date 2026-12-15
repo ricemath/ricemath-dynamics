@@ -69,6 +69,23 @@ procedure Test_Main is
               "no convergence after 30 sweeps", "nc");
    end Test_Text_Long;
 
+   procedure Test_Count_Bounds (T : in out Fixture) is
+      pragma Unreferenced (T);
+      Last : constant String := Natural'Image (Natural'Last);
+      Digits_Text : constant String := Last (Last'First + 1 .. Last'Last);
+   begin
+      Assert (CF.Error_Text ((Kind => CF.Not_Positive_Definite, Column => 0)) =
+              "mass matrix not positive definite at column 0", "zero column");
+      Assert (CL.Error_Text ((Kind => CL.Not_Converged, Sweeps => 0)) =
+              "no convergence after 0 sweeps", "zero sweeps");
+      Assert (CF.Error_Text ((Kind => CF.Not_Converged, Sweeps => Natural'Last)) =
+              "no convergence after " & Digits_Text & " sweeps", "last sweeps");
+      Assert (CL.Error_Text
+              ((Kind => CL.Not_Positive_Definite, Column => Natural'Last)) =
+              "mass matrix not positive definite at column " & Digits_Text,
+              "last column");
+   end Test_Count_Bounds;
+
    package Caller is new AUnit.Test_Caller (Fixture);
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -80,6 +97,8 @@ procedure Test_Main is
       S.Add_Test (Caller.Create ("Error text, Float", Test_Text_Float'Access));
       S.Add_Test (Caller.Create ("Error text, Long_Float",
                                  Test_Text_Long'Access));
+      S.Add_Test (Caller.Create ("Integer error text boundaries",
+                                 Test_Count_Bounds'Access));
       return S;
    end Suite;
 

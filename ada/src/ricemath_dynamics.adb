@@ -2,16 +2,11 @@ pragma Ada_2022;
 
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
+with Ricemath_Dynamics_Counts;
 
 package body Ricemath_Dynamics
   with SPARK_Mode => Off  --  float formatting of the error text
 is
-
-   function Img (N : Natural) return String is
-      S : constant String := Natural'Image (N);
-   begin
-      return S (S'First + 1 .. S'Last);
-   end Img;
 
    function Invalid (Name, Reason : String) return Error is
    begin
@@ -97,10 +92,10 @@ is
 
          when Not_Positive_Definite =>
             return
-              "mass matrix not positive definite at column " & Img (E.Column);
+              "mass matrix not positive definite at column " & Ricemath_Dynamics_Counts.Text (E.Column);
 
          when Not_Converged         =>
-            return "no convergence after " & Img (E.Sweeps) & " sweeps";
+            return "no convergence after " & Ricemath_Dynamics_Counts.Text (E.Sweeps) & " sweeps";
       end case;
    end Error_Text;
 

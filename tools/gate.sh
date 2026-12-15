@@ -609,7 +609,6 @@ else fail "node or target/wasm missing"; fi
 step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ] && command -v tsc >/dev/null 2>&1; then node excel/tools/addin.mjs build target/excel/dist; else echo "SKIPPED: excel/tools/addin.mjs or tsc missing"; fi
 
-<<<<<<< HEAD
 export RICEMATH_ADA_OBJ="$PWD/target/ada"
 mkdir -p "$RICEMATH_ADA_OBJ/lib" "$RICEMATH_ADA_OBJ/libdir" "$RICEMATH_ADA_OBJ/tests"
 step "Ada: build with warnings as errors"
@@ -628,7 +627,6 @@ step "Ada: AUnit tests"
 if command -v gprbuild >/dev/null 2>&1 && gprbuild -P ada/tests/ricemath_dynamics_tests.gpr -q -c -u 2>/dev/null; then
   (cd ada && gprbuild -P tests/ricemath_dynamics_tests.gpr -q && "$RICEMATH_ADA_OBJ/tests/test_main" | tee "$RICEMATH_ADA_OBJ/tests/out.txt" && ! grep -q 'Failed Assertions: [1-9]\|Unexpected Errors: [1-9]' "$RICEMATH_ADA_OBJ/tests/out.txt")
 else echo "SKIPPED: gprbuild or AUnit"; fi
-=======
 step "XLL: capi static library (windows-gnu)"
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu
@@ -663,6 +661,5 @@ cargo run --offline --locked $J --quiet -p ricemath-dynamics-wasm --example fixt
 mkdir -p target/xll/runtime target/xll/tmp
 chmod 700 target/xll/runtime
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" XDG_RUNTIME_DIR="$PWD/target/xll/runtime" TMPDIR="$PWD/target/xll/tmp" wine target/xll/harness.exe target/xll/ricemath_dynamics.xll target/xll/fixture_results.tsv tests/fixtures
->>>>>>> 93fb8c9d0d63821e209255e5e410ac3855ef7514
 
 printf '\nGATE GREEN\n'
