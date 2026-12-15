@@ -356,6 +356,9 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "batch benchmark document and README checks"
+cargo test --offline --locked $J --bench batch
+
 step "cargo test --features simd (SIMD kernels equal the scalar kernels)"
 cargo test --offline --locked $J --features simd
 cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings

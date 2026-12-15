@@ -15,7 +15,7 @@ The methods are the standard methods of structural dynamics textbooks, in consis
 
 - `no_std`: disable the default `std` feature to use the crate without the standard library.
 - No allocation: you supply the output and work slices.
-- No unsafe code: the crate root has `#![forbid(unsafe_code)]`.
+- No unsafe code with the default features: the crate root has `#![forbid(unsafe_code)]`.
 - `f32` and `f64`: all functions are generic over the sealed `Float` trait.
 - Same bits on every platform: transcendental functions use `libm`, the only dependency.
 
@@ -40,6 +40,20 @@ ricemath-dynamics = "0.1"
 - [Excel XLL](docs/excel-xll.md)
 - MATLAB and Octave: the functions `ricemath.dynamics.*` are described in [docs/matlab.md](docs/matlab.md).
 - For `no_std`, use `ricemath-dynamics = { version = "0.1", default-features = false }`.
+
+The optional `simd` feature adds AVX2 kernels on x86-64 and NEON kernels on ARM64.
+It is off by default. Turn it on in Cargo.toml:
+
+```toml
+ricemath-dynamics = { version = "0.1", features = ["simd"] }
+```
+
+It applies to `batch::rayleigh_ratio_batch` and `batch::cqc_correlation_batch`.
+Each result has the same bits as the scalar function for that element.
+The kernels keep the scalar operation order and do not use fused multiply-add.
+Other targets use the scalar kernel. On x86-64, AVX2 must be available at run time.
+Call `batch::batch_kernel()` to check which kernel is in use.
+Speed depends on the function and batch size. See the [measured benchmarks](docs/benchmarks.md).
 
 Import what you need from the crate root:
 
