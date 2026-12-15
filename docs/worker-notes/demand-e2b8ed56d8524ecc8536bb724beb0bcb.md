@@ -11,3 +11,4 @@ The gate rerun uses a writable temporary cache and is still running; preserving 
 The gate rerun uses a writable temporary cache and is still running; preserving the README-only resolution while awaiting the remaining checks.
 The gate rerun uses a writable temporary cache and is still running; preserving the README-only resolution while awaiting the remaining checks.
 Writable-cache rerun passed Go lint with zero issues, race-detector tests, benchmarks, cross builds, and the standalone Go module test. Awaiting the remainder of the full gate.
+Full offline gate is continuing through the remaining bindings checks; no change to the conflict resolution is required so far.
