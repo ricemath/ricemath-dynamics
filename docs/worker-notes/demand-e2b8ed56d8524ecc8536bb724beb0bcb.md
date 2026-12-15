@@ -16,3 +16,4 @@ Python native extension formatting, linting and release build passed; Python tes
 Python tests passed: 146 tests in 46.29 seconds. The gate is building and testing the local wheel; no upload or publishing command was run.
 Installed-wheel tests passed (19); the gate reached Perl syntax, POD and lint checks after all 146 main Python tests passed.
 Perl syntax, POD, perlcritic and perltidy passed. The full Perl test suite is now running; distribution/workflow tests passed again.
+Full Perl suite passed (874 tests), and standalone CPAN tarball smoke tests passed (31 tests). Gate continues through Excel and remaining bindings.
