@@ -32,3 +32,4 @@ Final Ada/XLL gate checks are running; no implementation changes required.
 All Ada checks passed, including both precisions. Gate stopped at final Wine harness because /run/user/1000 is read-only. Rerunning with XDG_RUNTIME_DIR in target/runtime as well as writable caches.
 Gate rerun uses writable cache and runtime directories; code and passing Ada checks are unchanged.
 Gate rerun uses writable cache and runtime directories; code and passing Ada checks are unchanged.
+Gate rerun uses writable cache and runtime directories; code and passing Ada checks are unchanged.
