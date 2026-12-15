@@ -168,8 +168,8 @@ This is a buffer function. gamma and beta must be positive. Use 0.5 and 0.25 for
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `sys` | struct with scalar double or single fields | rad/s; ratio | System from an sdof constructor | omega normal and > 0; zeta >= 0 |
-| `gamma` | scalar (double or single) | 1 | Newmark setting or modal participation factors | finite and > 0 |
-| `beta` | scalar (double or single) | 1 | Newmark setting or frequency ratio | finite and > 0 |
+| `gamma` | scalar (double or single) | 1 | Newmark velocity setting | finite and > 0 |
+| `beta` | scalar (double or single) | 1 | Newmark acceleration setting | finite and > 0 |
 | `dt` | scalar (double or single) | s | Sample time step | finite and > 0 |
 | `p` | h-vector (double or single) | m/s² | Force per unit mass at each sample | nonempty and finite |
 | `init` | 2-vector (double or single) | m; m/s | Initial displacement and velocity | finite |
@@ -490,7 +490,7 @@ This is an elementwise function. Use the input limits below. All numeric inputs 
 | `omega` | double or single | rad/s | Natural frequencies | finite and > 0 |
 | `zeta` | double or single | 1 | Damping ratio | finite and >= 0 |
 
-**Result:** Struct with fields omega (rad/s) and zeta (dimensionless). Units: field units as stated. 
+**Result:** Struct with fields omega (rad/s) and zeta (dimensionless). Units: field units as stated.
 
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.
 
@@ -522,7 +522,7 @@ This is an elementwise function. Use the input limits below. All numeric inputs 
 | `period` | double or single | s | Natural period | finite and > 0 |
 | `zeta` | double or single | 1 | Damping ratio | finite and >= 0 |
 
-**Result:** Struct with fields omega (rad/s) and zeta (dimensionless). Units: field units as stated. 
+**Result:** Struct with fields omega (rad/s) and zeta (dimensionless). Units: field units as stated.
 
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.
 
@@ -555,7 +555,7 @@ This is an elementwise function. m and k must be positive. c must be nonnegative
 | `k` | array | N/m | Stiffness or flat stiffness matrix | finite and > 0 |
 | `c` | array | N s/m | Damping coefficient or flat damping matrix | finite and >= 0 |
 
-**Result:** Struct with fields omega (rad/s) and zeta (dimensionless). Units: field units as stated. 
+**Result:** Struct with fields omega (rad/s) and zeta (dimensionless). Units: field units as stated.
 
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.
 
@@ -785,7 +785,7 @@ This is an elementwise function. beta and zeta must be positive.
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `beta` | double or single | 1 | Newmark setting or frequency ratio | finite and > 0 |
+| `beta` | double or single | 1 | Ratio of modal frequencies | finite and > 0 |
 | `zeta` | double or single | 1 | Damping ratio | finite and > 0 |
 
 **Result:** a real array with the shape of the inputs. Units: dimensionless. The numeric result uses the input shape, with fields in the last dimension.
@@ -820,7 +820,7 @@ This is an elementwise function. Use the input limits below. All numeric inputs 
 | --- | --- | --- | --- | --- |
 | `sys` | struct, scalar or array fields | rad/s; ratio | System from an sdof constructor | omega normal and > 0; zeta >= 0 |
 
-**Result:** a real array with the shape of the inputs. Units: s. 
+**Result:** a real array with the shape of the inputs. Units: s.
 
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.
 
@@ -853,7 +853,7 @@ This is an elementwise function. Use the input limits below. All numeric inputs 
 | --- | --- | --- | --- | --- |
 | `sys` | struct, scalar or array fields | rad/s; ratio | System from an sdof constructor | omega normal and > 0; zeta >= 0 |
 
-**Result:** a real array with the shape of the inputs. Units: rad/s. 
+**Result:** a real array with the shape of the inputs. Units: rad/s.
 
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.
 
@@ -923,7 +923,7 @@ This is an elementwise function. Use the input limits below. All numeric inputs 
 | `sys` | struct, scalar or array fields | rad/s; ratio | System from an sdof constructor | omega normal and > 0; zeta >= 0 |
 | `t` | double or single | s | Time since load or motion starts | finite and >= 0 |
 
-**Result:** normalized displacement u, velocity v along the last dimension. Units: dimensionless u; 1/s for v, both per unit static deflection. The numeric result uses the input shape, with fields in the last dimension. Multiply u and v by peak force divided by stiffness to obtain m and m/s.
+**Result:** normalized displacement u, velocity v along the last dimension. Units: dimensionless u; 1/s for v, both per unit static deflection. The numeric result uses the input shape, with fields in the last dimension. Multiply u and v by the reference force divided by stiffness to obtain m and m/s.
 
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.
 
@@ -958,7 +958,7 @@ This is an elementwise function. Use the input limits below. All numeric inputs 
 | `td` | double or single | s | Pulse duration | finite and > 0 |
 | `t` | double or single | s | Time since load or motion starts | finite and >= 0 |
 
-**Result:** normalized displacement u, velocity v along the last dimension. Units: dimensionless u; 1/s for v, both per unit static deflection. The numeric result uses the input shape, with fields in the last dimension. Multiply u and v by peak force divided by stiffness to obtain m and m/s.
+**Result:** normalized displacement u, velocity v along the last dimension. Units: dimensionless u; 1/s for v, both per unit static deflection. The numeric result uses the input shape, with fields in the last dimension. Multiply u and v by the reference force divided by stiffness to obtain m and m/s.
 
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.
 
@@ -993,7 +993,7 @@ This is an elementwise function. Use the input limits below. All numeric inputs 
 | `tr` | double or single | s | Load rise time | finite and > 0 |
 | `t` | double or single | s | Time since load or motion starts | finite and >= 0 |
 
-**Result:** normalized displacement u, velocity v along the last dimension. Units: dimensionless u; 1/s for v, both per unit static deflection. The numeric result uses the input shape, with fields in the last dimension. Multiply u and v by peak force divided by stiffness to obtain m and m/s.
+**Result:** normalized displacement u, velocity v along the last dimension. Units: dimensionless u; 1/s for v, both per unit static deflection. The numeric result uses the input shape, with fields in the last dimension. Multiply u and v by the reference force divided by stiffness to obtain m and m/s.
 
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.
 
@@ -1146,13 +1146,13 @@ This is a buffer function. The spring starts from rest. Supply -ag as p for a gr
 ```matlab
 sys = ricemath.dynamics.sdof_from_mass_stiffness(1000, 4000, 200);
 ag = [0 0.8 -0.4 0.2 0];
-y = ricemath.dynamics.newmark_bilinear(sys, 0.1, 0.05, 0.1, -ag);
+y = ricemath.dynamics.newmark_bilinear(sys, 0.03, 0.05, 0.1, -ag);
 fprintf(' %.6f', y);
 fprintf('\n');
 ```
 
 ```text
- 0.000000 0.000000 -0.000000 0.000000 -0.001961 -0.039216 -0.784314 -0.007843 -0.006747 -0.056517 0.438293 -0.026990 -0.011666 -0.041850 -0.144967 -0.046663 -0.016030 -0.045438 0.073208 -0.064121
+ 0.000000 0.000000 -0.000000 0.000000 -0.001961 -0.039216 -0.784314 -0.007843 -0.006747 -0.056517 0.438293 -0.026990 -0.011705 -0.042634 -0.160632 -0.030841 -0.016266 -0.048592 0.041472 -0.031753
 ```
 
 **Method:** It uses average-acceleration Newmark with an exact solution of each bilinear spring branch.
@@ -1175,10 +1175,10 @@ This is a buffer function. m, c and k have n*n entries and must be symmetric. M 
 | `n` | scalar whole number (double or single) | 1 | Matrix order | >= 1; sizes must fit available memory |
 | `dt` | scalar (double or single) | s | Sample time step | finite and > 0 |
 | `p` | h*n-vector (double or single) | N | Sample force blocks | nonempty, finite; length a multiple of n |
-| `u0` | scalar (double or single) | m | Initial displacement | finite |
-| `v0` | scalar (double or single) | m/s | Initial velocity | finite |
+| `u0` | n-vector (double or single) | m | Initial displacement | finite |
+| `v0` | n-vector (double or single) | m/s | Initial velocity | finite |
 
-**Result:** 3 scalars per scalar load: interleaved u, v, a. Units: m, m/s, m/s². The numeric result is a column vector.
+**Result:** 3*h*n values. Each sample has n displacements, n velocities and n accelerations, in that order. Units: m, m/s, m/s². The numeric result is a column vector.
 
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. `ricemath:dynamics:not_positive_definite` for a failed matrix factorization; correct the mass or effective stiffness matrix. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.
 
@@ -1282,7 +1282,7 @@ This is a buffer function. n is inferred from omega2. phi has n*n entries. gamma
 | --- | --- | --- | --- | --- |
 | `omega2` | n-vector (double or single) | rad²/s² | Squared natural frequencies | finite and > 0 |
 | `phi` | vector (double or single) | 1/sqrt(kg) | Mass-normalized mode shapes | finite; n or n*n entries as stated |
-| `gamma` | vector; see call notes (double or single) | 1 | Newmark setting or modal participation factors | finite; see call notes |
+| `gamma` | n-vector (double or single) | sqrt(kg) | Participation factors for mass-normalized modes | finite |
 | `zeta` | scalar (double or single) | 1 | Damping ratio | finite and >= 0 |
 | `ag` | h-vector (double or single) | m/s² | Ground acceleration at each sample | nonempty and finite |
 | `dt` | scalar (double or single) | s | Sample time step | finite and > 0 |
@@ -1357,7 +1357,7 @@ This is a buffer function. n is inferred from omega2. phi has n*n entries. gamma
 | --- | --- | --- | --- | --- |
 | `omega2` | n-vector (double or single) | rad²/s² | Squared natural frequencies | finite and > 0 |
 | `phi` | vector (double or single) | 1/sqrt(kg) | Mass-normalized mode shapes | finite; n or n*n entries as stated |
-| `gamma` | vector; see call notes (double or single) | 1 | Newmark setting or modal participation factors | finite; see call notes |
+| `gamma` | n-vector (double or single) | sqrt(kg) | Participation factors for mass-normalized modes | finite |
 | `zeta` | scalar (double or single) | 1 | Damping ratio | finite and >= 0 |
 | `w` | scalar (double or single) | rad/s | Harmonic excitation frequency | finite and >= 0 |
 
@@ -1421,7 +1421,7 @@ fprintf('\n');
 
 **Call:** `ricemath.dynamics.ductility_demand(sys, yield_force, hardening, dt, ag)`
 
-This is a buffer function. The spring starts from rest. This call applies ag with the core sign convention; the absolute displacement peak is unchanged by reversing the whole record.
+This is a buffer function. Supply the ground acceleration record. The calculation starts from rest.
 
 **Inputs:**
 
@@ -1442,13 +1442,13 @@ This is a buffer function. The spring starts from rest. This call applies ag wit
 ```matlab
 sys = ricemath.dynamics.sdof_from_mass_stiffness(1000, 4000, 200);
 ag = [0 0.8 -0.4 0.2 0];
-y = ricemath.dynamics.ductility_demand(sys, 0.1, 0.05, 0.1, ag);
+y = ricemath.dynamics.ductility_demand(sys, 0.03, 0.05, 0.1, ag);
 fprintf(' %.6f', y);
 fprintf('\n');
 ```
 
 ```text
- 0.641208
+ 2.168826
 ```
 
 **Method:** It divides the sampled bilinear peak displacement by yield_force / omega squared.
@@ -1493,7 +1493,7 @@ fprintf('\n');
 
 ### `constant_ductility_spectrum`
 
-**In plain words:** Finds yield strength, yield movement and peak movement for each period at a target ductility. Use it to compare yielding systems under one ground record.
+**In plain words:** Finds yield strength, yield movement and strength reduction for each period at a target ductility. Use it to compare yielding systems under one ground record.
 
 **Call:** `ricemath.dynamics.constant_ductility_spectrum(ag, dt, zeta, mu, hardening, periods)`
 
@@ -1510,7 +1510,7 @@ This is a buffer function. Use the input limits below. All numeric inputs must b
 | `hardening` | scalar (double or single) | 1 | Post-yield to initial stiffness ratio | finite; 0 through 1 |
 | `periods` | q-vector (double or single) | s | Natural periods to evaluate | nonempty; finite and > 0 |
 
-**Result:** 3q values: interleaved yield strength fy, yield displacement fy/omega², reduction factor f0/fy. Units: m/s², m, m per period. The numeric result is a column vector. The three fields are yield force per unit mass, yield displacement and peak displacement.
+**Result:** 3q values: interleaved yield strength fy, yield displacement fy/omega², reduction factor f0/fy. Units: m/s², m, dimensionless per period. The numeric result is a column vector. The three fields are yield force per unit mass, yield displacement and the elastic strength divided by the yield strength.
 
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. `ricemath:dynamics:not_converged` for a zero response or no target crossing; check the record and choose a reachable target. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.
 
@@ -1527,7 +1527,7 @@ fprintf('\n');
  0.289746 0.001835 1.742700 0.174492 0.004420 1.698673
 ```
 
-**Method:** It finds the yield strength for each period, then computes yield and peak displacements.
+**Method:** It finds the yield strength for each period, then computes yield displacement and elastic strength divided by yield strength.
 
 ### `half_sine_pulse_response`
 
@@ -1545,7 +1545,7 @@ This is an elementwise function. Use the input limits below. All numeric inputs 
 | `td` | double or single | s | Pulse duration | finite and > 0 |
 | `t` | double or single | s | Time since load or motion starts | finite and >= 0 |
 
-**Result:** normalized displacement u, velocity v along the last dimension. Units: dimensionless u; 1/s for v, both per unit static deflection. The numeric result uses the input shape, with fields in the last dimension. Multiply u and v by peak force divided by stiffness to obtain m and m/s.
+**Result:** normalized displacement u, velocity v along the last dimension. Units: dimensionless u; 1/s for v, both per unit static deflection. The numeric result uses the input shape, with fields in the last dimension. Multiply u and v by the reference force divided by stiffness to obtain m and m/s.
 
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.
 
@@ -1580,7 +1580,7 @@ This is an elementwise function. Use the input limits below. All numeric inputs 
 | `td` | double or single | s | Pulse duration | finite and > 0 |
 | `t` | double or single | s | Time since load or motion starts | finite and >= 0 |
 
-**Result:** normalized displacement u, velocity v along the last dimension. Units: dimensionless u; 1/s for v, both per unit static deflection. The numeric result uses the input shape, with fields in the last dimension. Multiply u and v by peak force divided by stiffness to obtain m and m/s.
+**Result:** normalized displacement u, velocity v along the last dimension. Units: dimensionless u; 1/s for v, both per unit static deflection. The numeric result uses the input shape, with fields in the last dimension. Multiply u and v by the reference force divided by stiffness to obtain m and m/s.
 
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.
 
@@ -1613,7 +1613,7 @@ No inputs are needed.
 | --- | --- | --- | --- | --- |
 | none | — | — | No inputs | — |
 
-**Result:** Character row vector with the loaded library version. Units: no unit. 
+**Result:** Character row vector with the loaded library version. Units: no unit.
 
 **Errors:** No numeric input or core status errors. Use exactly zero inputs.
 

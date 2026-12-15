@@ -50,6 +50,9 @@ end
 %!            'missing %s for %s', fields{j}, name);
 %!   end
 %!   assert(~isempty(strfind(section, '| Name | Type | Unit | Meaning | Limits |')));
+%!   assert(~isempty(regexp(section, ...
+%!     '```matlab\n([^`]*?)```\n\n```text\n([^`]*?)```', 'once')));
+%!   assert(~isempty(strfind(section, ['ricemath.dynamics.' name '('])));
 %!   assert(~isempty(strfind(text, ['[`' name '`](#' name ')'])));
 %! end
 
