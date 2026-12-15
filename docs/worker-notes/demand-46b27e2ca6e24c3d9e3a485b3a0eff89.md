@@ -4,3 +4,5 @@ Run focused documentation checks and the project gate; investigate the reported 
 Leave Git metadata untouched so the launcher can commit the resolved tree.
 README already retains Perl installation guidance and the Excel XLL link with no conflict markers; investigating the gate runtime paths before validation.
 Started the full gate. The Wine step uses checkout-length runtime and temporary paths; preparing a Linux procfs alias that still points inside this workspace.
+Regression tests first reproduced the overlong socket path in both checkout cases. Added a procfs cwd alias for Wine runtime paths and wired the test into the gate.
+Both socket regression cases now pass in under one second total. The running full gate has passed initial lint checks and Rust tests; next verify Wine and final gate output.
