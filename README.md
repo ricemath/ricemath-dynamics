@@ -38,6 +38,7 @@ ricemath-dynamics = "0.1"
 - Go: run `go get ricemath.com/dynamics@latest`. The documentation is at https://pkg.go.dev/ricemath.com/dynamics.
 - Perl: install the C library, then run `cpanm Math::RiceMath::Dynamics`. See [the Perl install guide](docs/perl.md).
 - [Excel XLL](docs/excel-xll.md)
+- MATLAB and Octave: the functions `ricemath.dynamics.*` are described in [docs/matlab.md](docs/matlab.md).
 - For `no_std`, use `ricemath-dynamics = { version = "0.1", default-features = false }`.
 
 The optional `simd` feature adds AVX2 kernels on x86-64 and NEON kernels on ARM64.
