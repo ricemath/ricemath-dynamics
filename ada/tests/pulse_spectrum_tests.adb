@@ -129,7 +129,8 @@ procedure Pulse_Spectrum_Tests is
       elsif Name = "step_response" then
          Judge_Pair (P.Step_Response (Sys.Value, A (3)), R);
       elsif Name = "rectangular_pulse_response" then
-         Judge_Pair (P.Rectangular_Pulse_Response (Sys.Value, A (3), A (4)), R);
+         Judge_Pair
+           (P.Rectangular_Pulse_Response (Sys.Value, A (3), A (4)), R);
       else
          Judge_Pair (P.Ramp_Step_Response (Sys.Value, A (3), A (4)), R);
       end if;
@@ -195,14 +196,17 @@ procedure Pulse_Spectrum_Tests is
                end loop;
             end;
             declare
-               A : constant Pair_Result := P.Rectangular_Pulse_Response (Sys, 1.0E6, 1.7);
+               A : constant Pair_Result :=
+                 P.Rectangular_Pulse_Response (Sys, 1.0E6, 1.7);
                B : constant Pair_Result := P.Step_Response (Sys, 1.7);
             begin
-               Assert (A.Ok and then B.Ok and then A.Value = B.Value, "long pulse");
+               Assert
+                 (A.Ok and then B.Ok and then A.Value = B.Value, "long pulse");
             end;
             declare
                Tr : constant Real := 1.0E-6 * Tau / Sys.Omega;
-               A  : constant Pair_Result := P.Ramp_Step_Response (Sys, Tr, 1.7);
+               A  : constant Pair_Result :=
+                 P.Ramp_Step_Response (Sys, Tr, 1.7);
                B  : constant Pair_Result := P.Step_Response (Sys, 1.7);
             begin
                Assert
@@ -237,9 +241,12 @@ procedure Pulse_Spectrum_Tests is
 
    --  The input errors of tests/pulse.rs, in the order td/tr, then t.
    procedure Pulse_Errors is
-      Sys     : constant Sdof := (Two, Half);
-      Bad     : constant array (1 .. 5) of Real :=
-        [-One, Zero, Real (Number ("nan")), Real (Number ("inf")),
+      Sys : constant Sdof := (Two, Half);
+      Bad : constant array (1 .. 5) of Real :=
+        [-One,
+         Zero,
+         Real (Number ("nan")),
+         Real (Number ("inf")),
          Real (Number ("-inf"))];
    begin
       for X of Bad loop
@@ -267,8 +274,7 @@ procedure Pulse_Spectrum_Tests is
       procedure Named (St : Status; Name : String) is
       begin
          Assert
-           (not St.Ok
-            and then Names.To_String (St.Failure.Name) = Name,
+           (not St.Ok and then Names.To_String (St.Failure.Name) = Name,
             "spectrum error " & Name);
       end Named;
    begin
@@ -282,8 +288,7 @@ procedure Pulse_Spectrum_Tests is
         (S.Response_Spectrum_Total (Ag, 1.0, 0.0, Periods, No_Work, Out_2),
          "work");
       Named
-        (S.Response_Spectrum_Total
-           (Ag, 1.0, 0.0, Periods, Work, No_Out),
+        (S.Response_Spectrum_Total (Ag, 1.0, 0.0, Periods, Work, No_Out),
          "out");
    end Spectrum_Errors;
 
@@ -299,8 +304,9 @@ procedure Pulse_Spectrum_Tests is
         S.Response_Spectrum (Ag, 0.1, 0.05, Periods, Out_3);
    begin
       Assert (St.Ok, "rest ok");
-      Assert (Out_3 (1) = [0.0, 0.0, 0.0] and Out_3 (2) = [0.0, 0.0, 0.0],
-              "rest rows");
+      Assert
+        (Out_3 (1) = [0.0, 0.0, 0.0] and Out_3 (2) = [0.0, 0.0, 0.0],
+         "rest rows");
       Assert (Out_3 (3) = [9.0, 9.0, 9.0], "spare row kept");
       Assert
         (S.Response_Spectrum_Total (Ag, 0.1, 0.05, Periods, Work, Out_2).Ok

@@ -68,7 +68,8 @@ is
       if not (Is_Finite (Period) and then Period > Zero) then
          return
            (Ok      => False,
-            Failure => Invalid ("period", "must be finite and greater than 0"));
+            Failure =>
+              Invalid ("period", "must be finite and greater than 0"));
       end if;
       declare
          S : constant Status := Check_Zeta ("zeta", Zeta);
@@ -112,8 +113,7 @@ is
             end if;
             declare
                Peak : constant Steps.Peak_Result :=
-                 Steps.Piecewise_Peak
-                   (Sys.Value, Dt, Steps.Load_Array (Ag));
+                 Steps.Piecewise_Peak (Sys.Value, Dt, Steps.Load_Array (Ag));
                W    : constant Real := Sys.Value.Omega;
             begin
                if not Peak.Ok then
@@ -150,10 +150,8 @@ is
 
    --  Peaks [SV, SA] of one system over the whole record; fills Work.
    function Total_Peaks
-     (Sys  : Sdof;
-      Ag   : Load_Array;
-      Dt   : Real;
-      Work : in out Row3_Array) return Row2
+     (Sys : Sdof; Ag : Load_Array; Dt : Real; Work : in out Row3_Array)
+      return Row2
    is
       Omega        : constant Real := Sys.Omega;
       W2           : constant Real := Omega * Omega;

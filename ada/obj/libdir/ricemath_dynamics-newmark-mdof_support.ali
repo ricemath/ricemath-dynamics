@@ -77,10 +77,10 @@ D a-stuten.ads		20250523110204 c6ced0ae ada.strings.utf_encoding%s
 D a-tags.ads		20250523110204 9eaa38c6 ada.tags%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
-D ricemath_dynamics.ads	20261215113429 3c053c91 ricemath_dynamics%s
-D ricemath_dynamics-newmark.ads  20261215113429 633b071a ricemath_dynamics.newmark%s
-D ricemath_dynamics-newmark-mdof_support.ads  20261215113429 7dd87611 ricemath_dynamics.newmark.mdof_support%s
-D ricemath_dynamics-newmark-mdof_support.adb  20261215113429 c9366ce8 ricemath_dynamics.newmark.mdof_support%b
+D ricemath_dynamics.ads	20261215135809 3c053c91 ricemath_dynamics%s
+D ricemath_dynamics-newmark.ads  20261215135810 633b071a ricemath_dynamics.newmark%s
+D ricemath_dynamics-newmark-mdof_support.ads  20261215135810 7dd87611 ricemath_dynamics.newmark.mdof_support%s
+D ricemath_dynamics-newmark-mdof_support.adb  20261215135810 c9366ce8 ricemath_dynamics.newmark.mdof_support%b
 D system.ads		20250523110204 14286b0f system%s
 D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
 D s-parame.ads		20261209135821 a1aeab5c system.parameters%s

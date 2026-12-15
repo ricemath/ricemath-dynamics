@@ -34,7 +34,8 @@ is
    end Check_Pair;
 
    function Free_Pair (Sys : Sdof; U0, V0, T : Real) return Pair_Result is
-      F : constant Motion.State_Result := Motion.Free_Response (Sys, U0, V0, T);
+      F : constant Motion.State_Result :=
+        Motion.Free_Response (Sys, U0, V0, T);
    begin
       return
         (if F.Ok
@@ -87,10 +88,7 @@ is
          declare
             F : constant Pair_Result :=
               Free_Pair
-                (Sys,
-                 Two * Sys.Zeta / (Sys.Omega * Tr),
-                 -(One / Tr),
-                 T);
+                (Sys, Two * Sys.Zeta / (Sys.Omega * Tr), -(One / Tr), T);
          begin
             return
               (if F.Ok
@@ -128,7 +126,8 @@ is
    begin
       if Sys.Zeta > Zero then
          declare
-            H : constant Harm.Response_Result := Harm.Harmonic_Response (Sys.Zeta, R);
+            H : constant Harm.Response_Result :=
+              Harm.Harmonic_Response (Sys.Zeta, R);
          begin
             if not H.Ok then
                return Fail (H.Failure);
@@ -138,7 +137,10 @@ is
                Phase : constant Real := H.Value (2);
                F     : constant Pair_Result :=
                  Free_Pair
-                   (Sys, Rd * Math.Sin (Phase), -(Rd * W * Math.Cos (Phase)), T);
+                   (Sys,
+                    Rd * Math.Sin (Phase),
+                    -(Rd * W * Math.Cos (Phase)),
+                    T);
                Arg   : constant Real := W * T - Phase;
             begin
                return
@@ -215,8 +217,7 @@ is
          declare
             Dt : constant Real := Min (T, Td) - H;
             F  : constant Pair_Result :=
-              Free_Pair
-                (Sys, S1.Value (1) - (One - K), S1.Value (2) - B, Dt);
+              Free_Pair (Sys, S1.Value (1) - (One - K), S1.Value (2) - B, Dt);
          begin
             if not F.Ok then
                return F;
