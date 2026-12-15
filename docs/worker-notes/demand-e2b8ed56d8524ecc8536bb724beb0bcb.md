@@ -18,3 +18,4 @@ Wine failed creating its runtime directory under read-only /run/user/1000. Retry
 Final gate attempt is running with writable cache and runtime directories; source, tests, fixtures and gate remain unchanged.
 Final gate retry again passed Rust, C and Go lint checks with no source changes; waiting for binding replays and Wine with its corrected runtime directory.
 Final retry passed Go race tests, cross-builds and WebAssembly; Python fixture and packaging tests continue. README remains free of conflict markers and retains both sides' additions.
+Final retry passed all 146 Python tests again. Continuing the full gate through wheel, Perl and native bindings to verify the runtime-directory workaround.
