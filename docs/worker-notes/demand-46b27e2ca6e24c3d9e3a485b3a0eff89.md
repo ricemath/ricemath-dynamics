@@ -26,3 +26,4 @@ Python native binding lint and release build passed. Python package tests are ru
 Python package tests (146) and installed-wheel tests (19) passed. Perl syntax and POD checks are now running successfully.
 Perl syntax, POD, lint, 969 tests and standalone package smoke tests passed. Excel and MATLAB checks passed; Ada validation is now running.
 Ada checks passed. The gate stopped at the XLL Wine harness because /run/user/1000 is read-only; investigate a temporary runtime directory override without touching repository code.
+Final: README conflict resolved with CPAN command, guide link, and C library prerequisite retained; marker and whitespace checks passed. Full gate passed through Ada and XLL build/lint, then Wine failed creating its server directory under read-only /run/user/1000 despite the gate's writable runtime override. XLL harness requires rerun in a suitable environment; GATE GREEN was not reached. Git writes are left to the launcher.
