@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The gate: every check of the repository. Run from anywhere: nice -n 10 tools/gate.sh
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
-# "GATE GREEN". A missing tool or Rust target is an error, never a skipped step.
+# "GATE GREEN". Missing required tools or Rust targets are errors. ARM64 checks are optional.
 set -euo pipefail
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$PATH"
 cd "${BASH_SOURCE[0]%/*}/.."
@@ -356,21 +356,23 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
-step "cargo test --features simd (AVX2 kernels equal the scalar kernels)"
+step "cargo test --features simd (SIMD kernels equal the scalar kernels)"
 cargo test --offline --locked $J --features simd
 cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
+
+step "ARM64 gate regression tests"
+node --test tests/gate-neon.mjs
 
 step "cargo clippy for aarch64-unknown-linux-gnu with the feature simd (NEON kernels)"
 if rustup target list --installed 2>/dev/null | grep -qx aarch64-unknown-linux-gnu; then
   cargo clippy --offline --locked $J --all-targets --features simd --target aarch64-unknown-linux-gnu -- -D warnings
-else echo "SKIPPED: target aarch64-unknown-linux-gnu is not installed"; fi
-step "batch tests under qemu-aarch64 (NEON kernels equal the scalar kernels)"
-if command -v qemu-aarch64 >/dev/null && command -v aarch64-linux-gnu-gcc >/dev/null \
-  && rustup target list --installed 2>/dev/null | grep -qx aarch64-unknown-linux-gnu; then
-  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
-    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
-    cargo test --offline --locked $J --features simd --target aarch64-unknown-linux-gnu --test batch
-else echo "SKIPPED: qemu-aarch64, aarch64-linux-gnu-gcc or the aarch64 target is missing"; fi
+  step "batch tests under qemu-aarch64 (NEON kernels equal the scalar kernels)"
+  if command -v qemu-aarch64 >/dev/null && command -v aarch64-linux-gnu-gcc >/dev/null; then
+    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+      CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
+      cargo test --offline --locked $J --features simd --target aarch64-unknown-linux-gnu --test batch
+  else echo "SKIPPED: qemu-aarch64 or aarch64-linux-gnu-gcc is missing"; fi
+else echo "SKIPPED: ARM64 checks need the aarch64-unknown-linux-gnu target"; fi
 
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features

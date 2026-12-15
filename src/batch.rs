@@ -16,8 +16,8 @@ use crate::error::Error;
 use crate::float::Float;
 use kernel::{LANES, cqc_correlation_chunk, rayleigh_ratio_chunk};
 
-/// The name of the kernel in use: `"avx2"` with the feature `simd` on a processor with AVX2,
-/// else `"scalar"`.
+/// The name of the kernel in use: `"neon"` on ARM64 or `"avx2"` on a processor with AVX2
+/// with the feature `simd`, else `"scalar"`.
 ///
 /// # Usage
 /// Call it to log which kernel the batch functions run.
