@@ -22,3 +22,4 @@ The final net task source/test change is 1199 lines (was 1598). Focused AUnit te
 All Ada checks passed in the full gate, but Wine could not write its runtime directory. The next run uses writable cache and runtime directories. Central now derives its status result from the shared type and retains its false default.
 Generated Ada objects were restored to the initial checkout state. Final source/test growth is 1172 lines; the last full gate run uses writable caches and a writable Wine runtime directory.
 Restoring tracked objects overlapped a focused bind. I will rerun focused tests in target/ada-focused so generated artifacts remain isolated; source and replay checks are unchanged.
+The final gate rerun has passed Rust and Go checks with writable environment directories. The isolated Ada rebuild is running; generated paths will be restored after all checks finish.
