@@ -227,16 +227,15 @@ procedure Modal_Replay_Tests is
             N       : constant Natural := Count_Of (A (1));
             Dof     : constant Natural := Count_Of (A (2));
             Samples : constant Natural := Count_Of (A (5));
-            Rest    : constant Vector := A (6 .. A'Last);
-            Len     : constant Natural := Stored (Rest'Length);
+            Len     : constant Natural := Stored (A'Length - 5);
             Cut     : constant Natural := 1;
             function Cut_If (Label : String) return Natural
             is (if Case_N = "short_" & Label then Cut else 0);
-            E       : constant Vector := Rest (1 .. Len - Cut_If ("omega2"));
+            E       : constant Vector := A (6 .. 5 + Len - Cut_If ("omega2"));
             Phi     : constant Vector :=
-              Rest (1 + Len .. Len + Len * Len - Cut_If ("phi"));
+              A (6 + Len .. 5 + Len + Len * Len - Cut_If ("phi"));
             Gamma   : constant Vector :=
-              Rest (1 + Len + Len * Len .. 2 * Len + Len * Len
+              A (6 + Len + Len * Len .. 5 + 2 * Len + Len * Len
                     - Cut_If ("gamma"));
             Ag      : Vector := Record_Values (To_String (R (5)), Samples);
             Work    : Work_Array (1 .. Natural'Max (Samples, 1) - Cut_If ("work"));
