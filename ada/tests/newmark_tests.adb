@@ -202,7 +202,12 @@ procedure Newmark_Tests is
               At_Error (Dt, Count + 1, Beta)
               / At_Error (Dt / 2.0, 2 * Count + 1, Beta);
          begin
-            Assert (Ratio >= 3.5 and Ratio <= 4.5, "second order");
+            Assert
+              (Ratio >= 3.5 and Ratio <= 4.5,
+               "second order "
+               & Real'Image (Ratio)
+               & Real'Image (Beta)
+               & Integer'Image (Real'Machine_Mantissa));
          end;
       end loop;
    end Convergence;

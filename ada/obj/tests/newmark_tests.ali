@@ -39,7 +39,7 @@ RV NO_DYNAMIC_SIZED_OBJECTS
 RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
 RV NO_IMPLEMENTATION_PRAGMAS
 
-U newmark_tests%b	newmark_tests.adb	b19a70a8 NE OO SU GE
+U newmark_tests%b	newmark_tests.adb	71b6f774 NE OO SU GE
 W ada%s			ada.ads			ada.ali
 Z ada.assertions%s	a-assert.adb		a-assert.ali
 W ada.numerics%s	a-numeri.ads		a-numeri.ali
@@ -136,7 +136,7 @@ D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
 D newmark_tests.ads	20261215085925 9570e6ef newmark_tests%s
-D newmark_tests.adb	20261215085959 24547e46 newmark_tests%b
+D newmark_tests.adb	20261215090023 e478f99a newmark_tests%b
 D ricemath_dynamics.ads	20261215085637 3c053c91 ricemath_dynamics%s
 D ricemath_dynamics.adb	20261215085637 9dc8a346 ricemath_dynamics%b
 D ricemath_dynamics-free.ads  20261215085637 0a4e5afd ricemath_dynamics.free%s
@@ -208,7 +208,7 @@ X 45 aunit.ads
 X 46 aunit-assertions.ads
 44K15*Assertions 155e21 58|2w12 2r39
 48U14*Assert 58|38s7 56s7 58s10 64s13 76s10 80s13 109s7 110s7 127s10 133s13
-. 167s7 169s10 189s10 193s7 205s13 216s7 218s7
+. 167s7 169s10 189s10 193s7 205s13 221s7 223s7
 X 51 fixture_reader.ads
 11K9*Fixture_Reader 41e19 58|3w6 3r33
 22R12*Row{8|91R9[19]} 58|42r30
@@ -223,8 +223,8 @@ X 52 fixture_replay.ads
 X 57 newmark_tests.ads
 2F9 Real 58|9r43 15r23 15r31 16r23 16r31 25r26 94r13 116r18 117r18 118r18
 . 160r25 162r25 163r13 165r15 181r47 182r31 182r61 182r74 197r30 198r19 200r19
-. 201r30
-3u11*Newmark_Tests 58|8b11 226l5 226t18
+. 201r30 208r18 209r18 210r33
+3u11*Newmark_Tests 58|8b11 231l5 231t18
 X 58 newmark_tests.adb
 9K12 Core[59|6] 10r26 11r21 12r8
 10K12 Motion[61|4] 178r26 179r9
@@ -259,14 +259,14 @@ X 58 newmark_tests.adb
 72f10 O{long_float} 77r40 84r19
 73f10 Scale{long_float} 77r43 85r19
 74f10 K{long_float} 77r50 86r19
-92U14 Replay 92b14 111l8 111t14 221s4
+92U14 Replay 92b14 111l8 111t14 226s4
 93a7 Path{string} 95r69
 95r7 Data{51|27R9} 99r16
 96a7 Rows(natural) 102m13 102r31 109r15 110r15
 96a13 Errors(natural) 104m16 104r36 109r37 110r38
 97b7 Average{boolean} 101m13 102r19 102r37 104r24 104r44
 99r11 R{8|91R9[51|19]} 100r24 101r35 103r27 106r25
-113U14 Invalid_Inputs 113b14 153l8 153t22 222s4
+113U14 Invalid_Inputs 113b14 153l8 153t22 227s4
 114U17 Check 114b17 115>10 116>10 117>10 118>10 119>10 120>10 121>10 135l11
 . 135t16 137s7 138s7 139s7 140s7 148s7 149s7 150s7 151s7 152s7
 115a10 Name{string} 130r57 131r31
@@ -279,7 +279,7 @@ X 58 newmark_tests.adb
 123a10 Output{63|8A9[11]} 125m59 125r59 132r19
 124r10 S{59|58R9[9]} 128r17 129r22 130r39
 132a14 V{63|7A9[11]} 133r21
-155U14 Energy 155b14 174l8 174t14 223s4
+155U14 Energy 155b14 174l8 174t14 228s4
 156a7 P{63|5A9[11]} 157r30 159r47
 157a7 Output{63|8A9[11]} 159m62 159r62 168r16
 158r7 S{59|58R9[9]} 167r15
@@ -287,7 +287,7 @@ X 58 newmark_tests.adb
 161f7 Tol64{long_float} 165r21
 162*7 Tol{57|2F9} 171r16
 168a11 V{63|7A9[11]} 170r24 170r32 170r58 170r66
-176U14 Convergence 176b14 208l8 208t19 224s4
+176U14 Convergence 176b14 213l8 213t19 229s4
 177r7 Sys{59|85R9[9]} 179r31 187r21
 178r7 Exact{61|8R9[10]} 190r43 193r15
 180f7 Sixth64{long_float} 181r53
@@ -300,13 +300,13 @@ X 58 newmark_tests.adb
 184a10 P{63|5A9[11]} 187r41
 185a10 Output{63|8A9[11]} 187m56 187r56 190r22
 186r10 S{59|58R9[9]} 189r18
-194*11 Beta{57|2F9} 202r40 203r52
+194*11 Beta{57|2F9} 202r40 203r52 209r30
 197*13 Dt{57|2F9} 202r25 203r27
 199i13 Count{natural} 202r29 203r41
-201*13 Ratio{57|2F9} 205r21 205r38
-210U14 One_Sample 210b14 219l8 219t18 225s4
-211a7 Output{63|8A9[11]} 214m71 214r71 217r24 218r15
-212r7 S{59|58R9[9]} 217r10
+201*13 Ratio{57|2F9} 206r16 206r33 208r30
+215U14 One_Sample 215b14 224l8 224t18 230s4
+216a7 Output{63|8A9[11]} 219m71 219r71 222r24 223r15
+217r7 S{59|58R9[9]} 222r10
 X 59 ricemath_dynamics.ads
 6k9*Ricemath_Dynamics 58|5r6 6r6 9r24 59|101e22
 19*4 Tau{57|2F9} 58|159r19[9] 160r33[9] 160r39[9] 170r46[9] 170r52[9]
@@ -317,8 +317,8 @@ X 59 ricemath_dynamics.ads
 41R9 Error
 41e16 Kind{36E9[58|9]} 58|59r23[9] 129r32[9]
 44r13 Name{25|78R12[39[58|9]]} 58|60r67[9] 130r49[9]
-58R9 Status 58|49r29[9] 124r28[9] 158r25[9] 186r28[9] 212r25[9]
-58b17 Ok{boolean} 58|56r17[9] 57r16[9] 128r19[9] 167r17[9] 189r20[9] 217r12[9]
+58R9 Status 58|49r29[9] 124r28[9] 158r25[9] 186r28[9] 217r25[9]
+58b17 Ok{boolean} 58|56r17[9] 57r16[9] 128r19[9] 167r17[9] 189r20[9] 222r12[9]
 64r13 Failure{41R9[58|9]} 58|59r15[9] 60r59[9] 129r24[9] 130r41[9]
 85R9 Sdof 58|177r26[9]
 X 61 ricemath_dynamics-free.ads
@@ -335,7 +335,7 @@ X 63 ricemath_dynamics-newmark.ads
 6A9 Initial_State(57|2F9)<integer> 58|120r18[11]
 7A9 State(57|2F9)<integer>
 8A9 History(7A9[58|11])<integer> 58|47r20[11] 123r19[11] 157r16[11] 185r19[11]
-. 211r16[11]
+. 216r16[11]
 17V13 Newmark{59|58R9[58|9]} 58|50s9[11] 125s12[11] 159s9[11] 187s12[11]
-. 213s9[11]
+. 218s9[11]
 
