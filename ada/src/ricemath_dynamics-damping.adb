@@ -256,7 +256,7 @@ is
    function Modal_Damping_Ratios
      (C, Phi, Omega2 : Vector; N : Natural; Zeta : in out Vector) return Status
    is
-      Size    : constant Natural := N * N;
+      Size    : Natural;
       Steps   : array (1 .. 4) of Status;
       Sum, Cp : Real;
    begin

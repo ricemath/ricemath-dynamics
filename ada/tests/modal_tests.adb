@@ -65,6 +65,64 @@ procedure Modal_Tests is
       return O;
    end Make;
 
+   --  Given solved modes, when projected, then M and K are diagonal.
+   procedure Identities (K, M, Om, Phi : Mod_P.Vector; N : Natural) is
+      Mass, Stiffness, Term, Diagonal : Real;
+   begin
+      for J in 0 .. N - 1 loop
+         for L in 0 .. N - 1 loop
+            Mass := 0.0;
+            Stiffness := 0.0;
+            for R in 0 .. N - 1 loop
+               for C in 0 .. N - 1 loop
+                  Term := Phi (J * N + R + 1) * Phi (L * N + C + 1);
+                  Mass := Mass + Term * M (M'First + R * N + C);
+                  Stiffness := Stiffness + Term * K (K'First + R * N + C);
+               end loop;
+            end loop;
+            Diagonal := (if J = L then 1.0 else 0.0);
+            Assert
+              (abs (Mass - Diagonal) < 256.0 * Epsilon, "mass orthogonality");
+            Assert
+              (abs (Stiffness - Diagonal * Om (J + 1))
+               < 256.0 * Epsilon * abs Om (J + 1),
+               "stiffness orthogonality");
+         end loop;
+      end loop;
+   end Identities;
+
+   function Evaluate_Modes (R : Row; A : Values) return Outcome is
+   begin
+      declare
+         N     : constant Natural := Natural (A (1));
+         NN    : constant Natural := N * N;
+         Short : constant Boolean := To_String (R (3)) = "short_work";
+         K     : constant Values :=
+           (if A'Length >= 1 + NN then A (2 .. 1 + NN) else A (1 .. 0));
+         M     : constant Values :=
+           (if A'Length >= 1 + 2 * NN
+            then A (2 + NN .. 1 + 2 * NN)
+            else A (1 .. 0));
+         Om    : Mod_P.Vector (1 .. N) := [others => 0.0];
+         Phi   : Mod_P.Vector (1 .. NN) := [others => 0.0];
+         Work  : Mod_P.Vector (1 .. 3 * NN - Boolean'Pos (Short)) :=
+           [others => 0.0];
+         S     : constant Mod_P.Status :=
+           Mod_P.Modes (Mod_P.Vector (K), Mod_P.Vector (M), N, Om, Phi, Work);
+         Out_V : Values (1 .. N + NN);
+      begin
+         if not S.Ok then
+            return Fail (S.Failure);
+         end if;
+         if To_String (R (3)) = "shear3" then
+            Identities (Mod_P.Vector (K), Mod_P.Vector (M), Om, Phi, N);
+         end if;
+         Out_V (1 .. N) := Values (Om);
+         Out_V (N + 1 .. N + NN) := Values (Phi);
+         return Make (Out_V);
+      end;
+   end Evaluate_Modes;
+
    function Evaluate (R : Row) return Outcome is
       Name : constant String := To_String (R (1));
       A    : constant Values := Split (To_String (R (4)));
@@ -114,31 +172,7 @@ procedure Modal_Tests is
               (if X.Ok then Make (Values (X.Value)) else Fail (X.Failure));
          end;
       end if;
-      declare
-         N     : constant Natural := Natural (A (1));
-         NN    : constant Natural := N * N;
-         Short : constant Boolean := To_String (R (3)) = "short_work";
-         K     : constant Values :=
-           (if A'Length >= 1 + NN then A (2 .. 1 + NN) else A (1 .. 0));
-         M     : constant Values :=
-           (if A'Length >= 1 + 2 * NN
-            then A (2 + NN .. 1 + 2 * NN)
-            else A (1 .. 0));
-         Om    : Mod_P.Vector (1 .. N) := [others => 0.0];
-         Phi   : Mod_P.Vector (1 .. NN) := [others => 0.0];
-         Work  : Mod_P.Vector (1 .. 3 * NN - Boolean'Pos (Short)) :=
-           [others => 0.0];
-         S     : constant Mod_P.Status :=
-           Mod_P.Modes (Mod_P.Vector (K), Mod_P.Vector (M), N, Om, Phi, Work);
-         Out_V : Values (1 .. N + NN);
-      begin
-         if not S.Ok then
-            return Fail (S.Failure);
-         end if;
-         Out_V (1 .. N) := Values (Om);
-         Out_V (N + 1 .. N + NN) := Values (Phi);
-         return Make (Out_V);
-      end;
+      return Evaluate_Modes (R, A);
    end Evaluate;
 
    function Matrix_Evaluate (R : Row) return Outcome is
@@ -472,6 +506,87 @@ procedure Modal_Tests is
       end loop;
    end Matrix_Order_Errors;
 
+   --  Given equal diagonal modes, when sorted, then the initial order is kept.
+   procedure Equal_Modes is
+      K    : constant Mod_P.Vector :=
+        [12.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 6.0];
+      M    : constant Mod_P.Vector :=
+        [2.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 3.0];
+      Om   : Mod_P.Vector (1 .. 3);
+      Phi  : Mod_P.Vector (1 .. 9);
+      Work : Mod_P.Vector (1 .. 27);
+      S    : constant Mod_P.Status := Mod_P.Modes (K, M, 3, Om, Phi, Work);
+   begin
+      Assert (S.Ok and then Mod_P.Modes_Work_Len (3) = 27, "work length");
+      Assert
+        (abs (Om (1) - 2.0) < 64.0 * Epsilon
+         and abs (Om (2) - 2.0) < 64.0 * Epsilon
+         and abs (Om (3) - 6.0) < 64.0 * Epsilon,
+         "equal values");
+      Assert
+        (Phi (2) > 0.0 and Phi (6) > 0.0 and Phi (7) > 0.0, "stable order");
+      Identities (K, M, Om, Phi, 3);
+   end Equal_Modes;
+
+   --  Given invalid buffers, when checked, then argument order and tails hold.
+   procedure Modes_Errors is
+      Empty : constant Mod_P.Vector (1 .. 0) := [others => 0.0];
+      Unit  : constant Mod_P.Vector := [1.0];
+      Om    : Mod_P.Vector := [0.0, 17.0];
+      Phi   : Mod_P.Vector := [0.0, 19.0];
+      Work  : Mod_P.Vector (1 .. 12) := [others => 0.0];
+      S     : Mod_P.Status;
+      procedure Named (Expected : String) is
+      begin
+         Assert
+           (not S.Ok
+            and then S.Failure.Kind = Invalid_Input
+            and then Names.To_String (S.Failure.Name) = Expected,
+            Expected);
+      end Named;
+   begin
+      S := Mod_P.Modes (Empty, Empty, 0, Om, Phi, Work);
+      Named ("n");
+      S := Mod_P.Modes (Empty, Empty, Natural'Last, Om, Phi, Work);
+      Named ("n");
+      S := Mod_P.Modes (Empty, Empty, 1, Om, Phi, Work);
+      Named ("k");
+      S := Mod_P.Modes ([NaN], Empty, 1, Om, Phi, Work);
+      Named ("k");
+      S := Mod_P.Modes (Unit, Empty, 1, Om, Phi, Work);
+      Named ("m");
+      S := Mod_P.Modes (Unit, [Inf], 1, Om, Phi, Work);
+      Named ("m");
+      S := Mod_P.Modes (Unit, Unit, 1, Om (1 .. 0), Phi, Work);
+      Named ("omega2");
+      S := Mod_P.Modes (Unit, Unit, 1, Om, Phi (1 .. 0), Work);
+      Named ("phi");
+      S := Mod_P.Modes (Unit, Unit, 1, Om, Phi, Work (1 .. 2));
+      Named ("work");
+      S := Mod_P.Modes ([8.0], [2.0], 1, Om, Phi, Work);
+      Assert
+        (S.Ok and then abs (Om (1) - 4.0) < 64.0 * Epsilon, "scalar mode");
+      Assert
+        (abs (2.0 * Phi (1) * Phi (1) - 1.0) < 64.0 * Epsilon
+         and Phi (1) > 0.0,
+         "scalar normalization");
+      Assert
+        (Om (2) = 17.0 and Phi (2) = 19.0 and Work (4) = 0.0, "output tails");
+      declare
+         O : Mod_P.Vector (1 .. 2);
+         P : Mod_P.Vector (1 .. 4);
+      begin
+         S :=
+           Mod_P.Modes
+             ([1.0, 0.0, 0.0, 1.0], [1.0, 2.0, 2.0, 1.0], 2, O, P, Work);
+         Assert
+           (not S.Ok
+            and then S.Failure.Kind = Not_Positive_Definite
+            and then S.Failure.Column = 1,
+            "second pivot");
+      end;
+   end Modes_Errors;
+
 begin
    Matrix_Order_Errors;
    Replay;
@@ -481,4 +596,6 @@ begin
    Rayleigh_Roundtrip;
    Input_Errors;
    Sorted_Modes;
+   Equal_Modes;
+   Modes_Errors;
 end Modal_Tests;
