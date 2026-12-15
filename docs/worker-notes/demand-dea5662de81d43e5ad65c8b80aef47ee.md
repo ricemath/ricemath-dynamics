@@ -7,3 +7,4 @@ Read page checks and the C header: all precision variants and newer exports need
 - 2026-12-15T02:11:26Z launcher: no commit for 60 s; 242 s elapsed. Files changed so far: capi/tests/user_page.rs, docs/worker-notes/demand-dea5662de81d43e5ad65c8b80aef47ee.md.
 - 2026-12-15T02:12:27Z launcher: no commit for 60 s; 303 s elapsed. Files changed so far: capi/tests/user_page.rs, docs/worker-notes/demand-dea5662de81d43e5ad65c8b80aef47ee.md.
 - 2026-12-15T02:13:29Z launcher: no commit for 60 s; 364 s elapsed. Files changed so far: capi/tests/user_page.rs, docs/worker-notes/demand-dea5662de81d43e5ad65c8b80aef47ee.md.
+Added three failing Rust doc tests. Drafted individual C export sections and executed all engineering examples before inserting their outputs; corrected the older descriptions of bilinear and total-spectrum outputs against core behavior.
