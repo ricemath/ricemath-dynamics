@@ -1,3 +1,4 @@
 I will inspect PLAN.md and the merged XLL documentation and harness against this packet.
 I will preserve the authorized scope and generated fixtures, and add only necessary fixes.
 I will verify the example mismatch diagnostic and run tools/gate.sh, recording results here.
+The merged document and harness exist; the harness does not print its example, and the document lacks declaration licence and lint exception syntax and misstates malformed-range errors. The full gate is running; I will fix those gaps and exercise mismatch diagnostics.
