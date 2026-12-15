@@ -11,7 +11,7 @@ procedure Doc_Tests is
      Ada.Containers.Indefinite_Vectors (Positive, String);
    use Line_Vectors;
 
-   Doc_Path : constant String := "../docs/ada.md";
+   Doc_Path      : constant String := "../docs/ada.md";
    Code_Marker   : constant String :=
      "<!-- example code: ada/examples/doc_example.adb -->";
    Output_Marker : constant String := "<!-- example output -->";
@@ -85,8 +85,10 @@ procedure Doc_Tests is
          begin
             if At_Line > Doc.Last_Index or else Doc (At_Line) /= Want then
                return
-                 "docs/ada.md line " & Image (At_Line)
-                 & " differs; expected: " & Want;
+                 "docs/ada.md line "
+                 & Image (At_Line)
+                 & " differs; expected: "
+                 & Want;
             end if;
          end;
       end loop;
@@ -94,7 +96,8 @@ procedure Doc_Tests is
         or else Doc (First + Natural (Expected.Length)) /= "```"
       then
          return
-           "docs/ada.md line " & Image (First + Natural (Expected.Length))
+           "docs/ada.md line "
+           & Image (First + Natural (Expected.Length))
            & " is an extra line";
       end if;
       return "";
@@ -102,8 +105,8 @@ procedure Doc_Tests is
 
    --  Given the example files, when compared, then the page shows them.
    procedure Example_Equals_Page is
-      Doc  : constant Vector := Read_Lines (Doc_Path);
-      Code : constant String :=
+      Doc      : constant Vector := Read_Lines (Doc_Path);
+      Code     : constant String :=
         Compare (Doc, Code_Marker, Read_Lines ("examples/doc_example.adb"));
       Out_Text : constant String :=
         Compare (Doc, Output_Marker, Split (Doc_Example.Output));
@@ -133,13 +136,16 @@ procedure Doc_Tests is
    --  Given the library specs, when scanned, then each public function and
    --  procedure has its name in backticks in the page.
    procedure Every_Function_Is_Listed is
-      Doc   : constant Vector := Read_Lines (Doc_Path);
+      Doc    : constant Vector := Read_Lines (Doc_Path);
       Search : Ada.Directories.Search_Type;
       Item   : Ada.Directories.Directory_Entry_Type;
       Count  : Natural := 0;
    begin
       Ada.Directories.Start_Search
-        (Search, "src", "*.ads", (Ada.Directories.Ordinary_File => True, others => False));
+        (Search,
+         "src",
+         "*.ads",
+         (Ada.Directories.Ordinary_File => True, others => False));
       while Ada.Directories.More_Entries (Search) loop
          Ada.Directories.Get_Next_Entry (Search, Item);
          for L of Read_Lines (Ada.Directories.Full_Name (Item)) loop
@@ -148,28 +154,29 @@ procedure Doc_Tests is
                   Kind : constant String :=
                     (if Idx = 1 then "function " else "procedure ");
                begin
-               if L'Length > 3 + Kind'Length
-                 and then L (L'First .. L'First + 2) = "   "
-                 and then L (L'First + 3 .. L'First + 2 + Kind'Length) = Kind
-               then
-                  declare
-                     Rest : constant String :=
-                       L (L'First + 3 + Kind'Length .. L'Last);
-                     Stop : Natural := Rest'First;
-                  begin
-                     while Stop <= Rest'Last
-                       and then Rest (Stop) not in ' ' | '(' | ';'
-                     loop
-                        Stop := Stop + 1;
-                     end loop;
-                     Count := Count + 1;
-                     Assert
-                       (Contains
-                          (Doc, "`" & Rest (Rest'First .. Stop - 1) & "`"),
-                        "docs/ada.md does not name "
-                        & Rest (Rest'First .. Stop - 1));
-                  end;
-               end if;
+                  if L'Length > 3 + Kind'Length
+                    and then L (L'First .. L'First + 2) = "   "
+                    and then L (L'First + 3 .. L'First + 2 + Kind'Length)
+                             = Kind
+                  then
+                     declare
+                        Rest : constant String :=
+                          L (L'First + 3 + Kind'Length .. L'Last);
+                        Stop : Natural := Rest'First;
+                     begin
+                        while Stop <= Rest'Last
+                          and then Rest (Stop) not in ' ' | '(' | ';'
+                        loop
+                           Stop := Stop + 1;
+                        end loop;
+                        Count := Count + 1;
+                        Assert
+                          (Contains
+                             (Doc, "`" & Rest (Rest'First .. Stop - 1) & "`"),
+                           "docs/ada.md does not name "
+                           & Rest (Rest'First .. Stop - 1));
+                     end;
+                  end if;
                end;
             end loop;
          end loop;

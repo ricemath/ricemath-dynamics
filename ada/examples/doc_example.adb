@@ -34,10 +34,18 @@ package body Doc_Example is
         Free.Free_Response (Sys, U0 => 1.0, V0 => 0.0, T => -1.0);
    begin
       return
-        "free u = " & Num (Free_Out.Value (1)) & LF
-        & "harmonic rd = " & Num (Harm.Value (1)) & LF
-        & "step u = " & Num (Step.Value (1)) & LF
-        & "error: " & Core.Error_Text (Bad.Failure) & LF;
+        "free u = "
+        & Num (Free_Out.Value (1))
+        & LF
+        & "harmonic rd = "
+        & Num (Harm.Value (1))
+        & LF
+        & "step u = "
+        & Num (Step.Value (1))
+        & LF
+        & "error: "
+        & Core.Error_Text (Bad.Failure)
+        & LF;
    end Output;
 
 end Doc_Example;
