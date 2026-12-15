@@ -145,7 +145,7 @@ procedure Doc_Tests is
         (Search,
          "src",
          "*.ads",
-         (Ada.Directories.Ordinary_File => True, others => False));
+         [Ada.Directories.Ordinary_File => True, others => False]);
       while Ada.Directories.More_Entries (Search) loop
          Ada.Directories.Get_Next_Entry (Search, Item);
          for L of Read_Lines (Ada.Directories.Full_Name (Item)) loop
