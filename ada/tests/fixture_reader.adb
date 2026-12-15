@@ -11,7 +11,7 @@ package body Fixture_Reader is
    function From_Bits is new
      Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
 
-   Infinity : constant Long_Float := From_Bits (16#7FF0_0000_0000_0000#);
+   Infinity     : constant Long_Float := From_Bits (16#7FF0_0000_0000_0000#);
    Not_A_Number : constant Long_Float := From_Bits (16#7FF8_0000_0000_0000#);
 
    function Split (Line : String; Sep : Character) return Row is
@@ -49,11 +49,15 @@ package body Fixture_Reader is
                   Result.Columns := Fields;
                elsif Fields.Length /= Result.Columns.Length then
                   raise Bad_Row
-                    with Path & ":" & Natural'Image (Number)
-                    & ": row has" & Ada.Containers.Count_Type'Image
-                        (Fields.Length)
-                    & " fields; want" & Ada.Containers.Count_Type'Image
-                        (Result.Columns.Length);
+                    with
+                      Path
+                      & ":"
+                      & Natural'Image (Number)
+                      & ": row has"
+                      & Ada.Containers.Count_Type'Image (Fields.Length)
+                      & " fields; want"
+                      & Ada.Containers.Count_Type'Image
+                          (Result.Columns.Length);
                else
                   Result.Rows.Append (Fields);
                end if;

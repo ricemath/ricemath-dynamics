@@ -14,16 +14,16 @@ is
    Version : constant String := "0.1.1";
 
    --  Constants are rounded from binary64 as in the Rust Float trait.
-   Zero : constant Real := 0.0;
-   One  : constant Real := 1.0;
-   Two  : constant Real := 2.0;
-   Half : constant Real := 0.5;
-   Pi64 : constant Long_Float := 3.141592653589793;
-   Pi   : constant Real := Real (Pi64);
-   Tau  : constant Real := Real (2.0 * Pi64);
-   Epsilon : constant Real := Real'Model_Epsilon;
-   Max_Value : constant Real := Real'Last;
-   Min_Positive : constant Real := Real (2.0 ** (Real'Machine_Emin - 1));
+   Zero            : constant Real := 0.0;
+   One             : constant Real := 1.0;
+   Two             : constant Real := 2.0;
+   Half            : constant Real := 0.5;
+   Pi64            : constant Long_Float := 3.141592653589793;
+   Pi              : constant Real := Real (Pi64);
+   Tau             : constant Real := Real (2.0 * Pi64);
+   Epsilon         : constant Real := Real'Model_Epsilon;
+   Max_Value       : constant Real := Real'Last;
+   Min_Positive    : constant Real := Real (2.0**(Real'Machine_Emin - 1));
    Mantissa_Digits : constant Positive := Real'Machine_Mantissa;
 
    function From_F64 (V : Long_Float) return Real;

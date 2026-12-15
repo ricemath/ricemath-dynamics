@@ -152,10 +152,13 @@ procedure Test_Main is
       Assert (Route_O (1.0, 1.0, 1.0, 16.0, 1.0E-16), "route O");
       Assert (not Route_O (2.0, 1.0, 1.0, 16.0, 1.0E-16), "route O fails");
       Assert (Route_X (1.0, 1.0, 1.0, 1.0, 16.0, 1.0E-16), "route X");
-      Assert (Route_O (Number ("inf"), Number ("inf"), 1.0, 1.0, 1.0),
-              "route O uses the Rust greater-than rejection");
-      Assert (Route_X (Number ("inf"), Number ("inf"), Number ("inf"),
-                       1.0, 1.0, 1.0), "route X infinity");
+      Assert
+        (Route_O (Number ("inf"), Number ("inf"), 1.0, 1.0, 1.0),
+         "route O uses the Rust greater-than rejection");
+      Assert
+        (Route_X
+           (Number ("inf"), Number ("inf"), Number ("inf"), 1.0, 1.0, 1.0),
+         "route X infinity");
       Assert (not Route_O (Number ("nan"), 0.0, 1.0, 1.0, 1.0), "reject NaN");
       Assert (not Route_X (4.0, 1.0, 1.0, 1.0, 1.0, 1.0), "route X fails");
    end Test_Numbers;
@@ -265,8 +268,8 @@ procedure Test_Main is
       Assert (CL.Is_NaN (CL.Max (1.0, N)), "max second NaN");
       Assert (Same_Bits (CL.Abs_Value (Z), 0.0), "abs clears zero sign");
       Assert (Same_Bits32 (CF.Abs_Value (-0.0), 0.0), "Float abs sign");
-      Assert (CF.Epsilon = 2.0 ** (-23), "Float epsilon");
-      Assert (CL.Epsilon = 2.0 ** (-52), "Long epsilon");
+      Assert (CF.Epsilon = 2.0**(-23), "Float epsilon");
+      Assert (CL.Epsilon = 2.0**(-52), "Long epsilon");
    end Test_Float_Helpers;
 
    package Caller is new AUnit.Test_Caller (Fixture);
@@ -288,7 +291,8 @@ procedure Test_Main is
       S.Add_Test (Caller.Create ("Fixture numbers", Test_Numbers'Access));
       S.Add_Test
         (Caller.Create ("Bad row names the line", Test_Bad_Row'Access));
-      S.Add_Test (Caller.Create ("Failed read closes file", Test_Reopen'Access));
+      S.Add_Test
+        (Caller.Create ("Failed read closes file", Test_Reopen'Access));
       S.Add_Test (Caller.Create ("Empty table fields", Test_Fields'Access));
       S.Add_Test (Caller.Create ("Float helpers", Test_Float_Helpers'Access));
       return S;
