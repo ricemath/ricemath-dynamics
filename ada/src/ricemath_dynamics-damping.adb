@@ -9,7 +9,7 @@ is
 
    type Rule is (Finite, Positive_Rule, Nonnegative);
 
-   function Fails (Name : String; V : Real; R : Rule) return Boolean is
+   function Fails (V : Real; R : Rule) return Boolean is
    begin
       return not Is_Finite (V)
         or else (R = Positive_Rule and then not (V > Zero))
@@ -18,7 +18,7 @@ is
 
    function Check (Name : String; V : Real; R : Rule) return Status is
    begin
-      if not Fails (Name, V, R) then
+      if not Fails (V, R) then
          return (Ok => True);
       end if;
       return
@@ -153,7 +153,7 @@ is
          return S;
       end if;
       for I in A'First .. A'First + Size - 1 loop
-         if Fails (Name, A (I), R) then
+         if Fails (A (I), R) then
             return Check (Name, A (I), R);
          end if;
       end loop;
