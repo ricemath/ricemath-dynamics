@@ -56,7 +56,8 @@ is
       for I in reverse 0 .. N - 1 loop
          Sum := Zero;
          for J in I + 1 .. N - 1 loop
-            Sum := Sum + Cell (A, N, J, I) * X (X'First + J);
+            Sum :=
+              Sum + Cell (A => A, N => N, I => J, J => I) * X (X'First + J);
          end loop;
          X (X'First + I) := (X (X'First + I) - Sum) / Cell (A, N, I, I);
       end loop;
