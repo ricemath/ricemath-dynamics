@@ -10,3 +10,4 @@ Read page checks and the C header: all precision variants and newer exports need
 Added three failing Rust doc tests. Drafted individual C export sections and executed all engineering examples before inserting their outputs; corrected the older descriptions of bilinear and total-spectrum outputs against core behavior.
 The rewritten page contains 87 export sections and verified C output blocks. Added C-prefix recognition to the shared page checker and kept its regression case; running focused tests and the full gate now.
 Fixed the doc test to parse declarations rather than header comments. Shared page checks pass; the gate has reached Rust lint checks. All 89 executable page examples use verified printed output.
+All focused tests pass (87 exports, 89 compiled examples). Corrected four lint findings in the new test and clarified work-buffer changes on failure; the full gate is running again.

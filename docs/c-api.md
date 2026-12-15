@@ -1519,7 +1519,7 @@ int32_t rm_dynamics_rayleigh_ratio(double a0, double a1, double omega, double *o
 | --- | --- | --- | --- | --- |
 | `a0` | `double` | 1/s | Mass damping coefficient | Finite |
 | `a1` | `double` | s | Stiffness damping coefficient | Finite |
-| `omega` | `double` | rad/s | Natural angular frequency | Finite, normal and > 0 |
+| `omega` | `double` | rad/s | Natural angular frequency | Finite and > 0 |
 | `out` | `double *` | mixed | Caller-owned result storage | Non-null; capacity and units stated in Result |
 | `detail` | `rm_dynamics_error_detail *` | 1 | Optional caller-owned error detail | NULL or one writable, disjoint struct |
 
@@ -1559,7 +1559,7 @@ This form uses `float` storage and `rm_dynamics_sdof_f32` for a system.
 | --- | --- | --- | --- | --- |
 | `a0` | `float` | 1/s | Mass damping coefficient | Finite |
 | `a1` | `float` | s | Stiffness damping coefficient | Finite |
-| `omega` | `float` | rad/s | Natural angular frequency | Finite, normal and > 0 |
+| `omega` | `float` | rad/s | Natural angular frequency | Finite and > 0 |
 | `out` | `float *` | mixed | Caller-owned result storage | Non-null; capacity and units stated in Result |
 | `detail` | `rm_dynamics_error_detail *` | 1 | Optional caller-owned error detail | NULL or one writable, disjoint struct |
 
@@ -3964,8 +3964,9 @@ it must not overlap any other argument. No error state is stored between calls.
 
 ### Output and thread rules
 
-Outputs stay unchanged on error, with two exceptions: `work` of `modes` may change,
-and earlier rows of `response_spectrum` may have been written before a later error.
+Most calls leave result outputs unchanged on error. Work memory can change.
+Spectrum calls can leave earlier period rows written before a later failure.
+Check the status before you use results.
 The detail is always written when supplied, after panic capture and result handling.
 Each required null pointer is an error even at length zero. Null checks precede
 all other checks, and the first null pointer in parameter order determines the code.
@@ -3984,7 +3985,7 @@ error storage. The static lookup texts remain valid across calls.
 The names without `_f32` use `double`, the 64-bit type.
 The `_f32` names use `float`, the 32-bit type.
 Use the matching system struct and buffer type for each call.
-The five count and text helpers have no precision suffix.
+The five helpers for work counts, errors and version have no precision suffix.
 The detail struct uses the same layout for both precisions.
 
 ## Accuracy
