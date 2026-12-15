@@ -40,7 +40,10 @@ static int docs_check(HMODULE module) {
     static char text[1 << 18];
     FILE *file = fopen(DOC_PATH, "rb");
     if (file == NULL) { (void)printf("docs: cannot open %s\n", DOC_PATH); return 1; }
-    size_t size = fread(text, 1, sizeof text - 1, file); (void)fclose(file); text[size] = 0;
+    size_t size = fread(text, 1, sizeof text - 1, file);
+    int read_failed = ferror(file) != 0 || size == sizeof text - 1;
+    (void)fclose(file); text[size] = 0;
+    if (read_failed != 0) { (void)printf("docs: cannot read complete document %s\n", DOC_PATH); return 1; }
     int bad = 0;
     for (size_t i = 0; i < sizeof doc_ids / sizeof doc_ids[0]; ++i) {
         char name[96]; int w = snprintf(name, sizeof name, "DYNAMICS.%s", doc_ids[i]);
@@ -50,9 +53,12 @@ static int docs_check(HMODULE module) {
     doc_example(module, expected);
     for (size_t i = 0; i < DOC_LINES; ++i) { (void)puts(expected[i]); }
     const char *marker = strstr(text, "<!-- expected output of the XLL harness example -->");
-    const char *fence = marker == NULL ? NULL : strstr(marker, "```text\n");
+    const char *fence = marker == NULL ? NULL : strstr(marker, "```text");
     if (fence == NULL) { (void)printf("docs: marker or text block missing\n"); return 1; }
-    const char *cursor = fence + 8;
+    const char *cursor = fence + 7;
+    if (*cursor == '\r') { ++cursor; }
+    if (*cursor != '\n') { (void)printf("docs: text block opening line differs\n"); return 1; }
+    ++cursor;
     for (size_t i = 0; i < DOC_LINES; ++i) {
         const char *end = strchr(cursor, '\n');
         size_t n = end == NULL ? strlen(cursor) : (size_t)(end - cursor);
