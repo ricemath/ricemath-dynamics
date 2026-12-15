@@ -24,7 +24,7 @@ use kernel::{LANES, cqc_correlation_chunk, rayleigh_ratio_chunk};
 ///
 /// # Examples
 /// ```
-/// assert_eq!(ricemath_dynamics::batch::batch_kernel(), "scalar");
+/// assert!(["scalar", "avx2"].contains(&ricemath_dynamics::batch::batch_kernel()));
 /// ```
 ///
 /// # See also
