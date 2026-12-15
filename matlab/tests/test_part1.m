@@ -36,7 +36,7 @@ end
 %! assert(class(ricemath.dynamics.cqc_correlation(single(1), 0.3)), 'single');
 %! assert(class(ricemath.dynamics.cqc_correlation(1, 0.3)), 'double');
 
-%!error <invalid_input> ricemath.dynamics.sdof_new(-1, 0.1)
+%!error <invalid input> ricemath.dynamics.sdof_new(-1, 0.1)
 %!error <real double or single array> ricemath.dynamics.sdof_new('a', 1)
 
 %!test
