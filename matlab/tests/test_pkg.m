@@ -1,31 +1,58 @@
 function test_pkg()
-    % TEST_PKG Octave test that builds, installs and loads the package (run by run_tests.m).
+    % TEST_PKG Build and load an isolated Octave package, without source paths.
     %
     %   Copyright (c) 2026 Kevin J. Rice
     error('test_pkg holds test blocks only; run it through run_tests.m');
 end
 
+%!function restore_pkg(work, prefix, arch, list, old_path)
+%!  installed = pkg('list');
+%!  for k = 1:numel(installed)
+%!    if strcmp(installed{k}.name, 'ricemath-dynamics')
+%!      pkg('unload', 'ricemath-dynamics');
+%!      pkg('uninstall', '-local', 'ricemath-dynamics');
+%!    end
+%!  end
+%!  pkg('local_list', list);
+%!  pkg('prefix', prefix, arch);
+%!  path(old_path);
+%!  confirm_recursive_rmdir(false, 'local');
+%!  rmdir(work, 's');
+%!endfunction
+
 %!test
 %! here = fileparts(which('run_tests'));
 %! root = fileparts(here);
+%! old_path = path();
 %! addpath(fullfile(root, 'pkg'));
 %! mex_file = which('ricemath_dynamics_mex');
 %! assert(~isempty(mex_file));
 %! work = tempname();
-%! prefix = fullfile(work, 'prefix');
-%! cleanup = onCleanup(@() rmdir(work, 's'));
 %! mkdir(work);
+%! prefix = fullfile(work, 'prefix');
 %! mkdir(prefix);
-%! tarball = build_pkg(fullfile(work, 'out'), mex_file);
-%! assert(exist(tarball, 'file') == 2);
-%! old_prefix = pkg('prefix');
-%! [old_prefix_dir, old_arch] = pkg('prefix');
-%! restore = onCleanup(@() pkg('prefix', old_prefix_dir, old_arch));
+%! [old_prefix, old_arch] = pkg('prefix');
+%! old_list = pkg('local_list');
 %! pkg('prefix', prefix, prefix);
 %! pkg('local_list', fullfile(work, 'octave_packages'));
-%! pkg('install', '-local', '-nodeps', tarball);
+%! cleanup = onCleanup(@() restore_pkg(work, old_prefix, old_arch, old_list, old_path));
+%! before = dir(root);
+%! tarball = build_pkg(fullfile(work, 'out'), mex_file);
+%! assert(exist(tarball, 'file') == 2);
+%! assert(dir(root), before, 'builder changed the source directory');
+%! assert(numel(dir(fullfile(work, 'out'))), 3, 'staging files remain');
+%! rmpath(fullfile(root, 'src'), fullfile(root, 'generated'), fileparts(mex_file));
+%! clear ricemath_dynamics_mex ricemath_dynamics_call;
+%! pkg('install', '-local', tarball);
 %! pkg('load', 'ricemath-dynamics');
+%! assert(strncmp(which('ricemath_dynamics_mex'), prefix, numel(prefix)));
+%! wrapper = which('ricemath.dynamics.resonance_peak');
+%! assert(strncmp(wrapper, prefix, numel(prefix)));
 %! out = ricemath.dynamics.resonance_peak(0.1);
 %! assert(size(out), [1 2]);
-%! pkg('unload', 'ricemath-dynamics');
-%! pkg('uninstall', 'ricemath-dynamics');
+%! assert(isa(out, 'double'));
+%! clear cleanup;
+%! assert(pkg('local_list'), old_list);
+%! assert(pkg('prefix'), old_prefix);
+%! assert(path(), old_path);
+%! assert(~isfolder(work));
