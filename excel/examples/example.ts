@@ -15,7 +15,7 @@ function show(run: () => number | number[][]): string {
     const r = run();
     return (typeof r === "number" ? [r] : r.flat()).map((v) => v.toPrecision(12)).join(" ");
   } catch (e) {
-    return e instanceof Error ? e.message : String(e);
+    return (e instanceof Error ? e.message : String(e)).trim();
   }
 }
 
@@ -26,7 +26,7 @@ const cells: [string, () => number | number[][]][] = [
   ["=DYNAMICS.RAYLEIGH_COEFFICIENTS(2, 8, 0.05, 0.05)", () => x.rayleighCoefficients(2, 8, 0.05, 0.05)],
   ["=DYNAMICS.ZETA_FROM_HALF_POWER(9, 11)", () => x.zetaFromHalfPower(9, 11)],
   ["=DYNAMICS.FREE(-1, 0.05, 1, 0, 1)", () => x.free(-1, 0.05, 1, 0, 1)],
-  ["=DYNAMICS.MODES_WORK_LEN(1.5)", () => x.modesWorkLen(1.5)],
+  ["=DYNAMICS.MODES(2, {2,0;0,2}, {1,0;0,-1})", () => x.modes(2, [[2, 0], [0, 2]], [[1, 0], [0, -1]])],
 ];
 
 for (const [formula, run] of cells) {
