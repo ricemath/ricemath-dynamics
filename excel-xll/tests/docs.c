@@ -48,6 +48,7 @@ static int docs_check(HMODULE module) {
     }
     char expected[DOC_LINES][DOC_WIDTH];
     doc_example(module, expected);
+    for (size_t i = 0; i < DOC_LINES; ++i) { (void)puts(expected[i]); }
     const char *marker = strstr(text, "<!-- expected output of the XLL harness example -->");
     const char *fence = marker == NULL ? NULL : strstr(marker, "```text\n");
     if (fence == NULL) { (void)printf("docs: marker or text block missing\n"); return 1; }

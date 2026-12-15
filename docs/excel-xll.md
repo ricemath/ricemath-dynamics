@@ -59,8 +59,8 @@ Enum numbers used by the XLL: the result types are `xltypeNum` 1, `xltypeStr` 2,
 
 ## Errors
 
-- `#NUM!`: the C library refused the input (invalid input or no convergence), or an integer argument is not valid.
-- `#VALUE!`: any other C status, an unusable range (a cell that is not a number) or an Excel call that failed.
+- `#NUM!`: invalid input, no convergence, an invalid integer argument, or a malformed range (including a cell that is not a number).
+- `#VALUE!`: any other C status (including an unstable central-difference step or a mass matrix that is not positive definite), allocation failure, or an Excel range-coercion call that failed.
 
 ## Build
 
@@ -83,19 +83,20 @@ These are owner steps. The build has no signing step and no certificate placehol
 
 ## The declarations
 
-The XLL declares the Excel types and the callback numbers in its own text (`excel-xll/src/xll_abi.h`). They are written from the public reference of the interface. No Microsoft SDK file is in the tree and none is fetched. The size checks (`_Static_assert` on the size and the tag offset of `XLOPER12`) pin the layout, so a wrong declaration stops the build.
+The XLL declares the Excel types and the callback numbers in its own text (`excel-xll/src/xll_abi.h`). They are written from the public reference of the interface. These original declarations use the repository licence, `MIT OR Apache-2.0`; no Microsoft SDK licence is needed. No Microsoft SDK file is in the tree and none is fetched. The size checks (`_Static_assert` on the size and the tag offset of `XLOPER12`) pin the layout, so a wrong declaration stops the build.
 
 ## Lint and tests
 
 - gcc flags: `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -fanalyzer` and more (see `tools/gate.sh`).
-- clang-tidy with `excel-xll/.clang-tidy`, and cppcheck with `--error-exitcode=1`.
+- clang-tidy with `excel-xll/.clang-tidy`, and cppcheck with `--error-exitcode=1`. A missing gate tool or Rust target fails the gate and names the prerequisite.
+- Lint exceptions use `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>` on the smallest affected item. The harness includes its test fragments in one translation unit, with a documented `bugprone-suspicious-include` exception for each fragment.
 - The wine harness `excel-xll/tests/harness.c` loads the XLL, checks every registration and replays each fixture row against the C result bit for bit. It also reads this document (`excel-xll/tests/docs.c`).
 - The wine prefix is `target/xll/wine`. The gate sets `WINEDLLOVERRIDES="mscoree,mshtml="` so that wine does not ask for Mono or Gecko.
 - The harness calls the XLL functions directly; a fault in one of them ends the harness with a wine exception message, and the gate step fails.
 
 ## Example
 
-The harness prints these lines with 12 significant digits. It checks that this block is equal to its own output. The last line is an error case.
+The harness prints these lines with 12 significant digits. It checks that this block is equal to its own output. The first cell of each result is shown; the full harmonic and step results spill into adjacent cells in Excel. The last line is an error case.
 
 <!-- expected output of the XLL harness example -->
 ```text
