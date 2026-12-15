@@ -9,3 +9,4 @@ Focused Perl tests pass (92 assertions). Full gate passed Rust tests in both mod
 Cache-adjusted full gate is running; no product changes have been necessary because the checkout already contains the intended conflict resolution. Whitespace and unmerged-index checks are clean.
 The unchanged gate retry continues using writable caches; retaining the existing README resolution and monitoring the complete check rather than changing tests or gate configuration.
 Writable caches resolved the staticcheck environment failure. The full gate now passes the Go lint stage and continues through cross-language fixture checks without a reported test failure.
+Go and WebAssembly checks passed, including 7486 equal-bit fixture rows; the gate is progressing through Python packaging and the remaining bindings. No recurrence of the earlier timeout so far.
