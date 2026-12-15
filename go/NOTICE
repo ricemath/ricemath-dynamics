@@ -1,0 +1,33 @@
+ricemath-dynamics
+Copyright (c) 2026 Kevin J. Rice
+Licensed under MIT OR Apache-2.0 (see LICENSE-MIT and LICENSE-APACHE).
+
+Third-party material used to design and check this crate. No third-party code is in this
+repository: the Rust code is written new from the mathematics.
+
+1. The methods are the textbook relations of linear structural dynamics: the free vibration of
+   a damped single-degree-of-freedom system, the harmonic steady state, the Duhamel integral of
+   a step, a pulse and a ramp, the Newmark-beta and central difference methods, the exact
+   solution for a load linear between samples, the elastic response spectrum, Rayleigh damping,
+   the logarithmic decrement and half-power relations, the Cholesky factor and the cyclic
+   Jacobi method for the generalized eigenproblem, participation factors, and the SRSS and CQC
+   combinations. No text source was read for the seed; the specs cite the book of Chopra and
+   the papers with `read: none`.
+
+2. No code of OpenSees, OpenSeesPy or another structural dynamics program was read or copied.
+
+3. mpmath (Python package), version 1.4.1, BSD-3-Clause
+   Used only to compute the oracle values of the fixtures (routes O and S). No code of it is
+   in this repository; the generator imports it.
+
+4. numpy (Python package), version 2.5.5, BSD-3-Clause
+   Used only by the generator: the float64 and float32 mirror of the methods that sets the
+   tolerance factors of the fixtures, and route X values. No code of it is in this repository.
+
+5. scipy (Python package), version 1.18.1, BSD-3-Clause
+   Used only for route X values (scipy.linalg.expm and eigh, scipy.signal.lsim,
+   scipy.integrate.solve_ivp, scipy.optimize.minimize_scalar). No code of it is in this
+   repository; its source was not read.
+
+6. libm (Rust crate), the only dependency, MIT OR Apache-2.0 (its own licence files ship with
+   the crate).

@@ -171,28 +171,28 @@ func Modes[T Float](k, m []T, n int, omega2, phi, work []T) error {
 	if e != nil || size > int(^uint(0)>>1)/3 {
 		return &InvalidInputError{"n", "order must be positive and fit in usize"}
 	}
-	if e = matrixInput(k, size, "k", checkFinite[T]); e != nil {
+	if e := matrixInput(k, size, "k", checkFinite[T]); e != nil {
 		return e
 	}
-	if e = matrixInput(m, size, "m", checkFinite[T]); e != nil {
+	if e := matrixInput(m, size, "m", checkFinite[T]); e != nil {
 		return e
 	}
-	if e = bufferLen(omega2, n, "omega2"); e != nil {
+	if e := bufferLen(omega2, n, "omega2"); e != nil {
 		return e
 	}
-	if e = bufferLen(phi, size, "phi"); e != nil {
+	if e := bufferLen(phi, size, "phi"); e != nil {
 		return e
 	}
-	if e = bufferLen(work, ModesWorkLen(n), "work"); e != nil {
+	if e := bufferLen(work, ModesWorkLen(n), "work"); e != nil {
 		return e
 	}
 	l, a, v := work[:size], work[size:2*size], work[2*size:3*size]
-	if e = cholesky(m, l, n); e != nil {
+	if e := cholesky(m, l, n); e != nil {
 		return e
 	}
 	copy(a, k[:size])
 	transform(l, a, n)
-	if e = jacobi(a, v, n); e != nil {
+	if e := jacobi(a, v, n); e != nil {
 		return e
 	}
 	for j := 0; j < n; j++ {

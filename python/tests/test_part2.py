@@ -119,7 +119,11 @@ def inputs(name: str, case: int) -> dict:
     work_width = (
         4
         if name
-        in ("ductility_demand", "yield_strength_for_ductility", "constant_ductility_spectrum")
+        in (
+            "ductility_demand",
+            "yield_strength_for_ductility",
+            "constant_ductility_spectrum",
+        )
         else 3
     )
     return {
@@ -187,9 +191,21 @@ def test_core_bits(row: tuple, case: int, precision: int) -> None:
 @pytest.mark.parametrize(
     ("name", "bad", "expected"),
     [
-        ("cqc_correlation", {"beta": 0.0}, (257, "beta", "must be finite and greater than 0", 0)),
-        ("step_response", {"t": -1.0}, (513, "t", "must be finite and not negative", 1)),
-        ("response_spectrum", {"dt": 0.0}, (769, "dt", "must be finite and greater than 0", 2)),
+        (
+            "cqc_correlation",
+            {"beta": 0.0},
+            (257, "beta", "must be finite and greater than 0", 0),
+        ),
+        (
+            "step_response",
+            {"t": -1.0},
+            (513, "t", "must be finite and not negative", 1),
+        ),
+        (
+            "response_spectrum",
+            {"dt": 0.0},
+            (769, "dt", "must be finite and greater than 0", 2),
+        ),
     ],
 )
 def test_errors(suffix: str, name: str, bad: dict, expected: tuple) -> None:

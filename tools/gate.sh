@@ -313,6 +313,10 @@ python3 -I tools/check_fixtures.py
 step "each public item is in a spec, each spec names a module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "user pages: plain words, Languages line, footer (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "public function rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
 
@@ -382,26 +386,47 @@ step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_dynamics_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
 
-export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
+export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
+export RICEMATH_REPO_TESTS=1
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod
-(cd go && go build ./... && go vet ./...)
+for copy in go/testdata/fixtures/*; do
+  original="tests/fixtures/${copy##*/}"
+  cmp -s "$copy" "$original" || fail "$copy differs from $original"
+done
+(cd go && go build -tags ricemath_capi ./... && go vet -tags ricemath_capi ./...)
 step "Go: gofumpt -l and goimports -l print nothing"
 for tool in gofumpt goimports; do
   out=$("$tool" -l go)
   if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
 done
 step "Go: staticcheck and golangci-lint"
-(cd go && staticcheck ./...)
-(cd go && golangci-lint run ./...)
+(cd go && staticcheck -tags ricemath_capi ./...)
+(cd go && golangci-lint run --build-tags ricemath_capi ./...)
 step "Go: tests with the race detector, benchmarks once"
-(cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
+(cd go && CGO_ENABLED=1 go test -tags ricemath_capi -race -count=1 ./... && CGO_ENABLED=1 go test -tags ricemath_capi -run '^$' -bench . -benchtime 1x ./...)
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
 for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
   (cd go && CGO_ENABLED=0 GOOS=${pair%/*} GOARCH=${pair#*/} go build ./...)
 done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
+
+step "Go: the module alone (a copy of go/ outside the repository)"
+(
+  tmp=$(mktemp -d)
+  trap 'python3 -c "import shutil, sys; shutil.rmtree(sys.argv[1])" "$tmp"' EXIT
+  git archive --format=tar --output="$tmp/go.tar" HEAD go
+  tar -xf "$tmp/go.tar" -C "$tmp"
+  cd "$tmp/go"
+  unset RICEMATH_REPO_TESTS
+  export CGO_ENABLED=0
+  test "$(go list -m)" = ricemath.com/dynamics
+  go build ./...
+  go vet ./...
+  go test -count=1 ./...
+  go mod tidy -diff
+)
 
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_dynamics_capi.a -ldl -lpthread -lm -o target/capi/example
@@ -471,7 +496,7 @@ shopt -u nullglob
 [ "${#wheels[@]}" -eq 1 ] || fail "wheel: expected exactly one wheel, found ${#wheels[@]}"
 wheel_file=${wheels[0]}
 case "${wheel_file##*/}" in
-  pyrmathdynamics-0.1.1-cp311-abi3-linux_*.whl) ;;
+  pyrmathdynamics-0.1.2-cp311-abi3-linux_*.whl) ;;
   *) fail "wheel: unexpected name $wheel_file" ;;
 esac
 wheel_list=$(python3 -I -m zipfile -l "$wheel_file")
@@ -541,5 +566,112 @@ cargo build --offline --locked $J --release -p ricemath-dynamics-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-dynamics-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_DYNAMICS_LIB="$PWD/target/release/libricemath_dynamics_capi.so" RICEMATH_DYNAMICS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+step "Perl: standalone tarball smoke test"
+PERL_LIB="$PWD/target/release/libricemath_dynamics_capi.so"
+PERL_BUILD=$(mktemp -d)
+PERL_UNPACK=$(mktemp -d)
+cp -R "$PWD/perl/." "$PERL_BUILD/"
+(cd "$PERL_BUILD" && perl Makefile.PL && make distcheck && make dist)
+tar -xzf "$PERL_BUILD/Math-RiceMath-Dynamics-v0.1.2.tar.gz" -C "$PERL_UNPACK"
+(cd "$PERL_UNPACK/Math-RiceMath-Dynamics-v0.1.2" && perl Makefile.PL && RICEMATH_DYNAMICS_LIB="$PERL_LIB" make test)
+
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+
+step "Excel: functions.json matches the JSDoc"
+if [ -f excel/tools/addin.mjs ] && command -v node >/dev/null 2>&1; then node excel/tools/addin.mjs functions-json --check; else echo "SKIPPED: excel/tools/addin.mjs or node missing"; fi
+
+step "Excel: tsc --strict --noEmit"
+if command -v tsc >/dev/null 2>&1; then
+  tsc -p excel/tsconfig.json --noEmit
+  if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
+    tsc --noEmit --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --skipLibCheck --allowJs --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.ts
+  fi
+else fail "tsc missing (RICEMATH_JS_TOOLS)"; fi
+
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+if grep -rnE 'eslint-disable' excel --include='*.ts' --include='*.mjs' | grep -vE 'eslint-disable-next-line [@A-Za-z0-9/_-]+ -- [^ ]'; then
+  fail "eslint-disable needs a rule and ' -- <reason>'"
+fi
+if command -v eslint >/dev/null 2>&1 && [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
+  eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+else fail "eslint or typescript-eslint missing (RICEMATH_JS_TOOLS)"; fi
+if command -v prettier >/dev/null 2>&1; then prettier --config excel/package.json --check excel; else fail "prettier missing (RICEMATH_JS_TOOLS)"; fi
+
+step "Excel: manifest check"
+if [ -f excel/manifest.xml ] && [ -f excel/tools/addin.mjs ]; then node excel/tools/addin.mjs check-manifest; else echo "SKIPPED: excel/manifest.xml missing"; fi
+
+step "Excel: custom functions under Node over the wasm module"
+if command -v node >/dev/null 2>&1 && [ -f target/wasm/ricemath_dynamics_wasm.wasm ]; then
+  RICEMATH_DYNAMICS_WASM="$PWD/target/wasm/ricemath_dynamics_wasm.wasm" RICEMATH_DYNAMICS_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
+else fail "node or target/wasm missing"; fi
+
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ] && command -v tsc >/dev/null 2>&1; then node excel/tools/addin.mjs build target/excel/dist; else echo "SKIPPED: excel/tools/addin.mjs or tsc missing"; fi
+
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+for tool in mh_style mh_lint mh_metric; do require_tool "$tool"; done
+mh_style matlab
+mh_lint matlab
+mh_metric --ci matlab
+if grep -rnE 'mh:ignore_style' matlab --include='*.m' | grep -v 'mh:ignore_style -- .\+'; then fail "mh:ignore_style without a reason"; fi
+if grep -rnE 'pragma Justify' matlab --include='*.m' | grep -vE 'pragma Justify\([a-z_]+, "[a-z_]+", "[^"]+"\)'; then fail "pragma Justify without a reason"; fi
+
+step "MATLAB: MEX gateway C lint"
+require_tool mkoctfile
+MEX_INC=$(mkoctfile -p OCTINCLUDEDIR)
+MEX_FLAGS="-Icapi/include -Imatlab/src -Imatlab/generated"
+gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $MEX_FLAGS -isystem "$MEX_INC" -c matlab/src/mex_core.c -o /dev/null
+clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $MEX_FLAGS -isystem "$MEX_INC"
+cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $MEX_FLAGS -I "$MEX_INC" --suppress=missingIncludeSystem matlab/src/mex_core.c
+
+step "MATLAB: mkoctfile --mex build and Octave tests"
+require_tool octave
+require_tool mkoctfile
+MATLAB_START=$SECONDS
+cargo build --offline --locked $J --release -p ricemath-dynamics-capi
+mkdir -p target/matlab
+CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_dynamics_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_dynamics_mex.mex
+cargo run --offline --locked $J --quiet -p ricemath-dynamics-wasm --example fixture_results > target/matlab/fixture_results.tsv 2> /dev/null
+RICEMATH_DYNAMICS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+printf 'MATLAB steps: build and tests took %s s\n' "$((SECONDS - MATLAB_START))"
+
+step "XLL: capi static library (windows-gnu)"
+XLL_CC=x86_64-w64-mingw32-gcc
+XLL_TARGET=x86_64-pc-windows-gnu
+xll_require() { require_tool "$XLL_CC"; require_target "$XLL_TARGET"; }
+xll_require
+cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-dynamics-capi
+
+step "XLL: cross build with -Werror"
+xll_require
+mkdir -p target/xll
+XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
+NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-dynamics-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p')
+NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
+XLL_LIB="target/$XLL_TARGET/release/libricemath_dynamics_capi.a"
+$XLL_CC $XLL_FLAGS -shared -static-libgcc excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_dynamics.xll
+$XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+
+step "XLL: clang-tidy and cppcheck"
+xll_require
+require_tool clang-tidy
+require_tool cppcheck
+XLL_INCLUDE="$(dirname "$($XLL_CC -print-file-name=libkernel32.a)")/../include"
+for file in excel-xll/src/xll.c excel-xll/tests/harness.c; do
+  clang-tidy --config-file=excel-xll/.clang-tidy --quiet "$file" -- --target=x86_64-w64-mingw32 -std=c11 -isystem "$XLL_INCLUDE" -Icapi/include -Iexcel-xll/src
+  cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src "$file"
+done
+
+step "XLL: UDF harness under wine"
+xll_require
+require_tool wine
+cargo run --offline --locked $J --quiet -p ricemath-dynamics-wasm --example fixture_results > target/xll/fixture_results.tsv
+mkdir -p target/xll/runtime target/xll/tmp
+chmod 700 target/xll/runtime
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" XDG_RUNTIME_DIR="$PWD/target/xll/runtime" TMPDIR="$PWD/target/xll/tmp" wine target/xll/harness.exe target/xll/ricemath_dynamics.xll target/xll/fixture_results.tsv tests/fixtures
 
 printf '\nGATE GREEN\n'

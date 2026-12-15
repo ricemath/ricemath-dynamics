@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/ricemath/ricemath-dynamics-rust/go/internal/fixture"
+	"ricemath.com/dynamics/internal/fixture"
 )
 
 type replayCase[T Float] struct {
@@ -54,11 +54,11 @@ type replayReport struct {
 
 func readReplay[T Float]() []replayCase[T] {
 	recs := map[string][]float64{}
-	for _, r := range must(fixture.Read("../tests/fixtures/records.tsv")).Rows {
+	for _, r := range must(fixture.Read("testdata/fixtures/records.tsv")).Rows {
 		recs[r[0]] = must(fixture.Floats(r[1], ","))
 	}
 	name := selectValue("cases_f32.tsv", "cases.tsv", is32[T]())
-	table := must(fixture.Read("../tests/fixtures/" + name))
+	table := must(fixture.Read("testdata/fixtures/" + name))
 	demand(strings.Join(table.Columns, ",") == "function,method,case,args,record,index,error,o,scale,k,x", "bad fixture columns")
 	cases := make([]replayCase[T], 0, len(table.Rows))
 	pairs := map[string]bool{}

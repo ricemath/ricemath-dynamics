@@ -39,13 +39,24 @@ def test_example_matches_python_and_c_docs() -> None:
     require(result.stdout == expected, f"Example output differs: {result.stdout!r}")
     require(not result.stderr, f"Unexpected stderr: {result.stderr}")
     c_document = (ROOT / "docs/c-api.md").read_text(encoding="utf-8")
-    require(expected == expected_output(c_document, "capi/examples/example.c"), "C block differs")
+    require(
+        expected == expected_output(c_document, "capi/examples/example.c"),
+        "C block differs",
+    )
 
 
 def test_document_sections_and_public_api() -> None:
     """Given the document, when inspected, then sections and every export exist."""
     document = (ROOT / "docs/python.md").read_text(encoding="utf-8")
-    for heading in ("Status", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"):
+    for heading in (
+        "Status",
+        "Why ctypes",
+        "Setup",
+        "API",
+        "Threads",
+        "Equal bits",
+        "Example",
+    ):
         require(f"## {heading}\n" in document, f"Missing section: {heading}")
     api = document.split("## API\n", 1)[1].split("\n## ", 1)[0]
     names = {

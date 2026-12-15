@@ -352,27 +352,56 @@ test("crates.io package step fails when cargo fails", () => {
   assert.ok(r.out.includes("cargo package --list failed"), r.out);
 });
 
-test("release workflow publishes by trusted publishing after the check", () => {
-  // Given release.yml, when it is read, then a v* tag is the only trigger, id-token is only in publish-crate, and each action is pinned.
+test("release workflow publishes with the organization token after the check", () => {
+  // Given release.yml, when it is read, then a v* tag is the only trigger, the one secret is only in publish-crate, and each action is pinned.
   const text = readFileSync(".github/workflows/release.yml", "utf8");
   assert.match(text, /^name: release$/m);
   assert.match(text, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\n/m);
-  assert.ok(!text.includes("secrets."), "release.yml must not use secrets");
-  assert.equal(text.match(/id-token: write/g)?.length, 1);
+  assert.deepEqual(text.match(/secrets\.\w+/g), ["secrets.CARGO_REGISTRY_TOKEN"]);
+  assert.doesNotMatch(text, /id-token|crates-io-auth-action|has never run/);
   const publish = text.slice(text.indexOf("\n  publish-crate:\n"));
   const check = text.slice(text.indexOf("\n  check:\n"), text.indexOf("\n  publish-crate:\n"));
   assert.ok(check.length > 0 && publish.length > 0, text);
+  assert.ok(!check.includes("secrets."), "the check job must not use secrets");
   assert.match(publish, /^    needs: check$/m);
   assert.match(publish, /^    environment: crates-io$/m);
-  assert.match(publish, /^    permissions:\n      contents: read\n      id-token: write$/m);
+  assert.match(publish, /^    permissions:\n      contents: read$/m);
   assert.match(publish, /index\.crates\.io\/ri\/ce\/ricemath-dynamics/);
-  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
-  assert.equal(publish.match(/if: steps\.exists\.outputs\.found == 'false'/g)?.length, 2);
+  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/);
+  assert.equal(publish.match(/if: steps\.exists\.outputs\.found == 'false'/g)?.length, 1);
   assert.match(check, /nice -n 10 tools\/gate\.sh/);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
   assert.match(check, /cargo publish --dry-run --locked/);
   const uses = text.split("\n").filter((line) => /^\s*(- )?uses:/.test(line));
-  assert.ok(uses.length >= 5, text);
+  assert.ok(uses.length >= 4, text);
   for (const line of uses) assert.match(line, /@[0-9a-f]{40} # v\S+$/);
-  assert.ok(uses.some((l) => l.includes("rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6")));
+});
+
+test("gate setup installs every tool that the gate requires", () => {
+  // Given the tool list of tools/gate.sh, when gate-setup.sh is read, then each tool is installed there or is in the runner image.
+  const setup = readFileSync(".github/workflows/gate-setup.sh", "utf8");
+  const gate = readFileSync(GATE, "utf8");
+  const list = gate.match(/^for tool in ([^;]+); do$/m);
+  assert.ok(list, "tool list not found in tools/gate.sh");
+  const tools = [...list[1].split(/\s+/), "maturin"];
+  const provided = {
+    cc: "build-essential", "c++": "build-essential", "g++": "build-essential",
+    gcc: "build-essential", nm: "binutils", "clang-tidy": "clang-tidy", cppcheck: "cppcheck",
+    perltidy: "perltidy", perlcritic: "libperl-critic-perl", gofumpt: "gofumpt@v", goimports: "goimports@v",
+    staticcheck: "staticcheck@v", "golangci-lint": "golangci-lint@v", ruff: "ruff==", tsc: "typescript@",
+    maturin: "maturin==", prove: "perl", podchecker: "perl",
+    cargo: "", rustup: "", go: "", node: "", perl: "", python3: "",
+  };
+  for (const tool of tools) {
+    assert.ok(tool in provided, `tool ${tool} has no entry in the setup test`);
+    assert.ok(setup.includes(provided[tool]), `gate-setup.sh does not install ${tool}`);
+  }
+});
+
+test("gate setup fetches every Cargo.lock and installs the venv module", () => {
+  // Given python/pyo3/Cargo.lock, when gate-setup.sh is read, then it runs cargo fetch per lock file and installs python3-venv.
+  const setup = readFileSync(".github/workflows/gate-setup.sh", "utf8");
+  assert.match(setup, /find \. -name Cargo\.lock/);
+  assert.match(setup, /cargo fetch --locked --manifest-path/);
+  assert.ok(setup.includes("python3-venv"), "python3-venv is not installed");
 });

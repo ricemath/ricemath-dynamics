@@ -7,6 +7,8 @@ use Test2::V0;
 use Carp qw(croak);
 use FindBin qw($Bin);
 use Math::RiceMath::Dynamics ();
+plan( skip_all => 'repository checkout or RICEMATH_DYNAMICS_RESULTS required' )
+    if !-e "$Bin/../../.git" && !defined $ENV{RICEMATH_DYNAMICS_RESULTS};
 my @names = qw(participation srss cqc_correlation cqc modal_time_history modal_force_frf
     modal_ground_frf step_response rectangular_pulse_response ramp_step_response
     half_sine_pulse_response triangular_pulse_response response_spectrum

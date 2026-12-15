@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package dynamicscgo
 
@@ -14,7 +14,7 @@ import (
 	"strings"
 	"unsafe"
 
-	dynamics "github.com/ricemath/ricemath-dynamics-rust/go"
+	dynamics "ricemath.com/dynamics"
 )
 
 func failure[T dynamics.Float](code C.int32_t, d *C.rm_dynamics_error_detail, names string) error {

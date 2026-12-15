@@ -1,0 +1,255 @@
+/* MEX gateway of ricemath.dynamics over the C library. The generated table binds the functions. */
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+
+#include "mex.h"
+#include "ricemath_dynamics_mex_table.h"
+
+#define RMX_MAX_SLOTS 8U
+#define RMX_MAX_OUT 8U
+#define RMX_ID_ARG "ricemath:dynamics:invalid_argument"
+#define RMX_U32_MAX 4294967295.0
+
+typedef struct rmx_args {
+    const mxArray *slot[RMX_MAX_SLOTS];
+    size_t n_slots;
+    const mxArray *shape;
+    int single;
+} rmx_args;
+
+static const rmx_entry *rmx_find(const char *name)
+{
+    for (size_t i = 0; i < RMX_COUNT; i++) {
+        if (strcmp(rmx_table[i].name, name) == 0) {
+            return &rmx_table[i];
+        }
+    }
+    return NULL;
+}
+
+static void rmx_status_error(int32_t code, const rm_dynamics_error_detail *detail)
+{
+    char id[96];
+    char msg[160];
+    const char *kind = rm_dynamics_error_kind_name(code);
+    (void)snprintf(id, sizeof id, "ricemath:dynamics:%s", kind);
+    if (detail->reason[0] != '\0') {
+        (void)snprintf(msg, sizeof msg, "%s: %.127s", kind, detail->reason);
+    } else {
+        (void)snprintf(msg, sizeof msg, "%s", kind);
+    }
+    mexErrMsgIdAndTxt(id, "%s", msg);
+}
+
+static int rmx_numeric(const mxArray *a)
+{
+    return (mxIsDouble(a) || mxIsSingle(a)) && !mxIsComplex(a) && !mxIsSparse(a);
+}
+
+static int rmx_same_dims(const mxArray *a, const mxArray *b)
+{
+    const mwSize nd = mxGetNumberOfDimensions(a);
+    if (nd != mxGetNumberOfDimensions(b)) {
+        return 0;
+    }
+    const mwSize *da = mxGetDimensions(a);
+    const mwSize *db = mxGetDimensions(b);
+    for (mwSize i = 0; i < nd; i++) {
+        if (da[i] != db[i]) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+/* Adds one slot; the first array that is not a scalar fixes the shape (broadcast). */
+static int rmx_add_slot(rmx_args *args, const mxArray *a)
+{
+    if (a == NULL || !rmx_numeric(a) || args->n_slots >= RMX_MAX_SLOTS) {
+        return 0;
+    }
+    if (mxIsSingle(a)) {
+        args->single = 1;
+    }
+    if (mxGetNumberOfElements(a) != 1U) {
+        if (args->shape != NULL && !rmx_same_dims(args->shape, a)) {
+            return 0;
+        }
+        args->shape = a;
+    }
+    args->slot[args->n_slots] = a;
+    args->n_slots++;
+    return 1;
+}
+
+static void rmx_collect(const rmx_entry *e, int nargs, const mxArray *prhs[], rmx_args *args)
+{
+    const size_t want = strlen(e->kinds);
+    if ((size_t)nargs != want) {
+        mexErrMsgIdAndTxt(RMX_ID_ARG, "%s expects %d arguments", e->name, (int)want);
+        return;
+    }
+    for (size_t i = 0; i < want; i++) {
+        int ok = 0;
+        if (e->kinds[i] == 's') {
+            ok = mxIsStruct(prhs[i]) && mxGetNumberOfElements(prhs[i]) == 1U &&
+                 rmx_add_slot(args, mxGetField(prhs[i], 0, "omega")) &&
+                 rmx_add_slot(args, mxGetField(prhs[i], 0, "zeta"));
+        } else {
+            ok = rmx_add_slot(args, prhs[i]);
+        }
+        if (!ok) {
+            mexErrMsgIdAndTxt(RMX_ID_ARG, "argument %d of %s is not a real double or single array "
+                              "of a matching shape", (int)i + 1, e->name);
+            return;
+        }
+    }
+}
+
+static double rmx_load(const mxArray *a, size_t i)
+{
+    const size_t k = (mxGetNumberOfElements(a) == 1U) ? 0U : i;
+    if (mxIsSingle(a)) {
+        const float *p = (const float *)mxGetData(a);
+        return (double)p[k];
+    }
+    return mxGetPr(a)[k];
+}
+
+static void rmx_store(void *buf, int single, size_t i, double v)
+{
+    if (single) {
+        float *p = (float *)buf;
+        p[i] = (float)v;
+    } else {
+        double *p = (double *)buf;
+        p[i] = v;
+    }
+}
+
+static mxArray *rmx_new_array(const rmx_args *args, int single, size_t extra)
+{
+    const mwSize nd0 = (args->shape != NULL) ? mxGetNumberOfDimensions(args->shape) : 2U;
+    mwSize dims[16];
+    mwSize nd = nd0;
+    if (args->shape == NULL) {
+        dims[0] = 1U;
+        dims[1] = 1U;
+    } else {
+        for (mwSize i = 0; i < nd0 && i < 15U; i++) {
+            dims[i] = mxGetDimensions(args->shape)[i];
+        }
+    }
+    if (extra > 0U) {
+        if (args->shape == NULL || mxGetNumberOfElements(args->shape) == 1U) {
+            nd = 2U;
+            dims[0] = 1U;
+            dims[1] = (mwSize)extra;
+        } else {
+            dims[nd] = (mwSize)extra;
+            nd++;
+        }
+    }
+    return mxCreateNumericArray(nd, dims, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
+}
+
+static int rmx_read_inputs(const rmx_entry *e, const rmx_args *args, size_t i, double *in)
+{
+    size_t slot = 0;
+    for (size_t j = 0; j < args->n_slots; j++) {
+        in[j] = rmx_load(args->slot[j], i);
+    }
+    for (size_t j = 0; e->kinds[j] != '\0'; j++) {
+        if (e->kinds[j] == 'u') {
+            const double v = in[slot];
+            if (!(v >= 0.0 && v <= RMX_U32_MAX && (double)(uint32_t)v == v)) {
+                return 0;
+            }
+        }
+        slot += (e->kinds[j] == 's') ? 2U : 1U;
+    }
+    return 1;
+}
+
+static void rmx_run(const rmx_entry *e, const rmx_args *args, mxArray *plhs[])
+{
+    const size_t count = (args->shape != NULL) ? mxGetNumberOfElements(args->shape) : 1U;
+    const int single = args->single;
+    const int is_struct = (e->out_kind == 2);
+    const char *names[2] = {"omega", "zeta"};
+    mxArray *res[2] = {NULL, NULL};
+    if (is_struct) {
+        res[0] = rmx_new_array(args, single, 0U);
+        res[1] = rmx_new_array(args, single, 0U);
+    } else {
+        res[0] = rmx_new_array(args, single, (e->out_kind == 1) ? e->n_out : 0U);
+    }
+    for (size_t i = 0; i < count; i++) {
+        double in[RMX_MAX_SLOTS] = {0.0};
+        double out[RMX_MAX_OUT] = {0.0};
+        rm_dynamics_error_detail detail;
+        (void)memset(&detail, 0, sizeof detail);
+        if (!rmx_read_inputs(e, args, i, in)) {
+            mexErrMsgIdAndTxt(RMX_ID_ARG, "an unsigned integer argument of %s is out of range",
+                              e->name);
+            return;
+        }
+        const int32_t status = single ? e->f32(in, out, &detail) : e->f64(in, out, &detail);
+        if (status != 0) {
+            rmx_status_error(status, &detail);
+            return;
+        }
+        for (size_t k = 0; k < e->n_out; k++) {
+            if (is_struct) {
+                rmx_store(mxGetData(res[k]), single, i, out[k]);
+            } else {
+                rmx_store(mxGetData(res[0]), single, i + (k * count), out[k]);
+            }
+        }
+    }
+    if (is_struct) {
+        plhs[0] = mxCreateStructMatrix(1, 1, 2, names);
+        mxSetField(plhs[0], 0, "omega", res[0]);
+        mxSetField(plhs[0], 0, "zeta", res[1]);
+    } else {
+        plhs[0] = res[0];
+    }
+}
+
+static void rmx_list(mxArray *plhs[])
+{
+    mxArray *cells = mxCreateCellMatrix(RMX_COUNT, 1);
+    for (size_t i = 0; i < RMX_COUNT; i++) {
+        mxSetCell(cells, (mwIndex)i, mxCreateString(rmx_table[i].name));
+    }
+    plhs[0] = cells;
+}
+
+void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
+{
+    char name[64];
+    (void)nlhs;
+    if (nrhs < 1 || !mxIsChar(prhs[0]) || mxGetString(prhs[0], name, sizeof name) != 0) {
+        mexErrMsgIdAndTxt(RMX_ID_ARG, "the first argument is a function name");
+        return;
+    }
+    if (strcmp(name, "version") == 0) {
+        plhs[0] = mxCreateString(rm_dynamics_version());
+        return;
+    }
+    if (strcmp(name, "functions") == 0) {
+        rmx_list(plhs);
+        return;
+    }
+    const rmx_entry *e = rmx_find(name);
+    if (e == NULL) {
+        mexErrMsgIdAndTxt(RMX_ID_ARG, "unknown function %s", name);
+        return;
+    }
+    rmx_args args;
+    (void)memset(&args, 0, sizeof args);
+    rmx_collect(e, nrhs - 1, &prhs[1], &args);
+    rmx_run(e, &args, plhs);
+}

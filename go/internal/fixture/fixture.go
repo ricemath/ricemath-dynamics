@@ -4,6 +4,7 @@ package fixture
 import (
 	"bufio"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -18,7 +19,12 @@ type Table struct {
 
 // Read skips comment lines and rejects rows with a different field count.
 func Read(path string) (*Table, error) {
-	data, err := os.ReadFile(filepath.Clean(path))
+	return ReadFS(os.DirFS(filepath.Dir(path)), filepath.Base(path))
+}
+
+// ReadFS reads a table from a caller-selected file system.
+func ReadFS(root fs.FS, name string) (*Table, error) {
+	data, err := fs.ReadFile(root, name)
 	if err != nil {
 		return nil, err
 	}

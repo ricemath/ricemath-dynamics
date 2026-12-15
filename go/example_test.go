@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	dynamics "github.com/ricemath/ricemath-dynamics-rust/go"
+	dynamics "ricemath.com/dynamics"
 )
 
 func ExampleFreeResponse() {
