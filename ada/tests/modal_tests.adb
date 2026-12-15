@@ -526,7 +526,7 @@ procedure Modal_Tests is
       end loop;
       X := Harm.Harmonic_Response (0.05, 1.0E6);
       Assert
-        (X.Ok and then abs (X.Value (4) - 1.0) < 64.0 * Epsilon,
+        (X.Ok and then abs (X.Value (4) - 1.0) < Max (1.0E-9, 64.0 * Epsilon),
          "large ratio");
       Assert
         (At_Peak > Harm.Harmonic_Response (0.05, R * 1.001).Value (1),

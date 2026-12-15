@@ -7,3 +7,4 @@ The first focused build failed on an overlong merged test line. Added decay, hal
 Added invalid-order tests; corrected test-buffer aliasing rejected by GNAT warnings. The damping matrix fixtures are in tests/data and must also be replayed for full public API coverage.
 Focused AUnit execution reproduced CONSTRAINT_ERROR in damping matrix order validation. Moved products after validation and replaced hard-coded matrix-order limits with bounds derived from Natural.
 Expanded modes tests for mass/stiffness orthogonality, stable equal-mode ordering, scalar tails and error precedence. Added matrix fixture replay using existing generated reference data; fixing one constant declaration caught by compilation.
+Both precision fixture replays passed. Corrected a new large-frequency property bound to retain the Rust test’s mathematical 1e-9 limit; the full project gate is running.
