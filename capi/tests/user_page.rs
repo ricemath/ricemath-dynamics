@@ -12,10 +12,10 @@ fn library_in(dir: &std::path::Path) -> std::io::Result<Option<PathBuf>> {
     }
     for entry in fs::read_dir(dir)? {
         let path = entry?.path();
-        if path.is_dir()
-            && let Some(found) = library_in(&path)?
-        {
-            return Ok(Some(found));
+        if path.is_dir() {
+            if let Some(found) = library_in(&path)? {
+                return Ok(Some(found));
+            }
         }
     }
     Ok(None)
@@ -24,6 +24,7 @@ fn library_in(dir: &std::path::Path) -> std::io::Result<Option<PathBuf>> {
 fn exports() -> Vec<&'static str> {
     HEADER
         .lines()
+        .filter(|line| line.ends_with(";"))
         .filter_map(|line| {
             let (_, tail) = line.split_once("rm_dynamics_")?;
             let (name, _) = tail.split_once('(')?;
@@ -118,7 +119,7 @@ fn every_export_has_a_complete_section() {
         );
         let declaration = HEADER
             .lines()
-            .find(|line| line.contains(&format!("rm_dynamics_{name}(")))
+            .find(|line| line.ends_with(";") && line.contains(&format!("rm_dynamics_{name}(")))
             .unwrap_or_default();
         assert!(section.contains(declaration), "declaration {name}");
     }
