@@ -9,3 +9,4 @@ Focused AUnit execution reproduced CONSTRAINT_ERROR in damping matrix order vali
 Expanded modes tests for mass/stiffness orthogonality, stable equal-mode ordering, scalar tails and error precedence. Added matrix fixture replay using existing generated reference data; fixing one constant declaration caught by compilation.
 Both precision fixture replays passed. Corrected a new large-frequency property bound to retain the Rust test’s mathematical 1e-9 limit; the full project gate is running.
 Focused AUnit suite passed all 11 cases in 1.44 seconds, with f32/f64 replay and modal properties. Added matrix error-precedence and buffer-preservation checks; the full gate continues through language checks.
+Final focused suite passed in 1.48 seconds. Source and tests are formatter clean; checked that each added helper stays within 80 lines. I am removing generated build changes from the delivered diff while the gate runs in target/ada.
