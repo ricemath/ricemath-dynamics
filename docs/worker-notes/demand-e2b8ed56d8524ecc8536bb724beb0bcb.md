@@ -8,3 +8,4 @@ The README resolution passed page checks; fixture integrity, specs, formatting, 
 The full gate remains active after lint checks while the Rust test build completes; waiting for its result without changing the resolution.
 The gate passed Rust/default/no_std tests, rustdoc, microcontroller builds, and C smoke checks, then failed because staticcheck's default cache is read-only. Rerun with XDG_CACHE_HOME in /tmp to satisfy sandbox permissions without changing project settings.
 The gate rerun uses a writable temporary cache and is still running; preserving the README-only resolution while awaiting the remaining checks.
+The gate rerun uses a writable temporary cache and is still running; preserving the README-only resolution while awaiting the remaining checks.
