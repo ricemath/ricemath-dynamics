@@ -41,7 +41,7 @@ function parseBlocks(dir) {
     for (const m of text.matchAll(pattern)) {
       const lines = m[1].split("\n").map((l) => l.replace(/^\s*\*\s?/, "").trim());
       const at = lines.findIndex((l) => l.startsWith("@customfunction"));
-      if (at < 0) continue;
+      if (at < 0 || lines.some((l) => l.includes("Reserved ABI member"))) continue;
       const [id, name = id] = lines[at].split(/\s+/).slice(1);
       const description = lines.slice(0, at).join(" ").trim();
       if (description === "") fail(`${id}: no description`);
@@ -53,9 +53,12 @@ function parseBlocks(dir) {
           .map((p) => p.split(/:\s*/)),
       );
       const parameters = [];
+      const seen = new Set();
       for (const l of lines.filter((x) => x.startsWith("@param "))) {
         const [, pname, ...words] = l.split(/\s+/);
         if (words.length === 0) fail(`${id}: @param ${pname} has no text`);
+        if (seen.has(pname)) fail(`${id}: duplicate @param ${pname}`);
+        seen.add(pname);
         const type = types.get(pname);
         if (type === undefined) fail(`${id}: @param ${pname} is not an argument`);
         parameters.push({
@@ -66,7 +69,7 @@ function parseBlocks(dir) {
         });
       }
       if (parameters.length !== types.size) fail(`${id}: @param count differs from the arguments`);
-      const result = { dimensionality: m[4] === "number" ? "scalar" : "matrix" };
+      const result = { type: "number", dimensionality: m[4] === "number" ? "scalar" : "matrix" };
       out.push({ id, name, description, parameters, result });
     }
   }
@@ -97,14 +100,36 @@ function cmdFunctionsJson() {
 }
 
 function wellFormed(xml) {
-  const stack = [];
+  const stack = [], ids = new Set(), refs = [];
   const body = xml.replace(/<!--[\s\S]*?-->|<\?[\s\S]*?\?>/g, "");
-  for (const m of body.matchAll(/<(\/?)([\w:.-]+)((?:[^>"']|"[^"]*"|'[^']*')*?)(\/?)>/g)) {
-    if (m[4]) continue;
-    if (!m[1]) stack.push(m[2]);
-    else if (stack.pop() !== m[2]) fail(`manifest: unbalanced tag ${m[2]}`);
+  const token = /<([\/]?)([\w:.-]+)((?:[^<>"']|"[^"<]*"|'[^'<]*')*?)(\/?)>/g;
+  let end = 0, roots = 0;
+  for (const m of body.matchAll(token)) {
+    if (body.slice(end, m.index).includes("<")) fail("manifest: malformed XML");
+    if (stack.length === 0 && body.slice(end, m.index).trim()) fail("manifest: text outside root");
+    end = m.index + m[0].length;
+    const attributes = new Set();
+    const residue = m[3].replace(/\s+([\w:.-]+)\s*=\s*(?:"([^"<]*)"|'([^'<]*)')/g, (_, key, a, b) => {
+      if (attributes.has(key)) fail(`manifest: duplicate attribute ${key}`);
+      attributes.add(key);
+      const value = a ?? b;
+      if (key === "id") {
+        if (ids.has(value)) fail(`manifest: duplicate resource ${value}`);
+        ids.add(value);
+      }
+      if (key === "resid") refs.push(value);
+      return "";
+    });
+    if (residue.trim() || (m[1] && (attributes.size || m[4]))) fail("manifest: malformed attributes");
+    if (m[1]) {
+      if (stack.pop() !== m[2]) fail(`manifest: unbalanced tag ${m[2]}`);
+    } else {
+      if (stack.length === 0) roots++;
+      if (!m[4]) stack.push(m[2]);
+    }
   }
-  if (stack.length > 0) fail(`manifest: unclosed tag ${stack.at(-1)}`);
+  if (stack.length || roots !== 1 || body.slice(end).trim()) fail("manifest: malformed XML root");
+  for (const ref of refs) if (!ids.has(ref)) fail(`manifest: missing resource ${ref}`);
 }
 
 function cmdCheckManifest() {
@@ -130,6 +155,7 @@ function cmdCheckManifest() {
 }
 
 function cmdBuild() {
+  cmdCheckManifest();
   const out = resolve(rest[0] ?? fail("build needs an output folder"));
   execFileSync(
     "tsc",
