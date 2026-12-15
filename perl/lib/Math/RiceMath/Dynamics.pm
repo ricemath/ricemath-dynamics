@@ -89,37 +89,28 @@ This prints:
 
 =head1 DESCRIPTION
 
-This library calculates the motion of one-mass and many-mass systems.
-It calculates free vibration, forced response, response spectra, damping,
-natural modes and combinations of modal peaks. Bilinear spring functions
-also calculate response after yield. Use one consistent system of units.
-The library supplies calculations. It does not read records or draw graphs.
+This library calculates the motion of one-mass and many-mass systems. It calculates free vibration, forced response,
+response spectra, damping, natural modes and combinations of modal peaks. Bilinear spring functions also calculate
+response after yield. Use one consistent system of units. The library supplies calculations. It does not read records or
+draw graphs.
 
-The module calls the verified Rust core through the
-C<ricemath-dynamics-capi> C shared library via L<FFI::Platypus>.
-There is no second implementation in Perl and no XS build.
-Prebuilt libraries are available at
-L<https://github.com/ricemath/ricemath-dynamics/releases>.
-Set C<RICEMATH_DYNAMICS_LIB> to select a library file.
+The module calls the verified Rust core through the C<ricemath-dynamics-capi> C shared library via L<FFI::Platypus>.
+There is no second implementation in Perl and no XS build. Prebuilt libraries are available at
+L<https://github.com/ricemath/ricemath-dynamics/releases>. Set C<RICEMATH_DYNAMICS_LIB> to select a library file.
 
 =head1 INSTALLATION
 
-Use Perl 5.20 or newer and L<FFI::Platypus> 2.00 or newer.
-Install the prebuilt C<ricemath-dynamics-capi> shared library for your platform
-from L<https://github.com/ricemath/ricemath-dynamics/releases>.
-Set C<RICEMATH_DYNAMICS_LIB> to its full path if needed.
-Then install the Perl module:
+Use Perl 5.20 or newer and L<FFI::Platypus> 2.00 or newer. Install the prebuilt C<ricemath-dynamics-capi> shared library
+for your platform from L<https://github.com/ricemath/ricemath-dynamics/releases>. Set C<RICEMATH_DYNAMICS_LIB> to its
+full path if needed. Then install the Perl module:
 
     cpanm Math::RiceMath::Dynamics
 
-The shared library is C<libricemath_dynamics_capi.so> on Linux,
-C<libricemath_dynamics_capi.dylib> on macOS, or
-C<ricemath_dynamics_capi.dll> on Windows.
-The loader checks the environment override first. It then checks optional
-Alien::RiceMath and FFI::CheckLib results, share directories, system paths,
-and the repository C<target/release> directory. The optional modules are
-not required. An invalid override throws C<LibraryNotFound>.
-Tests require L<Test2::V0>. A source distribution can be installed with:
+The shared library is C<libricemath_dynamics_capi.so> on Linux, C<libricemath_dynamics_capi.dylib> on macOS, or
+C<ricemath_dynamics_capi.dll> on Windows. The loader checks the environment override first. It then checks optional
+Alien::RiceMath and FFI::CheckLib results, share directories, system paths, and the repository C<target/release>
+directory. The optional modules are not required. An invalid override throws C<LibraryNotFound>. Tests require
+L<Test2::V0>. A source distribution can be installed with:
 
     perl Makefile.PL
     make
@@ -136,38 +127,29 @@ Every function below is in C<@EXPORT_OK>, including each C<_f32> form.
 
 =head1 FUNCTIONS
 
-The plain names use f64. The C<_f32> names use f32 with the same call form,
-input limits, return shape and errors. Each f32 section links to those details.
-The work-length helpers use integer arithmetic in both forms.
-Examples assume that the named function was imported. A system example uses
-C<my $sys = { omega =E<gt> 2, zeta =E<gt> 0.05 }>.
+The plain names use f64. The C<_f32> names use f32 with the same call form, input limits, return shape and errors. Each
+f32 section links to those details. The work-length helpers use integer arithmetic in both forms. Examples assume that
+the named function was imported. A system example uses C<my $sys = { omega =E<gt> 2, zeta =E<gt> 0.05 }>.
 
-C<sys> is a hash reference. C<omega> is a finite, normal number greater than 0,
-in radians per unit time. C<zeta> is finite and nonnegative, without units.
-Every system call checks these fields and can throw C<InvalidInput>.
-All scalar real inputs and used array entries must be finite.
-All time steps C<dt> must be greater than 0. Arrays are array references.
-Counts measure scalar elements, not bytes. C<n> is a positive integer matrix
-order unless a helper states otherwise. Count products must fit C<size_t>.
+C<sys> is a hash reference. C<omega> is a finite, normal number greater than 0, in radians per unit time. C<zeta> is
+finite and nonnegative, without units. Every system call checks these fields and can throw C<InvalidInput>. All scalar
+real inputs and used array entries must be finite. All time steps C<dt> must be greater than 0. Arrays are array
+references. Counts measure scalar elements, not bytes. C<n> is a positive integer matrix order unless a helper states
+otherwise. Count products must fit C<size_t>.
 
-Matrices are flat arrays in row order. A mode shape uses C<phi[j*n+i]> for
-component C<i> of mode C<j>. C<omega2> holds squared circular frequencies.
-A modal basis is C<{ omega2 =E<gt> [...], phi =E<gt> [...], n =E<gt> 1,
-gamma =E<gt> [...] }>. It has C<n> positive squared frequencies, C<n*n>
-finite mass-normalized shape entries and C<n> finite participation factors.
+Matrices are flat arrays in row order. A mode shape uses C<phi[j*n+i]> for component C<i> of mode C<j>. C<omega2> holds
+squared circular frequencies. A modal basis is C<{ omega2 =E<gt> [...], phi =E<gt> [...], n =E<gt> 1, gamma =E<gt> [...]
+}>. It has C<n> positive squared frequencies, C<n*n> finite mass-normalized shape entries and C<n> finite participation
+factors.
 
-Buffer functions return C<undef>. Allocate every output and work array before
-the call. Use separate arrays. Unused tails stay unchanged.
-A short array throws C<InvalidInput> with C<expected> and C<found>.
-Work arrays and completed spectrum rows can change on error.
-Other outputs stay unchanged on error. All native calls can throw the loader
-or C boundary errors described in L</ERRORS>.
+Buffer functions return C<undef>. Allocate every output and work array before the call. Use separate arrays. Unused
+tails stay unchanged. A short array throws C<InvalidInput> with C<expected> and C<found>. Work arrays and completed
+spectrum rows can change on error. Other outputs stay unchanged on error. All native calls can throw the loader or C
+boundary errors described in L</ERRORS>.
 
-A load C<p> is force per unit mass, sampled at C<i*dt>.
-C<init> is C<[u0, v0]> with finite displacement and speed.
-A history has three flat values C<[u, v, a]> per sample.
-Ground records C<ag> are accelerations. Pass C<ag> itself to ground functions.
-Pass C<-ag> as C<p> to load functions. Peaks are at sample times only.
+A load C<p> is force per unit mass, sampled at C<i*dt>. C<init> is C<[u0, v0]> with finite displacement and speed. A
+history has three flat values C<[u, v, a]> per sample. Ground records C<ag> are accelerations. Pass C<ag> itself to
+ground functions. Pass C<-ag> as C<p> to load functions. Peaks are at sample times only.
 
 =head2 free_response
 
@@ -329,9 +311,12 @@ C<InvalidInput>, C<NotPositiveDefinite> for mass pivots, or C<NotConverged> afte
 
 See L</modes> for the call, limits, result, errors and example. Use this name for f32.
 
-=head2 newmark C<newmark(sys, gamma, beta, dt, p, init, out)>. Calculate a linear Newmark-beta time history. C<gamma> and C<beta> are positive. Use 0.5 and 0.25 for average acceleration, or 0.5 and 1/6 for linear acceleration.
-C<p> is nonempty and finite; C<init> has two values. C<out> needs C<3*@$p> values. Returns C<undef>. Throws
-C<InvalidInput> for invalid parameters, loads, initial values or lengths.
+=head2 newmark
+
+C<newmark(sys, gamma, beta, dt, p, init, out)>. Calculate a linear Newmark-beta time history. C<gamma> and C<beta> are
+positive. Use 0.5 and 0.25 for average acceleration, or 0.5 and 1/6 for linear acceleration. C<p> is nonempty and
+finite; C<init> has two values. C<out> needs C<3*@$p> values. Returns C<undef>. Throws C<InvalidInput> for invalid
+parameters, loads, initial values or lengths.
 
     my @out = (0) x 9; newmark( $sys, 0.5, 0.25, 0.1, [0, 1, 0], [0, 0], \@out );
 
@@ -505,8 +490,11 @@ undamped resonance.
 
 See L</modal_force_frf> for the call, limits, result, errors and example. Use this name for f32.
 
-=head2 modal_ground_frf C<modal_ground_frf(basis, zeta, w, out)>. Calculate relative displacement per harmonic ground acceleration. C<basis> follows the modal basis rules above. C<zeta> and circular forcing frequency C<w> are nonnegative. C<out> needs
-C<2*n> slots for real/imaginary pairs, in time squared, with C<exp(i*w*t)>. Returns C<undef>. Throws C<InvalidInput> for
+=head2 modal_ground_frf
+
+C<modal_ground_frf(basis, zeta, w, out)>. Calculate relative displacement per harmonic ground acceleration. C<basis>
+follows the modal basis rules above. C<zeta> and circular forcing frequency C<w> are nonnegative. C<out> needs C<2*n>
+slots for real/imaginary pairs, in time squared, with C<exp(i*w*t)>. Returns C<undef>. Throws C<InvalidInput> for
 invalid inputs, short arrays or undamped resonance.
 
     my $basis = {n=>1,omega2=>[4],phi=>[1],gamma=>[1]}; my @out = (0) x 2; modal_ground_frf( $basis,
@@ -516,8 +504,11 @@ invalid inputs, short arrays or undamped resonance.
 
 See L</modal_ground_frf> for the call, limits, result, errors and example. Use this name for f32.
 
-=head2 step_response C<step_response(sys, t)>. Calculate response from rest to a sudden constant load. C<t> is finite and nonnegative. Returns a hash reference with C<u> and C<v> per unit static deflection. Multiply both by
-load divided by stiffness for physical motion. Throws C<InvalidInput> for invalid inputs or nonfinite internal states.
+=head2 step_response
+
+C<step_response(sys, t)>. Calculate response from rest to a sudden constant load. C<t> is finite and nonnegative.
+Returns a hash reference with C<u> and C<v> per unit static deflection. Multiply both by load divided by stiffness for
+physical motion. Throws C<InvalidInput> for invalid inputs or nonfinite internal states.
 
     my $r = step_response( $sys, 1 );
 
@@ -648,8 +639,8 @@ See L</constant_ductility_spectrum> for the call, limits, result, errors and exa
 
 =head1 ERRORS
 
-A failed call throws an object under C<Math::RiceMath::Dynamics::Error>.
-Each call has fresh details. Save C<$@> immediately after C<eval>:
+A failed call throws an object under C<Math::RiceMath::Dynamics::Error>. Each call has fresh details. Save C<$@>
+immediately after C<eval>:
 
     my $ok = eval { free_response( $sys, 1, 0, -1 ); 1 };
     if ( !$ok ) {
@@ -664,14 +655,12 @@ Classes have the prefix C<Math::RiceMath::Dynamics::Error::>:
 
 =item C<InvalidInput>
 
-An input is outside its domain or an array is too short.
-C<field> and C<reason> identify the input. Short Perl arrays set
-C<expected> and C<found> to their required and actual element counts.
+An input is outside its domain or an array is too short. C<field> and C<reason> identify the input. Short Perl arrays
+set C<expected> and C<found> to their required and actual element counts.
 
 =item C<Unstable>
 
-Central difference reached or exceeded its step limit.
-C<expected_value> is the exclusive limit C<2/omega>.
+Central difference reached or exceeded its step limit. C<expected_value> is the exclusive limit C<2/omega>.
 
 =item C<NotPositiveDefinite>
 
@@ -679,8 +668,8 @@ A Cholesky pivot is not positive. C<index> is the zero-based column.
 
 =item C<NotConverged>
 
-An iteration or search did not converge. C<found> gives the iteration count
-when supplied by the core. For the mode solver it is the sweep count.
+An iteration or search did not converge. C<found> gives the iteration count when supplied by the core. For the mode
+solver it is the sweep count.
 
 =item C<NullPointer>
 
@@ -696,61 +685,47 @@ The C layer received an error variant that it does not recognize.
 
 =item C<LibraryNotFound>
 
-The native library could not be found. The message gives the override or
-search locations and the release link. C numeric details are not set.
+The native library could not be found. The message gives the override or search locations and the release link. C
+numeric details are not set.
 
 =item C<Ok>
 
-This class corresponds to C kind 0. A successful public call returns its
-result and does not throw it.
+This class corresponds to C kind 0. A successful public call returns its result and does not throw it.
 
 =back
 
-Errors stringify to their message. The methods C<status>, C<kind>,
-C<kind_name>, C<field>, C<reason> and C<position> read the C details.
-C<status> is the full C code. C<kind> is C<status % 256>.
-C<position> is the zero-based C argument position, or C<undef>.
-It can differ from the Perl argument position. C<field> retains the core name.
-C<expected>, C<found>, C<index>, C<expected_value> and C<found_value>
-return C<undef> unless present. C<LibraryNotFound> has only a message.
-The base class C<throw> method takes named fields and throws the object.
-C<from_detail> converts a C detail record and throws the matching subclass.
-See L<Math::RiceMath::Dynamics::Error>.
+Errors stringify to their message. The methods C<status>, C<kind>, C<kind_name>, C<field>, C<reason> and C<position>
+read the C details. C<status> is the full C code. C<kind> is C<status % 256>. C<position> is the zero-based C argument
+position, or C<undef>. It can differ from the Perl argument position. C<field> retains the core name. C<expected>,
+C<found>, C<index>, C<expected_value> and C<found_value> return C<undef> unless present. C<LibraryNotFound> has only a
+message. The base class C<throw> method takes named fields and throws the object. C<from_detail> converts a C detail
+record and throws the matching subclass. See L<Math::RiceMath::Dynamics::Error>.
 
 =head1 NUMBER TYPES AND ACCURACY
 
-Results are Perl numbers, including results from C<_f32> functions.
-Plain names compute in f64. C<_f32> names round real inputs to f32 and
-compute in f32. The two work-length helpers use the same C integer helper
-for both names. Counts use C<size_t>; C<cycles> uses an unsigned 32-bit integer.
-Supply exact whole numbers within those ranges. The wrapper does not add
-integer or string validation. Numeric strings undergo the normal Perl and
-FFI numeric conversions. They do not enable decimal or arbitrary precision.
-Use numeric scalars for real values. Rounding can place a value outside a
+Results are Perl numbers, including results from C<_f32> functions. Plain names compute in f64. C<_f32> names round real
+inputs to f32 and compute in f32. The two work-length helpers use the same C integer helper for both names. Counts use
+C<size_t>; C<cycles> uses an unsigned 32-bit integer. Supply exact whole numbers within those ranges. The wrapper does
+not add integer or string validation. Numeric strings undergo the normal Perl and FFI numeric conversions. They do not
+enable decimal or arbitrary precision. Use numeric scalars for real values. Rounding can place a value outside a
 function's domain. In particular, values can overflow f32 or round to zero.
 
-The C library returns results from the Rust core in the selected precision.
-Perl receives those results as its native numeric type.
-The validation report contains 3,870 rows in f64 and f32, including 120 error
-rows. Reference values use mpmath at 60 digits. Some rows also compare with
-scipy and numpy. Error is measured in units of C<eps * scale>, where C<eps>
-is the number type's step size and C<scale> measures the row values.
-These measured bounds do not guarantee accuracy for every input.
-See L<https://github.com/ricemath/ricemath-dynamics/blob/HEAD/docs/validation-report.json>
-and the per-function measurements in
-L<https://github.com/ricemath/ricemath-dynamics/blob/HEAD/docs/perl.md>.
+The C library returns results from the Rust core in the selected precision. Perl receives those results as its native
+numeric type. The validation report contains 3,870 rows in f64 and f32, including 120 error rows. Reference values use
+mpmath at 60 digits. Some rows also compare with scipy and numpy. Error is measured in units of C<eps * scale>, where
+C<eps> is the number type's step size and C<scale> measures the row values. These measured bounds do not guarantee
+accuracy for every input. See L<https://github.com/ricemath/ricemath-dynamics/blob/HEAD/docs/validation-report.json> and
+the per-function measurements in L<https://github.com/ricemath/ricemath-dynamics/blob/HEAD/docs/perl.md>.
 
 =head1 SEE ALSO
 
-L<Math::RiceMath::Dynamics::Error>, L<Math::RiceMath::Dynamics::FFI>,
-L<Math::RiceMath>, L<FFI::Platypus>,
-L<https://github.com/ricemath/ricemath-dynamics/blob/HEAD/docs/perl.md>,
-L<https://ricemath.com/>.
+L<Math::RiceMath::Dynamics::Error>, L<Math::RiceMath::Dynamics::FFI>, L<Math::RiceMath>, L<FFI::Platypus>,
+L<https://github.com/ricemath/ricemath-dynamics/blob/HEAD/docs/perl.md>, L<https://ricemath.com/>.
 
 =head1 SUPPORT
 
-Report problems at L<https://github.com/ricemath/ricemath-dynamics/issues>.
-Read this POD at L<https://metacpan.org/pod/Math::RiceMath::Dynamics>.
+Report problems at L<https://github.com/ricemath/ricemath-dynamics/issues>. Read this POD at
+L<https://metacpan.org/pod/Math::RiceMath::Dynamics>.
 
 =head1 AUTHOR
 
@@ -758,9 +733,7 @@ Kevin J. Rice E<lt>info@ricemath.comE<gt>.
 
 =head1 COPYRIGHT AND LICENSE
 
-Copyright (c) 2026 Kevin J. Rice.
-Licensed under MIT OR Apache-2.0, at your option.
-See the LICENSE file in the distribution for both license texts.
-L<https://justanyone.com> is the author's home page.
+Copyright (c) 2026 Kevin J. Rice. Licensed under MIT OR Apache-2.0, at your option. See the LICENSE file in the
+distribution for both license texts. L<https://justanyone.com> is the author's home page.
 
 =cut
