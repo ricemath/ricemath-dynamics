@@ -27,3 +27,4 @@ Gate rerun continues with writable caches under target; Ada implementation is un
 Gate rerun continues with writable caches under target; Ada implementation is unchanged.
 Gate rerun continues with writable caches under target; Ada implementation is unchanged.
 Gate rerun continues with writable caches under target; Ada implementation is unchanged.
+MATLAB checks have passed so far; waiting for the final Ada and XLL steps. Source diff remains limited to Ada support, tests, and these required notes.
