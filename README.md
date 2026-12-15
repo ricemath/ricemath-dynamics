@@ -37,6 +37,7 @@ ricemath-dynamics = "0.1"
 - Platforms: any platform that Rust supports. The crate has no system dependency.
 - Go: run `go get ricemath.com/dynamics@latest`. The documentation is at https://pkg.go.dev/ricemath.com/dynamics.
 - Perl: run `cpanm Math::RiceMath::Dynamics`. See [the Perl install guide](docs/perl.md).
+- [Excel XLL](docs/excel-xll.md)
 - For `no_std`, use `ricemath-dynamics = { version = "0.1", default-features = false }`.
 
 Import what you need from the crate root:
