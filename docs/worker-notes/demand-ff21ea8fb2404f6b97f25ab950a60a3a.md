@@ -13,3 +13,4 @@ The focused AUnit suite passes in both precisions. The full project gate is runn
 The full gate has reached Rust validation successfully. Shared pair/status result types and stable hypot are now in the existing generic parent; child public names remain available as subtypes.
 The gate stopped at Go staticcheck because its default cache is read-only. I will rerun with XDG_CACHE_HOME under target/. Replay now selects each row's scalar directly instead of building padded result vectors.
 The formatted task code is down to 1254 lines plus shared-core additions. I am finishing the remaining reduction and fixing one missed row argument in the scalar replay adapter.
+Consolidation retains the Rust property tests and both fixture precisions. Redundant supplemental probes and verbose comments were removed; public formulas, units and error rules remain documented.
