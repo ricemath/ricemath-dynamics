@@ -24,3 +24,4 @@ Generated Ada objects were restored to the initial checkout state. Final source/
 Restoring tracked objects overlapped a focused bind. I will rerun focused tests in target/ada-focused so generated artifacts remain isolated; source and replay checks are unchanged.
 The final gate rerun has passed Rust and Go checks with writable environment directories. The isolated Ada rebuild is running; generated paths will be restored after all checks finish.
 The isolated Ada suite passes. Generated objects are restored and their Git blob hashes are verified; only source, tests and these required notes remain changed.
+Final combined source/test growth and required notes remain below 1200 lines. Python binding tests pass in the last gate run; remaining checks are Perl, Excel, MATLAB, Ada and XLL.

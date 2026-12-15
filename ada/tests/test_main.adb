@@ -1,5 +1,3 @@
-pragma Ada_2022;
-
 with Ada.Command_Line;
 with AUnit;
 with AUnit.Assertions; use AUnit.Assertions;
