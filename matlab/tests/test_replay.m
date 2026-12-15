@@ -145,7 +145,12 @@ end
 
 %!function args = wrapper_args(values, order)
 %!  args = {};
-%!  names = strsplit(order, ' ');
+%!  persistent orders = struct();
+%!  key = strrep(order, ' ', '_');
+%!  if ~isfield(orders, key)
+%!    orders.(key) = strsplit(order, ' ');
+%!  end
+%!  names = orders.(key);
 %!  for i = 1:numel(names)
 %!    if strcmp(names{i}, 'sys')
 %!      args{end + 1} = struct('omega', values.sys(1), 'zeta', values.sys(2));
@@ -270,9 +275,10 @@ end
 %! skipped = 0;
 %! diffs = {};
 %! for k = 1:(numel(lines) - 1)
-%!   fields = strsplit(lines{k}, "\t");
-%!   assert(numel(fields), 8);
-%!   assert(fields{1}, 'R');
+%!   fields = ostrsplit(lines{k}, "\t");
+%!   if numel(fields) ~= 8 || ~strcmp(fields{1}, 'R')
+%!     error('invalid R record on line %d', k);
+%!   end
 %!   name = function_names(){str2double(fields{3}) + 1};
 %!   if any(strcmp(name, unbound))
 %!     skipped = skipped + 1;
