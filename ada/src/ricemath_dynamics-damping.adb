@@ -258,7 +258,7 @@ is
      (C, Phi, Omega2 : Vector; N : Natural; Zeta : in out Vector) return Status
    is
       Size    : Natural;
-      Steps   : array (1 .. 4) of Status;
+      S       : Status;
       Sum, Cp : Real;
    begin
       if not Order_Ok (N) then

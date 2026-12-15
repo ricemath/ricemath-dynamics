@@ -27,6 +27,7 @@ procedure Modal_Tests is
    use type H.Peak;
    use Fixture_Reader;
    type Values is array (Positive range <>) of Real;
+   Tol : constant Real := 64.0 * Epsilon;
    NaN : constant Real := Real (Number ("nan"));
    Inf : constant Real := Real (Number ("inf"));
 
@@ -59,9 +60,9 @@ procedure Modal_Tests is
    function Make (V : Values) return Outcome
    is (Ok => True, Items => V & Values'(V'Length + 1 .. 64 => 0.0));
 
-   procedure Close (Actual, Expected : Real; Label_Text : String) is
+   procedure Close (Actual, Expected : Real; Label : String) is
    begin
-      Assert (abs (Actual - Expected) < 64.0 * Epsilon, Label_Text);
+      Assert (abs (Actual - Expected) < Tol, Label);
    end Close;
 
    procedure Named (E : Error; Name : String) is
@@ -117,7 +118,7 @@ procedure Modal_Tests is
       Work  : E.Vector (1 .. 3 * NN - Boolean'Pos (Short)) := [others => 0.0];
       S     : constant E.Status :=
         E.Modes (E.Vector (K), E.Vector (M), N, Om, Phi, Work);
-      Out_V : Values (1 .. N + NN);
+      Out_C : Values (1 .. N + NN);
    begin
       if not S.Ok then
          return Fail (S.Failure);
@@ -125,9 +126,9 @@ procedure Modal_Tests is
       if To_String (R (3)) = "shear3" then
          Identities (E.Vector (K), E.Vector (M), Om, Phi, N);
       end if;
-      Out_V (1 .. N) := Values (Om);
-      Out_V (N + 1 .. N + NN) := Values (Phi);
-      return Make (Out_V);
+      Out_C (1 .. N) := Values (Om);
+      Out_C (N + 1 .. N + NN) := Values (Phi);
+      return Make (Out_C);
    end Evaluate_Modes;
 
    function Wrap (X : D.Pair_Result) return Outcome
@@ -167,7 +168,7 @@ procedure Modal_Tests is
       Start       : Positive := Text'First;
       Block       : Positive := 1;
       N           : constant Natural := Natural'Value (To_String (R (3)));
-      Out_V, Work : D.Vector (1 .. N * N + 1) := [others => 0.0];
+      Out_C, Work : D.Vector (1 .. N * N + 1) := [others => 0.0];
       S           : D.Status;
       Name        : constant String := To_String (R (1));
       function V (I : Positive) return D.Vector
@@ -188,35 +189,35 @@ procedure Modal_Tests is
       if Name = "rayleigh_damping_matrix" then
          S :=
            D.Rayleigh_Damping_Matrix
-             (A (1) (1), A (1) (2), V (2), V (3), N, Out_V);
+             (A (1) (1), A (1) (2), V (2), V (3), N, Out_C);
       elsif Name = "modal_damping_matrix" then
          S :=
-           D.Modal_Damping_Matrix (V (2), V (4), V (5), V (6), N, Work, Out_V);
+           D.Modal_Damping_Matrix (V (2), V (4), V (5), V (6), N, Work, Out_C);
       else
-         S := D.Modal_Damping_Ratios (V (7), V (4), V (5), N, Out_V);
+         S := D.Modal_Damping_Ratios (V (7), V (4), V (5), N, Out_C);
       end if;
       if not S.Ok then
          return Fail (S.Failure);
       end if;
       Assert
-        (Out_V (Out_V'Last) = 0.0 and Work (Work'Last) = 0.0, "matrix tails");
+        (Out_C (Out_C'Last) = 0.0 and Work (Work'Last) = 0.0, "matrix tails");
       if Name = "modal_damping_matrix" then
          declare
             Ratios : D.Vector (1 .. N);
          begin
-            S := D.Modal_Damping_Ratios (Out_V, V (4), V (5), N, Ratios);
+            S := D.Modal_Damping_Ratios (Out_C, V (4), V (5), N, Ratios);
             Assert (S.Ok, "matrix ratio roundtrip");
             for J in 1 .. N loop
                Close (Ratios (J), A (6) (J), "modal damping");
                for I in 1 .. N loop
                   Assert
-                    (Out_V ((I - 1) * N + J) = Out_V ((J - 1) * N + I),
+                    (Out_C ((I - 1) * N + J) = Out_C ((J - 1) * N + I),
                      "symmetric damping matrix");
                end loop;
             end loop;
          end;
       end if;
-      return Make (Values (Out_V));
+      return Make (Values (Out_C));
    end Matrix_Evaluate;
 
    function Kind_Text (E : Error) return String
@@ -228,16 +229,16 @@ procedure Modal_Tests is
          when Not_Converged         => "NotConverged");
 
    procedure Check_Row (R : Row; O : Outcome) is
-      Expected   : constant String := To_String (R (7));
-      Index      : constant Natural := Natural'Value (To_String (R (6)));
-      Label_Text : constant String :=
+      Expected : constant String := To_String (R (7));
+      Index    : constant Natural := Natural'Value (To_String (R (6)));
+      Label    : constant String :=
         To_String (R (1)) & " " & To_String (R (3));
       function Num (I : Positive) return Long_Float
       is (Number (To_String (R (I))));
    begin
-      Assert (O.Ok = (Expected = "-"), Label_Text & " result kind");
+      Assert (O.Ok = (Expected = "-"), Label & " result kind");
       if not O.Ok then
-         Assert (Kind_Text (O.Failure) = Expected, Label_Text & " error");
+         Assert (Kind_Text (O.Failure) = Expected, Label & " error");
       else
          declare
             Y : constant Long_Float := Long_Float (O.Items (Index + 1));
@@ -245,7 +246,7 @@ procedure Modal_Tests is
             Assert
               (Fixture_Replay.Route_O
                  (Y, Num (8), Num (9), Num (10), Long_Float (Epsilon)),
-               Label_Text & " O");
+               Label & " O");
             if To_String (R (11)) /= "-" then
                Assert
                  (Fixture_Replay.Route_X
@@ -255,7 +256,7 @@ procedure Modal_Tests is
                      Num (9),
                      Num (10),
                      Long_Float (Epsilon)),
-                  Label_Text & " X");
+                  Label & " X");
             end if;
          end;
       end if;
@@ -401,12 +402,11 @@ procedure Modal_Tests is
             "static force");
          X := H.Harmonic_Response (Zeta, Math.Sqrt (2.0));
          Assert
-           (X.Ok and then abs (X.Value (5) - 1.0) < 64.0 * Epsilon,
-            "transmissibility");
+           (X.Ok and then abs (X.Value (5) - 1.0) < Tol, "transmissibility");
       end loop;
       X := H.Harmonic_Response (0.05, 1.0E6);
       Assert
-        (X.Ok and then abs (X.Value (4) - 1.0) < Max (1.0E-9, 64.0 * Epsilon),
+        (X.Ok and then abs (X.Value (4) - 1.0) < Max (1.0E-9, Tol),
          "large ratio");
       Assert
         (At_Peak > H.Harmonic_Response (0.05, R * 1.001).Value (1),
@@ -421,7 +421,7 @@ procedure Modal_Tests is
    procedure Matrix_Errors is
       type Field is (N_Field, A0, A1, M, K, Phi, Omega2, Zeta, Work_Field, C);
       type Operation is (Rayleigh, Modal, Ratios);
-      Out_V, Work : D.Vector (1 .. 1) := [123.0];
+      Out_C, Work : D.Vector (1 .. 1) := [123.0];
       function Text (F : Field) return String
       is (case F is
             when N_Field    => "n",
@@ -445,7 +445,7 @@ procedure Modal_Tests is
                     V (M) (1 .. Count (M)),
                     V (K) (1 .. Count (K)),
                     Order,
-                    Out_V (1 .. Count (C)));
+                    Out_C (1 .. Count (C)));
 
             when Modal    =>
                S :=
@@ -456,7 +456,7 @@ procedure Modal_Tests is
                     V (Zeta),
                     Order,
                     Work (1 .. Count (Work_Field)),
-                    Out_V (1 .. Count (C)));
+                    Out_C (1 .. Count (C)));
 
             when Ratios   =>
                S :=
@@ -465,11 +465,11 @@ procedure Modal_Tests is
                     V (Phi),
                     V (Omega2),
                     Order,
-                    Out_V (1 .. Count (Zeta)));
+                    Out_C (1 .. Count (Zeta)));
          end case;
          Assert (not S.Ok, "matrix failure");
          Named (S.Failure, Text (F));
-         Assert (Out_V (1) = 123.0 and Work (1) = 123.0, "unchanged buffers");
+         Assert (Out_C (1) = 123.0 and Work (1) = 123.0, "unchanged buffers");
       end Check;
    begin
       for Op in Operation loop
@@ -537,11 +537,10 @@ procedure Modal_Tests is
       Named (E.Modes (Unit, Unit, 1, Om, Phi (1 .. 0), Work), "phi");
       Named (E.Modes (Unit, Unit, 1, Om, Phi, Work (1 .. 2)), "work");
       S := E.Modes ([8.0], [2.0], 1, Om, Phi, Work);
+      Assert (S.Ok, "scalar mode");
+      Close (Om (1), 4.0, "scalar eigenvalue");
       Assert
-        (S.Ok and then abs (Om (1) - 4.0) < 64.0 * Epsilon, "scalar mode");
-      Assert
-        (abs (2.0 * Phi (1) * Phi (1) - 1.0) < 64.0 * Epsilon
-         and Phi (1) > 0.0,
+        (abs (2.0 * Phi (1) * Phi (1) - 1.0) < Tol and Phi (1) > 0.0,
          "scalar normalization");
       Assert
         (Om (2) = 17.0 and Phi (2) = 19.0 and Work (4) = 0.0, "output tails");
@@ -579,11 +578,7 @@ procedure Modal_Tests is
          "rescued damping product");
       Assert (X.Value (5) = 1.0, "subnormal ratio");
       X := H.Harmonic_Response (Max_Value, 0.9);
-      Assert
-        (not X.Ok
-         and then X.Failure.Kind = Invalid_Input
-         and then Names.To_String (X.Failure.Name) = "r",
-         "unrepresentable response");
+      Named (X.Failure, "r");
    end Harmonic_Overflow;
 
 begin

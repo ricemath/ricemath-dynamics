@@ -10,15 +10,18 @@ is
    function Cell (A : Vector; Order, Row, Col : Natural) return Real
    is (A (A'First + Row * Order + Col));
 
+   function Bad
+     (Name : String; Reason : String := "slice is too short") return Status
+   is (Ok => False, Failure => Invalid (Name, Reason));
    function Matrix_Check
      (A : Vector; Size : Natural; Name : String) return Status is
    begin
       if A'Length < Size then
-         return (Ok => False, Failure => Invalid (Name, "slice is too short"));
+         return Bad (Name, "slice is too short");
       end if;
       for I in A'First .. A'First + Size - 1 loop
          if not Is_Finite (A (I)) then
-            return (Ok => False, Failure => Invalid (Name, "must be finite"));
+            return Bad (Name, "must be finite");
          end if;
       end loop;
       return (Ok => True);
@@ -220,10 +223,7 @@ is
       Steps : array (1 .. 2) of Status;
    begin
       if Size = 0 then
-         return
-           (Ok      => False,
-            Failure =>
-              Invalid ("n", "order must be positive and fit in usize"));
+         return Bad ("n", "order must be positive and fit in usize");
       end if;
       Steps := [Matrix_Check (K, Size, "k"), Matrix_Check (M, Size, "m")];
       for S of Steps loop
@@ -232,14 +232,11 @@ is
          end if;
       end loop;
       if Omega2'Length < N then
-         return
-           (Ok => False, Failure => Invalid ("omega2", "slice is too short"));
+         return Bad ("omega2");
       elsif Phi'Length < Size then
-         return
-           (Ok => False, Failure => Invalid ("phi", "slice is too short"));
+         return Bad ("phi");
       elsif Work'Length < Modes_Work_Len (N) then
-         return
-           (Ok => False, Failure => Invalid ("work", "slice is too short"));
+         return Bad ("work");
       end if;
       declare
          W  : constant Integer := Work'First;
