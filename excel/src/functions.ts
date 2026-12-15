@@ -376,7 +376,6 @@ export function inputEnergySpectrum(
   const f = engine().f64;
   return column(call(() => f.inputEnergySpectrum(dt, zeta, t.length, t, ag.flat())));
 }
-
 type Range = number[][];
 /** Participation factor and effective modal mass.
  * @customfunction PARTICIPATION
