@@ -5,3 +5,4 @@ No git writes or publication will be performed; the launcher records the changes
 The merged implementation exists. Inspection found weak XML/resource validation; next I will add failing regression tests, then tighten checks and run the gate. Official Microsoft documentation is absent in this offline checkout.
 The new regression tests failed on the merged code as expected: malformed XML and duplicate parameter descriptions were accepted. The metadata parser and manifest validator now reject these, and numeric result types are explicit. The full gate is running.
 Focused tests pass (7 tests, under two seconds). ESLint found one optional-string interpolation in a new test; corrected it. Missing wasm now fails the build, as required by the owner override of SKIPPED behavior.
+TypeScript and ESLint now pass. Added build coverage for repository-relative output paths, copied resources and the required failure when wasm is absent; the gate remains active in Rust tests.

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -112,4 +112,32 @@ await test("metadata rejects duplicate parameter descriptions and omits reserved
     functions: { id: string }[];
   };
   assert.ok(!json.functions.some((f) => f.id === "FREE"));
+});
+
+await test("build preserves layout, copies assets and fails when the wasm module is absent", () => {
+  const root = scratch(),
+    out = join(root, "dist");
+  cpSync(join(repo, "excel/tsconfig.json"), join(root, "excel/tsconfig.json"));
+  cpSync(join(repo, "wasm/js"), join(root, "wasm/js"), { recursive: true });
+  const missing = run(root, "build", out);
+  assert.ok(!missing.ok, missing.out);
+  assert.match(missing.out, /required module .*wasm is not built/);
+  mkdirSync(join(root, "target/wasm"), { recursive: true });
+  // The build copies opaque bytes; executing wasm is covered by the replay tests.
+  const module = "ricemath_dynamics_wasm.wasm";
+  cpSync(join(repo, "wasm/js/dynamics.js"), join(root, "target/wasm", module));
+  const built = run(root, "build", out);
+  assert.ok(built.ok, built.out);
+  for (const file of [
+    "excel/src/register.js",
+    "excel/src/functions.js",
+    "excel/src/engine.js",
+    "wasm/js/dynamics.js",
+    "excel/src/functions.html",
+    "excel/generated/functions.json",
+    "excel/manifest.xml",
+    `excel/src/${module}`,
+  ])
+    assert.ok(readFileSync(join(out, file)).length);
+  assert.match(readFileSync(join(out, "excel/src/register.js"), "utf8"), /from "\.\/engine\.js"/);
 });
