@@ -37,7 +37,7 @@ NO_RELEASE = ("functions.md", "under-construction.md")
 
 
 def norm(name: str) -> str:
-    """Compare names without case and without underscores."""
+    """Compare names without case, underscores or the C export prefix."""
     return name.removeprefix("rm_dynamics_").replace("_", "").lower()
 
 
@@ -159,7 +159,9 @@ def self_test() -> int:
     other = page.replace("### two_fn", "### other")
     cases = {
         "good": (funcs_md, page + tail, None),
-        "C export names": (funcs_md, page.replace("OneFn", "rm_dynamics_one_fn").replace("### two_fn", "### rm_dynamics_two_fn") + tail, None),
+        "C export names": (
+            funcs_md, page.replace("OneFn", "rm_dynamics_one_fn").replace(
+                "### two_fn", "### rm_dynamics_two_fn") + tail, None),
         "missing function section": (funcs_md, other + tail, "two_fn"),
         "not in this language": (funcs_md, other + "Not in this language: TwoFn\n" + tail, None),
         "changed plain words": (funcs_md, (page + tail).replace("Says two_fn.", "X."), "differs"),

@@ -149,6 +149,8 @@ invalid_input: omega
 All examples below are C99 statements for the body of `main` in the quick start.
 Keep its two include lines and its final `return 0;`.
 Each example declares its own data. Use one example at a time.
+The ground-motion examples use four illustrative samples, spaced 0.02 s apart.
+Supply the complete measured record for your calculation.
 Values use SI units: metre (m), second (s), kilogram (kg), and newton (N).
 You can use another consistent unit system.
 A load per unit mass has acceleration units. Use `p = -ag` for ground motion.
