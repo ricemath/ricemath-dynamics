@@ -171,10 +171,9 @@ Pass C<-ag> as C<p> to load functions. Peaks are at sample times only.
 
 =head2 free_response
 
-C<free_response(sys, u0, v0, t)>. Find motion after an initial displacement and speed, with no load.
-
-C<u0> and C<v0> are finite. C<t> is finite and nonnegative. Returns a hash reference with C<u>, C<v> and C<a>. Throws
-C<InvalidInput> for an invalid input or a nonfinite computed state.
+C<free_response(sys, u0, v0, t)>. Find motion after an initial displacement and speed, with no load. C<u0> and C<v0> are
+finite. C<t> is finite and nonnegative. Returns a hash reference with C<u>, C<v> and C<a>. Throws C<InvalidInput> for an
+invalid input or a nonfinite computed state.
 
     my $r = free_response( $sys, 1, 0, 0.1 );
 
@@ -184,10 +183,9 @@ See L</free_response> for the call, limits, result, errors and example. Use this
 
 =head2 central_difference
 
-C<central_difference(sys, dt, p, init, out)>. Calculate an explicit time history.
-
-C<p> is nonempty and finite. C<init> has two values. C<out> needs C<3*@$p> values. Returns C<undef>. Throws
-C<InvalidInput> for invalid inputs or short arrays. Throws C<Unstable> when C<omega*dt> is 2 or more.
+C<central_difference(sys, dt, p, init, out)>. Calculate an explicit time history. C<p> is nonempty and finite. C<init>
+has two values. C<out> needs C<3*@$p> values. Returns C<undef>. Throws C<InvalidInput> for invalid inputs or short
+arrays. Throws C<Unstable> when C<omega*dt> is 2 or more.
 
     my @out = (0) x 9; central_difference( $sys, 0.1, [0, 1, 0], [0, 0], \@out );
 
@@ -198,10 +196,9 @@ See L</central_difference> for the call, limits, result, errors and example. Use
 =head2 rayleigh_coefficients
 
 C<rayleigh_coefficients(omega_i, omega_j, zeta_i, zeta_j)>. Fit mass and stiffness damping coefficients at two
-frequencies.
-
-C<omega_i> and C<omega_j> must be positive and distinct. Both damping ratios are nonnegative. Returns a hash reference
-with C<a0> (1/time) and C<a1> (time). Coefficients can be negative. Throws C<InvalidInput> for invalid inputs.
+frequencies. C<omega_i> and C<omega_j> must be positive and distinct. Both damping ratios are nonnegative. Returns a
+hash reference with C<a0> (1/time) and C<a1> (time). Coefficients can be negative. Throws C<InvalidInput> for invalid
+inputs.
 
     my $r = rayleigh_coefficients( 2, 4, 0.05, 0.05 );
 
@@ -211,10 +208,9 @@ See L</rayleigh_coefficients> for the call, limits, result, errors and example. 
 
 =head2 rayleigh_ratio
 
-C<rayleigh_ratio(a0, a1, omega)>. Calculate the damping ratio at one frequency.
-
-C<a0> and C<a1> are finite coefficients in 1/time and time. C<omega> is positive. Returns the number C<a0/(2*omega) +
-a1*omega/2>. Throws C<InvalidInput> for invalid inputs.
+C<rayleigh_ratio(a0, a1, omega)>. Calculate the damping ratio at one frequency. C<a0> and C<a1> are finite coefficients
+in 1/time and time. C<omega> is positive. Returns the number C<a0/(2*omega) + a1*omega/2>. Throws C<InvalidInput> for
+invalid inputs.
 
     my $zeta = rayleigh_ratio( 0.5, 0.01, 2 );
 
@@ -224,10 +220,9 @@ See L</rayleigh_ratio> for the call, limits, result, errors and example. Use thi
 
 =head2 zeta_from_decay
 
-C<zeta_from_decay(u_first, u_last, cycles)>. Estimate damping from two positive free-decay peaks.
-
-C<u_first> and C<u_last> are positive in the same unit. C<u_last> must not exceed C<u_first>. C<cycles> is an integer
-from 1 through 4294967295. Returns a damping ratio number. Throws C<InvalidInput> for invalid peaks or zero cycles.
+C<zeta_from_decay(u_first, u_last, cycles)>. Estimate damping from two positive free-decay peaks. C<u_first> and
+C<u_last> are positive in the same unit. C<u_last> must not exceed C<u_first>. C<cycles> is an integer from 1 through
+4294967295. Returns a damping ratio number. Throws C<InvalidInput> for invalid peaks or zero cycles.
 
     my $zeta = zeta_from_decay( 1, 0.5, 2 );
 
@@ -237,10 +232,9 @@ See L</zeta_from_decay> for the call, limits, result, errors and example. Use th
 
 =head2 zeta_from_half_power
 
-C<zeta_from_half_power(f1, f2)>. Estimate damping from the two half-power frequencies.
-
-C<f1> and C<f2> are positive in the same frequency unit. C<f2> must exceed C<f1>. Returns a damping ratio number from
-the exact half-power relation. Throws C<InvalidInput> for invalid frequencies.
+C<zeta_from_half_power(f1, f2)>. Estimate damping from the two half-power frequencies. C<f1> and C<f2> are positive in
+the same frequency unit. C<f2> must exceed C<f1>. Returns a damping ratio number from the exact half-power relation.
+Throws C<InvalidInput> for invalid frequencies.
 
     my $zeta = zeta_from_half_power( 9.5, 10.5 );
 
@@ -250,10 +244,9 @@ See L</zeta_from_half_power> for the call, limits, result, errors and example. U
 
 =head2 rayleigh_damping_matrix
 
-C<rayleigh_damping_matrix(a0, a1, m, k, n, c)>. Form the damping matrix C<C = a0*M + a1*K>.
-
-C<a0> and C<a1> are finite. C<m> and C<k> have C<n*n> finite entries. C<c> needs C<n*n> slots. Writes damping in
-mass/time and returns C<undef>. Throws C<InvalidInput> for invalid order, nonfinite inputs or short arrays.
+C<rayleigh_damping_matrix(a0, a1, m, k, n, c)>. Form the damping matrix C<C = a0*M + a1*K>. C<a0> and C<a1> are finite.
+C<m> and C<k> have C<n*n> finite entries. C<c> needs C<n*n> slots. Writes damping in mass/time and returns C<undef>.
+Throws C<InvalidInput> for invalid order, nonfinite inputs or short arrays.
 
     my @c = (0); rayleigh_damping_matrix( 0.5, 0.01, [1], [4], 1, \@c );
 
@@ -263,11 +256,10 @@ See L</rayleigh_damping_matrix> for the call, limits, result, errors and example
 
 =head2 modal_damping_matrix
 
-C<modal_damping_matrix(m, phi, omega2, zeta, n, work, c)>. Form a damping matrix from mass- normalized modes.
-
-C<m> and C<phi> have C<n*n> finite entries. C<omega2> has C<n> positive entries. C<zeta> has C<n> nonnegative ratios.
-C<work> and C<c> need C<n*n> slots each. Writes damping in mass/time and returns C<undef>. Throws C<InvalidInput> for
-invalid order, entries or lengths.
+C<modal_damping_matrix(m, phi, omega2, zeta, n, work, c)>. Form a damping matrix from mass-normalized modes. C<m> and
+C<phi> have C<n*n> finite entries. C<omega2> has C<n> positive entries. C<zeta> has C<n> nonnegative ratios. C<work> and
+C<c> need C<n*n> slots each. Writes damping in mass/time and returns C<undef>. Throws C<InvalidInput> for invalid order,
+entries or lengths.
 
     my @work = (0); my @c = (0); modal_damping_matrix( [4], [0.5], [9], [0.05], 1, \@work, \@c );
 
@@ -277,11 +269,10 @@ See L</modal_damping_matrix> for the call, limits, result, errors and example. U
 
 =head2 modal_damping_ratios
 
-C<modal_damping_ratios(c, phi, omega2, n, zeta)>. Read modal damping ratios from a damping matrix.
-
-C<c> and mass-normalized C<phi> have C<n*n> finite entries. C<omega2> has C<n> positive entries. C<zeta> needs C<n>
-slots. Writes C<phi_j^T C phi_j / (2*sqrt(omega2_j))> and returns C<undef>. Throws C<InvalidInput> for invalid order,
-entries or lengths.
+C<modal_damping_ratios(c, phi, omega2, n, zeta)>. Read modal damping ratios from a damping matrix. C<c> and
+mass-normalized C<phi> have C<n*n> finite entries. C<omega2> has C<n> positive entries. C<zeta> needs C<n> slots. Writes
+C<phi_j^T C phi_j / (2*sqrt(omega2_j))> and returns C<undef>. Throws C<InvalidInput> for invalid order, entries or
+lengths.
 
     my @zeta = (0); modal_damping_ratios( [1.2], [0.5], [9], 1, \@zeta );
 
@@ -291,11 +282,9 @@ See L</modal_damping_ratios> for the call, limits, result, errors and example. U
 
 =head2 harmonic_response
 
-C<harmonic_response(zeta, r)>. Calculate steady response factors for a harmonic force.
-
-C<zeta> and scalar frequency ratio C<r> are nonnegative. Returns a hash reference with C<rd>, C<phase>, C<rv>, C<ra> and
-C<tr>. Phase lag is in radians from 0 to pi. Throws C<InvalidInput> for invalid inputs, undamped resonance at C<r=1>, or
-nonfinite factors.
+C<harmonic_response(zeta, r)>. Calculate steady response factors for a harmonic force. C<zeta> and scalar frequency
+ratio C<r> are nonnegative. Returns a hash reference with C<rd>, C<phase>, C<rv>, C<ra> and C<tr>. Phase lag is in
+radians from 0 to pi. Throws C<InvalidInput> for invalid inputs, undamped resonance at C<r=1>, or nonfinite factors.
 
     my $r = harmonic_response( 0.05, 1 );
 
@@ -305,10 +294,9 @@ See L</harmonic_response> for the call, limits, result, errors and example. Use 
 
 =head2 resonance_peak
 
-C<resonance_peak(zeta)>. Find the largest harmonic displacement factor.
-
-C<zeta> is positive. Returns a hash reference with C<r_peak> and C<rd_peak>. At or above C<1/sqrt(2)> damping, these are
-0 and 1. Throws C<InvalidInput> for invalid damping.
+C<resonance_peak(zeta)>. Find the largest harmonic displacement factor. C<zeta> is positive. Returns a hash reference
+with C<r_peak> and C<rd_peak>. At or above C<1/sqrt(2)> damping, these are 0 and 1. Throws C<InvalidInput> for invalid
+damping.
 
     my $r = resonance_peak( 0.05 );
 
@@ -318,10 +306,9 @@ See L</resonance_peak> for the call, limits, result, errors and example. Use thi
 
 =head2 modes_work_len
 
-C<modes_work_len(n)>. Get the work array length for the mode solver.
-
-C<n> is a nonnegative C<size_t> integer. Returns the integer C<3*n*n>. This helper has no core error return. Use a
-positive order whose work length fits C<size_t>; C<modes> rejects invalid orders and overflow.
+C<modes_work_len(n)>. Get the work array length for the mode solver. C<n> is a nonnegative C<size_t> integer. Returns
+the integer C<3*n*n>. This helper has no core error return. Use a positive order whose work length fits C<size_t>;
+C<modes> rejects invalid orders and overflow.
 
     my @work = (0) x modes_work_len(2);
 
@@ -331,11 +318,10 @@ See L</modes_work_len> for the call, limits, result, errors and example. Use thi
 
 =head2 modes
 
-C<modes(k, m, n, omega2, phi, work)>. Find natural frequencies and mass-normalized mode shapes.
-
-C<k> and C<m> have C<n*n> finite symmetric entries. C<m> must be positive definite. C<omega2> needs C<n> slots, C<phi>
-needs C<n*n>, and C<work> needs C<modes_work_len(n)>. Writes ascending squared frequencies and mode shapes; returns
-C<undef>. Throws C<InvalidInput>, C<NotPositiveDefinite> for mass pivots, or C<NotConverged> after 30 sweeps.
+C<modes(k, m, n, omega2, phi, work)>. Find natural frequencies and mass-normalized mode shapes. C<k> and C<m> have
+C<n*n> finite symmetric entries. C<m> must be positive definite. C<omega2> needs C<n> slots, C<phi> needs C<n*n>, and
+C<work> needs C<modes_work_len(n)>. Writes ascending squared frequencies and mode shapes; returns C<undef>. Throws
+C<InvalidInput>, C<NotPositiveDefinite> for mass pivots, or C<NotConverged> after 30 sweeps.
 
     my @w = (0); my @phi = (0); my @work = (0) x 3; modes( [4], [1], 1, \@w, \@phi, \@work );
 
@@ -343,11 +329,7 @@ C<undef>. Throws C<InvalidInput>, C<NotPositiveDefinite> for mass pivots, or C<N
 
 See L</modes> for the call, limits, result, errors and example. Use this name for f32.
 
-=head2 newmark
-
-C<newmark(sys, gamma, beta, dt, p, init, out)>. Calculate a linear Newmark-beta time history.
-
-C<gamma> and C<beta> are positive. Use 0.5 and 0.25 for average acceleration, or 0.5 and 1/6 for linear acceleration.
+=head2 newmark C<newmark(sys, gamma, beta, dt, p, init, out)>. Calculate a linear Newmark-beta time history. C<gamma> and C<beta> are positive. Use 0.5 and 0.25 for average acceleration, or 0.5 and 1/6 for linear acceleration.
 C<p> is nonempty and finite; C<init> has two values. C<out> needs C<3*@$p> values. Returns C<undef>. Throws
 C<InvalidInput> for invalid parameters, loads, initial values or lengths.
 
@@ -360,11 +342,9 @@ See L</newmark> for the call, limits, result, errors and example. Use this name 
 =head2 newmark_bilinear
 
 C<newmark_bilinear(sys, yield_force, hardening, dt, p, out)>. Calculate response of a yielding bilinear spring from
-rest.
-
-C<yield_force> is positive force per mass. C<hardening> is in [0,1]. C<p> is nonempty and finite. C<out> needs C<4*@$p>
-slots for C<[u,v,a,fs]>, where C<fs> is spring force per mass. Returns C<undef>. Throws C<InvalidInput> for invalid
-inputs or short output.
+rest. C<yield_force> is positive force per mass. C<hardening> is in [0,1]. C<p> is nonempty and finite. C<out> needs
+C<4*@$p> slots for C<[u,v,a,fs]>, where C<fs> is spring force per mass. Returns C<undef>. Throws C<InvalidInput> for
+invalid inputs or short output.
 
     my @out = (0) x 12; newmark_bilinear( $sys, 0.1, 0.05, 0.01, [0, 1, 0], \@out );
 
@@ -374,10 +354,9 @@ See L</newmark_bilinear> for the call, limits, result, errors and example. Use t
 
 =head2 newmark_mdof_work_len
 
-C<newmark_mdof_work_len(n)>. Get the work length for a many-mass Newmark calculation.
-
-C<n> is a nonnegative C<size_t> integer. Returns the integer C<2*n*n+2*n>, or C<size_t> maximum on overflow. This helper
-has no core error return. C<newmark_mdof> requires positive C<n> with a result below that maximum.
+C<newmark_mdof_work_len(n)>. Get the work length for a many-mass Newmark calculation. C<n> is a nonnegative C<size_t>
+integer. Returns the integer C<2*n*n+2*n>, or C<size_t> maximum on overflow. This helper has no core error return.
+C<newmark_mdof> requires positive C<n> with a result below that maximum.
 
     my @work = (0) x newmark_mdof_work_len(2);
 
@@ -388,7 +367,6 @@ See L</newmark_mdof_work_len> for the call, limits, result, errors and example. 
 =head2 newmark_mdof
 
 C<newmark_mdof(matrices, n, dt, p, init, work, out)>. Calculate average-acceleration response of a many-mass system.
-
 C<matrices> is C<{m=E<gt>[...],c=E<gt>[...],k=E<gt>[...]}> with C<n*n> finite symmetric entries each. C<p> is nonempty,
 finite force with complete rows of C<n> values. C<init> is C<[\@u0,\@v0]> with C<n> finite entries each. C<work> needs
 C<newmark_mdof_work_len(n)> slots; C<out> needs C<3*@$p>. Writes blocks of C<n> displacements, speeds and accelerations
@@ -404,10 +382,9 @@ See L</newmark_mdof> for the call, limits, result, errors and example. Use this 
 
 =head2 piecewise_exact
 
-C<piecewise_exact(sys, dt, p, init, out)>. Calculate response to a load that is linear between samples.
-
-C<p> is nonempty and finite. C<init> has two values. C<out> needs C<3*@$p> slots for the history. Returns C<undef>.
-Throws C<InvalidInput> for invalid step, load, initial values or short arrays.
+C<piecewise_exact(sys, dt, p, init, out)>. Calculate response to a load that is linear between samples. C<p> is nonempty
+and finite. C<init> has two values. C<out> needs C<3*@$p> slots for the history. Returns C<undef>. Throws
+C<InvalidInput> for invalid step, load, initial values or short arrays.
 
     my @out = (0) x 9; piecewise_exact( $sys, 0.1, [0, 1, 0], [0, 0], \@out );
 
@@ -417,10 +394,9 @@ See L</piecewise_exact> for the call, limits, result, errors and example. Use th
 
 =head2 piecewise_peak
 
-C<piecewise_peak(sys, dt, p)>. Find the largest sampled absolute displacement from rest.
-
-C<p> is nonempty and finite, with a linear load between samples. Returns a nonnegative displacement number. Throws
-C<InvalidInput> for invalid step or record.
+C<piecewise_peak(sys, dt, p)>. Find the largest sampled absolute displacement from rest. C<p> is nonempty and finite,
+with a linear load between samples. Returns a nonnegative displacement number. Throws C<InvalidInput> for invalid step
+or record.
 
     my $peak = piecewise_peak( $sys, 0.1, [0, 1, 0] );
 
@@ -430,11 +406,9 @@ See L</piecewise_peak> for the call, limits, result, errors and example. Use thi
 
 =head2 energy_history
 
-C<energy_history(sys, dt, ag, out)>. Calculate energy per unit mass under ground motion, from rest.
-
-C<ag> is nonempty and finite. C<out> needs C<4*@$ag> slots for C<[EK,ED,ES,EI]>: kinetic, damping, strain and input
-energy. Energy units are length squared/time squared. Returns C<undef>. Throws C<InvalidInput> for invalid step, record
-or short output.
+C<energy_history(sys, dt, ag, out)>. Calculate energy per unit mass under ground motion, from rest. C<ag> is nonempty
+and finite. C<out> needs C<4*@$ag> slots for C<[EK,ED,ES,EI]>: kinetic, damping, strain and input energy. Energy units
+are length squared/time squared. Returns C<undef>. Throws C<InvalidInput> for invalid step, record or short output.
 
     my @out = (0) x 12; energy_history( $sys, 0.1, [0, 1, 0], \@out );
 
@@ -444,11 +418,10 @@ See L</energy_history> for the call, limits, result, errors and example. Use thi
 
 =head2 input_energy_spectrum
 
-C<input_energy_spectrum(ag, dt, zeta, periods, out)>. Find peak input energy for each natural period.
-
-C<ag> is nonempty and finite. C<zeta> is nonnegative. C<periods> is nonempty with positive finite times. C<out> needs
-C<2*@$periods> slots for C<[max_EI,sqrt(2*max_EI)]>: energy per mass and equivalent velocity. Returns C<undef>. Throws
-C<InvalidInput> for invalid inputs, a period that overflows frequency, or short output.
+C<input_energy_spectrum(ag, dt, zeta, periods, out)>. Find peak input energy for each natural period. C<ag> is nonempty
+and finite. C<zeta> is nonnegative. C<periods> is nonempty with positive finite times. C<out> needs C<2*@$periods> slots
+for C<[max_EI,sqrt(2*max_EI)]>: energy per mass and equivalent velocity. Returns C<undef>. Throws C<InvalidInput> for
+invalid inputs, a period that overflows frequency, or short output.
 
     my @out = (0) x 2; input_energy_spectrum( [0, 1, 0], 0.1, 0.05, [1], \@out );
 
@@ -458,11 +431,9 @@ See L</input_energy_spectrum> for the call, limits, result, errors and example. 
 
 =head2 participation
 
-C<participation(m, n, phi, iota)>. Find the participation factor and effective mass of one mode.
-
-C<m> has C<n*n> finite entries. C<phi> and C<iota> have C<n> finite values each. The modal mass C<phi^T M phi> must be
-positive. Returns a hash reference with C<gamma> and C<effective_mass>. Throws C<InvalidInput> for invalid order,
-entries, lengths or modal mass.
+C<participation(m, n, phi, iota)>. Find the participation factor and effective mass of one mode. C<m> has C<n*n> finite
+entries. C<phi> and C<iota> have C<n> finite values each. The modal mass C<phi^T M phi> must be positive. Returns a hash
+reference with C<gamma> and C<effective_mass>. Throws C<InvalidInput> for invalid order, entries, lengths or modal mass.
 
     my $r = participation( [1, 0, 0, 1], 2, [1, 0], [1, 1] );
 
@@ -472,10 +443,9 @@ See L</participation> for the call, limits, result, errors and example. Use this
 
 =head2 srss
 
-C<srss(r)>. Combine modal peaks by the square root of their squared sum.
-
-C<r> is a nonempty array of finite peaks in one response unit. Signed values are accepted. Returns a nonnegative number
-in that unit. Scaling protects the intermediate squares. Throws C<InvalidInput> for empty or nonfinite input.
+C<srss(r)>. Combine modal peaks by the square root of their squared sum. C<r> is a nonempty array of finite peaks in one
+response unit. Signed values are accepted. Returns a nonnegative number in that unit. Scaling protects the intermediate
+squares. Throws C<InvalidInput> for empty or nonfinite input.
 
     my $peak = srss( [3, 4] );
 
@@ -485,10 +455,9 @@ See L</srss> for the call, limits, result, errors and example. Use this name for
 
 =head2 cqc_correlation
 
-C<cqc_correlation(beta, zeta)>. Calculate the equal-damping correlation of two modes.
-
-C<beta> is a positive frequency ratio. C<zeta> is positive damping. Returns a correlation number from 0 to 1. It is 1
-for equal frequencies. Throws C<InvalidInput> for invalid inputs.
+C<cqc_correlation(beta, zeta)>. Calculate the equal-damping correlation of two modes. C<beta> is a positive frequency
+ratio. C<zeta> is positive damping. Returns a correlation number from 0 to 1. It is 1 for equal frequencies. Throws
+C<InvalidInput> for invalid inputs.
 
     my $rho = cqc_correlation( 1.1, 0.05 );
 
@@ -498,11 +467,9 @@ See L</cqc_correlation> for the call, limits, result, errors and example. Use th
 
 =head2 cqc
 
-C<cqc(r, omega, zeta)>. Combine modal peaks with correlations between modes.
-
-C<r> is nonempty and finite. C<omega> has the same length and positive finite frequencies in matching mode order.
-C<zeta> is positive. Returns a nonnegative peak number in the unit of C<r>. Throws C<InvalidInput> for invalid entries,
-damping or lengths.
+C<cqc(r, omega, zeta)>. Combine modal peaks with correlations between modes. C<r> is nonempty and finite. C<omega> has
+the same length and positive finite frequencies in matching mode order. C<zeta> is positive. Returns a nonnegative peak
+number in the unit of C<r>. Throws C<InvalidInput> for invalid entries, damping or lengths.
 
     my $peak = cqc( [3, 4], [10, 10.5], 0.05 );
 
@@ -513,11 +480,9 @@ See L</cqc> for the call, limits, result, errors and example. Use this name for 
 =head2 modal_time_history
 
 C<modal_time_history(basis, zeta, ag, dt, dof, work, out)>. Calculate relative displacement at one degree of freedom
-from modes.
-
-C<basis> follows the modal basis rules above. C<zeta> is nonnegative. C<ag> is nonempty and finite. The integer C<dof>
-is zero-based and less than C<n>. C<work> needs C<3*@$ag> slots; C<out> needs C<@$ag> displacements. Returns C<undef>.
-Throws C<InvalidInput> for invalid inputs or short arrays.
+from modes. C<basis> follows the modal basis rules above. C<zeta> is nonnegative. C<ag> is nonempty and finite. The
+integer C<dof> is zero-based and less than C<n>. C<work> needs C<3*@$ag> slots; C<out> needs C<@$ag> displacements.
+Returns C<undef>. Throws C<InvalidInput> for invalid inputs or short arrays.
 
     my $basis = {n=>1,omega2=>[4],phi=>[1],gamma=>[1]}; my @work = (0) x 9; my @out = (0) x 3;
     modal_time_history( $basis, 0.05, [0,1,0], 0.1, 0, \@work, \@out );
@@ -529,7 +494,6 @@ See L</modal_time_history> for the call, limits, result, errors and example. Use
 =head2 modal_force_frf
 
 C<modal_force_frf(omega2, phi, n, zeta, force, w, out)>. Calculate complex displacement amplitudes for a harmonic force.
-
 C<omega2> has C<n> positive entries. Mass-normalized C<phi> has C<n*n> finite entries. C<force> has C<n> finite force
 values. C<zeta> and circular forcing frequency C<w> are nonnegative. C<out> needs C<2*n> slots for real/imaginary
 displacement pairs with C<exp(i*w*t)>. Returns C<undef>. Throws C<InvalidInput> for invalid inputs, short arrays or
@@ -541,11 +505,7 @@ undamped resonance.
 
 See L</modal_force_frf> for the call, limits, result, errors and example. Use this name for f32.
 
-=head2 modal_ground_frf
-
-C<modal_ground_frf(basis, zeta, w, out)>. Calculate relative displacement per harmonic ground acceleration.
-
-C<basis> follows the modal basis rules above. C<zeta> and circular forcing frequency C<w> are nonnegative. C<out> needs
+=head2 modal_ground_frf C<modal_ground_frf(basis, zeta, w, out)>. Calculate relative displacement per harmonic ground acceleration. C<basis> follows the modal basis rules above. C<zeta> and circular forcing frequency C<w> are nonnegative. C<out> needs
 C<2*n> slots for real/imaginary pairs, in time squared, with C<exp(i*w*t)>. Returns C<undef>. Throws C<InvalidInput> for
 invalid inputs, short arrays or undamped resonance.
 
@@ -556,11 +516,7 @@ invalid inputs, short arrays or undamped resonance.
 
 See L</modal_ground_frf> for the call, limits, result, errors and example. Use this name for f32.
 
-=head2 step_response
-
-C<step_response(sys, t)>. Calculate response from rest to a sudden constant load.
-
-C<t> is finite and nonnegative. Returns a hash reference with C<u> and C<v> per unit static deflection. Multiply both by
+=head2 step_response C<step_response(sys, t)>. Calculate response from rest to a sudden constant load. C<t> is finite and nonnegative. Returns a hash reference with C<u> and C<v> per unit static deflection. Multiply both by
 load divided by stiffness for physical motion. Throws C<InvalidInput> for invalid inputs or nonfinite internal states.
 
     my $r = step_response( $sys, 1 );
@@ -571,11 +527,10 @@ See L</step_response> for the call, limits, result, errors and example. Use this
 
 =head2 rectangular_pulse_response
 
-C<rectangular_pulse_response(sys, td, t)>. Calculate response from rest to a constant pulse.
-
-C<t> is finite and nonnegative. C<td> is a positive finite duration. Returns a hash reference with C<u> and C<v> per
-unit static deflection. Multiply both by load divided by stiffness for physical motion. Throws C<InvalidInput> for
-invalid inputs or nonfinite internal states.
+C<rectangular_pulse_response(sys, td, t)>. Calculate response from rest to a constant pulse. C<t> is finite and
+nonnegative. C<td> is a positive finite duration. Returns a hash reference with C<u> and C<v> per unit static
+deflection. Multiply both by load divided by stiffness for physical motion. Throws C<InvalidInput> for invalid inputs or
+nonfinite internal states.
 
     my $r = rectangular_pulse_response( $sys, 1, 2 );
 
@@ -585,11 +540,10 @@ See L</rectangular_pulse_response> for the call, limits, result, errors and exam
 
 =head2 ramp_step_response
 
-C<ramp_step_response(sys, tr, t)>. Calculate response from rest to a load that rises and then stays.
-
-C<t> is finite and nonnegative. C<tr> is a positive finite duration. Returns a hash reference with C<u> and C<v> per
-unit static deflection. Multiply both by load divided by stiffness for physical motion. Throws C<InvalidInput> for
-invalid inputs or nonfinite internal states.
+C<ramp_step_response(sys, tr, t)>. Calculate response from rest to a load that rises and then stays. C<t> is finite and
+nonnegative. C<tr> is a positive finite duration. Returns a hash reference with C<u> and C<v> per unit static
+deflection. Multiply both by load divided by stiffness for physical motion. Throws C<InvalidInput> for invalid inputs or
+nonfinite internal states.
 
     my $r = ramp_step_response( $sys, 1, 2 );
 
@@ -599,11 +553,10 @@ See L</ramp_step_response> for the call, limits, result, errors and example. Use
 
 =head2 half_sine_pulse_response
 
-C<half_sine_pulse_response(sys, td, t)>. Calculate response from rest to one half-sine pulse.
-
-C<t> is finite and nonnegative. C<td> is a positive finite duration. Returns a hash reference with C<u> and C<v> per
-unit static deflection. Multiply both by load divided by stiffness for physical motion. Throws C<InvalidInput> for
-invalid inputs or nonfinite internal states.
+C<half_sine_pulse_response(sys, td, t)>. Calculate response from rest to one half-sine pulse. C<t> is finite and
+nonnegative. C<td> is a positive finite duration. Returns a hash reference with C<u> and C<v> per unit static
+deflection. Multiply both by load divided by stiffness for physical motion. Throws C<InvalidInput> for invalid inputs or
+nonfinite internal states.
 
     my $r = half_sine_pulse_response( $sys, 1, 2 );
 
@@ -613,11 +566,10 @@ See L</half_sine_pulse_response> for the call, limits, result, errors and exampl
 
 =head2 triangular_pulse_response
 
-C<triangular_pulse_response(sys, td, t)>. Calculate response from rest to a symmetric triangular pulse.
-
-C<t> is finite and nonnegative. C<td> is a positive finite duration. Returns a hash reference with C<u> and C<v> per
-unit static deflection. Multiply both by load divided by stiffness for physical motion. Throws C<InvalidInput> for
-invalid inputs or nonfinite internal states.
+C<triangular_pulse_response(sys, td, t)>. Calculate response from rest to a symmetric triangular pulse. C<t> is finite
+and nonnegative. C<td> is a positive finite duration. Returns a hash reference with C<u> and C<v> per unit static
+deflection. Multiply both by load divided by stiffness for physical motion. Throws C<InvalidInput> for invalid inputs or
+nonfinite internal states.
 
     my $r = triangular_pulse_response( $sys, 1, 2 );
 
@@ -627,9 +579,8 @@ See L</triangular_pulse_response> for the call, limits, result, errors and examp
 
 =head2 response_spectrum
 
-C<response_spectrum(ag, dt, zeta, periods, out)>. Calculate elastic displacement and pseudo response spectra.
-
-C<ag> is nonempty and finite. C<zeta> is nonnegative. C<periods> is nonempty with positive finite times. C<out> needs
+C<response_spectrum(ag, dt, zeta, periods, out)>. Calculate elastic displacement and pseudo response spectra. C<ag> is
+nonempty and finite. C<zeta> is nonnegative. C<periods> is nonempty with positive finite times. C<out> needs
 C<3*@$periods> slots for C<[SD,PSV,PSA]>: displacement, C<omega*SD> and C<omega*PSV>. Returns C<undef>. Throws
 C<InvalidInput> for invalid inputs, frequency overflow or short output.
 
@@ -642,11 +593,9 @@ See L</response_spectrum> for the call, limits, result, errors and example. Use 
 =head2 response_spectrum_total
 
 C<response_spectrum_total(ag, dt, zeta, periods, work, out)>. Calculate relative velocity and total acceleration
-spectra.
-
-C<ag> is nonempty and finite. C<zeta> is nonnegative. C<periods> is nonempty with positive finite times. C<work> needs
-C<3*@$ag> slots; C<out> needs C<2*@$periods> for C<[SV,SA]>. These are peak relative speed and total acceleration.
-Returns C<undef>. Throws C<InvalidInput> for invalid inputs, frequency overflow or short arrays.
+spectra. C<ag> is nonempty and finite. C<zeta> is nonnegative. C<periods> is nonempty with positive finite times.
+C<work> needs C<3*@$ag> slots; C<out> needs C<2*@$periods> for C<[SV,SA]>. These are peak relative speed and total
+acceleration. Returns C<undef>. Throws C<InvalidInput> for invalid inputs, frequency overflow or short arrays.
 
     my @work = (0) x 9; my @out = (0) x 2; response_spectrum_total( [0,1,0], 0.1, 0.05, [1], \@work,
     \@out );
@@ -658,7 +607,6 @@ See L</response_spectrum_total> for the call, limits, result, errors and example
 =head2 ductility_demand
 
 C<ductility_demand(sys, yield_force, hardening, dt, ag, work)>. Find peak displacement divided by yield displacement.
-
 C<yield_force> is positive force per mass. C<hardening> is in [0,1]. C<ag> is nonempty and finite. C<work> needs
 C<4*@$ag> slots. Returns a nonnegative ductility number from rest. Throws C<InvalidInput> for invalid inputs or short
 work.
@@ -672,7 +620,6 @@ See L</ductility_demand> for the call, limits, result, errors and example. Use t
 =head2 yield_strength_for_ductility
 
 C<yield_strength_for_ductility(sys, mu, hardening, dt, ag, work)>. Find yield force per mass for a target ductility.
-
 C<mu> is finite and at least 1. C<hardening> is in [0,1]. C<ag> is nonempty and finite. C<work> needs C<4*@$ag> slots.
 Returns a force-per-mass number using a grid search and bisection. Throws C<InvalidInput> for invalid inputs, or
 C<NotConverged> for zero response or no grid crossing.
@@ -685,11 +632,9 @@ See L</yield_strength_for_ductility> for the call, limits, result, errors and ex
 
 =head2 constant_ductility_spectrum
 
-C<constant_ductility_spectrum(ag, dt, zeta, mu, hardening, periods, work, out)>. Find a yield- strength spectrum for a
-target ductility.
-
-C<ag> is nonempty and finite. C<zeta> is nonnegative. C<mu> is at least 1. C<hardening> is in [0,1]. C<periods> is
-nonempty with positive finite times. C<work> needs C<4*@$ag> slots; C<out> needs C<3*@$periods> for
+C<constant_ductility_spectrum(ag, dt, zeta, mu, hardening, periods, work, out)>. Find a yield-strength spectrum for a
+target ductility. C<ag> is nonempty and finite. C<zeta> is nonnegative. C<mu> is at least 1. C<hardening> is in [0,1].
+C<periods> is nonempty with positive finite times. C<work> needs C<4*@$ag> slots; C<out> needs C<3*@$periods> for
 C<[fy,fy/omega**2,f0/fy]>. These are yield force per mass, yield displacement and elastic-force reduction factor.
 Returns C<undef>. Throws C<InvalidInput> for invalid inputs or short arrays, or C<NotConverged> as in
 C<yield_strength_for_ductility>.
