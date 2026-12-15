@@ -75,11 +75,27 @@ macro_rules! formulas {
 }
 
 formulas!(
-    ray2, cqc2, float64x2_t, f64, vdupq_n_f64, vaddq_f64, vsubq_f64, vmulq_f64, vdivq_f64,
+    ray2,
+    cqc2,
+    float64x2_t,
+    f64,
+    vdupq_n_f64,
+    vaddq_f64,
+    vsubq_f64,
+    vmulq_f64,
+    vdivq_f64,
     vsqrtq_f64
 );
 formulas!(
-    ray4, cqc4, float32x4_t, f32, vdupq_n_f32, vaddq_f32, vsubq_f32, vmulq_f32, vdivq_f32,
+    ray4,
+    cqc4,
+    float32x4_t,
+    f32,
+    vdupq_n_f32,
+    vaddq_f32,
+    vsubq_f32,
+    vmulq_f32,
+    vdivq_f32,
     vsqrtq_f32
 );
 
@@ -106,7 +122,23 @@ macro_rules! kernel {
     };
 }
 
-kernel!(rayleigh_f64, rayleigh_f64_neon, 2, ld, st, ray2, (a0, a1, w));
-kernel!(rayleigh_f32, rayleigh_f32_neon, 4, ld4, st4, ray4, (a0, a1, w));
+kernel!(
+    rayleigh_f64,
+    rayleigh_f64_neon,
+    2,
+    ld,
+    st,
+    ray2,
+    (a0, a1, w)
+);
+kernel!(
+    rayleigh_f32,
+    rayleigh_f32_neon,
+    4,
+    ld4,
+    st4,
+    ray4,
+    (a0, a1, w)
+);
 kernel!(cqc_f64, cqc_f64_neon, 2, ld, st, cqc2, (b, z));
 kernel!(cqc_f32, cqc_f32_neon, 4, ld4, st4, cqc4, (b, z));
