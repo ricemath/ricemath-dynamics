@@ -88,7 +88,91 @@ const BOUND: Readonly<Record<string, (a: readonly number[]) => Value>> = {
     const c = at(a, 2);
     return x.inputEnergySpectrum(at(a, 0), at(a, 1), rng(a, 3, vec(c)), rng(a, 3 + vec(c)));
   },
+  participation: (a) => {
+    const n = at(a, 0),
+      s = sq(n),
+      v = vec(n);
+    return x.participation(n, rng(a, 1, s), rng(a, 1 + s, v), rng(a, 1 + s + v, v));
+  },
+  srss: (a) => x.srss(rng(a, 0)),
+  cqc_correlation: (a) => x.cqcCorrelation(at(a, 0), at(a, 1)),
+  cqc: (a) => x.cqc(at(a, 0), rng(a, 2, vec(at(a, 1))), rng(a, 2 + vec(at(a, 1)))),
+  modal_time_history: (a) => {
+    const n = at(a, 2),
+      v = vec(n),
+      s = sq(n);
+    return x.modalTimeHistory(
+      at(a, 0),
+      at(a, 1),
+      n,
+      at(a, 3),
+      rng(a, 4, v),
+      rng(a, 4 + v, s),
+      rng(a, 4 + v + s, v),
+      rng(a, 4 + 2 * v + s),
+    );
+  },
+  modal_force_frf: (a) => modalFrf(a, x.modalForceFrf),
+  modal_ground_frf: (a) => modalFrf(a, x.modalGroundFrf),
+  step_response: (a) => x.stepResponse(at(a, 0), at(a, 1), at(a, 2)),
+  rectangular_pulse_response: (a) =>
+    x.rectangularPulseResponse(at(a, 0), at(a, 1), at(a, 2), at(a, 3)),
+  ramp_step_response: (a) => x.rampStepResponse(at(a, 0), at(a, 1), at(a, 2), at(a, 3)),
+  half_sine_pulse_response: (a) => x.halfSinePulseResponse(at(a, 0), at(a, 1), at(a, 2), at(a, 3)),
+  triangular_pulse_response: (a) =>
+    x.triangularPulseResponse(at(a, 0), at(a, 1), at(a, 2), at(a, 3)),
+  response_spectrum: (a) =>
+    x.responseSpectrum(at(a, 0), at(a, 1), rng(a, 3, vec(at(a, 2))), rng(a, 3 + vec(at(a, 2)))),
+  response_spectrum_total: (a) =>
+    x.responseSpectrumTotal(
+      at(a, 0),
+      at(a, 1),
+      rng(a, 3, vec(at(a, 2))),
+      rng(a, 3 + vec(at(a, 2))),
+    ),
+  ductility_demand: (a) =>
+    x.ductilityDemand(at(a, 0), at(a, 1), at(a, 2), at(a, 3), at(a, 4), rng(a, 5)),
+  yield_strength_for_ductility: (a) =>
+    x.yieldStrengthForDuctility(at(a, 0), at(a, 1), at(a, 2), at(a, 3), at(a, 4), rng(a, 5)),
+  constant_ductility_spectrum: (a) =>
+    x.constantDuctilitySpectrum(
+      at(a, 0),
+      at(a, 1),
+      at(a, 2),
+      at(a, 3),
+      rng(a, 5, vec(at(a, 4))),
+      rng(a, 5 + vec(at(a, 4))),
+    ),
 };
+
+function modalFrf(a: readonly number[], invoke: typeof x.modalForceFrf): number[][] {
+  const n = at(a, 2),
+    v = vec(n),
+    s = sq(n);
+  return invoke(at(a, 0), at(a, 1), n, rng(a, 3, v), rng(a, 3 + v, s), rng(a, 3 + v + s, v));
+}
+
+function requireBindings(names: readonly string[], bound: typeof BOUND): void {
+  for (const name of names) assert.ok(bound[name], `missing custom function for ${name}`);
+}
+
+await test("missing wrapper binding fails and names the member", () => {
+  assert.throws(() => requireBindings(["srss"], {}), /missing custom function for srss/u);
+});
+
+await test("every f64 wrapper member has exactly one custom function", async () => {
+  const names = await engineLoaded();
+  requireBindings(names, BOUND);
+  const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
+  const ids = [...source.matchAll(/@customfunction (\w+)/gu)].map((m) => m[1]);
+  for (const name of names) {
+    const id =
+      ({ free_response: "FREE", central_difference: "CENTRAL" } as Record<string, string>)[name] ??
+      name.toUpperCase();
+    assert.equal(ids.filter((v) => v === id).length, 1, name);
+  }
+  assert.equal(ids.length, names.length);
+});
 
 /** The Excel error that a C status gives (the mapping of `call`). */
 function excelError(status: number): string {
@@ -129,13 +213,12 @@ await test("every result line of a bound function replays with equal bits", asyn
   const tables = new Map<string, Awaited<ReturnType<typeof readTsv>>>();
   let replayed = 0;
   const seen = new Set<string>();
-  const unbound = new Map<string, number>();
+  requireBindings(names, BOUND);
   for (const line of await readResults(path)) {
     const name = names[line.fn] ?? `#${String(line.fn)}`;
     const bound = BOUND[name];
     if (bound === undefined) {
-      unbound.set(name, (unbound.get(name) ?? 0) + 1);
-      continue;
+      assert.fail(`missing custom function for ${name}`);
     }
     const [file = "", row = ""] = line.label.split(":");
     if (!tables.has(file) && file !== "work_len") {
@@ -157,9 +240,9 @@ await test("every result line of a bound function replays with equal bits", asyn
     seen.add(name);
     replayed += 1;
   }
-  console.log(`replayed ${String(replayed)} lines; not bound yet:`, Object.fromEntries(unbound));
+  console.log(`replayed ${String(replayed)} f64 lines`);
   assert.deepEqual([...seen].sort(), Object.keys(BOUND).sort(), "every binding must replay");
-  assert.equal(replayed, 2756, "bound f64 result line count");
+  assert.equal(replayed, 3743, "bound f64 result line count");
 });
 
 await test("integer arguments reject invalid values through the Excel error factory", async () => {

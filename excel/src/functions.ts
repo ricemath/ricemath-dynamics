@@ -386,8 +386,15 @@ export function inputEnergySpectrum(
  * @param iota Influence vector, n finite dimensionless values.
  * @returns One row: gamma (sqrt(mass) for normalized phi), effective mass (mass).
  */
-export function participation(n: number, m: number[][], phi: number[][], iota: number[][]): number[][] {
-  const r = call(() => engine().f64.participation(whole(n, "n"), m.flat(), phi.flat(), iota.flat()));
+export function participation(
+  n: number,
+  m: number[][],
+  phi: number[][],
+  iota: number[][],
+): number[][] {
+  const r = call(() =>
+    engine().f64.participation(whole(n, "n"), m.flat(), phi.flat(), iota.flat()),
+  );
   return [[r.gamma, r.mEff]];
 }
 
@@ -437,8 +444,30 @@ export function cqc(zeta: number, r: number[][], frequencies: number[][]): numbe
  * @param ag Ground acceleration in length/s2, nonempty finite range read row by row.
  * @returns A column of relative displacements in length units.
  */
-export function modalTimeHistory(zeta: number, dt: number, n: number, dof: number, omega2: number[][], phi: number[][], gamma: number[][], ag: number[][]): number[][] {
-  return column(call(() => engine().f64.modalTimeHistory(zeta, dt, whole(n, "n"), whole(dof, "dof"), omega2.flat(), phi.flat(), gamma.flat(), ag.flat())));
+export function modalTimeHistory(
+  zeta: number,
+  dt: number,
+  n: number,
+  dof: number,
+  omega2: number[][],
+  phi: number[][],
+  gamma: number[][],
+  ag: number[][],
+): number[][] {
+  return column(
+    call(() =>
+      engine().f64.modalTimeHistory(
+        zeta,
+        dt,
+        whole(n, "n"),
+        whole(dof, "dof"),
+        omega2.flat(),
+        phi.flat(),
+        gamma.flat(),
+        ag.flat(),
+      ),
+    ),
+  );
 }
 
 /**
@@ -452,8 +481,19 @@ export function modalTimeHistory(zeta: number, dt: number, n: number, dof: numbe
  * @param force Force vector in force units, n finite values.
  * @returns A column of real, imaginary displacement pairs in length units.
  */
-export function modalForceFrf(zeta: number, w: number, n: number, omega2: number[][], phi: number[][], force: number[][]): number[][] {
-  return column(call(() => engine().f64.modalForceFrf(zeta, w, whole(n, "n"), omega2.flat(), phi.flat(), force.flat())));
+export function modalForceFrf(
+  zeta: number,
+  w: number,
+  n: number,
+  omega2: number[][],
+  phi: number[][],
+  force: number[][],
+): number[][] {
+  return column(
+    call(() =>
+      engine().f64.modalForceFrf(zeta, w, whole(n, "n"), omega2.flat(), phi.flat(), force.flat()),
+    ),
+  );
 }
 
 /**
@@ -467,8 +507,19 @@ export function modalForceFrf(zeta: number, w: number, n: number, omega2: number
  * @param gamma Participation factors in sqrt(mass), n finite values.
  * @returns A column of real, imaginary relative displacement pairs in s2.
  */
-export function modalGroundFrf(zeta: number, w: number, n: number, omega2: number[][], phi: number[][], gamma: number[][]): number[][] {
-  return column(call(() => engine().f64.modalGroundFrf(zeta, w, whole(n, "n"), omega2.flat(), phi.flat(), gamma.flat())));
+export function modalGroundFrf(
+  zeta: number,
+  w: number,
+  n: number,
+  omega2: number[][],
+  phi: number[][],
+  gamma: number[][],
+): number[][] {
+  return column(
+    call(() =>
+      engine().f64.modalGroundFrf(zeta, w, whole(n, "n"), omega2.flat(), phi.flat(), gamma.flat()),
+    ),
+  );
 }
 
 /**
@@ -493,7 +544,12 @@ export function stepResponse(omega: number, zeta: number, t: number): number[][]
  * @param t Time in seconds, finite and 0 or more.
  * @returns One row: u (dimensionless), v (1/s), per unit static deflection.
  */
-export function rectangularPulseResponse(omega: number, zeta: number, td: number, t: number): number[][] {
+export function rectangularPulseResponse(
+  omega: number,
+  zeta: number,
+  td: number,
+  t: number,
+): number[][] {
   const r = call(() => engine().f64.rectangularPulseResponse(omega, zeta, td, t));
   return [[r.u, r.v]];
 }
@@ -521,7 +577,12 @@ export function rampStepResponse(omega: number, zeta: number, tr: number, t: num
  * @param t Time in seconds, finite and 0 or more.
  * @returns One row: u (dimensionless), v (1/s), per unit static deflection.
  */
-export function halfSinePulseResponse(omega: number, zeta: number, td: number, t: number): number[][] {
+export function halfSinePulseResponse(
+  omega: number,
+  zeta: number,
+  td: number,
+  t: number,
+): number[][] {
   const r = call(() => engine().f64.halfSinePulseResponse(omega, zeta, td, t));
   return [[r.u, r.v]];
 }
@@ -535,7 +596,12 @@ export function halfSinePulseResponse(omega: number, zeta: number, td: number, t
  * @param t Time in seconds, finite and 0 or more.
  * @returns One row: u (dimensionless), v (1/s), per unit static deflection.
  */
-export function triangularPulseResponse(omega: number, zeta: number, td: number, t: number): number[][] {
+export function triangularPulseResponse(
+  omega: number,
+  zeta: number,
+  td: number,
+  t: number,
+): number[][] {
   const r = call(() => engine().f64.triangularPulseResponse(omega, zeta, td, t));
   return [[r.u, r.v]];
 }
@@ -549,8 +615,17 @@ export function triangularPulseResponse(omega: number, zeta: number, td: number,
  * @param ag Ground acceleration in length/s2, nonempty finite range read row by row.
  * @returns A column of SD (length), PSV (length/s), PSA (length/s2) per period.
  */
-export function responseSpectrum(dt: number, zeta: number, periods: number[][], ag: number[][]): number[][] {
-  return column(call(() => engine().f64.responseSpectrum(dt, zeta, periods.flat().length, periods.flat(), ag.flat())));
+export function responseSpectrum(
+  dt: number,
+  zeta: number,
+  periods: number[][],
+  ag: number[][],
+): number[][] {
+  return column(
+    call(() =>
+      engine().f64.responseSpectrum(dt, zeta, periods.flat().length, periods.flat(), ag.flat()),
+    ),
+  );
 }
 
 /**
@@ -562,8 +637,23 @@ export function responseSpectrum(dt: number, zeta: number, periods: number[][], 
  * @param ag Ground acceleration in length/s2, nonempty finite range read row by row.
  * @returns A column of SV (length/s), SA (length/s2) per period.
  */
-export function responseSpectrumTotal(dt: number, zeta: number, periods: number[][], ag: number[][]): number[][] {
-  return column(call(() => engine().f64.responseSpectrumTotal(dt, zeta, periods.flat().length, periods.flat(), ag.flat())));
+export function responseSpectrumTotal(
+  dt: number,
+  zeta: number,
+  periods: number[][],
+  ag: number[][],
+): number[][] {
+  return column(
+    call(() =>
+      engine().f64.responseSpectrumTotal(
+        dt,
+        zeta,
+        periods.flat().length,
+        periods.flat(),
+        ag.flat(),
+      ),
+    ),
+  );
 }
 
 /**
@@ -577,8 +667,17 @@ export function responseSpectrumTotal(dt: number, zeta: number, periods: number[
  * @param ag Ground acceleration in length/s2, nonempty finite range read row by row.
  * @returns Dimensionless ductility demand.
  */
-export function ductilityDemand(omega: number, zeta: number, yieldForce: number, hardening: number, dt: number, ag: number[][]): number {
-  return call(() => engine().f64.ductilityDemand(omega, zeta, yieldForce, hardening, dt, ag.flat()));
+export function ductilityDemand(
+  omega: number,
+  zeta: number,
+  yieldForce: number,
+  hardening: number,
+  dt: number,
+  ag: number[][],
+): number {
+  return call(() =>
+    engine().f64.ductilityDemand(omega, zeta, yieldForce, hardening, dt, ag.flat()),
+  );
 }
 
 /**
@@ -592,8 +691,17 @@ export function ductilityDemand(omega: number, zeta: number, yieldForce: number,
  * @param ag Ground acceleration in length/s2, nonempty finite range read row by row.
  * @returns Yield force per unit mass in length/s2.
  */
-export function yieldStrengthForDuctility(omega: number, zeta: number, mu: number, hardening: number, dt: number, ag: number[][]): number {
-  return call(() => engine().f64.yieldStrengthForDuctility(omega, zeta, mu, hardening, dt, ag.flat()));
+export function yieldStrengthForDuctility(
+  omega: number,
+  zeta: number,
+  mu: number,
+  hardening: number,
+  dt: number,
+  ag: number[][],
+): number {
+  return call(() =>
+    engine().f64.yieldStrengthForDuctility(omega, zeta, mu, hardening, dt, ag.flat()),
+  );
 }
 
 /**
@@ -607,6 +715,25 @@ export function yieldStrengthForDuctility(omega: number, zeta: number, mu: numbe
  * @param ag Ground acceleration in length/s2, nonempty finite range read row by row.
  * @returns A column of yield force/mass (length/s2), yield displacement (length), reduction factor per period.
  */
-export function constantDuctilitySpectrum(dt: number, zeta: number, mu: number, hardening: number, periods: number[][], ag: number[][]): number[][] {
-  return column(call(() => engine().f64.constantDuctilitySpectrum(dt, zeta, mu, hardening, periods.flat().length, periods.flat(), ag.flat())));
+export function constantDuctilitySpectrum(
+  dt: number,
+  zeta: number,
+  mu: number,
+  hardening: number,
+  periods: number[][],
+  ag: number[][],
+): number[][] {
+  return column(
+    call(() =>
+      engine().f64.constantDuctilitySpectrum(
+        dt,
+        zeta,
+        mu,
+        hardening,
+        periods.flat().length,
+        periods.flat(),
+        ag.flat(),
+      ),
+    ),
+  );
 }
