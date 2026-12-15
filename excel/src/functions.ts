@@ -381,9 +381,9 @@ type Range = number[][];
  * @customfunction PARTICIPATION
  * @param n Number of modes, a whole number from 1 to 16777216.
  * @param m Mass matrix in mass units, n by n finite values read row by row.
- * @param phi Mode shapes in 1/sqrt(mass), finite values read row by row.
+ * @param phi Mode shape in consistent units, n finite values; positive modal mass.
  * @param iota Influence vector, n finite dimensionless values.
- * @returns One row: gamma (sqrt(mass) for normalized phi), effective mass (mass). */
+ * @returns One row: gamma (inverse phi units), effective mass (mass). */
 export function participation(n: number, m: Range, phi: Range, iota: Range): Range {
   const r = call(() =>
     engine().f64.participation(whole(n, "n"), m.flat(), phi.flat(), iota.flat()),
@@ -409,10 +409,10 @@ export function cqcCorrelation(beta: number, zeta: number): number {
  * @customfunction CQC
  * @param zeta Damping ratio, dimensionless, finite and above 0.
  * @param r Modal responses in consistent units, nonempty and finite.
- * @param frequencies Modal circular frequencies in rad/s, positive finite values matching r.
+ * @param omega Modal circular frequencies in rad/s, positive finite values matching r.
  * @returns Combined response in the units of r. */
-export function cqc(zeta: number, r: Range, frequencies: Range): number {
-  return call(() => engine().f64.cqc(zeta, r.flat().length, r.flat(), frequencies.flat()));
+export function cqc(zeta: number, r: Range, omega: Range): number {
+  return call(() => engine().f64.cqc(zeta, r.flat().length, r.flat(), omega.flat()));
 }
 /** Relative displacement history from modal superposition.
  * @customfunction MODAL_TIME_HISTORY
@@ -421,7 +421,7 @@ export function cqc(zeta: number, r: Range, frequencies: Range): number {
  * @param n Number of modes, a whole number from 1 to 16777216.
  * @param dof Degree of freedom, a whole number from 0 to n minus 1.
  * @param omega2 Squared modal frequencies in rad2/s2, n finite values above 0.
- * @param phi Mode shapes in 1/sqrt(mass), finite values read row by row.
+ * @param phi Mode shapes in 1/sqrt(mass), n by n finite values read row by row.
  * @param gamma Participation factors in sqrt(mass), n finite values.
  * @param ag Ground acceleration in length/s2, nonempty finite range read row by row.
  * @returns A column of relative displacements in length units. */
@@ -449,7 +449,7 @@ export function modalTimeHistory(
  * @param w Excitation frequency in rad/s, finite and 0 or more; no undamped resonance.
  * @param n Number of modes, a whole number from 1 to 16777216.
  * @param omega2 Squared modal frequencies in rad2/s2, n finite values above 0.
- * @param phi Mode shapes in 1/sqrt(mass), finite values read row by row.
+ * @param phi Mode shapes in 1/sqrt(mass), n by n finite values read row by row.
  * @param force Force vector in force units, n finite values.
  * @returns A column of real, imaginary displacement pairs in length units. */
 export function modalForceFrf(
@@ -471,7 +471,7 @@ export function modalForceFrf(
  * @param w Excitation frequency in rad/s, finite and 0 or more; no undamped resonance.
  * @param n Number of modes, a whole number from 1 to 16777216.
  * @param omega2 Squared modal frequencies in rad2/s2, n finite values above 0.
- * @param phi Mode shapes in 1/sqrt(mass), finite values read row by row.
+ * @param phi Mode shapes in 1/sqrt(mass), n by n finite values read row by row.
  * @param gamma Participation factors in sqrt(mass), n finite values.
  * @returns A column of real, imaginary relative displacement pairs in s2. */
 export function modalGroundFrf(
