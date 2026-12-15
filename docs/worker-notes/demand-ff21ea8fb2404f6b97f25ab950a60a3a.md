@@ -18,3 +18,4 @@ The scalar replay conversion exposed unused declarations under warnings-as-error
 The focused AUnit suite passes after scalar replay and shared-helper changes. The gate has passed Rust, Go and WebAssembly checks and is progressing through Python bindings.
 The final reduction removes redundant per-unit Ada-version pragmas because the project already requires Ada 2022. Formula documentation and fixture-row checks remain. The gate is now through Python and Perl validation.
 Task source and tests are now at the 1200-line boundary. I restored the half-power arithmetic after input validation, so invalid inputs do not cause preliminary arithmetic. Final warnings-as-errors and replay checks are running.
+The final net task source/test change is 1199 lines (was 1598). Focused AUnit tests pass; the full gate passed Ada build, formatting and proof checks. gnatcheck is absent and was skipped by the declared gate.
