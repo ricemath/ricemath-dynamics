@@ -10,3 +10,4 @@ The gate stopped at staticcheck because its home-directory cache is read-only, a
 The gate retry with a writable XDG cache passed prerequisite regression tests and repeated documentation/integrity checks. Waiting for the full validation result; no repository code has required a change.
 Retry again passed all Rust feature configurations, doctests, warning-free cargo docs and C checks; now validating Go with the temporary cache. No conflict-resolution changes are outstanding.
 Go staticcheck and golangci-lint now pass with zero issues using the writable cache. The gate is running Go race tests; no source failure has surfaced.
+The gate passed the previous timeout location: WebAssembly replay verified 7,486 fixture rows with equal bits and all documentation examples passed. Python binding validation is now running.
