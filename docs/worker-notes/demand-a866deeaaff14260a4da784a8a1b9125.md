@@ -38,3 +38,6 @@ Gate rerun uses writable cache and runtime directories; code and passing Ada che
 Gate rerun uses writable cache and runtime directories; code and passing Ada checks are unchanged.
 Wine still selects /run/user/1000 despite XDG_RUNTIME_DIR override. Ada remains green. Inspecting the repository Wine launcher for a supported environment-only workaround before another gate run.
 Gate forces its own Wine runtime path, so the outer override had no effect. Trying the identical harness with short temporary runtime paths; gate source remains unchanged.
+Short runtime paths also failed: Wine still tries /run/user/1000 and the sandbox makes it read-only. No gate or protected-path change is authorized for this Ada row.
+Stopping at the specified shared-internals boundary. Ada build, format, proof and 11 AUnit tests pass; gnatcheck is unavailable. Full gate does not reach GATE GREEN because the final Wine harness cannot create its runtime directory.
+Remaining continuation: bilinear and MDOF Newmark integrators, MdofMatrices, their complete f64/f32 oracle replays, and Rust property-test ports. The reusable MDOF check/factor/solve and workspace sizing are ready.
