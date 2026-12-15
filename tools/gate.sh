@@ -356,6 +356,10 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "cargo test --features simd (AVX2 kernels equal the scalar kernels)"
+cargo test --offline --locked $J --features simd
+cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
+
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
 
@@ -747,9 +751,16 @@ done
 step "XLL: UDF harness under wine"
 xll_require
 require_tool wine
+node --test excel-xll/tests/runtime.mjs
 cargo run --offline --locked $J --quiet -p ricemath-dynamics-wasm --example fixture_results > target/xll/fixture_results.tsv
 mkdir -p target/xll/runtime target/xll/tmp
 chmod 700 target/xll/runtime
-WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" XDG_RUNTIME_DIR="$PWD/target/xll/runtime" TMPDIR="$PWD/target/xll/tmp" wine target/xll/harness.exe target/xll/ricemath_dynamics.xll target/xll/fixture_results.tsv tests/fixtures
+# Linux procfs keeps socket paths short while all files stay in this checkout.
+# Use the gate shell's cwd: the alias remains valid for Wine's child processes.
+XLL_RUNTIME_ROOT="$PWD"
+if [ "/proc/$$/cwd" -ef "$PWD" ]; then
+  XLL_RUNTIME_ROOT="/proc/$$/cwd"
+fi
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" XDG_RUNTIME_DIR="$XLL_RUNTIME_ROOT/target/xll/runtime" TMPDIR="$XLL_RUNTIME_ROOT/target/xll/tmp" wine target/xll/harness.exe target/xll/ricemath_dynamics.xll target/xll/fixture_results.tsv tests/fixtures
 
 printf '\nGATE GREEN\n'
