@@ -33,3 +33,4 @@ All Ada checks passed, including both precisions. Gate stopped at final Wine har
 Gate rerun uses writable cache and runtime directories; code and passing Ada checks are unchanged.
 Gate rerun uses writable cache and runtime directories; code and passing Ada checks are unchanged.
 Gate rerun uses writable cache and runtime directories; code and passing Ada checks are unchanged.
+Gate rerun uses writable cache and runtime directories; code and passing Ada checks are unchanged.
