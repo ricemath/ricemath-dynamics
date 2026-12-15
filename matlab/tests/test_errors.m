@@ -7,17 +7,17 @@ function test_errors()
     error('test_errors holds test blocks only; run it through run_tests.m');
 end
 
-%!function [r, err] = invalid_call()
-%!  [r, err] = ricemath.dynamics.sdof_new(-1, 0.1);
+%!function varargout = invalid_call()
+%!  [varargout{1:max(nargout, 1)}] = ricemath.dynamics.sdof_new(-1, 0.1);
 %!endfunction
 
-%!function [r, err] = unstable_call()
+%!function varargout = unstable_call()
 %!  sys = ricemath.dynamics.sdof_new(10, 0.05);
-%!  [r, err] = ricemath.dynamics.central_difference(sys, 1, [1 2 3], [0 0]);
+%!  [varargout{1:max(nargout, 1)}] = ricemath.dynamics.central_difference(sys, 1, [1 2 3], [0 0]);
 %!endfunction
 
-%!function [r, err] = indefinite_call()
-%!  [r, err] = ricemath.dynamics.modes([2 0 0 2], [1 0 0 -1], 2);
+%!function varargout = indefinite_call()
+%!  [varargout{1:max(nargout, 1)}] = ricemath.dynamics.modes([2 0 0 2], [1 0 0 -1], 2);
 %!endfunction
 
 %!function id = thrown_id(fun)
