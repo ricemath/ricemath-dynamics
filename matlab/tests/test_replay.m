@@ -225,6 +225,17 @@ end
 %! assert(from_hex('4000000000000000', 'double'), 2);
 
 %!test
+%! % Given stored matrix values with n=0, parsing still reaches the public C call.
+%! layouts = layout_table();
+%! [values, ok] = split_layout(layouts{7, 1}, [0.1 0.03 0 2 5]);
+%! assert(ok);
+%! [out, err] = ricemath.dynamics.rayleigh_damping_matrix( ...
+%!   values.a0, values.a1, values.m, values.k, values.n);
+%! assert(isempty(out));
+%! assert(err.status, 1281);
+%! assert(err.field, 'n');
+
+%!test
 %! assert(numel(function_names()), 38);
 %! bound = ricemath_dynamics_call('functions')';
 %! unbound = setdiff(function_names(), bound);
