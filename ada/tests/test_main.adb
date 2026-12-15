@@ -16,6 +16,7 @@ with Fixture_Replay;
 with Ricemath_Dynamics;
 with Dynamics_Tests;
 with Modal_Tests;
+with Newmark_Tests;
 
 procedure Test_Main is
 
@@ -284,11 +285,15 @@ procedure Test_Main is
       procedure Run_Long is new Dynamics_Tests (Long_Float);
       procedure Modal_Float is new Modal_Tests (Float);
       procedure Modal_Long is new Modal_Tests (Long_Float);
+      procedure Newmark_Float is new Newmark_Tests (Float);
+      procedure Newmark_Long is new Newmark_Tests (Long_Float);
    begin
       Run_Float;
       Run_Long;
       Modal_Float;
       Modal_Long;
+      Newmark_Float;
+      Newmark_Long;
    end Test_Dynamics;
 
    package Caller is new AUnit.Test_Caller (Fixture);
