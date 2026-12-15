@@ -73,7 +73,7 @@ fprintf('u = %.6f m, v = %.6f m/s, a = %.6f m/s^2\n', y);
 ```
 
 ```text
-OUTPUT_QUICK
+u = 0.002061 m, v = -0.018394 m/s, a = -0.004564 m/s^2
 ```
 
 Catch an invalid frequency with `try` and `catch`:
@@ -189,7 +189,7 @@ fprintf('\n');
 ```
 
 ```text
-OUTPUT_newmark
+ 0.000000 0.000000 -0.000000 -0.001961 -0.039216 -0.784314 -0.006747 -0.056517 0.438293 -0.011666 -0.041850 -0.144967 -0.016030 -0.045438 0.073208
 ```
 
 **Method:** It uses the Newmark-beta update with the balance of forces at each sample.
@@ -226,7 +226,7 @@ fprintf('\n');
 ```
 
 ```text
-OUTPUT_central_difference
+ 0.000000 0.000000 -0.000000 0.000000 -0.039604 -0.792079 -0.007921 -0.057053 0.443094 -0.011411 -0.042194 -0.145919 -0.016360 -0.045761 0.074591
 ```
 
 **Method:** It uses the explicit central difference formulas.
@@ -263,7 +263,7 @@ fprintf('\n');
 ```
 
 ```text
-OUTPUT_piecewise_exact
+ 0.000000 0.000000 -0.000000 -0.001324 -0.039603 -0.786783 -0.007167 -0.056793 0.440026 -0.011623 -0.042095 -0.145088 -0.016192 -0.045630 0.073894
 ```
 
 **Method:** It solves each step exactly, for a load that is a straight line between two samples.
@@ -299,7 +299,7 @@ fprintf('\n');
 ```
 
 ```text
-OUTPUT_piecewise_peak
+ 0.016192
 ```
 
 **Method:** It runs the steps of `piecewise_exact` from rest and keeps the largest absolute displacement.
@@ -335,7 +335,7 @@ fprintf('\n');
 ```
 
 ```text
-OUTPUT_response_spectrum
+ 0.004363 0.054828 0.688989 0.007829 0.049189 0.309065
 ```
 
 **Method:** For each period it makes a system and takes the largest displacement from `piecewise_peak` under the load `-ag`.
@@ -369,7 +369,7 @@ fprintf('\n');
 ```
 
 ```text
-OUTPUT_modes
+ 4.000000 9.000000 0.031623 0.000000 0.000000 0.031623
 ```
 
 **Method:** It splits `m` with a Cholesky split and then finds the modes with the cyclic Jacobi method.
@@ -404,7 +404,7 @@ fprintf('\n');
 ```
 
 ```text
-OUTPUT_participation
+ 31.622777 1000.000000
 ```
 
 **Method:** It divides `phi` times `m` times `iota` by `phi` times `m` times `phi`.
@@ -436,7 +436,7 @@ fprintf('\n');
 ```
 
 ```text
-OUTPUT_srss
+ 0.005000
 ```
 
 **Method:** It takes the square root of the sum of the squares, and it scales first so that large and small values do not overflow.
@@ -470,7 +470,7 @@ fprintf('\n');
 ```
 
 ```text
-OUTPUT_cqc
+ 0.005131
 ```
 
 **Method:** It sums the products of the peaks and the correlations of all pairs of modes, and then takes the square root.
@@ -502,7 +502,7 @@ fprintf('omega = %.6f, zeta = %.6f\n', y.omega, y.zeta);
 ```
 
 ```text
-OUTPUT_sdof_new
+omega = 2.000000, zeta = 0.050000
 ```
 
 **Method:** It checks the two numbers and keeps them.
@@ -534,7 +534,7 @@ fprintf('omega = %.6f, zeta = %.6f\n', y.omega, y.zeta);
 ```
 
 ```text
-OUTPUT_sdof_from_period
+omega = 12.566371, zeta = 0.050000
 ```
 
 **Method:** It divides 2 pi by the period and then checks the result as `Sdof::new` does.
@@ -567,7 +567,7 @@ fprintf('omega = %.6f, zeta = %.6f\n', y.omega, y.zeta);
 ```
 
 ```text
-OUTPUT_sdof_from_mass_stiffness
+omega = 2.000000, zeta = 0.050000
 ```
 
 **Method:** It sets `omega` to the square root of `k` over `m`, and `zeta` to `c` over twice the square root of `k` times `m`.
@@ -600,7 +600,7 @@ fprintf('\n');
 ```
 
 ```text
-OUTPUT_harmonic_response
+ 2.711631 0.218669 2.169305 1.735444 2.720294
 ```
 
 **Method:** It uses the closed-form steady-state formulas for a one-mass system.
@@ -632,7 +632,7 @@ fprintf('\n');
 ```
 
 ```text
-OUTPUT_resonance_peak
+ 0.997497 10.012523
 ```
 
 **Method:** It uses the closed-form place of the maximum of the displacement factor.
@@ -667,7 +667,7 @@ fprintf('\n');
 ```
 
 ```text
-OUTPUT_rayleigh_coefficients
+ 0.150000 0.012500
 ```
 
 **Method:** It solves two equations of the Rayleigh damping formula for the two numbers.
@@ -701,7 +701,7 @@ fprintf('\n');
 ```
 
 ```text
-OUTPUT_rayleigh_ratio
+ 0.043750
 ```
 
 **Method:** It computes `a0` over twice `omega`, plus `a1` times `omega` over 2.
@@ -735,7 +735,7 @@ fprintf('\n');
 ```
 
 ```text
-OUTPUT_zeta_from_decay
+ 0.055075
 ```
 
 **Method:** It takes the logarithmic decrement of the two peaks and converts it to the exact damping ratio.
@@ -768,7 +768,7 @@ fprintf('\n');
 ```
 
 ```text
-OUTPUT_zeta_from_half_power
+ 0.097590
 ```
 
 **Method:** It uses the exact relation between the half-power frequencies and the damping ratio.
@@ -801,7 +801,7 @@ fprintf('\n');
 ```
 
 ```text
-OUTPUT_cqc_correlation
+ 0.523215
 ```
 
 **Method:** It uses the closed-form CQC formula for equal damping.
@@ -834,7 +834,7 @@ fprintf('\n');
 ```
 
 ```text
-OUTPUT_sdof_period
+ 3.141593
 ```
 
 **Method:** It divides 2 pi by `omega`.
@@ -867,7 +867,7 @@ fprintf('\n');
 ```
 
 ```text
-OUTPUT_sdof_damped_omega
+ 1.997498
 ```
 
 **Method:** It multiplies `omega` by the square root of 1 minus `zeta` squared, or gives 0 if `zeta` is 1 or more.
@@ -903,7 +903,7 @@ fprintf('\n');
 ```
 
 ```text
-OUTPUT_free_response
+ 0.002061 -0.018394 -0.004564
 ```
 
 **Method:** It uses the closed-form solution for under, critical and over damping, in a form that stays exact near critical damping.
@@ -937,7 +937,7 @@ fprintf('\n');
 ```
 
 ```text
-OUTPUT_step_response
+ 0.793930 1.839397
 ```
 
 **Method:** It adds 1 to the free response that starts at minus 1.
@@ -972,7 +972,7 @@ fprintf('\n');
 ```
 
 ```text
-OUTPUT_rectangular_pulse_response
+ 0.348922 0.237817
 ```
 
 **Method:** Before `td` it uses the step response. After `td` it uses the free response from the state at `td`.
@@ -1007,7 +1007,7 @@ fprintf('\n');
 ```
 
 ```text
-OUTPUT_ramp_step_response
+ 0.615498 1.744609
 ```
 
 **Method:** It adds the straight-line load to a free response during the rise, and then uses a free response from the state at `tr`.
@@ -1043,7 +1043,7 @@ fprintf('\n');
 ```
 
 ```text
-OUTPUT_rayleigh_damping_matrix
+ 200.000000 0.000000 0.000000 262.500000
 ```
 
 **Method:** It forms C = a0 M + a1 K.
@@ -1079,7 +1079,7 @@ fprintf('\n');
 ```
 
 ```text
-OUTPUT_modal_damping_matrix
+ 200.000000 0.000000 0.000000 300.000000
 ```
 
 **Method:** It forms C = (M Phi) diag(2 zeta sqrt(omega2)) (M Phi) transpose.
@@ -1114,7 +1114,7 @@ fprintf('\n');
 ```
 
 ```text
-OUTPUT_modal_damping_ratios
+ 0.050000 0.050000
 ```
 
 **Method:** It divides phi transpose C phi by twice the natural frequency for each mode.
@@ -1152,7 +1152,7 @@ fprintf('\n');
 ```
 
 ```text
-OUTPUT_newmark_bilinear
+ 0.000000 0.000000 -0.000000 0.000000 -0.001961 -0.039216 -0.784314 -0.007843 -0.006747 -0.056517 0.438293 -0.026990 -0.011666 -0.041850 -0.144967 -0.046663 -0.016030 -0.045438 0.073208 -0.064121
 ```
 
 **Method:** It uses average-acceleration Newmark with an exact solution of each bilinear spring branch.
@@ -1191,7 +1191,7 @@ fprintf('\n');
 ```
 
 ```text
-OUTPUT_newmark_mdof
+ 0.000000 0.000000 0.000000 0.000000 0.000000 0.000000 0.001961 0.000964 0.039216 0.019277 0.784314 0.385542 0.006747 0.003744 0.056517 0.036325 -0.438293 -0.044593
 ```
 
 **Method:** It uses average-acceleration Newmark with Cholesky solves.
@@ -1227,7 +1227,7 @@ fprintf('\n');
 ```
 
 ```text
-OUTPUT_energy_history
+ 0.000000 0.000000 0.000000 0.000000 0.000784 0.000016 0.000004 0.001584 0.001613 0.000064 0.000103 0.002032 0.000886 0.000114 0.000270 0.001317 0.001041 0.000152 0.000524 0.001738
 ```
 
 **Method:** It uses the piecewise-exact response and trapezoidal integration of energy rates.
@@ -1263,7 +1263,7 @@ fprintf('\n');
 ```
 
 ```text
-OUTPUT_input_energy_spectrum
+ 0.002663 0.072980 0.002238 0.066906
 ```
 
 **Method:** It runs the energy history for each period and sets equivalent velocity to sqrt(2 times maximum input energy).
@@ -1302,7 +1302,7 @@ fprintf('\n');
 ```
 
 ```text
-OUTPUT_modal_time_history
+ 0.000000 -0.001324 -0.007167 -0.011623 -0.016192
 ```
 
 **Method:** It adds signed piecewise-exact modal histories.
@@ -1338,7 +1338,7 @@ fprintf('\n');
 ```
 
 ```text
-OUTPUT_modal_force_frf
+ 0.033186 -0.002212 0.024965 -0.000936
 ```
 
 **Method:** It sums modal transfer functions for a force proportional to exp(i w t).
@@ -1374,7 +1374,7 @@ fprintf('\n');
 ```
 
 ```text
-OUTPUT_modal_ground_frf
+ -0.331858 0.022124 -0.124824 0.004681
 ```
 
 **Method:** It sums the negative modal participation factors times the modal transfer functions.
@@ -1410,7 +1410,7 @@ fprintf('\n');
 ```
 
 ```text
-OUTPUT_response_spectrum_total
+ 0.051906 0.690677 0.039724 0.308742
 ```
 
 **Method:** It takes sampled maxima of relative velocity and absolute acceleration from the piecewise-exact response.
@@ -1448,7 +1448,7 @@ fprintf('\n');
 ```
 
 ```text
-OUTPUT_ductility_demand
+ 0.641208
 ```
 
 **Method:** It divides the sampled bilinear peak displacement by yield_force / omega squared.
@@ -1486,7 +1486,7 @@ fprintf('\n');
 ```
 
 ```text
-OUTPUT_yield_strength_for_ductility
+ 0.032474
 ```
 
 **Method:** It scans 199 strength levels and bisects the first target crossing.
@@ -1524,7 +1524,7 @@ fprintf('\n');
 ```
 
 ```text
-OUTPUT_constant_ductility_spectrum
+ 0.289746 0.001835 1.742700 0.174492 0.004420 1.698673
 ```
 
 **Method:** It finds the yield strength for each period, then computes yield and peak displacements.
@@ -1559,7 +1559,7 @@ fprintf('\n');
 ```
 
 ```text
-OUTPUT_half_sine_pulse_response
+ 0.222794 0.151703
 ```
 
 **Method:** It uses the forced half-sine solution during the pulse and free vibration after the pulse.
@@ -1594,7 +1594,7 @@ fprintf('\n');
 ```
 
 ```text
-OUTPUT_triangular_pulse_response
+ 0.175065 0.119185
 ```
 
 **Method:** It combines three shifted ramp responses.
@@ -1625,7 +1625,7 @@ fprintf('%s\n', y);
 ```
 
 ```text
-OUTPUT_version
+0.1.1
 ```
 
 **Method:** It returns the library version string.

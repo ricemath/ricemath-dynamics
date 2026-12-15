@@ -25,7 +25,8 @@ end
 %!   last = at;
 %! end
 %! assert(~isempty(strfind(text, ...
-%!   '[MATLAB and Octave](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/matlab.md)')));
+%!   ['[MATLAB and Octave](https://github.com/ricemath/' ...
+%!    'ricemath-dynamics/blob/main/docs/matlab.md)'])));
 %! assert(~isempty(regexp(text, 'https://justanyone.com.*<!-- user-page -->\s*$', 'once')));
 %! banned = {'## Status', '## Why this route', '## Lint and tests', 'PLAN.md', ...
 %!           'dev-0', 'mutants', 'fixture', 'route O', 'route X', 'names no overlap'};
@@ -42,7 +43,7 @@ end
 %! for k = 1:numel(wrappers)
 %!   [~, name] = fileparts(wrappers(k).name);
 %!   token = regexp(text, ['(?ms)^### `' name '`\n(.*?)(?=^## |^### |\z)'], 'tokens');
-%!   assert(numel(token), 1, 'missing or repeated section: %s', name);
+%!   assert(numel(token) == 1, 'missing or repeated section: %s', name);
 %!   section = token{1}{1};
 %!   for j = 1:numel(fields)
 %!     assert(~isempty(strfind(section, ['**' fields{j} ':**'])), ...
@@ -55,7 +56,7 @@ end
 %!test
 %! % Given each printed example, when run, then its output equals the page exactly.
 %! text = doc_text();
-%! pairs = regexp(text, '```matlab\n(.*?)```\n\n```text\n(.*?)```', 'tokens');
+%! pairs = regexp(text, '```matlab\n([^`]*?)```\n\n```text\n([^`]*?)```', 'tokens');
 %! wrappers = dir(fullfile(fileparts(fileparts(which('run_tests'))), ...
 %!                         'generated', '+ricemath', '+dynamics', '*.m'));
 %! assert(numel(pairs) >= numel(wrappers) + 2);
