@@ -21,9 +21,11 @@ is
    --  Invalid_Input names u0, v0 or t in that order. Sys must be valid.
    function Free_Response (Sys : Sdof; U0, V0, T : Real) return State_Result;
 
-private
+   --  Shared transition helper for time-step packages.
    --  EC = exp(-zeta*omega*t)*C and ES = exp(-zeta*omega*t)*S.
    --  C = cos(b*t), S = sin(b*t)/b; hyperbolic when b**2 < 0.
-   --  Units: EC dimensionless, ES time. Valid system and time required.
+   --  Units: EC dimensionless, ES time. No input checks.
+   --  Errors: elementary-function failure for nonfinite intermediate values.
+   --  Requires a valid system and finite nonnegative time.
    procedure Transition (Sys : Sdof; T : Real; EC, ES : out Real);
 end Ricemath_Dynamics.Free;

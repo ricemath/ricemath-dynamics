@@ -536,7 +536,7 @@ package ada_main is
    pragma Export (C, u00247, "aunit__test_fixturesB");
    u00248 : constant Version_32 := 16#3b99f1a5#;
    pragma Export (C, u00248, "aunit__test_fixturesS");
-   u00249 : constant Version_32 := 16#b6681834#;
+   u00249 : constant Version_32 := 16#8727cd3b#;
    pragma Export (C, u00249, "dynamics_testsB");
    u00250 : constant Version_32 := 16#ca0aa77f#;
    pragma Export (C, u00250, "dynamics_testsS");
@@ -610,9 +610,9 @@ package ada_main is
    pragma Export (C, u00284, "ricemath_dynamics__centralB");
    u00285 : constant Version_32 := 16#8b82e7fc#;
    pragma Export (C, u00285, "ricemath_dynamics__centralS");
-   u00286 : constant Version_32 := 16#9e2a833f#;
+   u00286 : constant Version_32 := 16#167e7afd#;
    pragma Export (C, u00286, "ricemath_dynamics__freeB");
-   u00287 : constant Version_32 := 16#8b97425e#;
+   u00287 : constant Version_32 := 16#03c3bb9c#;
    pragma Export (C, u00287, "ricemath_dynamics__freeS");
 
    --  BEGIN ELABORATION ORDER

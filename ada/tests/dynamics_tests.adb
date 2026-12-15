@@ -240,7 +240,7 @@ procedure Dynamics_Tests is
         Central.Central_Difference (Sys, 0.01, P, [0.0, 0.0], H);
    begin
       Assert
-        (R.Ok and then abs (H (6001) (1) - 1.0) < 1.0E-6 + 4096.0 * Epsilon,
+        (R.Ok and then abs (H (6001) (1) - 1.0) < 1.0E-6 + 512.0 * Epsilon,
          "static deflection");
    end Static_Load;
 
@@ -308,6 +308,23 @@ procedure Dynamics_Tests is
          "p",
          "must not be empty");
       for X of Bad loop
+         declare
+            V    : constant Free.State_Result :=
+              Free.Free_Response (Sys, 0.0, X, -1.0);
+            Time : constant Free.State_Result :=
+              Free.Free_Response (Sys, 0.0, 0.0, X);
+         begin
+            Assert
+              (not V.Ok
+               and then Error_Text (V.Failure)
+                        = "invalid input v0: must be finite",
+               "free velocity order");
+            Assert
+              (not Time.Ok
+               and then Error_Text (Time.Failure)
+                        = "invalid input t: must be finite and not negative",
+               "free nonfinite time");
+         end;
          Check_Error
            (Central.Central_Difference (Sys, 1.0, [0.0, X], [X, X], Empty),
             "p",
