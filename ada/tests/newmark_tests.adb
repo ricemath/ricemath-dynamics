@@ -111,111 +111,45 @@ procedure Newmark_Tests is
    end Replay;
    --  Given invalid inputs, when checked, then the first error wins without writes.
    procedure Invalid_Inputs is
-      type Bad_Case is record
-         Gamma, Beta, Dt : Real;
-         P               : Load_Array (1 .. 2);
-         Init            : Initial_State;
-         Count, Size     : Natural;
-         Name            : Names.Bounded_String;
-      end record;
-      Cases : constant array (Positive range <>) of Bad_Case :=
-        [(0.5,
-          0.25,
-          0.01,
-          [0.0, 0.0],
-          [0.0, 0.0],
-          0,
-          1,
-          Names.To_Bounded_String ("p")),
-         (0.5,
-          0.25,
-          0.01,
-          [0.0, 0.0],
-          [0.0, 0.0],
-          1,
-          0,
-          Names.To_Bounded_String ("out")),
-         (0.5,
-          0.0,
-          0.01,
-          [0.0, 0.0],
-          [0.0, 0.0],
-          1,
-          1,
-          Names.To_Bounded_String ("beta")),
-         (NaN,
-          0.0,
-          0.0,
-          [NaN, NaN],
-          [NaN, NaN],
-          0,
-          0,
-          Names.To_Bounded_String ("gamma")),
-         (0.5,
-          Inf,
-          0.0,
-          [0.0, 0.0],
-          [0.0, 0.0],
-          0,
-          0,
-          Names.To_Bounded_String ("beta")),
-         (0.5,
-          0.25,
-          -0.01,
-          [0.0, 0.0],
-          [0.0, 0.0],
-          1,
-          1,
-          Names.To_Bounded_String ("dt")),
-         (0.5,
-          0.25,
-          0.01,
-          [0.0, NaN],
-          [0.0, 0.0],
-          2,
-          2,
-          Names.To_Bounded_String ("p")),
-         (0.5,
-          0.25,
-          0.01,
-          [0.0, 0.0],
-          [Inf, 0.0],
-          1,
-          1,
-          Names.To_Bounded_String ("u0")),
-         (0.5,
-          0.25,
-          0.01,
-          [0.0, 0.0],
-          [0.0, NaN],
-          1,
-          1,
-          Names.To_Bounded_String ("v0"))];
+      procedure Check
+        (Name  : String;
+         Gamma : Real := 0.5;
+         Beta  : Real := 0.25;
+         Dt    : Real := 0.01;
+         P     : Load_Array := [0.0];
+         Init  : Initial_State := [0.0, 0.0];
+         Size  : Natural := 1)
+      is
+         Output : History (1 .. Size) := [others => [others => 123.0]];
+         S      : constant Status :=
+           Newmark ((2.0, 0.1), Gamma, Beta, Dt, P, Init, Output);
+      begin
+         Assert
+           (not S.Ok
+            and then S.Failure.Kind = Invalid_Input
+            and then Names.To_String (S.Failure.Name) = Name,
+            "error order: " & Name);
+         for V of Output loop
+            Assert (V = [123.0, 123.0, 123.0], "no writes");
+         end loop;
+      end Check;
    begin
-      for C of Cases loop
-         declare
-            Output : History (1 .. C.Size) := [others => [others => 123.0]];
-            S      : constant Status :=
-              Newmark
-                ((2.0, 0.1),
-                 C.Gamma,
-                 C.Beta,
-                 C.Dt,
-                 C.P (1 .. C.Count),
-                 C.Init,
-                 Output);
-         begin
-            Assert
-              (not S.Ok
-               and then S.Failure.Kind = Invalid_Input
-               and then Names.To_String (S.Failure.Name)
-                        = Names.To_String (C.Name),
-               "error order");
-            for V of Output loop
-               Assert (V = [123.0, 123.0, 123.0], "no writes");
-            end loop;
-         end;
-      end loop;
+      Check ("p", P => [1 .. 0 => 0.0]);
+      Check ("out", Size => 0);
+      Check ("beta", Beta => 0.0);
+      Check
+        ("gamma",
+         Gamma => NaN,
+         Beta  => 0.0,
+         Dt    => 0.0,
+         P     => [1 .. 0 => 0.0],
+         Init  => [NaN, NaN],
+         Size  => 0);
+      Check ("beta", Beta => Inf, Dt => 0.0, P => [1 .. 0 => 0.0], Size => 0);
+      Check ("dt", Dt => -0.01);
+      Check ("p", P => [0.0, NaN], Size => 2);
+      Check ("u0", Init => [Inf, 0.0]);
+      Check ("v0", Init => [0.0, NaN]);
    end Invalid_Inputs;
    --  Given undamped motion, when stepped, then its energy stays constant.
    procedure Energy is
