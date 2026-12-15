@@ -172,7 +172,6 @@ Each example is independent after installation. Printed values are rounded to si
 **Result:** 3h values: interleaved displacement u, velocity v, acceleration a. Units: m, m/s, m/s² per sample. The numeric result is a column vector.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 sys = ricemath.dynamics.sdof_from_mass_stiffness(1000, 4000, 200);
 ag = [0 0.8 -0.4 0.2 0];
@@ -200,7 +199,6 @@ fprintf(' %.6f', y); fprintf('\n');
 **Result:** 3h values: interleaved u, v, a. Units: m, m/s, m/s² per sample. The numeric result is a column vector.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. `ricemath:dynamics:unstable` if omega*dt >= 2; reduce dt. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 sys = ricemath.dynamics.sdof_from_mass_stiffness(1000, 4000, 200);
 ag = [0 0.8 -0.4 0.2 0];
@@ -228,7 +226,6 @@ fprintf(' %.6f', y); fprintf('\n');
 **Result:** 3h values: interleaved u, v, a. Units: m, m/s, m/s² per sample. The numeric result is a column vector.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 sys = ricemath.dynamics.sdof_from_mass_stiffness(1000, 4000, 200);
 ag = [0 0.8 -0.4 0.2 0];
@@ -255,7 +252,6 @@ fprintf(' %.6f', y); fprintf('\n');
 **Result:** one sampled absolute displacement peak. Units: m. The numeric result is a column vector.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 sys = ricemath.dynamics.sdof_from_mass_stiffness(1000, 4000, 200);
 ag = [0 0.8 -0.4 0.2 0];
@@ -283,7 +279,6 @@ fprintf(' %.6f', y); fprintf('\n');
 **Result:** 3q values, in `[SD, PSV, PSA]` groups. SD is the largest sampled absolute displacement. PSV = omega*SD is pseudo velocity. PSA = omega²*SD is pseudo acceleration. These pseudo values use the displacement peak. Units: m, m/s, m/s² per period. The numeric result is a column vector.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 ag = [0 0.8 -0.4 0.2 0];
 y = ricemath.dynamics.response_spectrum(ag, 0.1, 0.05, [0.5 1]);
@@ -309,7 +304,6 @@ fprintf(' %.6f', y); fprintf('\n');
 **Result:** n `omega2` values followed by n*n `phi` values. omega2 contains eigenvalues in increasing order. phi contains mass-normalized mode shapes, one mode at a time. Take sqrt(omega2) for the natural frequencies when the eigenvalues are positive. Units: rad²/s² for omega2; 1/sqrt(kg) for phi. The numeric result is a column vector.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. `ricemath:dynamics:not_positive_definite` for a failed matrix factorization; correct the mass or effective stiffness matrix. `ricemath:dynamics:not_converged` if 30 Jacobi sweeps fail; check matrix conditioning. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 y = ricemath.dynamics.modes([4000 0 0 9000], [1000 0 0 1000], 2);
 fprintf(' %.6f', y); fprintf('\n');
@@ -335,7 +329,6 @@ fprintf(' %.6f', y); fprintf('\n');
 **Result:** `[gamma, effective mass]`: the strength of one mode under ground motion and the part of the mass moved by that mode. Units: sqrt(kg) for gamma with mass-normalized phi; kg for effective mass. The numeric result is a column vector.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 y = ricemath.dynamics.participation([1000 0 0 1000], 2, [1 0]/sqrt(1000), [1 1]);
 fprintf(' %.6f', y); fprintf('\n');
@@ -358,7 +351,6 @@ fprintf(' %.6f', y); fprintf('\n');
 **Result:** one combined peak. Units: the unit of r. The numeric result is a column vector.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 y = ricemath.dynamics.srss([0.003 0.004]);
 fprintf(' %.6f', y); fprintf('\n');
@@ -383,7 +375,6 @@ fprintf(' %.6f', y); fprintf('\n');
 **Result:** one combined peak. Units: the unit of r. The numeric result is a column vector.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 y = ricemath.dynamics.cqc([0.003 0.004], [2 3], 0.05);
 fprintf(' %.6f', y); fprintf('\n');
@@ -407,7 +398,6 @@ fprintf(' %.6f', y); fprintf('\n');
 **Result:** Struct with fields omega (rad/s) and zeta (dimensionless). Units: field units as stated.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 y = ricemath.dynamics.sdof_new(2, 0.05);
 fprintf('omega = %.6f, zeta = %.6f\n', y.omega, y.zeta);
@@ -431,7 +421,6 @@ omega = 2.000000, zeta = 0.050000
 **Result:** Struct with fields omega (rad/s) and zeta (dimensionless). Units: field units as stated.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 y = ricemath.dynamics.sdof_from_period(0.5, 0.05);
 fprintf('omega = %.6f, zeta = %.6f\n', y.omega, y.zeta);
@@ -456,7 +445,6 @@ omega = 12.566371, zeta = 0.050000
 **Result:** Struct with fields omega (rad/s) and zeta (dimensionless). Units: field units as stated.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 y = ricemath.dynamics.sdof_from_mass_stiffness(1000, 4000, 200);
 fprintf('omega = %.6f, zeta = %.6f\n', y.omega, y.zeta);
@@ -480,7 +468,6 @@ omega = 2.000000, zeta = 0.050000
 **Result:** `[rd, phase, rv, ra, tr]`: displacement amplification, phase lag, velocity amplification, acceleration amplification and force transmissibility (force passed to the support divided by applied force). Units: all factors dimensionless; phase in rad. The numeric result uses the input shape, with fields in the last dimension.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. Undamped resonance also gives `invalid_input`; use positive damping or change the frequency. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 y = ricemath.dynamics.harmonic_response(0.05, 0.8);
 fprintf(' %.6f', y); fprintf('\n');
@@ -503,7 +490,6 @@ fprintf(' %.6f', y); fprintf('\n');
 **Result:** `[r_peak, rd_peak]`: excitation-to-natural frequency ratio at the displacement peak, and the peak displacement amplification. Units: dimensionless. The numeric result uses the input shape, with fields in the last dimension.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 y = ricemath.dynamics.resonance_peak(0.05);
 fprintf(' %.6f', y); fprintf('\n');
@@ -529,7 +515,6 @@ fprintf(' %.6f', y); fprintf('\n');
 **Result:** `[a0, a1]`: the mass and stiffness multipliers in C = a0 M + a1 K. Units: 1/s for a0; s for a1. The numeric result uses the input shape, with fields in the last dimension.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 y = ricemath.dynamics.rayleigh_coefficients(2, 6, 0.05, 0.05);
 fprintf(' %.6f', y); fprintf('\n');
@@ -554,7 +539,6 @@ fprintf(' %.6f', y); fprintf('\n');
 **Result:** a real array with the shape of the inputs. Units: dimensionless. The numeric result uses the input shape, with fields in the last dimension.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 y = ricemath.dynamics.rayleigh_ratio(0.15, 0.0125, 4);
 fprintf(' %.6f', y); fprintf('\n');
@@ -579,7 +563,6 @@ fprintf(' %.6f', y); fprintf('\n');
 **Result:** a real array with the shape of the inputs. Units: dimensionless. The numeric result uses the input shape, with fields in the last dimension.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 y = ricemath.dynamics.zeta_from_decay(0.01, 0.005, 2);
 fprintf(' %.6f', y); fprintf('\n');
@@ -603,7 +586,6 @@ fprintf(' %.6f', y); fprintf('\n');
 **Result:** a real array with the shape of the inputs. Units: dimensionless. The numeric result uses the input shape, with fields in the last dimension.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 y = ricemath.dynamics.zeta_from_half_power(1.8, 2.2);
 fprintf(' %.6f', y); fprintf('\n');
@@ -627,7 +609,6 @@ fprintf(' %.6f', y); fprintf('\n');
 **Result:** a real array with the shape of the inputs. Units: dimensionless. The numeric result uses the input shape, with fields in the last dimension.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 y = ricemath.dynamics.cqc_correlation(1.1, 0.05);
 fprintf(' %.6f', y); fprintf('\n');
@@ -650,7 +631,6 @@ fprintf(' %.6f', y); fprintf('\n');
 **Result:** a real array with the shape of the inputs. Units: s.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 sys = ricemath.dynamics.sdof_from_mass_stiffness(1000, 4000, 200);
 y = ricemath.dynamics.sdof_period(sys);
@@ -674,7 +654,6 @@ fprintf(' %.6f', y); fprintf('\n');
 **Result:** a real array with the shape of the inputs. Units: rad/s.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 sys = ricemath.dynamics.sdof_from_mass_stiffness(1000, 4000, 200);
 y = ricemath.dynamics.sdof_damped_omega(sys);
@@ -701,7 +680,6 @@ fprintf(' %.6f', y); fprintf('\n');
 **Result:** u, v, a along the last dimension. Units: m, m/s, m/s². The numeric result uses the input shape, with fields in the last dimension.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 sys = ricemath.dynamics.sdof_from_mass_stiffness(1000, 4000, 200);
 y = ricemath.dynamics.free_response(sys, 0.01, 0, 0.7);
@@ -726,7 +704,6 @@ fprintf(' %.6f', y); fprintf('\n');
 **Result:** normalized displacement u, velocity v along the last dimension. Units: dimensionless u; 1/s for v, both per unit static deflection. The numeric result uses the input shape, with fields in the last dimension. Multiply u and v by the reference force divided by stiffness to obtain m and m/s.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 sys = ricemath.dynamics.sdof_from_mass_stiffness(1000, 4000, 200);
 y = ricemath.dynamics.step_response(sys, 0.7);
@@ -752,7 +729,6 @@ fprintf(' %.6f', y); fprintf('\n');
 **Result:** normalized displacement u, velocity v along the last dimension. Units: dimensionless u; 1/s for v, both per unit static deflection. The numeric result uses the input shape, with fields in the last dimension. Multiply u and v by the reference force divided by stiffness to obtain m and m/s.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 sys = ricemath.dynamics.sdof_from_mass_stiffness(1000, 4000, 200);
 y = ricemath.dynamics.rectangular_pulse_response(sys, 0.2, 0.7);
@@ -778,7 +754,6 @@ fprintf(' %.6f', y); fprintf('\n');
 **Result:** normalized displacement u, velocity v along the last dimension. Units: dimensionless u; 1/s for v, both per unit static deflection. The numeric result uses the input shape, with fields in the last dimension. Multiply u and v by the reference force divided by stiffness to obtain m and m/s.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 sys = ricemath.dynamics.sdof_from_mass_stiffness(1000, 4000, 200);
 y = ricemath.dynamics.ramp_step_response(sys, 0.2, 0.7);
@@ -806,7 +781,6 @@ fprintf(' %.6f', y); fprintf('\n');
 **Result:** n*n values of the damping matrix c. Units: N s/m. The numeric result is a column vector.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 y = ricemath.dynamics.rayleigh_damping_matrix(0.15, 0.0125, [1000 0 0 1000], [4000 0 0 9000], 2);
 fprintf(' %.6f', y); fprintf('\n');
@@ -833,7 +807,6 @@ fprintf(' %.6f', y); fprintf('\n');
 **Result:** n*n values of the damping matrix c. Units: N s/m. The numeric result is a column vector.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 y = ricemath.dynamics.modal_damping_matrix([1000 0 0 1000], [1 0 0 1]/sqrt(1000), [4 9], [0.05 0.05], 2);
 fprintf(' %.6f', y); fprintf('\n');
@@ -859,7 +832,6 @@ fprintf(' %.6f', y); fprintf('\n');
 **Result:** n modal damping ratios zeta. Units: dimensionless. The numeric result is a column vector.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 y = ricemath.dynamics.modal_damping_ratios([200 0 0 300], [1 0 0 1]/sqrt(1000), [4 9], 2);
 fprintf(' %.6f', y); fprintf('\n');
@@ -886,7 +858,6 @@ fprintf(' %.6f', y); fprintf('\n');
 **Result:** 4h values: interleaved u, v, a, restoring force. Units: m, m/s, m/s², m/s² per sample. The numeric result is a column vector.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 sys = ricemath.dynamics.sdof_from_mass_stiffness(1000, 4000, 200);
 ag = [0 0.8 -0.4 0.2 0];
@@ -918,7 +889,6 @@ fprintf(' %.6f', y); fprintf('\n');
 **Result:** 3*h*n values. Each sample has n displacements, n velocities and n accelerations, in that order. Units: m, m/s, m/s². The numeric result is a column vector.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. `ricemath:dynamics:not_positive_definite` for a failed matrix factorization; correct the mass or effective stiffness matrix. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 y = ricemath.dynamics.newmark_mdof([1000 0 0 1000], [200 0 0 300], [4000 0 0 9000], 2, 0.1, [0 0 800 400 -400 0], [0 0], [0 0]);
 fprintf(' %.6f', y); fprintf('\n');
@@ -943,7 +913,6 @@ fprintf(' %.6f', y); fprintf('\n');
 **Result:** 4h values, in `[kinetic, damping, strain, input]` groups. These are energy of motion, energy lost in damping, stored spring energy and work from ground motion, all per unit mass. Units: J/kg, or m²/s², for all four energies. The numeric result is a column vector.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 sys = ricemath.dynamics.sdof_from_mass_stiffness(1000, 4000, 200);
 ag = [0 0.8 -0.4 0.2 0];
@@ -971,7 +940,6 @@ fprintf(' %.6f', y); fprintf('\n');
 **Result:** 2q values, in `[maximum input energy, equivalent velocity]` groups. The velocity is sqrt(2 times the maximum input energy per unit mass). Units: J/kg and m/s per period. The numeric result is a column vector.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 ag = [0 0.8 -0.4 0.2 0];
 y = ricemath.dynamics.input_energy_spectrum(ag, 0.1, 0.05, [0.5 1]);
@@ -1001,7 +969,6 @@ fprintf(' %.6f', y); fprintf('\n');
 **Result:** h displacement values at zero-based dof. Units: m. The numeric result is a column vector.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 ag = [0 0.8 -0.4 0.2 0];
 y = ricemath.dynamics.modal_time_history([4 9], [1 0 0 1]/sqrt(1000), [1 1]*sqrt(1000), 0.05, ag, 0.1, 0);
@@ -1029,7 +996,6 @@ fprintf(' %.6f', y); fprintf('\n');
 **Result:** 2n values: interleaved real, imaginary response at each DOF. Units: m. The numeric result is a column vector.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. Undamped resonance also gives `invalid_input`; use positive damping or change the frequency. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 y = ricemath.dynamics.modal_force_frf([4 9], [1 0 0 1]/sqrt(1000), 0.05, [100 200], 1);
 fprintf(' %.6f', y); fprintf('\n');
@@ -1056,7 +1022,6 @@ fprintf(' %.6f', y); fprintf('\n');
 **Result:** 2n values: interleaved real, imaginary response at each DOF. Units: s², displacement per ground acceleration. The numeric result is a column vector.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. Undamped resonance also gives `invalid_input`; use positive damping or change the frequency. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 y = ricemath.dynamics.modal_ground_frf([4 9], [1 0 0 1]/sqrt(1000), [1 1]*sqrt(1000), 0.05, 1);
 fprintf(' %.6f', y); fprintf('\n');
@@ -1082,7 +1047,6 @@ fprintf(' %.6f', y); fprintf('\n');
 **Result:** 2q values: relative velocity SV, absolute acceleration SA. Units: m/s and m/s² per period. The numeric result is a column vector.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 ag = [0 0.8 -0.4 0.2 0];
 y = ricemath.dynamics.response_spectrum_total(ag, 0.1, 0.05, [0.5 1]);
@@ -1110,7 +1074,6 @@ fprintf(' %.6f', y); fprintf('\n');
 **Result:** one ductility demand. Units: dimensionless. The numeric result is a column vector.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 sys = ricemath.dynamics.sdof_from_mass_stiffness(1000, 4000, 200);
 ag = [0 0.8 -0.4 0.2 0];
@@ -1139,7 +1102,6 @@ fprintf(' %.6f', y); fprintf('\n');
 **Result:** one yield strength. Units: m/s². The numeric result is a column vector.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. `ricemath:dynamics:not_converged` for a zero response or no target crossing; check the record and choose a reachable target. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 sys = ricemath.dynamics.sdof_from_mass_stiffness(1000, 4000, 200);
 ag = [0 0.8 -0.4 0.2 0];
@@ -1169,7 +1131,6 @@ fprintf(' %.6f', y); fprintf('\n');
 **Result:** 3q values: interleaved yield strength fy, yield displacement fy/omega², reduction factor f0/fy. Units: m/s², m, dimensionless per period. The numeric result is a column vector. The three fields are yield force per unit mass, yield displacement and the elastic strength divided by the yield strength.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. `ricemath:dynamics:not_converged` for a zero response or no target crossing; check the record and choose a reachable target. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 ag = [0 0.8 -0.4 0.2 0];
 y = ricemath.dynamics.constant_ductility_spectrum(ag, 0.1, 0.05, 2, 0.05, [0.5 1]);
@@ -1195,7 +1156,6 @@ fprintf(' %.6f', y); fprintf('\n');
 **Result:** normalized displacement u, velocity v along the last dimension. Units: dimensionless u; 1/s for v, both per unit static deflection. The numeric result uses the input shape, with fields in the last dimension. Multiply u and v by the reference force divided by stiffness to obtain m and m/s.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 sys = ricemath.dynamics.sdof_from_mass_stiffness(1000, 4000, 200);
 y = ricemath.dynamics.half_sine_pulse_response(sys, 0.2, 0.7);
@@ -1221,7 +1181,6 @@ fprintf(' %.6f', y); fprintf('\n');
 **Result:** normalized displacement u, velocity v along the last dimension. Units: dimensionless u; 1/s for v, both per unit static deflection. The numeric result uses the input shape, with fields in the last dimension. Multiply u and v by the reference force divided by stiffness to obtain m and m/s.  
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.  
 **Example:**
-
 ```matlab
 sys = ricemath.dynamics.sdof_from_mass_stiffness(1000, 4000, 200);
 y = ricemath.dynamics.triangular_pulse_response(sys, 0.2, 0.7);
@@ -1245,7 +1204,6 @@ fprintf(' %.6f', y); fprintf('\n');
 **Result:** Character row vector with the loaded library version. Units: no unit.  
 **Errors:** No numeric input or core status errors. Use exactly zero inputs.  
 **Example:**
-
 ```matlab
 y = ricemath.dynamics.version();
 fprintf('%s\n', y);
