@@ -1,5 +1,7 @@
 with Ada.Characters.Latin_1;
 with Ada.Long_Float_Text_IO;
+with Ada.Strings;
+with Ada.Strings.Fixed;
 with Ricemath_Dynamics;
 with Ricemath_Dynamics.Free;
 with Ricemath_Dynamics.Harmonic;
@@ -18,7 +20,7 @@ package body Doc_Example is
       Text : String (1 .. 12);
    begin
       Ada.Long_Float_Text_IO.Put (Text, X, Aft => 6, Exp => 0);
-      return Text;
+      return Ada.Strings.Fixed.Trim (Text, Ada.Strings.Both);
    end Num;
 
    function Output return String is
