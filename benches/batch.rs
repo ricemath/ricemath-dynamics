@@ -80,31 +80,49 @@ fn measure<T: Float>(kind: &str, output: &mut impl Write) -> io::Result<()> {
     for n in COUNTS {
         let inputs = |base| {
             (0..n)
-                .map(|i| T::from_f64(base + f64::from(u32::try_from(i % 17).unwrap_or(0)) * 0.03125))
+                .map(|i| {
+                    T::from_f64(base + f64::from(u32::try_from(i % 17).unwrap_or(0)) * 0.03125)
+                })
                 .collect::<Vec<_>>()
         };
         let (a0, a1, omega) = (inputs(0.1), inputs(0.01), inputs(0.5));
         for function in FUNCTIONS {
             let mut out = vec![T::ZERO; n];
             let scalar = |out: &mut [T]| {
-                for (((slot, &x), &y), &w) in out.iter_mut().zip(&a0).zip(&a1).zip(&omega) {
+                for (((slot, &x), &y), &w) in out
+                    .iter_mut()
+                    .zip(black_box(&a0))
+                    .zip(black_box(&a1))
+                    .zip(black_box(&omega))
+                {
                     let result = if function == "rayleigh_ratio_batch" {
-                        rayleigh_ratio(black_box(x), black_box(y), black_box(w))
+                        rayleigh_ratio(x, y, w)
                     } else {
-                        cqc_correlation(black_box(x), black_box(y))
+                        cqc_correlation(x, y)
                     };
                     *slot = result.unwrap_or(T::NAN);
                 }
             };
             scalar(&mut out);
             let reference = out.clone();
-            let direct = elapsed(|| { scalar(&mut out); black_box(&out); }, n);
+            let direct = elapsed(
+                || {
+                    scalar(&mut out);
+                    black_box(&out);
+                },
+                n,
+            );
             let mut times = [0.0; 2];
             for (time, forced) in times.iter_mut().zip([true, false]) {
                 force_scalar(forced);
                 let mut batch = || {
                     let result = if function == "rayleigh_ratio_batch" {
-                        rayleigh_ratio_batch(black_box(&a0), black_box(&a1), black_box(&omega), &mut out)
+                        rayleigh_ratio_batch(
+                            black_box(&a0),
+                            black_box(&a1),
+                            black_box(&omega),
+                            &mut out,
+                        )
                     } else {
                         cqc_correlation_batch(black_box(&a0), black_box(&a1), &mut out)
                     };
@@ -117,7 +135,10 @@ fn measure<T: Float>(kind: &str, output: &mut impl Write) -> io::Result<()> {
                 }
             }
             let [scalar_batch, simd_batch] = times;
-            writeln!(output, "| `{function}` | {kind} | {n} | {direct:.3} | {scalar_batch:.3} | {simd_batch:.3} |")?;
+            writeln!(
+                output,
+                "| `{function}` | {kind} | {n} | {direct:.3} | {scalar_batch:.3} | {simd_batch:.3} |"
+            )?;
         }
     }
     Ok(())
@@ -127,7 +148,10 @@ fn measure<T: Float>(kind: &str, output: &mut impl Write) -> io::Result<()> {
 #[ignore = "run explicitly in release mode to measure the batch functions"]
 fn timings() -> io::Result<()> {
     force_scalar(false);
-    assert!(matches!(batch_kernel(), "avx2" | "neon"), "SIMD kernel required; enable simd on supported hardware");
+    assert!(
+        matches!(batch_kernel(), "avx2" | "neon"),
+        "SIMD kernel required; enable simd on supported hardware"
+    );
     let mut output = io::stdout().lock();
     writeln!(output, "Kernel: {}\n{HEADER}", batch_kernel())?;
     writeln!(output, "|---|---|---:|---:|---:|---:|")?;
