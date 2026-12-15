@@ -17,3 +17,4 @@ Restored tracked Ada outputs with direct blob redirection and removed only newly
 Continuation required: port newmark_bilinear and newmark_mdof with MdofMatrices, reuse Mdof_Support, and replay elastoplastic plus newmark_mdof f64/f32 tables with Rust property tests. Existing linear replay remains complete.
 Formatting checks passed for library and tests. Shared MDOF support and tests add fewer than 200 Ada lines; the row stops at this reusable boundary as requested. Full gate has passed Rust baseline tests and is running SIMD checks.
 No source changes after passing Ada tests. Awaiting full gate completion; continuation scope is recorded above rather than changing the work packet or plan.
+Gate is still running; no Ada source changes since focused tests passed.
