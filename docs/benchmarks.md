@@ -1,7 +1,8 @@
 # Batch benchmarks
 
 Measured on 2026-12-14 with an Intel Xeon E5-2699 v4 processor.
-The processor family is Intel Broadwell, x86-64, with AVX2.
+The processor family is Intel Xeon E5 v4, x86-64, with AVX2.
+The CPU reports family 6 and model 79.
 The selected kernel was `avx2`. No ARM64 timing was measured.
 Compiler: `rustc 1.100.1 (20ddd0171 2026-11-25)`.
 The build used the release profile and the default target CPU.
