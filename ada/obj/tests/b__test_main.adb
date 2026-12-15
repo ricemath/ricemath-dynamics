@@ -63,8 +63,12 @@ package body ada_main is
    E271 : Short_Integer; pragma Import (Ada, E271, "ricemath_dynamics_counts_E");
    E269 : Short_Integer; pragma Import (Ada, E269, "ricemath_dynamics_E");
    E285 : Short_Integer; pragma Import (Ada, E285, "ricemath_dynamics__central_E");
+   E291 : Short_Integer; pragma Import (Ada, E291, "ricemath_dynamics__damping_E");
    E287 : Short_Integer; pragma Import (Ada, E287, "ricemath_dynamics__free_E");
    E250 : Short_Integer; pragma Import (Ada, E250, "dynamics_tests_E");
+   E293 : Short_Integer; pragma Import (Ada, E293, "ricemath_dynamics__harmonic_E");
+   E295 : Short_Integer; pragma Import (Ada, E295, "ricemath_dynamics__modes_E");
+   E289 : Short_Integer; pragma Import (Ada, E289, "modal_tests_E");
 
    Sec_Default_Sized_Stacks : array (1 .. 1) of aliased System.Secondary_Stack.SS_Stack (System.Parameters.Runtime_Default_Sec_Stack_Size);
 
@@ -409,8 +413,12 @@ package body ada_main is
       E271 := E271 + 1;
       E269 := E269 + 1;
       E285 := E285 + 1;
+      E291 := E291 + 1;
       E287 := E287 + 1;
       E250 := E250 + 1;
+      E293 := E293 + 1;
+      E295 := E295 + 1;
+      E289 := E289 + 1;
    end adainit;
 
    procedure Ada_Main_Program;
@@ -448,16 +456,20 @@ package body ada_main is
    end;
 
 --  BEGIN Object file/option list
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-129005-23cfc7c78ead401f962d5f3690cae7f4/demand-a756013e64d8479ab619690649afc573-20261214-224513/work/ada/obj/tests/fixture_reader.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-129005-23cfc7c78ead401f962d5f3690cae7f4/demand-a756013e64d8479ab619690649afc573-20261214-224513/work/ada/obj/tests/fixture_replay.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-129005-23cfc7c78ead401f962d5f3690cae7f4/demand-a756013e64d8479ab619690649afc573-20261214-224513/work/ada/obj/tests/ricemath_dynamics_counts.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-129005-23cfc7c78ead401f962d5f3690cae7f4/demand-a756013e64d8479ab619690649afc573-20261214-224513/work/ada/obj/tests/ricemath_dynamics.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-129005-23cfc7c78ead401f962d5f3690cae7f4/demand-a756013e64d8479ab619690649afc573-20261214-224513/work/ada/obj/tests/ricemath_dynamics-central.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-129005-23cfc7c78ead401f962d5f3690cae7f4/demand-a756013e64d8479ab619690649afc573-20261214-224513/work/ada/obj/tests/ricemath_dynamics-free.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-129005-23cfc7c78ead401f962d5f3690cae7f4/demand-a756013e64d8479ab619690649afc573-20261214-224513/work/ada/obj/tests/dynamics_tests.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-129005-23cfc7c78ead401f962d5f3690cae7f4/demand-a756013e64d8479ab619690649afc573-20261214-224513/work/ada/obj/tests/test_main.o
-   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-129005-23cfc7c78ead401f962d5f3690cae7f4/demand-a756013e64d8479ab619690649afc573-20261214-224513/work/ada/obj/tests/
-   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-129005-23cfc7c78ead401f962d5f3690cae7f4/demand-a756013e64d8479ab619690649afc573-20261214-224513/work/ada/obj/tests/
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-129408-3ced807aca1c4232ba092f350daf8fbb/demand-ff21ea8fb2404f6b97f25ab950a60a3a-20261215-003004/work/ada/obj/tests/fixture_reader.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-129408-3ced807aca1c4232ba092f350daf8fbb/demand-ff21ea8fb2404f6b97f25ab950a60a3a-20261215-003004/work/ada/obj/tests/fixture_replay.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-129408-3ced807aca1c4232ba092f350daf8fbb/demand-ff21ea8fb2404f6b97f25ab950a60a3a-20261215-003004/work/ada/obj/tests/ricemath_dynamics_counts.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-129408-3ced807aca1c4232ba092f350daf8fbb/demand-ff21ea8fb2404f6b97f25ab950a60a3a-20261215-003004/work/ada/obj/tests/ricemath_dynamics.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-129408-3ced807aca1c4232ba092f350daf8fbb/demand-ff21ea8fb2404f6b97f25ab950a60a3a-20261215-003004/work/ada/obj/tests/ricemath_dynamics-central.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-129408-3ced807aca1c4232ba092f350daf8fbb/demand-ff21ea8fb2404f6b97f25ab950a60a3a-20261215-003004/work/ada/obj/tests/ricemath_dynamics-damping.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-129408-3ced807aca1c4232ba092f350daf8fbb/demand-ff21ea8fb2404f6b97f25ab950a60a3a-20261215-003004/work/ada/obj/tests/ricemath_dynamics-free.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-129408-3ced807aca1c4232ba092f350daf8fbb/demand-ff21ea8fb2404f6b97f25ab950a60a3a-20261215-003004/work/ada/obj/tests/dynamics_tests.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-129408-3ced807aca1c4232ba092f350daf8fbb/demand-ff21ea8fb2404f6b97f25ab950a60a3a-20261215-003004/work/ada/obj/tests/ricemath_dynamics-harmonic.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-129408-3ced807aca1c4232ba092f350daf8fbb/demand-ff21ea8fb2404f6b97f25ab950a60a3a-20261215-003004/work/ada/obj/tests/ricemath_dynamics-modes.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-129408-3ced807aca1c4232ba092f350daf8fbb/demand-ff21ea8fb2404f6b97f25ab950a60a3a-20261215-003004/work/ada/obj/tests/modal_tests.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-129408-3ced807aca1c4232ba092f350daf8fbb/demand-ff21ea8fb2404f6b97f25ab950a60a3a-20261215-003004/work/ada/obj/tests/test_main.o
+   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-129408-3ced807aca1c4232ba092f350daf8fbb/demand-ff21ea8fb2404f6b97f25ab950a60a3a-20261215-003004/work/ada/obj/tests/
+   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-129408-3ced807aca1c4232ba092f350daf8fbb/demand-ff21ea8fb2404f6b97f25ab950a60a3a-20261215-003004/work/ada/obj/tests/
    --   -L/usr/lib/x86_64-linux-gnu/ada/adalib/aunit/
    --   -L/usr/lib/gcc/x86_64-linux-gnu/14/adalib/
    --   -shared

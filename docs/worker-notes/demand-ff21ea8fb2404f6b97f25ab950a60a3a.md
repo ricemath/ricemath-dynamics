@@ -4,3 +4,4 @@ I will add fixture replay and behavioral tests, then run the focused Ada tests a
 I will keep the task plan and fixture files unchanged.
 Inspection found the three Ada packages and a replay test already merged; I am checking compilation and missing Rust test coverage before completing them.
 The first focused build failed on an overlong merged test line. Added decay, half-power, harmonic identities and invalid-order regressions before changing implementation; formatting the Ada files next.
+Added invalid-order tests; corrected test-buffer aliasing rejected by GNAT warnings. The damping matrix fixtures are in tests/data and must also be replayed for full public API coverage.

@@ -370,25 +370,26 @@ procedure Modal_Tests is
 
    --  Given invalid orders, when called, then return n errors without exceptions.
    procedure Matrix_Order_Errors is
-      Empty : Damp.Vector (1 .. 0);
-      S     : Damp.Status;
+      Empty       : constant Damp.Vector (1 .. 0) := [others => 0.0];
+      Work, Out_V : Damp.Vector (1 .. 0);
+      S           : Damp.Status;
    begin
       for Large in Boolean loop
          declare
             N : constant Natural := (if Large then Natural'Last else 0);
          begin
             S :=
-              Damp.Rayleigh_Damping_Matrix (NaN, NaN, Empty, Empty, N, Empty);
+              Damp.Rayleigh_Damping_Matrix (NaN, NaN, Empty, Empty, N, Out_V);
             Assert
               (not S.Ok and then Names.To_String (S.Failure.Name) = "n",
                "matrix n");
             S :=
               Damp.Modal_Damping_Matrix
-                (Empty, Empty, Empty, Empty, N, Empty, Empty);
+                (Empty, Empty, Empty, Empty, N, Work, Out_V);
             Assert
               (not S.Ok and then Names.To_String (S.Failure.Name) = "n",
                "modal n");
-            S := Damp.Modal_Damping_Ratios (Empty, Empty, Empty, N, Empty);
+            S := Damp.Modal_Damping_Ratios (Empty, Empty, Empty, N, Out_V);
             Assert
               (not S.Ok and then Names.To_String (S.Failure.Name) = "n",
                "ratios n");
