@@ -32,3 +32,4 @@ WebAssembly replay passed 7486 rows with native bit agreement. The full gate is 
 The gate rerun passed the Go cache failure point with zero lint issues. Waiting for remaining bindings and Ada gate checks; no repository change is needed.
 Python package and wheel tests passed. The gate continues through Perl, add-ins and Ada; all requested Ada code and tests remain complete.
 Python package and wheel tests passed. The gate continues through Perl, add-ins and Ada; all requested Ada code and tests remain complete.
+The gate passed Ada warnings-as-errors build, formatter checks, GNATprove (all 5 checks proved), and all 11 AUnit tests. gnatcheck was unavailable and skipped by the gate. Waiting for the final XLL checks.
