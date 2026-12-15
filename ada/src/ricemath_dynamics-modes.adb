@@ -1,15 +1,12 @@
 pragma Ada_2022;
-
 with Ada.Numerics.Generic_Elementary_Functions;
 
 package body Ricemath_Dynamics.Modes
   with SPARK_Mode => Off  --  float arithmetic and math functions
 is
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
-
    function Cell (A : Vector; Order, Row, Col : Natural) return Real
    is (A (A'First + Row * Order + Col));
-
    function Bad
      (Name : String; Reason : String := "slice is too short") return Status
    is (Ok => False, Failure => Invalid (Name, Reason));
@@ -26,7 +23,6 @@ is
       end loop;
       return (Ok => True);
    end Matrix_Check;
-
    function Cholesky (M : Vector; L : in out Vector; N : Natural) return Status
    is
       D, Sum, Pivot : Real;
@@ -54,7 +50,6 @@ is
       end loop;
       return (Ok => True);
    end Cholesky;
-
    --  A := L^-1 A L^-T, then made symmetric.
    procedure Transform (L : Vector; A : in out Vector; N : Natural) is
       Sum, V : Real;
@@ -87,7 +82,6 @@ is
          end loop;
       end loop;
    end Transform;
-
    procedure Columns
      (A : in out Vector; Order, Col_P, Col_Q : Natural; Cs, Sn : Real)
    is
@@ -100,7 +94,6 @@ is
          A (A'First + R * Order + Col_Q) := Sn * X + Cs * Y;
       end loop;
    end Columns;
-
    procedure Rotate (A, V : in out Vector; N, P, Q : Natural; X : Real) is
       Th           : constant Real :=
         (Cell (A, N, Q, Q) - Cell (A, N, P, P)) / (Two * X);
@@ -123,7 +116,6 @@ is
       A (A'First + Q * N + P) := Zero;
       Columns (V, N, P, Q, C, S);
    end Rotate;
-
    function Jacobi (A, V : in out Vector; N : Natural) return Status is
       Norm2, Off, X : Real := Zero;
    begin
@@ -156,7 +148,6 @@ is
       end loop;
       return (Ok => False, Failure => (Not_Converged, 30));
    end Jacobi;
-
    --  Back substitution, sort by omega2 (insertion), and the sign rule.
    procedure Finish
      (L, V : Vector; N : Natural; Omega2 : in out Vector; Phi : in out Vector)
@@ -210,7 +201,6 @@ is
          end if;
       end loop;
    end Finish;
-
    function Modes
      (K, M   : Vector;
       N      : Natural;

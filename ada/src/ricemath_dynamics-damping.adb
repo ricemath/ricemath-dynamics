@@ -1,19 +1,15 @@
 pragma Ada_2022;
-
 with Ada.Numerics.Generic_Elementary_Functions;
 
 package body Ricemath_Dynamics.Damping
   with SPARK_Mode => Off  --  float arithmetic and math functions
 is
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
-
    type Rule is (Finite, Positive_Rule, Nonnegative);
-
    function Fails (V : Real; R : Rule) return Boolean
    is (not Is_Finite (V)
        or else (R = Positive_Rule and then not (V > Zero))
        or else (R = Nonnegative and then V < Zero));
-
    function Check (Name : String; V : Real; R : Rule) return Status is
    begin
       if not Fails (V, R) then
@@ -29,13 +25,10 @@ is
                  when Positive_Rule => "must be finite and greater than 0",
                  when Nonnegative   => "must be finite and not negative")));
    end Check;
-
    function Fail_Pair (E : Error) return Pair_Result
    is (Ok => False, Failure => E);
-
    function Fail_Real (E : Error) return Real_Result
    is (Ok => False, Failure => E);
-
    type Checks is array (Positive range <>) of Status;
    function First_Error (Steps : Checks) return Status is
    begin
@@ -46,7 +39,6 @@ is
       end loop;
       return (Ok => True);
    end First_Error;
-
    function Rayleigh_Coefficients
      (Omega_I, Omega_J, Zeta_I, Zeta_J : Real) return Pair_Result
    is
@@ -72,7 +64,6 @@ is
       A1 := Two * (Zeta_J * Omega_J - Zeta_I * Omega_I) / D;
       return (Ok => True, Value => [A0, A1]);
    end Rayleigh_Coefficients;
-
    function Rayleigh_Ratio (A0, A1, Omega : Real) return Real_Result is
       S : constant Status :=
         First_Error
@@ -85,7 +76,6 @@ is
          then Fail_Real (S.Failure)
          else (Ok => True, Value => A0 / (Two * Omega) + A1 * Omega / Two));
    end Rayleigh_Ratio;
-
    function Zeta_From_Decay
      (U_First, U_Last : Real; Cycles : Natural) return Real_Result
    is
@@ -105,7 +95,6 @@ is
       Decay := Math.Log (U_First / U_Last) / Real (Cycles);
       return (Ok => True, Value => Decay / Hypot (Tau, Decay));
    end Zeta_From_Decay;
-
    function Zeta_From_Half_Power (F1, F2 : Real) return Real_Result is
       S   : constant Status :=
         First_Error
@@ -120,19 +109,15 @@ is
       end if;
       return (Ok => True, Value => Math.Sin (Math.Arctan (Num, Den) / Two));
    end Zeta_From_Half_Power;
-
    --  The order must be positive and n*n must fit.
    function Order_Ok (N : Natural) return Boolean
    is (N > 0 and then N <= Natural'Last / N);
-
    function Bad_Order return Status
    is (Ok => False, Failure => Invalid ("n", "invalid order"));
-
    function Buffer (A : Vector; Size : Natural; Name : String) return Status
    is (if A'Length >= Size
        then (Ok => True)
        else (Ok => False, Failure => Invalid (Name, "slice is too short")));
-
    function Input
      (A : Vector; Size : Natural; Name : String; R : Rule) return Status
    is
@@ -148,10 +133,8 @@ is
       end loop;
       return (Ok => True);
    end Input;
-
    function Cell (A : Vector; N, I, J : Natural) return Real
    is (A (A'First + I * N + J));
-
    function Rayleigh_Damping_Matrix
      (A0, A1 : Real; M, K : Vector; N : Natural; C : in out Vector)
       return Status
@@ -178,7 +161,6 @@ is
       end loop;
       return (Ok => True);
    end Rayleigh_Damping_Matrix;
-
    function Modal_Damping_Matrix
      (M, Phi, Omega2, Zeta : Vector;
       N                    : Natural;
@@ -237,7 +219,6 @@ is
       end loop;
       return (Ok => True);
    end Modal_Damping_Matrix;
-
    function Modal_Damping_Ratios
      (C, Phi, Omega2 : Vector; N : Natural; Zeta : in out Vector) return Status
    is

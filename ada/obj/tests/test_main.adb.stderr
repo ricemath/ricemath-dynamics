@@ -1,2 +1,1 @@
-modal_tests.adb:140:04: error: duplicate body for "Wrap" declared at line 134
-modal_tests.adb:140:13: error: "Wrap" conflicts with declaration at line 134
+modal_tests.adb:115:14: error: missing argument for parameter "R" in call to "Make" declared at line 48

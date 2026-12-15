@@ -11,3 +11,4 @@ Focused tests exposed two refactor mistakes: a test vector aggregate needed expl
 Shared replay adapters and validation helpers now remove roughly 200 lines. The matrix bounds and row-index defects are fixed; the warnings-as-errors rebuild is running.
 The focused AUnit suite passes in both precisions. The full project gate is running. I am extracting repeated status/pair result types and hypot into the existing core to finish the budget reduction.
 The full gate has reached Rust validation successfully. Shared pair/status result types and stable hypot are now in the existing generic parent; child public names remain available as subtypes.
+The gate stopped at Go staticcheck because its default cache is read-only. I will rerun with XDG_CACHE_HOME under target/. Replay now selects each row's scalar directly instead of building padded result vectors.

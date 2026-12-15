@@ -1,5 +1,4 @@
 pragma Ada_2022;
-
 with Ada.Characters.Handling; use Ada.Characters.Handling;
 with Ada.Strings.Unbounded;   use Ada.Strings.Unbounded;
 with AUnit.Assertions;        use AUnit.Assertions;
@@ -11,7 +10,6 @@ with Ricemath_Dynamics.Free;
 with Ricemath_Dynamics.Damping;
 with Ricemath_Dynamics.Harmonic;
 with Ricemath_Dynamics.Modes;
-
 --  Replay of the fixture rows of damping, harmonic and modes, and ports of
 --  the Rust tests of these modules.
 
@@ -30,7 +28,6 @@ procedure Modal_Tests is
    Tol : constant Real := 64.0 * Epsilon;
    NaN : constant Real := Real (Number ("nan"));
    Inf : constant Real := Real (Number ("inf"));
-
    function Split (S : String) return Values is
       V     : Values (1 .. 200);
       N     : Natural := 0;
@@ -45,33 +42,21 @@ procedure Modal_Tests is
       end loop;
       return V (1 .. N);
    end Split;
-
-   type Outcome (Ok : Boolean := False) is record
-      case Ok is
-         when True =>
-            Items : Values (1 .. 64);
-
-         when False =>
-            Failure : Error;
-      end case;
-   end record;
+   subtype Outcome is D.Real_Result;
    function Fail (E : Error) return Outcome
    is (Ok => False, Failure => E);
-   function Make (V : Values) return Outcome
-   is (Ok => True, Items => V & Values'(V'Length + 1 .. 64 => 0.0));
-
+   function Make (V : Values; R : Row) return Outcome
+   is (Ok => True, Value => V (V'First + Natural'Value (To_String (R (6)))));
    procedure Close (Actual, Expected : Real; Label : String) is
    begin
       Assert (abs (Actual - Expected) < Tol, Label);
    end Close;
-
    procedure Named (E : Error; Name : String) is
    begin
       Assert
         (E.Kind = Invalid_Input and then Names.To_String (E.Name) = Name,
          Name);
    end Named;
-
    procedure Named (S : E.Status; Name : String) is
    begin
       Assert (not S.Ok, Name);
@@ -102,7 +87,6 @@ procedure Modal_Tests is
          end loop;
       end loop;
    end Identities;
-
    function Evaluate_Modes (R : Row; A : Values) return Outcome is
       N     : constant Natural := Natural (A (1));
       NN    : constant Natural := N * N;
@@ -130,36 +114,29 @@ procedure Modal_Tests is
       Out_C (N + 1 .. N + NN) := Values (Phi);
       return Make (Out_C);
    end Evaluate_Modes;
-
-   function Wrap (X : D.Pair_Result) return Outcome
-   is (if X.Ok then Make (Values (X.Value)) else Fail (X.Failure));
-   function Wrap (X : D.Real_Result) return Outcome
-   is (if X.Ok then Make ([X.Value]) else Fail (X.Failure));
-   function Wrap (X : H.Response_Result) return Outcome
-   is (if X.Ok then Make (Values (X.Value)) else Fail (X.Failure));
-   function Wrap (X : H.Peak_Result) return Outcome
-   is (if X.Ok then Make (Values (X.Value)) else Fail (X.Failure));
-
+   function Wrap (X : D.Pair_Result; R : Row) return Outcome
+   is (if X.Ok then Make (Values (X.Value), R) else Fail (X.Failure));
+   function Wrap (X : H.Response_Result; R : Row) return Outcome
+   is (if X.Ok then Make (Values (X.Value), R) else Fail (X.Failure));
    function Evaluate (R : Row) return Outcome is
       Name : constant String := To_String (R (1));
       A    : constant Values := Split (To_String (R (4)));
    begin
       if Name = "rayleigh_coefficients" then
-         return Wrap (D.Rayleigh_Coefficients (A (1), A (2), A (3), A (4)));
+         return Wrap (D.Rayleigh_Coefficients (A (1), A (2), A (3), A (4)), R);
       elsif Name = "rayleigh_ratio" then
-         return Wrap (D.Rayleigh_Ratio (A (1), A (2), A (3)));
+         return D.Rayleigh_Ratio (A (1), A (2), A (3));
       elsif Name = "zeta_from_decay" then
-         return Wrap (D.Zeta_From_Decay (A (1), A (2), Natural (A (3))));
+         return D.Zeta_From_Decay (A (1), A (2), Natural (A (3)));
       elsif Name = "zeta_from_half_power" then
-         return Wrap (D.Zeta_From_Half_Power (A (1), A (2)));
+         return D.Zeta_From_Half_Power (A (1), A (2));
       elsif Name = "harmonic_response" then
-         return Wrap (H.Harmonic_Response (A (1), A (2)));
+         return Wrap (H.Harmonic_Response (A (1), A (2)), R);
       elsif Name = "resonance_peak" then
-         return Wrap (H.Resonance_Peak (A (1)));
+         return Wrap (H.Resonance_Peak (A (1)), R);
       end if;
       return Evaluate_Modes (R, A);
    end Evaluate;
-
    function Matrix_Evaluate (R : Row) return Outcome is
       Text        : constant String := To_String (R (4));
       type Blocks is array (1 .. 7) of D.Vector (1 .. 64);
@@ -217,9 +194,8 @@ procedure Modal_Tests is
             end loop;
          end;
       end if;
-      return Make (Values (Out_C));
+      return Make (Values (Out_C), R);
    end Matrix_Evaluate;
-
    function Kind_Text (E : Error) return String
    is (case E.Kind is
          when Invalid_Input         =>
@@ -227,7 +203,6 @@ procedure Modal_Tests is
          when Unstable              => "Unstable",
          when Not_Positive_Definite => "NotPositiveDefinite",
          when Not_Converged         => "NotConverged");
-
    procedure Check_Row (R : Row; O : Outcome) is
       Expected : constant String := To_String (R (7));
       Index    : constant Natural := Natural'Value (To_String (R (6)));
@@ -241,7 +216,7 @@ procedure Modal_Tests is
          Assert (Kind_Text (O.Failure) = Expected, Label & " error");
       else
          declare
-            Y : constant Long_Float := Long_Float (O.Items (Index + 1));
+            Y : constant Long_Float := Long_Float (O.Value);
          begin
             Assert
               (Fixture_Replay.Route_O
@@ -261,7 +236,6 @@ procedure Modal_Tests is
          end;
       end if;
    end Check_Row;
-
    --  Given every fixture row of the three modules, when replayed, then
    --  values pass routes O and X, and error rows match kind and name.
    procedure Replay is
@@ -293,7 +267,6 @@ procedure Modal_Tests is
       end loop;
       Assert (Counts = Tally'[14, 4, 8, 7, 279, 15, 66], "row counts");
    end Replay;
-
    --  Given all matrix fixture rows, when replayed, then O and X bounds hold.
    procedure Matrix_Replay is
       Path  : constant String :=
@@ -309,7 +282,6 @@ procedure Modal_Tests is
       end loop;
       Assert (Count = 13, "matrix fixture count");
    end Matrix_Replay;
-
    --  Given bad inputs, when checked, then the first bad name in Rust order.
    procedure Input_Errors is
       Bad : constant Values := [NaN, Inf, -Inf, 0.0, -1.0];
@@ -335,7 +307,6 @@ procedure Modal_Tests is
       end loop;
       Named (D.Rayleigh_Coefficients (1.0, 1.0, NaN, 0.1).Failure, "omega_j");
    end Input_Errors;
-
    procedure Input_Order is
    begin
       Named (D.Zeta_From_Decay (1.0, 2.0, 0).Failure, "u_last");
@@ -345,7 +316,6 @@ procedure Modal_Tests is
       Assert (not H.Harmonic_Response (0.0, 1.0).Ok, "resonance");
       Assert (H.Resonance_Peak (2.0).Value = H.Peak'[0.0, 1.0], "peak limit");
    end Input_Order;
-
    --  Given valid decay and half-power data, when estimated, then recover zeta.
    procedure Damping_Properties is
       Sys    : constant Sdof := (3.0, 0.05);
@@ -387,7 +357,6 @@ procedure Modal_Tests is
       P := D.Rayleigh_Coefficients (Tau, 3.0 * Tau, 0.0, 0.0);
       Assert (P.Value = D.Pair'[0.0, 0.0], "zero coefficients");
    end Damping_Properties;
-
    --  Given harmonic ratios, when evaluated, then static and peak identities hold.
    procedure Harmonic_Properties is
       X       : H.Response_Result;
@@ -416,7 +385,6 @@ procedure Modal_Tests is
          "left peak");
       Assert (not H.Resonance_Peak (0.0).Ok, "undamped peak");
    end Harmonic_Properties;
-
    --  Given invalid matrix inputs, when checked, then names and buffers hold.
    procedure Matrix_Errors is
       type Field is (N_Field, A0, A1, M, K, Phi, Omega2, Zeta, Work_Field, C);
@@ -497,7 +465,6 @@ procedure Modal_Tests is
       Check (Modal, C);
       Check (Ratios, Zeta);
    end Matrix_Errors;
-
    --  Given equal diagonal modes, when sorted, then the initial order is kept.
    procedure Equal_Modes is
       K    : constant E.Vector :=
@@ -517,7 +484,6 @@ procedure Modal_Tests is
         (Phi (2) > 0.0 and Phi (6) > 0.0 and Phi (7) > 0.0, "stable order");
       Identities (K, M, Om, Phi, 3);
    end Equal_Modes;
-
    --  Given invalid buffers, when checked, then argument order and tails hold.
    procedure Modes_Errors is
       Empty : constant E.Vector (1 .. 0) := [others => 0.0];
@@ -567,7 +533,6 @@ procedure Modal_Tests is
          end loop;
       end;
    end Modes_Errors;
-
    --  Given large finite damping, when q overflows, then rescale or return r.
    procedure Harmonic_Overflow is
       X : H.Response_Result;
@@ -580,7 +545,6 @@ procedure Modal_Tests is
       X := H.Harmonic_Response (Max_Value, 0.9);
       Named (X.Failure, "r");
    end Harmonic_Overflow;
-
 begin
    Matrix_Errors;
    Replay;

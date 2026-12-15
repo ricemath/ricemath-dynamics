@@ -5,14 +5,11 @@ package Ricemath_Dynamics.Modes with
     SPARK_Mode => Off  --  float arithmetic and math functions
 is
    type Vector is array (Integer range <>) of Real;
-
    subtype Status is Ricemath_Dynamics.Status;
-
    --  Length of the work array that Modes needs: 3*n*n scalar slots.
    --  Units: counts. Requires 3*n*n to fit in Natural; no result error.
    function Modes_Work_Len (N : Natural) return Natural
    is (3 * N * N);
-
    --  Solves K phi = omega2 M phi for symmetric K and positive definite M.
    --  Method: Cholesky M = L L', reduction to a standard problem, cyclic
    --  Jacobi (at most 30 sweeps), back substitution. Row-major n by n

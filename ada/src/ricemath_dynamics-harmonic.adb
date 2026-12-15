@@ -1,15 +1,12 @@
 pragma Ada_2022;
-
 with Ada.Numerics.Generic_Elementary_Functions;
 
 package body Ricemath_Dynamics.Harmonic
   with SPARK_Mode => Off  --  float arithmetic and math functions
 is
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
-
    function Fail (Name, Reason : String) return Response_Result
    is (Ok => False, Failure => Invalid (Name, Reason));
-
    function Harmonic_Response (Zeta, R : Real) return Response_Result is
       D, Q, Rd, Phase, Rv, Ra, Tr : Real;
    begin
@@ -43,7 +40,6 @@ is
       end if;
       return (Ok => True, Value => [Rd, Phase, Rv, Ra, Tr]);
    end Harmonic_Response;
-
    function Resonance_Peak (Zeta : Real) return Peak_Result is
       X : Real;
    begin
