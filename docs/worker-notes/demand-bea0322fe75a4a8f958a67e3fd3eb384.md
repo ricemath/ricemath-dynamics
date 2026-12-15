@@ -3,3 +3,4 @@ I will extend the generator and gateway for the available C slice and buffer API
 I will regenerate wrappers, run focused checks and the project gate, and record limitations.
 Inspected all 23 C signatures; wrote shape tests first and confirmed the absent buffer wrappers fail.
 Added generated buffer extents and precision adapters; gateway checks vector lengths and count products before C calls. Building the focused MEX tests next.
+Initial MEX compilation exposed an adapter variable collision; corrected it. MATLAB style, lint and metric checks pass; focused shape tests are running.
