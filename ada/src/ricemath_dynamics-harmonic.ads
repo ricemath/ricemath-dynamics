@@ -17,13 +17,11 @@ is
       end case;
    end record;
    subtype Peak_Result is Ricemath_Dynamics.Pair_Result;
-   --  d = 1 - r**2, q = 2*zeta*r, Rd = 1/hypot(d, q), phase = atan2(q, d),
-   --  Rv = r*Rd, Ra = r*r*Rd, Tr = Rd*hypot(1, q). Dimensionless.
-   --  Errors in order: zeta, r finite and not negative; zeta = 0 with r = 1
-   --  (name r); a result that is not finite (name r).
+   --  d=(1-r)*(1+r), q=2*zeta*r, Rd=1/hypot(d,q), phase=atan2(q,d) rad;
+   --  Rv=r*Rd, Ra=r*r*Rd, Tr=Rd*hypot(1,q). All other outputs dimensionless.
+   --  Errors: finite nonnegative zeta then r; r for undamped resonance or overflow.
    function Harmonic_Response (Zeta, R : Real) return Response_Result;
-   --  For zeta < 1/sqrt(2): ratio = sqrt(1 - 2*zeta**2),
-   --  amplification = 1/(2*zeta*sqrt(1 - zeta**2)); else [0, 1].
-   --  Dimensionless. Error: zeta finite and greater than 0.
+   --  If x=1-2*zeta*zeta > 0: [sqrt(x), 1/(2*zeta*sqrt(1-zeta*zeta))];
+   --  else [0,1], dimensionless. Error: zeta must be positive and finite.
    function Resonance_Peak (Zeta : Real) return Peak_Result;
 end Ricemath_Dynamics.Harmonic;

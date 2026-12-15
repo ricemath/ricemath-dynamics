@@ -75,9 +75,9 @@ D a-stuten.ads		20250523110204 c6ced0ae ada.strings.utf_encoding%s
 D a-tags.ads		20250523110204 9eaa38c6 ada.tags%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
-D ricemath_dynamics.ads	20261215072048 7b14fbef ricemath_dynamics%s
-D ricemath_dynamics-harmonic.ads  20261215072049 f66b410a ricemath_dynamics.harmonic%s
-D ricemath_dynamics-harmonic.adb  20261215072049 6f9746c1 ricemath_dynamics.harmonic%b
+D ricemath_dynamics.ads	20261215072153 7b14fbef ricemath_dynamics%s
+D ricemath_dynamics-harmonic.ads  20261215072154 f66b410a ricemath_dynamics.harmonic%s
+D ricemath_dynamics-harmonic.adb  20261215072154 6f9746c1 ricemath_dynamics.harmonic%b
 D system.ads		20250523110204 14286b0f system%s
 D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
 D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
@@ -99,8 +99,8 @@ X 12 a-ngelfu.ads
 53V13 Sqrt 26|56s21[7] 57s41[7]
 148V13 Arctan 26|27s60[7]
 X 24 ricemath_dynamics.ads
-9F9 Real 25|8r54 24r42 28r36 26|7r67 10r42 11r37 43r36 44r11
-10k9*Ricemath_Dynamics 107e22 25|4r9 9r20 19r27 29r5 26|4r14 61r5
+9F9 Real 25|8r54 23r42 26r36 26|7r67 10r42 11r37 43r36 44r11
+10k9*Ricemath_Dynamics 107e22 25|4r9 9r20 19r27 27r5 26|4r14 61r5
 17*4*Zero{9F9} 26|13r46 15r43 17r20 27r17 27r35 27r45 46r51 52r14 59r37
 18*4*One{9F9} 26|17r38 20r13 20r25 25r13 30r25 32r23 51r12 57r16 57r48 57r63
 . 59r43
@@ -117,20 +117,20 @@ X 24 ricemath_dynamics.ads
 83V13*Hypot{9F9} 26|25s19 30s18 32s16 32s33
 85V13*Invalid{45R9} 26|9s32 49s24
 X 25 ricemath_dynamics-harmonic.ads
-4k27 Harmonic 24|10k9 25|29l23 29e31 26|4b32 61l23 61t31
+4k27 Harmonic 24|10k9 25|27l23 27e31 26|4b32 61l23 61t31
 8A9*Response(24|9F9)<integer> 13r21
 9A12*Peak{24|72A9}<integer>
-10R9*Response_Result 10d26 18e14 24r55 26|8r49 10r55
+10R9*Response_Result 10d26 18e14 23r55 26|8r49 10r55
 10b26 Ok{boolean} 11r12 26|9m8 41m15
 13a13 Value{8A9} 26|41m27
 16r13 Failure{24|45R9} 26|9m21
-19R12*Peak_Result{24|73R9} 28r49 26|43r49
-24V13*Harmonic_Response{10R9} 24>32 24>38 26|10b13 42l8 42t25
-24*32 Zeta{24|9F9} 26|10b32 13r25 13r39 17r13 21r18 23r15
-24*38 R{24|9F9} 26|10b38 15r28 15r39 17r34 20r19 20r31 21r25 23r29 28r13
+19R12*Peak_Result{24|73R9} 26r49 26|43r49
+23V13*Harmonic_Response{10R9} 23>32 23>38 26|10b13 42l8 42t25
+23*32 Zeta{24|9F9} 26|10b32 13r25 13r39 17r13 21r18 23r15
+23*38 R{24|9F9} 26|10b38 15r28 15r39 17r34 20r19 20r31 21r25 23r29 28r13
 . 29r13 29r18
-28V13*Resonance_Peak{19R12} 28>29 26|43b13 60l8 60t22
-28*29 Zeta{24|9F9} 26|43b29 46r25 46r44 51r25 51r32 57r29 57r54 57r69
+26V13*Resonance_Peak{19R12} 26>29 26|43b13 60l8 60t22
+26*29 Zeta{24|9F9} 26|43b29 46r25 46r44 51r25 51r32 57r29 57r54 57r69
 X 26 ricemath_dynamics-harmonic.adb
 7K12 Math[12|39] 27r55 56r16 57r36
 8V13 Fail{25|10R9} 8>19 8>25 14s17 16s17 18s17 39s17

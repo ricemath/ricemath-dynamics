@@ -294,16 +294,13 @@ procedure Modal_Tests is
          Named (D.Rayleigh_Ratio (0.1, B, 1.0).Failure, "a1");
       end loop;
       Named (D.Rayleigh_Coefficients (1.0, 1.0, NaN, 0.1).Failure, "omega_j");
-   end Input_Errors;
-   procedure Input_Order is
-   begin
       Named (D.Zeta_From_Decay (1.0, 2.0, 0).Failure, "u_last");
       Named (D.Zeta_From_Decay (1.0, 0.5, 0).Failure, "cycles");
       Named (D.Rayleigh_Ratio (NaN, NaN, 0.0).Failure, "a0");
       Assert (D.Rayleigh_Ratio (-0.1, -0.1, 1.0).Ok, "negative a allowed");
       Assert (not H.Harmonic_Response (0.0, 1.0).Ok, "resonance");
       Assert (H.Resonance_Peak (2.0).Value = H.Peak'[0.0, 1.0], "peak limit");
-   end Input_Order;
+   end Input_Errors;
    procedure Damping_Properties is
       Sys    : constant Sdof := (3.0, 0.05);
       Period : constant Real :=
@@ -450,29 +447,16 @@ procedure Modal_Tests is
       Check (Modal, C);
       Check (Ratios, Zeta);
    end Matrix_Errors;
-   procedure Equal_Modes is
-      K    : constant E.Vector :=
-        [12.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 6.0];
-      M    : constant E.Vector :=
-        [2.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 3.0];
-      Om   : E.Vector (1 .. 3);
-      Phi  : E.Vector (1 .. 9);
-      Work : E.Vector (1 .. 27);
-      S    : constant E.Status := E.Modes (K, M, 3, Om, Phi, Work);
-   begin
-      Assert (S.Ok and then E.Modes_Work_Len (3) = 27, "work length");
-      Close (Om (1), 2.0, "first equal value");
-      Close (Om (2), 2.0, "second equal value");
-      Close (Om (3), 6.0, "last value");
-      Assert
-        (Phi (2) > 0.0 and Phi (6) > 0.0 and Phi (7) > 0.0, "stable order");
-   end Equal_Modes;
    procedure Modes_Errors is
       Empty : constant E.Vector (1 .. 0) := [others => 0.0];
       Unit  : constant E.Vector := [1.0];
-      Om    : E.Vector (1 .. 2) := [0.0, 17.0];
-      Phi   : E.Vector (1 .. 2) := [0.0, 19.0];
-      Work  : E.Vector (1 .. 12) := [others => 0.0];
+      Om    : E.Vector (1 .. 3) := [0.0, 17.0, 0.0];
+      Phi   : E.Vector (1 .. 9) := [1 => 0.0, 2 => 19.0, others => 0.0];
+      Work  : E.Vector (1 .. 27) := [others => 0.0];
+      K     : constant E.Vector :=
+        [12.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 6.0];
+      M     : constant E.Vector :=
+        [2.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 3.0];
       S     : E.Status;
    begin
       Named (E.Modes (Empty, Empty, 0, Om, Phi, Work), "n");
@@ -491,18 +475,20 @@ procedure Modal_Tests is
          "scalar normalization");
       Assert
         (Om (2) = 17.0 and Phi (2) = 19.0 and Work (4) = 0.0, "output tails");
-      declare
-         O : E.Vector (1 .. 2);
-         P : E.Vector (1 .. 4);
-      begin
-         S :=
-           E.Modes ([1.0, 0.0, 0.0, 1.0], [1.0, 2.0, 2.0, 1.0], 2, O, P, Work);
-         Assert
-           (not S.Ok
-            and then S.Failure.Kind = Not_Positive_Definite
-            and then S.Failure.Column = 1,
-            "second pivot");
-      end;
+      S :=
+        E.Modes ([1.0, 0.0, 0.0, 1.0], [1.0, 2.0, 2.0, 1.0], 2, Om, Phi, Work);
+      Assert
+        (not S.Ok
+         and then S.Failure.Kind = Not_Positive_Definite
+         and then S.Failure.Column = 1,
+         "second pivot");
+      S := E.Modes (K, M, 3, Om, Phi, Work);
+      Assert (S.Ok and then E.Modes_Work_Len (3) = 27, "work length");
+      Close (Om (1), 2.0, "first equal value");
+      Close (Om (2), 2.0, "second equal value");
+      Close (Om (3), 6.0, "last value");
+      Assert
+        (Phi (2) > 0.0 and Phi (6) > 0.0 and Phi (7) > 0.0, "stable order");
    end Modes_Errors;
 
 begin
@@ -512,7 +498,5 @@ begin
    Damping_Properties;
    Harmonic_Properties;
    Input_Errors;
-   Input_Order;
-   Equal_Modes;
    Modes_Errors;
 end Modal_Tests;
