@@ -242,6 +242,33 @@ procedure Test_Main is
       end;
    end Test_Fields;
 
+   --  Given the Go helper inputs, when converted, then Rust rounding is kept.
+   procedure Test_Float_Helpers (T : in out Fixture) is
+      pragma Unreferenced (T);
+      use Fixture_Replay;
+      N : constant Long_Float := Fixture_Reader.Number ("nan");
+      Z : constant Long_Float := -0.0;
+   begin
+      Assert (CF.From_U32 (16_777_217) = 16_777_216.0, "round u32 to Float");
+      Assert (CL.From_U32 (16_777_217) = 16_777_217.0, "exact u32 to Long");
+      Assert (CF.From_F64 (16_777_217.0) = 16_777_216.0, "round f64");
+      Assert (CF.To_F64 (0.5) = 0.5, "extend Float");
+      Assert (CL.Is_NaN (N), "NaN classification");
+      Assert (not CL.Is_Finite (N), "NaN is not finite");
+      Assert (not CL.Is_Finite (Fixture_Reader.Number ("inf")), "infinity");
+      Assert (CL.Is_Finite (Long_Float'Last), "largest finite");
+      Assert (Same_Bits (CL.Min (0.0, Z), Z), "min tie takes second");
+      Assert (Same_Bits (CL.Max (Z, 0.0), 0.0), "max tie takes second");
+      Assert (CL.Min (N, 1.0) = 1.0, "min first NaN");
+      Assert (CL.Is_NaN (CL.Min (1.0, N)), "min second NaN");
+      Assert (CL.Max (N, 1.0) = 1.0, "max first NaN");
+      Assert (CL.Is_NaN (CL.Max (1.0, N)), "max second NaN");
+      Assert (Same_Bits (CL.Abs_Value (Z), 0.0), "abs clears zero sign");
+      Assert (Same_Bits32 (CF.Abs_Value (-0.0), 0.0), "Float abs sign");
+      Assert (CF.Epsilon = 2.0 ** (-23), "Float epsilon");
+      Assert (CL.Epsilon = 2.0 ** (-52), "Long epsilon");
+   end Test_Float_Helpers;
+
    package Caller is new AUnit.Test_Caller (Fixture);
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -263,6 +290,7 @@ procedure Test_Main is
         (Caller.Create ("Bad row names the line", Test_Bad_Row'Access));
       S.Add_Test (Caller.Create ("Failed read closes file", Test_Reopen'Access));
       S.Add_Test (Caller.Create ("Empty table fields", Test_Fields'Access));
+      S.Add_Test (Caller.Create ("Float helpers", Test_Float_Helpers'Access));
       return S;
    end Suite;
 
