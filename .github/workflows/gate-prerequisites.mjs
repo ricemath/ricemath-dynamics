@@ -352,30 +352,55 @@ test("crates.io package step fails when cargo fails", () => {
   assert.ok(r.out.includes("cargo package --list failed"), r.out);
 });
 
-test("release workflow publishes by trusted publishing after the check", () => {
-  // Given release.yml, when it is read, then a v* tag is the only trigger, id-token is only in publish-crate, and each action is pinned.
-  const text = readFileSync(".github/workflows/release.yml", "utf8");
+function assertReleaseWorkflow(text) {
   assert.match(text, /^name: release$/m);
   assert.match(text, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\n/m);
-  assert.ok(!text.includes("secrets."), "release.yml must not use secrets");
-  assert.equal(text.match(/id-token: write/g)?.length, 1);
+  assert.ok(!text.includes("id-token"), "release.yml must not request an OIDC token");
+  assert.ok(!text.includes("crates-io-auth-action"), "release.yml must not use OIDC authentication");
+  assert.equal(text.match(/secrets\./g)?.length, 1, "release.yml must use exactly one secret");
   const publish = text.slice(text.indexOf("\n  publish-crate:\n"));
   const check = text.slice(text.indexOf("\n  check:\n"), text.indexOf("\n  publish-crate:\n"));
   assert.ok(check.length > 0 && publish.length > 0, text);
   assert.match(publish, /^    needs: check$/m);
   assert.match(publish, /^    environment: crates-io$/m);
-  assert.match(publish, /^    permissions:\n      contents: read\n      id-token: write$/m);
+  assert.match(publish, /^    permissions:\n      contents: read$/m);
   assert.match(publish, /index\.crates\.io\/ri\/ce\/ricemath-dynamics/);
-  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
-  assert.equal(publish.match(/if: steps\.exists\.outputs\.found == 'false'/g)?.length, 2);
+  assert.match(publish, /^        id: exists$/m);
+  assert.match(publish, /echo "found=true" >> "\$GITHUB_OUTPUT"/);
+  assert.match(publish, /echo "found=false" >> "\$GITHUB_OUTPUT"/);
+  const steps = publish.split(/^      - /m).slice(1);
+  const publishSteps = steps.filter((step) => /^        run: cargo publish --locked$/m.test(step));
+  assert.equal(publishSteps.length, 1, "publish-crate must have exactly one cargo publish step");
+  const publishStep = publishSteps[0];
+  assert.match(publishStep, /^        if: steps\.exists\.outputs\.found == 'false'$/m);
+  assert.match(publishStep, /^        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}$/m);
   assert.match(check, /nice -n 10 tools\/gate\.sh/);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
   assert.match(check, /cargo publish --dry-run --locked/);
   const uses = text.split("\n").filter((line) => /^\s*(- )?uses:/.test(line));
   assert.ok(uses.length >= 5, text);
   for (const line of uses) assert.match(line, /@[0-9a-f]{40} # v\S+$/);
-  assert.ok(uses.some((l) => l.includes("rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6")));
+}
+
+test("release workflow publishes with the organisation token after the check", () => {
+  // Given release.yml, when checked, then the sole secret belongs to the conditional publish step and release safeguards pass.
+  assertReleaseWorkflow(readFileSync(".github/workflows/release.yml", "utf8"));
 });
+
+for (const location of ["job", "second step"]) {
+  test(`release workflow rejects the token at ${location} level`, () => {
+    // Given a token moved outside the publish step, when checked, then the workflow is rejected.
+    const text = readFileSync(".github/workflows/release.yml", "utf8");
+    assertReleaseWorkflow(text);
+    const env = "        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n";
+    const misplaced = location === "job"
+      ? text.replace(env, "").replace("  publish-crate:\n", "  publish-crate:\n" + env.replace(/^    /gm, ""))
+      : text.replace(env, "      - name: misplaced token\n        run: true\n" + env);
+    assert.notEqual(misplaced, text);
+    assert.equal(misplaced.match(/secrets\./g)?.length, 1);
+    assert.throws(() => assertReleaseWorkflow(misplaced), /CARGO_REGISTRY_TOKEN/);
+  });
+}
 
 test("gate setup installs every tool that the gate requires", () => {
   // Given the tool list of tools/gate.sh, when gate-setup.sh is read, then each tool is installed there or is in the runner image.
