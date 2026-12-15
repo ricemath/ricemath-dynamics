@@ -110,6 +110,9 @@ def check_frame(rel: str, text: str) -> tuple[str, list[str]]:
             f"[MATLAB and Octave (under construction)]({UC}matlab)",
             f"[MATLAB and Octave]({B}docs/matlab.md)",
         )
+    if rel in ("docs/excel.md", "docs/pages/under-construction.md"):
+        languages = languages.replace(
+            f"[Excel (under construction)]({UC}excel)", f"[Excel]({B}docs/excel.md)")
     if languages not in text:
         errors.append(f"{rel}: the Languages line is missing or changed")
     if FOOTER not in text:
