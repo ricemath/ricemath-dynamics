@@ -93,10 +93,10 @@ const BOUND: Record<string, (a: readonly number[]) => Value> = {
 // New bindings describe scalar prefixes and range lengths in the flat wasm call.
 const EXTRA: Record<string, number[]> = {
   participation: [1, -1, 0, 0],
-  srss: [0],
+  srss: [0, -2],
   cqc_correlation: [2],
   cqc: [1, 0, 0],
-  modal_time_history: [4, 0, -1, 0, 0],
+  modal_time_history: [4, 0, -1, 0, -2],
   modal_force_frf: [3, 0, -1, 0],
   modal_ground_frf: [3, 0, -1, 0],
   step_response: [3],
@@ -104,11 +104,11 @@ const EXTRA: Record<string, number[]> = {
   ramp_step_response: [4],
   half_sine_pulse_response: [4],
   triangular_pulse_response: [4],
-  response_spectrum: [2, 0, 0],
-  response_spectrum_total: [2, 0, 0],
-  ductility_demand: [5, 0],
-  yield_strength_for_ductility: [5, 0],
-  constant_ductility_spectrum: [4, 0, 0],
+  response_spectrum: [2, 0, -2],
+  response_spectrum_total: [2, 0, -2],
+  ductility_demand: [5, -2],
+  yield_strength_for_ductility: [5, -2],
+  constant_ductility_spectrum: [4, 0, -2],
 };
 for (const [name, shape] of Object.entries(EXTRA)) {
   const member = name.replace(/_([a-z])/gu, (_m, c: string): string => c.toUpperCase());
@@ -118,20 +118,11 @@ for (const [name, shape] of Object.entries(EXTRA)) {
     const n = counted ? at(a, prefix) : at(a, name === "participation" ? 0 : 2);
     let offset = prefix + (counted ? 1 : 0);
     const args: (number | number[][])[] = a.slice(0, prefix);
-    for (const [i, size] of shape.slice(1).entries()) {
-      const len =
-        i === shape.length - 2 &&
-        name !== "participation" &&
-        !name.endsWith("frf") &&
-        name !== "cqc"
-          ? a.length - offset
-          : size === -1
-            ? sq(n)
-            : vec(n);
+    for (const size of shape.slice(1)) {
+      const len = size === -2 ? a.length - offset : size === -1 ? sq(n) : vec(n);
       args.push(rng(a, offset, len));
       offset += len;
     }
-    if (prefix === 0) args.push(rng(a, 0));
     return Reflect.apply(x[member as keyof typeof x], x, args) as Value;
   };
 }
@@ -150,12 +141,8 @@ await test("every f64 wrapper member has exactly one custom function", async () 
   const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
   const ids = [...source.matchAll(/@customfunction (\w+)/gu)].map((m) => m[1]);
   for (const name of names) {
-    const id =
-      name === "free_response"
-        ? "FREE"
-        : name === "central_difference"
-          ? "CENTRAL"
-          : name.toUpperCase();
+    const aliases: Record<string, string> = { free_response: "FREE", central_difference: "CENTRAL" };
+    const id = aliases[name] ?? name.toUpperCase();
     assert.equal(ids.filter((v) => v === id).length, 1, name);
   }
   assert.equal(ids.length, names.length);
