@@ -11,8 +11,6 @@ function tarball = build_pkg(out_dir, mex_file)
     tokens = regexp(desc, 'Version:\s*(\S+)', 'tokens', 'once');
     version = tokens{1};
     name = ['ricemath-dynamics-' version];
-    stage = fullfile(out_dir, name);
-    inst = fullfile(stage, 'inst');
     if ~isfolder(out_dir)
         mkdir(out_dir);
     end

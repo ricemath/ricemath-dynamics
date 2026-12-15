@@ -22,7 +22,8 @@ end
 %! root = fileparts(here);
 %! text = doc_text();
 %! script = fileread(fullfile(root, 'examples', 'example.m'));
-%! assert(strcmp(fenced(text, strfind(text, '## Example'), 'matlab'), script), 'matlab block differs from example.m');
+%! block = fenced(text, strfind(text, '## Example'), 'matlab');
+%! assert(strcmp(block, script), 'matlab block differs from example.m');
 
 %!test
 %! here = fileparts(which('run_tests'));

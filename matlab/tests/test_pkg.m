@@ -24,6 +24,9 @@ end
 %! here = fileparts(which('run_tests'));
 %! root = fileparts(here);
 %! old_path = path();
+%! entries = strsplit(old_path, pathsep());
+%! entries = cellfun(@canonicalize_file_name, entries, 'UniformOutput', false);
+%! path(strjoin(entries, pathsep()));
 %! addpath(fullfile(root, 'pkg'));
 %! mex_file = which('ricemath_dynamics_mex');
 %! assert(~isempty(mex_file));
