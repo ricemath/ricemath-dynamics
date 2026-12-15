@@ -4,3 +4,6 @@ Keep the authorized branch and leave all git metadata writes to the launcher.
 Run focused documentation checks and the declared project gate; record outcomes here.
 Initial inspection found a clean index and no README conflict markers; comparing branch versions to find any lost CPAN documentation before running checks.
 Both branch intents are already present: Go installation and the CPAN entry. Clarified the CPAN entry with its documented C-library prerequisite; full gate is running.
+Focused Perl distribution/workflow and documentation checks passed (119 tests). The full gate passed workflow checks, documentation checks, formatting and linting and reached Rust tests.
+Rust standard-feature tests and README examples passed; the gate is now testing no_std. No conflict markers or unmerged index entries were present on arrival.
+Standard and no_std Rust test suites passed. Waiting for the unchanged gate to finish cross-target and language binding checks; no test or gate settings changed.
