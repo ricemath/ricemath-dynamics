@@ -9,3 +9,4 @@ Rust standard-feature tests and README examples passed; the gate is now testing 
 Standard and no_std Rust test suites passed. Waiting for the unchanged gate to finish cross-target and language binding checks; no test or gate settings changed.
 Gate stopped at Go staticcheck: its default cache is read-only. Rust, no_std, rustdoc and 707 C smoke checks passed. Rerunning the unchanged gate with a writable temporary XDG cache.
 The gate rerun uses only a temporary cache override; all repository gate and lint settings remain unchanged.
+Writable temporary cache resolved the staticcheck failure; Go linting reports zero issues. The full gate has advanced to Go race tests.
