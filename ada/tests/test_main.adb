@@ -16,6 +16,7 @@ with Ada.Strings.Unbounded;
 with Fixture_Reader;
 with Fixture_Replay;
 with Ricemath_Dynamics;
+with Dynamics_Tests;
 
 procedure Test_Main is
 
@@ -278,6 +279,15 @@ procedure Test_Main is
       Assert (CL.To_F64 (CL.Epsilon) = 2.0**(-52), "Long epsilon");
    end Test_Float_Helpers;
 
+   procedure Test_Dynamics (T : in out Fixture) is
+      pragma Unreferenced (T);
+      procedure Run_Float is new Dynamics_Tests (Float);
+      procedure Run_Long is new Dynamics_Tests (Long_Float);
+   begin
+      Run_Float;
+      Run_Long;
+   end Test_Dynamics;
+
    package Caller is new AUnit.Test_Caller (Fixture);
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -301,6 +311,8 @@ procedure Test_Main is
         (Caller.Create ("Failed read closes file", Test_Reopen'Access));
       S.Add_Test (Caller.Create ("Empty table fields", Test_Fields'Access));
       S.Add_Test (Caller.Create ("Float helpers", Test_Float_Helpers'Access));
+      S.Add_Test
+        (Caller.Create ("Free and central, both types", Test_Dynamics'Access));
       return S;
    end Suite;
 
