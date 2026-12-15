@@ -649,6 +649,24 @@ for (const otherToolsPresent of [false, true]) {
       [...tools.map((tool) => `SKIPPED: ${tool}`), "GATE GREEN"]);
   });
 }
+test("AUnit compilation failure fails the gate", () => {
+  mkdirSync("target/ada/gate-tests", { recursive: true });
+  const bin = mkdtempSync(resolve("target/ada/gate-tests/bin-"));
+  for (const [name, body] of [
+    ["mkdir", "exit 0"],
+    ["gprls", "exit 0"],
+    ["gprbuild", 'case "$*" in *RICEMATH_ADA_MODE=tests*) exit 73;; esac'],
+  ]) {
+    const file = resolve(bin, name);
+    writeFileSync(file, `#!/bin/bash\n${body}\n`);
+    chmodSync(file, 0o755);
+  }
+  const result = spawnSync("/bin/bash", ["-c",
+    'set -euo pipefail\nstep() { :; }\n' + section],
+  { env: { PATH: bin }, encoding: "utf8" });
+  assert.equal(result.status, 73, result.stdout + result.stderr);
+  assert.ok(!result.stdout.includes("SKIPPED: gprbuild or AUnit"));
+});
 ADA_GATE_TESTS
 
 export RICEMATH_ADA_OBJ="$PWD/target/ada"
@@ -657,7 +675,7 @@ step "Ada: build with warnings as errors"
 if command -v gprbuild >/dev/null 2>&1; then (cd ada && gprbuild -P ricemath_dynamics.gpr -j2 -q); else echo "SKIPPED: gprbuild"; fi
 
 step "Ada: gnatformat --check"
-if command -v gnatformat >/dev/null 2>&1 && command -v gprbuild >/dev/null 2>&1; then (cd ada && gnatformat --check -P ricemath_dynamics.gpr); else echo "SKIPPED: gnatformat"; fi
+if command -v gnatformat >/dev/null 2>&1 && command -v gprbuild >/dev/null 2>&1; then (cd ada && gnatformat --check -P ricemath_dynamics.gpr && gnatformat --check -P ricemath_dynamics.gpr -XRICEMATH_ADA_MODE=tests); else echo "SKIPPED: gnatformat"; fi
 
 step "Ada: gnatcheck"
 if command -v gnatcheck >/dev/null 2>&1 && command -v gprbuild >/dev/null 2>&1; then (cd ada && gnatcheck -P ricemath_dynamics.gpr -rules -from=gnatcheck.rules); else echo "SKIPPED: gnatcheck"; fi

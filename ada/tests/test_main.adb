@@ -46,46 +46,69 @@ procedure Test_Main is
    procedure Test_Text_Float (T : in out Fixture) is
       pragma Unreferenced (T);
    begin
-      Assert (CF.Error_Text (CF.Invalid ("dt", "x")) = "invalid input dt: x",
-              "invalid");
-      Assert (CF.Error_Text ((Kind => CF.Unstable, Limit => 0.5)) =
-              "unstable: dt must be less than 0.5", "unstable");
-      Assert (CF.Error_Text ((Kind => CF.Not_Positive_Definite, Column => 1)) =
-              "mass matrix not positive definite at column 1", "npd");
-      Assert (CF.Error_Text ((Kind => CF.Not_Converged, Sweeps => 30)) =
-              "no convergence after 30 sweeps", "nc");
+      Assert
+        (CF.Error_Text (CF.Invalid ("dt", "x")) = "invalid input dt: x",
+         "invalid");
+      Assert
+        (CF.Error_Text ((Kind => CF.Unstable, Limit => 0.5))
+         = "unstable: dt must be less than 0.5",
+         "unstable");
+      Assert
+        (CF.Error_Text ((Kind => CF.Not_Positive_Definite, Column => 1))
+         = "mass matrix not positive definite at column 1",
+         "npd");
+      Assert
+        (CF.Error_Text ((Kind => CF.Not_Converged, Sweeps => 30))
+         = "no convergence after 30 sweeps",
+         "nc");
    end Test_Text_Float;
 
    procedure Test_Text_Long (T : in out Fixture) is
       pragma Unreferenced (T);
    begin
-      Assert (CL.Error_Text (CL.Invalid ("dt", "x")) = "invalid input dt: x",
-              "invalid");
-      Assert (CL.Error_Text ((Kind => CL.Unstable, Limit => 0.5)) =
-              "unstable: dt must be less than 0.5", "unstable");
-      Assert (CL.Error_Text ((Kind => CL.Unstable, Limit => 2.0)) =
-              "unstable: dt must be less than 2", "unstable 2");
-      Assert (CL.Error_Text ((Kind => CL.Not_Positive_Definite, Column => 1)) =
-              "mass matrix not positive definite at column 1", "npd");
-      Assert (CL.Error_Text ((Kind => CL.Not_Converged, Sweeps => 30)) =
-              "no convergence after 30 sweeps", "nc");
+      Assert
+        (CL.Error_Text (CL.Invalid ("dt", "x")) = "invalid input dt: x",
+         "invalid");
+      Assert
+        (CL.Error_Text ((Kind => CL.Unstable, Limit => 0.5))
+         = "unstable: dt must be less than 0.5",
+         "unstable");
+      Assert
+        (CL.Error_Text ((Kind => CL.Unstable, Limit => 2.0))
+         = "unstable: dt must be less than 2",
+         "unstable 2");
+      Assert
+        (CL.Error_Text ((Kind => CL.Not_Positive_Definite, Column => 1))
+         = "mass matrix not positive definite at column 1",
+         "npd");
+      Assert
+        (CL.Error_Text ((Kind => CL.Not_Converged, Sweeps => 30))
+         = "no convergence after 30 sweeps",
+         "nc");
    end Test_Text_Long;
 
    procedure Test_Count_Bounds (T : in out Fixture) is
       pragma Unreferenced (T);
-      Last : constant String := Natural'Image (Natural'Last);
+      Last        : constant String := Natural'Image (Natural'Last);
       Digits_Text : constant String := Last (Last'First + 1 .. Last'Last);
    begin
-      Assert (CF.Error_Text ((Kind => CF.Not_Positive_Definite, Column => 0)) =
-              "mass matrix not positive definite at column 0", "zero column");
-      Assert (CL.Error_Text ((Kind => CL.Not_Converged, Sweeps => 0)) =
-              "no convergence after 0 sweeps", "zero sweeps");
-      Assert (CF.Error_Text ((Kind => CF.Not_Converged, Sweeps => Natural'Last)) =
-              "no convergence after " & Digits_Text & " sweeps", "last sweeps");
-      Assert (CL.Error_Text
-              ((Kind => CL.Not_Positive_Definite, Column => Natural'Last)) =
-              "mass matrix not positive definite at column " & Digits_Text,
-              "last column");
+      Assert
+        (CF.Error_Text ((Kind => CF.Not_Positive_Definite, Column => 0))
+         = "mass matrix not positive definite at column 0",
+         "zero column");
+      Assert
+        (CL.Error_Text ((Kind => CL.Not_Converged, Sweeps => 0))
+         = "no convergence after 0 sweeps",
+         "zero sweeps");
+      Assert
+        (CF.Error_Text ((Kind => CF.Not_Converged, Sweeps => Natural'Last))
+         = "no convergence after " & Digits_Text & " sweeps",
+         "last sweeps");
+      Assert
+        (CL.Error_Text
+           ((Kind => CL.Not_Positive_Definite, Column => Natural'Last))
+         = "mass matrix not positive definite at column " & Digits_Text,
+         "last column");
    end Test_Count_Bounds;
 
    package Caller is new AUnit.Test_Caller (Fixture);
@@ -94,13 +117,14 @@ procedure Test_Main is
       S : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
    begin
-      S.Add_Test (Caller.Create ("Version equals Cargo.toml",
-                                 Test_Version'Access));
+      S.Add_Test
+        (Caller.Create ("Version equals Cargo.toml", Test_Version'Access));
       S.Add_Test (Caller.Create ("Error text, Float", Test_Text_Float'Access));
-      S.Add_Test (Caller.Create ("Error text, Long_Float",
-                                 Test_Text_Long'Access));
-      S.Add_Test (Caller.Create ("Integer error text boundaries",
-                                 Test_Count_Bounds'Access));
+      S.Add_Test
+        (Caller.Create ("Error text, Long_Float", Test_Text_Long'Access));
+      S.Add_Test
+        (Caller.Create
+           ("Integer error text boundaries", Test_Count_Bounds'Access));
       return S;
    end Suite;
 
