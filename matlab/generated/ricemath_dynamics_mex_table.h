@@ -475,4 +475,1180 @@ static const rmx_entry rmx_table[] = {
 };
 #define RMX_COUNT 18
 
+static int32_t rmx_newmark_f64(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const rm_dynamics_sdof sys = {
+        rmx_scalar(mxGetField(args[0], 0, "omega")),
+        rmx_scalar(mxGetField(args[0], 0, "zeta"))};
+    const double gamma = rmx_scalar(args[1]);
+    const double beta = rmx_scalar(args[2]);
+    const double dt = rmx_scalar(args[3]);
+    const size_t n = mxGetNumberOfElements(args[4]);
+    const size_t len_p = rmx_product(n, 1U);
+    double *p = rmx_vector(args[4], len_p, 0);
+    const size_t len_init = rmx_product(2, 1U);
+    double *init = rmx_vector(args[5], len_init, 0);
+    const size_t len_out = rmx_product(rmx_product(3, n), 1U);
+    double *out = mxCalloc(len_out + 1U, sizeof(double));
+    const int32_t status = rm_dynamics_newmark(&sys, gamma, beta, dt, p, n, init, out, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_out), 1,
+        mxDOUBLE_CLASS, mxREAL);
+    memcpy((double *)mxGetData(*result) + 0, out, len_out * sizeof(double));
+    mxFree(p);
+    mxFree(init);
+    mxFree(out);
+    return status;
+}
+
+static int32_t rmx_newmark_f32(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const rm_dynamics_sdof_f32 sys = {
+        (float)rmx_scalar(mxGetField(args[0], 0, "omega")),
+        (float)rmx_scalar(mxGetField(args[0], 0, "zeta"))};
+    const float gamma = (float)rmx_scalar(args[1]);
+    const float beta = (float)rmx_scalar(args[2]);
+    const float dt = (float)rmx_scalar(args[3]);
+    const size_t n = mxGetNumberOfElements(args[4]);
+    const size_t len_p = rmx_product(n, 1U);
+    float *p = rmx_vector(args[4], len_p, 1);
+    const size_t len_init = rmx_product(2, 1U);
+    float *init = rmx_vector(args[5], len_init, 1);
+    const size_t len_out = rmx_product(rmx_product(3, n), 1U);
+    float *out = mxCalloc(len_out + 1U, sizeof(float));
+    const int32_t status = rm_dynamics_newmark_f32(&sys, gamma, beta, dt, p, n, init, out, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_out), 1,
+        mxSINGLE_CLASS, mxREAL);
+    memcpy((float *)mxGetData(*result) + 0, out, len_out * sizeof(float));
+    mxFree(p);
+    mxFree(init);
+    mxFree(out);
+    return status;
+}
+
+static int32_t rmx_central_difference_f64(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const rm_dynamics_sdof sys = {
+        rmx_scalar(mxGetField(args[0], 0, "omega")),
+        rmx_scalar(mxGetField(args[0], 0, "zeta"))};
+    const double dt = rmx_scalar(args[1]);
+    const size_t n = mxGetNumberOfElements(args[2]);
+    const size_t len_p = rmx_product(n, 1U);
+    double *p = rmx_vector(args[2], len_p, 0);
+    const size_t len_init = rmx_product(2, 1U);
+    double *init = rmx_vector(args[3], len_init, 0);
+    const size_t len_out = rmx_product(rmx_product(3, n), 1U);
+    double *out = mxCalloc(len_out + 1U, sizeof(double));
+    const int32_t status = rm_dynamics_central_difference(&sys, dt, p, n, init, out, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_out), 1,
+        mxDOUBLE_CLASS, mxREAL);
+    memcpy((double *)mxGetData(*result) + 0, out, len_out * sizeof(double));
+    mxFree(p);
+    mxFree(init);
+    mxFree(out);
+    return status;
+}
+
+static int32_t rmx_central_difference_f32(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const rm_dynamics_sdof_f32 sys = {
+        (float)rmx_scalar(mxGetField(args[0], 0, "omega")),
+        (float)rmx_scalar(mxGetField(args[0], 0, "zeta"))};
+    const float dt = (float)rmx_scalar(args[1]);
+    const size_t n = mxGetNumberOfElements(args[2]);
+    const size_t len_p = rmx_product(n, 1U);
+    float *p = rmx_vector(args[2], len_p, 1);
+    const size_t len_init = rmx_product(2, 1U);
+    float *init = rmx_vector(args[3], len_init, 1);
+    const size_t len_out = rmx_product(rmx_product(3, n), 1U);
+    float *out = mxCalloc(len_out + 1U, sizeof(float));
+    const int32_t status = rm_dynamics_central_difference_f32(&sys, dt, p, n, init, out, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_out), 1,
+        mxSINGLE_CLASS, mxREAL);
+    memcpy((float *)mxGetData(*result) + 0, out, len_out * sizeof(float));
+    mxFree(p);
+    mxFree(init);
+    mxFree(out);
+    return status;
+}
+
+static int32_t rmx_piecewise_exact_f64(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const rm_dynamics_sdof sys = {
+        rmx_scalar(mxGetField(args[0], 0, "omega")),
+        rmx_scalar(mxGetField(args[0], 0, "zeta"))};
+    const double dt = rmx_scalar(args[1]);
+    const size_t n = mxGetNumberOfElements(args[2]);
+    const size_t len_p = rmx_product(n, 1U);
+    double *p = rmx_vector(args[2], len_p, 0);
+    const size_t len_init = rmx_product(2, 1U);
+    double *init = rmx_vector(args[3], len_init, 0);
+    const size_t len_out = rmx_product(rmx_product(3, n), 1U);
+    double *out = mxCalloc(len_out + 1U, sizeof(double));
+    const int32_t status = rm_dynamics_piecewise_exact(&sys, dt, p, n, init, out, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_out), 1,
+        mxDOUBLE_CLASS, mxREAL);
+    memcpy((double *)mxGetData(*result) + 0, out, len_out * sizeof(double));
+    mxFree(p);
+    mxFree(init);
+    mxFree(out);
+    return status;
+}
+
+static int32_t rmx_piecewise_exact_f32(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const rm_dynamics_sdof_f32 sys = {
+        (float)rmx_scalar(mxGetField(args[0], 0, "omega")),
+        (float)rmx_scalar(mxGetField(args[0], 0, "zeta"))};
+    const float dt = (float)rmx_scalar(args[1]);
+    const size_t n = mxGetNumberOfElements(args[2]);
+    const size_t len_p = rmx_product(n, 1U);
+    float *p = rmx_vector(args[2], len_p, 1);
+    const size_t len_init = rmx_product(2, 1U);
+    float *init = rmx_vector(args[3], len_init, 1);
+    const size_t len_out = rmx_product(rmx_product(3, n), 1U);
+    float *out = mxCalloc(len_out + 1U, sizeof(float));
+    const int32_t status = rm_dynamics_piecewise_exact_f32(&sys, dt, p, n, init, out, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_out), 1,
+        mxSINGLE_CLASS, mxREAL);
+    memcpy((float *)mxGetData(*result) + 0, out, len_out * sizeof(float));
+    mxFree(p);
+    mxFree(init);
+    mxFree(out);
+    return status;
+}
+
+static int32_t rmx_piecewise_peak_f64(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const rm_dynamics_sdof sys = {
+        rmx_scalar(mxGetField(args[0], 0, "omega")),
+        rmx_scalar(mxGetField(args[0], 0, "zeta"))};
+    const double dt = rmx_scalar(args[1]);
+    const size_t n = mxGetNumberOfElements(args[2]);
+    const size_t len_p = rmx_product(n, 1U);
+    double *p = rmx_vector(args[2], len_p, 0);
+    const size_t len_out = rmx_product(1, 1U);
+    double *out = mxCalloc(len_out + 1U, sizeof(double));
+    const int32_t status = rm_dynamics_piecewise_peak(&sys, dt, p, n, out, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_out), 1,
+        mxDOUBLE_CLASS, mxREAL);
+    memcpy((double *)mxGetData(*result) + 0, out, len_out * sizeof(double));
+    mxFree(p);
+    mxFree(out);
+    return status;
+}
+
+static int32_t rmx_piecewise_peak_f32(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const rm_dynamics_sdof_f32 sys = {
+        (float)rmx_scalar(mxGetField(args[0], 0, "omega")),
+        (float)rmx_scalar(mxGetField(args[0], 0, "zeta"))};
+    const float dt = (float)rmx_scalar(args[1]);
+    const size_t n = mxGetNumberOfElements(args[2]);
+    const size_t len_p = rmx_product(n, 1U);
+    float *p = rmx_vector(args[2], len_p, 1);
+    const size_t len_out = rmx_product(1, 1U);
+    float *out = mxCalloc(len_out + 1U, sizeof(float));
+    const int32_t status = rm_dynamics_piecewise_peak_f32(&sys, dt, p, n, out, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_out), 1,
+        mxSINGLE_CLASS, mxREAL);
+    memcpy((float *)mxGetData(*result) + 0, out, len_out * sizeof(float));
+    mxFree(p);
+    mxFree(out);
+    return status;
+}
+
+static int32_t rmx_response_spectrum_f64(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const size_t ag_len = mxGetNumberOfElements(args[0]);
+    const double dt = rmx_scalar(args[1]);
+    const double zeta = rmx_scalar(args[2]);
+    const size_t periods_len = mxGetNumberOfElements(args[3]);
+    const size_t len_ag = rmx_product(ag_len, 1U);
+    double *ag = rmx_vector(args[0], len_ag, 0);
+    const size_t len_periods = rmx_product(periods_len, 1U);
+    double *periods = rmx_vector(args[3], len_periods, 0);
+    const size_t len_out = rmx_product(rmx_product(3, periods_len), 1U);
+    double *out = mxCalloc(len_out + 1U, sizeof(double));
+    const int32_t status = rm_dynamics_response_spectrum(ag, ag_len, dt, zeta, periods, periods_len, out, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_out), 1,
+        mxDOUBLE_CLASS, mxREAL);
+    memcpy((double *)mxGetData(*result) + 0, out, len_out * sizeof(double));
+    mxFree(ag);
+    mxFree(periods);
+    mxFree(out);
+    return status;
+}
+
+static int32_t rmx_response_spectrum_f32(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const size_t ag_len = mxGetNumberOfElements(args[0]);
+    const float dt = (float)rmx_scalar(args[1]);
+    const float zeta = (float)rmx_scalar(args[2]);
+    const size_t periods_len = mxGetNumberOfElements(args[3]);
+    const size_t len_ag = rmx_product(ag_len, 1U);
+    float *ag = rmx_vector(args[0], len_ag, 1);
+    const size_t len_periods = rmx_product(periods_len, 1U);
+    float *periods = rmx_vector(args[3], len_periods, 1);
+    const size_t len_out = rmx_product(rmx_product(3, periods_len), 1U);
+    float *out = mxCalloc(len_out + 1U, sizeof(float));
+    const int32_t status = rm_dynamics_response_spectrum_f32(ag, ag_len, dt, zeta, periods, periods_len, out, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_out), 1,
+        mxSINGLE_CLASS, mxREAL);
+    memcpy((float *)mxGetData(*result) + 0, out, len_out * sizeof(float));
+    mxFree(ag);
+    mxFree(periods);
+    mxFree(out);
+    return status;
+}
+
+static int32_t rmx_modes_f64(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const size_t n = rmx_size(args[2]);
+    const size_t len_k = rmx_product(rmx_product(n, n), 1U);
+    double *k = rmx_vector(args[0], len_k, 0);
+    const size_t len_m = rmx_product(rmx_product(n, n), 1U);
+    double *m = rmx_vector(args[1], len_m, 0);
+    const size_t len_omega2 = rmx_product(n, 1U);
+    double *omega2 = mxCalloc(len_omega2 + 1U, sizeof(double));
+    const size_t len_phi = rmx_product(rmx_product(n, n), 1U);
+    double *phi = mxCalloc(len_phi + 1U, sizeof(double));
+    const size_t len_work = rmx_product(rmx_product(rmx_product(3, n), n), 1U);
+    double *work = mxCalloc(len_work + 1U, sizeof(double));
+    const int32_t status = rm_dynamics_modes(k, m, n, omega2, phi, work, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_omega2 + len_phi), 1,
+        mxDOUBLE_CLASS, mxREAL);
+    memcpy((double *)mxGetData(*result) + 0, omega2, len_omega2 * sizeof(double));
+    memcpy((double *)mxGetData(*result) + len_omega2, phi, len_phi * sizeof(double));
+    mxFree(k);
+    mxFree(m);
+    mxFree(omega2);
+    mxFree(phi);
+    mxFree(work);
+    return status;
+}
+
+static int32_t rmx_modes_f32(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const size_t n = rmx_size(args[2]);
+    const size_t len_k = rmx_product(rmx_product(n, n), 1U);
+    float *k = rmx_vector(args[0], len_k, 1);
+    const size_t len_m = rmx_product(rmx_product(n, n), 1U);
+    float *m = rmx_vector(args[1], len_m, 1);
+    const size_t len_omega2 = rmx_product(n, 1U);
+    float *omega2 = mxCalloc(len_omega2 + 1U, sizeof(float));
+    const size_t len_phi = rmx_product(rmx_product(n, n), 1U);
+    float *phi = mxCalloc(len_phi + 1U, sizeof(float));
+    const size_t len_work = rmx_product(rmx_product(rmx_product(3, n), n), 1U);
+    float *work = mxCalloc(len_work + 1U, sizeof(float));
+    const int32_t status = rm_dynamics_modes_f32(k, m, n, omega2, phi, work, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_omega2 + len_phi), 1,
+        mxSINGLE_CLASS, mxREAL);
+    memcpy((float *)mxGetData(*result) + 0, omega2, len_omega2 * sizeof(float));
+    memcpy((float *)mxGetData(*result) + len_omega2, phi, len_phi * sizeof(float));
+    mxFree(k);
+    mxFree(m);
+    mxFree(omega2);
+    mxFree(phi);
+    mxFree(work);
+    return status;
+}
+
+static int32_t rmx_participation_f64(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const size_t n = rmx_size(args[1]);
+    const size_t len_m = rmx_product(rmx_product(n, n), 1U);
+    double *m = rmx_vector(args[0], len_m, 0);
+    const size_t len_phi = rmx_product(n, 1U);
+    double *phi = rmx_vector(args[2], len_phi, 0);
+    const size_t len_iota = rmx_product(n, 1U);
+    double *iota = rmx_vector(args[3], len_iota, 0);
+    const size_t len_out = rmx_product(2, 1U);
+    double *out = mxCalloc(len_out + 1U, sizeof(double));
+    const int32_t status = rm_dynamics_participation(m, n, phi, iota, out, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_out), 1,
+        mxDOUBLE_CLASS, mxREAL);
+    memcpy((double *)mxGetData(*result) + 0, out, len_out * sizeof(double));
+    mxFree(m);
+    mxFree(phi);
+    mxFree(iota);
+    mxFree(out);
+    return status;
+}
+
+static int32_t rmx_participation_f32(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const size_t n = rmx_size(args[1]);
+    const size_t len_m = rmx_product(rmx_product(n, n), 1U);
+    float *m = rmx_vector(args[0], len_m, 1);
+    const size_t len_phi = rmx_product(n, 1U);
+    float *phi = rmx_vector(args[2], len_phi, 1);
+    const size_t len_iota = rmx_product(n, 1U);
+    float *iota = rmx_vector(args[3], len_iota, 1);
+    const size_t len_out = rmx_product(2, 1U);
+    float *out = mxCalloc(len_out + 1U, sizeof(float));
+    const int32_t status = rm_dynamics_participation_f32(m, n, phi, iota, out, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_out), 1,
+        mxSINGLE_CLASS, mxREAL);
+    memcpy((float *)mxGetData(*result) + 0, out, len_out * sizeof(float));
+    mxFree(m);
+    mxFree(phi);
+    mxFree(iota);
+    mxFree(out);
+    return status;
+}
+
+static int32_t rmx_srss_f64(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const size_t n = mxGetNumberOfElements(args[0]);
+    const size_t len_r = rmx_product(n, 1U);
+    double *r = rmx_vector(args[0], len_r, 0);
+    const size_t len_out = rmx_product(1, 1U);
+    double *out = mxCalloc(len_out + 1U, sizeof(double));
+    const int32_t status = rm_dynamics_srss(r, n, out, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_out), 1,
+        mxDOUBLE_CLASS, mxREAL);
+    memcpy((double *)mxGetData(*result) + 0, out, len_out * sizeof(double));
+    mxFree(r);
+    mxFree(out);
+    return status;
+}
+
+static int32_t rmx_srss_f32(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const size_t n = mxGetNumberOfElements(args[0]);
+    const size_t len_r = rmx_product(n, 1U);
+    float *r = rmx_vector(args[0], len_r, 1);
+    const size_t len_out = rmx_product(1, 1U);
+    float *out = mxCalloc(len_out + 1U, sizeof(float));
+    const int32_t status = rm_dynamics_srss_f32(r, n, out, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_out), 1,
+        mxSINGLE_CLASS, mxREAL);
+    memcpy((float *)mxGetData(*result) + 0, out, len_out * sizeof(float));
+    mxFree(r);
+    mxFree(out);
+    return status;
+}
+
+static int32_t rmx_cqc_f64(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const size_t r_len = mxGetNumberOfElements(args[0]);
+    const size_t omega_len = mxGetNumberOfElements(args[1]);
+    const double zeta = rmx_scalar(args[2]);
+    const size_t len_r = rmx_product(r_len, 1U);
+    double *r = rmx_vector(args[0], len_r, 0);
+    const size_t len_omega = rmx_product(omega_len, 1U);
+    double *omega = rmx_vector(args[1], len_omega, 0);
+    const size_t len_out = rmx_product(1, 1U);
+    double *out = mxCalloc(len_out + 1U, sizeof(double));
+    const int32_t status = rm_dynamics_cqc(r, r_len, omega, omega_len, zeta, out, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_out), 1,
+        mxDOUBLE_CLASS, mxREAL);
+    memcpy((double *)mxGetData(*result) + 0, out, len_out * sizeof(double));
+    mxFree(r);
+    mxFree(omega);
+    mxFree(out);
+    return status;
+}
+
+static int32_t rmx_cqc_f32(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const size_t r_len = mxGetNumberOfElements(args[0]);
+    const size_t omega_len = mxGetNumberOfElements(args[1]);
+    const float zeta = (float)rmx_scalar(args[2]);
+    const size_t len_r = rmx_product(r_len, 1U);
+    float *r = rmx_vector(args[0], len_r, 1);
+    const size_t len_omega = rmx_product(omega_len, 1U);
+    float *omega = rmx_vector(args[1], len_omega, 1);
+    const size_t len_out = rmx_product(1, 1U);
+    float *out = mxCalloc(len_out + 1U, sizeof(float));
+    const int32_t status = rm_dynamics_cqc_f32(r, r_len, omega, omega_len, zeta, out, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_out), 1,
+        mxSINGLE_CLASS, mxREAL);
+    memcpy((float *)mxGetData(*result) + 0, out, len_out * sizeof(float));
+    mxFree(r);
+    mxFree(omega);
+    mxFree(out);
+    return status;
+}
+
+static int32_t rmx_rayleigh_damping_matrix_f64(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const double a0 = rmx_scalar(args[0]);
+    const double a1 = rmx_scalar(args[1]);
+    const size_t n = rmx_size(args[4]);
+    const size_t len_m = rmx_product(rmx_product(n, n), 1U);
+    double *m = rmx_vector(args[2], len_m, 0);
+    const size_t len_k = rmx_product(rmx_product(n, n), 1U);
+    double *k = rmx_vector(args[3], len_k, 0);
+    const size_t len_c = rmx_product(rmx_product(n, n), 1U);
+    double *c = mxCalloc(len_c + 1U, sizeof(double));
+    const int32_t status = rm_dynamics_rayleigh_damping_matrix(a0, a1, m, k, n, c, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_c), 1,
+        mxDOUBLE_CLASS, mxREAL);
+    memcpy((double *)mxGetData(*result) + 0, c, len_c * sizeof(double));
+    mxFree(m);
+    mxFree(k);
+    mxFree(c);
+    return status;
+}
+
+static int32_t rmx_rayleigh_damping_matrix_f32(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const float a0 = (float)rmx_scalar(args[0]);
+    const float a1 = (float)rmx_scalar(args[1]);
+    const size_t n = rmx_size(args[4]);
+    const size_t len_m = rmx_product(rmx_product(n, n), 1U);
+    float *m = rmx_vector(args[2], len_m, 1);
+    const size_t len_k = rmx_product(rmx_product(n, n), 1U);
+    float *k = rmx_vector(args[3], len_k, 1);
+    const size_t len_c = rmx_product(rmx_product(n, n), 1U);
+    float *c = mxCalloc(len_c + 1U, sizeof(float));
+    const int32_t status = rm_dynamics_rayleigh_damping_matrix_f32(a0, a1, m, k, n, c, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_c), 1,
+        mxSINGLE_CLASS, mxREAL);
+    memcpy((float *)mxGetData(*result) + 0, c, len_c * sizeof(float));
+    mxFree(m);
+    mxFree(k);
+    mxFree(c);
+    return status;
+}
+
+static int32_t rmx_modal_damping_matrix_f64(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const size_t n = rmx_size(args[4]);
+    const size_t len_m = rmx_product(rmx_product(n, n), 1U);
+    double *m = rmx_vector(args[0], len_m, 0);
+    const size_t len_phi = rmx_product(rmx_product(n, n), 1U);
+    double *phi = rmx_vector(args[1], len_phi, 0);
+    const size_t len_omega2 = rmx_product(n, 1U);
+    double *omega2 = rmx_vector(args[2], len_omega2, 0);
+    const size_t len_zeta = rmx_product(n, 1U);
+    double *zeta = rmx_vector(args[3], len_zeta, 0);
+    const size_t len_work = rmx_product(rmx_product(n, n), 1U);
+    double *work = mxCalloc(len_work + 1U, sizeof(double));
+    const size_t len_c = rmx_product(rmx_product(n, n), 1U);
+    double *c = mxCalloc(len_c + 1U, sizeof(double));
+    const int32_t status = rm_dynamics_modal_damping_matrix(m, phi, omega2, zeta, n, work, c, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_c), 1,
+        mxDOUBLE_CLASS, mxREAL);
+    memcpy((double *)mxGetData(*result) + 0, c, len_c * sizeof(double));
+    mxFree(m);
+    mxFree(phi);
+    mxFree(omega2);
+    mxFree(zeta);
+    mxFree(work);
+    mxFree(c);
+    return status;
+}
+
+static int32_t rmx_modal_damping_matrix_f32(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const size_t n = rmx_size(args[4]);
+    const size_t len_m = rmx_product(rmx_product(n, n), 1U);
+    float *m = rmx_vector(args[0], len_m, 1);
+    const size_t len_phi = rmx_product(rmx_product(n, n), 1U);
+    float *phi = rmx_vector(args[1], len_phi, 1);
+    const size_t len_omega2 = rmx_product(n, 1U);
+    float *omega2 = rmx_vector(args[2], len_omega2, 1);
+    const size_t len_zeta = rmx_product(n, 1U);
+    float *zeta = rmx_vector(args[3], len_zeta, 1);
+    const size_t len_work = rmx_product(rmx_product(n, n), 1U);
+    float *work = mxCalloc(len_work + 1U, sizeof(float));
+    const size_t len_c = rmx_product(rmx_product(n, n), 1U);
+    float *c = mxCalloc(len_c + 1U, sizeof(float));
+    const int32_t status = rm_dynamics_modal_damping_matrix_f32(m, phi, omega2, zeta, n, work, c, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_c), 1,
+        mxSINGLE_CLASS, mxREAL);
+    memcpy((float *)mxGetData(*result) + 0, c, len_c * sizeof(float));
+    mxFree(m);
+    mxFree(phi);
+    mxFree(omega2);
+    mxFree(zeta);
+    mxFree(work);
+    mxFree(c);
+    return status;
+}
+
+static int32_t rmx_modal_damping_ratios_f64(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const size_t n = rmx_size(args[3]);
+    const size_t len_c = rmx_product(rmx_product(n, n), 1U);
+    double *c = rmx_vector(args[0], len_c, 0);
+    const size_t len_phi = rmx_product(rmx_product(n, n), 1U);
+    double *phi = rmx_vector(args[1], len_phi, 0);
+    const size_t len_omega2 = rmx_product(n, 1U);
+    double *omega2 = rmx_vector(args[2], len_omega2, 0);
+    const size_t len_zeta = rmx_product(n, 1U);
+    double *zeta = mxCalloc(len_zeta + 1U, sizeof(double));
+    const int32_t status = rm_dynamics_modal_damping_ratios(c, phi, omega2, n, zeta, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_zeta), 1,
+        mxDOUBLE_CLASS, mxREAL);
+    memcpy((double *)mxGetData(*result) + 0, zeta, len_zeta * sizeof(double));
+    mxFree(c);
+    mxFree(phi);
+    mxFree(omega2);
+    mxFree(zeta);
+    return status;
+}
+
+static int32_t rmx_modal_damping_ratios_f32(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const size_t n = rmx_size(args[3]);
+    const size_t len_c = rmx_product(rmx_product(n, n), 1U);
+    float *c = rmx_vector(args[0], len_c, 1);
+    const size_t len_phi = rmx_product(rmx_product(n, n), 1U);
+    float *phi = rmx_vector(args[1], len_phi, 1);
+    const size_t len_omega2 = rmx_product(n, 1U);
+    float *omega2 = rmx_vector(args[2], len_omega2, 1);
+    const size_t len_zeta = rmx_product(n, 1U);
+    float *zeta = mxCalloc(len_zeta + 1U, sizeof(float));
+    const int32_t status = rm_dynamics_modal_damping_ratios_f32(c, phi, omega2, n, zeta, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_zeta), 1,
+        mxSINGLE_CLASS, mxREAL);
+    memcpy((float *)mxGetData(*result) + 0, zeta, len_zeta * sizeof(float));
+    mxFree(c);
+    mxFree(phi);
+    mxFree(omega2);
+    mxFree(zeta);
+    return status;
+}
+
+static int32_t rmx_newmark_bilinear_f64(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const rm_dynamics_sdof sys = {
+        rmx_scalar(mxGetField(args[0], 0, "omega")),
+        rmx_scalar(mxGetField(args[0], 0, "zeta"))};
+    const double yield_force = rmx_scalar(args[1]);
+    const double hardening = rmx_scalar(args[2]);
+    const double dt = rmx_scalar(args[3]);
+    const size_t samples = mxGetNumberOfElements(args[4]);
+    const size_t len_p = rmx_product(samples, 1U);
+    double *p = rmx_vector(args[4], len_p, 0);
+    const size_t len_out = rmx_product(rmx_product(4, samples), 1U);
+    double *out = mxCalloc(len_out + 1U, sizeof(double));
+    const int32_t status = rm_dynamics_newmark_bilinear(&sys, yield_force, hardening, dt, p, samples, out, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_out), 1,
+        mxDOUBLE_CLASS, mxREAL);
+    memcpy((double *)mxGetData(*result) + 0, out, len_out * sizeof(double));
+    mxFree(p);
+    mxFree(out);
+    return status;
+}
+
+static int32_t rmx_newmark_bilinear_f32(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const rm_dynamics_sdof_f32 sys = {
+        (float)rmx_scalar(mxGetField(args[0], 0, "omega")),
+        (float)rmx_scalar(mxGetField(args[0], 0, "zeta"))};
+    const float yield_force = (float)rmx_scalar(args[1]);
+    const float hardening = (float)rmx_scalar(args[2]);
+    const float dt = (float)rmx_scalar(args[3]);
+    const size_t samples = mxGetNumberOfElements(args[4]);
+    const size_t len_p = rmx_product(samples, 1U);
+    float *p = rmx_vector(args[4], len_p, 1);
+    const size_t len_out = rmx_product(rmx_product(4, samples), 1U);
+    float *out = mxCalloc(len_out + 1U, sizeof(float));
+    const int32_t status = rm_dynamics_newmark_bilinear_f32(&sys, yield_force, hardening, dt, p, samples, out, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_out), 1,
+        mxSINGLE_CLASS, mxREAL);
+    memcpy((float *)mxGetData(*result) + 0, out, len_out * sizeof(float));
+    mxFree(p);
+    mxFree(out);
+    return status;
+}
+
+static int32_t rmx_newmark_mdof_f64(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const size_t n = rmx_size(args[3]);
+    const double dt = rmx_scalar(args[4]);
+    const size_t p_len = mxGetNumberOfElements(args[5]);
+    const size_t len_m = rmx_product(rmx_product(n, n), 1U);
+    double *m = rmx_vector(args[0], len_m, 0);
+    const size_t len_c = rmx_product(rmx_product(n, n), 1U);
+    double *c = rmx_vector(args[1], len_c, 0);
+    const size_t len_k = rmx_product(rmx_product(n, n), 1U);
+    double *k = rmx_vector(args[2], len_k, 0);
+    const size_t len_p = rmx_product(p_len, 1U);
+    double *p = rmx_vector(args[5], len_p, 0);
+    const size_t len_u0 = rmx_product(n, 1U);
+    double *u0 = rmx_vector(args[6], len_u0, 0);
+    const size_t len_v0 = rmx_product(n, 1U);
+    double *v0 = rmx_vector(args[7], len_v0, 0);
+    const size_t len_work = rmx_product(rm_dynamics_newmark_mdof_work_len(n), 1U);
+    double *work = mxCalloc(len_work + 1U, sizeof(double));
+    const size_t len_out = rmx_product(rmx_product(3, p_len), 1U);
+    double *out = mxCalloc(len_out + 1U, sizeof(double));
+    const int32_t status = rm_dynamics_newmark_mdof(m, c, k, n, dt, p, p_len, u0, v0, work, out, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_out), 1,
+        mxDOUBLE_CLASS, mxREAL);
+    memcpy((double *)mxGetData(*result) + 0, out, len_out * sizeof(double));
+    mxFree(m);
+    mxFree(c);
+    mxFree(k);
+    mxFree(p);
+    mxFree(u0);
+    mxFree(v0);
+    mxFree(work);
+    mxFree(out);
+    return status;
+}
+
+static int32_t rmx_newmark_mdof_f32(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const size_t n = rmx_size(args[3]);
+    const float dt = (float)rmx_scalar(args[4]);
+    const size_t p_len = mxGetNumberOfElements(args[5]);
+    const size_t len_m = rmx_product(rmx_product(n, n), 1U);
+    float *m = rmx_vector(args[0], len_m, 1);
+    const size_t len_c = rmx_product(rmx_product(n, n), 1U);
+    float *c = rmx_vector(args[1], len_c, 1);
+    const size_t len_k = rmx_product(rmx_product(n, n), 1U);
+    float *k = rmx_vector(args[2], len_k, 1);
+    const size_t len_p = rmx_product(p_len, 1U);
+    float *p = rmx_vector(args[5], len_p, 1);
+    const size_t len_u0 = rmx_product(n, 1U);
+    float *u0 = rmx_vector(args[6], len_u0, 1);
+    const size_t len_v0 = rmx_product(n, 1U);
+    float *v0 = rmx_vector(args[7], len_v0, 1);
+    const size_t len_work = rmx_product(rm_dynamics_newmark_mdof_work_len(n), 1U);
+    float *work = mxCalloc(len_work + 1U, sizeof(float));
+    const size_t len_out = rmx_product(rmx_product(3, p_len), 1U);
+    float *out = mxCalloc(len_out + 1U, sizeof(float));
+    const int32_t status = rm_dynamics_newmark_mdof_f32(m, c, k, n, dt, p, p_len, u0, v0, work, out, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_out), 1,
+        mxSINGLE_CLASS, mxREAL);
+    memcpy((float *)mxGetData(*result) + 0, out, len_out * sizeof(float));
+    mxFree(m);
+    mxFree(c);
+    mxFree(k);
+    mxFree(p);
+    mxFree(u0);
+    mxFree(v0);
+    mxFree(work);
+    mxFree(out);
+    return status;
+}
+
+static int32_t rmx_energy_history_f64(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const rm_dynamics_sdof sys = {
+        rmx_scalar(mxGetField(args[0], 0, "omega")),
+        rmx_scalar(mxGetField(args[0], 0, "zeta"))};
+    const double dt = rmx_scalar(args[1]);
+    const size_t samples = mxGetNumberOfElements(args[2]);
+    const size_t len_ag = rmx_product(samples, 1U);
+    double *ag = rmx_vector(args[2], len_ag, 0);
+    const size_t len_out = rmx_product(rmx_product(4, samples), 1U);
+    double *out = mxCalloc(len_out + 1U, sizeof(double));
+    const int32_t status = rm_dynamics_energy_history(&sys, dt, ag, samples, out, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_out), 1,
+        mxDOUBLE_CLASS, mxREAL);
+    memcpy((double *)mxGetData(*result) + 0, out, len_out * sizeof(double));
+    mxFree(ag);
+    mxFree(out);
+    return status;
+}
+
+static int32_t rmx_energy_history_f32(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const rm_dynamics_sdof_f32 sys = {
+        (float)rmx_scalar(mxGetField(args[0], 0, "omega")),
+        (float)rmx_scalar(mxGetField(args[0], 0, "zeta"))};
+    const float dt = (float)rmx_scalar(args[1]);
+    const size_t samples = mxGetNumberOfElements(args[2]);
+    const size_t len_ag = rmx_product(samples, 1U);
+    float *ag = rmx_vector(args[2], len_ag, 1);
+    const size_t len_out = rmx_product(rmx_product(4, samples), 1U);
+    float *out = mxCalloc(len_out + 1U, sizeof(float));
+    const int32_t status = rm_dynamics_energy_history_f32(&sys, dt, ag, samples, out, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_out), 1,
+        mxSINGLE_CLASS, mxREAL);
+    memcpy((float *)mxGetData(*result) + 0, out, len_out * sizeof(float));
+    mxFree(ag);
+    mxFree(out);
+    return status;
+}
+
+static int32_t rmx_input_energy_spectrum_f64(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const size_t samples = mxGetNumberOfElements(args[0]);
+    const double dt = rmx_scalar(args[1]);
+    const double zeta = rmx_scalar(args[2]);
+    const size_t periods_len = mxGetNumberOfElements(args[3]);
+    const size_t len_ag = rmx_product(samples, 1U);
+    double *ag = rmx_vector(args[0], len_ag, 0);
+    const size_t len_periods = rmx_product(periods_len, 1U);
+    double *periods = rmx_vector(args[3], len_periods, 0);
+    const size_t len_out = rmx_product(rmx_product(2, periods_len), 1U);
+    double *out = mxCalloc(len_out + 1U, sizeof(double));
+    const int32_t status = rm_dynamics_input_energy_spectrum(ag, samples, dt, zeta, periods, periods_len, out, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_out), 1,
+        mxDOUBLE_CLASS, mxREAL);
+    memcpy((double *)mxGetData(*result) + 0, out, len_out * sizeof(double));
+    mxFree(ag);
+    mxFree(periods);
+    mxFree(out);
+    return status;
+}
+
+static int32_t rmx_input_energy_spectrum_f32(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const size_t samples = mxGetNumberOfElements(args[0]);
+    const float dt = (float)rmx_scalar(args[1]);
+    const float zeta = (float)rmx_scalar(args[2]);
+    const size_t periods_len = mxGetNumberOfElements(args[3]);
+    const size_t len_ag = rmx_product(samples, 1U);
+    float *ag = rmx_vector(args[0], len_ag, 1);
+    const size_t len_periods = rmx_product(periods_len, 1U);
+    float *periods = rmx_vector(args[3], len_periods, 1);
+    const size_t len_out = rmx_product(rmx_product(2, periods_len), 1U);
+    float *out = mxCalloc(len_out + 1U, sizeof(float));
+    const int32_t status = rm_dynamics_input_energy_spectrum_f32(ag, samples, dt, zeta, periods, periods_len, out, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_out), 1,
+        mxSINGLE_CLASS, mxREAL);
+    memcpy((float *)mxGetData(*result) + 0, out, len_out * sizeof(float));
+    mxFree(ag);
+    mxFree(periods);
+    mxFree(out);
+    return status;
+}
+
+static int32_t rmx_modal_time_history_f64(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const size_t n = mxGetNumberOfElements(args[0]);
+    const double zeta = rmx_scalar(args[3]);
+    const size_t samples = mxGetNumberOfElements(args[4]);
+    const double dt = rmx_scalar(args[5]);
+    const size_t dof = rmx_size(args[6]);
+    const size_t len_omega2 = rmx_product(n, 1U);
+    double *omega2 = rmx_vector(args[0], len_omega2, 0);
+    const size_t len_phi = rmx_product(rmx_product(n, n), 1U);
+    double *phi = rmx_vector(args[1], len_phi, 0);
+    const size_t len_gamma = rmx_product(n, 1U);
+    double *gamma = rmx_vector(args[2], len_gamma, 0);
+    const size_t len_ag = rmx_product(samples, 1U);
+    double *ag = rmx_vector(args[4], len_ag, 0);
+    const size_t len_work = rmx_product(rmx_product(3, samples), 1U);
+    double *work = mxCalloc(len_work + 1U, sizeof(double));
+    const size_t len_out = rmx_product(samples, 1U);
+    double *out = mxCalloc(len_out + 1U, sizeof(double));
+    const int32_t status = rm_dynamics_modal_time_history(omega2, phi, n, gamma, zeta, ag, samples, dt, dof, work, out, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_out), 1,
+        mxDOUBLE_CLASS, mxREAL);
+    memcpy((double *)mxGetData(*result) + 0, out, len_out * sizeof(double));
+    mxFree(omega2);
+    mxFree(phi);
+    mxFree(gamma);
+    mxFree(ag);
+    mxFree(work);
+    mxFree(out);
+    return status;
+}
+
+static int32_t rmx_modal_time_history_f32(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const size_t n = mxGetNumberOfElements(args[0]);
+    const float zeta = (float)rmx_scalar(args[3]);
+    const size_t samples = mxGetNumberOfElements(args[4]);
+    const float dt = (float)rmx_scalar(args[5]);
+    const size_t dof = rmx_size(args[6]);
+    const size_t len_omega2 = rmx_product(n, 1U);
+    float *omega2 = rmx_vector(args[0], len_omega2, 1);
+    const size_t len_phi = rmx_product(rmx_product(n, n), 1U);
+    float *phi = rmx_vector(args[1], len_phi, 1);
+    const size_t len_gamma = rmx_product(n, 1U);
+    float *gamma = rmx_vector(args[2], len_gamma, 1);
+    const size_t len_ag = rmx_product(samples, 1U);
+    float *ag = rmx_vector(args[4], len_ag, 1);
+    const size_t len_work = rmx_product(rmx_product(3, samples), 1U);
+    float *work = mxCalloc(len_work + 1U, sizeof(float));
+    const size_t len_out = rmx_product(samples, 1U);
+    float *out = mxCalloc(len_out + 1U, sizeof(float));
+    const int32_t status = rm_dynamics_modal_time_history_f32(omega2, phi, n, gamma, zeta, ag, samples, dt, dof, work, out, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_out), 1,
+        mxSINGLE_CLASS, mxREAL);
+    memcpy((float *)mxGetData(*result) + 0, out, len_out * sizeof(float));
+    mxFree(omega2);
+    mxFree(phi);
+    mxFree(gamma);
+    mxFree(ag);
+    mxFree(work);
+    mxFree(out);
+    return status;
+}
+
+static int32_t rmx_modal_force_frf_f64(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const size_t n = mxGetNumberOfElements(args[0]);
+    const double zeta = rmx_scalar(args[2]);
+    const double w = rmx_scalar(args[4]);
+    const size_t len_omega2 = rmx_product(n, 1U);
+    double *omega2 = rmx_vector(args[0], len_omega2, 0);
+    const size_t len_phi = rmx_product(rmx_product(n, n), 1U);
+    double *phi = rmx_vector(args[1], len_phi, 0);
+    const size_t len_force = rmx_product(n, 1U);
+    double *force = rmx_vector(args[3], len_force, 0);
+    const size_t len_out = rmx_product(rmx_product(2, n), 1U);
+    double *out = mxCalloc(len_out + 1U, sizeof(double));
+    const int32_t status = rm_dynamics_modal_force_frf(omega2, phi, n, zeta, force, w, out, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_out), 1,
+        mxDOUBLE_CLASS, mxREAL);
+    memcpy((double *)mxGetData(*result) + 0, out, len_out * sizeof(double));
+    mxFree(omega2);
+    mxFree(phi);
+    mxFree(force);
+    mxFree(out);
+    return status;
+}
+
+static int32_t rmx_modal_force_frf_f32(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const size_t n = mxGetNumberOfElements(args[0]);
+    const float zeta = (float)rmx_scalar(args[2]);
+    const float w = (float)rmx_scalar(args[4]);
+    const size_t len_omega2 = rmx_product(n, 1U);
+    float *omega2 = rmx_vector(args[0], len_omega2, 1);
+    const size_t len_phi = rmx_product(rmx_product(n, n), 1U);
+    float *phi = rmx_vector(args[1], len_phi, 1);
+    const size_t len_force = rmx_product(n, 1U);
+    float *force = rmx_vector(args[3], len_force, 1);
+    const size_t len_out = rmx_product(rmx_product(2, n), 1U);
+    float *out = mxCalloc(len_out + 1U, sizeof(float));
+    const int32_t status = rm_dynamics_modal_force_frf_f32(omega2, phi, n, zeta, force, w, out, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_out), 1,
+        mxSINGLE_CLASS, mxREAL);
+    memcpy((float *)mxGetData(*result) + 0, out, len_out * sizeof(float));
+    mxFree(omega2);
+    mxFree(phi);
+    mxFree(force);
+    mxFree(out);
+    return status;
+}
+
+static int32_t rmx_modal_ground_frf_f64(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const size_t n = mxGetNumberOfElements(args[0]);
+    const double zeta = rmx_scalar(args[3]);
+    const double w = rmx_scalar(args[4]);
+    const size_t len_omega2 = rmx_product(n, 1U);
+    double *omega2 = rmx_vector(args[0], len_omega2, 0);
+    const size_t len_phi = rmx_product(rmx_product(n, n), 1U);
+    double *phi = rmx_vector(args[1], len_phi, 0);
+    const size_t len_gamma = rmx_product(n, 1U);
+    double *gamma = rmx_vector(args[2], len_gamma, 0);
+    const size_t len_out = rmx_product(rmx_product(2, n), 1U);
+    double *out = mxCalloc(len_out + 1U, sizeof(double));
+    const int32_t status = rm_dynamics_modal_ground_frf(omega2, phi, n, gamma, zeta, w, out, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_out), 1,
+        mxDOUBLE_CLASS, mxREAL);
+    memcpy((double *)mxGetData(*result) + 0, out, len_out * sizeof(double));
+    mxFree(omega2);
+    mxFree(phi);
+    mxFree(gamma);
+    mxFree(out);
+    return status;
+}
+
+static int32_t rmx_modal_ground_frf_f32(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const size_t n = mxGetNumberOfElements(args[0]);
+    const float zeta = (float)rmx_scalar(args[3]);
+    const float w = (float)rmx_scalar(args[4]);
+    const size_t len_omega2 = rmx_product(n, 1U);
+    float *omega2 = rmx_vector(args[0], len_omega2, 1);
+    const size_t len_phi = rmx_product(rmx_product(n, n), 1U);
+    float *phi = rmx_vector(args[1], len_phi, 1);
+    const size_t len_gamma = rmx_product(n, 1U);
+    float *gamma = rmx_vector(args[2], len_gamma, 1);
+    const size_t len_out = rmx_product(rmx_product(2, n), 1U);
+    float *out = mxCalloc(len_out + 1U, sizeof(float));
+    const int32_t status = rm_dynamics_modal_ground_frf_f32(omega2, phi, n, gamma, zeta, w, out, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_out), 1,
+        mxSINGLE_CLASS, mxREAL);
+    memcpy((float *)mxGetData(*result) + 0, out, len_out * sizeof(float));
+    mxFree(omega2);
+    mxFree(phi);
+    mxFree(gamma);
+    mxFree(out);
+    return status;
+}
+
+static int32_t rmx_response_spectrum_total_f64(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const size_t samples = mxGetNumberOfElements(args[0]);
+    const double dt = rmx_scalar(args[1]);
+    const double zeta = rmx_scalar(args[2]);
+    const size_t periods_len = mxGetNumberOfElements(args[3]);
+    const size_t len_ag = rmx_product(samples, 1U);
+    double *ag = rmx_vector(args[0], len_ag, 0);
+    const size_t len_periods = rmx_product(periods_len, 1U);
+    double *periods = rmx_vector(args[3], len_periods, 0);
+    const size_t len_work = rmx_product(rmx_product(3, samples), 1U);
+    double *work = mxCalloc(len_work + 1U, sizeof(double));
+    const size_t len_out = rmx_product(rmx_product(2, periods_len), 1U);
+    double *out = mxCalloc(len_out + 1U, sizeof(double));
+    const int32_t status = rm_dynamics_response_spectrum_total(ag, samples, dt, zeta, periods, periods_len, work, out, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_out), 1,
+        mxDOUBLE_CLASS, mxREAL);
+    memcpy((double *)mxGetData(*result) + 0, out, len_out * sizeof(double));
+    mxFree(ag);
+    mxFree(periods);
+    mxFree(work);
+    mxFree(out);
+    return status;
+}
+
+static int32_t rmx_response_spectrum_total_f32(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const size_t samples = mxGetNumberOfElements(args[0]);
+    const float dt = (float)rmx_scalar(args[1]);
+    const float zeta = (float)rmx_scalar(args[2]);
+    const size_t periods_len = mxGetNumberOfElements(args[3]);
+    const size_t len_ag = rmx_product(samples, 1U);
+    float *ag = rmx_vector(args[0], len_ag, 1);
+    const size_t len_periods = rmx_product(periods_len, 1U);
+    float *periods = rmx_vector(args[3], len_periods, 1);
+    const size_t len_work = rmx_product(rmx_product(3, samples), 1U);
+    float *work = mxCalloc(len_work + 1U, sizeof(float));
+    const size_t len_out = rmx_product(rmx_product(2, periods_len), 1U);
+    float *out = mxCalloc(len_out + 1U, sizeof(float));
+    const int32_t status = rm_dynamics_response_spectrum_total_f32(ag, samples, dt, zeta, periods, periods_len, work, out, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_out), 1,
+        mxSINGLE_CLASS, mxREAL);
+    memcpy((float *)mxGetData(*result) + 0, out, len_out * sizeof(float));
+    mxFree(ag);
+    mxFree(periods);
+    mxFree(work);
+    mxFree(out);
+    return status;
+}
+
+static int32_t rmx_ductility_demand_f64(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const rm_dynamics_sdof sys = {
+        rmx_scalar(mxGetField(args[0], 0, "omega")),
+        rmx_scalar(mxGetField(args[0], 0, "zeta"))};
+    const double yield_force = rmx_scalar(args[1]);
+    const double hardening = rmx_scalar(args[2]);
+    const double dt = rmx_scalar(args[3]);
+    const size_t samples = mxGetNumberOfElements(args[4]);
+    const size_t len_ag = rmx_product(samples, 1U);
+    double *ag = rmx_vector(args[4], len_ag, 0);
+    const size_t len_work = rmx_product(rmx_product(4, samples), 1U);
+    double *work = mxCalloc(len_work + 1U, sizeof(double));
+    const size_t len_out = rmx_product(1, 1U);
+    double *out = mxCalloc(len_out + 1U, sizeof(double));
+    const int32_t status = rm_dynamics_ductility_demand(&sys, yield_force, hardening, dt, ag, samples, work, out, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_out), 1,
+        mxDOUBLE_CLASS, mxREAL);
+    memcpy((double *)mxGetData(*result) + 0, out, len_out * sizeof(double));
+    mxFree(ag);
+    mxFree(work);
+    mxFree(out);
+    return status;
+}
+
+static int32_t rmx_ductility_demand_f32(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const rm_dynamics_sdof_f32 sys = {
+        (float)rmx_scalar(mxGetField(args[0], 0, "omega")),
+        (float)rmx_scalar(mxGetField(args[0], 0, "zeta"))};
+    const float yield_force = (float)rmx_scalar(args[1]);
+    const float hardening = (float)rmx_scalar(args[2]);
+    const float dt = (float)rmx_scalar(args[3]);
+    const size_t samples = mxGetNumberOfElements(args[4]);
+    const size_t len_ag = rmx_product(samples, 1U);
+    float *ag = rmx_vector(args[4], len_ag, 1);
+    const size_t len_work = rmx_product(rmx_product(4, samples), 1U);
+    float *work = mxCalloc(len_work + 1U, sizeof(float));
+    const size_t len_out = rmx_product(1, 1U);
+    float *out = mxCalloc(len_out + 1U, sizeof(float));
+    const int32_t status = rm_dynamics_ductility_demand_f32(&sys, yield_force, hardening, dt, ag, samples, work, out, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_out), 1,
+        mxSINGLE_CLASS, mxREAL);
+    memcpy((float *)mxGetData(*result) + 0, out, len_out * sizeof(float));
+    mxFree(ag);
+    mxFree(work);
+    mxFree(out);
+    return status;
+}
+
+static int32_t rmx_yield_strength_for_ductility_f64(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const rm_dynamics_sdof sys = {
+        rmx_scalar(mxGetField(args[0], 0, "omega")),
+        rmx_scalar(mxGetField(args[0], 0, "zeta"))};
+    const double mu = rmx_scalar(args[1]);
+    const double hardening = rmx_scalar(args[2]);
+    const double dt = rmx_scalar(args[3]);
+    const size_t samples = mxGetNumberOfElements(args[4]);
+    const size_t len_ag = rmx_product(samples, 1U);
+    double *ag = rmx_vector(args[4], len_ag, 0);
+    const size_t len_work = rmx_product(rmx_product(4, samples), 1U);
+    double *work = mxCalloc(len_work + 1U, sizeof(double));
+    const size_t len_out = rmx_product(1, 1U);
+    double *out = mxCalloc(len_out + 1U, sizeof(double));
+    const int32_t status = rm_dynamics_yield_strength_for_ductility(&sys, mu, hardening, dt, ag, samples, work, out, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_out), 1,
+        mxDOUBLE_CLASS, mxREAL);
+    memcpy((double *)mxGetData(*result) + 0, out, len_out * sizeof(double));
+    mxFree(ag);
+    mxFree(work);
+    mxFree(out);
+    return status;
+}
+
+static int32_t rmx_yield_strength_for_ductility_f32(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const rm_dynamics_sdof_f32 sys = {
+        (float)rmx_scalar(mxGetField(args[0], 0, "omega")),
+        (float)rmx_scalar(mxGetField(args[0], 0, "zeta"))};
+    const float mu = (float)rmx_scalar(args[1]);
+    const float hardening = (float)rmx_scalar(args[2]);
+    const float dt = (float)rmx_scalar(args[3]);
+    const size_t samples = mxGetNumberOfElements(args[4]);
+    const size_t len_ag = rmx_product(samples, 1U);
+    float *ag = rmx_vector(args[4], len_ag, 1);
+    const size_t len_work = rmx_product(rmx_product(4, samples), 1U);
+    float *work = mxCalloc(len_work + 1U, sizeof(float));
+    const size_t len_out = rmx_product(1, 1U);
+    float *out = mxCalloc(len_out + 1U, sizeof(float));
+    const int32_t status = rm_dynamics_yield_strength_for_ductility_f32(&sys, mu, hardening, dt, ag, samples, work, out, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_out), 1,
+        mxSINGLE_CLASS, mxREAL);
+    memcpy((float *)mxGetData(*result) + 0, out, len_out * sizeof(float));
+    mxFree(ag);
+    mxFree(work);
+    mxFree(out);
+    return status;
+}
+
+static int32_t rmx_constant_ductility_spectrum_f64(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const size_t samples = mxGetNumberOfElements(args[0]);
+    const double dt = rmx_scalar(args[1]);
+    const double zeta = rmx_scalar(args[2]);
+    const double mu = rmx_scalar(args[3]);
+    const double hardening = rmx_scalar(args[4]);
+    const size_t periods_len = mxGetNumberOfElements(args[5]);
+    const size_t len_ag = rmx_product(samples, 1U);
+    double *ag = rmx_vector(args[0], len_ag, 0);
+    const size_t len_periods = rmx_product(periods_len, 1U);
+    double *periods = rmx_vector(args[5], len_periods, 0);
+    const size_t len_work = rmx_product(rmx_product(4, samples), 1U);
+    double *work = mxCalloc(len_work + 1U, sizeof(double));
+    const size_t len_out = rmx_product(rmx_product(3, periods_len), 1U);
+    double *out = mxCalloc(len_out + 1U, sizeof(double));
+    const int32_t status = rm_dynamics_constant_ductility_spectrum(ag, samples, dt, zeta, mu, hardening, periods, periods_len, work, out, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_out), 1,
+        mxDOUBLE_CLASS, mxREAL);
+    memcpy((double *)mxGetData(*result) + 0, out, len_out * sizeof(double));
+    mxFree(ag);
+    mxFree(periods);
+    mxFree(work);
+    mxFree(out);
+    return status;
+}
+
+static int32_t rmx_constant_ductility_spectrum_f32(const mxArray **args, mxArray **result,
+    rm_dynamics_error_detail *detail)
+{
+    const size_t samples = mxGetNumberOfElements(args[0]);
+    const float dt = (float)rmx_scalar(args[1]);
+    const float zeta = (float)rmx_scalar(args[2]);
+    const float mu = (float)rmx_scalar(args[3]);
+    const float hardening = (float)rmx_scalar(args[4]);
+    const size_t periods_len = mxGetNumberOfElements(args[5]);
+    const size_t len_ag = rmx_product(samples, 1U);
+    float *ag = rmx_vector(args[0], len_ag, 1);
+    const size_t len_periods = rmx_product(periods_len, 1U);
+    float *periods = rmx_vector(args[5], len_periods, 1);
+    const size_t len_work = rmx_product(rmx_product(4, samples), 1U);
+    float *work = mxCalloc(len_work + 1U, sizeof(float));
+    const size_t len_out = rmx_product(rmx_product(3, periods_len), 1U);
+    float *out = mxCalloc(len_out + 1U, sizeof(float));
+    const int32_t status = rm_dynamics_constant_ductility_spectrum_f32(ag, samples, dt, zeta, mu, hardening, periods, periods_len, work, out, detail);
+    *result = mxCreateNumericMatrix((mwSize)(len_out), 1,
+        mxSINGLE_CLASS, mxREAL);
+    memcpy((float *)mxGetData(*result) + 0, out, len_out * sizeof(float));
+    mxFree(ag);
+    mxFree(periods);
+    mxFree(work);
+    mxFree(out);
+    return status;
+}
+
+typedef int32_t (*rmx_buffer_fn)(const mxArray **, mxArray **, rm_dynamics_error_detail *);
+static const struct { const char *name; size_t nargs; rmx_buffer_fn f64, f32; } rmx_buffers[] = {
+    {"newmark", 6, rmx_newmark_f64, rmx_newmark_f32},
+    {"central_difference", 4, rmx_central_difference_f64, rmx_central_difference_f32},
+    {"piecewise_exact", 4, rmx_piecewise_exact_f64, rmx_piecewise_exact_f32},
+    {"piecewise_peak", 3, rmx_piecewise_peak_f64, rmx_piecewise_peak_f32},
+    {"response_spectrum", 4, rmx_response_spectrum_f64, rmx_response_spectrum_f32},
+    {"modes", 3, rmx_modes_f64, rmx_modes_f32},
+    {"participation", 4, rmx_participation_f64, rmx_participation_f32},
+    {"srss", 1, rmx_srss_f64, rmx_srss_f32},
+    {"cqc", 3, rmx_cqc_f64, rmx_cqc_f32},
+    {"rayleigh_damping_matrix", 5, rmx_rayleigh_damping_matrix_f64, rmx_rayleigh_damping_matrix_f32},
+    {"modal_damping_matrix", 5, rmx_modal_damping_matrix_f64, rmx_modal_damping_matrix_f32},
+    {"modal_damping_ratios", 4, rmx_modal_damping_ratios_f64, rmx_modal_damping_ratios_f32},
+    {"newmark_bilinear", 5, rmx_newmark_bilinear_f64, rmx_newmark_bilinear_f32},
+    {"newmark_mdof", 8, rmx_newmark_mdof_f64, rmx_newmark_mdof_f32},
+    {"energy_history", 3, rmx_energy_history_f64, rmx_energy_history_f32},
+    {"input_energy_spectrum", 4, rmx_input_energy_spectrum_f64, rmx_input_energy_spectrum_f32},
+    {"modal_time_history", 7, rmx_modal_time_history_f64, rmx_modal_time_history_f32},
+    {"modal_force_frf", 5, rmx_modal_force_frf_f64, rmx_modal_force_frf_f32},
+    {"modal_ground_frf", 5, rmx_modal_ground_frf_f64, rmx_modal_ground_frf_f32},
+    {"response_spectrum_total", 4, rmx_response_spectrum_total_f64, rmx_response_spectrum_total_f32},
+    {"ductility_demand", 5, rmx_ductility_demand_f64, rmx_ductility_demand_f32},
+    {"yield_strength_for_ductility", 5, rmx_yield_strength_for_ductility_f64, rmx_yield_strength_for_ductility_f32},
+    {"constant_ductility_spectrum", 6, rmx_constant_ductility_spectrum_f64, rmx_constant_ductility_spectrum_f32},
+};
+#define RMX_BUFFER_COUNT 23
+
 #endif
