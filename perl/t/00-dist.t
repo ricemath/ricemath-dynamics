@@ -77,7 +77,7 @@ like(
     qr/^\s*if:\s*github[.]event_name\s*==\s*'push'\s*&&\s*\(\s*startsWith\(github[.]ref,\s*'refs\/tags\/v'\)\s*\|\|\s*startsWith\(github[.]ref,\s*'refs\/tags\/perl-v'\)\s*\)\s*$/xm,
     'publish is limited to tag pushes'
 );
-like( $workflow, qr/^\s*run: cpan-upload .*$/xm, 'tag publish uploads with cpan-upload' );
+like( $workflow, qr/^\s*run: cpan-upload .*$/m, 'tag publish uploads with cpan-upload' );
 
 done_testing;
 
