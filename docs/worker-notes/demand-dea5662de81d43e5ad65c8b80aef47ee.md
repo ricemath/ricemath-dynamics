@@ -15,3 +15,4 @@ The focused C-page tests and shared checker pass, and the corrected test passes 
 - 2026-12-15T02:17:03Z launcher: no commit for 60 s; 579 s elapsed. Files changed so far: capi/tests/user_page.rs, docs/c-api.md, docs/worker-notes/demand-dea5662de81d43e5ad65c8b80aef47ee.md, tools/check_pages.py.
 The gate passed page checks, formatting, Rust lints, the unchanged lint baseline, and C/JavaScript/Python/shell lint checks. It is now running workspace tests and then target/binding checks.
 Workspace tests and Rust documentation examples passed, including all new C-page tests (1.30 seconds). The gate has moved to no_std and target/binding checks.
+The no_std host tests and all 52 core documentation examples passed. The full gate continues with generated documentation, C target builds, and language bindings.
