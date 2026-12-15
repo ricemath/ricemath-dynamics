@@ -8,3 +8,4 @@ I changed perl/t/00-dist.t to match the full publish condition in one regex; nes
 Focused Perl execution is blocked locally because FFI::Platypus::Record is unavailable; the gate also covers the project suite and distribution smoke test.
 Next I will run the gate as requested and capture its terminal status.
 - 2026-12-15T00:19:17Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: AGENTS.md, PROVENANCE.md, docs/worker-notes/demand-3e76acf2a7844223bffe6b401ceb2c89.md, excel-xll/.clang-tidy, excel-xll/src/udf_list.h, excel-xll/src/xll.c, excel-xll/src/xll_abi.h, excel-xll/tests/harness.c, perl/t/00-dist.t, tools/gate.sh.
+- 2026-12-15T00:20:18Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: AGENTS.md, PROVENANCE.md, docs/worker-notes/demand-3e76acf2a7844223bffe6b401ceb2c89.md, excel-xll/.clang-tidy, excel-xll/src/udf_list.h, excel-xll/src/xll.c, excel-xll/src/xll_abi.h, excel-xll/tests/harness.c, perl/t/00-dist.t, tools/gate.sh.
