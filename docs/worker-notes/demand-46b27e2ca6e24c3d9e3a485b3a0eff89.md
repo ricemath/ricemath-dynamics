@@ -16,3 +16,4 @@ All 146 Python binding tests passed and the abi3 wheel built successfully. The g
 Installed-wheel tests passed all 19 cases. Perl passed syntax/POD/lint/format checks, all 969 repository assertions and all 126 standalone-tarball assertions; the gate is now validating Excel.
 Excel TypeScript/lint/format and all 13 Node tests passed, including 3,743 equal-bit replay rows. MATLAB generated-file and style/lint checks passed; remaining gateway and XLL checks are running.
 MATLAB/Octave tests and Ada proof/AUnit checks passed. XLL cross-build and C lint passed; Wine runtime path regression tests passed both short and long checkout cases, and the actual XLL harness is starting.
+The full gate reached the final Wine harness, then stopped because /run/user/1000/wine cannot create a lock on the read-only filesystem. Retry with a writable XDG runtime directory as well as the writable cache; all code checks to this point passed.
