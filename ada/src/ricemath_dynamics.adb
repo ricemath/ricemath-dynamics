@@ -92,10 +92,14 @@ is
 
          when Not_Positive_Definite =>
             return
-              "mass matrix not positive definite at column " & Ricemath_Dynamics_Counts.Text (E.Column);
+              "mass matrix not positive definite at column "
+              & Ricemath_Dynamics_Counts.Text (E.Column);
 
          when Not_Converged         =>
-            return "no convergence after " & Ricemath_Dynamics_Counts.Text (E.Sweeps) & " sweeps";
+            return
+              "no convergence after "
+              & Ricemath_Dynamics_Counts.Text (E.Sweeps)
+              & " sweeps";
       end case;
    end Error_Text;
 
