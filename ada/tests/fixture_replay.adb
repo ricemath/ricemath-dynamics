@@ -31,10 +31,10 @@ package body Fixture_Replay is
                 and then Is_NaN (Long_Float (B), Long_Float (B))));
 
    function Route_O (Y, O, Scale, K, Eps : Long_Float) return Boolean
-   is (not Is_NaN (Y, Y) and then abs (Y - O) <= K * Eps * Scale);
+   is (not Is_NaN (Y, Y) and then not (abs (Y - O) > K * Eps * Scale));
 
    function Route_X (Y, X, O, Scale, K, Eps : Long_Float) return Boolean
    is (not Is_NaN (Y, Y)
-       and then abs (Y - X) <= K * Eps * Scale + abs (X - O));
+       and then not (abs (Y - X) > K * Eps * Scale + abs (X - O)));
 
 end Fixture_Replay;

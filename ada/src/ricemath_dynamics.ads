@@ -1,6 +1,7 @@
 pragma Ada_2022;
 
 with Ada.Strings.Bounded;
+with Interfaces;
 
 --  Version, error and result types for a float type.
 
@@ -11,6 +12,29 @@ package Ricemath_Dynamics with
 is
 
    Version : constant String := "0.1.1";
+
+   --  Constants are rounded from binary64 as in the Rust Float trait.
+   Zero : constant Real := 0.0;
+   One  : constant Real := 1.0;
+   Two  : constant Real := 2.0;
+   Half : constant Real := 0.5;
+   Pi64 : constant Long_Float := 3.141592653589793;
+   Pi   : constant Real := Real (Pi64);
+   Tau  : constant Real := Real (2.0 * Pi64);
+   Epsilon : constant Real := Real'Model_Epsilon;
+   Max_Value : constant Real := Real'Last;
+   Min_Positive : constant Real := Real (2.0 ** (Real'Machine_Emin - 1));
+   Mantissa_Digits : constant Positive := Real'Machine_Mantissa;
+
+   function From_F64 (V : Long_Float) return Real;
+   function From_U32 (V : Interfaces.Unsigned_32) return Real;
+   function To_F64 (V : Real) return Long_Float;
+   function Abs_Value (V : Real) return Real;
+   --  Ties and unordered comparisons return the second operand.
+   function Min (X, Y : Real) return Real;
+   function Max (X, Y : Real) return Real;
+   function Is_NaN (V : Real) return Boolean;
+   function Is_Finite (V : Real) return Boolean;
 
    --  One kind for each variant of the Rust Error enum.
    type Error_Kind is

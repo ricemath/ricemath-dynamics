@@ -62,6 +62,12 @@ package body Fixture_Reader is
       end loop;
       Ada.Text_IO.Close (File);
       return Result;
+   exception
+      when others =>
+         if Ada.Text_IO.Is_Open (File) then
+            Ada.Text_IO.Close (File);
+         end if;
+         raise;
    end Read;
 
    function Column (T : Table; Name : String) return Natural is
