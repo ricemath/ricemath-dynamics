@@ -654,7 +654,6 @@ test("AUnit compilation failure fails the gate", () => {
   const bin = mkdtempSync(resolve("target/ada/gate-tests/bin-"));
   for (const [name, body] of [
     ["mkdir", "exit 0"],
-    ["gprls", "exit 0"],
     ["gprbuild", 'case "$*" in *RICEMATH_ADA_MODE=tests*) exit 73;; esac'],
   ]) {
     const file = resolve(bin, name);
@@ -684,7 +683,7 @@ step "Ada: gnatprove level 2, silver"
 if command -v gnatprove >/dev/null 2>&1 && command -v gprbuild >/dev/null 2>&1; then (cd ada && gnatprove -P ricemath_dynamics.gpr -j2 --level=2 --mode=silver --warnings=error); else echo "SKIPPED: gnatprove"; fi
 
 step "Ada: AUnit tests"
-if command -v gprbuild >/dev/null 2>&1 && command -v gprls >/dev/null 2>&1 && gprls -P aunit -q >/dev/null 2>&1; then
+if command -v gprbuild >/dev/null 2>&1 && gprbuild -P ada/ricemath_dynamics.gpr --implicit-with=aunit -j2 -q -c -u >/dev/null 2>&1; then
   (cd ada && gprbuild -P ricemath_dynamics.gpr -XRICEMATH_ADA_MODE=tests --implicit-with=aunit -j2 -q && "$RICEMATH_ADA_OBJ/tests/test_main")
 else echo "SKIPPED: gprbuild or AUnit"; fi
 
