@@ -614,7 +614,7 @@ package ada_main is
    pragma Export (C, u00286, "ricemath_dynamics__freeB");
    u00287 : constant Version_32 := 16#8b97425e#;
    pragma Export (C, u00287, "ricemath_dynamics__freeS");
-   u00288 : constant Version_32 := 16#66c6e43c#;
+   u00288 : constant Version_32 := 16#013ea391#;
    pragma Export (C, u00288, "modal_testsB");
    u00289 : constant Version_32 := 16#9b8bc677#;
    pragma Export (C, u00289, "modal_testsS");
@@ -626,7 +626,7 @@ package ada_main is
    pragma Export (C, u00292, "ricemath_dynamics__harmonicB");
    u00293 : constant Version_32 := 16#0311ded8#;
    pragma Export (C, u00293, "ricemath_dynamics__harmonicS");
-   u00294 : constant Version_32 := 16#8ee81a9d#;
+   u00294 : constant Version_32 := 16#2fcbd6b3#;
    pragma Export (C, u00294, "ricemath_dynamics__modesB");
    u00295 : constant Version_32 := 16#0b066934#;
    pragma Export (C, u00295, "ricemath_dynamics__modesS");

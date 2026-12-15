@@ -7,13 +7,8 @@ package body Ricemath_Dynamics.Modes
 is
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
 
-   function Entry_Of (A : Vector; Order, Row, Col : Natural) return Real
+   function Cell (A : Vector; Order, Row, Col : Natural) return Real
    is (A (A'First + Row * Order + Col));
-
-   procedure Put (A : in out Vector; Order, Row, Col : Natural; V : Real) is
-   begin
-      A (A'First + Row * Order + Col) := V;
-   end Put;
 
    function Matrix_Check
      (A : Vector; Size : Natural; Name : String) return Status is
@@ -35,23 +30,23 @@ is
    begin
       L := [others => Zero];
       for J in 0 .. N - 1 loop
-         D := Entry_Of (M, N, J, J);
+         D := Cell (M, N, J, J);
          Sum := Zero;
          for R in 0 .. J - 1 loop
-            Sum := Sum + Entry_Of (L, N, J, R) * Entry_Of (L, N, J, R);
+            Sum := Sum + Cell (L, N, J, R) * Cell (L, N, J, R);
          end loop;
          D := D - Sum;
          if D <= Zero or else Is_NaN (D) then
             return (Ok => False, Failure => (Not_Positive_Definite, J));
          end if;
          Pivot := Math.Sqrt (D);
-         Put (L, N, J, J, Pivot);
+         L (L'First + J * N + J) := Pivot;
          for I in J + 1 .. N - 1 loop
             Sum := Zero;
             for R in 0 .. J - 1 loop
-               Sum := Sum + Entry_Of (L, N, I, R) * Entry_Of (L, N, J, R);
+               Sum := Sum + Cell (L, N, I, R) * Cell (L, N, J, R);
             end loop;
-            Put (L, N, I, J, (Entry_Of (M, N, I, J) - Sum) / Pivot);
+            L (L'First + I * N + J) := (Cell (M, N, I, J) - Sum) / Pivot;
          end loop;
       end loop;
       return (Ok => True);
@@ -65,35 +60,27 @@ is
          for I in 0 .. N - 1 loop
             Sum := Zero;
             for R in 0 .. I - 1 loop
-               Sum := Sum + Entry_Of (L, N, I, R) * Entry_Of (A, N, R, J);
+               Sum := Sum + Cell (L, N, I, R) * Cell (A, N, R, J);
             end loop;
-            Put
-              (A,
-               N,
-               I,
-               J,
-               (Entry_Of (A, N, I, J) - Sum) / Entry_Of (L, N, I, I));
+            A (A'First + I * N + J) :=
+              (Cell (A, N, I, J) - Sum) / Cell (L, N, I, I);
          end loop;
       end loop;
       for I in 0 .. N - 1 loop
          for J in 0 .. N - 1 loop
             Sum := Zero;
             for R in 0 .. J - 1 loop
-               Sum := Sum + Entry_Of (A, N, I, R) * Entry_Of (L, N, J, R);
+               Sum := Sum + Cell (A, N, I, R) * Cell (L, N, J, R);
             end loop;
-            Put
-              (A,
-               N,
-               I,
-               J,
-               (Entry_Of (A, N, I, J) - Sum) / Entry_Of (L, N, J, J));
+            A (A'First + I * N + J) :=
+              (Cell (A, N, I, J) - Sum) / Cell (L, N, J, J);
          end loop;
       end loop;
       for I in 0 .. N - 1 loop
          for J in I + 1 .. N - 1 loop
-            V := (Entry_Of (A, N, I, J) + Entry_Of (A, N, J, I)) / Two;
-            Put (A, N, I, J, V);
-            Put (A, N, J, I, V);
+            V := (Cell (A, N, I, J) + Cell (A, N, J, I)) / Two;
+            A (A'First + I * N + J) := V;
+            A (A'First + J * N + I) := V;
          end loop;
       end loop;
    end Transform;
@@ -104,16 +91,16 @@ is
       X, Y : Real;
    begin
       for R in 0 .. Order - 1 loop
-         X := Entry_Of (A, Order, R, Col_P);
-         Y := Entry_Of (A, Order, R, Col_Q);
-         Put (A, Order, R, Col_P, Cs * X - Sn * Y);
-         Put (A, Order, R, Col_Q, Sn * X + Cs * Y);
+         X := Cell (A, Order, R, Col_P);
+         Y := Cell (A, Order, R, Col_Q);
+         A (A'First + R * Order + Col_P) := Cs * X - Sn * Y;
+         A (A'First + R * Order + Col_Q) := Sn * X + Cs * Y;
       end loop;
    end Columns;
 
    procedure Rotate (A, V : in out Vector; N, P, Q : Natural; X : Real) is
       Th           : constant Real :=
-        (Entry_Of (A, N, Q, Q) - Entry_Of (A, N, P, P)) / (Two * X);
+        (Cell (A, N, Q, Q) - Cell (A, N, P, P)) / (Two * X);
       T            : Real := One / (abs Th + Math.Sqrt (Th * Th + One));
       C, S, Xr, Yr : Real;
    begin
@@ -124,13 +111,13 @@ is
       S := T * C;
       Columns (A, N, P, Q, C, S);
       for R in 0 .. N - 1 loop
-         Xr := Entry_Of (A, N, P, R);
-         Yr := Entry_Of (A, N, Q, R);
-         Put (A, N, P, R, C * Xr - S * Yr);
-         Put (A, N, Q, R, S * Xr + C * Yr);
+         Xr := Cell (A, N, P, R);
+         Yr := Cell (A, N, Q, R);
+         A (A'First + P * N + R) := C * Xr - S * Yr;
+         A (A'First + Q * N + R) := S * Xr + C * Yr;
       end loop;
-      Put (A, N, P, Q, Zero);
-      Put (A, N, Q, P, Zero);
+      A (A'First + P * N + Q) := Zero;
+      A (A'First + Q * N + P) := Zero;
       Columns (V, N, P, Q, C, S);
    end Rotate;
 
@@ -139,7 +126,7 @@ is
    begin
       V := [others => Zero];
       for I in 0 .. N - 1 loop
-         Put (V, N, I, I, One);
+         V (V'First + I * N + I) := One;
       end loop;
       for E of A loop
          Norm2 := Norm2 + E * E;
@@ -148,7 +135,7 @@ is
          Off := Zero;
          for P in 0 .. N - 1 loop
             for Q in P + 1 .. N - 1 loop
-               X := Entry_Of (A, N, P, Q);
+               X := Cell (A, N, P, Q);
                Off := Off + X * X;
             end loop;
          end loop;
@@ -157,7 +144,7 @@ is
          end if;
          for P in 0 .. N - 1 loop
             for Q in P + 1 .. N - 1 loop
-               X := Entry_Of (A, N, P, Q);
+               X := Cell (A, N, P, Q);
                if X /= Zero then
                   Rotate (A, V, N, P, Q, X);
                end if;
@@ -179,14 +166,10 @@ is
          for I in reverse 0 .. N - 1 loop
             Sum := Zero;
             for R in I + 1 .. N - 1 loop
-               Sum := Sum + Entry_Of (L, N, R, I) * Entry_Of (Phi, N, J, R);
+               Sum := Sum + Cell (L, N, R, I) * Cell (Phi, N, J, R);
             end loop;
-            Put
-              (Phi,
-               N,
-               J,
-               I,
-               (Entry_Of (V, N, I, J) - Sum) / Entry_Of (L, N, I, I));
+            Phi (Phi'First + J * N + I) :=
+              (Cell (V, N, I, J) - Sum) / Cell (L, N, I, I);
          end loop;
       end loop;
       for J in 1 .. N - 1 loop
@@ -198,9 +181,9 @@ is
             Omega2 (Omega2'First + I) := Omega2 (Omega2'First + I - 1);
             Omega2 (Omega2'First + I - 1) := T;
             for R in 0 .. N - 1 loop
-               T := Entry_Of (Phi, N, I, R);
-               Put (Phi, N, I, R, Entry_Of (Phi, N, I - 1, R));
-               Put (Phi, N, I - 1, R, T);
+               T := Cell (Phi, N, I, R);
+               Phi (Phi'First + I * N + R) := Cell (Phi, N, I - 1, R);
+               Phi (Phi'First + I - 1 * N + R) := T;
             end loop;
             I := I - 1;
          end loop;
@@ -208,19 +191,18 @@ is
       for Mode in 0 .. N - 1 loop
          Max_Abs := Zero;
          for R in 0 .. N - 1 loop
-            Max_Abs := Max (Max_Abs, abs Entry_Of (Phi, N, Mode, R));
+            Max_Abs := Max (Max_Abs, abs Cell (Phi, N, Mode, R));
          end loop;
          First_Big := -1;
          for R in 0 .. N - 1 loop
-            if Two * abs Entry_Of (Phi, N, Mode, R) >= Max_Abs then
+            if Two * abs Cell (Phi, N, Mode, R) >= Max_Abs then
                First_Big := R;
                exit;
             end if;
          end loop;
-         if First_Big >= 0 and then Entry_Of (Phi, N, Mode, First_Big) < Zero
-         then
+         if First_Big >= 0 and then Cell (Phi, N, Mode, First_Big) < Zero then
             for R in 0 .. N - 1 loop
-               Put (Phi, N, Mode, R, -Entry_Of (Phi, N, Mode, R));
+               Phi (Phi'First + Mode * N + R) := -Cell (Phi, N, Mode, R);
             end loop;
          end if;
       end loop;
@@ -279,7 +261,7 @@ is
             return S;
          end if;
          for J in 0 .. N - 1 loop
-            Omega2 (Omega2'First + J) := Entry_Of (A, N, J, J);
+            Omega2 (Omega2'First + J) := Cell (A, N, J, J);
          end loop;
          Finish (L, V, N, Omega2, Ph);
       end;
