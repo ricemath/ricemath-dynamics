@@ -8,20 +8,15 @@ import { bitsOf } from "./lib/fixtures.ts";
 
 const path = process.env.RICEMATH_DYNAMICS_WASM;
 assert.ok(path, "RICEMATH_DYNAMICS_WASM is not set");
-const f = (await load(await readFile(path))).f64;
-setEngine(await load(await readFile(path)));
+const module = await load(await readFile(path));
+const f = module.f64;
+setEngine(module);
 const col = (a: ArrayLike<number>): number[][] => Array.from(a, (v) => [v]);
 
 for (const z of [0.05, 0.1]) {
   await test(`part 3 functions match wrapper bits at damping ${String(z)}`, () => {
-    const ag = [
-        [0, 1],
-        [-1, 0],
-      ],
-      phi = [
-        [1, 0],
-        [0, 1],
-      ];
+    const ag = col([0, 1, -1, 0]),
+      phi = [[1, 0, 0, 1]];
     const w2 = [[4, 9]],
       gamma = [[1, 2]],
       force = [[2, 3]];

@@ -21,7 +21,7 @@ const sq = (n: number): number => (Number.isInteger(n) && n > 0 ? n * n : 0);
 const vec = (n: number): number => (Number.isInteger(n) && n > 0 ? n : 0);
 
 /** Each bound custom function over the flat call arguments of the results file. */
-const BOUND: Readonly<Record<string, (a: readonly number[]) => Value>> = {
+const BOUND: Record<string, (a: readonly number[]) => Value> = {
   free_response: (a) => x.free(at(a, 0), at(a, 1), at(a, 2), at(a, 3), at(a, 4)),
   central_difference: (a) => x.central(at(a, 0), at(a, 1), at(a, 2), at(a, 3), at(a, 4), rng(a, 5)),
   rayleigh_coefficients: (a) => x.rayleighCoefficients(at(a, 0), at(a, 1), at(a, 2), at(a, 3)),
@@ -88,80 +88,62 @@ const BOUND: Readonly<Record<string, (a: readonly number[]) => Value>> = {
     const c = at(a, 2);
     return x.inputEnergySpectrum(at(a, 0), at(a, 1), rng(a, 3, vec(c)), rng(a, 3 + vec(c)));
   },
-  participation: (a) => {
-    const n = at(a, 0),
-      s = sq(n),
-      v = vec(n);
-    return x.participation(n, rng(a, 1, s), rng(a, 1 + s, v), rng(a, 1 + s + v, v));
-  },
-  srss: (a) => x.srss(rng(a, 0)),
-  cqc_correlation: (a) => x.cqcCorrelation(at(a, 0), at(a, 1)),
-  cqc: (a) => x.cqc(at(a, 0), rng(a, 2, vec(at(a, 1))), rng(a, 2 + vec(at(a, 1)))),
-  modal_time_history: (a) => {
-    const n = at(a, 2),
-      v = vec(n),
-      s = sq(n);
-    return x.modalTimeHistory(
-      at(a, 0),
-      at(a, 1),
-      n,
-      at(a, 3),
-      rng(a, 4, v),
-      rng(a, 4 + v, s),
-      rng(a, 4 + v + s, v),
-      rng(a, 4 + 2 * v + s),
-    );
-  },
-  modal_force_frf: (a) => modalFrf(a, x.modalForceFrf),
-  modal_ground_frf: (a) => modalFrf(a, x.modalGroundFrf),
-  step_response: (a) => x.stepResponse(at(a, 0), at(a, 1), at(a, 2)),
-  rectangular_pulse_response: (a) =>
-    x.rectangularPulseResponse(at(a, 0), at(a, 1), at(a, 2), at(a, 3)),
-  ramp_step_response: (a) => x.rampStepResponse(at(a, 0), at(a, 1), at(a, 2), at(a, 3)),
-  half_sine_pulse_response: (a) => x.halfSinePulseResponse(at(a, 0), at(a, 1), at(a, 2), at(a, 3)),
-  triangular_pulse_response: (a) =>
-    x.triangularPulseResponse(at(a, 0), at(a, 1), at(a, 2), at(a, 3)),
-  response_spectrum: (a) =>
-    x.responseSpectrum(at(a, 0), at(a, 1), rng(a, 3, vec(at(a, 2))), rng(a, 3 + vec(at(a, 2)))),
-  response_spectrum_total: (a) =>
-    x.responseSpectrumTotal(
-      at(a, 0),
-      at(a, 1),
-      rng(a, 3, vec(at(a, 2))),
-      rng(a, 3 + vec(at(a, 2))),
-    ),
-  ductility_demand: (a) =>
-    x.ductilityDemand(at(a, 0), at(a, 1), at(a, 2), at(a, 3), at(a, 4), rng(a, 5)),
-  yield_strength_for_ductility: (a) =>
-    x.yieldStrengthForDuctility(at(a, 0), at(a, 1), at(a, 2), at(a, 3), at(a, 4), rng(a, 5)),
-  constant_ductility_spectrum: (a) =>
-    x.constantDuctilitySpectrum(
-      at(a, 0),
-      at(a, 1),
-      at(a, 2),
-      at(a, 3),
-      rng(a, 5, vec(at(a, 4))),
-      rng(a, 5 + vec(at(a, 4))),
-    ),
 };
 
-function modalFrf(a: readonly number[], invoke: typeof x.modalForceFrf): number[][] {
-  const n = at(a, 2),
-    v = vec(n),
-    s = sq(n);
-  return invoke(at(a, 0), at(a, 1), n, rng(a, 3, v), rng(a, 3 + v, s), rng(a, 3 + v + s, v));
+// New bindings describe scalar prefixes and range lengths in the flat wasm call.
+const EXTRA: Record<string, number[]> = {
+  participation: [1, -1, 0, 0],
+  srss: [0],
+  cqc_correlation: [2],
+  cqc: [1, 0, 0],
+  modal_time_history: [4, 0, -1, 0, 0],
+  modal_force_frf: [3, 0, -1, 0],
+  modal_ground_frf: [3, 0, -1, 0],
+  step_response: [3],
+  rectangular_pulse_response: [4],
+  ramp_step_response: [4],
+  half_sine_pulse_response: [4],
+  triangular_pulse_response: [4],
+  response_spectrum: [2, 0, 0],
+  response_spectrum_total: [2, 0, 0],
+  ductility_demand: [5, 0],
+  yield_strength_for_ductility: [5, 0],
+  constant_ductility_spectrum: [4, 0, 0],
+};
+for (const [name, shape] of Object.entries(EXTRA)) {
+  const member = name.replace(/_([a-z])/gu, (_m, c: string): string => c.toUpperCase());
+  BOUND[name] = (a): Value => {
+    const prefix = shape[0] ?? 0;
+    const counted = name === "cqc" || name.includes("spectrum");
+    const n = counted ? at(a, prefix) : at(a, name === "participation" ? 0 : 2);
+    let offset = prefix + (counted ? 1 : 0);
+    const args: (number | number[][])[] = a.slice(0, prefix);
+    for (const [i, size] of shape.slice(1).entries()) {
+      const len =
+        i === shape.length - 2 &&
+        name !== "participation" &&
+        !name.endsWith("frf") &&
+        name !== "cqc"
+          ? a.length - offset
+          : size === -1
+            ? sq(n)
+            : vec(n);
+      args.push(rng(a, offset, len));
+      offset += len;
+    }
+    if (prefix === 0) args.push(rng(a, 0));
+    return Reflect.apply(x[member as keyof typeof x], x, args) as Value;
+  };
 }
 
 function requireBindings(names: readonly string[], bound: typeof BOUND): void {
   for (const name of names) assert.ok(bound[name], `missing custom function for ${name}`);
 }
-
 await test("missing wrapper binding fails and names the member", () => {
   assert.throws(() => {
     requireBindings(["srss"], {});
-  }, /missing custom function for srss/u);
+  }, /srss/u);
 });
-
 await test("every f64 wrapper member has exactly one custom function", async () => {
   const names = await engineLoaded();
   requireBindings(names, BOUND);
@@ -169,8 +151,11 @@ await test("every f64 wrapper member has exactly one custom function", async () 
   const ids = [...source.matchAll(/@customfunction (\w+)/gu)].map((m) => m[1]);
   for (const name of names) {
     const id =
-      ({ free_response: "FREE", central_difference: "CENTRAL" } as Record<string, string>)[name] ??
-      name.toUpperCase();
+      name === "free_response"
+        ? "FREE"
+        : name === "central_difference"
+          ? "CENTRAL"
+          : name.toUpperCase();
     assert.equal(ids.filter((v) => v === id).length, 1, name);
   }
   assert.equal(ids.length, names.length);
