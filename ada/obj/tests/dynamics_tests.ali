@@ -40,7 +40,7 @@ RV NO_DYNAMIC_SIZED_OBJECTS
 RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
 RV NO_IMPLEMENTATION_PRAGMAS
 
-U dynamics_tests%b	dynamics_tests.adb	4d077052 NE OO SU GE
+U dynamics_tests%b	dynamics_tests.adb	64171c10 NE OO SU GE
 W ada%s			ada.ads			ada.ali
 Z ada.assertions%s	a-assert.adb		a-assert.ali
 W ada.exceptions%s	a-except.adb		a-except.ali
@@ -131,21 +131,21 @@ D aunit-io.ads		20240312145141 fb5ed18b aunit.io%s
 D aunit-test_results.ads  20240312145141 b44de7dc aunit.test_results%s
 D aunit-tests.ads	20240312145141 1da11d49 aunit.tests%s
 D aunit-time_measure.ads  20240312145141 d9c247b0 aunit.time_measure%s
-D dynamics_tests.ads	20261215072544 ca0aa77f dynamics_tests%s
-D dynamics_tests.adb	20261215072544 72e1c9ca dynamics_tests%b
-D fixture_reader.ads	20261215072544 de643b37 fixture_reader%s
-D fixture_replay.ads	20261215072544 b6331292 fixture_replay%s
+D dynamics_tests.ads	20261215072621 ca0aa77f dynamics_tests%s
+D dynamics_tests.adb	20261215072622 72e1c9ca dynamics_tests%b
+D fixture_reader.ads	20261215072622 de643b37 fixture_reader%s
+D fixture_replay.ads	20261215072622 b6331292 fixture_replay%s
 D gnat.ads		20250523110204 b5988c27 gnat%s
 D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
-D ricemath_dynamics.ads	20261215072545 3c053c91 ricemath_dynamics%s
-D ricemath_dynamics.adb	20261215072545 9dc8a346 ricemath_dynamics%b
-D ricemath_dynamics-central.ads  20261215072545 0a5bff5f ricemath_dynamics.central%s
-D ricemath_dynamics-central.adb  20261215072545 2ec4ee50 ricemath_dynamics.central%b
-D ricemath_dynamics-free.ads  20261215072545 0a4e5afd ricemath_dynamics.free%s
-D ricemath_dynamics-free.adb  20261215072545 7b24f7f0 ricemath_dynamics.free%b
-D ricemath_dynamics_counts.ads  20261215072545 080a309e ricemath_dynamics_counts%s
+D ricemath_dynamics.ads	20261215072623 3c053c91 ricemath_dynamics%s
+D ricemath_dynamics.adb	20261215072623 9dc8a346 ricemath_dynamics%b
+D ricemath_dynamics-central.ads  20261215072623 234b931d ricemath_dynamics.central%s
+D ricemath_dynamics-central.adb  20261215072623 043290c5 ricemath_dynamics.central%b
+D ricemath_dynamics-free.ads  20261215072624 0a4e5afd ricemath_dynamics.free%s
+D ricemath_dynamics-free.adb  20261215072624 7b24f7f0 ricemath_dynamics.free%b
+D ricemath_dynamics_counts.ads  20261215072625 080a309e ricemath_dynamics_counts%s
 D system.ads		20250523110204 14286b0f system%s
 D s-atocou.ads		20250523110204 dc18efc3 system.atomic_counters%s
 D s-crtl.ads		20250523110204 beb39b9e system.crtl%s
@@ -232,7 +232,7 @@ X 52 dynamics_tests.adb
 14K12 Free[63|4] 18r13 57r39 72r17 87r39 100r45 138r38 182r26 183r15 194r28
 . 195r12 197r28 198r12 199r28 200r12 201r28 202r12 210r28 221r29 222r15 223r29
 . 224r15 327r29 328r15 329r29 330r15 368r30 369r12 370r30 371r12
-15K12 Central[61|4] 40r54 41r11 76r30 78r21 79r30 80r12 238r22 239r13 240r22
+15K12 Central[61|2] 40r54 41r11 76r30 78r21 79r30 80r12 238r22 239r13 240r22
 . 241r9 251r15 255r26 256r15 267r23 268r23 269r12 283r11 284r20 285r9 287r16
 . 290r24 292r18 295r31 310r15 311r15 312r24 316r13 322r10 344r13 348r13 352r13
 . 357r10
@@ -248,10 +248,10 @@ X 52 dynamics_tests.adb
 27i7 N{natural} 32m13 32r18 33r16 37r22
 28i7 Start{positive} 33r39 34m13
 30i11 I{integer} 31r13 31r35 33r48 34r22
-40V13 Load{61|7A9[15]} 40b13 40>19 40>34 55l8 55t12 76s52
+40V13 Load{61|5A9[15]} 40b13 40>19 40>34 55l8 55t12 76s52
 40a19 Name{string} 44r33
 40i34 N{natural} 41r36
-41a7 P{61|7A9[15]} 48r25 49m19 54r14
+41a7 P{61|5A9[15]} 48r25 49m19 54r14
 43r11 R{8|91R9[53|19]} 44r24 46r57
 46a16 V{23A9} 49r28
 48i20 I{integer} 49r22 49r31
@@ -260,10 +260,10 @@ X 52 dynamics_tests.adb
 58a7 A{23A9} 59r31 59r38 72r42 72r49 72r56 75r50 81r20 81r31 81r38
 59r7 Sys{59|87R9[13]} 62r25 62r44 66r28 66r46 72r37 81r15
 75i10 N{natural} 76r77 78r43
-76a10 P{61|7A9[15]} 81r27
+76a10 P{61|5A9[15]} 81r27
 77b10 Short{boolean} 78r60
-78a10 Out_Rows{61|10A9[15]} 81m46 81r46 87r51
-79r10 Status{61|11R9[15]} 84r17 85r45
+78a10 Out_Rows{61|8A9[15]} 81m46 81r46 87r51
+79r10 Status{61|9R9[15]} 84r17 85r45
 82i10 Index{natural} 87r61
 90r12 E{9|53R9} 97r50
 100U14 Check_Value 100b14 100>27 100>36 124l8 124t19 160s19
@@ -313,32 +313,32 @@ X 52 dynamics_tests.adb
 226i17 J{integer} 228r34 228r49
 236U14 Static_Load 236b14 246l8 246t19 387s4
 237r7 Sys{59|87R9[13]} 241r37
-238a7 P{61|7A9[15]} 241r48
-239a7 H{61|10A9[15]} 241m63 241r63 244r29
-240r7 R{61|11R9[15]} 244r10
+238a7 P{61|5A9[15]} 241r48
+239a7 H{61|8A9[15]} 241m63 241r63 244r29
+240r7 R{61|9R9[15]} 244r10
 249U14 Stability 249b14 279l8 279t17 388s4
 250a7 Steps{23A9} 253r17
-251a7 H{61|10A9[15]} 257m54 257r54 270m75 270r75 274r33 275r33 277r18
+251a7 H{61|8A9[15]} 257m54 257r54 270m75 270r75 274r33 275r33 277r18
 253*11 Dt{51|4F9} 257r31
-255r13 R{61|11R9[15]} 260r20 261r25 262r25
-267a10 P{61|7A9[15]} 270r60
-268r10 R{61|11R9[15]} 273r13
+255r13 R{61|9R9[15]} 260r20 261r25 262r25
+267a10 P{61|5A9[15]} 270r60
+268r10 R{61|9R9[15]} 273r13
 282U14 Single_Sample 282b14 293l8 293t21 391s4
-283a7 H{61|10A9[15]} 286m60 286r60 290r15 292r10
-284r7 R{61|11R9[15]} 289r15
+283a7 H{61|8A9[15]} 286m60 286r60 290r15 292r10
+284r7 R{61|9R9[15]} 289r15
 295U14 Check_Error 295b14 295>27 295>52 295>58 303l8 303t19 315s10 321s7
 . 343s10 347s10 351s10 356s7
-295r27 R{61|11R9[15]} 298r14 299r19 300r36 301r36
+295r27 R{61|9R9[15]} 298r14 299r19 300r36 301r36
 295a52 Name{string} 300r54 302r21
 295a58 Reason{string} 301r56
 306U14 Input_Errors 306b14 361l8 361t20 389s4
 307r7 Sys{59|87R9[13]} 317r16 322r38 328r35 330r35 344r41 348r41 352r41
 308a7 Bad{23A9} 325r16
 309a7 Steps{23A9} 314r17
-310a7 H{61|10A9[15]} 322m77 322r77 352m64 352r64 360r15
-311a7 Empty{61|10A9[15]} 317m54 317r54 344m69 344r69 348m62 348r62 357m73
+310a7 H{61|8A9[15]} 322m77 322r77 352m64 352r64 360r15
+311a7 Empty{61|8A9[15]} 317m54 317r54 344m69 344r69 348m62 348r62 357m73
 . 357r73
-312a7 P{61|7A9[15]} 348r51 352r51 357r58
+312a7 P{61|5A9[15]} 348r51 352r51 357r58
 314*11 Dt{51|4F9} 317r21
 325*11 X{51|4F9} 328r45 330r50 344r57 344r62 344r65 348r55 348r58 352r60
 327r13 V{63|8R9[14]} 333r20 334r37
@@ -373,27 +373,27 @@ X 59 ricemath_dynamics.ads
 46r13 Name{25|78R12[41[52|13]]} 52|155r75[13] 300r46[13] 374r58[13]
 47r13 Reason{25|78R12[41[52|13]]} 52|301r46[13]
 50*13 Limit{51|4F9} 52|262r35[13]
+60R9 Status
+66r13 Failure{43R9[52|13]} 52|85r52[13] 261r27[13] 262r27[13] 299r21[13]
+. 300r38[13] 301r38[13]
 81V13 Invalid{43R9[52|13]} 52|65s24[13] 69s24[13]
 84V13 Error_Text{string} 52|334s25[13] 339s25[13] 378s22[13]
 87R9 Sdof 52|59r22[13] 237r22[13] 307r24[13] 365r22[13]
 88*7 Omega{51|4F9} 52|62r29[13] 62r48[13]
 89*7 Zeta{51|4F9} 52|66r32[13] 66r50[13]
 X 61 ricemath_dynamics-central.ads
-4k27 Central 52|10w24 61|34e30
-7A9 Load_Array(51|4F9)<integer> 52|40r62[15] 41r19[15] 76r38[15] 238r30[15]
+2k27 Central 52|10w24 61|25e30
+5A9 Load_Array(51|4F9)<integer> 52|40r62[15] 41r19[15] 76r38[15] 238r30[15]
 . 267r31[15] 312r32[15]
-9A9 State(51|4F9)<integer> 52|287r24[15] 290r32[15] 292r26[15]
-10A9 History(9A9[52|15])<integer> 52|78r29[15] 239r21[15] 251r23[15] 283r19[15]
+7A9 State(51|4F9)<integer> 52|287r24[15] 290r32[15] 292r26[15]
+8A9 History(7A9[52|15])<integer> 52|78r29[15] 239r21[15] 251r23[15] 283r19[15]
 . 310r23[15] 311r23[15]
-11R9 Step_Result 52|79r38[15] 240r30[15] 255r34[15] 268r31[15] 284r28[15]
-. 295r39[15]
-11b22 Ok{boolean} 52|84r24[15] 244r12[15] 260r22[15] 273r15[15] 289r17[15]
+9R9 Step_Result<59|60R9[52|13]> 52|79r38[15] 240r30[15] 255r34[15] 268r31[15]
+. 284r28[15] 295r39[15]
+9b22 Ok{boolean} 52|84r24[15] 244r12[15] 260r22[15] 273r15[15] 289r17[15]
 . 298r16[15]
-17r13 Failure{59|43R9[52|13]} 52|85r52[15] 261r27[15] 262r27[15] 299r21[15]
-. 300r38[15] 301r38[15]
-28V13 Central_Difference{11R9[52|15]} 52|80s20[15] 241s17[15] 256s23[15]
-. 269s20[15] 285s17[15] 316s21[15] 322s18[15] 344s21[15] 348s21[15] 352s21[15]
-. 357s18[15]
+19V13 Central_Difference{9R9[52|15]} 52|80s20[15] 241s17[15] 256s23[15] 269s20[15]
+. 285s17[15] 316s21[15] 322s18[15] 344s21[15] 348s21[15] 352s21[15] 357s18[15]
 X 63 ricemath_dynamics-free.ads
 4k27 Free 52|9w24 63|34e27
 7A9 State(51|4F9)<integer> 52|18r18[14] 87r44[14] 210r33[14]
