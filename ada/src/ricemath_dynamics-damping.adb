@@ -11,7 +11,8 @@ is
 
    function Fails (V : Real; R : Rule) return Boolean is
    begin
-      return not Is_Finite (V)
+      return
+        not Is_Finite (V)
         or else (R = Positive_Rule and then not (V > Zero))
         or else (R = Nonnegative and then V < Zero);
    end Fails;
@@ -27,9 +28,9 @@ is
            Invalid
              (Name,
               (case R is
-                 when Finite => "must be finite",
+                 when Finite        => "must be finite",
                  when Positive_Rule => "must be finite and greater than 0",
-                 when Nonnegative => "must be finite and not negative")));
+                 when Nonnegative   => "must be finite and not negative")));
    end Check;
 
    function Hypot (X, Y : Real) return Real is
@@ -53,7 +54,7 @@ is
    function Rayleigh_Coefficients
      (Omega_I, Omega_J, Zeta_I, Zeta_J : Real) return Pair_Result
    is
-      Checks : constant array (1 .. 4) of Status :=
+      Checks    : constant array (1 .. 4) of Status :=
         [Check ("omega_i", Omega_I, Positive_Rule),
          Check ("omega_j", Omega_J, Positive_Rule),
          Check ("zeta_i", Zeta_I, Nonnegative),
@@ -74,7 +75,8 @@ is
          end if;
       end loop;
       D := (Omega_J - Omega_I) * (Omega_J + Omega_I);
-      A0 := Two * Omega_I * Omega_J * (Zeta_I * Omega_J - Zeta_J * Omega_I) / D;
+      A0 :=
+        Two * Omega_I * Omega_J * (Zeta_I * Omega_J - Zeta_J * Omega_I) / D;
       A1 := Two * (Zeta_J * Omega_J - Zeta_I * Omega_I) / D;
       return (Ok => True, Value => [A0, A1]);
    end Rayleigh_Coefficients;
@@ -167,7 +169,7 @@ is
      (A0, A1 : Real; M, K : Vector; N : Natural; C : in out Vector)
       return Status
    is
-      Size : constant Natural := N * N;
+      Size  : constant Natural := N * N;
       Steps : array (1 .. 5) of Status;
    begin
       if not Order_Ok (N) then
@@ -231,7 +233,8 @@ is
                Sum :=
                  Sum
                  + Cell (Work, N, I, J)
-                   * (Two * Zeta (Zeta'First + J)
+                   * (Two
+                      * Zeta (Zeta'First + J)
                       * Math.Sqrt (Omega2 (Omega2'First + J)))
                    * Cell (Work, N, L, J);
             end loop;
@@ -249,11 +252,10 @@ is
    end Modal_Damping_Matrix;
 
    function Modal_Damping_Ratios
-     (C, Phi, Omega2 : Vector; N : Natural; Zeta : in out Vector)
-      return Status
+     (C, Phi, Omega2 : Vector; N : Natural; Zeta : in out Vector) return Status
    is
-      Size  : constant Natural := N * N;
-      Steps : array (1 .. 4) of Status;
+      Size    : constant Natural := N * N;
+      Steps   : array (1 .. 4) of Status;
       Sum, Cp : Real;
    begin
       if not Order_Ok (N) then

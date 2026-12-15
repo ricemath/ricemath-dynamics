@@ -10,14 +10,13 @@ is
    function Entry_Of (A : Vector; Order, Row, Col : Natural) return Real
    is (A (A'First + Row * Order + Col));
 
-   procedure Put
-     (A : in out Vector; Order, Row, Col : Natural; V : Real) is
+   procedure Put (A : in out Vector; Order, Row, Col : Natural; V : Real) is
    begin
       A (A'First + Row * Order + Col) := V;
    end Put;
 
-   function Matrix_Check (A : Vector; Size : Natural; Name : String)
-      return Status is
+   function Matrix_Check
+     (A : Vector; Size : Natural; Name : String) return Status is
    begin
       if A'Length < Size then
          return (Ok => False, Failure => Invalid (Name, "slice is too short"));
@@ -30,8 +29,7 @@ is
       return (Ok => True);
    end Matrix_Check;
 
-   function Cholesky (M : Vector; L : in out Vector; N : Natural)
-      return Status
+   function Cholesky (M : Vector; L : in out Vector; N : Natural) return Status
    is
       D, Sum, Pivot : Real;
    begin
@@ -69,8 +67,12 @@ is
             for R in 0 .. I - 1 loop
                Sum := Sum + Entry_Of (L, N, I, R) * Entry_Of (A, N, R, J);
             end loop;
-            Put (A, N, I, J,
-                 (Entry_Of (A, N, I, J) - Sum) / Entry_Of (L, N, I, I));
+            Put
+              (A,
+               N,
+               I,
+               J,
+               (Entry_Of (A, N, I, J) - Sum) / Entry_Of (L, N, I, I));
          end loop;
       end loop;
       for I in 0 .. N - 1 loop
@@ -79,8 +81,12 @@ is
             for R in 0 .. J - 1 loop
                Sum := Sum + Entry_Of (A, N, I, R) * Entry_Of (L, N, J, R);
             end loop;
-            Put (A, N, I, J,
-                 (Entry_Of (A, N, I, J) - Sum) / Entry_Of (L, N, J, J));
+            Put
+              (A,
+               N,
+               I,
+               J,
+               (Entry_Of (A, N, I, J) - Sum) / Entry_Of (L, N, J, J));
          end loop;
       end loop;
       for I in 0 .. N - 1 loop
@@ -92,7 +98,9 @@ is
       end loop;
    end Transform;
 
-   procedure Columns (A : in out Vector; Order, Col_P, Col_Q : Natural; Cs, Sn : Real) is
+   procedure Columns
+     (A : in out Vector; Order, Col_P, Col_Q : Natural; Cs, Sn : Real)
+   is
       X, Y : Real;
    begin
       for R in 0 .. Order - 1 loop
@@ -104,9 +112,9 @@ is
    end Columns;
 
    procedure Rotate (A, V : in out Vector; N, P, Q : Natural; X : Real) is
-      Th : constant Real :=
+      Th           : constant Real :=
         (Entry_Of (A, N, Q, Q) - Entry_Of (A, N, P, P)) / (Two * X);
-      T  : Real := One / (abs Th + Math.Sqrt (Th * Th + One));
+      T            : Real := One / (abs Th + Math.Sqrt (Th * Th + One));
       C, S, Xr, Yr : Real;
    begin
       if Th < Zero then
@@ -173,8 +181,12 @@ is
             for R in I + 1 .. N - 1 loop
                Sum := Sum + Entry_Of (L, N, R, I) * Entry_Of (Phi, N, J, R);
             end loop;
-            Put (Phi, N, J, I,
-                 (Entry_Of (V, N, I, J) - Sum) / Entry_Of (L, N, I, I));
+            Put
+              (Phi,
+               N,
+               J,
+               I,
+               (Entry_Of (V, N, I, J) - Sum) / Entry_Of (L, N, I, I));
          end loop;
       end loop;
       for J in 1 .. N - 1 loop
@@ -221,14 +233,15 @@ is
       Phi    : in out Vector;
       Work   : in out Vector) return Status
    is
-      Size : constant Natural :=
+      Size  : constant Natural :=
         (if N > 0 and then N <= 18_000 then N * N else 0);
       Steps : array (1 .. 2) of Status;
    begin
       if Size = 0 then
          return
            (Ok      => False,
-            Failure => Invalid ("n", "order must be positive and fit in usize"));
+            Failure =>
+              Invalid ("n", "order must be positive and fit in usize"));
       end if;
       Steps := [Matrix_Check (K, Size, "k"), Matrix_Check (M, Size, "m")];
       for S of Steps loop
@@ -237,11 +250,14 @@ is
          end if;
       end loop;
       if Omega2'Length < N then
-         return (Ok => False, Failure => Invalid ("omega2", "slice is too short"));
+         return
+           (Ok => False, Failure => Invalid ("omega2", "slice is too short"));
       elsif Phi'Length < Size then
-         return (Ok => False, Failure => Invalid ("phi", "slice is too short"));
+         return
+           (Ok => False, Failure => Invalid ("phi", "slice is too short"));
       elsif Work'Length < Modes_Work_Len (N) then
-         return (Ok => False, Failure => Invalid ("work", "slice is too short"));
+         return
+           (Ok => False, Failure => Invalid ("work", "slice is too short"));
       end if;
       declare
          W  : constant Integer := Work'First;

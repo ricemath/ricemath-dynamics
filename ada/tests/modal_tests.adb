@@ -1,23 +1,29 @@
 pragma Ada_2022;
 
 with Ada.Characters.Handling; use Ada.Characters.Handling;
-with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
-with AUnit.Assertions;      use AUnit.Assertions;
+with Ada.Strings.Unbounded;   use Ada.Strings.Unbounded;
+with AUnit.Assertions;        use AUnit.Assertions;
 with Fixture_Reader;
 with Fixture_Replay;
 with Ricemath_Dynamics;
+with Ada.Numerics.Generic_Elementary_Functions;
+with Ricemath_Dynamics.Free;
 with Ricemath_Dynamics.Damping;
 with Ricemath_Dynamics.Harmonic;
 with Ricemath_Dynamics.Modes;
 
 --  Replay of the fixture rows of damping, harmonic and modes, and ports of
 --  the Rust tests of these modules.
+
 procedure Modal_Tests is
    package Core is new Ricemath_Dynamics (Real);
+   package Motion is new Core.Free;
+   package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
    package Damp is new Core.Damping;
    package Harm is new Core.Harmonic;
    package Mod_P is new Core.Modes;
    use Core;
+   use type Damp.Pair;
    use Fixture_Reader;
    type Values is array (Positive range <>) of Real;
    NaN : constant Real := Real (Number ("nan"));
@@ -68,7 +74,8 @@ procedure Modal_Tests is
             X : constant Damp.Pair_Result :=
               Damp.Rayleigh_Coefficients (A (1), A (2), A (3), A (4));
          begin
-            return (if X.Ok then Make (Values (X.Value)) else Fail (X.Failure));
+            return
+              (if X.Ok then Make (Values (X.Value)) else Fail (X.Failure));
          end;
       elsif Name = "rayleigh_ratio" then
          declare
@@ -96,13 +103,15 @@ procedure Modal_Tests is
             X : constant Harm.Response_Result :=
               Harm.Harmonic_Response (A (1), A (2));
          begin
-            return (if X.Ok then Make (Values (X.Value)) else Fail (X.Failure));
+            return
+              (if X.Ok then Make (Values (X.Value)) else Fail (X.Failure));
          end;
       elsif Name = "resonance_peak" then
          declare
             X : constant Harm.Peak_Result := Harm.Resonance_Peak (A (1));
          begin
-            return (if X.Ok then Make (Values (X.Value)) else Fail (X.Failure));
+            return
+              (if X.Ok then Make (Values (X.Value)) else Fail (X.Failure));
          end;
       end if;
       declare
@@ -112,15 +121,15 @@ procedure Modal_Tests is
          K     : constant Values :=
            (if A'Length >= 1 + NN then A (2 .. 1 + NN) else A (1 .. 0));
          M     : constant Values :=
-           (if A'Length >= 1 + 2 * NN then A (2 + NN .. 1 + 2 * NN)
+           (if A'Length >= 1 + 2 * NN
+            then A (2 + NN .. 1 + 2 * NN)
             else A (1 .. 0));
          Om    : Mod_P.Vector (1 .. N) := [others => 0.0];
          Phi   : Mod_P.Vector (1 .. NN) := [others => 0.0];
          Work  : Mod_P.Vector (1 .. 3 * NN - Boolean'Pos (Short)) :=
            [others => 0.0];
          S     : constant Mod_P.Status :=
-           Mod_P.Modes
-             (Mod_P.Vector (K), Mod_P.Vector (M), N, Om, Phi, Work);
+           Mod_P.Modes (Mod_P.Vector (K), Mod_P.Vector (M), N, Om, Phi, Work);
          Out_V : Values (1 .. N + NN);
       begin
          if not S.Ok then
@@ -134,17 +143,18 @@ procedure Modal_Tests is
 
    function Kind_Text (E : Error) return String
    is (case E.Kind is
-         when Invalid_Input => "InvalidInput:" & Names.To_String (E.Name),
-         when Unstable => "Unstable",
+         when Invalid_Input         =>
+           "InvalidInput:" & Names.To_String (E.Name),
+         when Unstable              => "Unstable",
          when Not_Positive_Definite => "NotPositiveDefinite",
-         when Not_Converged => "NotConverged");
+         when Not_Converged         => "NotConverged");
 
    --  Given every fixture row of the three modules, when replayed, then
    --  values pass routes O and X, and error rows match kind and name.
    procedure Replay is
-      Path : constant String :=
+      Path   : constant String :=
         (if Real'Machine_Mantissa = 24 then "cases_f32.tsv" else "cases.tsv");
-      Data : constant Table := Read ("../tests/fixtures/" & Path);
+      Data   : constant Table := Read ("../tests/fixtures/" & Path);
       type Names_T is
         (Rayleigh_Coefficients,
          Rayleigh_Ratio,
@@ -170,10 +180,11 @@ procedure Modal_Tests is
                      Counts (F) := Counts (F) + 1;
                      Assert (O.Ok = (Expected = "-"), Fn & " result kind");
                      if not O.Ok then
-                        Assert (Kind_Text (O.Failure) = Expected, Fn & " error");
+                        Assert
+                          (Kind_Text (O.Failure) = Expected, Fn & " error");
                      else
                         declare
-                           Y : constant Long_Float :=
+                           Y  : constant Long_Float :=
                              Long_Float (O.Items (Index + 1));
                            Ov : constant Long_Float :=
                              Number (To_String (R (8)));
@@ -191,7 +202,10 @@ procedure Modal_Tests is
                                 (Fixture_Replay.Route_X
                                    (Y,
                                     Number (To_String (R (11))),
-                                    Ov, Sc, Kk, Long_Float (Epsilon)),
+                                    Ov,
+                                    Sc,
+                                    Kk,
+                                    Long_Float (Epsilon)),
                                  Fn & " " & To_String (R (3)) & " X");
                            end if;
                         end;
@@ -232,21 +246,31 @@ procedure Modal_Tests is
    begin
       for B of Bad loop
          Assert
-           (Names.To_String (Damp.Rayleigh_Coefficients (B, 2.0, 0.1, 0.1).Failure.Name)
-            = "omega_i", "omega_i");
+           (Names.To_String
+              (Damp.Rayleigh_Coefficients (B, 2.0, 0.1, 0.1).Failure.Name)
+            = "omega_i",
+            "omega_i");
          Assert
            (Names.To_String (Damp.Zeta_From_Half_Power (1.0, B).Failure.Name)
-            = "f2", "f2");
+            = "f2",
+            "f2");
       end loop;
       D := Damp.Zeta_From_Decay (1.0, 2.0, 0);
-      Assert (not D.Ok and then Names.To_String (D.Failure.Name) = "u_last", "u_last first");
+      Assert
+        (not D.Ok and then Names.To_String (D.Failure.Name) = "u_last",
+         "u_last first");
       D := Damp.Zeta_From_Decay (1.0, 0.5, 0);
-      Assert (not D.Ok and then Names.To_String (D.Failure.Name) = "cycles", "cycles");
+      Assert
+        (not D.Ok and then Names.To_String (D.Failure.Name) = "cycles",
+         "cycles");
       D := Damp.Rayleigh_Ratio (NaN, NaN, 0.0);
       Assert (not D.Ok and then Names.To_String (D.Failure.Name) = "a0", "a0");
       Assert (Damp.Rayleigh_Ratio (-0.1, -0.1, 1.0).Ok, "negative a allowed");
       Assert (not Harm.Harmonic_Response (0.0, 1.0).Ok, "resonance");
-      Assert (Harm.Resonance_Peak (2.0).Value (1) = 0.0 and Harm.Resonance_Peak (2.0).Value (2) = 1.0, "peak limit");
+      Assert
+        (Harm.Resonance_Peak (2.0).Value (1) = 0.0
+         and Harm.Resonance_Peak (2.0).Value (2) = 1.0,
+         "peak limit");
    end Input_Errors;
 
    --  Given a diagonal pair, when solved, then modes are sorted ascending.
@@ -261,11 +285,122 @@ procedure Modal_Tests is
       T    : constant Mod_P.Status := Mod_P.Modes (K, Bad, 2, Om, Phi, Work);
    begin
       Assert (S.Ok and Om (1) = 1.0 and Om (2) = 3.0, "sorted");
-      Assert (not T.Ok and then T.Failure.Kind = Not_Positive_Definite
-              and then T.Failure.Column = 0, "not pd");
+      Assert
+        (not T.Ok
+         and then T.Failure.Kind = Not_Positive_Definite
+         and then T.Failure.Column = 0,
+         "not pd");
    end Sorted_Modes;
+   --  Given valid decay and half-power data, when estimated, then recover zeta.
+   procedure Damping_Properties is
+      Sys    : constant Sdof := (3.0, 0.05);
+      Period : constant Real :=
+        Tau / (Sys.Omega * Math.Sqrt (1.0 - Sys.Zeta * Sys.Zeta));
+      Last   : Motion.State_Result;
+      Z      : Damp.Real_Result;
+      Center : constant Real := 1.0 - 2.0 * 0.1 * 0.1;
+      Width  : constant Real := 2.0 * 0.1 * Math.Sqrt (1.0 - 0.1 * 0.1);
+      P      : Damp.Pair_Result;
+   begin
+      for Cycles in 1 .. 3 loop
+         Last := Motion.Free_Response (Sys, 1.0, 0.0, Period * Real (Cycles));
+         Z := Damp.Zeta_From_Decay (1.0, Last.Value (1), Cycles);
+         Assert
+           (Z.Ok and then abs (Z.Value - Sys.Zeta) < 64.0 * Epsilon, "decay");
+      end loop;
+      Assert (Damp.Zeta_From_Decay (1.0, 1.0, 1).Value = 0.0, "no decay");
+      for Scale of Values'[1.0, 17.0] loop
+         Z :=
+           Damp.Zeta_From_Half_Power
+             (Scale * Math.Sqrt (Center - Width),
+              Scale * Math.Sqrt (Center + Width));
+         Assert
+           (Z.Ok and then abs (Z.Value - 0.1) < 64.0 * Epsilon, "half power");
+      end loop;
+      for Reverse_Order in Boolean loop
+         P :=
+           (if Reverse_Order
+            then Damp.Rayleigh_Coefficients (3.0 * Tau, Tau, 0.03, 0.05)
+            else Damp.Rayleigh_Coefficients (Tau, 3.0 * Tau, 0.05, 0.03));
+         Assert
+           (abs (Damp.Rayleigh_Ratio (P.Value (1), P.Value (2), Tau).Value
+                 - 0.05)
+            < 64.0 * Epsilon,
+            "first mode");
+         Assert
+           (abs (Damp.Rayleigh_Ratio (P.Value (1), P.Value (2), 3.0 * Tau)
+                   .Value
+                 - 0.03)
+            < 64.0 * Epsilon,
+            "second mode");
+      end loop;
+      P := Damp.Rayleigh_Coefficients (Tau, 3.0 * Tau, 0.0, 0.0);
+      Assert (P.Value = Damp.Pair'[0.0, 0.0], "zero coefficients");
+   end Damping_Properties;
+
+   --  Given harmonic ratios, when evaluated, then static and peak identities hold.
+   procedure Harmonic_Properties is
+      X       : Harm.Response_Result;
+      Peak    : constant Harm.Peak_Result := Harm.Resonance_Peak (0.05);
+      R       : constant Real := Peak.Value (1);
+      At_Peak : constant Real := Harm.Harmonic_Response (0.05, R).Value (1);
+   begin
+      for Zeta of Values'[0.0, 0.05, 0.3, 1.0, 2.0, 50.0] loop
+         X := Harm.Harmonic_Response (Zeta, 0.0);
+         Assert
+           (X.Ok and then X.Value (1) = 1.0 and then X.Value (2) = 0.0,
+            "static force");
+         X := Harm.Harmonic_Response (Zeta, Math.Sqrt (2.0));
+         Assert
+           (X.Ok and then abs (X.Value (5) - 1.0) < 64.0 * Epsilon,
+            "transmissibility");
+      end loop;
+      X := Harm.Harmonic_Response (0.05, 1.0E6);
+      Assert
+        (X.Ok and then abs (X.Value (4) - 1.0) < 64.0 * Epsilon,
+         "large ratio");
+      Assert
+        (At_Peak > Harm.Harmonic_Response (0.05, R * 1.001).Value (1),
+         "right peak");
+      Assert
+        (At_Peak > Harm.Harmonic_Response (0.05, R * 0.999).Value (1),
+         "left peak");
+      Assert (not Harm.Resonance_Peak (0.0).Ok, "undamped peak");
+   end Harmonic_Properties;
+
+   --  Given invalid orders, when called, then return n errors without exceptions.
+   procedure Matrix_Order_Errors is
+      Empty : Damp.Vector (1 .. 0);
+      S     : Damp.Status;
+   begin
+      for Large in Boolean loop
+         declare
+            N : constant Natural := (if Large then Natural'Last else 0);
+         begin
+            S :=
+              Damp.Rayleigh_Damping_Matrix (NaN, NaN, Empty, Empty, N, Empty);
+            Assert
+              (not S.Ok and then Names.To_String (S.Failure.Name) = "n",
+               "matrix n");
+            S :=
+              Damp.Modal_Damping_Matrix
+                (Empty, Empty, Empty, Empty, N, Empty, Empty);
+            Assert
+              (not S.Ok and then Names.To_String (S.Failure.Name) = "n",
+               "modal n");
+            S := Damp.Modal_Damping_Ratios (Empty, Empty, Empty, N, Empty);
+            Assert
+              (not S.Ok and then Names.To_String (S.Failure.Name) = "n",
+               "ratios n");
+         end;
+      end loop;
+   end Matrix_Order_Errors;
+
 begin
+   Matrix_Order_Errors;
    Replay;
+   Damping_Properties;
+   Harmonic_Properties;
    Rayleigh_Roundtrip;
    Input_Errors;
    Sorted_Modes;

@@ -38,7 +38,8 @@ is
          Q := Zeta * (Two * R);
       end if;
       Rd := One / Hypot (D, Q);
-      Phase := (if Q = Zero and then D = Zero then Zero else Math.Arctan (Q, D));
+      Phase :=
+        (if Q = Zero and then D = Zero then Zero else Math.Arctan (Q, D));
       Rv := R * Rd;
       Ra := R * (R * Rd);
       Tr := Rd * Hypot (One, Q);
@@ -61,8 +62,7 @@ is
       if not Is_Finite (Zeta) or else not (Zeta > Zero) then
          return
            (Ok      => False,
-            Failure =>
-              Invalid ("zeta", "must be finite and greater than 0"));
+            Failure => Invalid ("zeta", "must be finite and greater than 0"));
       end if;
       X := One - Two * (Zeta * Zeta);
       if X > Zero then
@@ -70,8 +70,7 @@ is
            (Ok    => True,
             Value =>
               [Math.Sqrt (X),
-               One
-               / (Two * Zeta * Math.Sqrt ((One - Zeta) * (One + Zeta)))]);
+               One / (Two * Zeta * Math.Sqrt ((One - Zeta) * (One + Zeta)))]);
       end if;
       return (Ok => True, Value => [Zero, One]);
    end Resonance_Peak;
