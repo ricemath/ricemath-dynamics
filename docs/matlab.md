@@ -94,7 +94,7 @@ ricemath:dynamics:invalid_input
 
 Elementwise functions accept full real `double` or `single` arrays.
 Non-scalar inputs must have the same shape. Scalars expand to that shape.
-For an `a` by `b` input, a result with `d` fields has shape `a` by `b` by `d`.
+For an `a` by `b` input, a result with `d` fields has shape `a` by `b` by `d`. To read a field, use `y(:,:,field_number)`.
 For scalar inputs, multiple fields form a 1 by `d` row.
 A system is a struct with numeric fields `omega` and `zeta` of compatible shape.
 Buffer functions require scalar settings and flat row or column vectors.
@@ -321,7 +321,7 @@ This is a buffer function. Use the input limits below. All numeric inputs must b
 | `zeta` | scalar (double or single) | 1 | Damping ratio | finite and >= 0 |
 | `periods` | q-vector (double or single) | s | Natural periods to evaluate | nonempty; finite and > 0 |
 
-**Result:** 3q values: interleaved SD, PSV, PSA. Units: m, m/s, m/s² per period. The numeric result is a column vector.
+**Result:** 3q values, in `[SD, PSV, PSA]` groups. SD is the largest sampled absolute displacement. PSV = omega*SD is pseudo velocity. PSA = omega²*SD is pseudo acceleration. These pseudo values use the displacement peak. Units: m, m/s, m/s² per period. The numeric result is a column vector.
 
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.
 
@@ -356,7 +356,7 @@ This is a buffer function. Pass k and m as n*n entries. Both matrices must be sy
 | `m` | vector; see call notes (double or single) | kg | Mass or flat mass matrix | finite; see call notes |
 | `n` | scalar whole number (double or single) | 1 | Matrix order | >= 1; sizes must fit available memory |
 
-**Result:** n omega2 values followed by n*n phi values. Units: rad²/s² for omega2; 1/sqrt(kg) for phi. The numeric result is a column vector.
+**Result:** n `omega2` values followed by n*n `phi` values. omega2 contains eigenvalues in increasing order. phi contains mass-normalized mode shapes, one mode at a time. Take sqrt(omega2) for the natural frequencies when the eigenvalues are positive. Units: rad²/s² for omega2; 1/sqrt(kg) for phi. The numeric result is a column vector.
 
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. `ricemath:dynamics:not_positive_definite` for a failed matrix factorization; correct the mass or effective stiffness matrix. `ricemath:dynamics:not_converged` if 30 Jacobi sweeps fail; check matrix conditioning. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.
 
@@ -391,7 +391,7 @@ This is a buffer function. phi is one n-entry mode. m has n*n entries. Its modal
 | `phi` | vector (double or single) | 1/sqrt(kg) | Mass-normalized mode shapes | finite; n or n*n entries as stated |
 | `iota` | n-vector (double or single) | 1 | Ground influence at each coordinate | finite |
 
-**Result:** 2 values: participation factor gamma, effective mass. Units: sqrt(kg) for gamma with mass-normalized phi; kg for effective mass. The numeric result is a column vector.
+**Result:** `[gamma, effective mass]`: the strength of one mode under ground motion and the part of the mass moved by that mode. Units: sqrt(kg) for gamma with mass-normalized phi; kg for effective mass. The numeric result is a column vector.
 
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.
 
@@ -587,7 +587,7 @@ This is an elementwise function. Do not use zeta = 0 with r = 1: the response is
 | `zeta` | double or single | 1 | Damping ratio | finite and >= 0 |
 | `r` | double or single | 1 | Frequency ratio | finite and >= 0 |
 
-**Result:** rd, phase, rv, ra, tr along the last dimension. Units: all factors dimensionless; phase in rad. The numeric result uses the input shape, with fields in the last dimension.
+**Result:** `[rd, phase, rv, ra, tr]`: displacement amplification, phase lag, velocity amplification, acceleration amplification and force transmissibility (force passed to the support divided by applied force). Units: all factors dimensionless; phase in rad. The numeric result uses the input shape, with fields in the last dimension.
 
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. Undamped resonance also gives `invalid_input`; use positive damping or change the frequency. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.
 
@@ -619,7 +619,7 @@ This is an elementwise function. zeta must be positive. Zero damping has an unbo
 | --- | --- | --- | --- | --- |
 | `zeta` | double or single | 1 | Damping ratio | finite and > 0 |
 
-**Result:** r_peak, rd_peak along the last dimension. Units: dimensionless. The numeric result uses the input shape, with fields in the last dimension.
+**Result:** `[r_peak, rd_peak]`: excitation-to-natural frequency ratio at the displacement peak, and the peak displacement amplification. Units: dimensionless. The numeric result uses the input shape, with fields in the last dimension.
 
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.
 
@@ -654,7 +654,7 @@ This is an elementwise function. Use the input limits below. All numeric inputs 
 | `zeta_i` | double or single | 1 | Damping at first frequency | finite and >= 0 |
 | `zeta_j` | double or single | 1 | Damping at second frequency | finite and >= 0 |
 
-**Result:** a0, a1 along the last dimension. Units: 1/s for a0; s for a1. The numeric result uses the input shape, with fields in the last dimension.
+**Result:** `[a0, a1]`: the mass and stiffness multipliers in C = a0 M + a1 K. Units: 1/s for a0; s for a1. The numeric result uses the input shape, with fields in the last dimension.
 
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.
 
@@ -1212,7 +1212,7 @@ This is a buffer function. Use the input limits below. All numeric inputs must b
 | `dt` | scalar (double or single) | s | Sample time step | finite and > 0 |
 | `ag` | h-vector (double or single) | m/s² | Ground acceleration at each sample | nonempty and finite |
 
-**Result:** 4h values: kinetic, damping, strain, input energy. Units: J/kg, or m²/s², for all four energies. The numeric result is a column vector.
+**Result:** 4h values, in `[kinetic, damping, strain, input]` groups. These are energy of motion, energy lost in damping, stored spring energy and work from ground motion, all per unit mass. Units: J/kg, or m²/s², for all four energies. The numeric result is a column vector.
 
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.
 
@@ -1249,7 +1249,7 @@ This is a buffer function. Use the input limits below. All numeric inputs must b
 | `zeta` | scalar (double or single) | 1 | Damping ratio | finite and >= 0 |
 | `periods` | q-vector (double or single) | s | Natural periods to evaluate | nonempty; finite and > 0 |
 
-**Result:** 2q values: maximum input energy, equivalent velocity. Units: J/kg and m/s per period. The numeric result is a column vector.
+**Result:** 2q values, in `[maximum input energy, equivalent velocity]` groups. The velocity is sqrt(2 times the maximum input energy per unit mass). Units: J/kg and m/s per period. The numeric result is a column vector.
 
 **Errors:** `ricemath:dynamics:invalid_argument` for wrong input count, class or shape; use the types and shapes above. `ricemath:dynamics:invalid_input` for a value outside these limits or an invalid system; correct the named field. See [Errors](#errors) for `try`/`catch`, the two-output form, and gateway faults.
 
