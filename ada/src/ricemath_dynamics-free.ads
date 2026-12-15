@@ -23,8 +23,7 @@ is
    --  Invalid_Input names u0, v0 or t in that order. Sys must be valid.
    function Free_Response (Sys : Sdof; U0, V0, T : Real) return State_Result;
 
-private
-   --  Internal transition helper.
+   --  Shared transition helper for exact integration.
    --  EC = exp(-zeta*omega*t)*C and ES = exp(-zeta*omega*t)*S.
    --  C = cos(b*t), S = sin(b*t)/b; hyperbolic when b**2 < 0.
    --  Units: EC dimensionless, ES time. No input checks.

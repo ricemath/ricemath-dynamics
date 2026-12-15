@@ -164,7 +164,7 @@ procedure Piecewise_Tests is
             A : constant Peak_Result := Piecewise_Peak ((6.0, Z), 0.02, P);
             B : constant Peak_Result := Piecewise_Peak ((6.0, Z), 0.02, Q);
          begin
-            Assert (A.Ok and B.Ok and then Fixture_Replay.Same_Bits
+            Assert (A.Ok and then B.Ok and then Fixture_Replay.Same_Bits
               (Long_Float (A.Value), Long_Float (B.Value)), "negation bits");
          end;
       end loop;
@@ -211,7 +211,7 @@ procedure Piecewise_Tests is
         ((3.0, 0.2), 0.05, [7 .. 7 => 1.25], [0.4, -0.1], Output);
       R : constant Peak_Result := Piecewise_Peak ((3.0, 0.2), 0.05, [1.25]);
    begin
-      Assert (S.Ok and then Output (-2) (1) = 0.4 and Output (-2) (2) = -0.1, "initial");
+      Assert (S.Ok and then Output (-2) (1) = 0.4 and then Output (-2) (2) = -0.1, "initial");
       Assert (abs (Output (-2) (3) - (1.25 - 2.0 * Real'(0.6) * (-0.1) - 9.0 * Real'(0.4)))
         < 8.0 * Epsilon, "acceleration");
       Assert (Output (-1) = [9.0, 9.0, 9.0], "tail");
