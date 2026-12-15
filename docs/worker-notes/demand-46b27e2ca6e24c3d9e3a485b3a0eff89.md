@@ -13,3 +13,4 @@ Full gate continues through Rust build variants and documentation examples with 
 Rust default/no_std suites, doctests, microcontroller builds, and C smoke checks passed. Gate is rebuilding Go checks with writable local caches.
 Go build/vet and formatting checks passed with local caches. Awaiting static analysis and the remaining binding checks; no source or fixture failures found.
 The README resolution is verified and the socket-path fix has passing regression coverage. Remaining validation depends on the full gate and on Wine server access unavailable in this sandbox.
+Final review: both README additions retained; no unmerged entries or whitespace errors. Socket tests and 180 Perl documentation assertions passed; full gate has not reached GATE GREEN and Wine requires writable server-lock access on the validation host.
