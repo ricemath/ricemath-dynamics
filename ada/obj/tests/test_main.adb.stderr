@@ -1,3 +1,0 @@
-test_main.adb:228:18: error: "To_String" is not visible (more references follow)
-test_main.adb:228:18: error: non-visible declaration from "Names" at a-strbou.ads:129, instance at ricemath_dynamics.ads:19
-test_main.adb:228:18: error: non-visible declaration at a-strunb.ads:120

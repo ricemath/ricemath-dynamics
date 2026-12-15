@@ -12,6 +12,7 @@ with Ada.Containers;
 with Ada.Exceptions;
 with Ada.Directories;
 with Ada.Text_IO;
+with Ada.Strings.Unbounded;
 with Fixture_Reader;
 with Fixture_Replay;
 with Ricemath_Dynamics;
@@ -213,6 +214,7 @@ procedure Test_Main is
       Path : constant String := "../target/ada/fields.tsv";
       Tab  : constant Character := Character'Val (9);
       use Fixture_Reader;
+      use Ada.Strings.Unbounded;
    begin
       Ada.Directories.Create_Path ("../target/ada");
       Ada.Text_IO.Create (F, Ada.Text_IO.Out_File, Path);

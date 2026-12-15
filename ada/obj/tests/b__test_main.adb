@@ -23,43 +23,45 @@ package body ada_main is
    E050 : Short_Integer; pragma Import (Ada, E050, "system__dwarf_lines_E");
    E017 : Short_Integer; pragma Import (Ada, E017, "system__soft_links__initialize_E");
    E039 : Short_Integer; pragma Import (Ada, E039, "system__traceback__symbolic_E");
-   E243 : Short_Integer; pragma Import (Ada, E243, "ada__assertions_E");
-   E123 : Short_Integer; pragma Import (Ada, E123, "ada__strings__utf_encoding_E");
-   E109 : Short_Integer; pragma Import (Ada, E109, "ada__tags_E");
-   E121 : Short_Integer; pragma Import (Ada, E121, "ada__strings__text_buffers_E");
-   E194 : Short_Integer; pragma Import (Ada, E194, "gnat_E");
-   E137 : Short_Integer; pragma Import (Ada, E137, "ada__streams_E");
-   E145 : Short_Integer; pragma Import (Ada, E145, "system__file_control_block_E");
-   E144 : Short_Integer; pragma Import (Ada, E144, "system__finalization_root_E");
-   E142 : Short_Integer; pragma Import (Ada, E142, "ada__finalization_E");
-   E141 : Short_Integer; pragma Import (Ada, E141, "system__file_io_E");
-   E189 : Short_Integer; pragma Import (Ada, E189, "system__storage_pools_E");
-   E187 : Short_Integer; pragma Import (Ada, E187, "system__finalization_masters_E");
-   E245 : Short_Integer; pragma Import (Ada, E245, "system__storage_pools__subpools_E");
-   E239 : Short_Integer; pragma Import (Ada, E239, "ada__strings__unbounded_E");
-   E164 : Short_Integer; pragma Import (Ada, E164, "ada__calendar_E");
-   E135 : Short_Integer; pragma Import (Ada, E135, "ada__text_io_E");
-   E191 : Short_Integer; pragma Import (Ada, E191, "system__pool_global_E");
-   E149 : Short_Integer; pragma Import (Ada, E149, "aunit_E");
-   E151 : Short_Integer; pragma Import (Ada, E151, "aunit__memory_E");
-   E158 : Short_Integer; pragma Import (Ada, E158, "aunit__memory__utils_E");
-   E155 : Short_Integer; pragma Import (Ada, E155, "ada_containers__aunit_lists_E");
-   E185 : Short_Integer; pragma Import (Ada, E185, "aunit__tests_E");
-   E162 : Short_Integer; pragma Import (Ada, E162, "aunit__time_measure_E");
-   E160 : Short_Integer; pragma Import (Ada, E160, "aunit__test_results_E");
-   E153 : Short_Integer; pragma Import (Ada, E153, "aunit__assertions_E");
-   E200 : Short_Integer; pragma Import (Ada, E200, "aunit__test_filters_E");
-   E202 : Short_Integer; pragma Import (Ada, E202, "aunit__simple_test_cases_E");
-   E197 : Short_Integer; pragma Import (Ada, E197, "aunit__reporter_E");
-   E214 : Short_Integer; pragma Import (Ada, E214, "aunit__reporter__text_E");
-   E226 : Short_Integer; pragma Import (Ada, E226, "aunit__test_fixtures_E");
-   E224 : Short_Integer; pragma Import (Ada, E224, "aunit__test_caller_E");
-   E222 : Short_Integer; pragma Import (Ada, E222, "aunit__test_suites_E");
-   E220 : Short_Integer; pragma Import (Ada, E220, "aunit__run_E");
-   E228 : Short_Integer; pragma Import (Ada, E228, "fixture_reader_E");
-   E251 : Short_Integer; pragma Import (Ada, E251, "fixture_replay_E");
-   E255 : Short_Integer; pragma Import (Ada, E255, "ricemath_dynamics_counts_E");
-   E253 : Short_Integer; pragma Import (Ada, E253, "ricemath_dynamics_E");
+   E252 : Short_Integer; pragma Import (Ada, E252, "ada__assertions_E");
+   E119 : Short_Integer; pragma Import (Ada, E119, "ada__strings__utf_encoding_E");
+   E127 : Short_Integer; pragma Import (Ada, E127, "ada__tags_E");
+   E117 : Short_Integer; pragma Import (Ada, E117, "ada__strings__text_buffers_E");
+   E217 : Short_Integer; pragma Import (Ada, E217, "gnat_E");
+   E115 : Short_Integer; pragma Import (Ada, E115, "ada__streams_E");
+   E167 : Short_Integer; pragma Import (Ada, E167, "system__file_control_block_E");
+   E137 : Short_Integer; pragma Import (Ada, E137, "system__finalization_root_E");
+   E113 : Short_Integer; pragma Import (Ada, E113, "ada__finalization_E");
+   E164 : Short_Integer; pragma Import (Ada, E164, "system__file_io_E");
+   E171 : Short_Integer; pragma Import (Ada, E171, "system__storage_pools_E");
+   E169 : Short_Integer; pragma Import (Ada, E169, "system__finalization_masters_E");
+   E254 : Short_Integer; pragma Import (Ada, E254, "system__storage_pools__subpools_E");
+   E149 : Short_Integer; pragma Import (Ada, E149, "ada__strings__unbounded_E");
+   E105 : Short_Integer; pragma Import (Ada, E105, "ada__calendar_E");
+   E179 : Short_Integer; pragma Import (Ada, E179, "ada__text_io_E");
+   E214 : Short_Integer; pragma Import (Ada, E214, "system__pool_global_E");
+   E173 : Short_Integer; pragma Import (Ada, E173, "system__regexp_E");
+   E103 : Short_Integer; pragma Import (Ada, E103, "ada__directories_E");
+   E183 : Short_Integer; pragma Import (Ada, E183, "aunit_E");
+   E185 : Short_Integer; pragma Import (Ada, E185, "aunit__memory_E");
+   E192 : Short_Integer; pragma Import (Ada, E192, "aunit__memory__utils_E");
+   E189 : Short_Integer; pragma Import (Ada, E189, "ada_containers__aunit_lists_E");
+   E212 : Short_Integer; pragma Import (Ada, E212, "aunit__tests_E");
+   E196 : Short_Integer; pragma Import (Ada, E196, "aunit__time_measure_E");
+   E194 : Short_Integer; pragma Import (Ada, E194, "aunit__test_results_E");
+   E187 : Short_Integer; pragma Import (Ada, E187, "aunit__assertions_E");
+   E223 : Short_Integer; pragma Import (Ada, E223, "aunit__test_filters_E");
+   E225 : Short_Integer; pragma Import (Ada, E225, "aunit__simple_test_cases_E");
+   E220 : Short_Integer; pragma Import (Ada, E220, "aunit__reporter_E");
+   E230 : Short_Integer; pragma Import (Ada, E230, "aunit__reporter__text_E");
+   E241 : Short_Integer; pragma Import (Ada, E241, "aunit__test_fixtures_E");
+   E239 : Short_Integer; pragma Import (Ada, E239, "aunit__test_caller_E");
+   E237 : Short_Integer; pragma Import (Ada, E237, "aunit__test_suites_E");
+   E235 : Short_Integer; pragma Import (Ada, E235, "aunit__run_E");
+   E243 : Short_Integer; pragma Import (Ada, E243, "fixture_reader_E");
+   E260 : Short_Integer; pragma Import (Ada, E260, "fixture_replay_E");
+   E264 : Short_Integer; pragma Import (Ada, E264, "ricemath_dynamics_counts_E");
+   E262 : Short_Integer; pragma Import (Ada, E262, "ricemath_dynamics_E");
 
    Sec_Default_Sized_Stacks : array (1 .. 1) of aliased System.Secondary_Stack.SS_Stack (System.Parameters.Runtime_Default_Sec_Stack_Size);
 
@@ -70,36 +72,36 @@ package body ada_main is
 
    procedure finalize_library is
    begin
-      E228 := E228 - 1;
+      E243 := E243 - 1;
       declare
          procedure F1;
          pragma Import (Ada, F1, "fixture_reader__finalize_spec");
       begin
          F1;
       end;
-      E222 := E222 - 1;
+      E237 := E237 - 1;
       declare
          procedure F2;
          pragma Import (Ada, F2, "aunit__test_suites__finalize_spec");
       begin
          F2;
       end;
-      E226 := E226 - 1;
+      E241 := E241 - 1;
       declare
          procedure F3;
          pragma Import (Ada, F3, "aunit__test_fixtures__finalize_spec");
       begin
          F3;
       end;
-      E214 := E214 - 1;
+      E230 := E230 - 1;
       declare
          procedure F4;
          pragma Import (Ada, F4, "aunit__reporter__text__finalize_spec");
       begin
          F4;
       end;
-      E200 := E200 - 1;
-      E202 := E202 - 1;
+      E223 := E223 - 1;
+      E225 := E225 - 1;
       declare
          procedure F5;
          pragma Import (Ada, F5, "aunit__simple_test_cases__finalize_spec");
@@ -112,14 +114,14 @@ package body ada_main is
       begin
          F6;
       end;
-      E153 := E153 - 1;
+      E187 := E187 - 1;
       declare
          procedure F7;
          pragma Import (Ada, F7, "aunit__assertions__finalize_spec");
       begin
          F7;
       end;
-      E160 := E160 - 1;
+      E194 := E194 - 1;
       declare
          procedure F8;
          pragma Import (Ada, F8, "aunit__test_results__finalize_spec");
@@ -130,50 +132,70 @@ package body ada_main is
          procedure F9;
          pragma Import (Ada, F9, "aunit__tests__finalize_spec");
       begin
-         E185 := E185 - 1;
+         E212 := E212 - 1;
          F9;
       end;
-      E191 := E191 - 1;
       declare
          procedure F10;
-         pragma Import (Ada, F10, "system__pool_global__finalize_spec");
+         pragma Import (Ada, F10, "ada__directories__finalize_body");
       begin
+         E103 := E103 - 1;
          F10;
       end;
-      E135 := E135 - 1;
       declare
          procedure F11;
-         pragma Import (Ada, F11, "ada__text_io__finalize_spec");
+         pragma Import (Ada, F11, "ada__directories__finalize_spec");
       begin
          F11;
       end;
-      E239 := E239 - 1;
+      E173 := E173 - 1;
       declare
          procedure F12;
-         pragma Import (Ada, F12, "ada__strings__unbounded__finalize_spec");
+         pragma Import (Ada, F12, "system__regexp__finalize_spec");
       begin
          F12;
       end;
-      E245 := E245 - 1;
+      E214 := E214 - 1;
       declare
          procedure F13;
-         pragma Import (Ada, F13, "system__storage_pools__subpools__finalize_spec");
+         pragma Import (Ada, F13, "system__pool_global__finalize_spec");
       begin
          F13;
       end;
-      E187 := E187 - 1;
+      E179 := E179 - 1;
       declare
          procedure F14;
-         pragma Import (Ada, F14, "system__finalization_masters__finalize_spec");
+         pragma Import (Ada, F14, "ada__text_io__finalize_spec");
       begin
          F14;
       end;
+      E149 := E149 - 1;
       declare
          procedure F15;
-         pragma Import (Ada, F15, "system__file_io__finalize_body");
+         pragma Import (Ada, F15, "ada__strings__unbounded__finalize_spec");
       begin
-         E141 := E141 - 1;
          F15;
+      end;
+      E254 := E254 - 1;
+      declare
+         procedure F16;
+         pragma Import (Ada, F16, "system__storage_pools__subpools__finalize_spec");
+      begin
+         F16;
+      end;
+      E169 := E169 - 1;
+      declare
+         procedure F17;
+         pragma Import (Ada, F17, "system__finalization_masters__finalize_spec");
+      begin
+         F17;
+      end;
+      declare
+         procedure F18;
+         pragma Import (Ada, F18, "system__file_io__finalize_body");
+      begin
+         E164 := E164 - 1;
+         F18;
       end;
       declare
          procedure Reraise_Library_Exception_If_Any;
@@ -309,75 +331,80 @@ package body ada_main is
       E039 := E039 + 1;
       E011 := E011 + 1;
       Ada.Assertions'Elab_Spec;
-      E243 := E243 + 1;
+      E252 := E252 + 1;
       Ada.Strings.Utf_Encoding'Elab_Spec;
-      E123 := E123 + 1;
+      E119 := E119 + 1;
       Ada.Tags'Elab_Spec;
       Ada.Tags'Elab_Body;
-      E109 := E109 + 1;
+      E127 := E127 + 1;
       Ada.Strings.Text_Buffers'Elab_Spec;
-      E121 := E121 + 1;
+      E117 := E117 + 1;
       Gnat'Elab_Spec;
-      E194 := E194 + 1;
+      E217 := E217 + 1;
       Ada.Streams'Elab_Spec;
-      E137 := E137 + 1;
+      E115 := E115 + 1;
       System.File_Control_Block'Elab_Spec;
-      E145 := E145 + 1;
+      E167 := E167 + 1;
       System.Finalization_Root'Elab_Spec;
-      E144 := E144 + 1;
+      E137 := E137 + 1;
       Ada.Finalization'Elab_Spec;
-      E142 := E142 + 1;
+      E113 := E113 + 1;
       System.File_Io'Elab_Body;
-      E141 := E141 + 1;
+      E164 := E164 + 1;
       System.Storage_Pools'Elab_Spec;
-      E189 := E189 + 1;
+      E171 := E171 + 1;
       System.Finalization_Masters'Elab_Spec;
       System.Finalization_Masters'Elab_Body;
-      E187 := E187 + 1;
+      E169 := E169 + 1;
       System.Storage_Pools.Subpools'Elab_Spec;
-      E245 := E245 + 1;
+      E254 := E254 + 1;
       Ada.Strings.Unbounded'Elab_Spec;
-      E239 := E239 + 1;
+      E149 := E149 + 1;
       Ada.Calendar'Elab_Spec;
       Ada.Calendar'Elab_Body;
-      E164 := E164 + 1;
+      E105 := E105 + 1;
       Ada.Text_Io'Elab_Spec;
       Ada.Text_Io'Elab_Body;
-      E135 := E135 + 1;
+      E179 := E179 + 1;
       System.Pool_Global'Elab_Spec;
-      E191 := E191 + 1;
-      E151 := E151 + 1;
-      E149 := E149 + 1;
-      E158 := E158 + 1;
-      E155 := E155 + 1;
-      Aunit.Tests'Elab_Spec;
+      E214 := E214 + 1;
+      System.Regexp'Elab_Spec;
+      E173 := E173 + 1;
+      Ada.Directories'Elab_Spec;
+      Ada.Directories'Elab_Body;
+      E103 := E103 + 1;
       E185 := E185 + 1;
+      E183 := E183 + 1;
+      E192 := E192 + 1;
+      E189 := E189 + 1;
+      Aunit.Tests'Elab_Spec;
+      E212 := E212 + 1;
       Aunit.Time_Measure'Elab_Spec;
-      E162 := E162 + 1;
+      E196 := E196 + 1;
       Aunit.Test_Results'Elab_Spec;
-      E160 := E160 + 1;
+      E194 := E194 + 1;
       Aunit.Assertions'Elab_Spec;
       Aunit.Assertions'Elab_Body;
-      E153 := E153 + 1;
+      E187 := E187 + 1;
       Aunit.Test_Filters'Elab_Spec;
       Aunit.Simple_Test_Cases'Elab_Spec;
-      E202 := E202 + 1;
-      E200 := E200 + 1;
+      E225 := E225 + 1;
+      E223 := E223 + 1;
       Aunit.Reporter'Elab_Spec;
-      E197 := E197 + 1;
-      Aunit.Reporter.Text'Elab_Spec;
-      E214 := E214 + 1;
-      Aunit.Test_Fixtures'Elab_Spec;
-      E226 := E226 + 1;
-      E224 := E224 + 1;
-      Aunit.Test_Suites'Elab_Spec;
-      E222 := E222 + 1;
       E220 := E220 + 1;
+      Aunit.Reporter.Text'Elab_Spec;
+      E230 := E230 + 1;
+      Aunit.Test_Fixtures'Elab_Spec;
+      E241 := E241 + 1;
+      E239 := E239 + 1;
+      Aunit.Test_Suites'Elab_Spec;
+      E237 := E237 + 1;
+      E235 := E235 + 1;
       Fixture_Reader'Elab_Spec;
-      E228 := E228 + 1;
-      E251 := E251 + 1;
-      E255 := E255 + 1;
-      E253 := E253 + 1;
+      E243 := E243 + 1;
+      E260 := E260 + 1;
+      E264 := E264 + 1;
+      E262 := E262 + 1;
    end adainit;
 
    procedure Ada_Main_Program;
