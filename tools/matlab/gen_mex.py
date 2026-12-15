@@ -82,7 +82,7 @@ def buffer_adapter(e: dict[str, Any], *, f32: bool) -> str:
     """Generate a checked vector call into one C precision."""
     typ, suffix = ("float", "_f32") if f32 else ("double", "")
     sfx = "f32" if f32 else "f64"
-    lines = [f"static int32_t rmx_{e['name']}_{sfx}(const mxArray **args, mxArray **out,",
+    lines = [f"static int32_t rmx_{e['name']}_{sfx}(const mxArray **args, mxArray **result,",
              "    rm_dynamics_error_detail *detail)", "{"]
     call, allocated = [], []
     for param in e["params"][:-1]:
@@ -113,11 +113,11 @@ def buffer_adapter(e: dict[str, Any], *, f32: bool) -> str:
     lines.append(f"    const int32_t status = {PREFIX}{e['name']}{suffix}({', '.join(call)}, detail);")
     results = [arg for arg in e["outputs"] if arg != "work"]
     total = " + ".join(f"len_{arg}" for arg in results)
-    lines += [f"    *out = mxCreateNumericMatrix({total}, 1,",
+    lines += [f"    *result = mxCreateNumericMatrix({total}, 1,",
               f"        {'mxSINGLE_CLASS' if f32 else 'mxDOUBLE_CLASS'}, mxREAL);"]
     for i, arg in enumerate(results):
         offset = " + ".join(f"len_{a}" for a in results[:i]) or "0"
-        lines.append(f"    memcpy(({typ} *)mxGetData(*out) + {offset}, {arg}, len_{arg} * sizeof({typ}));")
+        lines.append(f"    memcpy(({typ} *)mxGetData(*result) + {offset}, {arg}, len_{arg} * sizeof({typ}));")
     lines += [f"    mxFree({arg});" for arg in allocated]
     lines += ["    return status;", "}", ""]
     return "\n".join(lines)
@@ -172,6 +172,8 @@ def parse() -> tuple[list[dict[str, Any]], list[tuple[str, str]]]:
         if m and not m.group(1).endswith("_f32"):
             full = m.group(1)
             short = full[len(PREFIX) :]
+            if short == "error_kind":
+                continue
             params = m.group(2).split(", ")
             if short in BUFFERS:
                 entry = buffer_info(short, params)
@@ -189,10 +191,6 @@ def parse() -> tuple[list[dict[str, Any]], list[tuple[str, str]]]:
                     p.split()[-1].lstrip("*") for p in params[:-1] if "out" not in p.split()[-1]
                 ]
                 bound.append({"name": short, "kinds": kinds, "out": out, "doc": doc, "args": argn})
-        elif line.startswith("not a status export "):
-            m2 = re.match(r"^\S+ \*?(rm_dynamics_\w+)\(", line)
-            if m2 and not m2.group(1).endswith("_f32") and not DECL.match(line):
-                skipped.append((m2.group(1)[len(PREFIX) :], "not a status function"))
         prev = line
     return bound, skipped
 

@@ -475,7 +475,7 @@ static const rmx_entry rmx_table[] = {
 };
 #define RMX_COUNT 18
 
-static int32_t rmx_newmark_f64(const mxArray **args, mxArray **out,
+static int32_t rmx_newmark_f64(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const rm_dynamics_sdof sys = {
@@ -492,16 +492,16 @@ static int32_t rmx_newmark_f64(const mxArray **args, mxArray **out,
     const size_t len_out = rmx_product(3, n);
     double *out = mxCalloc(len_out + 1U, sizeof(double));
     const int32_t status = rm_dynamics_newmark(&sys, gamma, beta, dt, p, n, init, out, detail);
-    *out = mxCreateNumericMatrix(len_out, 1,
+    *result = mxCreateNumericMatrix(len_out, 1,
         mxDOUBLE_CLASS, mxREAL);
-    memcpy((double *)mxGetData(*out) + 0, out, len_out * sizeof(double));
+    memcpy((double *)mxGetData(*result) + 0, out, len_out * sizeof(double));
     mxFree(p);
     mxFree(init);
     mxFree(out);
     return status;
 }
 
-static int32_t rmx_newmark_f32(const mxArray **args, mxArray **out,
+static int32_t rmx_newmark_f32(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const rm_dynamics_sdof_f32 sys = {
@@ -518,16 +518,16 @@ static int32_t rmx_newmark_f32(const mxArray **args, mxArray **out,
     const size_t len_out = rmx_product(3, n);
     float *out = mxCalloc(len_out + 1U, sizeof(float));
     const int32_t status = rm_dynamics_newmark_f32(&sys, gamma, beta, dt, p, n, init, out, detail);
-    *out = mxCreateNumericMatrix(len_out, 1,
+    *result = mxCreateNumericMatrix(len_out, 1,
         mxSINGLE_CLASS, mxREAL);
-    memcpy((float *)mxGetData(*out) + 0, out, len_out * sizeof(float));
+    memcpy((float *)mxGetData(*result) + 0, out, len_out * sizeof(float));
     mxFree(p);
     mxFree(init);
     mxFree(out);
     return status;
 }
 
-static int32_t rmx_central_difference_f64(const mxArray **args, mxArray **out,
+static int32_t rmx_central_difference_f64(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const rm_dynamics_sdof sys = {
@@ -542,16 +542,16 @@ static int32_t rmx_central_difference_f64(const mxArray **args, mxArray **out,
     const size_t len_out = rmx_product(3, n);
     double *out = mxCalloc(len_out + 1U, sizeof(double));
     const int32_t status = rm_dynamics_central_difference(&sys, dt, p, n, init, out, detail);
-    *out = mxCreateNumericMatrix(len_out, 1,
+    *result = mxCreateNumericMatrix(len_out, 1,
         mxDOUBLE_CLASS, mxREAL);
-    memcpy((double *)mxGetData(*out) + 0, out, len_out * sizeof(double));
+    memcpy((double *)mxGetData(*result) + 0, out, len_out * sizeof(double));
     mxFree(p);
     mxFree(init);
     mxFree(out);
     return status;
 }
 
-static int32_t rmx_central_difference_f32(const mxArray **args, mxArray **out,
+static int32_t rmx_central_difference_f32(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const rm_dynamics_sdof_f32 sys = {
@@ -566,16 +566,16 @@ static int32_t rmx_central_difference_f32(const mxArray **args, mxArray **out,
     const size_t len_out = rmx_product(3, n);
     float *out = mxCalloc(len_out + 1U, sizeof(float));
     const int32_t status = rm_dynamics_central_difference_f32(&sys, dt, p, n, init, out, detail);
-    *out = mxCreateNumericMatrix(len_out, 1,
+    *result = mxCreateNumericMatrix(len_out, 1,
         mxSINGLE_CLASS, mxREAL);
-    memcpy((float *)mxGetData(*out) + 0, out, len_out * sizeof(float));
+    memcpy((float *)mxGetData(*result) + 0, out, len_out * sizeof(float));
     mxFree(p);
     mxFree(init);
     mxFree(out);
     return status;
 }
 
-static int32_t rmx_piecewise_exact_f64(const mxArray **args, mxArray **out,
+static int32_t rmx_piecewise_exact_f64(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const rm_dynamics_sdof sys = {
@@ -590,16 +590,16 @@ static int32_t rmx_piecewise_exact_f64(const mxArray **args, mxArray **out,
     const size_t len_out = rmx_product(3, n);
     double *out = mxCalloc(len_out + 1U, sizeof(double));
     const int32_t status = rm_dynamics_piecewise_exact(&sys, dt, p, n, init, out, detail);
-    *out = mxCreateNumericMatrix(len_out, 1,
+    *result = mxCreateNumericMatrix(len_out, 1,
         mxDOUBLE_CLASS, mxREAL);
-    memcpy((double *)mxGetData(*out) + 0, out, len_out * sizeof(double));
+    memcpy((double *)mxGetData(*result) + 0, out, len_out * sizeof(double));
     mxFree(p);
     mxFree(init);
     mxFree(out);
     return status;
 }
 
-static int32_t rmx_piecewise_exact_f32(const mxArray **args, mxArray **out,
+static int32_t rmx_piecewise_exact_f32(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const rm_dynamics_sdof_f32 sys = {
@@ -614,16 +614,16 @@ static int32_t rmx_piecewise_exact_f32(const mxArray **args, mxArray **out,
     const size_t len_out = rmx_product(3, n);
     float *out = mxCalloc(len_out + 1U, sizeof(float));
     const int32_t status = rm_dynamics_piecewise_exact_f32(&sys, dt, p, n, init, out, detail);
-    *out = mxCreateNumericMatrix(len_out, 1,
+    *result = mxCreateNumericMatrix(len_out, 1,
         mxSINGLE_CLASS, mxREAL);
-    memcpy((float *)mxGetData(*out) + 0, out, len_out * sizeof(float));
+    memcpy((float *)mxGetData(*result) + 0, out, len_out * sizeof(float));
     mxFree(p);
     mxFree(init);
     mxFree(out);
     return status;
 }
 
-static int32_t rmx_piecewise_peak_f64(const mxArray **args, mxArray **out,
+static int32_t rmx_piecewise_peak_f64(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const rm_dynamics_sdof sys = {
@@ -636,15 +636,15 @@ static int32_t rmx_piecewise_peak_f64(const mxArray **args, mxArray **out,
     const size_t len_out = 1;
     double *out = mxCalloc(len_out + 1U, sizeof(double));
     const int32_t status = rm_dynamics_piecewise_peak(&sys, dt, p, n, out, detail);
-    *out = mxCreateNumericMatrix(len_out, 1,
+    *result = mxCreateNumericMatrix(len_out, 1,
         mxDOUBLE_CLASS, mxREAL);
-    memcpy((double *)mxGetData(*out) + 0, out, len_out * sizeof(double));
+    memcpy((double *)mxGetData(*result) + 0, out, len_out * sizeof(double));
     mxFree(p);
     mxFree(out);
     return status;
 }
 
-static int32_t rmx_piecewise_peak_f32(const mxArray **args, mxArray **out,
+static int32_t rmx_piecewise_peak_f32(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const rm_dynamics_sdof_f32 sys = {
@@ -657,15 +657,15 @@ static int32_t rmx_piecewise_peak_f32(const mxArray **args, mxArray **out,
     const size_t len_out = 1;
     float *out = mxCalloc(len_out + 1U, sizeof(float));
     const int32_t status = rm_dynamics_piecewise_peak_f32(&sys, dt, p, n, out, detail);
-    *out = mxCreateNumericMatrix(len_out, 1,
+    *result = mxCreateNumericMatrix(len_out, 1,
         mxSINGLE_CLASS, mxREAL);
-    memcpy((float *)mxGetData(*out) + 0, out, len_out * sizeof(float));
+    memcpy((float *)mxGetData(*result) + 0, out, len_out * sizeof(float));
     mxFree(p);
     mxFree(out);
     return status;
 }
 
-static int32_t rmx_response_spectrum_f64(const mxArray **args, mxArray **out,
+static int32_t rmx_response_spectrum_f64(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const size_t ag_len = mxGetNumberOfElements(args[0]);
@@ -679,16 +679,16 @@ static int32_t rmx_response_spectrum_f64(const mxArray **args, mxArray **out,
     const size_t len_out = rmx_product(3, periods_len);
     double *out = mxCalloc(len_out + 1U, sizeof(double));
     const int32_t status = rm_dynamics_response_spectrum(ag, ag_len, dt, zeta, periods, periods_len, out, detail);
-    *out = mxCreateNumericMatrix(len_out, 1,
+    *result = mxCreateNumericMatrix(len_out, 1,
         mxDOUBLE_CLASS, mxREAL);
-    memcpy((double *)mxGetData(*out) + 0, out, len_out * sizeof(double));
+    memcpy((double *)mxGetData(*result) + 0, out, len_out * sizeof(double));
     mxFree(ag);
     mxFree(periods);
     mxFree(out);
     return status;
 }
 
-static int32_t rmx_response_spectrum_f32(const mxArray **args, mxArray **out,
+static int32_t rmx_response_spectrum_f32(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const size_t ag_len = mxGetNumberOfElements(args[0]);
@@ -702,16 +702,16 @@ static int32_t rmx_response_spectrum_f32(const mxArray **args, mxArray **out,
     const size_t len_out = rmx_product(3, periods_len);
     float *out = mxCalloc(len_out + 1U, sizeof(float));
     const int32_t status = rm_dynamics_response_spectrum_f32(ag, ag_len, dt, zeta, periods, periods_len, out, detail);
-    *out = mxCreateNumericMatrix(len_out, 1,
+    *result = mxCreateNumericMatrix(len_out, 1,
         mxSINGLE_CLASS, mxREAL);
-    memcpy((float *)mxGetData(*out) + 0, out, len_out * sizeof(float));
+    memcpy((float *)mxGetData(*result) + 0, out, len_out * sizeof(float));
     mxFree(ag);
     mxFree(periods);
     mxFree(out);
     return status;
 }
 
-static int32_t rmx_modes_f64(const mxArray **args, mxArray **out,
+static int32_t rmx_modes_f64(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const size_t n = rmx_size(args[2]);
@@ -726,10 +726,10 @@ static int32_t rmx_modes_f64(const mxArray **args, mxArray **out,
     const size_t len_work = rmx_product(rmx_product(3, n), n);
     double *work = mxCalloc(len_work + 1U, sizeof(double));
     const int32_t status = rm_dynamics_modes(k, m, n, omega2, phi, work, detail);
-    *out = mxCreateNumericMatrix(len_omega2 + len_phi, 1,
+    *result = mxCreateNumericMatrix(len_omega2 + len_phi, 1,
         mxDOUBLE_CLASS, mxREAL);
-    memcpy((double *)mxGetData(*out) + 0, omega2, len_omega2 * sizeof(double));
-    memcpy((double *)mxGetData(*out) + len_omega2, phi, len_phi * sizeof(double));
+    memcpy((double *)mxGetData(*result) + 0, omega2, len_omega2 * sizeof(double));
+    memcpy((double *)mxGetData(*result) + len_omega2, phi, len_phi * sizeof(double));
     mxFree(k);
     mxFree(m);
     mxFree(omega2);
@@ -738,7 +738,7 @@ static int32_t rmx_modes_f64(const mxArray **args, mxArray **out,
     return status;
 }
 
-static int32_t rmx_modes_f32(const mxArray **args, mxArray **out,
+static int32_t rmx_modes_f32(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const size_t n = rmx_size(args[2]);
@@ -753,10 +753,10 @@ static int32_t rmx_modes_f32(const mxArray **args, mxArray **out,
     const size_t len_work = rmx_product(rmx_product(3, n), n);
     float *work = mxCalloc(len_work + 1U, sizeof(float));
     const int32_t status = rm_dynamics_modes_f32(k, m, n, omega2, phi, work, detail);
-    *out = mxCreateNumericMatrix(len_omega2 + len_phi, 1,
+    *result = mxCreateNumericMatrix(len_omega2 + len_phi, 1,
         mxSINGLE_CLASS, mxREAL);
-    memcpy((float *)mxGetData(*out) + 0, omega2, len_omega2 * sizeof(float));
-    memcpy((float *)mxGetData(*out) + len_omega2, phi, len_phi * sizeof(float));
+    memcpy((float *)mxGetData(*result) + 0, omega2, len_omega2 * sizeof(float));
+    memcpy((float *)mxGetData(*result) + len_omega2, phi, len_phi * sizeof(float));
     mxFree(k);
     mxFree(m);
     mxFree(omega2);
@@ -765,7 +765,7 @@ static int32_t rmx_modes_f32(const mxArray **args, mxArray **out,
     return status;
 }
 
-static int32_t rmx_participation_f64(const mxArray **args, mxArray **out,
+static int32_t rmx_participation_f64(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const size_t n = rmx_size(args[1]);
@@ -778,9 +778,9 @@ static int32_t rmx_participation_f64(const mxArray **args, mxArray **out,
     const size_t len_out = 2;
     double *out = mxCalloc(len_out + 1U, sizeof(double));
     const int32_t status = rm_dynamics_participation(m, n, phi, iota, out, detail);
-    *out = mxCreateNumericMatrix(len_out, 1,
+    *result = mxCreateNumericMatrix(len_out, 1,
         mxDOUBLE_CLASS, mxREAL);
-    memcpy((double *)mxGetData(*out) + 0, out, len_out * sizeof(double));
+    memcpy((double *)mxGetData(*result) + 0, out, len_out * sizeof(double));
     mxFree(m);
     mxFree(phi);
     mxFree(iota);
@@ -788,7 +788,7 @@ static int32_t rmx_participation_f64(const mxArray **args, mxArray **out,
     return status;
 }
 
-static int32_t rmx_participation_f32(const mxArray **args, mxArray **out,
+static int32_t rmx_participation_f32(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const size_t n = rmx_size(args[1]);
@@ -801,9 +801,9 @@ static int32_t rmx_participation_f32(const mxArray **args, mxArray **out,
     const size_t len_out = 2;
     float *out = mxCalloc(len_out + 1U, sizeof(float));
     const int32_t status = rm_dynamics_participation_f32(m, n, phi, iota, out, detail);
-    *out = mxCreateNumericMatrix(len_out, 1,
+    *result = mxCreateNumericMatrix(len_out, 1,
         mxSINGLE_CLASS, mxREAL);
-    memcpy((float *)mxGetData(*out) + 0, out, len_out * sizeof(float));
+    memcpy((float *)mxGetData(*result) + 0, out, len_out * sizeof(float));
     mxFree(m);
     mxFree(phi);
     mxFree(iota);
@@ -811,7 +811,7 @@ static int32_t rmx_participation_f32(const mxArray **args, mxArray **out,
     return status;
 }
 
-static int32_t rmx_srss_f64(const mxArray **args, mxArray **out,
+static int32_t rmx_srss_f64(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const size_t n = mxGetNumberOfElements(args[0]);
@@ -820,15 +820,15 @@ static int32_t rmx_srss_f64(const mxArray **args, mxArray **out,
     const size_t len_out = 1;
     double *out = mxCalloc(len_out + 1U, sizeof(double));
     const int32_t status = rm_dynamics_srss(r, n, out, detail);
-    *out = mxCreateNumericMatrix(len_out, 1,
+    *result = mxCreateNumericMatrix(len_out, 1,
         mxDOUBLE_CLASS, mxREAL);
-    memcpy((double *)mxGetData(*out) + 0, out, len_out * sizeof(double));
+    memcpy((double *)mxGetData(*result) + 0, out, len_out * sizeof(double));
     mxFree(r);
     mxFree(out);
     return status;
 }
 
-static int32_t rmx_srss_f32(const mxArray **args, mxArray **out,
+static int32_t rmx_srss_f32(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const size_t n = mxGetNumberOfElements(args[0]);
@@ -837,15 +837,15 @@ static int32_t rmx_srss_f32(const mxArray **args, mxArray **out,
     const size_t len_out = 1;
     float *out = mxCalloc(len_out + 1U, sizeof(float));
     const int32_t status = rm_dynamics_srss_f32(r, n, out, detail);
-    *out = mxCreateNumericMatrix(len_out, 1,
+    *result = mxCreateNumericMatrix(len_out, 1,
         mxSINGLE_CLASS, mxREAL);
-    memcpy((float *)mxGetData(*out) + 0, out, len_out * sizeof(float));
+    memcpy((float *)mxGetData(*result) + 0, out, len_out * sizeof(float));
     mxFree(r);
     mxFree(out);
     return status;
 }
 
-static int32_t rmx_cqc_f64(const mxArray **args, mxArray **out,
+static int32_t rmx_cqc_f64(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const size_t r_len = mxGetNumberOfElements(args[0]);
@@ -858,16 +858,16 @@ static int32_t rmx_cqc_f64(const mxArray **args, mxArray **out,
     const size_t len_out = 1;
     double *out = mxCalloc(len_out + 1U, sizeof(double));
     const int32_t status = rm_dynamics_cqc(r, r_len, omega, omega_len, zeta, out, detail);
-    *out = mxCreateNumericMatrix(len_out, 1,
+    *result = mxCreateNumericMatrix(len_out, 1,
         mxDOUBLE_CLASS, mxREAL);
-    memcpy((double *)mxGetData(*out) + 0, out, len_out * sizeof(double));
+    memcpy((double *)mxGetData(*result) + 0, out, len_out * sizeof(double));
     mxFree(r);
     mxFree(omega);
     mxFree(out);
     return status;
 }
 
-static int32_t rmx_cqc_f32(const mxArray **args, mxArray **out,
+static int32_t rmx_cqc_f32(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const size_t r_len = mxGetNumberOfElements(args[0]);
@@ -880,16 +880,16 @@ static int32_t rmx_cqc_f32(const mxArray **args, mxArray **out,
     const size_t len_out = 1;
     float *out = mxCalloc(len_out + 1U, sizeof(float));
     const int32_t status = rm_dynamics_cqc_f32(r, r_len, omega, omega_len, zeta, out, detail);
-    *out = mxCreateNumericMatrix(len_out, 1,
+    *result = mxCreateNumericMatrix(len_out, 1,
         mxSINGLE_CLASS, mxREAL);
-    memcpy((float *)mxGetData(*out) + 0, out, len_out * sizeof(float));
+    memcpy((float *)mxGetData(*result) + 0, out, len_out * sizeof(float));
     mxFree(r);
     mxFree(omega);
     mxFree(out);
     return status;
 }
 
-static int32_t rmx_rayleigh_damping_matrix_f64(const mxArray **args, mxArray **out,
+static int32_t rmx_rayleigh_damping_matrix_f64(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const double a0 = (double)rmx_scalar(args[0]);
@@ -902,16 +902,16 @@ static int32_t rmx_rayleigh_damping_matrix_f64(const mxArray **args, mxArray **o
     const size_t len_c = rmx_product(n, n);
     double *c = mxCalloc(len_c + 1U, sizeof(double));
     const int32_t status = rm_dynamics_rayleigh_damping_matrix(a0, a1, m, k, n, c, detail);
-    *out = mxCreateNumericMatrix(len_c, 1,
+    *result = mxCreateNumericMatrix(len_c, 1,
         mxDOUBLE_CLASS, mxREAL);
-    memcpy((double *)mxGetData(*out) + 0, c, len_c * sizeof(double));
+    memcpy((double *)mxGetData(*result) + 0, c, len_c * sizeof(double));
     mxFree(m);
     mxFree(k);
     mxFree(c);
     return status;
 }
 
-static int32_t rmx_rayleigh_damping_matrix_f32(const mxArray **args, mxArray **out,
+static int32_t rmx_rayleigh_damping_matrix_f32(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const float a0 = (float)rmx_scalar(args[0]);
@@ -924,16 +924,16 @@ static int32_t rmx_rayleigh_damping_matrix_f32(const mxArray **args, mxArray **o
     const size_t len_c = rmx_product(n, n);
     float *c = mxCalloc(len_c + 1U, sizeof(float));
     const int32_t status = rm_dynamics_rayleigh_damping_matrix_f32(a0, a1, m, k, n, c, detail);
-    *out = mxCreateNumericMatrix(len_c, 1,
+    *result = mxCreateNumericMatrix(len_c, 1,
         mxSINGLE_CLASS, mxREAL);
-    memcpy((float *)mxGetData(*out) + 0, c, len_c * sizeof(float));
+    memcpy((float *)mxGetData(*result) + 0, c, len_c * sizeof(float));
     mxFree(m);
     mxFree(k);
     mxFree(c);
     return status;
 }
 
-static int32_t rmx_modal_damping_matrix_f64(const mxArray **args, mxArray **out,
+static int32_t rmx_modal_damping_matrix_f64(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const size_t n = rmx_size(args[4]);
@@ -950,9 +950,9 @@ static int32_t rmx_modal_damping_matrix_f64(const mxArray **args, mxArray **out,
     const size_t len_c = rmx_product(n, n);
     double *c = mxCalloc(len_c + 1U, sizeof(double));
     const int32_t status = rm_dynamics_modal_damping_matrix(m, phi, omega2, zeta, n, work, c, detail);
-    *out = mxCreateNumericMatrix(len_c, 1,
+    *result = mxCreateNumericMatrix(len_c, 1,
         mxDOUBLE_CLASS, mxREAL);
-    memcpy((double *)mxGetData(*out) + 0, c, len_c * sizeof(double));
+    memcpy((double *)mxGetData(*result) + 0, c, len_c * sizeof(double));
     mxFree(m);
     mxFree(phi);
     mxFree(omega2);
@@ -962,7 +962,7 @@ static int32_t rmx_modal_damping_matrix_f64(const mxArray **args, mxArray **out,
     return status;
 }
 
-static int32_t rmx_modal_damping_matrix_f32(const mxArray **args, mxArray **out,
+static int32_t rmx_modal_damping_matrix_f32(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const size_t n = rmx_size(args[4]);
@@ -979,9 +979,9 @@ static int32_t rmx_modal_damping_matrix_f32(const mxArray **args, mxArray **out,
     const size_t len_c = rmx_product(n, n);
     float *c = mxCalloc(len_c + 1U, sizeof(float));
     const int32_t status = rm_dynamics_modal_damping_matrix_f32(m, phi, omega2, zeta, n, work, c, detail);
-    *out = mxCreateNumericMatrix(len_c, 1,
+    *result = mxCreateNumericMatrix(len_c, 1,
         mxSINGLE_CLASS, mxREAL);
-    memcpy((float *)mxGetData(*out) + 0, c, len_c * sizeof(float));
+    memcpy((float *)mxGetData(*result) + 0, c, len_c * sizeof(float));
     mxFree(m);
     mxFree(phi);
     mxFree(omega2);
@@ -991,7 +991,7 @@ static int32_t rmx_modal_damping_matrix_f32(const mxArray **args, mxArray **out,
     return status;
 }
 
-static int32_t rmx_modal_damping_ratios_f64(const mxArray **args, mxArray **out,
+static int32_t rmx_modal_damping_ratios_f64(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const size_t n = rmx_size(args[3]);
@@ -1004,9 +1004,9 @@ static int32_t rmx_modal_damping_ratios_f64(const mxArray **args, mxArray **out,
     const size_t len_zeta = n;
     double *zeta = mxCalloc(len_zeta + 1U, sizeof(double));
     const int32_t status = rm_dynamics_modal_damping_ratios(c, phi, omega2, n, zeta, detail);
-    *out = mxCreateNumericMatrix(len_zeta, 1,
+    *result = mxCreateNumericMatrix(len_zeta, 1,
         mxDOUBLE_CLASS, mxREAL);
-    memcpy((double *)mxGetData(*out) + 0, zeta, len_zeta * sizeof(double));
+    memcpy((double *)mxGetData(*result) + 0, zeta, len_zeta * sizeof(double));
     mxFree(c);
     mxFree(phi);
     mxFree(omega2);
@@ -1014,7 +1014,7 @@ static int32_t rmx_modal_damping_ratios_f64(const mxArray **args, mxArray **out,
     return status;
 }
 
-static int32_t rmx_modal_damping_ratios_f32(const mxArray **args, mxArray **out,
+static int32_t rmx_modal_damping_ratios_f32(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const size_t n = rmx_size(args[3]);
@@ -1027,9 +1027,9 @@ static int32_t rmx_modal_damping_ratios_f32(const mxArray **args, mxArray **out,
     const size_t len_zeta = n;
     float *zeta = mxCalloc(len_zeta + 1U, sizeof(float));
     const int32_t status = rm_dynamics_modal_damping_ratios_f32(c, phi, omega2, n, zeta, detail);
-    *out = mxCreateNumericMatrix(len_zeta, 1,
+    *result = mxCreateNumericMatrix(len_zeta, 1,
         mxSINGLE_CLASS, mxREAL);
-    memcpy((float *)mxGetData(*out) + 0, zeta, len_zeta * sizeof(float));
+    memcpy((float *)mxGetData(*result) + 0, zeta, len_zeta * sizeof(float));
     mxFree(c);
     mxFree(phi);
     mxFree(omega2);
@@ -1037,7 +1037,7 @@ static int32_t rmx_modal_damping_ratios_f32(const mxArray **args, mxArray **out,
     return status;
 }
 
-static int32_t rmx_newmark_bilinear_f64(const mxArray **args, mxArray **out,
+static int32_t rmx_newmark_bilinear_f64(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const rm_dynamics_sdof sys = {
@@ -1052,15 +1052,15 @@ static int32_t rmx_newmark_bilinear_f64(const mxArray **args, mxArray **out,
     const size_t len_out = rmx_product(4, samples);
     double *out = mxCalloc(len_out + 1U, sizeof(double));
     const int32_t status = rm_dynamics_newmark_bilinear(&sys, yield_force, hardening, dt, p, samples, out, detail);
-    *out = mxCreateNumericMatrix(len_out, 1,
+    *result = mxCreateNumericMatrix(len_out, 1,
         mxDOUBLE_CLASS, mxREAL);
-    memcpy((double *)mxGetData(*out) + 0, out, len_out * sizeof(double));
+    memcpy((double *)mxGetData(*result) + 0, out, len_out * sizeof(double));
     mxFree(p);
     mxFree(out);
     return status;
 }
 
-static int32_t rmx_newmark_bilinear_f32(const mxArray **args, mxArray **out,
+static int32_t rmx_newmark_bilinear_f32(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const rm_dynamics_sdof_f32 sys = {
@@ -1075,15 +1075,15 @@ static int32_t rmx_newmark_bilinear_f32(const mxArray **args, mxArray **out,
     const size_t len_out = rmx_product(4, samples);
     float *out = mxCalloc(len_out + 1U, sizeof(float));
     const int32_t status = rm_dynamics_newmark_bilinear_f32(&sys, yield_force, hardening, dt, p, samples, out, detail);
-    *out = mxCreateNumericMatrix(len_out, 1,
+    *result = mxCreateNumericMatrix(len_out, 1,
         mxSINGLE_CLASS, mxREAL);
-    memcpy((float *)mxGetData(*out) + 0, out, len_out * sizeof(float));
+    memcpy((float *)mxGetData(*result) + 0, out, len_out * sizeof(float));
     mxFree(p);
     mxFree(out);
     return status;
 }
 
-static int32_t rmx_newmark_mdof_f64(const mxArray **args, mxArray **out,
+static int32_t rmx_newmark_mdof_f64(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const size_t n = rmx_size(args[3]);
@@ -1106,9 +1106,9 @@ static int32_t rmx_newmark_mdof_f64(const mxArray **args, mxArray **out,
     const size_t len_out = rmx_product(3, p_len);
     double *out = mxCalloc(len_out + 1U, sizeof(double));
     const int32_t status = rm_dynamics_newmark_mdof(m, c, k, n, dt, p, p_len, u0, v0, work, out, detail);
-    *out = mxCreateNumericMatrix(len_out, 1,
+    *result = mxCreateNumericMatrix(len_out, 1,
         mxDOUBLE_CLASS, mxREAL);
-    memcpy((double *)mxGetData(*out) + 0, out, len_out * sizeof(double));
+    memcpy((double *)mxGetData(*result) + 0, out, len_out * sizeof(double));
     mxFree(m);
     mxFree(c);
     mxFree(k);
@@ -1120,7 +1120,7 @@ static int32_t rmx_newmark_mdof_f64(const mxArray **args, mxArray **out,
     return status;
 }
 
-static int32_t rmx_newmark_mdof_f32(const mxArray **args, mxArray **out,
+static int32_t rmx_newmark_mdof_f32(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const size_t n = rmx_size(args[3]);
@@ -1143,9 +1143,9 @@ static int32_t rmx_newmark_mdof_f32(const mxArray **args, mxArray **out,
     const size_t len_out = rmx_product(3, p_len);
     float *out = mxCalloc(len_out + 1U, sizeof(float));
     const int32_t status = rm_dynamics_newmark_mdof_f32(m, c, k, n, dt, p, p_len, u0, v0, work, out, detail);
-    *out = mxCreateNumericMatrix(len_out, 1,
+    *result = mxCreateNumericMatrix(len_out, 1,
         mxSINGLE_CLASS, mxREAL);
-    memcpy((float *)mxGetData(*out) + 0, out, len_out * sizeof(float));
+    memcpy((float *)mxGetData(*result) + 0, out, len_out * sizeof(float));
     mxFree(m);
     mxFree(c);
     mxFree(k);
@@ -1157,7 +1157,7 @@ static int32_t rmx_newmark_mdof_f32(const mxArray **args, mxArray **out,
     return status;
 }
 
-static int32_t rmx_energy_history_f64(const mxArray **args, mxArray **out,
+static int32_t rmx_energy_history_f64(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const rm_dynamics_sdof sys = {
@@ -1170,15 +1170,15 @@ static int32_t rmx_energy_history_f64(const mxArray **args, mxArray **out,
     const size_t len_out = rmx_product(4, samples);
     double *out = mxCalloc(len_out + 1U, sizeof(double));
     const int32_t status = rm_dynamics_energy_history(&sys, dt, ag, samples, out, detail);
-    *out = mxCreateNumericMatrix(len_out, 1,
+    *result = mxCreateNumericMatrix(len_out, 1,
         mxDOUBLE_CLASS, mxREAL);
-    memcpy((double *)mxGetData(*out) + 0, out, len_out * sizeof(double));
+    memcpy((double *)mxGetData(*result) + 0, out, len_out * sizeof(double));
     mxFree(ag);
     mxFree(out);
     return status;
 }
 
-static int32_t rmx_energy_history_f32(const mxArray **args, mxArray **out,
+static int32_t rmx_energy_history_f32(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const rm_dynamics_sdof_f32 sys = {
@@ -1191,15 +1191,15 @@ static int32_t rmx_energy_history_f32(const mxArray **args, mxArray **out,
     const size_t len_out = rmx_product(4, samples);
     float *out = mxCalloc(len_out + 1U, sizeof(float));
     const int32_t status = rm_dynamics_energy_history_f32(&sys, dt, ag, samples, out, detail);
-    *out = mxCreateNumericMatrix(len_out, 1,
+    *result = mxCreateNumericMatrix(len_out, 1,
         mxSINGLE_CLASS, mxREAL);
-    memcpy((float *)mxGetData(*out) + 0, out, len_out * sizeof(float));
+    memcpy((float *)mxGetData(*result) + 0, out, len_out * sizeof(float));
     mxFree(ag);
     mxFree(out);
     return status;
 }
 
-static int32_t rmx_input_energy_spectrum_f64(const mxArray **args, mxArray **out,
+static int32_t rmx_input_energy_spectrum_f64(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const size_t samples = mxGetNumberOfElements(args[0]);
@@ -1213,16 +1213,16 @@ static int32_t rmx_input_energy_spectrum_f64(const mxArray **args, mxArray **out
     const size_t len_out = rmx_product(2, periods_len);
     double *out = mxCalloc(len_out + 1U, sizeof(double));
     const int32_t status = rm_dynamics_input_energy_spectrum(ag, samples, dt, zeta, periods, periods_len, out, detail);
-    *out = mxCreateNumericMatrix(len_out, 1,
+    *result = mxCreateNumericMatrix(len_out, 1,
         mxDOUBLE_CLASS, mxREAL);
-    memcpy((double *)mxGetData(*out) + 0, out, len_out * sizeof(double));
+    memcpy((double *)mxGetData(*result) + 0, out, len_out * sizeof(double));
     mxFree(ag);
     mxFree(periods);
     mxFree(out);
     return status;
 }
 
-static int32_t rmx_input_energy_spectrum_f32(const mxArray **args, mxArray **out,
+static int32_t rmx_input_energy_spectrum_f32(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const size_t samples = mxGetNumberOfElements(args[0]);
@@ -1236,16 +1236,16 @@ static int32_t rmx_input_energy_spectrum_f32(const mxArray **args, mxArray **out
     const size_t len_out = rmx_product(2, periods_len);
     float *out = mxCalloc(len_out + 1U, sizeof(float));
     const int32_t status = rm_dynamics_input_energy_spectrum_f32(ag, samples, dt, zeta, periods, periods_len, out, detail);
-    *out = mxCreateNumericMatrix(len_out, 1,
+    *result = mxCreateNumericMatrix(len_out, 1,
         mxSINGLE_CLASS, mxREAL);
-    memcpy((float *)mxGetData(*out) + 0, out, len_out * sizeof(float));
+    memcpy((float *)mxGetData(*result) + 0, out, len_out * sizeof(float));
     mxFree(ag);
     mxFree(periods);
     mxFree(out);
     return status;
 }
 
-static int32_t rmx_modal_time_history_f64(const mxArray **args, mxArray **out,
+static int32_t rmx_modal_time_history_f64(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const size_t n = mxGetNumberOfElements(args[0]);
@@ -1266,9 +1266,9 @@ static int32_t rmx_modal_time_history_f64(const mxArray **args, mxArray **out,
     const size_t len_out = samples;
     double *out = mxCalloc(len_out + 1U, sizeof(double));
     const int32_t status = rm_dynamics_modal_time_history(omega2, phi, n, gamma, zeta, ag, samples, dt, dof, work, out, detail);
-    *out = mxCreateNumericMatrix(len_out, 1,
+    *result = mxCreateNumericMatrix(len_out, 1,
         mxDOUBLE_CLASS, mxREAL);
-    memcpy((double *)mxGetData(*out) + 0, out, len_out * sizeof(double));
+    memcpy((double *)mxGetData(*result) + 0, out, len_out * sizeof(double));
     mxFree(omega2);
     mxFree(phi);
     mxFree(gamma);
@@ -1278,7 +1278,7 @@ static int32_t rmx_modal_time_history_f64(const mxArray **args, mxArray **out,
     return status;
 }
 
-static int32_t rmx_modal_time_history_f32(const mxArray **args, mxArray **out,
+static int32_t rmx_modal_time_history_f32(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const size_t n = mxGetNumberOfElements(args[0]);
@@ -1299,9 +1299,9 @@ static int32_t rmx_modal_time_history_f32(const mxArray **args, mxArray **out,
     const size_t len_out = samples;
     float *out = mxCalloc(len_out + 1U, sizeof(float));
     const int32_t status = rm_dynamics_modal_time_history_f32(omega2, phi, n, gamma, zeta, ag, samples, dt, dof, work, out, detail);
-    *out = mxCreateNumericMatrix(len_out, 1,
+    *result = mxCreateNumericMatrix(len_out, 1,
         mxSINGLE_CLASS, mxREAL);
-    memcpy((float *)mxGetData(*out) + 0, out, len_out * sizeof(float));
+    memcpy((float *)mxGetData(*result) + 0, out, len_out * sizeof(float));
     mxFree(omega2);
     mxFree(phi);
     mxFree(gamma);
@@ -1311,7 +1311,7 @@ static int32_t rmx_modal_time_history_f32(const mxArray **args, mxArray **out,
     return status;
 }
 
-static int32_t rmx_modal_force_frf_f64(const mxArray **args, mxArray **out,
+static int32_t rmx_modal_force_frf_f64(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const size_t n = mxGetNumberOfElements(args[0]);
@@ -1326,9 +1326,9 @@ static int32_t rmx_modal_force_frf_f64(const mxArray **args, mxArray **out,
     const size_t len_out = rmx_product(2, n);
     double *out = mxCalloc(len_out + 1U, sizeof(double));
     const int32_t status = rm_dynamics_modal_force_frf(omega2, phi, n, zeta, force, w, out, detail);
-    *out = mxCreateNumericMatrix(len_out, 1,
+    *result = mxCreateNumericMatrix(len_out, 1,
         mxDOUBLE_CLASS, mxREAL);
-    memcpy((double *)mxGetData(*out) + 0, out, len_out * sizeof(double));
+    memcpy((double *)mxGetData(*result) + 0, out, len_out * sizeof(double));
     mxFree(omega2);
     mxFree(phi);
     mxFree(force);
@@ -1336,7 +1336,7 @@ static int32_t rmx_modal_force_frf_f64(const mxArray **args, mxArray **out,
     return status;
 }
 
-static int32_t rmx_modal_force_frf_f32(const mxArray **args, mxArray **out,
+static int32_t rmx_modal_force_frf_f32(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const size_t n = mxGetNumberOfElements(args[0]);
@@ -1351,9 +1351,9 @@ static int32_t rmx_modal_force_frf_f32(const mxArray **args, mxArray **out,
     const size_t len_out = rmx_product(2, n);
     float *out = mxCalloc(len_out + 1U, sizeof(float));
     const int32_t status = rm_dynamics_modal_force_frf_f32(omega2, phi, n, zeta, force, w, out, detail);
-    *out = mxCreateNumericMatrix(len_out, 1,
+    *result = mxCreateNumericMatrix(len_out, 1,
         mxSINGLE_CLASS, mxREAL);
-    memcpy((float *)mxGetData(*out) + 0, out, len_out * sizeof(float));
+    memcpy((float *)mxGetData(*result) + 0, out, len_out * sizeof(float));
     mxFree(omega2);
     mxFree(phi);
     mxFree(force);
@@ -1361,7 +1361,7 @@ static int32_t rmx_modal_force_frf_f32(const mxArray **args, mxArray **out,
     return status;
 }
 
-static int32_t rmx_modal_ground_frf_f64(const mxArray **args, mxArray **out,
+static int32_t rmx_modal_ground_frf_f64(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const size_t n = mxGetNumberOfElements(args[0]);
@@ -1376,9 +1376,9 @@ static int32_t rmx_modal_ground_frf_f64(const mxArray **args, mxArray **out,
     const size_t len_out = rmx_product(2, n);
     double *out = mxCalloc(len_out + 1U, sizeof(double));
     const int32_t status = rm_dynamics_modal_ground_frf(omega2, phi, n, gamma, zeta, w, out, detail);
-    *out = mxCreateNumericMatrix(len_out, 1,
+    *result = mxCreateNumericMatrix(len_out, 1,
         mxDOUBLE_CLASS, mxREAL);
-    memcpy((double *)mxGetData(*out) + 0, out, len_out * sizeof(double));
+    memcpy((double *)mxGetData(*result) + 0, out, len_out * sizeof(double));
     mxFree(omega2);
     mxFree(phi);
     mxFree(gamma);
@@ -1386,7 +1386,7 @@ static int32_t rmx_modal_ground_frf_f64(const mxArray **args, mxArray **out,
     return status;
 }
 
-static int32_t rmx_modal_ground_frf_f32(const mxArray **args, mxArray **out,
+static int32_t rmx_modal_ground_frf_f32(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const size_t n = mxGetNumberOfElements(args[0]);
@@ -1401,9 +1401,9 @@ static int32_t rmx_modal_ground_frf_f32(const mxArray **args, mxArray **out,
     const size_t len_out = rmx_product(2, n);
     float *out = mxCalloc(len_out + 1U, sizeof(float));
     const int32_t status = rm_dynamics_modal_ground_frf_f32(omega2, phi, n, gamma, zeta, w, out, detail);
-    *out = mxCreateNumericMatrix(len_out, 1,
+    *result = mxCreateNumericMatrix(len_out, 1,
         mxSINGLE_CLASS, mxREAL);
-    memcpy((float *)mxGetData(*out) + 0, out, len_out * sizeof(float));
+    memcpy((float *)mxGetData(*result) + 0, out, len_out * sizeof(float));
     mxFree(omega2);
     mxFree(phi);
     mxFree(gamma);
@@ -1411,7 +1411,7 @@ static int32_t rmx_modal_ground_frf_f32(const mxArray **args, mxArray **out,
     return status;
 }
 
-static int32_t rmx_response_spectrum_total_f64(const mxArray **args, mxArray **out,
+static int32_t rmx_response_spectrum_total_f64(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const size_t samples = mxGetNumberOfElements(args[0]);
@@ -1427,9 +1427,9 @@ static int32_t rmx_response_spectrum_total_f64(const mxArray **args, mxArray **o
     const size_t len_out = rmx_product(2, periods_len);
     double *out = mxCalloc(len_out + 1U, sizeof(double));
     const int32_t status = rm_dynamics_response_spectrum_total(ag, samples, dt, zeta, periods, periods_len, work, out, detail);
-    *out = mxCreateNumericMatrix(len_out, 1,
+    *result = mxCreateNumericMatrix(len_out, 1,
         mxDOUBLE_CLASS, mxREAL);
-    memcpy((double *)mxGetData(*out) + 0, out, len_out * sizeof(double));
+    memcpy((double *)mxGetData(*result) + 0, out, len_out * sizeof(double));
     mxFree(ag);
     mxFree(periods);
     mxFree(work);
@@ -1437,7 +1437,7 @@ static int32_t rmx_response_spectrum_total_f64(const mxArray **args, mxArray **o
     return status;
 }
 
-static int32_t rmx_response_spectrum_total_f32(const mxArray **args, mxArray **out,
+static int32_t rmx_response_spectrum_total_f32(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const size_t samples = mxGetNumberOfElements(args[0]);
@@ -1453,9 +1453,9 @@ static int32_t rmx_response_spectrum_total_f32(const mxArray **args, mxArray **o
     const size_t len_out = rmx_product(2, periods_len);
     float *out = mxCalloc(len_out + 1U, sizeof(float));
     const int32_t status = rm_dynamics_response_spectrum_total_f32(ag, samples, dt, zeta, periods, periods_len, work, out, detail);
-    *out = mxCreateNumericMatrix(len_out, 1,
+    *result = mxCreateNumericMatrix(len_out, 1,
         mxSINGLE_CLASS, mxREAL);
-    memcpy((float *)mxGetData(*out) + 0, out, len_out * sizeof(float));
+    memcpy((float *)mxGetData(*result) + 0, out, len_out * sizeof(float));
     mxFree(ag);
     mxFree(periods);
     mxFree(work);
@@ -1463,7 +1463,7 @@ static int32_t rmx_response_spectrum_total_f32(const mxArray **args, mxArray **o
     return status;
 }
 
-static int32_t rmx_ductility_demand_f64(const mxArray **args, mxArray **out,
+static int32_t rmx_ductility_demand_f64(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const rm_dynamics_sdof sys = {
@@ -1480,16 +1480,16 @@ static int32_t rmx_ductility_demand_f64(const mxArray **args, mxArray **out,
     const size_t len_out = 1;
     double *out = mxCalloc(len_out + 1U, sizeof(double));
     const int32_t status = rm_dynamics_ductility_demand(&sys, yield_force, hardening, dt, ag, samples, work, out, detail);
-    *out = mxCreateNumericMatrix(len_out, 1,
+    *result = mxCreateNumericMatrix(len_out, 1,
         mxDOUBLE_CLASS, mxREAL);
-    memcpy((double *)mxGetData(*out) + 0, out, len_out * sizeof(double));
+    memcpy((double *)mxGetData(*result) + 0, out, len_out * sizeof(double));
     mxFree(ag);
     mxFree(work);
     mxFree(out);
     return status;
 }
 
-static int32_t rmx_ductility_demand_f32(const mxArray **args, mxArray **out,
+static int32_t rmx_ductility_demand_f32(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const rm_dynamics_sdof_f32 sys = {
@@ -1506,16 +1506,16 @@ static int32_t rmx_ductility_demand_f32(const mxArray **args, mxArray **out,
     const size_t len_out = 1;
     float *out = mxCalloc(len_out + 1U, sizeof(float));
     const int32_t status = rm_dynamics_ductility_demand_f32(&sys, yield_force, hardening, dt, ag, samples, work, out, detail);
-    *out = mxCreateNumericMatrix(len_out, 1,
+    *result = mxCreateNumericMatrix(len_out, 1,
         mxSINGLE_CLASS, mxREAL);
-    memcpy((float *)mxGetData(*out) + 0, out, len_out * sizeof(float));
+    memcpy((float *)mxGetData(*result) + 0, out, len_out * sizeof(float));
     mxFree(ag);
     mxFree(work);
     mxFree(out);
     return status;
 }
 
-static int32_t rmx_yield_strength_for_ductility_f64(const mxArray **args, mxArray **out,
+static int32_t rmx_yield_strength_for_ductility_f64(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const rm_dynamics_sdof sys = {
@@ -1532,16 +1532,16 @@ static int32_t rmx_yield_strength_for_ductility_f64(const mxArray **args, mxArra
     const size_t len_out = 1;
     double *out = mxCalloc(len_out + 1U, sizeof(double));
     const int32_t status = rm_dynamics_yield_strength_for_ductility(&sys, mu, hardening, dt, ag, samples, work, out, detail);
-    *out = mxCreateNumericMatrix(len_out, 1,
+    *result = mxCreateNumericMatrix(len_out, 1,
         mxDOUBLE_CLASS, mxREAL);
-    memcpy((double *)mxGetData(*out) + 0, out, len_out * sizeof(double));
+    memcpy((double *)mxGetData(*result) + 0, out, len_out * sizeof(double));
     mxFree(ag);
     mxFree(work);
     mxFree(out);
     return status;
 }
 
-static int32_t rmx_yield_strength_for_ductility_f32(const mxArray **args, mxArray **out,
+static int32_t rmx_yield_strength_for_ductility_f32(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const rm_dynamics_sdof_f32 sys = {
@@ -1558,16 +1558,16 @@ static int32_t rmx_yield_strength_for_ductility_f32(const mxArray **args, mxArra
     const size_t len_out = 1;
     float *out = mxCalloc(len_out + 1U, sizeof(float));
     const int32_t status = rm_dynamics_yield_strength_for_ductility_f32(&sys, mu, hardening, dt, ag, samples, work, out, detail);
-    *out = mxCreateNumericMatrix(len_out, 1,
+    *result = mxCreateNumericMatrix(len_out, 1,
         mxSINGLE_CLASS, mxREAL);
-    memcpy((float *)mxGetData(*out) + 0, out, len_out * sizeof(float));
+    memcpy((float *)mxGetData(*result) + 0, out, len_out * sizeof(float));
     mxFree(ag);
     mxFree(work);
     mxFree(out);
     return status;
 }
 
-static int32_t rmx_constant_ductility_spectrum_f64(const mxArray **args, mxArray **out,
+static int32_t rmx_constant_ductility_spectrum_f64(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const size_t samples = mxGetNumberOfElements(args[0]);
@@ -1585,9 +1585,9 @@ static int32_t rmx_constant_ductility_spectrum_f64(const mxArray **args, mxArray
     const size_t len_out = rmx_product(3, periods_len);
     double *out = mxCalloc(len_out + 1U, sizeof(double));
     const int32_t status = rm_dynamics_constant_ductility_spectrum(ag, samples, dt, zeta, mu, hardening, periods, periods_len, work, out, detail);
-    *out = mxCreateNumericMatrix(len_out, 1,
+    *result = mxCreateNumericMatrix(len_out, 1,
         mxDOUBLE_CLASS, mxREAL);
-    memcpy((double *)mxGetData(*out) + 0, out, len_out * sizeof(double));
+    memcpy((double *)mxGetData(*result) + 0, out, len_out * sizeof(double));
     mxFree(ag);
     mxFree(periods);
     mxFree(work);
@@ -1595,7 +1595,7 @@ static int32_t rmx_constant_ductility_spectrum_f64(const mxArray **args, mxArray
     return status;
 }
 
-static int32_t rmx_constant_ductility_spectrum_f32(const mxArray **args, mxArray **out,
+static int32_t rmx_constant_ductility_spectrum_f32(const mxArray **args, mxArray **result,
     rm_dynamics_error_detail *detail)
 {
     const size_t samples = mxGetNumberOfElements(args[0]);
@@ -1613,9 +1613,9 @@ static int32_t rmx_constant_ductility_spectrum_f32(const mxArray **args, mxArray
     const size_t len_out = rmx_product(3, periods_len);
     float *out = mxCalloc(len_out + 1U, sizeof(float));
     const int32_t status = rm_dynamics_constant_ductility_spectrum_f32(ag, samples, dt, zeta, mu, hardening, periods, periods_len, work, out, detail);
-    *out = mxCreateNumericMatrix(len_out, 1,
+    *result = mxCreateNumericMatrix(len_out, 1,
         mxSINGLE_CLASS, mxREAL);
-    memcpy((float *)mxGetData(*out) + 0, out, len_out * sizeof(float));
+    memcpy((float *)mxGetData(*result) + 0, out, len_out * sizeof(float));
     mxFree(ag);
     mxFree(periods);
     mxFree(work);
