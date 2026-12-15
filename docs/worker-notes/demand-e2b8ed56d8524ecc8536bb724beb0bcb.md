@@ -3,3 +3,7 @@ Read the repository plan and rules before changing the conflicted text.
 Inspect the declared gate and run relevant checks followed by the project gate.
 Keep git metadata unchanged; the launcher will commit the resolved tree.
 The supplied checkout already has no README conflict markers or unmerged paths; preserved installation entries include Perl and Excel XLL. Running documentation and workflow checks, then the unchanged full gate to reproduce the timeout.
+All 51 workflow prerequisite regressions pass. The gate passed documentation, fixture integrity, specs, formatting and Rust clippy; the initial guessed documentation checker name was corrected to the declared tools/check_pages.py.
+Confirmed README differs from the base only by the intended Perl installation entry and retains Excel XLL. Documentation checks pass; focused Perl documentation and archive checks run against the existing release library. No source or fixture change is needed so far.
+Focused Perl tests pass (92 assertions). Full gate passed Rust tests in both modes and C checks, then staticcheck failed writing its read-only external cache. Retrying the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE in writable temporary directories.
+Cache-adjusted full gate is running; no product changes have been necessary because the checkout already contains the intended conflict resolution. Whitespace and unmerged-index checks are clean.
