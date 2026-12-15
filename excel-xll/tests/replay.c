@@ -120,6 +120,9 @@ static int matches(const XLOPER12 *value, const double *expected, size_t n, int 
 static int registered(unsigned f) {
     for (size_t i = 0; i < sizeof registered_names/sizeof registered_names[0]; ++i) { if (strcmp(required[f],registered_names[i]) == 0) { return 1; } } return 0;
 }
+static int oversized_integer(unsigned f, const double *a, size_t n) {
+    return (f == 11 || f == 15) && n == 1 && a[0] > 9007199254740992.0;
+}
 static int replay_line(HMODULE module, char *line, struct Replay *stats, double *a, double *expected, XLOPER12 *cells) {
     char *fields[8] = {0}; char *save = NULL;
     for (size_t i = 0; i < 8; ++i) { fields[i] = strtok_r(i == 0 ? line : NULL,"\t\r\n",&save); if (fields[i] == NULL) { return 0; } }
@@ -133,7 +136,7 @@ static int replay_line(HMODULE module, char *line, struct Replay *stats, double 
     size_t na = decode(fields[4],a,65536); size_t ne = decode(fields[5],expected,65536);
     if (na == SIZE_MAX || ne == SIZE_MAX) { return 0; }
     /* Exact exception: work-length rows whose integer input exceeds 2^53 cannot use Excel B. */
-    if ((f == 11 || f == 15) && na == 1 && a[0] > 9007199254740992.0) { ++stats->oversized; return 1; }
+    if (oversized_integer(f,a,na)) { ++stats->oversized; return 1; }
     for (size_t i = 0; i < na; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = a[i]; }
     int code = (int)strtol(fields[6],NULL,10);
     const XLOPER12 *value = dispatch_replay(module,f,a,na,cells);

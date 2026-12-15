@@ -62,6 +62,20 @@ static void equal(const XLOPER12 *result, const double *expected, size_t n, int 
     for (size_t i = 0; i < n; ++i) { check(result->val.array.lparray[i].xltype == xltypeNum); check(same_bits(result->val.array.lparray[i].val.num, expected[i])); }
 }
 static void invalid(const XLOPER12 *result) { check(result != NULL && result->xltype == xltypeErr && result->val.err == xlerrNum); }
+/* Given integer B arguments, reject fractions, nonfinite values and values above 2^53. */
+static void integer_checks(HMODULE module) {
+    const double above[] = {9007199254740994.0}; const double edge[] = {9007199254740992.0}; double scratch = 0;
+    check(oversized_integer(11,above,1)); check(oversized_integer(15,above,1));
+    check(!oversized_integer(4,above,1)); check(!oversized_integer(11,edge,1)); check(!oversized_integer(11,above,0));
+    char none[] = "-"; char malformed[] = "0123";
+    check(decode(none,&scratch,1) == 0); check(decode(malformed,&scratch,1) == SIZE_MAX);
+    union { FARPROC address; XLOPER12 *(WINAPI *call)(double); } entry = {.address = GetProcAddress(module,"xll_modes_work_len")};
+    check(entry.call != NULL);
+    if (entry.call != NULL) { invalid(entry.call(above[0])); invalid(entry.call(-1)); invalid(entry.call(1.5)); }
+    union { FARPROC address; XLOPER12 *(WINAPI *call)(double,double,double); } decay = {.address = GetProcAddress(module,"xll_zeta_from_decay")};
+    check(decay.call != NULL);
+    if (decay.call != NULL) { invalid(decay.call(2,1,4294967296.0)); invalid(decay.call(2,1,1.5)); }
+}
 int main(int argc, char **argv) {
     WCHAR path[1024];
     if (argc < 2 || MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
@@ -107,7 +121,7 @@ int main(int argc, char **argv) {
     check(bad_range->xltype == xltypeErr && bad_range->val.err == xlerrValue); coerce_fails = 0;
     range.val.array.rows = INT32_MAX; range.val.array.columns = INT32_MAX; invalid(central_udf(2, 0, 0.1, 1, 0, &range));
     range.val.array.rows = 0; invalid(central_udf(2, 0, 0.1, 1, 0.2, &range));
-    check(frees == 7); check(argc >= 3 && replay(module, argv[2]) == 0); check(close() == 1); check(unregisters == 38); check(FreeLibrary(module) != 0);
+    check(frees == 7); integer_checks(module); check(argc >= 3 && replay(module, argv[2]) == 0); check(close() == 1); check(unregisters == 38); check(FreeLibrary(module) != 0);
     (void)printf("XLL harness: 38 registrations, native C bit comparisons; %d failures\n", failures);
     return failures != 0;
 }
