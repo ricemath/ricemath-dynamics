@@ -36,3 +36,5 @@ Gate rerun uses writable cache and runtime directories; code and passing Ada che
 Gate rerun uses writable cache and runtime directories; code and passing Ada checks are unchanged.
 Gate rerun uses writable cache and runtime directories; code and passing Ada checks are unchanged.
 Gate rerun uses writable cache and runtime directories; code and passing Ada checks are unchanged.
+Wine still selects /run/user/1000 despite XDG_RUNTIME_DIR override. Ada remains green. Inspecting the repository Wine launcher for a supported environment-only workaround before another gate run.
+Gate forces its own Wine runtime path, so the outer override had no effect. Trying the identical harness with short temporary runtime paths; gate source remains unchanged.
