@@ -95,7 +95,7 @@ fields `status`, `kind_name`, `message` and the set fields of the detail. On suc
 | `response_spectrum_total` | `rm_dynamics_response_spectrum_total` | `ricemath.dynamics.response_spectrum_total(ag, dt, zeta, periods)` | `ag, dt, zeta, periods` | 2q values: relative velocity SV, absolute acceleration SA |
 | `ductility_demand` | `rm_dynamics_ductility_demand` | `ricemath.dynamics.ductility_demand(sys, yield_force, hardening, dt, ag)` | `sys, yield_force, hardening, dt, ag` | one ductility demand |
 | `yield_strength_for_ductility` | `rm_dynamics_yield_strength_for_ductility` | `ricemath.dynamics.yield_strength_for_ductility(sys, mu, hardening, dt, ag)` | `sys, mu, hardening, dt, ag` | one yield strength |
-| `constant_ductility_spectrum` | `rm_dynamics_constant_ductility_spectrum` | `ricemath.dynamics.constant_ductility_spectrum(ag, dt, zeta, mu, hardening, periods)` | `ag, dt, zeta, mu, hardening, periods` | 3q values: interleaved yield strength, displacement, ductility |
+| `constant_ductility_spectrum` | `rm_dynamics_constant_ductility_spectrum` | `ricemath.dynamics.constant_ductility_spectrum(ag, dt, zeta, mu, hardening, periods)` | `ag, dt, zeta, mu, hardening, periods` | 3q values: interleaved yield strength fy, yield displacement fy/omega², reduction factor f0/fy |
 | `half_sine_pulse_response` | `rm_dynamics_half_sine_pulse_response` | `ricemath.dynamics.half_sine_pulse_response(sys, td, t)` | `sys, td, t` | normalized displacement u, velocity v along the last dimension |
 | `triangular_pulse_response` | `rm_dynamics_triangular_pulse_response` | `ricemath.dynamics.triangular_pulse_response(sys, td, t)` | `sys, td, t` | normalized displacement u, velocity v along the last dimension |
 

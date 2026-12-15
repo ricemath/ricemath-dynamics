@@ -40,10 +40,27 @@ end
 %! pkg('local_list', fullfile(work, 'octave_packages'));
 %! cleanup = onCleanup(@() restore_pkg(work, old_prefix, old_arch, old_list, old_path));
 %! before = dir(root);
+%! cargo = fileread(fullfile(fileparts(root), 'Cargo.toml'));
+%! version = regexp(cargo, 'version\s*=\s*"([^"]+)"', 'tokens', 'once');
+%! desc = fileread(fullfile(root, 'pkg', 'DESCRIPTION'));
+%! assert(~isempty(strfind(desc, ['Version: ' version{1}])));
 %! tarball = build_pkg(fullfile(work, 'out'), mex_file);
 %! assert(exist(tarball, 'file') == 2);
 %! assert(dir(root), before, 'builder changed the source directory');
 %! assert(numel(dir(fullfile(work, 'out'))), 3, 'staging files remain');
+%! unpacked = fullfile(work, 'unpacked');
+%! mkdir(unpacked);
+%! untar(tarball, unpacked);
+%! stage = fullfile(unpacked, ['ricemath-dynamics-' version{1}]);
+%! for license = {'LICENSE-MIT', 'LICENSE-APACHE'}
+%!   assert(fileread(fullfile(stage, license{1})), ...
+%!          fileread(fullfile(fileparts(root), license{1})));
+%! end
+%! index = fileread(fullfile(stage, 'INDEX'));
+%! names = ricemath_dynamics_call('functions');
+%! for k = 1:numel(names)
+%!   assert(~isempty(strfind(index, ['ricemath.dynamics.' names{k}])));
+%! end
 %! rmpath(fullfile(root, 'src'), fullfile(root, 'generated'), fileparts(mex_file));
 %! clear ricemath_dynamics_mex ricemath_dynamics_call;
 %! pkg('install', '-local', tarball);

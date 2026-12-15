@@ -37,7 +37,8 @@ end
 %! got = strsplit(evalc(script), "\n");
 %! assert(numel(got), numel(want), 'output line count differs');
 %! for k = 1:numel(want)
-%!   assert(got{k}, want{k}, sprintf('line %d of the output differs from the document', k));
+%!   assert(strcmp(got{k}, want{k}), ...
+%!          sprintf('line %d of the output differs from the document', k));
 %! end
 
 %!test
