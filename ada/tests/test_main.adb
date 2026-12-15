@@ -8,7 +8,11 @@ with AUnit.Run;
 with AUnit.Test_Caller;
 with AUnit.Test_Fixtures;
 with AUnit.Test_Suites;
+with Ada.Containers;
+with Ada.Exceptions;
 with Ada.Text_IO;
+with Fixture_Reader;
+with Fixture_Replay;
 with Ricemath_Dynamics;
 
 procedure Test_Main is
@@ -191,6 +195,11 @@ procedure Test_Main is
       S.Add_Test
         (Caller.Create
            ("Integer error text boundaries", Test_Count_Bounds'Access));
+      S.Add_Test
+        (Caller.Create ("Fixture row counts", Test_Row_Counts'Access));
+      S.Add_Test (Caller.Create ("Fixture numbers", Test_Numbers'Access));
+      S.Add_Test
+        (Caller.Create ("Bad row names the line", Test_Bad_Row'Access));
       return S;
    end Suite;
 

@@ -19,7 +19,8 @@ package Fixture_Reader is
 
    subtype Row is Field_Vectors.Vector;
 
-   package Row_Vectors is new Ada.Containers.Vectors (Positive, Row);
+   package Row_Vectors is new
+     Ada.Containers.Vectors (Positive, Row, Field_Vectors."=");
 
    type Table is record
       Columns : Row;
@@ -34,8 +35,5 @@ package Fixture_Reader is
    --  A number field as in tests/common: "-" and "nan" give a NaN, "inf" and
    --  "-inf" the infinities. Other text that is not a number raises Bad_Row.
    function Number (Field : String; Where : String := "") return Long_Float;
-
-   function Is_NaN (X : Long_Float) return Boolean
-   is (X /= X);
 
 end Fixture_Reader;
