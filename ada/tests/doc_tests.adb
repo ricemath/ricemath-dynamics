@@ -58,12 +58,12 @@ procedure Doc_Tests is
       return False;
    end Contains;
 
-   --  The first line of the fenced block after the marker line.
+   --  The first code line: marker, blank line, fence, then code.
    function Block_First (Doc : Vector; Marker : String) return Natural is
    begin
       for K in Doc.First_Index .. Doc.Last_Index loop
          if Doc (K) = Marker then
-            return K + 2;
+            return K + 3;
          end if;
       end loop;
       return 0;
