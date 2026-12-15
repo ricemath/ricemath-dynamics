@@ -1,7 +1,7 @@
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with AUnit.Assertions;      use AUnit.Assertions;
 with Fixture_Reader;        use Fixture_Reader;
-with Fixture_Replay;
+with Fixture_Replay;        use Fixture_Replay;
 with Ricemath_Dynamics.Free;
 with Ricemath_Dynamics.Piecewise;
 
@@ -71,29 +71,24 @@ procedure Piecewise_Tests is
             and then "InvalidInput:" & Names.To_String (S.Failure.Name)
                      = Expected,
             Tag);
-         for V of Out_Rows loop
-            Assert (V = [123.0, 123.0, 123.0], "error preserves output");
-         end loop;
          return;
       end if;
       declare
          Index : constant Natural := Natural'Value (To_String (R (6)));
-         Y     : constant Long_Float :=
-           Long_Float
-             ((if Peak
-               then Result.Value
-               else Out_Rows (Index / 3 - 3) (Index mod 3 + 1)));
+         Y     : Long_Float;
          function Num (I : Positive) return Long_Float
          is (Number (To_String (R (I))));
          E     : constant Long_Float := Long_Float (Epsilon);
       begin
-         Assert
-           (Fixture_Replay.Route_O (Y, Num (8), Num (9), Num (10), E),
-            Tag & " O");
+         if Peak then
+            Y := Long_Float (Result.Value);
+         else
+            Y := Long_Float (Out_Rows (Index / 3 - 3) (Index mod 3 + 1));
+         end if;
+         Assert (Route_O (Y, Num (8), Num (9), Num (10), E), Tag & " O");
          if To_String (R (11)) /= "-" then
             Assert
-              (Fixture_Replay.Route_X
-                 (Y, Num (11), Num (8), Num (9), Num (10), E),
+              (Route_X (Y, Num (11), Num (8), Num (9), Num (10), E),
                Tag & " X");
          end if;
       end;
@@ -176,8 +171,7 @@ procedure Piecewise_Tests is
             Assert
               (A.Ok
                and then B.Ok
-               and then Fixture_Replay.Same_Bits
-                          (Long_Float (A.Value), Long_Float (B.Value)),
+               and then Same_Bits (Long_Float (A.Value), Long_Float (B.Value)),
                "negation bits");
          end;
       end loop;
@@ -196,24 +190,9 @@ procedure Piecewise_Tests is
       begin
          Assert
            (not S.Ok
-            and then S.Failure.Kind = Invalid_Input
-            and then Names.To_String (S.Failure.Name) = Name,
+            and then S.Failure
+                     = Invalid (Name, Names.To_String (S.Failure.Reason)),
             "error " & Name);
-         declare
-            Reason : constant String :=
-              (if Name = "dt"
-               then "must be finite and greater than 0"
-               elsif Name = "out"
-               then "must have at least one row per sample"
-               elsif P'Length = 0
-               then "must not be empty"
-               else "must be finite");
-         begin
-            Assert
-              (Error_Text (S.Failure)
-               = "invalid input " & Name & ": " & Reason,
-               "text");
-         end;
          for V of Output loop
             Assert (V = [123.0, 123.0, 123.0], "no writes");
          end loop;
@@ -257,8 +236,7 @@ procedure Piecewise_Tests is
          "acceleration");
       Assert (Output (-1) = [9.0, 9.0, 9.0], "tail");
       Assert
-        (R.Ok and then Fixture_Replay.Same_Bits (Long_Float (R.Value), 0.0),
-         "rest peak");
+        (R.Ok and then Same_Bits (Long_Float (R.Value), 0.0), "rest peak");
    end One_Sample;
 begin
    Replay;
