@@ -22,3 +22,4 @@ The gate retry is active with a writable tool cache; awaiting its final outcome.
 The gate retry is active with a writable tool cache; awaiting its final outcome.
 The gate retry is active with a writable tool cache; awaiting its final outcome.
 The retry passed every Excel check and the add-in build, then failed in Wine: /run/user/1000 is read-only. A final retry redirects both XDG_CACHE_HOME and XDG_RUNTIME_DIR into target/; no product or gate change is needed for these sandbox paths.
+The final gate retry is active with writable cache and runtime paths; awaiting the final result.
