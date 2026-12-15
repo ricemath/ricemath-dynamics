@@ -15,3 +15,4 @@ Python binding compilation and lint passed; Python tests against the release C l
 All 146 Python binding tests passed and the abi3 wheel built successfully. The gate is validating the installed wheel before the remaining Perl/Excel checks.
 Installed-wheel tests passed all 19 cases. Perl passed syntax/POD/lint/format checks, all 969 repository assertions and all 126 standalone-tarball assertions; the gate is now validating Excel.
 Excel TypeScript/lint/format and all 13 Node tests passed, including 3,743 equal-bit replay rows. MATLAB generated-file and style/lint checks passed; remaining gateway and XLL checks are running.
+MATLAB/Octave tests and Ada proof/AUnit checks passed. XLL cross-build and C lint passed; Wine runtime path regression tests passed both short and long checkout cases, and the actual XLL harness is starting.
