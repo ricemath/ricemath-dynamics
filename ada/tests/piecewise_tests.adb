@@ -109,7 +109,6 @@ procedure Piecewise_Tests is
       Assert (Rows (True) = 6 and Errors (True) = 1, "peak coverage");
       Assert (Rows (False) = 165 and Errors (False) = 3, "exact coverage");
    end Replay;
-   --  Given constant loads, when stepped, then the free solution and monotonicity agree.
    procedure Constant_Loads is
       Zetas : constant Load_Array := [0.05, 1.5];
       Tol   : constant Real :=
@@ -149,7 +148,6 @@ procedure Piecewise_Tests is
          end;
       end loop;
    end Constant_Loads;
-   --  Given a load and its negative, when peaks are computed, then their bits agree.
    procedure Negation is
       Zetas : constant Load_Array := [0.0, 0.05, 1.5];
       P     : constant Load_Array :=
@@ -210,7 +208,6 @@ procedure Piecewise_Tests is
       Check ("u0", Init => [NaN, 0.0]);
       Check ("v0", Init => [0.0, Inf]);
    end Invalid_Inputs;
-   --  Given one sample, when advanced, then initial state and extra rows stay intact.
    procedure One_Sample is
       Output : History (-2 .. -1) := [others => [others => 9.0]];
       S      : constant Status :=
