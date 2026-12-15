@@ -15,14 +15,10 @@ end
 
 %!function check_call(name, args, bits64, bits32, bad)
 %!  fun = str2func(['ricemath.dynamics.' name]);
+%!  wants = {bits64, bits32};
+%!  kinds = {'uint64', 'uint32'};
 %!  for precision = 1:2
-%!    want = bits64;
-%!    kind = 'uint64';
-%!    width = 16;
 %!    if precision == 2
-%!      want = bits32;
-%!      kind = 'uint32';
-%!      width = 8;
 %!      for j = 1:numel(args)
 %!        if isstruct(args{j})
 %!          args{j} = struct('omega', single(2), 'zeta', single(0.05));
@@ -33,7 +29,7 @@ end
 %!    end
 %!    out = fun(args{:});
 %!    assert(size(out), [numel(out) 1]);
-%!    assert(strjoin(cellstr(dec2hex(typecast(out(:)', kind), width))', ' '), want);
+%!    assert(strjoin(cellstr(dec2hex(typecast(out(:)', kinds{precision}), 24 - 8 * precision))', ' '), wants{precision});
 %!    wrong = args;
 %!    wrong{bad} = ones(2, 2);
 %!    try
