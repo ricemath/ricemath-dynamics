@@ -10,21 +10,12 @@ is
    is (not Is_Finite (V)
        or else (R = Positive_Rule and then not (V > Zero))
        or else (R = Nonnegative and then V < Zero));
-   function Check (Name : String; V : Real; R : Rule) return Status is
-   begin
-      if not Fails (V, R) then
-         return (Ok => True);
-      end if;
-      return
-        (Ok      => False,
-         Failure =>
-           Invalid
-             (Name,
-              (case R is
-                 when Finite        => "must be finite",
-                 when Positive_Rule => "must be finite and greater than 0",
-                 when Nonnegative   => "must be finite and not negative")));
-   end Check;
+   function Check (Name : String; V : Real; R : Rule) return Status
+   is (if not Fails (V, R) then (Ok => True) else
+       (Ok => False, Failure => Invalid (Name,
+         (case R is when Finite => "must be finite",
+          when Positive_Rule => "must be finite and greater than 0",
+          when Nonnegative => "must be finite and not negative"))));
    function Fail_Pair (E : Error) return Pair_Result
    is (Ok => False, Failure => E);
    function Fail_Real (E : Error) return Real_Result
@@ -139,13 +130,12 @@ is
      (A0, A1 : Real; M, K : Vector; N : Natural; C : in out Vector)
       return Status
    is
-      Size : Natural;
+      Size : constant Natural := (if Order_Ok (N) then N * N else 0);
       S    : Status;
    begin
-      if not Order_Ok (N) then
+      if Size = 0 then
          return Bad_Order;
       end if;
-      Size := N * N;
       S :=
         First_Error
           ([Check ("a0", A0, Finite),
@@ -167,14 +157,13 @@ is
       Work                 : in out Vector;
       C                    : in out Vector) return Status
    is
-      Size : Natural;
+      Size : constant Natural := (if Order_Ok (N) then N * N else 0);
       S    : Status;
-      Sum  : Real;
+      Sum, Factor : Real;
    begin
-      if not Order_Ok (N) then
+      if Size = 0 then
          return Bad_Order;
       end if;
-      Size := N * N;
       S :=
         First_Error
           ([Input (M, Size, "m", Finite),
@@ -199,13 +188,9 @@ is
          for L in 0 .. N - 1 loop
             Sum := Zero;
             for J in 0 .. N - 1 loop
-               Sum :=
-                 Sum
-                 + Cell (Work, N, I, J)
-                   * (Two
-                      * Zeta (Zeta'First + J)
-                      * Math.Sqrt (Omega2 (Omega2'First + J)))
-                   * Cell (Work, N, L, J);
+               Factor := Two * Zeta (Zeta'First + J)
+                 * Math.Sqrt (Omega2 (Omega2'First + J));
+               Sum := Sum + Cell (Work, N, I, J) * Factor * Cell (Work, N, L, J);
             end loop;
             C (C'First + I * N + L) := Sum;
          end loop;
@@ -222,14 +207,13 @@ is
    function Modal_Damping_Ratios
      (C, Phi, Omega2 : Vector; N : Natural; Zeta : in out Vector) return Status
    is
-      Size    : Natural;
+      Size : constant Natural := (if Order_Ok (N) then N * N else 0);
       S       : Status;
       Sum, Cp : Real;
    begin
-      if not Order_Ok (N) then
+      if Size = 0 then
          return Bad_Order;
       end if;
-      Size := N * N;
       S :=
         First_Error
           ([Input (C, Size, "c", Finite),

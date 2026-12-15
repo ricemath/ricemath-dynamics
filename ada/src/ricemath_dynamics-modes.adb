@@ -154,7 +154,6 @@ is
    is
       Sum, Max_Abs, T : Real;
       I               : Integer;
-      First_Big       : Integer;
    begin
       for J in 0 .. N - 1 loop
          for I in reverse 0 .. N - 1 loop
@@ -187,18 +186,16 @@ is
          for R in 0 .. N - 1 loop
             Max_Abs := Max (Max_Abs, abs Cell (Phi, N, Mode, R));
          end loop;
-         First_Big := -1;
          for R in 0 .. N - 1 loop
             if Two * abs Cell (Phi, N, Mode, R) >= Max_Abs then
-               First_Big := R;
+               if Cell (Phi, N, Mode, R) < Zero then
+                  for C in 0 .. N - 1 loop
+                     Phi (Phi'First + Mode * N + C) := -Cell (Phi, N, Mode, C);
+                  end loop;
+               end if;
                exit;
             end if;
          end loop;
-         if First_Big >= 0 and then Cell (Phi, N, Mode, First_Big) < Zero then
-            for R in 0 .. N - 1 loop
-               Phi (Phi'First + Mode * N + R) := -Cell (Phi, N, Mode, R);
-            end loop;
-         end if;
       end loop;
    end Finish;
    function Modes

@@ -270,13 +270,11 @@ procedure Modal_Tests is
          then "damping_matrix_f32.tsv"
          else "damping_matrix.tsv");
       Data  : constant Table := Read ("../tests/data/" & Path);
-      Count : Natural := 0;
    begin
       for R of Data.Rows loop
          Check_Row (R, Matrix_Evaluate (R));
-         Count := Count + 1;
       end loop;
-      Assert (Count = 13, "matrix fixture count");
+      Assert (Natural (Data.Rows.Length) = 13, "matrix fixture count");
    end Matrix_Replay;
    procedure Input_Errors is
       Bad : constant Values := [NaN, Inf, -Inf, 0.0, -1.0];
