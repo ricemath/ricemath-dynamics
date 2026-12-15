@@ -7,3 +7,4 @@ Both branch intents are already present: Go installation and the CPAN entry. Cla
 Focused Perl distribution/workflow and documentation checks passed (119 tests). The full gate passed workflow checks, documentation checks, formatting and linting and reached Rust tests.
 Rust standard-feature tests and README examples passed; the gate is now testing no_std. No conflict markers or unmerged index entries were present on arrival.
 Standard and no_std Rust test suites passed. Waiting for the unchanged gate to finish cross-target and language binding checks; no test or gate settings changed.
+Gate stopped at Go staticcheck: its default cache is read-only. Rust, no_std, rustdoc and 707 C smoke checks passed. Rerunning the unchanged gate with a writable temporary XDG cache.
