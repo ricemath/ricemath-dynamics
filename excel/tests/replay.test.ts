@@ -157,7 +157,9 @@ function requireBindings(names: readonly string[], bound: typeof BOUND): void {
 }
 
 await test("missing wrapper binding fails and names the member", () => {
-  assert.throws(() => requireBindings(["srss"], {}), /missing custom function for srss/u);
+  assert.throws(() => {
+    requireBindings(["srss"], {});
+  }, /missing custom function for srss/u);
 });
 
 await test("every f64 wrapper member has exactly one custom function", async () => {

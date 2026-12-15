@@ -377,8 +377,9 @@ export function inputEnergySpectrum(
   return column(call(() => f.inputEnergySpectrum(dt, zeta, t.length, t, ag.flat())));
 }
 
-/**
- * Participation factor and effective modal mass.
+type Range = number[][];
+
+/** Participation factor and effective modal mass.
  * @customfunction PARTICIPATION
  * @param n Number of modes, a whole number from 1 to 16777216.
  * @param m Mass matrix in mass units, n by n finite values read row by row.
@@ -386,30 +387,23 @@ export function inputEnergySpectrum(
  * @param iota Influence vector, n finite dimensionless values.
  * @returns One row: gamma (sqrt(mass) for normalized phi), effective mass (mass).
  */
-export function participation(
-  n: number,
-  m: number[][],
-  phi: number[][],
-  iota: number[][],
-): number[][] {
+export function participation(n: number, m: Range, phi: Range, iota: Range): Range {
   const r = call(() =>
     engine().f64.participation(whole(n, "n"), m.flat(), phi.flat(), iota.flat()),
   );
   return [[r.gamma, r.mEff]];
 }
 
-/**
- * Square root of the sum of squared modal responses.
+/** Square root of the sum of squared modal responses.
  * @customfunction SRSS
  * @param r Modal responses in consistent units, nonempty and finite.
  * @returns Combined response in the units of r.
  */
-export function srss(r: number[][]): number {
+export function srss(r: Range): number {
   return call(() => engine().f64.srss(r.flat()));
 }
 
-/**
- * Correlation coefficient of two modes with common damping.
+/** Correlation coefficient of two modes with common damping.
  * @customfunction CQC_CORRELATION
  * @param beta Frequency ratio, dimensionless, finite and above 0.
  * @param zeta Damping ratio, dimensionless, finite and above 0.
@@ -419,20 +413,18 @@ export function cqcCorrelation(beta: number, zeta: number): number {
   return call(() => engine().f64.cqcCorrelation(beta, zeta));
 }
 
-/**
- * Complete quadratic combination of modal responses.
+/** Complete quadratic combination of modal responses.
  * @customfunction CQC
  * @param zeta Damping ratio, dimensionless, finite and above 0.
  * @param r Modal responses in consistent units, nonempty and finite.
  * @param frequencies Modal circular frequencies in rad/s, positive finite values matching r.
  * @returns Combined response in the units of r.
  */
-export function cqc(zeta: number, r: number[][], frequencies: number[][]): number {
+export function cqc(zeta: number, r: Range, frequencies: Range): number {
   return call(() => engine().f64.cqc(zeta, r.flat().length, r.flat(), frequencies.flat()));
 }
 
-/**
- * Relative displacement history from modal superposition.
+/** Relative displacement history from modal superposition.
  * @customfunction MODAL_TIME_HISTORY
  * @param zeta Damping ratio, dimensionless, finite and 0 or more.
  * @param dt Sample interval in seconds, finite and above 0.
@@ -449,14 +441,15 @@ export function modalTimeHistory(
   dt: number,
   n: number,
   dof: number,
-  omega2: number[][],
-  phi: number[][],
-  gamma: number[][],
-  ag: number[][],
-): number[][] {
+  omega2: Range,
+  phi: Range,
+  gamma: Range,
+  ag: Range,
+): Range {
+  const f = engine().f64;
   return column(
     call(() =>
-      engine().f64.modalTimeHistory(
+      f.modalTimeHistory(
         zeta,
         dt,
         whole(n, "n"),
@@ -470,8 +463,7 @@ export function modalTimeHistory(
   );
 }
 
-/**
- * Modal displacement frequency response to a harmonic force.
+/** Modal displacement frequency response to a harmonic force.
  * @customfunction MODAL_FORCE_FRF
  * @param zeta Damping ratio, dimensionless, finite and 0 or more.
  * @param w Excitation frequency in rad/s, finite and 0 or more; no undamped resonance.
@@ -485,19 +477,17 @@ export function modalForceFrf(
   zeta: number,
   w: number,
   n: number,
-  omega2: number[][],
-  phi: number[][],
-  force: number[][],
-): number[][] {
+  omega2: Range,
+  phi: Range,
+  force: Range,
+): Range {
+  const f = engine().f64;
   return column(
-    call(() =>
-      engine().f64.modalForceFrf(zeta, w, whole(n, "n"), omega2.flat(), phi.flat(), force.flat()),
-    ),
+    call(() => f.modalForceFrf(zeta, w, whole(n, "n"), omega2.flat(), phi.flat(), force.flat())),
   );
 }
 
-/**
- * Modal displacement frequency response per unit ground acceleration.
+/** Modal displacement frequency response per unit ground acceleration.
  * @customfunction MODAL_GROUND_FRF
  * @param zeta Damping ratio, dimensionless, finite and 0 or more.
  * @param w Excitation frequency in rad/s, finite and 0 or more; no undamped resonance.
@@ -511,32 +501,29 @@ export function modalGroundFrf(
   zeta: number,
   w: number,
   n: number,
-  omega2: number[][],
-  phi: number[][],
-  gamma: number[][],
-): number[][] {
+  omega2: Range,
+  phi: Range,
+  gamma: Range,
+): Range {
+  const f = engine().f64;
   return column(
-    call(() =>
-      engine().f64.modalGroundFrf(zeta, w, whole(n, "n"), omega2.flat(), phi.flat(), gamma.flat()),
-    ),
+    call(() => f.modalGroundFrf(zeta, w, whole(n, "n"), omega2.flat(), phi.flat(), gamma.flat())),
   );
 }
 
-/**
- * Unit step response from rest.
+/** Unit step response from rest.
  * @customfunction STEP_RESPONSE
  * @param omega Circular frequency in rad/s, finite and above 0.
  * @param zeta Damping ratio, dimensionless, finite and 0 or more.
  * @param t Time in seconds, finite and 0 or more.
  * @returns One row: u (dimensionless), v (1/s), per unit static deflection.
  */
-export function stepResponse(omega: number, zeta: number, t: number): number[][] {
+export function stepResponse(omega: number, zeta: number, t: number): Range {
   const r = call(() => engine().f64.stepResponse(omega, zeta, t));
   return [[r.u, r.v]];
 }
 
-/**
- * Rectangular pulse response from rest.
+/** Rectangular pulse response from rest.
  * @customfunction RECTANGULAR_PULSE_RESPONSE
  * @param omega Circular frequency in rad/s, finite and above 0.
  * @param zeta Damping ratio, dimensionless, finite and 0 or more.
@@ -549,13 +536,12 @@ export function rectangularPulseResponse(
   zeta: number,
   td: number,
   t: number,
-): number[][] {
+): Range {
   const r = call(() => engine().f64.rectangularPulseResponse(omega, zeta, td, t));
   return [[r.u, r.v]];
 }
 
-/**
- * Ramp to constant load response from rest.
+/** Ramp to constant load response from rest.
  * @customfunction RAMP_STEP_RESPONSE
  * @param omega Circular frequency in rad/s, finite and above 0.
  * @param zeta Damping ratio, dimensionless, finite and 0 or more.
@@ -563,13 +549,12 @@ export function rectangularPulseResponse(
  * @param t Time in seconds, finite and 0 or more.
  * @returns One row: u (dimensionless), v (1/s), per unit static deflection.
  */
-export function rampStepResponse(omega: number, zeta: number, tr: number, t: number): number[][] {
+export function rampStepResponse(omega: number, zeta: number, tr: number, t: number): Range {
   const r = call(() => engine().f64.rampStepResponse(omega, zeta, tr, t));
   return [[r.u, r.v]];
 }
 
-/**
- * Half-sine pulse response from rest.
+/** Half-sine pulse response from rest.
  * @customfunction HALF_SINE_PULSE_RESPONSE
  * @param omega Circular frequency in rad/s, finite and above 0.
  * @param zeta Damping ratio, dimensionless, finite and 0 or more.
@@ -577,18 +562,12 @@ export function rampStepResponse(omega: number, zeta: number, tr: number, t: num
  * @param t Time in seconds, finite and 0 or more.
  * @returns One row: u (dimensionless), v (1/s), per unit static deflection.
  */
-export function halfSinePulseResponse(
-  omega: number,
-  zeta: number,
-  td: number,
-  t: number,
-): number[][] {
+export function halfSinePulseResponse(omega: number, zeta: number, td: number, t: number): Range {
   const r = call(() => engine().f64.halfSinePulseResponse(omega, zeta, td, t));
   return [[r.u, r.v]];
 }
 
-/**
- * Symmetric triangular pulse response from rest.
+/** Symmetric triangular pulse response from rest.
  * @customfunction TRIANGULAR_PULSE_RESPONSE
  * @param omega Circular frequency in rad/s, finite and above 0.
  * @param zeta Damping ratio, dimensionless, finite and 0 or more.
@@ -596,18 +575,12 @@ export function halfSinePulseResponse(
  * @param t Time in seconds, finite and 0 or more.
  * @returns One row: u (dimensionless), v (1/s), per unit static deflection.
  */
-export function triangularPulseResponse(
-  omega: number,
-  zeta: number,
-  td: number,
-  t: number,
-): number[][] {
+export function triangularPulseResponse(omega: number, zeta: number, td: number, t: number): Range {
   const r = call(() => engine().f64.triangularPulseResponse(omega, zeta, td, t));
   return [[r.u, r.v]];
 }
 
-/**
- * Elastic displacement and pseudo response spectrum.
+/** Elastic displacement and pseudo response spectrum.
  * @customfunction RESPONSE_SPECTRUM
  * @param dt Sample interval in seconds, finite and above 0.
  * @param zeta Damping ratio, dimensionless, finite and 0 or more.
@@ -615,21 +588,14 @@ export function triangularPulseResponse(
  * @param ag Ground acceleration in length/s2, nonempty finite range read row by row.
  * @returns A column of SD (length), PSV (length/s), PSA (length/s2) per period.
  */
-export function responseSpectrum(
-  dt: number,
-  zeta: number,
-  periods: number[][],
-  ag: number[][],
-): number[][] {
+export function responseSpectrum(dt: number, zeta: number, periods: Range, ag: Range): Range {
+  const f = engine().f64;
   return column(
-    call(() =>
-      engine().f64.responseSpectrum(dt, zeta, periods.flat().length, periods.flat(), ag.flat()),
-    ),
+    call(() => f.responseSpectrum(dt, zeta, periods.flat().length, periods.flat(), ag.flat())),
   );
 }
 
-/**
- * Relative velocity and total acceleration response spectrum.
+/** Relative velocity and total acceleration response spectrum.
  * @customfunction RESPONSE_SPECTRUM_TOTAL
  * @param dt Sample interval in seconds, finite and above 0.
  * @param zeta Damping ratio, dimensionless, finite and 0 or more.
@@ -637,27 +603,14 @@ export function responseSpectrum(
  * @param ag Ground acceleration in length/s2, nonempty finite range read row by row.
  * @returns A column of SV (length/s), SA (length/s2) per period.
  */
-export function responseSpectrumTotal(
-  dt: number,
-  zeta: number,
-  periods: number[][],
-  ag: number[][],
-): number[][] {
+export function responseSpectrumTotal(dt: number, zeta: number, periods: Range, ag: Range): Range {
+  const f = engine().f64;
   return column(
-    call(() =>
-      engine().f64.responseSpectrumTotal(
-        dt,
-        zeta,
-        periods.flat().length,
-        periods.flat(),
-        ag.flat(),
-      ),
-    ),
+    call(() => f.responseSpectrumTotal(dt, zeta, periods.flat().length, periods.flat(), ag.flat())),
   );
 }
 
-/**
- * Peak displacement divided by yield displacement.
+/** Peak displacement divided by yield displacement.
  * @customfunction DUCTILITY_DEMAND
  * @param omega Circular frequency in rad/s, finite and above 0.
  * @param zeta Damping ratio, dimensionless, finite and 0 or more.
@@ -673,15 +626,14 @@ export function ductilityDemand(
   yieldForce: number,
   hardening: number,
   dt: number,
-  ag: number[][],
+  ag: Range,
 ): number {
   return call(() =>
     engine().f64.ductilityDemand(omega, zeta, yieldForce, hardening, dt, ag.flat()),
   );
 }
 
-/**
- * Yield strength for a target ductility.
+/** Yield strength for a target ductility.
  * @customfunction YIELD_STRENGTH_FOR_DUCTILITY
  * @param omega Circular frequency in rad/s, finite and above 0.
  * @param zeta Damping ratio, dimensionless, finite and 0 or more.
@@ -697,15 +649,14 @@ export function yieldStrengthForDuctility(
   mu: number,
   hardening: number,
   dt: number,
-  ag: number[][],
+  ag: Range,
 ): number {
   return call(() =>
     engine().f64.yieldStrengthForDuctility(omega, zeta, mu, hardening, dt, ag.flat()),
   );
 }
 
-/**
- * Yield strength spectrum for constant ductility.
+/** Yield strength spectrum for constant ductility.
  * @customfunction CONSTANT_DUCTILITY_SPECTRUM
  * @param dt Sample interval in seconds, finite and above 0.
  * @param zeta Damping ratio, dimensionless, finite and 0 or more.
@@ -720,12 +671,13 @@ export function constantDuctilitySpectrum(
   zeta: number,
   mu: number,
   hardening: number,
-  periods: number[][],
-  ag: number[][],
-): number[][] {
+  periods: Range,
+  ag: Range,
+): Range {
+  const f = engine().f64;
   return column(
     call(() =>
-      engine().f64.constantDuctilitySpectrum(
+      f.constantDuctilitySpectrum(
         dt,
         zeta,
         mu,
