@@ -9,3 +9,4 @@ Matrix validation now uses one shared runner for the existing invalid-input case
 The first refactors removed about 100 lines after formatting. More consolidation is needed; I will shorten matrix access and reuse replay conversion helpers next.
 Focused tests exposed two refactor mistakes: a test vector aggregate needed explicit bounds, and a direct matrix index needs parentheses around its row expression. I am correcting both before the gate.
 Shared replay adapters and validation helpers now remove roughly 200 lines. The matrix bounds and row-index defects are fixed; the warnings-as-errors rebuild is running.
+The focused AUnit suite passes in both precisions. The full project gate is running. I am extracting repeated status/pair result types and hypot into the existing core to finish the budget reduction.
