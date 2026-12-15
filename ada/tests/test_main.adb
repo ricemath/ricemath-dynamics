@@ -17,6 +17,7 @@ with Ricemath_Dynamics;
 with Dynamics_Tests;
 with Modal_Tests;
 with Newmark_Tests;
+with Newmark_Support_Tests;
 
 procedure Test_Main is
 
@@ -287,6 +288,8 @@ procedure Test_Main is
       procedure Modal_Long is new Modal_Tests (Long_Float);
       procedure Newmark_Float is new Newmark_Tests (Float);
       procedure Newmark_Long is new Newmark_Tests (Long_Float);
+      procedure Support_Float is new Newmark_Support_Tests (Float);
+      procedure Support_Long is new Newmark_Support_Tests (Long_Float);
    begin
       Run_Float;
       Run_Long;
@@ -294,6 +297,8 @@ procedure Test_Main is
       Modal_Long;
       Newmark_Float;
       Newmark_Long;
+      Support_Float;
+      Support_Long;
    end Test_Dynamics;
 
    package Caller is new AUnit.Test_Caller (Fixture);

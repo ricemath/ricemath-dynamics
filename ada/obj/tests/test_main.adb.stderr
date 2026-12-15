@@ -1,0 +1,27 @@
+test_main.adb:22:11: error: file "ricemath_dynamics-newmark-mdof_support.ads" not found
+test_main.adb:22:11: error: "Test_Main (body)" depends on "Newmark_Support_Tests (body)"
+test_main.adb:22:11: error: "Newmark_Support_Tests (body)" depends on "Ricemath_Dynamics.Newmark.Mdof_Support (spec)"
+newmark_support_tests.adb:9:27: error: missing "with N.Mdof_Support;"
+newmark_support_tests.adb:9:28: error: "Mdof_Support" not declared in "N"
+newmark_support_tests.adb:11:08: error: "Support" is undefined
+newmark_support_tests.adb:15:16: error: "Newmark_Mdof_Work_Len" not declared in "N"
+newmark_support_tests.adb:16:16: error: "Newmark_Mdof_Work_Len" not declared in "N"
+newmark_support_tests.adb:17:16: error: "Newmark_Mdof_Work_Len" not declared in "N"
+newmark_support_tests.adb:19:11: error: "Newmark_Mdof_Work_Len" not declared in "N"
+newmark_support_tests.adb:22:11: error: "Newmark_Mdof_Work_Len" not declared in "N"
+newmark_support_tests.adb:27:11: error: "Vector" is not visible (more references follow)
+newmark_support_tests.adb:27:11: error: non-visible declaration from "E" at ricemath_dynamics-modes.ads:5, instance at modal_tests.adb:18
+newmark_support_tests.adb:27:11: error: non-visible declaration from "D" at ricemath_dynamics-damping.ads:5, instance at modal_tests.adb:16
+newmark_support_tests.adb:27:11: error: non-visible declaration from "Row_Vectors" at a-convec.ads:91, instance at fixture_reader.ads:24
+newmark_support_tests.adb:27:11: error: non-visible declaration from "Field_Vectors" at a-convec.ads:91, instance at fixture_reader.ads:19
+newmark_support_tests.adb:27:18: error: incorrect constraint for this kind of type
+newmark_support_tests.adb:28:18: error: incorrect constraint for this kind of type
+newmark_support_tests.adb:29:30: error: "Factor" is undefined (more references follow)
+newmark_support_tests.adb:32:07: error: "Solve" is undefined
+newmark_support_tests.adb:33:26: error: array type required in indexed component
+newmark_support_tests.adb:33:40: error: array type required in indexed component
+newmark_support_tests.adb:35:26: error: array type required in indexed component
+newmark_support_tests.adb:35:40: error: array type required in indexed component
+newmark_support_tests.adb:40:18: error: incorrect constraint for this kind of type
+newmark_support_tests.adb:48:07: error: array type required in indexed component
+newmark_support_tests.adb:55:21: error: "Input_Check" is undefined (more references follow)
