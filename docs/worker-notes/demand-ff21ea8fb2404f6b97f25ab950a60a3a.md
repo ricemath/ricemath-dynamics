@@ -12,3 +12,4 @@ Focused AUnit suite passed all 11 cases in 1.44 seconds, with f32/f64 replay and
 Final focused suite passed in 1.48 seconds. Source and tests are formatter clean; checked that each added helper stays within 80 lines. I am removing generated build changes from the delivered diff while the gate runs in target/ada.
 Added modal damping matrix symmetry and damping-ratio roundtrips to the generated fixture replay. Focused builds now use target/ada; restored inherited ada/obj artifacts to avoid delivering compiler outputs.
 The full project gate is still running; no gate failure has been reported. Ada focused tests have passed; waiting for all required checks.
+The full project gate is still running; no gate failure has been reported. Ada focused tests have passed; waiting for all required checks.
