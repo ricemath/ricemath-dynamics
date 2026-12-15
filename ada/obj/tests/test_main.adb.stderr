@@ -1,0 +1,3 @@
+test_main.adb:20:06: error: file "ricemath_dynamics-piecewise.ads" not found
+test_main.adb:20:06: error: "Test_Main (body)" depends on "Piecewise_Tests (spec)"
+test_main.adb:20:06: error: "Piecewise_Tests (spec)" depends on "Ricemath_Dynamics.Piecewise (spec)"
