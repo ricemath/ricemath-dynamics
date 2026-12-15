@@ -1,0 +1,9 @@
+Name: ricemath-dynamics
+Version: 0.1.1
+Date: 2026-12-14
+Title: ricemath-dynamics
+Author: Kevin J. Rice
+Maintainer: Kevin J. Rice
+Description: Linear structural dynamics functions of the ricemath-dynamics C library, called through a MEX gateway.
+License: MIT OR Apache-2.0
+Depends: octave (>= 8.0.0)

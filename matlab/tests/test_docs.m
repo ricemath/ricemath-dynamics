@@ -1,0 +1,49 @@
+function test_docs()
+    % TEST_DOCS Octave tests that keep docs/matlab.md equal to matlab/examples/example.m.
+    %
+    %   Copyright (c) 2026 Kevin J. Rice
+    error('test_docs holds test blocks only; run it through run_tests.m');
+end
+
+%!function text = doc_text()
+%!  here = fileparts(mfilename('fullpath'));
+%!  text = fileread(fullfile(fileparts(fileparts(here)), 'docs', 'matlab.md'));
+%!endfunction
+
+%!function block = fenced(text, start, lang)
+%!  rest = text(start:end);
+%!  tok = regexp(rest, ['```' lang '\n(.*?)```'], 'tokens', 'once');
+%!  assert(~isempty(tok), 'no %s block in docs/matlab.md', lang);
+%!  block = tok{1};
+%!endfunction
+
+%!test
+%! here = fileparts(mfilename('fullpath'));
+%! root = fileparts(here);
+%! text = doc_text();
+%! script = fileread(fullfile(root, 'examples', 'example.m'));
+%! assert(strcmp(fenced(text, 1, 'matlab'), script), 'matlab block differs from example.m');
+
+%!test
+%! here = fileparts(mfilename('fullpath'));
+%! root = fileparts(here);
+%! text = doc_text();
+%! marker = '<!-- expected output of matlab/examples/example.m -->';
+%! at = strfind(text, marker);
+%! assert(numel(at) == 1, 'marker missing or repeated');
+%! want = strsplit(fenced(text, at, 'text'), "\n");
+%! addpath(fullfile(root, 'examples'));
+%! got = strsplit(evalc('example'), "\n");
+%! assert(numel(got), numel(want), 'output line count differs');
+%! for k = 1:numel(want)
+%!   assert(got{k}, want{k}, sprintf('line %d of the output differs from the document', k));
+%! end
+
+%!test
+%! here = fileparts(mfilename('fullpath'));
+%! text = doc_text();
+%! names = strsplit(strtrim(evalc('system(''python3 -I tools/matlab/gen_mex.py --list'')')), "\n");
+%! assert(numel(names) > 1);
+%! for k = 1:numel(names)
+%!   assert(~isempty(strfind(text, ['`' strtrim(names{k}) '`'])), 'undocumented: %s', names{k});
+%! end
