@@ -139,11 +139,15 @@ procedure Doc_Tests is
       Count  : Natural := 0;
    begin
       Ada.Directories.Start_Search
-        (Search, "src", "*.ads", [Ada.Directories.Ordinary_File => True, others => False]);
+        (Search, "src", "*.ads", (Ada.Directories.Ordinary_File => True, others => False));
       while Ada.Directories.More_Entries (Search) loop
          Ada.Directories.Get_Next_Entry (Search, Item);
          for L of Read_Lines (Ada.Directories.Full_Name (Item)) loop
-            for Kind of [String'("function "), "procedure "] loop
+            for Idx in 1 .. 2 loop
+               declare
+                  Kind : constant String :=
+                    (if Idx = 1 then "function " else "procedure ");
+               begin
                if L'Length > 3 + Kind'Length
                  and then L (L'First .. L'First + 2) = "   "
                  and then L (L'First + 3 .. L'First + 2 + Kind'Length) = Kind
@@ -166,6 +170,7 @@ procedure Doc_Tests is
                         & Rest (Rest'First .. Stop - 1));
                   end;
                end if;
+               end;
             end loop;
          end loop;
       end loop;
