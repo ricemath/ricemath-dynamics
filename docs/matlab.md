@@ -49,9 +49,10 @@ Every function is `ricemath.dynamics.<name>`. Elementwise functions accept real 
 arrays of equal shape and broadcast scalars. Buffer functions accept flat row or column vectors;
 matrices use C row-major order and counts are inferred except for explicit `n` and `dof`.
 Here h is the sample count, q is the period count, and n is the matrix order. Buffer results are
-column vectors in C order; work buffers are allocated internally and omitted from results. A single input calls the single export of the C library and gives a single result;
-otherwise the double export is used. The C exports in the table use the suffix `_f32` for single. Every number comes from the C library. With one output a C
-status throws the identifier `ricemath:dynamics:<kind name>`. With two outputs,
+column vectors in C order; work buffers are allocated internally and omitted from results.
+A single input calls the single export of the C library and gives a single result; otherwise
+the double export is used. The C exports in the table use the suffix `_f32` for single.
+Every number comes from the C library. With one output a C status throws the identifier `ricemath:dynamics:<kind name>`. With two outputs,
 `[result, err] = ...` never throws for a C status: `result` is `[]` and `err` is a struct with the
 fields `status`, `kind_name`, `message` and the set fields of the detail. On success `err` is `[]`.
 
