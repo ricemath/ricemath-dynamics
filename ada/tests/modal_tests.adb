@@ -232,6 +232,26 @@ procedure Modal_Tests is
       end if;
       Assert
         (Out_V (Out_V'Last) = 0.0 and Work (Work'Last) = 0.0, "matrix tails");
+      if Name = "modal_damping_matrix" then
+         declare
+            Ratios : Damp.Vector (1 .. N);
+         begin
+            S :=
+              Damp.Modal_Damping_Ratios
+                (Out_V, A (4) (1 .. Len (4)), A (5) (1 .. Len (5)), N, Ratios);
+            Assert (S.Ok, "matrix ratio roundtrip");
+            for J in 1 .. N loop
+               Assert
+                 (abs (Ratios (J) - A (6) (J)) < 64.0 * Epsilon,
+                  "modal damping");
+               for I in 1 .. N loop
+                  Assert
+                    (Out_V ((I - 1) * N + J) = Out_V ((J - 1) * N + I),
+                     "symmetric damping matrix");
+               end loop;
+            end loop;
+         end;
+      end if;
       return Make (Values (Out_V));
    end Matrix_Evaluate;
 
