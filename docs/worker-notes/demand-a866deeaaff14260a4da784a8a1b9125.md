@@ -12,3 +12,4 @@ Added failing support tests first; implementing Rust-order MDOF checks, factor/s
 First AUnit execution passed; rebuilding in the gate output directory to ensure the newly added generic tests are linked. Formatting checks follow.
 New support build exposed a GNAT argument-order warning for transposed access; fixed it with named arguments. Earlier AUnit output was the baseline binary, so rerunning from target/ada after compilation.
 Gate started. Focused builds now use target/ada; restored pre-existing tracked Ada build outputs to their original content. Checking only intended source/test changes remain.
+Rebuilt AUnit suite passed in target/ada: 11 tests, zero failures, Float and Long_Float support tests included. Gate continues through Rust and language bindings.
