@@ -71,6 +71,11 @@ procedure Modal_Tests is
          Name);
    end Named;
 
+   procedure Named (S : E.Status; Name : String) is
+   begin
+      Assert (not S.Ok, Name);
+      Named (S.Failure, Name);
+   end Named;
    --  Given solved modes, when projected, then M and K are diagonal.
    procedure Identities (K, M, Om, Phi : E.Vector; N : Natural) is
       Mass, Stiffness, Term, Diagonal : Real;
@@ -202,9 +207,7 @@ procedure Modal_Tests is
             S := D.Modal_Damping_Ratios (Out_V, V (4), V (5), N, Ratios);
             Assert (S.Ok, "matrix ratio roundtrip");
             for J in 1 .. N loop
-               Assert
-                 (abs (Ratios (J) - A (6) (J)) < 64.0 * Epsilon,
-                  "modal damping");
+               Close (Ratios (J), A (6) (J), "modal damping");
                for I in 1 .. N loop
                   Assert
                     (Out_V ((I - 1) * N + J) = Out_V ((J - 1) * N + I),
@@ -507,11 +510,9 @@ procedure Modal_Tests is
       S    : constant E.Status := E.Modes (K, M, 3, Om, Phi, Work);
    begin
       Assert (S.Ok and then E.Modes_Work_Len (3) = 27, "work length");
-      Assert
-        (abs (Om (1) - 2.0) < 64.0 * Epsilon
-         and abs (Om (2) - 2.0) < 64.0 * Epsilon
-         and abs (Om (3) - 6.0) < 64.0 * Epsilon,
-         "equal values");
+      Close (Om (1), 2.0, "first equal value");
+      Close (Om (2), 2.0, "second equal value");
+      Close (Om (3), 6.0, "last value");
       Assert
         (Phi (2) > 0.0 and Phi (6) > 0.0 and Phi (7) > 0.0, "stable order");
       Identities (K, M, Om, Phi, 3);
@@ -525,30 +526,16 @@ procedure Modal_Tests is
       Phi   : E.Vector (1 .. 2) := [0.0, 19.0];
       Work  : E.Vector (1 .. 12) := [others => 0.0];
       S     : E.Status;
-      procedure Check (Expected : String) is
-      begin
-         Assert (not S.Ok, Expected);
-         Named (S.Failure, Expected);
-      end Check;
    begin
-      S := E.Modes (Empty, Empty, 0, Om, Phi, Work);
-      Check ("n");
-      S := E.Modes (Empty, Empty, Natural'Last, Om, Phi, Work);
-      Check ("n");
-      S := E.Modes (Empty, Empty, 1, Om, Phi, Work);
-      Check ("k");
-      S := E.Modes ([NaN], Empty, 1, Om, Phi, Work);
-      Check ("k");
-      S := E.Modes (Unit, Empty, 1, Om, Phi, Work);
-      Check ("m");
-      S := E.Modes (Unit, [Inf], 1, Om, Phi, Work);
-      Check ("m");
-      S := E.Modes (Unit, Unit, 1, Om (1 .. 0), Phi, Work);
-      Check ("omega2");
-      S := E.Modes (Unit, Unit, 1, Om, Phi (1 .. 0), Work);
-      Check ("phi");
-      S := E.Modes (Unit, Unit, 1, Om, Phi, Work (1 .. 2));
-      Check ("work");
+      Named (E.Modes (Empty, Empty, 0, Om, Phi, Work), "n");
+      Named (E.Modes (Empty, Empty, Natural'Last, Om, Phi, Work), "n");
+      Named (E.Modes (Empty, Empty, 1, Om, Phi, Work), "k");
+      Named (E.Modes ([NaN], Empty, 1, Om, Phi, Work), "k");
+      Named (E.Modes (Unit, Empty, 1, Om, Phi, Work), "m");
+      Named (E.Modes (Unit, [Inf], 1, Om, Phi, Work), "m");
+      Named (E.Modes (Unit, Unit, 1, Om (1 .. 0), Phi, Work), "omega2");
+      Named (E.Modes (Unit, Unit, 1, Om, Phi (1 .. 0), Work), "phi");
+      Named (E.Modes (Unit, Unit, 1, Om, Phi, Work (1 .. 2)), "work");
       S := E.Modes ([8.0], [2.0], 1, Om, Phi, Work);
       Assert
         (S.Ok and then abs (Om (1) - 4.0) < 64.0 * Epsilon, "scalar mode");
@@ -562,21 +549,23 @@ procedure Modal_Tests is
          O : E.Vector (1 .. 2);
          P : E.Vector (1 .. 4);
       begin
-         S :=
-           E.Modes
-             ([1.0, 0.0, 0.0, 1.0], [-1.0, 0.0, 0.0, 1.0], 2, O, P, Work);
-         Assert
-           (not S.Ok
-            and then S.Failure.Kind = Not_Positive_Definite
-            and then S.Failure.Column = 0,
-            "first pivot");
-         S :=
-           E.Modes ([1.0, 0.0, 0.0, 1.0], [1.0, 2.0, 2.0, 1.0], 2, O, P, Work);
-         Assert
-           (not S.Ok
-            and then S.Failure.Kind = Not_Positive_Definite
-            and then S.Failure.Column = 1,
-            "second pivot");
+         for Pivot in 0 .. 1 loop
+            S :=
+              E.Modes
+                ([1.0, 0.0, 0.0, 1.0],
+                 (if Pivot = 0
+                  then [-1.0, 0.0, 0.0, 1.0]
+                  else [1.0, 2.0, 2.0, 1.0]),
+                 2,
+                 O,
+                 P,
+                 Work);
+            Assert
+              (not S.Ok
+               and then S.Failure.Kind = Not_Positive_Definite
+               and then S.Failure.Column = Pivot,
+               "pivot");
+         end loop;
       end;
    end Modes_Errors;
 

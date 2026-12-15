@@ -183,7 +183,7 @@ is
             for R in 0 .. N - 1 loop
                T := Cell (Phi, N, I, R);
                Phi (Phi'First + I * N + R) := Cell (Phi, N, I - 1, R);
-               Phi (Phi'First + I - 1 * N + R) := T;
+               Phi (Phi'First + (I - 1) * N + R) := T;
             end loop;
             I := I - 1;
          end loop;
