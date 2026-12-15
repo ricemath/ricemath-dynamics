@@ -11,9 +11,9 @@ static const char *const doc_ids[] = {
 static void doc_cell(char *line, const XLOPER12 *value) {
     const XLOPER12 *cell = value;
     if (value != NULL && value->xltype == xltypeMulti && value->val.array.lparray != NULL) { cell = value->val.array.lparray; }
-    if (cell == NULL) { (void)snprintf(line, DOC_WIDTH, "no result"); return; }
-    if (cell->xltype == xltypeNum) { (void)snprintf(line, DOC_WIDTH, "%.12g", cell->val.num); return; }
-    (void)snprintf(line, DOC_WIDTH, "%s", cell->xltype == xltypeErr && cell->val.err == xlerrNum ? "#NUM!" : "#VALUE!");
+    if (cell == NULL) { (void)snprintf(line, 32, "no result"); return; }
+    if (cell->xltype == xltypeNum) { (void)snprintf(line, 32, "%.12g", cell->val.num); return; }
+    (void)snprintf(line, 32, "%s", cell->xltype == xltypeErr && cell->val.err == xlerrNum ? "#NUM!" : "#VALUE!");
 }
 static void doc_example(HMODULE module, char lines[DOC_LINES][DOC_WIDTH]) {
     union { FARPROC address; XLOPER12 *(WINAPI *call)(double, double, double); } ratio = {.address = GetProcAddress(module, "xll_rayleigh_ratio")};
@@ -21,7 +21,7 @@ static void doc_example(HMODULE module, char lines[DOC_LINES][DOC_WIDTH]) {
     union { FARPROC address; XLOPER12 *(WINAPI *call)(double, double, double); } step = {.address = GetProcAddress(module, "xll_step_response")};
     for (size_t i = 0; i < DOC_LINES; ++i) { lines[i][0] = 0; }
     if (ratio.call == NULL || peak.call == NULL || step.call == NULL) { return; }
-    char value[DOC_WIDTH];
+    char value[32];
     doc_cell(value, ratio.call(0.1, 0.02, 3)); (void)snprintf(lines[0], DOC_WIDTH, "=DYNAMICS.RAYLEIGH_RATIO(0.1, 0.02, 3) -> %s", value);
     doc_cell(value, peak.call(0.05, 0.5)); (void)snprintf(lines[1], DOC_WIDTH, "=DYNAMICS.HARMONIC_RESPONSE(0.05, 0.5) -> %s", value);
     doc_cell(value, step.call(2, 0.05, 1)); (void)snprintf(lines[2], DOC_WIDTH, "=DYNAMICS.STEP_RESPONSE(2, 0.05, 1) -> %s", value);
@@ -57,7 +57,7 @@ static int docs_check(HMODULE module) {
         size_t n = end == NULL ? strlen(cursor) : (size_t)(end - cursor);
         if (n > 0 && cursor[n - 1] == '\r') { --n; }
         if (expected[i][0] == 0 || strlen(expected[i]) != n || strncmp(expected[i], cursor, n) != 0) {
-            (void)printf("docs: line %zu differs\n  document: %.*s\n  xll:      %s\n", i + 1, (int)n, cursor, expected[i]); bad = 1; break;
+            (void)printf("docs: line %u differs\n  document: %.*s\n  xll:      %s\n", (unsigned)(i + 1), (int)n, cursor, expected[i]); bad = 1; break;
         }
         cursor = end == NULL ? cursor + n : end + 1;
     }
