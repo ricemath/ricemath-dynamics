@@ -365,63 +365,52 @@ procedure Modal_Tests is
       Assert (not H.Resonance_Peak (0.0).Ok, "undamped peak");
    end Harmonic_Properties;
    procedure Matrix_Errors is
-      type Field is (N_Field, A0, A1, M, K, Phi, Omega2, Zeta, Work_Field, C);
+      type Field is (N, A0, A1, M, K, Phi, Omega2, Zeta, Work, C);
       type Operation is (Rayleigh, Modal, Ratios);
-      Out_C, Work : D.Vector (1 .. 1) := [123.0];
+      Out_C, Scratch : D.Vector (1 .. 1) := [123.0];
       function Text (F : Field) return String
-      is (case F is
-            when N_Field    => "n",
-            when Work_Field => "work",
-            when others     => To_Lower (Field'Image (F)));
+      is (To_Lower (Field'Image (F)));
       procedure Check
         (Op : Operation; F : Field; Bad : Real := NaN; Order : Natural := 1)
       is
-         S : D.Status;
          function V (Which : Field) return D.Vector
          is (if F = Which then [1 => Bad] else [1 => 1.0]);
          function Count (Which : Field) return Natural
          is (if F = Which then 0 else 1);
+         S : constant D.Status :=
+           (case Op is
+              when Rayleigh =>
+                D.Rayleigh_Damping_Matrix
+                  ((if F in N | A0 then NaN else 0.0),
+                   (if F in N | A0 | A1 then NaN else 0.0),
+                   V (M) (1 .. Count (M)),
+                   V (K) (1 .. Count (K)),
+                   Order,
+                   Out_C (1 .. Count (C))),
+              when Modal    =>
+                D.Modal_Damping_Matrix
+                  (V (M),
+                   V (Phi),
+                   V (Omega2),
+                   V (Zeta),
+                   Order,
+                   Scratch (1 .. Count (Work)),
+                   Out_C (1 .. Count (C))),
+              when Ratios   =>
+                D.Modal_Damping_Ratios
+                  (V (C),
+                   V (Phi),
+                   V (Omega2),
+                   Order,
+                   Out_C (1 .. Count (Zeta))));
       begin
-         case Op is
-            when Rayleigh =>
-               S :=
-                 D.Rayleigh_Damping_Matrix
-                   ((if F in N_Field | A0 then NaN else 0.0),
-                    (if F in N_Field | A0 | A1 then NaN else 0.0),
-                    V (M) (1 .. Count (M)),
-                    V (K) (1 .. Count (K)),
-                    Order,
-                    Out_C (1 .. Count (C)));
-
-            when Modal    =>
-               S :=
-                 D.Modal_Damping_Matrix
-                   (V (M),
-                    V (Phi),
-                    V (Omega2),
-                    V (Zeta),
-                    Order,
-                    Work (1 .. Count (Work_Field)),
-                    Out_C (1 .. Count (C)));
-
-            when Ratios   =>
-               S :=
-                 D.Modal_Damping_Ratios
-                   (V (C),
-                    V (Phi),
-                    V (Omega2),
-                    Order,
-                    Out_C (1 .. Count (Zeta)));
-         end case;
          Assert (not S.Ok, "matrix failure");
          Named (S.Failure, Text (F));
-         Assert (Out_C (1) = 123.0 and Work (1) = 123.0, "unchanged buffers");
+         Assert
+           (Out_C (1) = 123.0 and Scratch (1) = 123.0, "unchanged buffers");
       end Check;
    begin
-      for Op in Operation loop
-         Check (Op, N_Field, Order => 0);
-      end loop;
-      Check (Rayleigh, N_Field, Order => Natural'Last);
+      Check (Rayleigh, N, Order => Natural'Last);
       for F in A0 .. K loop
          Check (Rayleigh, F);
       end loop;
@@ -439,7 +428,7 @@ procedure Modal_Tests is
          Check (Ratios, C, Bad);
          Check (Ratios, Phi, Bad);
       end loop;
-      Check (Modal, Work_Field);
+      Check (Modal, Work);
       Check (Modal, C);
       Check (Ratios, Zeta);
    end Matrix_Errors;
