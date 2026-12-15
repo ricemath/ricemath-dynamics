@@ -68,7 +68,7 @@ static void integer_checks(HMODULE module) {
     const double above[] = {9007199254740994.0}; const double edge[] = {9007199254740992.0}; double scratch = 0;
     check(oversized_integer(11,above,1)); check(oversized_integer(15,above,1));
     check(!oversized_integer(4,above,1)); check(!oversized_integer(11,edge,1)); check(!oversized_integer(11,above,0));
-    char none[] = "-"; char malformed[] = "0123";
+    const char none[] = "-"; const char malformed[] = "0123";
     check(decode(none,&scratch,1) == 0); check(decode(malformed,&scratch,1) == SIZE_MAX);
     union { FARPROC address; XLOPER12 *(WINAPI *call)(double); } entry = {.address = GetProcAddress(module,"xll_modes_work_len")};
     check(entry.call != NULL);
@@ -85,7 +85,7 @@ static void range_checks(HMODULE module) {
     for (size_t i = 0; i < 4; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = input[i]; }
     XLOPER12 range = {.val.array = {cells,2,2}, .xltype = xltypeMulti};
     check(rm_dynamics_srss(input,4,&expected,NULL) == 0); equal(entry.call(&range),&expected,1,1,1);
-    cells[1].xltype = xltypeStr; invalid(entry.call(&range)); cells[1].xltype = xltypeNum;
+    cells[1].xltype = xltypeStr; invalid(entry.call(&range));
     range.val.array.rows = INT32_MAX; range.val.array.columns = INT32_MAX; invalid(entry.call(&range));
     coerce_fails = 1; const XLOPER12 *refused = entry.call(&range);
     check(refused != NULL && refused->xltype == xltypeErr && refused->val.err == xlerrValue); coerce_fails = 0;
