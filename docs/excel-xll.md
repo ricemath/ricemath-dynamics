@@ -12,7 +12,7 @@ The XLL is for 64-bit Excel for Windows only. It is not signed and it is not pub
 
 ## Functions
 
-Each function returns a number, or a column or row block of numbers. A range argument is read row by row. Units must be consistent (for example kg, m, s, N).
+Each function returns a number, or a column or row block of numbers. A range argument is read row by row. Units must be consistent (for example kg, m, s, N). Matrix inputs have n*n values in row order; mode j has component i at phi[j*n+i]. Mass-normalized phi has units mass^-1/2 and its participation factor gamma has units mass^1/2. Scalars such as n, cycles, dof and periods_len are counts or indices, with no physical units.
 
 | Excel name | Arguments | Units | C function |
 |---|---|---|---|
@@ -29,31 +29,33 @@ Each function returns a number, or a column or row block of numbers. A range arg
 | `DYNAMICS.RESONANCE_PEAK` | `zeta` | zeta: damping ratio; r or beta: frequency ratio; phase in radians; amplification dimensionless. | `rm_dynamics_resonance_peak` |
 | `DYNAMICS.MODES_WORK_LEN` | `n` | n: nonnegative integer order; returns workspace count in double elements. | `rm_dynamics_modes_work_len` |
 | `DYNAMICS.MODES` | `n,k,m` | n: integer order; k: mass/time^2; m: mass; returns squared frequencies rad^2/time^2 then mass-normalized modes. | `rm_dynamics_modes` |
-| `DYNAMICS.NEWMARK` | `omega,zeta,gamma,beta,dt,u0,v0,p` | Consistent mass, length, time units: omega,w rad/time; w2 rad^2/time^2; zeta,hardening,mu ratios; dt time; loads force/mass. | `rm_dynamics_newmark` |
-| `DYNAMICS.NEWMARK_BILINEAR` | `omega,zeta,yield_force,hardening,dt,p` | Consistent mass, length, time units: omega,w rad/time; w2 rad^2/time^2; zeta,hardening,mu ratios; dt time; loads force/mass. | `rm_dynamics_newmark_bilinear` |
+| `DYNAMICS.NEWMARK` | `omega,zeta,gamma,beta,dt,u0,v0,p` | omega rad/time; zeta, gamma, beta dimensionless; dt time; u0 length; v0 length/time; p force/mass. | `rm_dynamics_newmark` |
+| `DYNAMICS.NEWMARK_BILINEAR` | `omega,zeta,yield_force,hardening,dt,p` | omega rad/time; zeta and hardening dimensionless; yield_force and p force/mass; dt time. Starts from rest. | `rm_dynamics_newmark_bilinear` |
 | `DYNAMICS.NEWMARK_MDOF_WORK_LEN` | `n` | n: nonnegative integer order; returns workspace count in double elements. | `rm_dynamics_newmark_mdof_work_len` |
-| `DYNAMICS.NEWMARK_MDOF` | `n,dt,m,c,k,u0,v0,p` | Consistent mass, length, time units: omega,w rad/time; w2 rad^2/time^2; zeta,hardening,mu ratios; dt time; loads force/mass. | `rm_dynamics_newmark_mdof` |
-| `DYNAMICS.PIECEWISE_EXACT` | `omega,zeta,dt,u0,v0,p` | Consistent mass, length, time units: omega,w rad/time; w2 rad^2/time^2; zeta,hardening,mu ratios; dt time; loads force/mass. | `rm_dynamics_piecewise_exact` |
-| `DYNAMICS.PIECEWISE_PEAK` | `omega,zeta,dt,p` | Consistent mass, length, time units: omega,w rad/time; w2 rad^2/time^2; zeta,hardening,mu ratios; dt time; loads force/mass. | `rm_dynamics_piecewise_peak` |
-| `DYNAMICS.ENERGY_HISTORY` | `omega,zeta,dt,ag` | Consistent mass, length, time units: omega,w rad/time; w2 rad^2/time^2; zeta,hardening,mu ratios; dt time; loads force/mass. | `rm_dynamics_energy_history` |
-| `DYNAMICS.INPUT_ENERGY_SPECTRUM` | `dt,zeta,periods_len,periods,ag` | Consistent mass, length, time units: omega,w rad/time; w2 rad^2/time^2; zeta,hardening,mu ratios; dt time; loads force/mass. | `rm_dynamics_input_energy_spectrum` |
-| `DYNAMICS.PARTICIPATION` | `n,m,phi,iota` | Consistent mass, length, time units: omega,w rad/time; w2 rad^2/time^2; zeta,hardening,mu ratios; dt time; loads force/mass. | `rm_dynamics_participation` |
+| `DYNAMICS.NEWMARK_MDOF` | `n,dt,m,c,k,u0,v0,p` | n integer order; dt time; m mass, c mass/time, k mass/time^2; u0 length; v0 length/time; p force (sample-major). | `rm_dynamics_newmark_mdof` |
+| `DYNAMICS.PIECEWISE_EXACT` | `omega,zeta,dt,u0,v0,p` | omega rad/time; zeta dimensionless; dt time; u0 length; v0 length/time; p force/mass. | `rm_dynamics_piecewise_exact` |
+| `DYNAMICS.PIECEWISE_PEAK` | `omega,zeta,dt,p` | omega rad/time; zeta dimensionless; dt time; p force/mass; returns peak displacement in length units. | `rm_dynamics_piecewise_peak` |
+| `DYNAMICS.ENERGY_HISTORY` | `omega,zeta,dt,ag` | omega rad/time; zeta dimensionless; dt time; ag length/time^2; returns energies per mass in length^2/time^2. | `rm_dynamics_energy_history` |
+| `DYNAMICS.INPUT_ENERGY_SPECTRUM` | `dt,zeta,periods_len,periods,ag` | dt and periods time; zeta dimensionless; periods_len integer count; ag length/time^2; returns energy/mass and equivalent velocity. | `rm_dynamics_input_energy_spectrum` |
+| `DYNAMICS.PARTICIPATION` | `n,m,phi,iota` | n integer order; m mass; phi one mode; iota dimensionless influence vector; returns participation factor and effective mass. | `rm_dynamics_participation` |
 | `DYNAMICS.SRSS` | `r` | r: modal responses in consistent units; returns combined response in the same units. | `rm_dynamics_srss` |
 | `DYNAMICS.CQC_CORRELATION` | `beta,zeta` | zeta: damping ratio; r or beta: frequency ratio; phase in radians; amplification dimensionless. | `rm_dynamics_cqc_correlation` |
-| `DYNAMICS.CQC` | `zeta,n,r,omega` | Consistent mass, length, time units: omega,w rad/time; w2 rad^2/time^2; zeta,hardening,mu ratios; dt time; loads force/mass. | `rm_dynamics_cqc` |
-| `DYNAMICS.MODAL_TIME_HISTORY` | `zeta,dt,n,dof,omega2,phi,gamma,ag` | Consistent mass, length, time units: omega,w rad/time; w2 rad^2/time^2; zeta,hardening,mu ratios; dt time; loads force/mass. | `rm_dynamics_modal_time_history` |
-| `DYNAMICS.MODAL_FORCE_FRF` | `zeta,w,n,omega2,phi,force` | Consistent mass, length, time units: omega,w rad/time; w2 rad^2/time^2; zeta,hardening,mu ratios; dt time; loads force/mass. | `rm_dynamics_modal_force_frf` |
-| `DYNAMICS.MODAL_GROUND_FRF` | `zeta,w,n,omega2,phi,gamma` | Consistent mass, length, time units: omega,w rad/time; w2 rad^2/time^2; zeta,hardening,mu ratios; dt time; loads force/mass. | `rm_dynamics_modal_ground_frf` |
+| `DYNAMICS.CQC` | `zeta,n,r,omega` | zeta dimensionless; n integer count; r consistent modal response units; omega rad/time; returns response in the units of r. | `rm_dynamics_cqc` |
+| `DYNAMICS.MODAL_TIME_HISTORY` | `zeta,dt,n,dof,omega2,phi,gamma,ag` | zeta dimensionless; dt time; n integer order; dof zero-based integer; omega2 rad^2/time^2; phi mass-normalized modes; gamma participation factors; ag length/time^2; returns displacement. | `rm_dynamics_modal_time_history` |
+| `DYNAMICS.MODAL_FORCE_FRF` | `zeta,w,n,omega2,phi,force` | zeta dimensionless; w rad/time; n integer order; omega2 rad^2/time^2; phi mass-normalized modes; force force units; returns complex displacement in length units. | `rm_dynamics_modal_force_frf` |
+| `DYNAMICS.MODAL_GROUND_FRF` | `zeta,w,n,omega2,phi,gamma` | zeta dimensionless; w rad/time; n integer order; omega2 rad^2/time^2; phi mass-normalized modes; gamma participation factors; returns complex displacement per ground acceleration (time^2). | `rm_dynamics_modal_ground_frf` |
 | `DYNAMICS.STEP_RESPONSE` | `omega,zeta,t` | omega: rad/time; zeta: damping ratio; td,tr,t: time; returns normalized displacement and velocity. | `rm_dynamics_step_response` |
 | `DYNAMICS.RECTANGULAR_PULSE_RESPONSE` | `omega,zeta,td,t` | omega: rad/time; zeta: damping ratio; td,tr,t: time; returns normalized displacement and velocity. | `rm_dynamics_rectangular_pulse_response` |
 | `DYNAMICS.RAMP_STEP_RESPONSE` | `omega,zeta,tr,t` | omega: rad/time; zeta: damping ratio; td,tr,t: time; returns normalized displacement and velocity. | `rm_dynamics_ramp_step_response` |
 | `DYNAMICS.HALF_SINE_PULSE_RESPONSE` | `omega,zeta,td,t` | omega: rad/time; zeta: damping ratio; td,tr,t: time; returns normalized displacement and velocity. | `rm_dynamics_half_sine_pulse_response` |
 | `DYNAMICS.TRIANGULAR_PULSE_RESPONSE` | `omega,zeta,td,t` | omega: rad/time; zeta: damping ratio; td,tr,t: time; returns normalized displacement and velocity. | `rm_dynamics_triangular_pulse_response` |
-| `DYNAMICS.RESPONSE_SPECTRUM` | `dt,zeta,periods_len,periods,ag` | Consistent mass, length, time units: omega,w rad/time; w2 rad^2/time^2; zeta,hardening,mu ratios; dt time; loads force/mass. | `rm_dynamics_response_spectrum` |
-| `DYNAMICS.RESPONSE_SPECTRUM_TOTAL` | `dt,zeta,periods_len,periods,ag` | Consistent mass, length, time units: omega,w rad/time; w2 rad^2/time^2; zeta,hardening,mu ratios; dt time; loads force/mass. | `rm_dynamics_response_spectrum_total` |
-| `DYNAMICS.DUCTILITY_DEMAND` | `omega,zeta,yield_force,hardening,dt,ag` | Consistent mass, length, time units: omega,w rad/time; w2 rad^2/time^2; zeta,hardening,mu ratios; dt time; loads force/mass. | `rm_dynamics_ductility_demand` |
-| `DYNAMICS.YIELD_STRENGTH_FOR_DUCTILITY` | `omega,zeta,mu,hardening,dt,ag` | Consistent mass, length, time units: omega,w rad/time; w2 rad^2/time^2; zeta,hardening,mu ratios; dt time; loads force/mass. | `rm_dynamics_yield_strength_for_ductility` |
-| `DYNAMICS.CONSTANT_DUCTILITY_SPECTRUM` | `dt,zeta,mu,hardening,periods_len,periods,ag` | Consistent mass, length, time units: omega,w rad/time; w2 rad^2/time^2; zeta,hardening,mu ratios; dt time; loads force/mass. | `rm_dynamics_constant_ductility_spectrum` |
+| `DYNAMICS.RESPONSE_SPECTRUM` | `dt,zeta,periods_len,periods,ag` | dt and periods time; zeta dimensionless; periods_len integer count; ag length/time^2; returns SD length, PSV length/time, PSA length/time^2. | `rm_dynamics_response_spectrum` |
+| `DYNAMICS.RESPONSE_SPECTRUM_TOTAL` | `dt,zeta,periods_len,periods,ag` | dt and periods time; zeta dimensionless; periods_len integer count; ag length/time^2; returns relative velocity and total acceleration peaks. | `rm_dynamics_response_spectrum_total` |
+| `DYNAMICS.DUCTILITY_DEMAND` | `omega,zeta,yield_force,hardening,dt,ag` | omega rad/time; zeta and hardening dimensionless; yield_force force/mass; dt time; ag length/time^2; returns dimensionless ductility. | `rm_dynamics_ductility_demand` |
+| `DYNAMICS.YIELD_STRENGTH_FOR_DUCTILITY` | `omega,zeta,mu,hardening,dt,ag` | omega rad/time; zeta, mu and hardening dimensionless; dt time; ag length/time^2; returns yield force per mass. | `rm_dynamics_yield_strength_for_ductility` |
+| `DYNAMICS.CONSTANT_DUCTILITY_SPECTRUM` | `dt,zeta,mu,hardening,periods_len,periods,ag` | dt and periods time; zeta, mu and hardening dimensionless; periods_len integer count; ag length/time^2; returns yield force/mass, yield displacement and strength reduction ratio. | `rm_dynamics_constant_ductility_spectrum` |
+
+Outputs spill as a row, except CENTRAL, which spills as a column. Histories flatten each sample in time order: [u,v,a], or [u,v,a,fs] for NEWMARK_BILINEAR. NEWMARK_MDOF uses [u,v,a] for each DOF within each sample. MODES returns omega2 followed by phi in mode order; complex results use [real,imaginary] per DOF. The C API document describes the other output layouts.
 
 Enum numbers used by the XLL: the result types are `xltypeNum` 1, `xltypeStr` 2, `xltypeBool` 4, `xltypeErr` 16, `xltypeMulti` 64 and `xltypeInt` 2048. The error codes are `xlerrValue` 15 and `xlerrNum` 36. An integer argument must be a whole number; a value above 2^53 gives `#NUM!`.
 
