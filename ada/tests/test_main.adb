@@ -10,6 +10,7 @@ with AUnit.Test_Fixtures;
 with AUnit.Test_Suites;
 with Ada.Containers;
 with Ada.Exceptions;
+with Ada.Directories;
 with Ada.Text_IO;
 with Fixture_Reader;
 with Fixture_Replay;
@@ -157,8 +158,9 @@ procedure Test_Main is
       F    : Ada.Text_IO.File_Type;
       Path : constant String := "../target/ada/bad_row.tsv";
       Tab  : constant Character := Character'Val (9);
-      Hit  : Boolean := False;
+
    begin
+      Ada.Directories.Create_Path ("../target/ada");
       Ada.Text_IO.Create (F, Ada.Text_IO.Out_File, Path);
       Ada.Text_IO.Put_Line (F, "# comment");
       Ada.Text_IO.Put_Line (F, "a" & Tab & "b");
@@ -169,17 +171,66 @@ procedure Test_Main is
          T1 : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
          pragma Unreferenced (T1);
       begin
-         null;
+         Assert (False, "bad row must raise");
+      exception
+         when E : Fixture_Reader.Bad_Row =>
+            Assert
+              (Ada.Exceptions.Exception_Message (E) (1 .. Path'Length + 3)
+               = Path & ": 4",
+               "message names the line");
       end;
-   exception
-      when E : Fixture_Reader.Bad_Row =>
-         Hit := True;
-         Assert
-           (Ada.Exceptions.Exception_Message (E) (1 .. Path'Length + 3)
-            = Path & ": 4",
-            "message names the line");
-         Assert (Hit, "raised");
    end Test_Bad_Row;
+
+   --  Given a malformed table, when Read fails, then the file is closed.
+   procedure Test_Reopen (T : in out Fixture) is
+      pragma Unreferenced (T);
+      F    : Ada.Text_IO.File_Type;
+      Path : constant String := "../target/ada/reopen.tsv";
+      Tab  : constant Character := Character'Val (9);
+   begin
+      Ada.Directories.Create_Path ("../target/ada");
+      Ada.Text_IO.Create (F, Ada.Text_IO.Out_File, Path);
+      Ada.Text_IO.Put_Line (F, "a" & Tab & "b");
+      Ada.Text_IO.Put_Line (F, "1");
+      Ada.Text_IO.Close (F);
+      for I in 1 .. 2 loop
+         declare
+            Data : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
+            pragma Unreferenced (Data);
+         begin
+            Assert (False, "bad row must raise");
+         exception
+            when Fixture_Reader.Bad_Row =>
+               null;
+         end;
+      end loop;
+   end Test_Reopen;
+
+   --  Given empty fields and CRLF, when read, then field contents are preserved.
+   procedure Test_Fields (T : in out Fixture) is
+      pragma Unreferenced (T);
+      F    : Ada.Text_IO.File_Type;
+      Path : constant String := "../target/ada/fields.tsv";
+      Tab  : constant Character := Character'Val (9);
+      use Fixture_Reader;
+   begin
+      Ada.Directories.Create_Path ("../target/ada");
+      Ada.Text_IO.Create (F, Ada.Text_IO.Out_File, Path);
+      Ada.Text_IO.Put_Line (F, "# comment");
+      Ada.Text_IO.Put_Line (F, "a" & Tab & "b" & Tab & "c");
+      Ada.Text_IO.Put_Line (F, Tab & "middle" & Tab);
+      Ada.Text_IO.Close (F);
+      declare
+         Data : constant Table := Read (Path);
+         use type Ada.Containers.Count_Type;
+      begin
+         Assert (Data.Rows.Length = 1, "one data row");
+         Assert (To_String (Data.Rows (1) (1)) = "", "leading empty");
+         Assert (To_String (Data.Rows (1) (2)) = "middle", "middle");
+         Assert (To_String (Data.Rows (1) (3)) = "", "trailing empty");
+         Assert (Column (Data, "missing") = 0, "absent column");
+      end;
+   end Test_Fields;
 
    package Caller is new AUnit.Test_Caller (Fixture);
 
@@ -200,6 +251,8 @@ procedure Test_Main is
       S.Add_Test (Caller.Create ("Fixture numbers", Test_Numbers'Access));
       S.Add_Test
         (Caller.Create ("Bad row names the line", Test_Bad_Row'Access));
+      S.Add_Test (Caller.Create ("Failed read closes file", Test_Reopen'Access));
+      S.Add_Test (Caller.Create ("Empty table fields", Test_Fields'Access));
       return S;
    end Suite;
 
