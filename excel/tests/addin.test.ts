@@ -89,7 +89,7 @@ await test("manifest rejects malformed XML and unresolved resource references", 
     const root = scratch();
     edit(join(root, "excel/manifest.xml"), from ?? "", to ?? "");
     const r = run(root, "check-manifest");
-    assert.ok(!r.ok, `accepted ${to}: ${r.out}`);
+    assert.ok(!r.ok, `accepted ${String(to)}: ${r.out}`);
   }
 });
 

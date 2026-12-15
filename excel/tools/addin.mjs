@@ -179,7 +179,7 @@ function cmdBuild() {
   put("excel/manifest.xml", "excel/manifest.xml");
   const wasm = join(root, "target/wasm", WASM);
   if (existsSync(wasm)) put(`target/wasm/${WASM}`, `excel/src/${WASM}`);
-  else console.log(`SKIPPED: ${WASM} is not built; the module is not copied`);
+  else fail(`build: required module ${WASM} is not built`);
   for (const file of OUTPUTS) {
     if (!existsSync(join(out, file))) fail(`build: ${file} is missing`);
   }
