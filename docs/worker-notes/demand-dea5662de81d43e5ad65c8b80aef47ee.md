@@ -26,3 +26,4 @@ Go cross builds and standalone module tests passed. Static/shared C example outp
 WebAssembly and its page examples passed. Python lint, formatting, native binding builds, and the C-backed test suite are completing; no further source changes were needed.
 Python reported 146 passing tests; the built wheel passed its 19 tests. The gate has reached Perl syntax, documentation, formatting, lint, and runtime checks.
 Perl passed all 866 repository tests and the standalone package smoke test. Excel checks and its 13 Node tests passed; MATLAB and XLL checks are the remaining gate stages.
+MATLAB passed 14 tests; XLL built and passed lint. The final Wine harness stopped because /run/user/1000 is read-only. Rerunning the unchanged gate with a private writable XDG_RUNTIME_DIR as well as the writable cache directory.
