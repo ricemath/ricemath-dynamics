@@ -22,3 +22,4 @@ Gate stopped at Go staticcheck because its default cache is read-only. Rerunning
 Gate rerun continues with writable caches under target; Ada implementation is unchanged.
 Gate rerun continues with writable caches under target; Ada implementation is unchanged.
 Gate rerun continues with writable caches under target; Ada implementation is unchanged.
+Gate rerun continues with writable caches under target; Ada implementation is unchanged.
