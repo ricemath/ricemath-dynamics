@@ -11,3 +11,4 @@ The unchanged gate retry continues using writable caches; retaining the existing
 Writable caches resolved the staticcheck environment failure. The full gate now passes the Go lint stage and continues through cross-language fixture checks without a reported test failure.
 Go and WebAssembly checks passed, including 7486 equal-bit fixture rows; the gate is progressing through Python packaging and the remaining bindings. No recurrence of the earlier timeout so far.
 Python C-library suite passed all 146 tests; full gate continues through wheel replay and language bindings with no code failures.
+Python wheel replay passed 19 tests. Perl syntax, POD, critic and formatting checks passed; the complete gate continues through Perl tests and remaining bindings.
