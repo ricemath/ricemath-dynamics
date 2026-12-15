@@ -16,3 +16,4 @@ The focused C-page tests and shared checker pass, and the corrected test passes 
 The gate passed page checks, formatting, Rust lints, the unchanged lint baseline, and C/JavaScript/Python/shell lint checks. It is now running workspace tests and then target/binding checks.
 Workspace tests and Rust documentation examples passed, including all new C-page tests (1.30 seconds). The gate has moved to no_std and target/binding checks.
 The no_std host tests and all 52 core documentation examples passed. The full gate continues with generated documentation, C target builds, and language bindings.
+The gate passed Rust/no_std tests, target builds, C99/C++11 headers, and 707 C smoke checks. Go staticcheck stopped because its default cache is read-only; rerunning with XDG_CACHE_HOME in the writable target directory, without changing project settings.
