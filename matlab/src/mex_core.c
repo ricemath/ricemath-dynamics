@@ -21,7 +21,6 @@ static double rmx_scalar(const mxArray *a)
     }
     return mxGetScalar(a);
 }
-
 static size_t rmx_size(const mxArray *a)
 {
     const double value = rmx_scalar(a);
@@ -32,7 +31,6 @@ static size_t rmx_size(const mxArray *a)
     }
     return (size_t)value;
 }
-
 static size_t rmx_product(size_t a, size_t b)
 {
     if (b != 0U && a > (SIZE_MAX / sizeof(double) - 1U) / b) {
@@ -41,7 +39,6 @@ static size_t rmx_product(size_t a, size_t b)
     }
     return a * b;
 }
-
 static void *rmx_vector(const mxArray *a, size_t length, int single)
 {
     if (!(mxIsDouble(a) || mxIsSingle(a)) || mxIsComplex(a) || mxIsSparse(a) ||
@@ -50,7 +47,6 @@ static void *rmx_vector(const mxArray *a, size_t length, int single)
         mexErrMsgIdAndTxt(RMX_ID_ARG, "expected a real vector of the required length");
         return NULL;
     }
-    (void)rmx_product(length + 1U, 1U);
     void *buffer = mxCalloc(length + 1U, single ? sizeof(float) : sizeof(double));
     for (size_t i = 0; i < length; i++) {
         const double v = mxIsSingle(a) ? (double)((const float *)mxGetData(a))[i] : mxGetPr(a)[i];
@@ -62,9 +58,7 @@ static void *rmx_vector(const mxArray *a, size_t length, int single)
     }
     return buffer;
 }
-
 #include "ricemath_dynamics_mex_table.h"
-
 typedef struct rmx_args {
     const mxArray *slot[RMX_MAX_SLOTS];
     size_t n_slots;
