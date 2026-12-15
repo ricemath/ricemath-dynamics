@@ -10,8 +10,8 @@ static const char *const registered_names[] = {
 static XLOPER12 slice(XLOPER12 *cells, size_t offset, size_t n) {
     XLOPER12 q = {.val.array = {cells+offset, (int32_t)n, 1}, .xltype = xltypeMulti}; return q;
 }
-#define CALL(signature, arguments) \
-    union { FARPROC address; XLOPER12 *(WINAPI *call) signature; } entry = {.address = address}; \
+#define CALL(arguments, ...) \
+    union { FARPROC address; XLOPER12 *(WINAPI *call)(__VA_ARGS__); } entry = {.address = address}; \
     return entry.call arguments
 static XLOPER12 *invoke(HMODULE module, unsigned f, const double *a, size_t na, XLOPER12 *cells) {
     char procedure[96];
@@ -20,72 +20,73 @@ static XLOPER12 *invoke(HMODULE module, unsigned f, const double *a, size_t na, 
     FARPROC address = GetProcAddress(module,procedure);
     if (address == NULL) { return NULL; }
     switch (f) {
-    case 0: { CALL((double,double,double,double,double),(a[0],a[1],a[2],a[3],a[4])); }
-    case 1: { XLOPER12 q = slice(cells,5,na-5); CALL((double,double,double,double,double,XLOPER12 *),(a[0],a[1],a[2],a[3],a[4],&q)); }
-    case 2: { CALL((double,double,double,double),(a[0],a[1],a[2],a[3])); }
-    case 3: { CALL((double,double,double),(a[0],a[1],a[2])); }
+    case 0: { CALL((a[0],a[1],a[2],a[3],a[4]), double,double,double,double,double); }
+    case 1: { XLOPER12 q = slice(cells,5,na-5); CALL((a[0],a[1],a[2],a[3],a[4],&q), double,double,double,double,double,XLOPER12 *); }
+    case 2: { CALL((a[0],a[1],a[2],a[3]), double,double,double,double); }
+    case 3: { CALL((a[0],a[1],a[2]), double,double,double); }
     default: return NULL;
     }
 }
 static XLOPER12 *invoke_0(FARPROC address, unsigned f, const double *a, size_t na, XLOPER12 *cells) {
     (void)na; (void)cells;
     switch (f) {
-case 4: { CALL((double, double, double), (a[0], a[1], a[2])); }
-case 5: { CALL((double, double), (a[0], a[1])); }
-case 6: { size_t offset = 3; size_t n = (size_t)a[2]; size_t nn = n*n; XLOPER12 q0 = slice(cells,offset,nn); offset += nn; XLOPER12 q1 = slice(cells,offset,nn); offset += nn; CALL((double, double, double, XLOPER12 *, XLOPER12 *), (a[0], a[1], a[2], &q0, &q1)); }
-case 7: { size_t offset = 1; size_t n = (size_t)a[0]; size_t nn = n*n; XLOPER12 q0 = slice(cells,offset,nn); offset += nn; XLOPER12 q1 = slice(cells,offset,nn); offset += nn; XLOPER12 q2 = slice(cells,offset,n); offset += n; XLOPER12 q3 = slice(cells,offset,n); offset += n; CALL((double, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *), (a[0], &q0, &q1, &q2, &q3)); }
-case 8: { size_t offset = 1; size_t n = (size_t)a[0]; size_t nn = n*n; XLOPER12 q0 = slice(cells,offset,nn); offset += nn; XLOPER12 q1 = slice(cells,offset,nn); offset += nn; XLOPER12 q2 = slice(cells,offset,n); offset += n; CALL((double, XLOPER12 *, XLOPER12 *, XLOPER12 *), (a[0], &q0, &q1, &q2)); }
-case 9: { CALL((double, double), (a[0], a[1])); }
-case 10: { CALL((double), (a[0])); }
-case 11: { CALL((double), (a[0])); }
-case 12: { size_t offset = 1; size_t n = (size_t)a[0]; size_t nn = n*n; XLOPER12 q0 = slice(cells,offset,nn); offset += nn; XLOPER12 q1 = slice(cells,offset,nn); offset += nn; CALL((double, XLOPER12 *, XLOPER12 *), (a[0], &q0, &q1)); }
+case 4: { CALL((a[0], a[1], a[2]), double, double, double); }
+case 5: { CALL((a[0], a[1]), double, double); }
+case 6: { size_t offset = 3; size_t n = (size_t)a[2]; size_t nn = n*n; XLOPER12 q0 = slice(cells,offset,nn); offset += nn; XLOPER12 q1 = slice(cells,offset,nn); CALL((a[0], a[1], a[2], &q0, &q1), double, double, double, XLOPER12 *, XLOPER12 *); }
+case 7: { size_t offset = 1; size_t n = (size_t)a[0]; size_t nn = n*n; XLOPER12 q0 = slice(cells,offset,nn); offset += nn; XLOPER12 q1 = slice(cells,offset,nn); offset += nn; XLOPER12 q2 = slice(cells,offset,n); offset += n; XLOPER12 q3 = slice(cells,offset,n); CALL((a[0], &q0, &q1, &q2, &q3), double, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *); }
+case 8: { size_t offset = 1; size_t n = (size_t)a[0]; size_t nn = n*n; XLOPER12 q0 = slice(cells,offset,nn); offset += nn; XLOPER12 q1 = slice(cells,offset,nn); offset += nn; XLOPER12 q2 = slice(cells,offset,n); CALL((a[0], &q0, &q1, &q2), double, XLOPER12 *, XLOPER12 *, XLOPER12 *); }
+case 9: { CALL((a[0], a[1]), double, double); }
+case 10: { CALL((a[0]), double); }
+case 11: { CALL((a[0]), double); }
+case 12: { size_t offset = 1; size_t n = (size_t)a[0]; size_t nn = n*n; XLOPER12 q0 = slice(cells,offset,nn); offset += nn; XLOPER12 q1 = slice(cells,offset,nn); CALL((a[0], &q0, &q1), double, XLOPER12 *, XLOPER12 *); }
     default: return NULL;
     }
 }
 static XLOPER12 *invoke_1(FARPROC address, unsigned f, const double *a, size_t na, XLOPER12 *cells) {
     (void)na; (void)cells;
     switch (f) {
-case 13: { size_t offset = 7; XLOPER12 q0 = slice(cells,offset,na-offset); offset += na-offset; CALL((double, double, double, double, double, double, double, XLOPER12 *), (a[0], a[1], a[2], a[3], a[4], a[5], a[6], &q0)); }
-case 14: { size_t offset = 5; XLOPER12 q0 = slice(cells,offset,na-offset); offset += na-offset; CALL((double, double, double, double, double, XLOPER12 *), (a[0], a[1], a[2], a[3], a[4], &q0)); }
-case 15: { CALL((double), (a[0])); }
-case 16: { size_t offset = 2; size_t n = (size_t)a[0]; size_t nn = n*n; XLOPER12 q0 = slice(cells,offset,nn); offset += nn; XLOPER12 q1 = slice(cells,offset,nn); offset += nn; XLOPER12 q2 = slice(cells,offset,nn); offset += nn; XLOPER12 q3 = slice(cells,offset,n); offset += n; XLOPER12 q4 = slice(cells,offset,n); offset += n; XLOPER12 q5 = slice(cells,offset,na-offset); offset += na-offset; CALL((double, double, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *), (a[0], a[1], &q0, &q1, &q2, &q3, &q4, &q5)); }
-case 17: { size_t offset = 5; XLOPER12 q0 = slice(cells,offset,na-offset); offset += na-offset; CALL((double, double, double, double, double, XLOPER12 *), (a[0], a[1], a[2], a[3], a[4], &q0)); }
-case 18: { size_t offset = 3; XLOPER12 q0 = slice(cells,offset,na-offset); offset += na-offset; CALL((double, double, double, XLOPER12 *), (a[0], a[1], a[2], &q0)); }
-case 19: { size_t offset = 3; XLOPER12 q0 = slice(cells,offset,na-offset); offset += na-offset; CALL((double, double, double, XLOPER12 *), (a[0], a[1], a[2], &q0)); }
-case 20: { size_t offset = 3; size_t n = (size_t)a[2]; XLOPER12 q0 = slice(cells,offset,n); offset += n; XLOPER12 q1 = slice(cells,offset,na-offset); offset += na-offset; CALL((double, double, double, XLOPER12 *, XLOPER12 *), (a[0], a[1], a[2], &q0, &q1)); }
-case 21: { size_t offset = 1; size_t n = (size_t)a[0]; size_t nn = n*n; XLOPER12 q0 = slice(cells,offset,nn); offset += nn; XLOPER12 q1 = slice(cells,offset,n); offset += n; XLOPER12 q2 = slice(cells,offset,n); offset += n; CALL((double, XLOPER12 *, XLOPER12 *, XLOPER12 *), (a[0], &q0, &q1, &q2)); }
+case 13: { size_t offset = 7; XLOPER12 q0 = slice(cells,offset,na-offset); CALL((a[0], a[1], a[2], a[3], a[4], a[5], a[6], &q0), double, double, double, double, double, double, double, XLOPER12 *); }
+case 14: { size_t offset = 5; XLOPER12 q0 = slice(cells,offset,na-offset); CALL((a[0], a[1], a[2], a[3], a[4], &q0), double, double, double, double, double, XLOPER12 *); }
+case 15: { CALL((a[0]), double); }
+case 16: { size_t offset = 2; size_t n = (size_t)a[0]; size_t nn = n*n; XLOPER12 q0 = slice(cells,offset,nn); offset += nn; XLOPER12 q1 = slice(cells,offset,nn); offset += nn; XLOPER12 q2 = slice(cells,offset,nn); offset += nn; XLOPER12 q3 = slice(cells,offset,n); offset += n; XLOPER12 q4 = slice(cells,offset,n); offset += n; XLOPER12 q5 = slice(cells,offset,na-offset); CALL((a[0], a[1], &q0, &q1, &q2, &q3, &q4, &q5), double, double, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *); }
+case 17: { size_t offset = 5; XLOPER12 q0 = slice(cells,offset,na-offset); CALL((a[0], a[1], a[2], a[3], a[4], &q0), double, double, double, double, double, XLOPER12 *); }
+case 18: { size_t offset = 3; XLOPER12 q0 = slice(cells,offset,na-offset); CALL((a[0], a[1], a[2], &q0), double, double, double, XLOPER12 *); }
+case 19: { size_t offset = 3; XLOPER12 q0 = slice(cells,offset,na-offset); CALL((a[0], a[1], a[2], &q0), double, double, double, XLOPER12 *); }
+case 20: { size_t offset = 3; size_t n = (size_t)a[2]; XLOPER12 q0 = slice(cells,offset,n); offset += n; XLOPER12 q1 = slice(cells,offset,na-offset); CALL((a[0], a[1], a[2], &q0, &q1), double, double, double, XLOPER12 *, XLOPER12 *); }
+case 21: { size_t offset = 1; size_t n = (size_t)a[0]; size_t nn = n*n; XLOPER12 q0 = slice(cells,offset,nn); offset += nn; XLOPER12 q1 = slice(cells,offset,n); offset += n; XLOPER12 q2 = slice(cells,offset,n); CALL((a[0], &q0, &q1, &q2), double, XLOPER12 *, XLOPER12 *, XLOPER12 *); }
     default: return NULL;
     }
 }
 static XLOPER12 *invoke_2(FARPROC address, unsigned f, const double *a, size_t na, XLOPER12 *cells) {
     (void)na; (void)cells;
     switch (f) {
-case 22: { size_t offset = 0; XLOPER12 q0 = slice(cells,offset,na-offset); offset += na-offset; CALL((XLOPER12 *), (&q0)); }
-case 23: { CALL((double, double), (a[0], a[1])); }
-case 24: { size_t offset = 2; size_t n = (size_t)a[1]; XLOPER12 q0 = slice(cells,offset,n); offset += n; XLOPER12 q1 = slice(cells,offset,n); offset += n; CALL((double, double, XLOPER12 *, XLOPER12 *), (a[0], a[1], &q0, &q1)); }
-case 25: { size_t offset = 4; size_t n = (size_t)a[2]; size_t nn = n*n; XLOPER12 q0 = slice(cells,offset,n); offset += n; XLOPER12 q1 = slice(cells,offset,nn); offset += nn; XLOPER12 q2 = slice(cells,offset,n); offset += n; XLOPER12 q3 = slice(cells,offset,na-offset); offset += na-offset; CALL((double, double, double, double, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *), (a[0], a[1], a[2], a[3], &q0, &q1, &q2, &q3)); }
-case 26: { size_t offset = 3; size_t n = (size_t)a[2]; size_t nn = n*n; XLOPER12 q0 = slice(cells,offset,n); offset += n; XLOPER12 q1 = slice(cells,offset,nn); offset += nn; XLOPER12 q2 = slice(cells,offset,n); offset += n; CALL((double, double, double, XLOPER12 *, XLOPER12 *, XLOPER12 *), (a[0], a[1], a[2], &q0, &q1, &q2)); }
-case 27: { size_t offset = 3; size_t n = (size_t)a[2]; size_t nn = n*n; XLOPER12 q0 = slice(cells,offset,n); offset += n; XLOPER12 q1 = slice(cells,offset,nn); offset += nn; XLOPER12 q2 = slice(cells,offset,n); offset += n; CALL((double, double, double, XLOPER12 *, XLOPER12 *, XLOPER12 *), (a[0], a[1], a[2], &q0, &q1, &q2)); }
-case 28: { CALL((double, double, double), (a[0], a[1], a[2])); }
-case 29: { CALL((double, double, double, double), (a[0], a[1], a[2], a[3])); }
-case 30: { CALL((double, double, double, double), (a[0], a[1], a[2], a[3])); }
+case 22: { size_t offset = 0; XLOPER12 q0 = slice(cells,offset,na-offset); CALL((&q0), XLOPER12 *); }
+case 23: { CALL((a[0], a[1]), double, double); }
+case 24: { size_t offset = 2; size_t n = (size_t)a[1]; XLOPER12 q0 = slice(cells,offset,n); offset += n; XLOPER12 q1 = slice(cells,offset,n); CALL((a[0], a[1], &q0, &q1), double, double, XLOPER12 *, XLOPER12 *); }
+case 25: { size_t offset = 4; size_t n = (size_t)a[2]; size_t nn = n*n; XLOPER12 q0 = slice(cells,offset,n); offset += n; XLOPER12 q1 = slice(cells,offset,nn); offset += nn; XLOPER12 q2 = slice(cells,offset,n); offset += n; XLOPER12 q3 = slice(cells,offset,na-offset); CALL((a[0], a[1], a[2], a[3], &q0, &q1, &q2, &q3), double, double, double, double, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *); }
+case 26: { size_t offset = 3; size_t n = (size_t)a[2]; size_t nn = n*n; XLOPER12 q0 = slice(cells,offset,n); offset += n; XLOPER12 q1 = slice(cells,offset,nn); offset += nn; XLOPER12 q2 = slice(cells,offset,n); CALL((a[0], a[1], a[2], &q0, &q1, &q2), double, double, double, XLOPER12 *, XLOPER12 *, XLOPER12 *); }
+case 27: { size_t offset = 3; size_t n = (size_t)a[2]; size_t nn = n*n; XLOPER12 q0 = slice(cells,offset,n); offset += n; XLOPER12 q1 = slice(cells,offset,nn); offset += nn; XLOPER12 q2 = slice(cells,offset,n); CALL((a[0], a[1], a[2], &q0, &q1, &q2), double, double, double, XLOPER12 *, XLOPER12 *, XLOPER12 *); }
+case 28: { CALL((a[0], a[1], a[2]), double, double, double); }
+case 29: { CALL((a[0], a[1], a[2], a[3]), double, double, double, double); }
+case 30: { CALL((a[0], a[1], a[2], a[3]), double, double, double, double); }
     default: return NULL;
     }
 }
 static XLOPER12 *invoke_3(FARPROC address, unsigned f, const double *a, size_t na, XLOPER12 *cells) {
     (void)na; (void)cells;
     switch (f) {
-case 31: { CALL((double, double, double, double), (a[0], a[1], a[2], a[3])); }
-case 32: { CALL((double, double, double, double), (a[0], a[1], a[2], a[3])); }
-case 33: { size_t offset = 3; size_t n = (size_t)a[2]; XLOPER12 q0 = slice(cells,offset,n); offset += n; XLOPER12 q1 = slice(cells,offset,na-offset); offset += na-offset; CALL((double, double, double, XLOPER12 *, XLOPER12 *), (a[0], a[1], a[2], &q0, &q1)); }
-case 34: { size_t offset = 3; size_t n = (size_t)a[2]; XLOPER12 q0 = slice(cells,offset,n); offset += n; XLOPER12 q1 = slice(cells,offset,na-offset); offset += na-offset; CALL((double, double, double, XLOPER12 *, XLOPER12 *), (a[0], a[1], a[2], &q0, &q1)); }
-case 35: { size_t offset = 5; XLOPER12 q0 = slice(cells,offset,na-offset); offset += na-offset; CALL((double, double, double, double, double, XLOPER12 *), (a[0], a[1], a[2], a[3], a[4], &q0)); }
-case 36: { size_t offset = 5; XLOPER12 q0 = slice(cells,offset,na-offset); offset += na-offset; CALL((double, double, double, double, double, XLOPER12 *), (a[0], a[1], a[2], a[3], a[4], &q0)); }
-case 37: { size_t offset = 5; size_t n = (size_t)a[4]; XLOPER12 q0 = slice(cells,offset,n); offset += n; XLOPER12 q1 = slice(cells,offset,na-offset); offset += na-offset; CALL((double, double, double, double, double, XLOPER12 *, XLOPER12 *), (a[0], a[1], a[2], a[3], a[4], &q0, &q1)); }
+case 31: { CALL((a[0], a[1], a[2], a[3]), double, double, double, double); }
+case 32: { CALL((a[0], a[1], a[2], a[3]), double, double, double, double); }
+case 33: { size_t offset = 3; size_t n = (size_t)a[2]; XLOPER12 q0 = slice(cells,offset,n); offset += n; XLOPER12 q1 = slice(cells,offset,na-offset); CALL((a[0], a[1], a[2], &q0, &q1), double, double, double, XLOPER12 *, XLOPER12 *); }
+case 34: { size_t offset = 3; size_t n = (size_t)a[2]; XLOPER12 q0 = slice(cells,offset,n); offset += n; XLOPER12 q1 = slice(cells,offset,na-offset); CALL((a[0], a[1], a[2], &q0, &q1), double, double, double, XLOPER12 *, XLOPER12 *); }
+case 35: { size_t offset = 5; XLOPER12 q0 = slice(cells,offset,na-offset); CALL((a[0], a[1], a[2], a[3], a[4], &q0), double, double, double, double, double, XLOPER12 *); }
+case 36: { size_t offset = 5; XLOPER12 q0 = slice(cells,offset,na-offset); CALL((a[0], a[1], a[2], a[3], a[4], &q0), double, double, double, double, double, XLOPER12 *); }
+case 37: { size_t offset = 5; size_t n = (size_t)a[4]; XLOPER12 q0 = slice(cells,offset,n); offset += n; XLOPER12 q1 = slice(cells,offset,na-offset); CALL((a[0], a[1], a[2], a[3], a[4], &q0, &q1), double, double, double, double, double, XLOPER12 *, XLOPER12 *); }
     default: return NULL;
     }
 }
 static XLOPER12 *dispatch_replay(HMODULE module, unsigned f, const double *a, size_t na, XLOPER12 *cells) {
+    if (f >= 38) { return NULL; }
     if (f < 4) { return invoke(module,f,a,na,cells); }
     char procedure[96]; int written = snprintf(procedure,sizeof procedure,"xll_%s",required[f]);
     if (written < 0 || (size_t)written >= sizeof procedure) { return NULL; }
@@ -97,7 +98,7 @@ static XLOPER12 *dispatch_replay(HMODULE module, unsigned f, const double *a, si
     return invoke_3(address,f,a,na,cells);
 }
 #undef CALL
-static size_t decode(char *text, double *out, size_t capacity) {
+static size_t decode(const char *text, double *out, size_t capacity) {
     if (strcmp(text,"-") == 0) { return 0; }
     size_t n = 0;
     while (*text != '\0') {
