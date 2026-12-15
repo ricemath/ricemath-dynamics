@@ -30,18 +30,23 @@ procedure Newmark_Support_Tests is
    begin
       Assert (S.Ok, "positive definite");
       Solve (A, 2, X);
-      Assert (abs (4.0 * X (7) + 2.0 * X (8) - 8.0) <= 32.0 * Epsilon,
-              "first equilibrium equation");
-      Assert (abs (2.0 * X (7) + 5.0 * X (8) - 12.0) <= 64.0 * Epsilon,
-              "second equilibrium equation");
+      Assert
+        (abs (4.0 * X (7) + 2.0 * X (8) - 8.0) <= 32.0 * Epsilon,
+         "first equilibrium equation");
+      Assert
+        (abs (2.0 * X (7) + 5.0 * X (8) - 12.0) <= 64.0 * Epsilon,
+         "second equilibrium equation");
    end Solve_System;
    --  Given invalid pivots, when factored, then the zero-based column is returned.
    procedure Pivots is
       A : Vector (1 .. 4) := [1.0, 2.0, 2.0, 1.0];
       S : Status := Factor (A, 2);
    begin
-      Assert (not S.Ok and then S.Failure.Kind = Not_Positive_Definite
-              and then S.Failure.Column = 1, "negative second pivot");
+      Assert
+        (not S.Ok
+         and then S.Failure.Kind = Not_Positive_Definite
+         and then S.Failure.Column = 1,
+         "negative second pivot");
       A := [0.0, 0.0, 0.0, 1.0];
       S := Factor (A, 2);
       Assert (not S.Ok and then S.Failure.Column = 0, "zero pivot");
@@ -54,13 +59,17 @@ procedure Newmark_Support_Tests is
       A : constant Vector := [Real (Fixture_Reader.Number ("nan"))];
       S : Status := Input_Check ("m", A, 2);
    begin
-      Assert (not S.Ok and then Names.To_String (S.Failure.Name) = "m"
-              and then Names.To_String (S.Failure.Reason) = "incorrect length",
-              "length precedes finiteness");
+      Assert
+        (not S.Ok
+         and then Names.To_String (S.Failure.Name) = "m"
+         and then Names.To_String (S.Failure.Reason) = "incorrect length",
+         "length precedes finiteness");
       S := Input_Check ("u0", A, 1);
-      Assert (not S.Ok and then Names.To_String (S.Failure.Name) = "u0"
-              and then Names.To_String (S.Failure.Reason) = "must be finite",
-              "finite check");
+      Assert
+        (not S.Ok
+         and then Names.To_String (S.Failure.Name) = "u0"
+         and then Names.To_String (S.Failure.Reason) = "must be finite",
+         "finite check");
       S := Input_Check ("v0", [1 .. 0 => 0.0], 0);
       Assert (S.Ok, "empty exact shape");
    end Inputs;

@@ -1,7 +1,7 @@
 with Ada.Numerics.Generic_Elementary_Functions;
 
-package body Ricemath_Dynamics.Newmark.Mdof_Support with
-    SPARK_Mode => Off  --  matrix float arithmetic and square roots
+package body Ricemath_Dynamics.Newmark.Mdof_Support
+  with SPARK_Mode => Off  --  matrix float arithmetic and square roots
 is
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
    function Cell (A : Vector; N, I, J : Natural) return Real
@@ -38,8 +38,7 @@ is
             for R in 0 .. J - 1 loop
                Sum := Sum + Cell (A, N, I, R) * Cell (A, N, J, R);
             end loop;
-            A (A'First + I * N + J) :=
-              (Cell (A, N, I, J) - Sum) / Diagonal;
+            A (A'First + I * N + J) := (Cell (A, N, I, J) - Sum) / Diagonal;
          end loop;
       end loop;
       return (Ok => True);
@@ -52,16 +51,14 @@ is
          for J in 0 .. I - 1 loop
             Sum := Sum + Cell (A, N, I, J) * X (X'First + J);
          end loop;
-         X (X'First + I) :=
-           (X (X'First + I) - Sum) / Cell (A, N, I, I);
+         X (X'First + I) := (X (X'First + I) - Sum) / Cell (A, N, I, I);
       end loop;
       for I in reverse 0 .. N - 1 loop
          Sum := Zero;
          for J in I + 1 .. N - 1 loop
             Sum := Sum + Cell (A, N, J, I) * X (X'First + J);
          end loop;
-         X (X'First + I) :=
-           (X (X'First + I) - Sum) / Cell (A, N, I, I);
+         X (X'First + I) := (X (X'First + I) - Sum) / Cell (A, N, I, I);
       end loop;
    end Solve;
 end Ricemath_Dynamics.Newmark.Mdof_Support;
