@@ -2,7 +2,7 @@ pragma Ada_2022;
 
 with Ada.Numerics.Generic_Elementary_Functions;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
-with AUnit.Assertions; use AUnit.Assertions;
+with AUnit.Assertions;      use AUnit.Assertions;
 with Fixture_Reader;
 with Fixture_Replay;
 with Ricemath_Dynamics.Free;
@@ -17,13 +17,13 @@ procedure Dynamics_Tests is
    use type Free.State;
    use Fixture_Reader;
    Records : constant Table := Read ("../tests/fixtures/records.tsv");
-   NaN : constant Real := Real (Number ("nan"));
-   Inf : constant Real := Real (Number ("inf"));
+   NaN     : constant Real := Real (Number ("nan"));
+   Inf     : constant Real := Real (Number ("inf"));
    type Values is array (Positive range <>) of Real;
 
    function Split (S : String) return Values is
-      V : Values (1 .. 6001);
-      N : Natural := 0;
+      V     : Values (1 .. 6001);
+      N     : Natural := 0;
       Start : Positive := S'First;
    begin
       for I in S'First .. S'Last + 1 loop
@@ -42,7 +42,7 @@ procedure Dynamics_Tests is
       for R of Records.Rows loop
          if To_String (R (1)) = Name then
             declare
-               V : constant Values := Split (To_String (R (3)));
+               V : constant Values := Split (To_String (R (2)));
             begin
                for I in P'Range loop
                   P (I) := V (I);
@@ -54,26 +54,31 @@ procedure Dynamics_Tests is
    end Load;
 
    function Evaluate (R : Row) return Free.State_Result is
-      A : constant Values := Split (To_String (R (4)));
+      A   : constant Values := Split (To_String (R (4)));
       Sys : constant Sdof := (A (1), A (2));
    begin
       --  The Rust replay first constructs Sdof; this row uses its record type.
       if not Is_Finite (Sys.Omega) or else Sys.Omega <= 0.0 then
-         return (Ok => False, Failure => Invalid ("omega", "must be finite and greater than 0"));
+         return
+           (Ok      => False,
+            Failure => Invalid ("omega", "must be finite and greater than 0"));
       elsif not Is_Finite (Sys.Zeta) or else Sys.Zeta < 0.0 then
-         return (Ok => False, Failure => Invalid ("zeta", "must be finite and not negative"));
+         return
+           (Ok      => False,
+            Failure => Invalid ("zeta", "must be finite and not negative"));
       end if;
       if To_String (R (1)) = "free_response" then
          return Free.Free_Response (Sys, A (3), A (4), A (5));
       end if;
       declare
-         N : constant Natural := Natural (A (6));
-         P : constant Central.Load_Array := Load (To_String (R (5)), N);
-         Short : constant Boolean := To_String (R (3)) = "short_out";
+         N        : constant Natural := Natural (A (6));
+         P        : constant Central.Load_Array := Load (To_String (R (5)), N);
+         Short    : constant Boolean := To_String (R (3)) = "short_out";
          Out_Rows : Central.History (1 .. N - Boolean'Pos (Short));
-         Status : constant Central.Step_Result :=
-           Central.Central_Difference (Sys, A (3), P, [A (4), A (5)], Out_Rows);
-         Index : constant Natural := Natural'Value (To_String (R (6)));
+         Status   : constant Central.Step_Result :=
+           Central.Central_Difference
+             (Sys, A (3), P, [A (4), A (5)], Out_Rows);
+         Index    : constant Natural := Natural'Value (To_String (R (6)));
       begin
          if not Status.Ok then
             return (Ok => False, Failure => Status.Failure);
@@ -84,60 +89,82 @@ procedure Dynamics_Tests is
 
    --  Given each fixture row, when replayed, then O, X and errors pass.
    procedure Replay is
-      Path : constant String :=
+      Path                              : constant String :=
         (if Real'Machine_Mantissa = 24 then "cases_f32.tsv" else "cases.tsv");
-      Data : constant Table := Read ("../tests/fixtures/" & Path);
+      Data                              : constant Table :=
+        Read ("../tests/fixtures/" & Path);
       Free_Count, Central_Count, Errors : Natural := 0;
    begin
       for R of Data.Rows loop
          if To_String (R (1)) in "free_response" | "central_difference" then
             declare
-               Result : constant Free.State_Result := Evaluate (R);
-               Expected : constant String := To_String (R (7));
+               Result     : constant Free.State_Result := Evaluate (R);
+               Expected   : constant String := To_String (R (7));
                Label_Text : constant String :=
-                 To_String (R (1)) & " " & To_String (R (3)) & " " & To_String (R (6));
+                 To_String (R (1))
+                 & " "
+                 & To_String (R (3))
+                 & " "
+                 & To_String (R (6));
             begin
                if To_String (R (1)) = "free_response" then
                   Free_Count := Free_Count + 1;
                else
                   Central_Count := Central_Count + 1;
                end if;
-               Assert (Result.Ok = (Expected = "-"), Label_Text & " result kind");
+               Assert
+                 (Result.Ok = (Expected = "-"), Label_Text & " result kind");
                if not Result.Ok then
                   Errors := Errors + 1;
                   Assert
-                    ((if Result.Failure.Kind = Unstable then "Unstable"
-                      else "InvalidInput:" & Names.To_String (Result.Failure.Name))
-                     = Expected, Label_Text & " error");
+                    ((if Result.Failure.Kind = Unstable
+                      then "Unstable"
+                      else
+                        "InvalidInput:"
+                        & Names.To_String (Result.Failure.Name))
+                     = Expected,
+                     Label_Text & " error");
                else
                   declare
-                     J : constant Positive :=
+                     J     : constant Positive :=
                        Natural'Value (To_String (R (6))) mod 3 + 1;
-                     Y : constant Long_Float := Long_Float (Result.Value (J));
-                     O : constant Long_Float := Number (To_String (R (8)));
+                     Y     : constant Long_Float :=
+                       Long_Float (Result.Value (J));
+                     O     : constant Long_Float := Number (To_String (R (8)));
                      Scale : constant Long_Float := Number (To_String (R (9)));
-                     K : constant Long_Float := Number (To_String (R (10)));
+                     K     : constant Long_Float :=
+                       Number (To_String (R (10)));
                   begin
-                     Assert (Fixture_Replay.Route_O
-                       (Y, O, Scale, K, Long_Float (Epsilon)), Label_Text & " O");
+                     Assert
+                       (Fixture_Replay.Route_O
+                          (Y, O, Scale, K, Long_Float (Epsilon)),
+                        Label_Text & " O");
                      if To_String (R (11)) /= "-" then
-                        Assert (Fixture_Replay.Route_X
-                          (Y, Number (To_String (R (11))), O, Scale, K,
-                           Long_Float (Epsilon)), Label_Text & " X");
+                        Assert
+                          (Fixture_Replay.Route_X
+                             (Y,
+                              Number (To_String (R (11))),
+                              O,
+                              Scale,
+                              K,
+                              Long_Float (Epsilon)),
+                           Label_Text & " X");
                      end if;
                   end;
                end if;
             end;
          end if;
       end loop;
-      Assert (Free_Count = 605 and Central_Count = 129 and Errors = 8, "row counts");
+      Assert
+        (Free_Count = 605 and Central_Count = 129 and Errors = 8,
+         "row counts");
    end Replay;
 
    --  Given an undamped state, when evolved, then energy stays constant.
    procedure Free_Properties is
       Times : constant Values := [0.1, 1.0, 7.5, 40.0];
-      E0 : constant Real := 0.5 * 2.0**2 + 0.5 * 9.0 * Real (0.4)**2;
-      Tol : constant Real := 512.0 * Epsilon;
+      E0    : constant Real := 0.5 * 2.0**2 + 0.5 * 9.0 * Real (0.4)**2;
+      Tol   : constant Real := 512.0 * Epsilon;
    begin
       for Time of Times loop
          declare
@@ -146,22 +173,28 @@ procedure Dynamics_Tests is
             U : constant Real := R.Value (1);
             V : constant Real := R.Value (2);
          begin
-            Assert (abs (0.5 * V * V + 0.5 * 9.0 * U * U - E0) < Tol * E0, "energy");
+            Assert
+              (abs (0.5 * V * V + 0.5 * 9.0 * U * U - E0) < Tol * E0,
+               "energy");
             Assert (abs (R.Value (3) + 9.0 * U) < Tol, "equilibrium");
          end;
       end loop;
       declare
-         Mid : constant Free.State_Result := Free.Free_Response ((2.0, 1.0), 1.0, -0.5, 1.3);
+         Mid    : constant Free.State_Result :=
+           Free.Free_Response ((2.0, 1.0), 1.0, -0.5, 1.3);
          Offset : constant Real := Real (1.0E-9);
-         Lo : constant Free.State_Result :=
+         Lo     : constant Free.State_Result :=
            Free.Free_Response ((2.0, 1.0 - Offset), 1.0, -0.5, 1.3);
-         Hi : constant Free.State_Result :=
+         Hi     : constant Free.State_Result :=
            Free.Free_Response ((2.0, 1.0 + Offset), 1.0, -0.5, 1.3);
-         Z : constant Free.State_Result := Free.Free_Response ((3.0, 1.0), 2.0, 0.0, 0.0);
+         Z      : constant Free.State_Result :=
+           Free.Free_Response ((3.0, 1.0), 2.0, 0.0, 0.0);
       begin
          for J in Mid.Value'Range loop
-            Assert (abs (Lo.Value (J) - Mid.Value (J)) < Real (1.0E-8) + Tol
-              and abs (Hi.Value (J) - Mid.Value (J)) < Real (1.0E-8) + Tol, "critical");
+            Assert
+              (abs (Lo.Value (J) - Mid.Value (J)) < Real (1.0E-8) + Tol
+               and abs (Hi.Value (J) - Mid.Value (J)) < Real (1.0E-8) + Tol,
+               "critical");
          end loop;
          Assert (Z.Value = Free.State'[2.0, 0.0, -18.0], "critical at zero");
       end;
@@ -174,13 +207,15 @@ procedure Dynamics_Tests is
       for Z of Ratios loop
          declare
             Edge : constant Real := 0.25 / Math.Sqrt (abs (1.0 - Z * Z));
-            Lo : constant Free.State_Result :=
+            Lo   : constant Free.State_Result :=
               Free.Free_Response ((1.0, Z), 1.0, 0.0, Edge * (1.0 - Offset));
-            Hi : constant Free.State_Result :=
+            Hi   : constant Free.State_Result :=
               Free.Free_Response ((1.0, Z), 1.0, 0.0, Edge * (1.0 + Offset));
          begin
             for J in Lo.Value'Range loop
-               Assert (abs (Lo.Value (J) - Hi.Value (J)) < 128.0 * Epsilon, "branch");
+               Assert
+                 (abs (Lo.Value (J) - Hi.Value (J)) < 128.0 * Epsilon,
+                  "branch");
             end loop;
          end;
       end loop;
@@ -189,81 +224,112 @@ procedure Dynamics_Tests is
    --  Given a constant force, when marched, then static displacement is reached.
    procedure Static_Load is
       Sys : constant Sdof := (Tau, 0.05);
-      P : constant Central.Load_Array (1 .. 6001) := [others => Tau * Tau];
-      H : Central.History (1 .. 6001);
-      R : constant Central.Step_Result :=
+      P   : constant Central.Load_Array (1 .. 6001) := [others => Tau * Tau];
+      H   : Central.History (1 .. 6001);
+      R   : constant Central.Step_Result :=
         Central.Central_Difference (Sys, 0.01, P, [0.0, 0.0], H);
    begin
-      Assert (R.Ok and then abs (H (6001) (1) - 1.0) < 1.0E-6 + 4096.0 * Epsilon,
-              "static deflection");
+      Assert
+        (R.Ok and then abs (H (6001) (1) - 1.0) < 1.0E-6 + 4096.0 * Epsilon,
+         "static deflection");
    end Static_Load;
 
    --  Given the boundary and larger dt, then Unstable gives 2/omega.
    procedure Stability is
       Steps : constant Values := [1.0, 2.0];
-      H : Central.History (-2 .. 0) := [others => [others => 9.0]];
+      H     : Central.History (-2 .. 0) := [others => [others => 9.0]];
    begin
       for Dt of Steps loop
          declare
             R : constant Central.Step_Result :=
-              Central.Central_Difference ((2.0, 0.05), Dt, [0.0], [0.0, 0.0], H);
+              Central.Central_Difference
+                ((2.0, 0.05), Dt, [0.0], [0.0, 0.0], H);
          begin
-            Assert (not R.Ok and then R.Failure.Kind = Unstable
-                    and then R.Failure.Limit = 1.0, "stability limit");
+            Assert
+              (not R.Ok
+               and then R.Failure.Kind = Unstable
+               and then R.Failure.Limit = 1.0,
+               "stability limit");
          end;
       end loop;
       declare
          P : constant Central.Load_Array (7 .. 8) := [0.0, 1.0];
-         R : constant Central.Step_Result := Central.Central_Difference
-           ((2.0, 0.05), Real (Long_Float'(1.99)) / 2.0, P, [1.0, 0.0], H);
+         R : constant Central.Step_Result :=
+           Central.Central_Difference
+             ((2.0, 0.05), Real (Long_Float'(1.99)) / 2.0, P, [1.0, 0.0], H);
       begin
-         Assert (R.Ok and then Is_Finite (H (-2) (1)) and then Is_Finite (H (-1) (1)),
-                 "below limit and different slice bounds");
+         Assert
+           (R.Ok
+            and then Is_Finite (H (-2) (1))
+            and then Is_Finite (H (-1) (1)),
+            "below limit and different slice bounds");
          Assert (H (0) (1) = 9.0, "extra row untouched");
       end;
    end Stability;
 
    procedure Check_Error (R : Central.Step_Result; Name, Reason : String) is
    begin
-      Assert (not R.Ok and then R.Failure.Kind = Invalid_Input
-        and then Names.To_String (R.Failure.Name) = Name
-        and then Names.To_String (R.Failure.Reason) = Reason, "error " & Name);
+      Assert
+        (not R.Ok
+         and then R.Failure.Kind = Invalid_Input
+         and then Names.To_String (R.Failure.Name) = Name
+         and then Names.To_String (R.Failure.Reason) = Reason,
+         "error " & Name);
    end Check_Error;
 
    --  Given competing invalid inputs, then checks follow Rust argument order.
    procedure Input_Errors is
-      Sys : constant Sdof := (2.0, 0.05);
-      Bad : constant Values := [NaN, Inf, -Inf];
+      Sys   : constant Sdof := (2.0, 0.05);
+      Bad   : constant Values := [NaN, Inf, -Inf];
       Steps : constant Values := [0.0, -1.0, NaN, Inf, -Inf];
-      H : Central.History (1 .. 2) := [others => [others => 9.0]];
+      H     : Central.History (1 .. 2) := [others => [others => 9.0]];
       Empty : Central.History (1 .. 0);
-      P : constant Central.Load_Array := [0.0, 1.0];
+      P     : constant Central.Load_Array := [0.0, 1.0];
    begin
       for Dt of Steps loop
-         Check_Error (Central.Central_Difference (Sys, Dt, (1 .. 0 => 0.0), [NaN, NaN], Empty),
-                      "dt", "must be finite and greater than 0");
+         Check_Error
+           (Central.Central_Difference
+              (Sys, Dt, [1 .. 0 => 0.0], [NaN, NaN], Empty),
+            "dt",
+            "must be finite and greater than 0");
       end loop;
-      Check_Error (Central.Central_Difference (Sys, 1.0, (1 .. 0 => 0.0), [NaN, 0.0], H),
-                   "p", "must not be empty");
+      Check_Error
+        (Central.Central_Difference (Sys, 1.0, [1 .. 0 => 0.0], [NaN, 0.0], H),
+         "p",
+         "must not be empty");
       for X of Bad loop
-         Check_Error (Central.Central_Difference (Sys, 1.0, [0.0, X], [X, X], Empty),
-                      "p", "must be finite");
-         Check_Error (Central.Central_Difference (Sys, 1.0, P, [X, X], Empty),
-                      "u0", "must be finite");
-         Check_Error (Central.Central_Difference (Sys, 1.0, P, [0.0, X], H),
-                      "v0", "must be finite");
+         Check_Error
+           (Central.Central_Difference (Sys, 1.0, [0.0, X], [X, X], Empty),
+            "p",
+            "must be finite");
+         Check_Error
+           (Central.Central_Difference (Sys, 1.0, P, [X, X], Empty),
+            "u0",
+            "must be finite");
+         Check_Error
+           (Central.Central_Difference (Sys, 1.0, P, [0.0, X], H),
+            "v0",
+            "must be finite");
       end loop;
-      Check_Error (Central.Central_Difference ((1000.0, 0.0), 1.0, P, [0.0, 0.0], Empty),
-                   "out", "must hold one row per load sample");
+      Check_Error
+        (Central.Central_Difference ((1000.0, 0.0), 1.0, P, [0.0, 0.0], Empty),
+         "out",
+         "must hold one row per load sample");
       Assert (H (1) (1) = 9.0, "no writes on error");
       declare
-         R : constant Free.State_Result := Free.Free_Response (Sys, NaN, NaN, -1.0);
+         R        : constant Free.State_Result :=
+           Free.Free_Response (Sys, NaN, NaN, -1.0);
          Overflow : constant Free.State_Result :=
            Free.Free_Response ((Real'Last, 0.0), 1.0, 0.0, 0.0);
       begin
-         Assert (not R.Ok and then Names.To_String (R.Failure.Name) = "u0", "free order");
-         Assert (not Overflow.Ok and then Error_Text (Overflow.Failure) =
-           "invalid input t: the response is not finite in the type", "free overflow");
+         Assert
+           (not R.Ok and then Names.To_String (R.Failure.Name) = "u0",
+            "free order");
+         Assert
+           (not Overflow.Ok
+            and then Error_Text (Overflow.Failure)
+                     = "invalid input t: the response is not finite in the type",
+            "free overflow");
       end;
    end Input_Errors;
 begin

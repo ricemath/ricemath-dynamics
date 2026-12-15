@@ -1,14 +1,15 @@
 pragma Ada_2022;
 
 generic
-package Ricemath_Dynamics.Free
-  with SPARK_Mode => Off  --  closed-form float arithmetic
+package Ricemath_Dynamics.Free with
+    SPARK_Mode => Off  --  closed-form float arithmetic
 is
    type State is array (Positive range 1 .. 3) of Real;
    type State_Result (Ok : Boolean := False) is record
       case Ok is
          when True =>
             Value : State;
+
          when False =>
             Failure : Error;
       end case;

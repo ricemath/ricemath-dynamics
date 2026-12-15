@@ -1,8 +1,8 @@
 pragma Ada_2022;
 
 generic
-package Ricemath_Dynamics.Central
-  with SPARK_Mode => Off  --  time-step float arithmetic
+package Ricemath_Dynamics.Central with
+    SPARK_Mode => Off  --  time-step float arithmetic
 is
    type Load_Array is array (Integer range <>) of Real;
    type Initial_State is array (Positive range 1 .. 2) of Real;
@@ -12,6 +12,7 @@ is
       case Ok is
          when True =>
             null;
+
          when False =>
             Failure : Error;
       end case;
@@ -25,6 +26,9 @@ is
    --  finite v0, sufficient output length, then Unstable (limit = 2/omega).
    --  Sys must be valid. Extra output rows stay unchanged. No allocation.
    function Central_Difference
-     (Sys : Sdof; Dt : Real; P : Load_Array; Init : Initial_State;
+     (Sys      : Sdof;
+      Dt       : Real;
+      P        : Load_Array;
+      Init     : Initial_State;
       Out_Rows : in out History) return Step_Result;
 end Ricemath_Dynamics.Central;

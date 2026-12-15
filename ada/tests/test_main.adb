@@ -311,7 +311,8 @@ procedure Test_Main is
         (Caller.Create ("Failed read closes file", Test_Reopen'Access));
       S.Add_Test (Caller.Create ("Empty table fields", Test_Fields'Access));
       S.Add_Test (Caller.Create ("Float helpers", Test_Float_Helpers'Access));
-      S.Add_Test (Caller.Create ("Free and central, both types", Test_Dynamics'Access));
+      S.Add_Test
+        (Caller.Create ("Free and central, both types", Test_Dynamics'Access));
       return S;
    end Suite;
 

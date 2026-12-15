@@ -8,19 +8,20 @@ is
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
    type Divisors is array (Positive range <>) of Long_Float;
    C_Series : constant Divisors := [182.0, 132.0, 90.0, 56.0, 30.0, 12.0, 2.0];
-   S_Series : constant Divisors := [210.0, 156.0, 110.0, 72.0, 42.0, 20.0, 6.0];
-   Edge64 : constant Long_Float := 0.0625;
+   S_Series : constant Divisors :=
+     [210.0, 156.0, 110.0, 72.0, 42.0, 20.0, 6.0];
+   Edge64   : constant Long_Float := 0.0625;
 
    procedure Transition (Sys : Sdof; T : Real; EC, ES : out Real) is
-      W : constant Real := Sys.Omega;
-      Z : constant Real := Sys.Zeta;
-      S : constant Real := Z * W;
+      W  : constant Real := Sys.Omega;
+      Z  : constant Real := Sys.Zeta;
+      S  : constant Real := Z * W;
       B2 : constant Real := W * W * ((One - Z) * (One + Z));
    begin
       if abs B2 * T * T < Real (Edge64) then
          declare
-            E : constant Real := Math.Exp (-(S * T));
-            Y : constant Real := -(B2 * T * T);
+            E      : constant Real := Math.Exp (-(S * T));
+            Y      : constant Real := -(B2 * T * T);
             CS, SS : Real := One;
          begin
             for D of C_Series loop
@@ -42,8 +43,8 @@ is
          end;
       else
          declare
-            B : constant Real := W * Math.Sqrt ((Z - One) * (Z + One));
-            Slow : constant Real := W * W / (S + B);
+            B      : constant Real := W * Math.Sqrt ((Z - One) * (Z + One));
+            Slow   : constant Real := W * W / (S + B);
             Slow_E : constant Real := Math.Exp (-(Slow * T));
             Fast_E : constant Real := Math.Exp (-((S + B) * T));
          begin
@@ -54,8 +55,8 @@ is
    end Transition;
 
    function Free_Response (Sys : Sdof; U0, V0, T : Real) return State_Result is
-      W : constant Real := Sys.Omega;
-      S : constant Real := Sys.Zeta * Sys.Omega;
+      W               : constant Real := Sys.Omega;
+      S               : constant Real := Sys.Zeta * Sys.Omega;
       EC, ES, U, V, A : Real;
    begin
       if not Is_Finite (U0) then
@@ -63,7 +64,9 @@ is
       elsif not Is_Finite (V0) then
          return (Ok => False, Failure => Invalid ("v0", "must be finite"));
       elsif not Is_Finite (T) or else T < Zero then
-         return (Ok => False, Failure => Invalid ("t", "must be finite and not negative"));
+         return
+           (Ok      => False,
+            Failure => Invalid ("t", "must be finite and not negative"));
       end if;
       Transition (Sys, T, EC, ES);
       U := EC * U0 + ES * (V0 + S * U0);
@@ -72,6 +75,8 @@ is
       if Is_Finite (U) and then Is_Finite (V) and then Is_Finite (A) then
          return (Ok => True, Value => [U, V, A]);
       end if;
-      return (Ok => False, Failure => Invalid ("t", "the response is not finite in the type"));
+      return
+        (Ok      => False,
+         Failure => Invalid ("t", "the response is not finite in the type"));
    end Free_Response;
 end Ricemath_Dynamics.Free;
