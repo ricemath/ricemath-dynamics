@@ -5,13 +5,60 @@
 #include <string.h>
 
 #include "mex.h"
-#include "ricemath_dynamics_mex_table.h"
+
 
 #define RMX_MAX_SLOTS 8U
 #define RMX_MAX_OUT 8U
 #define RMX_ID_ARG "ricemath:dynamics:invalid_argument"
 #define RMX_U32_MAX 4294967295.0
 
+static double rmx_scalar(const mxArray *a)
+{
+    if (a == NULL || !(mxIsDouble(a) || mxIsSingle(a)) || mxIsComplex(a) ||
+        mxIsSparse(a) || mxGetNumberOfElements(a) != 1U) {
+        mexErrMsgIdAndTxt(RMX_ID_ARG, "expected a real scalar");
+        return 0.0;
+    }
+    return mxGetScalar(a);
+}
+static size_t rmx_size(const mxArray *a)
+{
+    const double value = rmx_scalar(a);
+    if (!(value >= 0.0 && value <= 9007199254740991.0 &&
+          value < (double)(SIZE_MAX / sizeof(double)) && (double)(size_t)value == value)) {
+        mexErrMsgIdAndTxt(RMX_ID_ARG, "invalid buffer count");
+        return 0U;
+    }
+    return (size_t)value;
+}
+static size_t rmx_product(size_t a, size_t b)
+{
+    if (b != 0U && a > (SIZE_MAX / sizeof(double) - 1U) / b) {
+        mexErrMsgIdAndTxt(RMX_ID_ARG, "buffer size overflow");
+        return 0U;
+    }
+    return a * b;
+}
+static void *rmx_vector(const mxArray *a, size_t length, int single)
+{
+    if (!(mxIsDouble(a) || mxIsSingle(a)) || mxIsComplex(a) || mxIsSparse(a) ||
+        mxGetNumberOfDimensions(a) != 2U ||
+        (mxGetM(a) > 1U && mxGetN(a) > 1U) || mxGetNumberOfElements(a) != length) {
+        mexErrMsgIdAndTxt(RMX_ID_ARG, "expected a real vector of the required length");
+        return NULL;
+    }
+    void *buffer = mxCalloc(length + 1U, single ? sizeof(float) : sizeof(double));
+    for (size_t i = 0; i < length; i++) {
+        const double v = mxIsSingle(a) ? (double)((const float *)mxGetData(a))[i] : mxGetPr(a)[i];
+        if (single) {
+            ((float *)buffer)[i] = (float)v;
+        } else {
+            ((double *)buffer)[i] = v;
+        }
+    }
+    return buffer;
+}
+#include "ricemath_dynamics_mex_table.h"
 typedef struct rmx_args {
     const mxArray *slot[RMX_MAX_SLOTS];
     size_t n_slots;
@@ -218,11 +265,52 @@ static void rmx_run(const rmx_entry *e, const rmx_args *args, mxArray *plhs[])
     }
 }
 
+static int rmx_buffer_call(const char *name, int nargs, const mxArray **args, mxArray **out)
+{
+    for (size_t i = 0; i < RMX_BUFFER_COUNT; i++) {
+        if (strcmp(name, rmx_buffers[i].name) != 0) {
+            continue;
+        }
+        if ((size_t)nargs != rmx_buffers[i].nargs) {
+            mexErrMsgIdAndTxt(RMX_ID_ARG, "wrong argument count for %s", name);
+            return 1;
+        }
+        int single = 0;
+        for (int j = 0; j < nargs; j++) {
+            single = single || mxIsSingle(args[j]);
+            if (mxIsStruct(args[j])) {
+                if (mxGetNumberOfElements(args[j]) != 1U) {
+                    mexErrMsgIdAndTxt(RMX_ID_ARG, "expected one system");
+                    return 1;
+                }
+                const mxArray *omega = mxGetField(args[j], 0, "omega");
+                const mxArray *zeta = mxGetField(args[j], 0, "zeta");
+                (void)rmx_scalar(omega);
+                (void)rmx_scalar(zeta);
+                single = single || mxIsSingle(omega) || mxIsSingle(zeta);
+            }
+        }
+        rm_dynamics_error_detail detail = {0};
+        const int32_t status = single ? rmx_buffers[i].f32(args, out, &detail) :
+                                       rmx_buffers[i].f64(args, out, &detail);
+        if (status != 0) {
+            mxDestroyArray(*out);
+            *out = NULL;
+            rmx_status_error(status, &detail);
+        }
+        return 1;
+    }
+    return 0;
+}
+
 static void rmx_list(mxArray *plhs[])
 {
-    mxArray *cells = mxCreateCellMatrix(RMX_COUNT, 1);
+    mxArray *cells = mxCreateCellMatrix(RMX_COUNT + RMX_BUFFER_COUNT, 1);
     for (size_t i = 0; i < RMX_COUNT; i++) {
         mxSetCell(cells, (mwIndex)i, mxCreateString(rmx_table[i].name));
+    }
+    for (size_t i = 0; i < RMX_BUFFER_COUNT; i++) {
+        mxSetCell(cells, (mwIndex)(RMX_COUNT + i), mxCreateString(rmx_buffers[i].name));
     }
     plhs[0] = cells;
 }
@@ -241,6 +329,9 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     }
     if (strcmp(name, "functions") == 0) {
         rmx_list(plhs);
+        return;
+    }
+    if (rmx_buffer_call(name, nrhs - 1, &prhs[1], plhs)) {
         return;
     }
     const rmx_entry *e = rmx_find(name);

@@ -36,6 +36,7 @@ ricemath-dynamics = "0.1"
 - Versions: crates.io has releases 0.1.0 (2026-12-07) and 0.1.1 (2026-12-08). You need Rust 1.85 or newer.
 - Platforms: any platform that Rust supports. The crate has no system dependency.
 - Go: run `go get ricemath.com/dynamics@latest`. The documentation is at https://pkg.go.dev/ricemath.com/dynamics.
+- [Excel XLL](docs/excel-xll.md)
 - For `no_std`, use `ricemath-dynamics = { version = "0.1", default-features = false }`.
 
 Import what you need from the crate root:
