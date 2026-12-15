@@ -62,7 +62,7 @@ procedure Dynamics_Tests is
       declare
          N : constant Natural := Natural (A (6));
          P : constant Central.Load_Array := Load (To_String (R (5)), N);
-         Short : constant Boolean := To_String (R (3)) = "short";
+         Short : constant Boolean := To_String (R (3)) = "short_out";
          Out_Rows : Central.History (1 .. N - Boolean'Pos (Short));
          Status : constant Central.Step_Result :=
            Central.Central_Difference (Sys, A (3), P, [A (4), A (5)], Out_Rows);
@@ -145,11 +145,11 @@ procedure Dynamics_Tests is
       end loop;
       declare
          Mid : constant Free.State_Result := Free.Free_Response ((2.0, 1.0), 1.0, -0.5, 1.3);
-         Delta : constant Real := Real (1.0E-9);
+         Offset : constant Real := Real (1.0E-9);
          Lo : constant Free.State_Result :=
-           Free.Free_Response ((2.0, 1.0 - Delta), 1.0, -0.5, 1.3);
+           Free.Free_Response ((2.0, 1.0 - Offset), 1.0, -0.5, 1.3);
          Hi : constant Free.State_Result :=
-           Free.Free_Response ((2.0, 1.0 + Delta), 1.0, -0.5, 1.3);
+           Free.Free_Response ((2.0, 1.0 + Offset), 1.0, -0.5, 1.3);
          Z : constant Free.State_Result := Free.Free_Response ((3.0, 1.0), 2.0, 0.0, 0.0);
       begin
          for J in Mid.Value'Range loop
