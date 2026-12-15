@@ -20,3 +20,4 @@ With writable temporary caches, staticcheck and golangci-lint passed with zero i
 Go race validation is still running without a reported failure. No further edits are required for the merge conflict.
 Go race validation remains active with no failure output; checked process activity to distinguish ongoing work from a stalled gate.
 Go race tests and one-shot benchmarks passed. Cross-platform Go builds are running next; the merge resolution is complete.
+Go cross-platform builds passed. The gate is checking the standalone Go module before continuing to the bindings.
