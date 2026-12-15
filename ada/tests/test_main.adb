@@ -111,6 +111,72 @@ procedure Test_Main is
          "last column");
    end Test_Count_Bounds;
 
+   --  The row counts of the Go reader (go/dynamics_test.go).
+   procedure Test_Row_Counts (T : in out Fixture) is
+      pragma Unreferenced (T);
+      Dir : constant String := "../tests/fixtures/";
+      use type Ada.Containers.Count_Type;
+   begin
+      Assert
+        (Fixture_Reader.Read (Dir & "cases.tsv").Rows.Length = 1935,
+         "cases.tsv rows");
+      Assert
+        (Fixture_Reader.Read (Dir & "cases_f32.tsv").Rows.Length = 1935,
+         "cases_f32.tsv rows");
+      Assert
+        (Fixture_Reader.Read (Dir & "records.tsv").Rows.Length = 4,
+         "records.tsv rows");
+      Assert
+        (Fixture_Reader.Column (Fixture_Reader.Read (Dir & "cases.tsv"), "k")
+         = 10,
+         "column k");
+   end Test_Row_Counts;
+
+   procedure Test_Numbers (T : in out Fixture) is
+      pragma Unreferenced (T);
+      use Fixture_Reader;
+      use Fixture_Replay;
+   begin
+      Assert (Number ("-") /= Number ("-"), "dash is NaN");
+      Assert (Number ("inf") > Long_Float'Last, "inf");
+      Assert (Number ("-inf") < -Long_Float'Last, "-inf");
+      Assert (Number ("0.5") = 0.5, "plain");
+      Assert (Same_Bits (Number ("nan"), Number ("-")), "NaN equal");
+      Assert (not Same_Bits (0.0, -0.0), "signed zero differs");
+      Assert (Route_O (1.0, 1.0, 1.0, 16.0, 1.0E-16), "route O");
+      Assert (not Route_O (2.0, 1.0, 1.0, 16.0, 1.0E-16), "route O fails");
+      Assert (Route_X (1.0, 1.0, 1.0, 1.0, 16.0, 1.0E-16), "route X");
+   end Test_Numbers;
+
+   procedure Test_Bad_Row (T : in out Fixture) is
+      pragma Unreferenced (T);
+      F    : Ada.Text_IO.File_Type;
+      Path : constant String := "../target/ada/bad_row.tsv";
+      Tab  : constant Character := Character'Val (9);
+      Hit  : Boolean := False;
+   begin
+      Ada.Text_IO.Create (F, Ada.Text_IO.Out_File, Path);
+      Ada.Text_IO.Put_Line (F, "# comment");
+      Ada.Text_IO.Put_Line (F, "a" & Tab & "b");
+      Ada.Text_IO.Put_Line (F, "1" & Tab & "2");
+      Ada.Text_IO.Put_Line (F, "3");
+      Ada.Text_IO.Close (F);
+      declare
+         T1 : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
+         pragma Unreferenced (T1);
+      begin
+         null;
+      end;
+   exception
+      when E : Fixture_Reader.Bad_Row =>
+         Hit := True;
+         Assert
+           (Ada.Exceptions.Exception_Message (E) (1 .. Path'Length + 3)
+            = Path & ": 4",
+            "message names the line");
+         Assert (Hit, "raised");
+   end Test_Bad_Row;
+
    package Caller is new AUnit.Test_Caller (Fixture);
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
