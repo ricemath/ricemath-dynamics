@@ -4,3 +4,4 @@ Add a failing C documentation test, then document every export with verified exa
 Run focused documentation checks and the declared project gate; record outcomes here.
 Read page checks and the C header: all precision variants and newer exports need sections; C is already absent from the construction list. Preserve archive instructions and the existing compiled-example output marker.
 - 2026-12-15T02:10:25Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: capi/tests/user_page.rs, docs/worker-notes/demand-dea5662de81d43e5ad65c8b80aef47ee.md.
+- 2026-12-15T02:11:26Z launcher: no commit for 60 s; 242 s elapsed. Files changed so far: capi/tests/user_page.rs, docs/worker-notes/demand-dea5662de81d43e5ad65c8b80aef47ee.md.
