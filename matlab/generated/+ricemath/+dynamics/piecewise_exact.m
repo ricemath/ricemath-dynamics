@@ -1,4 +1,4 @@
-function out = piecewise_exact(sys, dt, p, init)
+function varargout = piecewise_exact(sys, dt, p, init)
     % PIECEWISE_EXACT Exact steps: p has n samples; init is `[u0,v0]`; out has n rows `[u,v,a]` in sample order.
     %   out = ricemath.dynamics.piecewise_exact(sys, dt, p, init)
     %
@@ -6,8 +6,9 @@ function out = piecewise_exact(sys, dt, p, init)
     %   input has the fields omega and zeta. Use one consistent unit system; angles
     %   are in radians. A single input calls the single export and gives single.
     %   Output: a column vector in C order (modes: omega2 followed by phi).
-    %   Errors: ricemath:dynamics:<kind name> with the detail text of the C code.
+    %   Errors: ricemath:dynamics:<kind name> with the Display text of the core error;
+    %   [out, err] = ... never throws for a C status: out is [] and err holds the detail.
     %
     %   Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_dynamics_call('piecewise_exact', sys, dt, p, init);
+    [varargout{1:max(nargout, 1)}] = ricemath_dynamics_call('piecewise_exact', sys, dt, p, init);
 end

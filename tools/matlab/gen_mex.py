@@ -360,7 +360,7 @@ def wrapper(e: dict[str, Any], copy: str) -> str:
     doc = e["doc"] or n
     return "\n".join(
         [
-            f"function out = {n}({args})",
+            f"function varargout = {n}({args})",
             f"    % {n.upper()} {doc}",
             f"    %   out = ricemath.dynamics.{n}({args})",
             "    %",
@@ -371,12 +371,13 @@ def wrapper(e: dict[str, Any], copy: str) -> str:
             "    %   input has the fields omega and zeta. Use one consistent unit system; angles",
             "    %   are in radians. A single input calls the single export and gives single.",
             f"    %   Output: {outdoc}.",
-            "    %   Errors: ricemath:dynamics:<kind name> with the detail text of the C code.",
+            "    %   Errors: ricemath:dynamics:<kind name> with the Display text of the core error;",
+            "    %   [out, err] = ... never throws for a C status: out is [] and err holds the detail.",
             "    %",
             f"    %   {copy}",
-            f"    out = ricemath_dynamics_call('{n}', {args});"
+            f"    [varargout{{1:max(nargout, 1)}}] = ricemath_dynamics_call('{n}', {args});"
             if args
-            else f"    out = ricemath_dynamics_call('{n}');",
+            else f"    [varargout{{1:max(nargout, 1)}}] = ricemath_dynamics_call('{n}');",
             "end",
             "",
         ]

@@ -1,4 +1,4 @@
-function out = sdof_period(sys)
+function varargout = sdof_period(sys)
     % SDOF_PERIOD Returns the natural period.
     %   out = ricemath.dynamics.sdof_period(sys)
     %
@@ -6,8 +6,9 @@ function out = sdof_period(sys)
     %   input has the fields omega and zeta. Use one consistent unit system; angles
     %   are in radians. A single input calls the single export and gives single.
     %   Output: a real array with the shape of the inputs.
-    %   Errors: ricemath:dynamics:<kind name> with the detail text of the C code.
+    %   Errors: ricemath:dynamics:<kind name> with the Display text of the core error;
+    %   [out, err] = ... never throws for a C status: out is [] and err holds the detail.
     %
     %   Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_dynamics_call('sdof_period', sys);
+    [varargout{1:max(nargout, 1)}] = ricemath_dynamics_call('sdof_period', sys);
 end
