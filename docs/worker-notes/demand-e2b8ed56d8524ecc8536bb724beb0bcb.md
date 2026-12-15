@@ -16,3 +16,4 @@ Full Perl suite passed 874 assertions, standalone archive passed, and Excel pass
 Octave passed 9 of 9 tests in 14 seconds; prior timeout did not recur. XLL cross-build and static analysis passed; awaiting Wine harness and final gate result.
 Wine failed creating its runtime directory under read-only /run/user/1000. Retrying the complete unchanged gate with XDG_RUNTIME_DIR in a private writable temporary directory, alongside the earlier cache overrides.
 Final gate attempt is running with writable cache and runtime directories; source, tests, fixtures and gate remain unchanged.
+Final gate retry again passed Rust, C and Go lint checks with no source changes; waiting for binding replays and Wine with its corrected runtime directory.
