@@ -22,6 +22,9 @@ procedure Modal_Replay_Tests is
       Count : Natural := 0;
       Start : Positive := S'First;
    begin
+      if S'Length = 0 then
+         return [1 .. 0 => 0.0];
+      end if;
       for I in S'First .. S'Last + 1 loop
          if I > S'Last or else S (I) = ',' then
             Count := Count + 1;
@@ -184,7 +187,7 @@ procedure Modal_Replay_Tests is
             if S.Ok then
                Y := Output (Index / 2) (Index mod 2 + 1);
                Assert
-                 (Output (N) = [1.0, 1.0] or else Cut_O = 1, "tail kept");
+                 (Cut_O = 1 or else Output (N) = [1.0, 1.0], "tail kept");
             else
                for P of Output loop
                   Assert (P = [1.0, 1.0], "error leaves out");
