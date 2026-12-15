@@ -1,8 +1,6 @@
 with Ada.Strings.Bounded;
 with Interfaces;
 
---  Version, error and result types for a float type.
-
 generic
    type Real is digits <>;
 package Ricemath_Dynamics with

@@ -6,7 +6,6 @@ with Ricemath_Dynamics_Counts;
 package body Ricemath_Dynamics
   with SPARK_Mode => Off  --  float arithmetic and error text formatting
 is
-
    function Hypot (X, Y : Real) return Real is
       package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
       A : constant Real := Max (abs X, abs Y);
