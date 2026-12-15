@@ -13,3 +13,4 @@ Go staticcheck and golangci-lint now pass with zero issues using the writable ca
 The gate passed the previous timeout location: WebAssembly replay verified 7,486 fixture rows with equal bits and all documentation examples passed. Python binding validation is now running.
 Python binding compilation and lint passed; Python tests against the release C library are still advancing without a failure. Keeping the already-correct README unchanged.
 All 146 Python binding tests passed and the abi3 wheel built successfully. The gate is validating the installed wheel before the remaining Perl/Excel checks.
+Installed-wheel tests passed all 19 cases. Perl passed syntax/POD/lint/format checks, all 969 repository assertions and all 126 standalone-tarball assertions; the gate is now validating Excel.
