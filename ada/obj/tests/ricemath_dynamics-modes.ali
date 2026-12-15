@@ -37,7 +37,7 @@ RV NO_DYNAMIC_SIZED_OBJECTS
 RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
 RV NO_IMPLEMENTATION_PRAGMAS
 
-U ricemath_dynamics.modes%b  ricemath_dynamics-modes.adb  ae260186 NE OO PK GE
+U ricemath_dynamics.modes%b  ricemath_dynamics-modes.adb  8ee81a9d NE OO PK GE
 W ada%s			ada.ads			ada.ali
 W ada.numerics%s	a-numeri.ads		a-numeri.ali
 Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
@@ -76,9 +76,9 @@ D a-stuten.ads		20250523110204 c6ced0ae ada.strings.utf_encoding%s
 D a-tags.ads		20250523110204 9eaa38c6 ada.tags%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
-D ricemath_dynamics.ads	20261215063608 81d918a3 ricemath_dynamics%s
-D ricemath_dynamics-modes.ads  20261215063618 8adf7197 ricemath_dynamics.modes%s
-D ricemath_dynamics-modes.adb  20261215063618 71ff017f ricemath_dynamics.modes%b
+D ricemath_dynamics.ads	20261215063903 81d918a3 ricemath_dynamics%s
+D ricemath_dynamics-modes.ads  20261215063908 8adf7197 ricemath_dynamics.modes%s
+D ricemath_dynamics-modes.adb  20261215063908 51311a64 ricemath_dynamics.modes%b
 D system.ads		20250523110204 14286b0f system%s
 D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
 D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
@@ -101,7 +101,7 @@ X 12 a-ngelfu.ads
 X 24 ricemath_dynamics.ads
 9F9 Real 25|7r47 26|8r67 10r69 13r69 34r23 62r16 102r66 104r14 114r67 115r31
 . 117r22 118r22 138r23 174r25
-10k9*Ricemath_Dynamics 84e22 25|4r9 36r5 26|5r14 288r5
+10k9*Ricemath_Dynamics 84e22 25|4r9 37r5 26|5r14 288r5
 17*4*Zero{9F9} 26|36r23 39r17 44r18 50r20 66r20 80r20 120r15 132r24 133r24
 . 138r31 140r23 148r17 161r24 180r20 209r21 220r74
 18*4*One{9F9} 26|117r30 117r67 123r12 123r37 142r27
@@ -115,24 +115,24 @@ X 24 ricemath_dynamics.ads
 45R9*Error 60e14 25|15r23
 62V13*Invalid{45R9} 26|22s42 26s45 244s15 254s37 257s37 260s37
 X 25 ricemath_dynamics-modes.ads
-4k27 Modes 24|10k9 25|36l23 36e28 26|5b32 288l23 288t28
-7A9*Vector(24|9F9)<integer> 31r16 33r23 34r23 35r23 26|10r27 13r30 19r11
+4k27 Modes 24|10k9 25|37l23 37e28 26|5b32 288l23 288t28
+7A9*Vector(24|9F9)<integer> 32r16 34r23 35r23 36r23 26|10r27 13r30 19r11
 . 32r27 32r46 61r29 61r48 102r18 114r36 137r35 172r14 172r51 172r72 230r16
 . 232r23 233r23 234r23 264r15 265r15 266r15 268r15
-9R9*Status 9d17 17e14 35r38 26|19r57 32r74 137r63 234r38 238r33 267r15
+9R9*Status 9d17 17e14 36r38 26|19r57 32r74 137r63 234r38 238r33 267r15
 9b17 Ok{boolean} 10r12 26|22m18 26m21 29m15 45m21 57m15 156m21 167m15 242m13
 . 248r19 254m13 257m13 260m13 270r19 278r19 286m15
 15r13 Failure{24|45R9} 26|22m31 26m34 45m34 167m28 243m13 254m26 257m26 260m26
-20V13*Modes_Work_Len{natural} 20>29 26|258s27
-20i29 N{natural} 21r12 21r16
-30V13*Modes{9R9} 31>7 31>10 32>7 33=7 34=7 35=7 26|229b13 287l8 287t13
-31a7 K{7A9} 26|230b7 246r31 274r32 274r35
-31a10 M{7A9} 26|230b10 246r60 267r35
-32i7 N{natural} 26|231b7 237r13 237r28 237r45 237r49 252r26 258r43 267r41
-. 276r27 277r29 281r24 282r55 284r24
-33a7 Omega2{7A9} 26|232b7 252r10 282m13 282r21 284m27
-34a7 Phi{7A9} 26|233b7 255r13 268m30 268r30 268r35 268r48
-35a7 Work{7A9} 26|234b7 258r13 263r35 264m30 264r30 265m30 265r30 266m30
+21V13*Modes_Work_Len{natural} 21>29 26|258s27
+21i29 N{natural} 22r12 22r16
+31V13*Modes{9R9} 32>7 32>10 33>7 34=7 35=7 36=7 26|229b13 287l8 287t13
+32a7 K{7A9} 26|230b7 246r31 274r32 274r35
+32a10 M{7A9} 26|230b10 246r60 267r35
+33i7 N{natural} 26|231b7 237r13 237r28 237r54 237r61 237r65 252r26 258r43
+. 267r41 276r27 277r29 281r24 282r55 284r24
+34a7 Omega2{7A9} 26|232b7 252r10 282m13 282r21 284m27
+35a7 Phi{7A9} 26|233b7 255r13 268m30 268r30 268r35 268r48
+36a7 Work{7A9} 26|234b7 258r13 263r35 264m30 264r30 265m30 265r30 266m30
 . 266r30
 X 26 ricemath_dynamics-modes.adb
 8K12 Math[12|39] 47r19 117r46 123r18

@@ -351,7 +351,6 @@ procedure Modal_Tests is
    --  Given bad inputs, when checked, then the first bad name in Rust order.
    procedure Input_Errors is
       Bad : constant Values := [NaN, Inf, -Inf, 0.0, -1.0];
-      D   : Damp.Real_Result;
    begin
       for B of Bad loop
          Assert
@@ -360,10 +359,71 @@ procedure Modal_Tests is
             = "omega_i",
             "omega_i");
          Assert
+           (Names.To_String
+              (Damp.Rayleigh_Coefficients (1.0, B, 0.1, 0.1).Failure.Name)
+            = "omega_j",
+            "omega_j");
+         Assert
+           (Names.To_String (Damp.Rayleigh_Ratio (0.1, 0.1, B).Failure.Name)
+            = "omega",
+            "omega");
+         Assert
+           (Names.To_String (Damp.Zeta_From_Decay (B, 0.5, 1).Failure.Name)
+            = "u_first",
+            "u_first");
+         Assert
+           (Names.To_String (Damp.Zeta_From_Decay (1.0, B, 1).Failure.Name)
+            = "u_last",
+            "u_last");
+         Assert
+           (Names.To_String (Damp.Zeta_From_Half_Power (B, 2.0).Failure.Name)
+            = "f1",
+            "f1");
+         Assert
            (Names.To_String (Damp.Zeta_From_Half_Power (1.0, B).Failure.Name)
             = "f2",
             "f2");
       end loop;
+      for B of Values'[NaN, Inf, -Inf, -1.0] loop
+         Assert
+           (Names.To_String
+              (Damp.Rayleigh_Coefficients (1.0, 2.0, B, 0.1).Failure.Name)
+            = "zeta_i",
+            "zeta_i");
+         Assert
+           (Names.To_String
+              (Damp.Rayleigh_Coefficients (1.0, 2.0, 0.1, B).Failure.Name)
+            = "zeta_j",
+            "zeta_j");
+         Assert
+           (Names.To_String (Harm.Harmonic_Response (B, B).Failure.Name)
+            = "zeta",
+            "harmonic zeta first");
+         Assert
+           (Names.To_String (Harm.Harmonic_Response (0.1, B).Failure.Name)
+            = "r",
+            "harmonic r");
+      end loop;
+      for B of Values'[NaN, Inf, -Inf] loop
+         Assert
+           (Names.To_String (Damp.Rayleigh_Ratio (B, 0.1, 1.0).Failure.Name)
+            = "a0",
+            "a0 finite");
+         Assert
+           (Names.To_String (Damp.Rayleigh_Ratio (0.1, B, 1.0).Failure.Name)
+            = "a1",
+            "a1 finite");
+      end loop;
+      Assert
+        (Names.To_String
+           (Damp.Rayleigh_Coefficients (1.0, 1.0, NaN, 0.1).Failure.Name)
+         = "omega_j",
+         "equal frequencies first");
+   end Input_Errors;
+
+   procedure Input_Order is
+      D : Damp.Real_Result;
+   begin
       D := Damp.Zeta_From_Decay (1.0, 2.0, 0);
       Assert
         (not D.Ok and then Names.To_String (D.Failure.Name) = "u_last",
@@ -380,7 +440,7 @@ procedure Modal_Tests is
         (Harm.Resonance_Peak (2.0).Value (1) = 0.0
          and Harm.Resonance_Peak (2.0).Value (2) = 1.0,
          "peak limit");
-   end Input_Errors;
+   end Input_Order;
 
    --  Given a diagonal pair, when solved, then modes are sorted ascending.
    procedure Sorted_Modes is
@@ -595,6 +655,7 @@ begin
    Harmonic_Properties;
    Rayleigh_Roundtrip;
    Input_Errors;
+   Input_Order;
    Sorted_Modes;
    Equal_Modes;
    Modes_Errors;
