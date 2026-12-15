@@ -19,6 +19,7 @@ with Modal_Tests;
 with Modal_Replay_Tests;
 with Newmark_Tests;
 with Piecewise_Tests;
+with Pulse_Spectrum_Tests;
 with Newmark_Support_Tests;
 
 procedure Test_Main is
