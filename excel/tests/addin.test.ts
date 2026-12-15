@@ -17,7 +17,7 @@ function scratch(): string {
   return root;
 }
 
-function run(root: string, ...args: string[]) {
+function run(root: string, ...args: string[]): { ok: boolean; out: string } {
   const r = spawnSync("node", [tool, ...args, "--root", root], { encoding: "utf8" });
   return { ok: r.status === 0, out: r.stdout + r.stderr };
 }
@@ -28,7 +28,7 @@ function edit(file: string, from: string, to: string): void {
   writeFileSync(file, text.replace(from, to));
 }
 
-test("functions.json is current and holds 38 functions", () => {
+await test("functions.json is current and holds 38 functions", () => {
   const r = run(scratch(), "functions-json", "--check");
   assert.ok(r.ok, r.out);
   const json = JSON.parse(readFileSync(join(repo, "excel/generated/functions.json"), "utf8")) as {
@@ -37,7 +37,7 @@ test("functions.json is current and holds 38 functions", () => {
   assert.equal(json.functions.length, 38);
 });
 
-test("one changed @param text fails --check and names the function", () => {
+await test("one changed @param text fails --check and names the function", () => {
   const root = scratch();
   edit(
     join(root, "excel/src/functions.ts"),
@@ -49,7 +49,7 @@ test("one changed @param text fails --check and names the function", () => {
   assert.match(r.out, /FREE/);
 });
 
-test("a @param without text fails and names the function", () => {
+await test("a @param without text fails and names the function", () => {
   const root = scratch();
   edit(join(root, "excel/src/functions.ts"), "@param t Time in seconds, 0 or more.", "@param t");
   const r = run(root, "functions-json");
@@ -57,7 +57,7 @@ test("a @param without text fails and names the function", () => {
   assert.match(r.out, /FREE/);
 });
 
-test("check-manifest passes, and fails on a wrong namespace, a missing resource, a bad version", () => {
+await test("check-manifest passes, and fails on a wrong namespace, a missing resource, a bad version", () => {
   assert.ok(run(scratch(), "check-manifest").ok);
   const ns = scratch();
   edit(join(ns, "excel/manifest.xml"), 'DefaultValue="DYNAMICS"', 'DefaultValue="OTHER"');
@@ -70,7 +70,7 @@ test("check-manifest passes, and fails on a wrong namespace, a missing resource,
   assert.match(run(ver, "check-manifest").out, /Version/);
 });
 
-test("the map of register.ts holds every id of functions.json and no other", () => {
+await test("the map of register.ts holds every id of functions.json and no other", () => {
   const json = JSON.parse(readFileSync(join(repo, "excel/generated/functions.json"), "utf8")) as {
     functions: { id: string }[];
   };

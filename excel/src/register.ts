@@ -67,5 +67,5 @@ setErrorFactory((code, message) => {
   return new CustomFunctions.Error(CustomFunctions.ErrorCode[kind] ?? kind, message);
 });
 for (const [id, fn] of Object.entries(FUNCTIONS)) {
-  CustomFunctions.associate(id, fn as (...args: never[]) => unknown);
+  CustomFunctions.associate(id, fn);
 }
