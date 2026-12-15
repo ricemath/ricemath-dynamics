@@ -12,3 +12,5 @@ Strict C lint checks pass. Full gate retries now use the exact Ruff configuratio
 Expanded matrix and modal bit tests to two DOFs to check buffer extents and C ordering; running the final shape cases while the full gate proceeds.
 Checking the empty-slice expectation against Rust: one new edge block failed, while native-bit comparisons passed. The full gate is still running.
 Confirmed Rust rejects empty SRSS and empty period slices; tests will assert those C error identifiers. Two-DOF coverage caught a test-input phi length mistake, corrected without changing the gateway.
+Used SHA-256 digests of canonical result hex bits to retain exact-bit tests in the 400-line budget and meet MATLAB line length. Empty slices assert the Rust rejection rather than assuming acceptance.
+MATLAB style checks pass after compact exact-bit digests. Full gate passed Rust/C checks, then staticcheck failed writing its read-only default cache; rerunning with writable task-local caches.
