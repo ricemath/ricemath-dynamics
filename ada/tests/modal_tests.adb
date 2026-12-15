@@ -537,6 +537,71 @@ procedure Modal_Tests is
       Assert (not Harm.Resonance_Peak (0.0).Ok, "undamped peak");
    end Harmonic_Properties;
 
+   --  Given invalid matrix inputs, when checked, then buffers keep their values.
+   procedure Matrix_Errors is
+      Unit        : constant Damp.Vector := [1.0];
+      Empty       : constant Damp.Vector (1 .. 0) := [others => 0.0];
+      Out_V, Work : Damp.Vector (1 .. 1) := [123.0];
+      S           : Damp.Status;
+      procedure Named (Expected : String) is
+      begin
+         Assert
+           (not S.Ok
+            and then S.Failure.Kind = Invalid_Input
+            and then Names.To_String (S.Failure.Name) = Expected,
+            Expected);
+         Assert (Out_V (1) = 123.0 and Work (1) = 123.0, "unchanged buffers");
+      end Named;
+   begin
+      S := Damp.Rayleigh_Damping_Matrix (NaN, NaN, Empty, Empty, 1, Out_V);
+      Named ("a0");
+      S := Damp.Rayleigh_Damping_Matrix (0.0, Inf, Empty, Empty, 1, Out_V);
+      Named ("a1");
+      S := Damp.Rayleigh_Damping_Matrix (0.0, 0.0, Empty, Empty, 1, Out_V);
+      Named ("m");
+      S := Damp.Rayleigh_Damping_Matrix (0.0, 0.0, Unit, Empty, 1, Out_V);
+      Named ("k");
+      S :=
+        Damp.Rayleigh_Damping_Matrix (0.0, 0.0, Unit, Unit, 1, Out_V (1 .. 0));
+      Named ("c");
+      for Bad of Values'[NaN, Inf, -Inf, -1.0, 0.0] loop
+         S :=
+           Damp.Modal_Damping_Matrix
+             (Unit, Unit, [Bad], [NaN], 1, Work, Out_V);
+         Named ("omega2");
+         S := Damp.Modal_Damping_Ratios (Unit, Unit, [Bad], 1, Out_V);
+         Named ("omega2");
+      end loop;
+      for Bad of Values'[NaN, Inf, -Inf, -1.0] loop
+         S :=
+           Damp.Modal_Damping_Matrix (Unit, Unit, Unit, [Bad], 1, Work, Out_V);
+         Named ("zeta");
+      end loop;
+      for Bad of Values'[NaN, Inf, -Inf] loop
+         S :=
+           Damp.Modal_Damping_Matrix
+             ([Bad], [Bad], Unit, Unit, 1, Work, Out_V);
+         Named ("m");
+         S :=
+           Damp.Modal_Damping_Matrix (Unit, [Bad], Unit, Unit, 1, Work, Out_V);
+         Named ("phi");
+         S := Damp.Modal_Damping_Ratios ([Bad], [Bad], Unit, 1, Out_V);
+         Named ("c");
+         S := Damp.Modal_Damping_Ratios (Unit, [Bad], Unit, 1, Out_V);
+         Named ("phi");
+      end loop;
+      S :=
+        Damp.Modal_Damping_Matrix
+          (Unit, Unit, Unit, Unit, 1, Work (1 .. 0), Out_V);
+      Named ("work");
+      S :=
+        Damp.Modal_Damping_Matrix
+          (Unit, Unit, Unit, Unit, 1, Work, Out_V (1 .. 0));
+      Named ("c");
+      S := Damp.Modal_Damping_Ratios (Unit, Unit, Unit, 1, Out_V (1 .. 0));
+      Named ("zeta");
+   end Matrix_Errors;
+
    --  Given invalid orders, when called, then return n errors without exceptions.
    procedure Matrix_Order_Errors is
       Empty       : constant Damp.Vector (1 .. 0) := [others => 0.0];
@@ -649,6 +714,7 @@ procedure Modal_Tests is
 
 begin
    Matrix_Order_Errors;
+   Matrix_Errors;
    Replay;
    Matrix_Replay;
    Damping_Properties;

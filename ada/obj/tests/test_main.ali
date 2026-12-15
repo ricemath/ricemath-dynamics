@@ -198,29 +198,29 @@ D aunit-test_results.ads  20240312145141 b44de7dc aunit.test_results%s
 D aunit-test_suites.ads	20240312145141 6821dc24 aunit.test_suites%s
 D aunit-tests.ads	20240312145141 1da11d49 aunit.tests%s
 D aunit-time_measure.ads  20240312145141 d9c247b0 aunit.time_measure%s
-D dynamics_tests.ads	20261215063955 ca0aa77f dynamics_tests%s
-D dynamics_tests.adb	20261215063956 72e1c9ca dynamics_tests%b
-D fixture_reader.ads	20261215063956 de643b37 fixture_reader%s
-D fixture_replay.ads	20261215063958 b6331292 fixture_replay%s
+D dynamics_tests.ads	20261215064038 ca0aa77f dynamics_tests%s
+D dynamics_tests.adb	20261215064040 72e1c9ca dynamics_tests%b
+D fixture_reader.ads	20261215064040 de643b37 fixture_reader%s
+D fixture_replay.ads	20261215064040 b6331292 fixture_replay%s
 D gnat.ads		20250523110204 b5988c27 gnat%s
 D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
-D modal_tests.ads	20261215064000 9b8bc677 modal_tests%s
-D modal_tests.adb	20261215064001 3c2104b4 modal_tests%b
-D ricemath_dynamics.ads	20261215064004 81d918a3 ricemath_dynamics%s
-D ricemath_dynamics.adb	20261215064004 3a422db0 ricemath_dynamics%b
-D ricemath_dynamics-central.ads  20261215064005 0a5bff5f ricemath_dynamics.central%s
-D ricemath_dynamics-central.adb  20261215064005 2ec4ee50 ricemath_dynamics.central%b
-D ricemath_dynamics-damping.ads  20261215064005 f599d306 ricemath_dynamics.damping%s
-D ricemath_dynamics-damping.adb  20261215064005 9fa1c05c ricemath_dynamics.damping%b
-D ricemath_dynamics-free.ads  20261215064006 0a4e5afd ricemath_dynamics.free%s
-D ricemath_dynamics-free.adb  20261215064006 7b24f7f0 ricemath_dynamics.free%b
-D ricemath_dynamics-harmonic.ads  20261215064007 82c8c67b ricemath_dynamics.harmonic%s
-D ricemath_dynamics-harmonic.adb  20261215064008 1143da5f ricemath_dynamics.harmonic%b
-D ricemath_dynamics-modes.ads  20261215064008 8adf7197 ricemath_dynamics.modes%s
-D ricemath_dynamics-modes.adb  20261215064009 51311a64 ricemath_dynamics.modes%b
-D ricemath_dynamics_counts.ads  20261215064010 080a309e ricemath_dynamics_counts%s
+D modal_tests.ads	20261215064041 9b8bc677 modal_tests%s
+D modal_tests.adb	20261215064042 ba27ea79 modal_tests%b
+D ricemath_dynamics.ads	20261215064043 81d918a3 ricemath_dynamics%s
+D ricemath_dynamics.adb	20261215064044 3a422db0 ricemath_dynamics%b
+D ricemath_dynamics-central.ads  20261215064044 0a5bff5f ricemath_dynamics.central%s
+D ricemath_dynamics-central.adb  20261215064045 2ec4ee50 ricemath_dynamics.central%b
+D ricemath_dynamics-damping.ads  20261215064046 f599d306 ricemath_dynamics.damping%s
+D ricemath_dynamics-damping.adb  20261215064046 9fa1c05c ricemath_dynamics.damping%b
+D ricemath_dynamics-free.ads  20261215064046 0a4e5afd ricemath_dynamics.free%s
+D ricemath_dynamics-free.adb  20261215064047 7b24f7f0 ricemath_dynamics.free%b
+D ricemath_dynamics-harmonic.ads  20261215064047 82c8c67b ricemath_dynamics.harmonic%s
+D ricemath_dynamics-harmonic.adb  20261215064047 1143da5f ricemath_dynamics.harmonic%b
+D ricemath_dynamics-modes.ads  20261215064047 8adf7197 ricemath_dynamics.modes%s
+D ricemath_dynamics-modes.adb  20261215064047 51311a64 ricemath_dynamics.modes%b
+D ricemath_dynamics_counts.ads  20261215064048 080a309e ricemath_dynamics_counts%s
 D system.ads		20250523110204 14286b0f system%s
 D s-addima.ads		20250523110204 a1ec9d3a system.address_image%s
 D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
@@ -281,7 +281,7 @@ D s-vs_llu.ads		20250523110204 8f3536c5 system.vs_llu%s
 D s-vs_uns.ads		20250523110204 e7f47a27 system.vs_uns%s
 D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
 D s-wchstw.ads		20250523110204 2d112c01 system.wch_stw%s
-D test_main.adb		20261215063955 d3f4fe7a test_main%b
+D test_main.adb		20261215064038 d3f4fe7a test_main%b
 G a e
 G c Z b b [test_main standard 22 11 none]
 G r i none [test_main standard 22 11 none] [ricemath_dynamics standard 10 9 none]
