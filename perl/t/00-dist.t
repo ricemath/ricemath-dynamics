@@ -60,6 +60,7 @@ if ( -f "$dist/../Cargo.toml" ) {
 
 my $workflow_path = "$dist/../.github/workflows/cpan.yml";
 if ( -f $workflow_path ) {
+
     # Given the CPAN workflow, when checked in the repo, then release paths are safe.
     my $workflow = read_text($workflow_path);
     like(
@@ -67,10 +68,8 @@ if ( -f $workflow_path ) {
         qr/^\s*tags:\s*\['v\*',\s*'perl-v\*'\]/xm,
         'workflow triggers on both release tag forms'
     );
-    like( $workflow, qr/^\s*workflow_dispatch:\s*$/xm,
-        'workflow supports manual test runs' );
-    like( $workflow, qr/^\s*environment:\s*cpan\s*$/xm,
-        'publish uses the cpan environment' );
+    like( $workflow, qr/^\s*workflow_dispatch:\s*$/xm,  'workflow supports manual test runs' );
+    like( $workflow, qr/^\s*environment:\s*cpan\s*$/xm, 'publish uses the cpan environment' );
     like(
         $workflow,
         qr{fastapi[.]metacpan[.]org/v1/release/Math-RiceMath-Dynamics-}x,
@@ -78,12 +77,13 @@ if ( -f $workflow_path ) {
     );
     my $publish_if = qr/^\s*if:\s*github[.]event_name\s*==\s*'push'/xm;
     like( $workflow, $publish_if, 'publish requires a push event' );
-    like( $workflow, qr/startsWith\(github[.]ref,\s*'refs\/tags\/v'\)/x,
-        'publish accepts v tags' );
-    like( $workflow, qr/startsWith\(github[.]ref,\s*'refs\/tags\/perl-v'\)/x,
-        'publish accepts perl-v tags' );
-    like( $workflow, qr/^\s*run:\s*cpan-upload\b/xm,
-        'tag publish uploads with cpan-upload' );
+    like( $workflow, qr/startsWith\(github[.]ref,\s*'refs\/tags\/v'\)/x, 'publish accepts v tags' );
+    like(
+        $workflow,
+        qr/startsWith\(github[.]ref,\s*'refs\/tags\/perl-v'\)/x,
+        'publish accepts perl-v tags'
+    );
+    like( $workflow, qr/^\s*run:\s*cpan-upload\b/xm, 'tag publish uploads with cpan-upload' );
 }
 
 done_testing;
