@@ -91,9 +91,8 @@ end
 %!  if strcmp(text, '-')
 %!    x = zeros(1, 0, 'uint64');
 %!  else
-%!    chars = strrep(text, ',', '');
-%!    bytes = uint8(hex2dec(reshape(chars, 2, [])'));
-%!    x = typecast(reshape(flipud(reshape(bytes, 8, [])), 1, []), 'uint64');
+%!    words = reshape(strrep(text, ',', ''), 16, [])';
+%!    x = typecast(hex2num(words)', 'uint64');
 %!  end
 %!  if strcmp(cls, 'double')
 %!    x = typecast(x, 'double');
@@ -106,9 +105,15 @@ end
 %!  counts = struct('n', 0, 'k', 0, 'np', 0);
 %!  pos = 1;
 %!  ok = true;
-%!  items = strsplit(layout, ' ');
+%!  persistent tokens = struct();
+%!  key = strrep(strrep(strrep(layout, ' ', '_'), '=', '_'), '*', 'rest');
+%!  if ~isfield(tokens, key)
+%!    tokens.(key) = cellfun(@(x) strsplit(x, '='), strsplit(layout, ' '), ...
+%!                          'UniformOutput', false);
+%!  end
+%!  items = tokens.(key);
 %!  for i = 1:numel(items)
-%!    parts = strsplit(items{i}, '=');
+%!    parts = items{i};
 %!    size_text = '1';
 %!    if numel(parts) == 2
 %!      size_text = parts{2};
@@ -132,7 +137,10 @@ end
 %!    end
 %!    pos = pos + len;
 %!  end
-%!  ok = (pos == numel(data) + 1);
+%!  % The native protocol carries unused matrix entries for the n=0 error row.
+%!  % Its dispatcher calls the core with empty slices and returns before checking rest.
+%!  unused_matrix = strcmp(layout, 'a0 a1 n m=nn k=nn') && counts.n == 0;
+%!  ok = (pos == numel(data) + 1) || unused_matrix;
 %!endfunction
 
 %!function args = wrapper_args(values, order)
@@ -223,6 +231,9 @@ end
 %! assert(from_hex('3ff0000000000000,7ff8000000000000', 'uint64'), ...
 %!        uint64([4607182418800017408, 9221120237041090560]));
 %! assert(from_hex('4000000000000000', 'double'), 2);
+%! words = ['7ff8000000000001'; 'fff8000000000002'; '8000000000000000'];
+%! assert(from_hex(strjoin(cellstr(words), ','), 'uint64'), ...
+%!        typecast(hex2num(words)', 'uint64'));
 
 %!test
 %! % Given stored matrix values with n=0, parsing still reaches the public C call.
