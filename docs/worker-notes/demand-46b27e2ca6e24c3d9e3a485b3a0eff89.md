@@ -7,3 +7,4 @@ The README has no conflict markers and whitespace validation passed. Gate prereq
 Rust clippy and lint-standard checks passed, followed by the C lint step. The gate continues through language-specific checks; no further README changes are needed.
 All lint steps passed; the full gate is compiling the Rust test targets. The resolved README remains unchanged while validation runs.
 - 2026-12-15T03:16:48Z launcher: no commit for 61 s; 245 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, Cargo.toml, README.md, capi/tests/user_page.rs, docs/c-api.md, docs/worker-notes/demand-46b27e2ca6e24c3d9e3a485b3a0eff89.md, src/batch.rs, src/batch/kernel.rs, src/lib.rs, src/simd/mod.rs, src/simd/x86_64.rs.
+Continued waiting for the full gate; the test-target build has not reported a failure. No source code or unrelated merged files were changed.
