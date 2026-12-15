@@ -5,3 +5,4 @@ Inspected all 23 C signatures; wrote shape tests first and confirmed the absent 
 Added generated buffer extents and precision adapters; gateway checks vector lengths and count products before C calls. Building the focused MEX tests next.
 Initial MEX compilation exposed an adapter variable collision; corrected it. MATLAB style, lint and metric checks pass; focused shape tests are running.
 Full gate reached lint-standard validation and found a generator line-length finding. Fixing it and generating all native-bit shape cases.
+All 23 wrappers pass native f64/f32 bit comparisons (25 shape blocks plus 9 existing blocks). Tightening generated count casts and overflow checks before the final gate.

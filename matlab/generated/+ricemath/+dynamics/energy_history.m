@@ -2,7 +2,7 @@ function out = energy_history(sys, dt, ag)
     % ENERGY_HISTORY ag has samples values; out has samples rows `[kinetic,strain,damping,input]`.
     %   out = ricemath.dynamics.energy_history(sys, dt, ag)
     %
-    %   Inputs: sys, dt, ag. Real double or single arrays; scalars broadcast. A struct
+    %   Inputs: sys, dt, ag. Real vectors and scalar parameters. A struct
     %   input has the fields omega and zeta. Use one consistent unit system; angles
     %   are in radians. A single input calls the single export and gives single.
     %   Output: a column vector in C order (modes: omega2 followed by phi).
