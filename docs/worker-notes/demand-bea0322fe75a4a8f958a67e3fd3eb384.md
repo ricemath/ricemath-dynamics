@@ -9,3 +9,5 @@ All 23 wrappers pass native f64/f32 bit comparisons (25 shape blocks plus 9 exis
 Native-bit tests pass; strict C checks found redundant f64 casts, now removed. The gate flags a generator E501 under its full lint selection; checking that exact selection next.
 Generator passes the repository Ruff configuration. Added empty SRSS/spectrum and mismatched CQC-length tests; full gate rerun in progress.
 Strict C lint checks pass. Full gate retries now use the exact Ruff configuration; reduced test scaffolding to keep the non-generated change within the row limit.
+Expanded matrix and modal bit tests to two DOFs to check buffer extents and C ordering; running the final shape cases while the full gate proceeds.
+Checking the empty-slice expectation against Rust: one new edge block failed, while native-bit comparisons passed. The full gate is still running.
