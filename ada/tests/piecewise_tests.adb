@@ -46,7 +46,7 @@ procedure Piecewise_Tests is
       Short    : constant Boolean := To_String (R (3)) = "short_out";
       H        : History (-3 .. Count - 4 - Boolean'Pos (Short)) :=
         [others => [others => 123.0]];
-      Rst      : Peak_Rst;
+      Rst      : Peak_Result;
       S        : Status;
       Expected : constant String := To_String (R (7));
       Tag      : constant String :=
@@ -130,7 +130,7 @@ procedure Piecewise_Tests is
             Assert (S.Ok, "constant status");
             for V of Output loop
                declare
-                  F : constant Motion.State_Rst :=
+                  F : constant Motion.State_Result :=
                     Motion.Free_Response (Sys, -1.0, 0.0, T);
                begin
                   Assert
@@ -161,8 +161,8 @@ procedure Piecewise_Tests is
       end loop;
       for Z of Zetas loop
          declare
-            A : constant Peak_Rst := Piecewise_Peak ((6.0, Z), 0.02, P);
-            B : constant Peak_Rst := Piecewise_Peak ((6.0, Z), 0.02, Q);
+            A : constant Peak_Result := Piecewise_Peak ((6.0, Z), 0.02, P);
+            B : constant Peak_Result := Piecewise_Peak ((6.0, Z), 0.02, Q);
          begin
             Assert (A.Ok and B.Ok, "peak status");
             Assert
@@ -195,7 +195,8 @@ procedure Piecewise_Tests is
       for Dt of Bad_Steps loop
          Check ("dt", Dt, [1 .. 0 => 0.0], [NaN, NaN]);
          declare
-            R : constant Peak_Rst := Piecewise_Peak ((2.0, 0.05), Dt, [1.0]);
+            R : constant Peak_Result :=
+              Piecewise_Peak ((2.0, 0.05), Dt, [1.0]);
          begin
             Assert
               (not R.Ok and then Names.To_String (R.Failure.Name) = "dt",
@@ -215,7 +216,8 @@ procedure Piecewise_Tests is
       S      : constant Status :=
         Piecewise_Exact
           ((3.0, 0.2), 0.05, [7 .. 7 => 1.25], [0.4, -0.1], Output);
-      R      : constant Peak_Rst := Piecewise_Peak ((3.0, 0.2), 0.05, [1.25]);
+      R      : constant Peak_Result :=
+        Piecewise_Peak ((3.0, 0.2), 0.05, [1.25]);
    begin
       Assert
         (S.Ok and then Output (-2) (1) = 0.4 and then Output (-2) (2) = -0.1,

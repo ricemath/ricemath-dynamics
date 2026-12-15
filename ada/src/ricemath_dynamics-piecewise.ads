@@ -17,7 +17,8 @@ is
    end record;
    --  up = (p + dp*t/dt)/omega**2 - 2*zeta*dp/(dt*omega**3), plus free motion.
    --  a = p - 2*zeta*omega*v - omega**2*u; samples are at i*dt.
-   --  dt time; p length/time**2; init [length,length/time]; Out_Rows [u,v,a].
+   --  dt time; p length/time**2; init [length,length/time].
+   --  Out_Rows [u,v,a] in length, length/time, length/time**2.
    --  Invalid_Input in order: positive finite dt, nonempty finite p,
    --  finite u0, finite v0, then out with one row per sample.
    --  Sys must be valid. Checks preserve output; extra rows stay. No allocation.
