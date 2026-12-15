@@ -34,3 +34,5 @@ The final rerun passed all 146 Python tests again and rebuilt the wheel. Remaini
 - 2026-12-15T02:32:25Z launcher: no commit for 60 s; 1501 s elapsed. Files changed so far: capi/tests/user_page.rs, docs/c-api.md, docs/worker-notes/demand-dea5662de81d43e5ad65c8b80aef47ee.md, tools/check_pages.py.
 The final rerun passed the wheel tests, all 866 Perl tests, and the standalone Perl package. It has reached Excel and MATLAB again; Wine will then run with its private writable runtime directory.
 MATLAB passed all 14 tests again. XLL cross compilation and lint are finishing; the Wine harness is the final verification step.
+A direct Wine harness run with short writable temporary paths failed with the same read-only /run/user/1000/wine error. This is a machine runtime restriction, not a documentation or C test failure.
+Final: all requested documentation and tests are written; the 87-export coverage test, 89 compiled examples, shared page checker, and every gate stage before the Wine harness pass. The full gate did not reach GATE GREEN because Wine cannot create its server directory in this sandbox. No gate or project settings were weakened.
