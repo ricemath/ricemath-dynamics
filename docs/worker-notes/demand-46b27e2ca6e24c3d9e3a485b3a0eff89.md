@@ -13,3 +13,5 @@ SIMD test compilation continues without a reported failure. Focused README and p
 SIMD tests and lint checks passed. The gate has moved to no_std host test compilation; the documentation resolution requires no additional edits.
 The no_std build is still active without a reported failure. Continue waiting for the gate rather than changing unrelated files.
 No_std tests, generated documentation, microcontroller builds, and the C smoke test (707 checks) passed. The gate is now validating Go.
+Go build and formatting steps passed; staticcheck and golangci-lint are running. The README remains resolved, with both documentation intents retained.
+The gate stopped at staticcheck because its default cache is read-only. Retry with XDG_CACHE_HOME and the golangci-lint cache under /tmp, without changing repository settings.
