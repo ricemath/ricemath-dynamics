@@ -33,15 +33,11 @@ for (const z of [0.05, 0.1]) {
       ["yieldStrengthForDuctility", [2, z, 1, 0, 0.1, ag]],
       ["constantDuctilitySpectrum", [0.1, z, 1, 0, [[1, 2]], ag]],
       ["stepResponse", [2, z, z === 0.05 ? 0 : 1]],
+      ["rectangularPulseResponse", [2, z, 0.5, z === 0.05 ? 0.2 : 1]],
+      ["rampStepResponse", [2, z, 0.5, z === 0.05 ? 0.2 : 1]],
+      ["halfSinePulseResponse", [2, z, 0.5, z === 0.05 ? 0.2 : 1]],
+      ["triangularPulseResponse", [2, z, 0.5, z === 0.05 ? 0.2 : 1]],
     ];
-    for (const name of [
-      "rectangularPulseResponse",
-      "rampStepResponse",
-      "halfSinePulseResponse",
-      "triangularPulseResponse",
-    ] as const) {
-      specs.push([name, [2, z, 0.5, z === 0.05 ? 0.2 : 1]]);
-    }
     for (const [name, args] of specs) {
       const native = args.map((a) => (typeof a === "number" ? a : a.flat()));
       if (name === "cqc") native.splice(1, 0, 2);
@@ -67,14 +63,5 @@ await test("modal, pulse, and spectrum invalid inputs become Excel errors", () =
     (): number[][] => x.responseSpectrum(0, 0, [[1]], [[1]]),
   ]) {
     assert.throws(invoke, /^Error: #NUM!/u);
-  }
-  for (const n of [NaN, Infinity, -1, 0.5, 16777217, 2 ** 53]) {
-    assert.throws(() => x.participation(n, [], [], []), /^Error: #NUM!/u);
-    assert.throws(
-      () => x.modalTimeHistory(0, 1, 1, n, [[4]], [[1]], [[1]], [[0]]),
-      /^Error: #NUM!/u,
-    );
-    assert.throws(() => x.modalForceFrf(0, 1, n, [], [], []), /^Error: #NUM!/u);
-    assert.throws(() => x.modalGroundFrf(0, 1, n, [], [], []), /^Error: #NUM!/u);
   }
 });

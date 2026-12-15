@@ -166,6 +166,15 @@ async function engineLoaded(): Promise<readonly string[]> {
   assert.ok(path !== undefined && path !== "", "RICEMATH_DYNAMICS_WASM is not set");
   const module = await load(await readFile(path));
   setEngine(module);
+  const members = module.functionNames.map((name) =>
+    name.replace(/_([a-z])/gu, (_m, c: string): string => c.toUpperCase()),
+  );
+  assert.deepEqual(
+    Object.keys(module.f64)
+      .filter((name) => name !== "call")
+      .sort(),
+    members.sort(),
+  );
   return module.functionNames;
 }
 
@@ -232,6 +241,10 @@ await test("integer arguments reject invalid values through the Excel error fact
   try {
     for (const n of [-1, 0.5, NaN, Infinity, 16777217, 2 ** 53]) {
       const invocations: (() => Value)[] = [
+        (): Value => x.participation(n, [], [], []),
+        (): Value => x.modalTimeHistory(0, 1, 1, n, [[4]], [[1]], [[1]], [[0]]),
+        (): Value => x.modalForceFrf(0, 1, n, [], [], []),
+        (): Value => x.modalGroundFrf(0, 1, n, [], [], []),
         (): Value => x.zetaFromDecay(2, 1, n),
         (): Value => x.modesWorkLen(n),
         (): Value => x.newmarkMdofWorkLen(n),
