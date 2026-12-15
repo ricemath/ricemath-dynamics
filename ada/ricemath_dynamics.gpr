@@ -1,10 +1,19 @@
-library project Ricemath_Dynamics is
+project Ricemath_Dynamics is
    Obj := external ("RICEMATH_ADA_OBJ", "obj");
    for Languages use ("Ada");
-   for Source_Dirs use ("src");
-   for Object_Dir use Obj & "/lib";
-   for Library_Name use "ricemath_dynamics";
-   for Library_Dir use Obj & "/libdir";
+   Mode := external ("RICEMATH_ADA_MODE", "library");
+   case Mode is
+      when "tests" =>
+         for Source_Dirs use ("src", "tests");
+         for Object_Dir use Obj & "/tests";
+         for Exec_Dir use Obj & "/tests";
+         for Main use ("test_main.adb");
+      when others =>
+         for Source_Dirs use ("src");
+         for Object_Dir use Obj & "/lib";
+         for Library_Name use "ricemath_dynamics";
+         for Library_Dir use Obj & "/libdir";
+   end case;
 
    package Compiler is
       for Default_Switches ("Ada") use
