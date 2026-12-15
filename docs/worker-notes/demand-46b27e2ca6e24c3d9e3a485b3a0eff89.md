@@ -18,3 +18,4 @@ The gate stopped at staticcheck because its default cache is read-only. Retry wi
 The cache-adjusted gate rerun passed prerequisites and lint checks and is repeating the cached Rust suites. The earlier failure was a cache filesystem restriction, not a test failure.
 With writable temporary caches, staticcheck and golangci-lint passed with zero issues. The gate is running Go race tests and benchmarks next.
 Go race validation is still running without a reported failure. No further edits are required for the merge conflict.
+Go race validation remains active with no failure output; checked process activity to distinguish ongoing work from a stalled gate.
