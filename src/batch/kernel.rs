@@ -105,7 +105,13 @@ mod fast {
 
 /// The name of the kernel in use.
 pub(crate) fn name() -> &'static str {
-    if fast::in_use() { "avx2" } else { "scalar" }
+    if !fast::in_use() {
+        "scalar"
+    } else if cfg!(target_arch = "aarch64") {
+        "neon"
+    } else {
+        "avx2"
+    }
 }
 
 /// A lane of the vector part is used when its inputs pass the checks of the scalar function.

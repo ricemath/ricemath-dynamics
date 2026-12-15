@@ -21,6 +21,7 @@ pub(crate) fn available() -> bool {
     true
 }
 
+#[target_feature(enable = "neon")]
 fn ld(x: &[f64]) -> float64x2_t {
     match <&[f64; 2]>::try_from(x) {
         // SAFETY: the array has 2 `f64`, and `vld1q_f64` needs no alignment.
@@ -29,6 +30,7 @@ fn ld(x: &[f64]) -> float64x2_t {
     }
 }
 
+#[target_feature(enable = "neon")]
 fn st(x: &mut [f64], v: float64x2_t) {
     if let Ok(a) = <&mut [f64; 2]>::try_from(x) {
         // SAFETY: the array has 2 `f64`, and `vst1q_f64` needs no alignment.
@@ -36,11 +38,13 @@ fn st(x: &mut [f64], v: float64x2_t) {
     }
 }
 
+#[target_feature(enable = "neon")]
 fn ld4(x: &[f64]) -> float32x4_t {
     let (lo, hi) = x.split_at(x.len().min(2));
     vcombine_f32(vcvt_f32_f64(ld(lo)), vcvt_f32_f64(ld(hi)))
 }
 
+#[target_feature(enable = "neon")]
 fn st4(x: &mut [f64], v: float32x4_t) {
     let (lo, hi) = x.split_at_mut(x.len().min(2));
     st(lo, vcvt_f64_f32(vget_low_f32(v)));
@@ -51,11 +55,13 @@ fn st4(x: &mut [f64], v: float32x4_t) {
 macro_rules! formulas {
     ($ray:ident, $cqc:ident, $v:ty, $c:ty, $k:ident, $add:ident, $sub:ident, $mul:ident,
      $div:ident, $sqrt:ident) => {
+        #[target_feature(enable = "neon")]
         fn $ray(a0: $v, a1: $v, w: $v) -> $v {
             let two = $k(<$c>::from(2_u8));
             $add($div(a0, $mul(two, w)), $div($mul(a1, w), two))
         }
 
+        #[target_feature(enable = "neon")]
         fn $cqc(b: $v, z: $v) -> $v {
             let one = $k(<$c>::from(1_u8));
             let (four, eight) = ($k(<$c>::from(4_u8)), $k(<$c>::from(8_u8)));
@@ -79,9 +85,15 @@ formulas!(
 
 /// Defines a kernel: whole groups of `$n` lanes; it returns the number of lanes done.
 macro_rules! kernel {
-    ($name:ident, $n:literal, $load:ident, $store:ident, $f:ident, ($($x:ident),+)) => {
+    ($name:ident, $inner:ident, $n:literal, $load:ident, $store:ident, $f:ident, ($($x:ident),+)) => {
         /// Computes whole groups of lanes of the inputs into `out`; returns the lanes done.
         pub(crate) fn $name($($x: &[f64],)+ out: &mut [f64]) -> usize {
+            // SAFETY: NEON is part of the ARM64 base, so it is always available.
+            unsafe { $inner($($x,)+ out) }
+        }
+
+        #[target_feature(enable = "neon")]
+        fn $inner($($x: &[f64],)+ out: &mut [f64]) -> usize {
             let mut done = 0;
             $(let mut $x = $x.chunks_exact($n);)+
             for o in out.chunks_exact_mut($n) {
@@ -94,7 +106,7 @@ macro_rules! kernel {
     };
 }
 
-kernel!(rayleigh_f64, 2, ld, st, ray2, (a0, a1, w));
-kernel!(rayleigh_f32, 4, ld4, st4, ray4, (a0, a1, w));
-kernel!(cqc_f64, 2, ld, st, cqc2, (b, z));
-kernel!(cqc_f32, 4, ld4, st4, cqc4, (b, z));
+kernel!(rayleigh_f64, rayleigh_f64_neon, 2, ld, st, ray2, (a0, a1, w));
+kernel!(rayleigh_f32, rayleigh_f32_neon, 4, ld4, st4, ray4, (a0, a1, w));
+kernel!(cqc_f64, cqc_f64_neon, 2, ld, st, cqc2, (b, z));
+kernel!(cqc_f32, cqc_f32_neon, 4, ld4, st4, cqc4, (b, z));
