@@ -1,0 +1,1344 @@
+{
+  "functions": [
+    {
+      "id": "FREE",
+      "name": "FREE",
+      "description": "Free vibration of a single-degree-of-freedom oscillator with initial state.",
+      "parameters": [
+        {
+          "name": "omega",
+          "description": "Natural circular frequency in rad/s, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "u0",
+          "description": "Initial displacement in length units.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "v0",
+          "description": "Initial velocity in length units per second.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "t",
+          "description": "Time in seconds, 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CENTRAL",
+      "name": "CENTRAL",
+      "description": "Central difference time stepping of a damped oscillator under a load history.",
+      "parameters": [
+        {
+          "name": "omega",
+          "description": "Natural circular frequency in rad/s, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "dt",
+          "description": "Time step in seconds, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "u0",
+          "description": "Initial displacement in length units.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "v0",
+          "description": "Initial velocity in length units per second.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "p",
+          "description": "Load per unit mass in length/s2, a nonempty finite range read row by row.",
+          "dimensionality": "matrix",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RAYLEIGH_COEFFICIENTS",
+      "name": "RAYLEIGH_COEFFICIENTS",
+      "description": "Rayleigh damping coefficients a0 and a1 that give two target damping ratios.",
+      "parameters": [
+        {
+          "name": "omegaI",
+          "description": "First circular frequency in rad/s, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "omegaJ",
+          "description": "Second circular frequency in rad/s, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "zetaI",
+          "description": "Damping ratio at the first frequency, dimensionless.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "zetaJ",
+          "description": "Damping ratio at the second frequency, dimensionless.",
+          "dimensionality": "scalar",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RAYLEIGH_RATIO",
+      "name": "RAYLEIGH_RATIO",
+      "description": "Damping ratio that Rayleigh damping gives at one frequency.",
+      "parameters": [
+        {
+          "name": "a0",
+          "description": "Mass-proportional coefficient in 1/s.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "a1",
+          "description": "Stiffness-proportional coefficient in s.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "omega",
+          "description": "Circular frequency in rad/s, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ZETA_FROM_DECAY",
+      "name": "ZETA_FROM_DECAY",
+      "description": "Damping ratio from the decay of free vibration peaks.",
+      "parameters": [
+        {
+          "name": "uFirst",
+          "description": "First peak amplitude in length units, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "uLast",
+          "description": "Last peak amplitude in length units, above 0 and no greater than uFirst.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "cycles",
+          "description": "Number of cycles between the peaks, a whole number from 1 to 16777216.",
+          "dimensionality": "scalar",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ZETA_FROM_HALF_POWER",
+      "name": "ZETA_FROM_HALF_POWER",
+      "description": "Damping ratio from the half-power bandwidth.",
+      "parameters": [
+        {
+          "name": "f1",
+          "description": "Lower half-power frequency in Hz, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "f2",
+          "description": "Upper half-power frequency in Hz, above f1.",
+          "dimensionality": "scalar",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RAYLEIGH_DAMPING_MATRIX",
+      "name": "RAYLEIGH_DAMPING_MATRIX",
+      "description": "Rayleigh damping matrix C = a0 M + a1 K.",
+      "parameters": [
+        {
+          "name": "a0",
+          "description": "Mass-proportional coefficient in 1/s.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "a1",
+          "description": "Stiffness-proportional coefficient in s.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "n",
+          "description": "Number of degrees of freedom, a whole number from 1 to 16777216.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "m",
+          "description": "Mass matrix in mass units, a finite n by n range.",
+          "dimensionality": "matrix",
+          "type": "number"
+        },
+        {
+          "name": "k",
+          "description": "Stiffness matrix in force/length, a finite n by n range.",
+          "dimensionality": "matrix",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MODAL_DAMPING_MATRIX",
+      "name": "MODAL_DAMPING_MATRIX",
+      "description": "Damping matrix from modal damping ratios.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Number of degrees of freedom, a whole number from 1 to 16777216.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "m",
+          "description": "Mass matrix in mass units, a finite n by n range.",
+          "dimensionality": "matrix",
+          "type": "number"
+        },
+        {
+          "name": "phi",
+          "description": "Mass-normalized mode shapes in 1/sqrt(mass), a finite n by n range.",
+          "dimensionality": "matrix",
+          "type": "number"
+        },
+        {
+          "name": "omega2",
+          "description": "Squared circular frequencies in rad2/s2, n finite values above 0.",
+          "dimensionality": "matrix",
+          "type": "number"
+        },
+        {
+          "name": "zeta",
+          "description": "Modal damping ratios, dimensionless, n finite values of 0 or more.",
+          "dimensionality": "matrix",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MODAL_DAMPING_RATIOS",
+      "name": "MODAL_DAMPING_RATIOS",
+      "description": "Modal damping ratios of a damping matrix.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Number of degrees of freedom, a whole number from 1 to 16777216.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "c",
+          "description": "Damping matrix in mass/s, a finite n by n range.",
+          "dimensionality": "matrix",
+          "type": "number"
+        },
+        {
+          "name": "phi",
+          "description": "Mass-normalized mode shapes in 1/sqrt(mass), a finite n by n range.",
+          "dimensionality": "matrix",
+          "type": "number"
+        },
+        {
+          "name": "omega2",
+          "description": "Squared circular frequencies in rad2/s2, n finite values above 0.",
+          "dimensionality": "matrix",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HARMONIC_RESPONSE",
+      "name": "HARMONIC_RESPONSE",
+      "description": "Steady-state response of a damped oscillator to harmonic load.",
+      "parameters": [
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "r",
+          "description": "Frequency ratio, dimensionless, 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RESONANCE_PEAK",
+      "name": "RESONANCE_PEAK",
+      "description": "Peak of the displacement amplification factor.",
+      "parameters": [
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MODES_WORK_LEN",
+      "name": "MODES_WORK_LEN",
+      "description": "Length of the work area that MODES needs.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Number of degrees of freedom, a whole number from 1 to 16777216.",
+          "dimensionality": "scalar",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MODES",
+      "name": "MODES",
+      "description": "Squared circular frequencies and mode shapes of K and M.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Number of degrees of freedom, a whole number from 1 to 16777216.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "k",
+          "description": "Stiffness matrix in force/length, a finite n by n range.",
+          "dimensionality": "matrix",
+          "type": "number"
+        },
+        {
+          "name": "m",
+          "description": "Mass matrix in mass units, a finite n by n range.",
+          "dimensionality": "matrix",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NEWMARK",
+      "name": "NEWMARK",
+      "description": "Newmark time stepping of a damped oscillator.",
+      "parameters": [
+        {
+          "name": "omega",
+          "description": "Natural circular frequency in rad/s, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "gamma",
+          "description": "Newmark gamma, dimensionless, finite and above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "beta",
+          "description": "Newmark beta, dimensionless, finite and above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "dt",
+          "description": "Time step in seconds, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "u0",
+          "description": "Initial displacement in length units.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "v0",
+          "description": "Initial velocity in length units per second.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "p",
+          "description": "Load per unit mass in length/s2, a nonempty finite range read row by row.",
+          "dimensionality": "matrix",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NEWMARK_BILINEAR",
+      "name": "NEWMARK_BILINEAR",
+      "description": "Newmark time stepping of a bilinear oscillator.",
+      "parameters": [
+        {
+          "name": "omega",
+          "description": "Initial circular frequency in rad/s, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "yieldForce",
+          "description": "Yield force per unit mass, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "hardening",
+          "description": "Post-yield stiffness ratio, dimensionless, finite and between 0 and 1.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "dt",
+          "description": "Time step in seconds, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "p",
+          "description": "Load per unit mass in length/s2, a nonempty finite range read row by row.",
+          "dimensionality": "matrix",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NEWMARK_MDOF_WORK_LEN",
+      "name": "NEWMARK_MDOF_WORK_LEN",
+      "description": "Length of the work area that NEWMARK_MDOF needs.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Number of degrees of freedom, a whole number from 1 to 16777216.",
+          "dimensionality": "scalar",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NEWMARK_MDOF",
+      "name": "NEWMARK_MDOF",
+      "description": "Newmark time stepping of a multi-degree-of-freedom system.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Number of degrees of freedom, a whole number from 1 to 16777216.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "dt",
+          "description": "Time step in seconds, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "m",
+          "description": "Mass matrix in mass units, a finite n by n range.",
+          "dimensionality": "matrix",
+          "type": "number"
+        },
+        {
+          "name": "c",
+          "description": "Damping matrix in mass/s, a finite n by n range.",
+          "dimensionality": "matrix",
+          "type": "number"
+        },
+        {
+          "name": "k",
+          "description": "Stiffness matrix in force/length, a finite n by n range.",
+          "dimensionality": "matrix",
+          "type": "number"
+        },
+        {
+          "name": "u0",
+          "description": "Initial displacements in length units, n finite values.",
+          "dimensionality": "matrix",
+          "type": "number"
+        },
+        {
+          "name": "v0",
+          "description": "Initial velocities in length/s, n finite values.",
+          "dimensionality": "matrix",
+          "type": "number"
+        },
+        {
+          "name": "p",
+          "description": "Force history, a nonempty finite range read row by row, n values per step.",
+          "dimensionality": "matrix",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PIECEWISE_EXACT",
+      "name": "PIECEWISE_EXACT",
+      "description": "Exact response of a damped oscillator to a piecewise linear load.",
+      "parameters": [
+        {
+          "name": "omega",
+          "description": "Natural circular frequency in rad/s, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "dt",
+          "description": "Time step in seconds, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "u0",
+          "description": "Initial displacement in length units.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "v0",
+          "description": "Initial velocity in length units per second.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "p",
+          "description": "Load per unit mass in length/s2, a nonempty finite range read row by row.",
+          "dimensionality": "matrix",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PIECEWISE_PEAK",
+      "name": "PIECEWISE_PEAK",
+      "description": "Peak displacement of a damped oscillator under a piecewise linear load.",
+      "parameters": [
+        {
+          "name": "omega",
+          "description": "Natural circular frequency in rad/s, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "dt",
+          "description": "Time step in seconds, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "p",
+          "description": "Load per unit mass in length/s2, a nonempty finite range read row by row.",
+          "dimensionality": "matrix",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ENERGY_HISTORY",
+      "name": "ENERGY_HISTORY",
+      "description": "Energy history of a damped oscillator under ground acceleration.",
+      "parameters": [
+        {
+          "name": "omega",
+          "description": "Natural circular frequency in rad/s, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "dt",
+          "description": "Time step in seconds, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "ag",
+          "description": "Ground acceleration in length/s2, a nonempty finite range read row by row.",
+          "dimensionality": "matrix",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "INPUT_ENERGY_SPECTRUM",
+      "name": "INPUT_ENERGY_SPECTRUM",
+      "description": "Input energy spectrum for a list of periods.",
+      "parameters": [
+        {
+          "name": "dt",
+          "description": "Time step in seconds, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "periods",
+          "description": "Periods in seconds, above 0, a range read row by row.",
+          "dimensionality": "matrix",
+          "type": "number"
+        },
+        {
+          "name": "ag",
+          "description": "Ground acceleration in length/s2, a nonempty finite range read row by row.",
+          "dimensionality": "matrix",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PARTICIPATION",
+      "name": "PARTICIPATION",
+      "description": "Participation factor and effective modal mass.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Number of modes, a whole number from 1 to 16777216.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "m",
+          "description": "Mass matrix in mass units, n by n finite values read row by row.",
+          "dimensionality": "matrix",
+          "type": "number"
+        },
+        {
+          "name": "phi",
+          "description": "Mode shape in consistent units, n finite values; positive modal mass.",
+          "dimensionality": "matrix",
+          "type": "number"
+        },
+        {
+          "name": "iota",
+          "description": "Influence vector, n finite dimensionless values.",
+          "dimensionality": "matrix",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SRSS",
+      "name": "SRSS",
+      "description": "Square root of the sum of squared modal responses.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "Modal responses in consistent units, nonempty and finite.",
+          "dimensionality": "matrix",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CQC_CORRELATION",
+      "name": "CQC_CORRELATION",
+      "description": "Correlation coefficient of two modes with common damping.",
+      "parameters": [
+        {
+          "name": "beta",
+          "description": "Frequency ratio, dimensionless, finite and above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, finite and above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CQC",
+      "name": "CQC",
+      "description": "Complete quadratic combination of modal responses.",
+      "parameters": [
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, finite and above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "r",
+          "description": "Modal responses in consistent units, nonempty and finite.",
+          "dimensionality": "matrix",
+          "type": "number"
+        },
+        {
+          "name": "omega",
+          "description": "Modal circular frequencies in rad/s, positive finite values matching r.",
+          "dimensionality": "matrix",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MODAL_TIME_HISTORY",
+      "name": "MODAL_TIME_HISTORY",
+      "description": "Relative displacement history from modal superposition.",
+      "parameters": [
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, finite and 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "dt",
+          "description": "Sample interval in seconds, finite and above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "n",
+          "description": "Number of modes, a whole number from 1 to 16777216.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "dof",
+          "description": "Degree of freedom, a whole number from 0 to n minus 1.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "omega2",
+          "description": "Squared modal frequencies in rad2/s2, n finite values above 0.",
+          "dimensionality": "matrix",
+          "type": "number"
+        },
+        {
+          "name": "phi",
+          "description": "Mode shapes in 1/sqrt(mass), n by n finite values read row by row.",
+          "dimensionality": "matrix",
+          "type": "number"
+        },
+        {
+          "name": "gamma",
+          "description": "Participation factors in sqrt(mass), n finite values.",
+          "dimensionality": "matrix",
+          "type": "number"
+        },
+        {
+          "name": "ag",
+          "description": "Ground acceleration in length/s2, nonempty finite range read row by row.",
+          "dimensionality": "matrix",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MODAL_FORCE_FRF",
+      "name": "MODAL_FORCE_FRF",
+      "description": "Modal displacement frequency response to a harmonic force.",
+      "parameters": [
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, finite and 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "w",
+          "description": "Excitation frequency in rad/s, finite and 0 or more; no undamped resonance.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "n",
+          "description": "Number of modes, a whole number from 1 to 16777216.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "omega2",
+          "description": "Squared modal frequencies in rad2/s2, n finite values above 0.",
+          "dimensionality": "matrix",
+          "type": "number"
+        },
+        {
+          "name": "phi",
+          "description": "Mode shapes in 1/sqrt(mass), n by n finite values read row by row.",
+          "dimensionality": "matrix",
+          "type": "number"
+        },
+        {
+          "name": "force",
+          "description": "Force vector in force units, n finite values.",
+          "dimensionality": "matrix",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MODAL_GROUND_FRF",
+      "name": "MODAL_GROUND_FRF",
+      "description": "Modal displacement frequency response per unit ground acceleration.",
+      "parameters": [
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, finite and 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "w",
+          "description": "Excitation frequency in rad/s, finite and 0 or more; no undamped resonance.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "n",
+          "description": "Number of modes, a whole number from 1 to 16777216.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "omega2",
+          "description": "Squared modal frequencies in rad2/s2, n finite values above 0.",
+          "dimensionality": "matrix",
+          "type": "number"
+        },
+        {
+          "name": "phi",
+          "description": "Mode shapes in 1/sqrt(mass), n by n finite values read row by row.",
+          "dimensionality": "matrix",
+          "type": "number"
+        },
+        {
+          "name": "gamma",
+          "description": "Participation factors in sqrt(mass), n finite values.",
+          "dimensionality": "matrix",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STEP_RESPONSE",
+      "name": "STEP_RESPONSE",
+      "description": "Unit step response from rest.",
+      "parameters": [
+        {
+          "name": "omega",
+          "description": "Circular frequency in rad/s, finite and above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, finite and 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "t",
+          "description": "Time in seconds, finite and 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RECTANGULAR_PULSE_RESPONSE",
+      "name": "RECTANGULAR_PULSE_RESPONSE",
+      "description": "Rectangular pulse response from rest.",
+      "parameters": [
+        {
+          "name": "omega",
+          "description": "Circular frequency in rad/s, finite and above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, finite and 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "td",
+          "description": "Pulse duration in seconds, finite and above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "t",
+          "description": "Time in seconds, finite and 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RAMP_STEP_RESPONSE",
+      "name": "RAMP_STEP_RESPONSE",
+      "description": "Ramp to constant load response from rest.",
+      "parameters": [
+        {
+          "name": "omega",
+          "description": "Circular frequency in rad/s, finite and above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, finite and 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "tr",
+          "description": "Rise time in seconds, finite and above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "t",
+          "description": "Time in seconds, finite and 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HALF_SINE_PULSE_RESPONSE",
+      "name": "HALF_SINE_PULSE_RESPONSE",
+      "description": "Half-sine pulse response from rest.",
+      "parameters": [
+        {
+          "name": "omega",
+          "description": "Circular frequency in rad/s, finite and above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, finite and 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "td",
+          "description": "Pulse duration in seconds, finite and above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "t",
+          "description": "Time in seconds, finite and 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TRIANGULAR_PULSE_RESPONSE",
+      "name": "TRIANGULAR_PULSE_RESPONSE",
+      "description": "Symmetric triangular pulse response from rest.",
+      "parameters": [
+        {
+          "name": "omega",
+          "description": "Circular frequency in rad/s, finite and above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, finite and 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "td",
+          "description": "Pulse duration in seconds, finite and above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "t",
+          "description": "Time in seconds, finite and 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RESPONSE_SPECTRUM",
+      "name": "RESPONSE_SPECTRUM",
+      "description": "Elastic displacement and pseudo response spectrum.",
+      "parameters": [
+        {
+          "name": "dt",
+          "description": "Sample interval in seconds, finite and above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, finite and 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "periods",
+          "description": "Periods in seconds, nonempty finite range with each value above 0.",
+          "dimensionality": "matrix",
+          "type": "number"
+        },
+        {
+          "name": "ag",
+          "description": "Ground acceleration in length/s2, nonempty finite range read row by row.",
+          "dimensionality": "matrix",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RESPONSE_SPECTRUM_TOTAL",
+      "name": "RESPONSE_SPECTRUM_TOTAL",
+      "description": "Relative velocity and total acceleration response spectrum.",
+      "parameters": [
+        {
+          "name": "dt",
+          "description": "Sample interval in seconds, finite and above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, finite and 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "periods",
+          "description": "Periods in seconds, nonempty finite range with each value above 0.",
+          "dimensionality": "matrix",
+          "type": "number"
+        },
+        {
+          "name": "ag",
+          "description": "Ground acceleration in length/s2, nonempty finite range read row by row.",
+          "dimensionality": "matrix",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DUCTILITY_DEMAND",
+      "name": "DUCTILITY_DEMAND",
+      "description": "Peak displacement divided by yield displacement.",
+      "parameters": [
+        {
+          "name": "omega",
+          "description": "Circular frequency in rad/s, finite and above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, finite and 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "yieldForce",
+          "description": "Yield force per unit mass in length/s2, finite and above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "hardening",
+          "description": "Post-yield stiffness ratio, dimensionless, finite and in [0, 1].",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "dt",
+          "description": "Sample interval in seconds, finite and above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "ag",
+          "description": "Ground acceleration in length/s2, nonempty finite range read row by row.",
+          "dimensionality": "matrix",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "YIELD_STRENGTH_FOR_DUCTILITY",
+      "name": "YIELD_STRENGTH_FOR_DUCTILITY",
+      "description": "Yield strength for a target ductility.",
+      "parameters": [
+        {
+          "name": "omega",
+          "description": "Circular frequency in rad/s, finite and above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, finite and 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "mu",
+          "description": "Target ductility, dimensionless, finite and at least 1.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "hardening",
+          "description": "Post-yield stiffness ratio, dimensionless, finite and in [0, 1].",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "dt",
+          "description": "Sample interval in seconds, finite and above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "ag",
+          "description": "Ground acceleration in length/s2, nonempty finite range read row by row.",
+          "dimensionality": "matrix",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CONSTANT_DUCTILITY_SPECTRUM",
+      "name": "CONSTANT_DUCTILITY_SPECTRUM",
+      "description": "Yield strength spectrum for constant ductility.",
+      "parameters": [
+        {
+          "name": "dt",
+          "description": "Sample interval in seconds, finite and above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, finite and 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "mu",
+          "description": "Target ductility, dimensionless, finite and at least 1.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "hardening",
+          "description": "Post-yield stiffness ratio, dimensionless, finite and in [0, 1].",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "periods",
+          "description": "Periods in seconds, nonempty finite range with each value above 0.",
+          "dimensionality": "matrix",
+          "type": "number"
+        },
+        {
+          "name": "ag",
+          "description": "Ground acceleration in length/s2, nonempty finite range read row by row.",
+          "dimensionality": "matrix",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    }
+  ]
+}
