@@ -37,7 +37,6 @@ procedure Piecewise_Tests is
       end loop;
       return [1 .. 0 => 0.0];
    end Load;
-   --  Given both methods' fixture rows, when replayed, then O, X and errors pass.
    procedure Replay_Row (R : Row) is
       A        : constant Load_Array := Split (To_String (R (4)));
       Peak     : constant Boolean := To_String (R (1)) = "piecewise_peak";
@@ -169,7 +168,6 @@ procedure Piecewise_Tests is
          end;
       end loop;
    end Negation;
-   --  Given invalid inputs, when checked, then the first error wins without writes.
    procedure Invalid_Inputs is
       procedure Check
         (Name : String;
