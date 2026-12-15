@@ -10,3 +10,4 @@ Cache-adjusted full gate is running; no product changes have been necessary beca
 The unchanged gate retry continues using writable caches; retaining the existing README resolution and monitoring the complete check rather than changing tests or gate configuration.
 Writable caches resolved the staticcheck environment failure. The full gate now passes the Go lint stage and continues through cross-language fixture checks without a reported test failure.
 Go and WebAssembly checks passed, including 7486 equal-bit fixture rows; the gate is progressing through Python packaging and the remaining bindings. No recurrence of the earlier timeout so far.
+Python C-library suite passed all 146 tests; full gate continues through wheel replay and language bindings with no code failures.
