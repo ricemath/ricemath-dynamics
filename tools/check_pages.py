@@ -104,7 +104,13 @@ def check_functions_md(root: Path, funcs: list[str]) -> tuple[dict[str, str], li
 def check_frame(rel: str, text: str) -> tuple[str, list[str]]:
     """Check the Languages line, footer, release notes and banned text."""
     name, errors = Path(rel).name, []
-    if LANGUAGES not in text:
+    languages = LANGUAGES
+    if rel in ("docs/matlab.md", "docs/pages/under-construction.md"):
+        languages = languages.replace(
+            f"[MATLAB and Octave (under construction)]({UC}matlab)",
+            f"[MATLAB and Octave]({B}docs/matlab.md)",
+        )
+    if languages not in text:
         errors.append(f"{rel}: the Languages line is missing or changed")
     if FOOTER not in text:
         errors.append(f"{rel}: the footer text is missing or changed")
