@@ -147,7 +147,6 @@ is
       end loop;
       return (Ok => False, Failure => (Not_Converged, 30));
    end Jacobi;
-   --  Back substitution, sort by omega2 (insertion), and the sign rule.
    procedure Finish
      (L, V : Vector; N : Natural; Omega2 : in out Vector; Phi : in out Vector)
    is
