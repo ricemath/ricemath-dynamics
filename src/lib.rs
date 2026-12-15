@@ -69,6 +69,8 @@ mod system;
 
 pub mod free;
 
+pub mod batch;
+
 pub mod central;
 pub mod damping;
 pub mod harmonic;
