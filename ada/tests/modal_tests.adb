@@ -141,6 +141,66 @@ procedure Modal_Tests is
       end;
    end Evaluate;
 
+   function Matrix_Evaluate (R : Row) return Outcome is
+      Text        : constant String := To_String (R (4));
+      type Blocks is array (1 .. 7) of Damp.Vector (1 .. 64);
+      A           : Blocks := [others => [others => 0.0]];
+      Len         : array (1 .. 7) of Natural := [others => 0];
+      Start       : Positive := Text'First;
+      Block       : Positive := 1;
+      N           : constant Natural := Natural'Value (To_String (R (3)));
+      Out_V, Work : Damp.Vector (1 .. N * N + 1) := [others => 0.0];
+      S           : Damp.Status;
+      Name        : constant String := To_String (R (1));
+   begin
+      for I in Text'First .. Text'Last + 1 loop
+         if I > Text'Last or else Text (I) = ';' then
+            declare
+               V : constant Values := Split (Text (Start .. I - 1));
+            begin
+               Len (Block) := V'Length;
+               A (Block) (1 .. V'Length) := Damp.Vector (V);
+            end;
+            Start := I + 1;
+            Block := Block + 1;
+         end if;
+      end loop;
+      if Name = "rayleigh_damping_matrix" then
+         S :=
+           Damp.Rayleigh_Damping_Matrix
+             (A (1) (1),
+              A (1) (2),
+              A (2) (1 .. Len (2)),
+              A (3) (1 .. Len (3)),
+              N,
+              Out_V);
+      elsif Name = "modal_damping_matrix" then
+         S :=
+           Damp.Modal_Damping_Matrix
+             (A (2) (1 .. Len (2)),
+              A (4) (1 .. Len (4)),
+              A (5) (1 .. Len (5)),
+              A (6) (1 .. Len (6)),
+              N,
+              Work,
+              Out_V);
+      else
+         S :=
+           Damp.Modal_Damping_Ratios
+             (A (7) (1 .. Len (7)),
+              A (4) (1 .. Len (4)),
+              A (5) (1 .. Len (5)),
+              N,
+              Out_V);
+      end if;
+      if not S.Ok then
+         return Fail (S.Failure);
+      end if;
+      Assert
+        (Out_V (Out_V'Last) = 0.0 and Work (Work'Last) = 0.0, "matrix tails");
+      return Make (Values (Out_V));
+   end Matrix_Evaluate;
+
    function Kind_Text (E : Error) return String
    is (case E.Kind is
          when Invalid_Input         =>
@@ -148,6 +208,43 @@ procedure Modal_Tests is
          when Unstable              => "Unstable",
          when Not_Positive_Definite => "NotPositiveDefinite",
          when Not_Converged         => "NotConverged");
+
+   procedure Check_Row (R : Row; O_Actual : Outcome) is
+   begin
+      declare
+         O        : constant Outcome := O_Actual;
+         Expected : constant String := To_String (R (7));
+         Index    : constant Natural := Natural'Value (To_String (R (6)));
+      begin
+         Assert (O.Ok = (Expected = "-"), To_String (R (1)) & " result kind");
+         if not O.Ok then
+            Assert
+              (Kind_Text (O.Failure) = Expected, To_String (R (1)) & " error");
+         else
+            declare
+               Y  : constant Long_Float := Long_Float (O.Items (Index + 1));
+               Ov : constant Long_Float := Number (To_String (R (8)));
+               Sc : constant Long_Float := Number (To_String (R (9)));
+               Kk : constant Long_Float := Number (To_String (R (10)));
+            begin
+               Assert
+                 (Fixture_Replay.Route_O (Y, Ov, Sc, Kk, Long_Float (Epsilon)),
+                  To_String (R (1)) & " " & To_String (R (3)) & " O");
+               if To_String (R (11)) /= "-" then
+                  Assert
+                    (Fixture_Replay.Route_X
+                       (Y,
+                        Number (To_String (R (11))),
+                        Ov,
+                        Sc,
+                        Kk,
+                        Long_Float (Epsilon)),
+                     To_String (R (1)) & " " & To_String (R (3)) & " X");
+               end if;
+            end;
+         end if;
+      end;
+   end Check_Row;
 
    --  Given every fixture row of the three modules, when replayed, then
    --  values pass routes O and X, and error rows match kind and name.
@@ -171,46 +268,8 @@ procedure Modal_Tests is
          begin
             for F in Names_T loop
                if Fn = To_Lower (Names_T'Image (F)) then
-                  declare
-                     O        : constant Outcome := Evaluate (R);
-                     Expected : constant String := To_String (R (7));
-                     Index    : constant Natural :=
-                       Natural'Value (To_String (R (6)));
-                  begin
-                     Counts (F) := Counts (F) + 1;
-                     Assert (O.Ok = (Expected = "-"), Fn & " result kind");
-                     if not O.Ok then
-                        Assert
-                          (Kind_Text (O.Failure) = Expected, Fn & " error");
-                     else
-                        declare
-                           Y  : constant Long_Float :=
-                             Long_Float (O.Items (Index + 1));
-                           Ov : constant Long_Float :=
-                             Number (To_String (R (8)));
-                           Sc : constant Long_Float :=
-                             Number (To_String (R (9)));
-                           Kk : constant Long_Float :=
-                             Number (To_String (R (10)));
-                        begin
-                           Assert
-                             (Fixture_Replay.Route_O
-                                (Y, Ov, Sc, Kk, Long_Float (Epsilon)),
-                              Fn & " " & To_String (R (3)) & " O");
-                           if To_String (R (11)) /= "-" then
-                              Assert
-                                (Fixture_Replay.Route_X
-                                   (Y,
-                                    Number (To_String (R (11))),
-                                    Ov,
-                                    Sc,
-                                    Kk,
-                                    Long_Float (Epsilon)),
-                                 Fn & " " & To_String (R (3)) & " X");
-                           end if;
-                        end;
-                     end if;
-                  end;
+                  Counts (F) := Counts (F) + 1;
+                  Check_Row (R, Evaluate (R));
                end if;
             end loop;
          end;
@@ -225,6 +284,22 @@ procedure Modal_Tests is
          and Counts (Modes) = 66,
          "row counts");
    end Replay;
+
+   --  Given all matrix fixture rows, when replayed, then O and X bounds hold.
+   procedure Matrix_Replay is
+      Path  : constant String :=
+        (if Real'Machine_Mantissa = 24
+         then "damping_matrix_f32.tsv"
+         else "damping_matrix.tsv");
+      Data  : constant Table := Read ("../tests/data/" & Path);
+      Count : Natural := 0;
+   begin
+      for R of Data.Rows loop
+         Check_Row (R, Matrix_Evaluate (R));
+         Count := Count + 1;
+      end loop;
+      Assert (Count = 13, "matrix fixture count");
+   end Matrix_Replay;
 
    --  Given a Rayleigh pair, when the ratio is read back, then it matches.
    procedure Rayleigh_Roundtrip is
@@ -400,6 +475,7 @@ procedure Modal_Tests is
 begin
    Matrix_Order_Errors;
    Replay;
+   Matrix_Replay;
    Damping_Properties;
    Harmonic_Properties;
    Rayleigh_Roundtrip;

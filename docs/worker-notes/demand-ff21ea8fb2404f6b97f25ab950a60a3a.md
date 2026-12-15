@@ -5,3 +5,4 @@ I will keep the task plan and fixture files unchanged.
 Inspection found the three Ada packages and a replay test already merged; I am checking compilation and missing Rust test coverage before completing them.
 The first focused build failed on an overlong merged test line. Added decay, half-power, harmonic identities and invalid-order regressions before changing implementation; formatting the Ada files next.
 Added invalid-order tests; corrected test-buffer aliasing rejected by GNAT warnings. The damping matrix fixtures are in tests/data and must also be replayed for full public API coverage.
+Focused AUnit execution reproduced CONSTRAINT_ERROR in damping matrix order validation. Moved products after validation and replaced hard-coded matrix-order limits with bounds derived from Natural.

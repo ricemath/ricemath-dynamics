@@ -317,7 +317,8 @@ procedure Test_Main is
       S.Add_Test (Caller.Create ("Empty table fields", Test_Fields'Access));
       S.Add_Test (Caller.Create ("Float helpers", Test_Float_Helpers'Access));
       S.Add_Test
-        (Caller.Create ("Free and central, both types", Test_Dynamics'Access));
+        (Caller.Create
+           ("Dynamics and modal helpers, both types", Test_Dynamics'Access));
       return S;
    end Suite;
 

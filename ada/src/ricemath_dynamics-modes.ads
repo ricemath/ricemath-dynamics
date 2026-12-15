@@ -16,7 +16,8 @@ is
       end case;
    end record;
 
-   --  Length of the work array that Modes needs: 3*n*n.
+   --  Length of the work array that Modes needs: 3*n*n scalar slots.
+   --  Units: counts. Requires 3*n*n to fit in Natural; no result error.
    function Modes_Work_Len (N : Natural) return Natural
    is (3 * N * N);
 

@@ -60,6 +60,7 @@ is
    function Zeta_From_Half_Power (F1, F2 : Real) return Real_Result;
 
    --  C(i,j) = a0*M(i,j) + a1*K(i,j), row-major n by n arrays.
+   --  Units: a0 in 1/time, a1 in time, M in mass, K in mass/time**2, C in mass/time.
    --  Errors in order: n (order), a0, a1, m, k (finite), c length.
    --  Slices too short give "slice is too short". No allocation.
    function Rayleigh_Damping_Matrix
@@ -67,6 +68,7 @@ is
       return Status;
 
    --  C = sum_j (M phi_j)(2 zeta_j omega_j)(M phi_j)', made symmetric.
+   --  Units: M in mass, phi in 1/sqrt(mass), C in mass/time, zeta dimensionless.
    --  omega2 = squared frequencies. Row-major arrays; phi has modes in rows.
    --  Errors in order: n, m, phi finite, omega2 positive, zeta not negative,
    --  work length, c length.
@@ -77,6 +79,7 @@ is
       C                    : in out Vector) return Status;
 
    --  zeta_j = phi_j' C phi_j / (2 sqrt(omega2_j)).
+   --  Units: C in mass/time, phi in 1/sqrt(mass), omega2 in 1/time**2, zeta a ratio.
    --  Errors in order: n, c, phi finite, omega2 positive, zeta length.
    function Modal_Damping_Ratios
      (C, Phi, Omega2 : Vector; N : Natural; Zeta : in out Vector)

@@ -136,7 +136,7 @@ is
 
    --  The order must be positive and n*n must fit.
    function Order_Ok (N : Natural) return Boolean
-   is (N > 0 and then N <= 46_340);
+   is (N > 0 and then N <= Natural'Last / N);
 
    function Bad_Order return Status
    is (Ok => False, Failure => Invalid ("n", "invalid order"));
@@ -169,12 +169,13 @@ is
      (A0, A1 : Real; M, K : Vector; N : Natural; C : in out Vector)
       return Status
    is
-      Size  : constant Natural := N * N;
+      Size  : Natural;
       Steps : array (1 .. 5) of Status;
    begin
       if not Order_Ok (N) then
          return Bad_Order;
       end if;
+      Size := N * N;
       Steps :=
         [Check ("a0", A0, Finite),
          Check ("a1", A1, Finite),
@@ -198,13 +199,14 @@ is
       Work                 : in out Vector;
       C                    : in out Vector) return Status
    is
-      Size  : constant Natural := N * N;
+      Size  : Natural;
       Steps : array (1 .. 6) of Status;
       Sum   : Real;
    begin
       if not Order_Ok (N) then
          return Bad_Order;
       end if;
+      Size := N * N;
       Steps :=
         [Input (M, Size, "m", Finite),
          Input (Phi, Size, "phi", Finite),
@@ -261,6 +263,7 @@ is
       if not Order_Ok (N) then
          return Bad_Order;
       end if;
+      Size := N * N;
       Steps :=
         [Input (C, Size, "c", Finite),
          Input (Phi, Size, "phi", Finite),

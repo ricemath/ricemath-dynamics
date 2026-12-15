@@ -234,7 +234,7 @@ is
       Work   : in out Vector) return Status
    is
       Size  : constant Natural :=
-        (if N > 0 and then N <= 18_000 then N * N else 0);
+        (if N > 0 and then N <= (Natural'Last / 3) / N then N * N else 0);
       Steps : array (1 .. 2) of Status;
    begin
       if Size = 0 then
