@@ -6,7 +6,7 @@ package Ricemath_Dynamics.Harmonic with
 is
    --  Rd, phase (rad), Rv, Ra, Tr.
    type Response is array (Positive range 1 .. 5) of Real;
-   type Peak is array (Positive range 1 .. 2) of Real;
+   subtype Peak is Ricemath_Dynamics.Pair;
 
    type Response_Result (Ok : Boolean := False) is record
       case Ok is
@@ -18,15 +18,7 @@ is
       end case;
    end record;
 
-   type Peak_Result (Ok : Boolean := False) is record
-      case Ok is
-         when True =>
-            Value : Peak;
-
-         when False =>
-            Failure : Error;
-      end case;
-   end record;
+   subtype Peak_Result is Ricemath_Dynamics.Pair_Result;
 
    --  d = 1 - r**2, q = 2*zeta*r, Rd = 1/hypot(d, q), phase = atan2(q, d),
    --  Rv = r*Rd, Ra = r*r*Rd, Tr = Rd*hypot(1, q). Dimensionless.

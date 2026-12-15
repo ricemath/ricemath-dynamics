@@ -6,15 +6,7 @@ package Ricemath_Dynamics.Modes with
 is
    type Vector is array (Integer range <>) of Real;
 
-   type Status (Ok : Boolean := True) is record
-      case Ok is
-         when True =>
-            null;
-
-         when False =>
-            Failure : Error;
-      end case;
-   end record;
+   subtype Status is Ricemath_Dynamics.Status;
 
    --  Length of the work array that Modes needs: 3*n*n scalar slots.
    --  Units: counts. Requires 3*n*n to fit in Natural; no result error.

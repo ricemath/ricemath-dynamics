@@ -30,18 +30,6 @@ is
                  when Nonnegative   => "must be finite and not negative")));
    end Check;
 
-   function Hypot (X, Y : Real) return Real is
-      A : constant Real := Max (abs X, abs Y);
-      B : constant Real := Min (abs X, abs Y);
-      R : Real;
-   begin
-      if not Is_Finite (A) or else A = Zero then
-         return A;
-      end if;
-      R := B / A;
-      return A * Math.Sqrt (One + R * R);
-   end Hypot;
-
    function Fail_Pair (E : Error) return Pair_Result
    is (Ok => False, Failure => E);
 
@@ -62,26 +50,19 @@ is
    function Rayleigh_Coefficients
      (Omega_I, Omega_J, Zeta_I, Zeta_J : Real) return Pair_Result
    is
-      Checks    : constant array (1 .. 4) of Status :=
-        [Check ("omega_i", Omega_I, Positive_Rule),
-         Check ("omega_j", Omega_J, Positive_Rule),
-         Check ("zeta_i", Zeta_I, Nonnegative),
-         Check ("zeta_j", Zeta_J, Nonnegative)];
+      S : constant Status := First_Error
+        ([Check ("omega_i", Omega_I, Positive_Rule),
+          Check ("omega_j", Omega_J, Positive_Rule),
+          (if Omega_J = Omega_I then
+            (Ok => False, Failure => Invalid ("omega_j", "must differ from omega_i"))
+           else (Ok => True)),
+          Check ("zeta_i", Zeta_I, Nonnegative),
+          Check ("zeta_j", Zeta_J, Nonnegative)]);
       D, A0, A1 : Real;
    begin
-      for I in 1 .. 2 loop
-         if not Checks (I).Ok then
-            return Fail_Pair (Checks (I).Failure);
-         end if;
-      end loop;
-      if Omega_J = Omega_I then
-         return Fail_Pair (Invalid ("omega_j", "must differ from omega_i"));
+      if not S.Ok then
+         return Fail_Pair (S.Failure);
       end if;
-      for I in 3 .. 4 loop
-         if not Checks (I).Ok then
-            return Fail_Pair (Checks (I).Failure);
-         end if;
-      end loop;
       D := (Omega_J - Omega_I) * (Omega_J + Omega_I);
       A0 :=
         Two * Omega_I * Omega_J * (Zeta_I * Omega_J - Zeta_J * Omega_I) / D;

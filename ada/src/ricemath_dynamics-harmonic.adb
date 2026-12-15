@@ -7,18 +7,6 @@ package body Ricemath_Dynamics.Harmonic
 is
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
 
-   function Hypot (X, Y : Real) return Real is
-      A : constant Real := Max (abs X, abs Y);
-      B : constant Real := Min (abs X, abs Y);
-      Q : Real;
-   begin
-      if not Is_Finite (A) or else A = Zero then
-         return A;
-      end if;
-      Q := B / A;
-      return A * Math.Sqrt (One + Q * Q);
-   end Hypot;
-
    function Fail (Name, Reason : String) return Response_Result
    is (Ok => False, Failure => Invalid (Name, Reason));
 

@@ -1,34 +1,22 @@
 pragma Ada_2022;
+
 generic
 package Ricemath_Dynamics.Damping with
     SPARK_Mode => Off  --  float arithmetic and math functions
 is
    type Vector is array (Integer range <>) of Real;
-   type Pair is array (Positive range 1 .. 2) of Real;
+   subtype Pair is Ricemath_Dynamics.Pair;
    type Real_Result (Ok : Boolean := False) is record
       case Ok is
          when True =>
             Value : Real;
+
          when False =>
             Failure : Error;
       end case;
    end record;
-   type Pair_Result (Ok : Boolean := False) is record
-      case Ok is
-         when True =>
-            Value : Pair;
-         when False =>
-            Failure : Error;
-      end case;
-   end record;
-   type Status (Ok : Boolean := True) is record
-      case Ok is
-         when True =>
-            null;
-         when False =>
-            Failure : Error;
-      end case;
-   end record;
+   subtype Pair_Result is Ricemath_Dynamics.Pair_Result;
+   subtype Status is Ricemath_Dynamics.Status;
    --  a0 = 2*wi*wj*(zi*wj - zj*wi)/d, a1 = 2*(zj*wj - zi*wi)/d,
    --  d = (wj - wi)*(wj + wi). C = a0*M + a1*K. Units: omega in rad/time.
    --  Errors in order: omega_i, omega_j positive finite, omega_j /= omega_i,
