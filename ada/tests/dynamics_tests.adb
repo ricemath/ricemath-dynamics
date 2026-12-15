@@ -1,6 +1,7 @@
 pragma Ada_2022;
 
 with Ada.Numerics.Generic_Elementary_Functions;
+with Ada.Exceptions;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with AUnit.Assertions;      use AUnit.Assertions;
 with Fixture_Reader;
@@ -85,6 +86,10 @@ procedure Dynamics_Tests is
          end if;
          return (Ok => True, Value => Free.State (Out_Rows (Index / 3 + 1)));
       end;
+   exception
+      when E : others =>
+         raise Program_Error with To_String (R (1)) & " " & To_String (R (3))
+           & ": " & Ada.Exceptions.Exception_Message (E);
    end Evaluate;
 
    --  Given each fixture row, when replayed, then O, X and errors pass.

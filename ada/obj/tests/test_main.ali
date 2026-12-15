@@ -189,21 +189,21 @@ D aunit-test_results.ads  20240312145141 b44de7dc aunit.test_results%s
 D aunit-test_suites.ads	20240312145141 6821dc24 aunit.test_suites%s
 D aunit-tests.ads	20240312145141 1da11d49 aunit.tests%s
 D aunit-time_measure.ads  20240312145141 d9c247b0 aunit.time_measure%s
-D dynamics_tests.ads	20261215044638 ca0aa77f dynamics_tests%s
-D dynamics_tests.adb	20261215044911 1f7a0e37 dynamics_tests%b
-D fixture_reader.ads	20261215044513 de643b37 fixture_reader%s
-D fixture_replay.ads	20261215044513 b6331292 fixture_replay%s
+D dynamics_tests.ads	20261215044920 ca0aa77f dynamics_tests%s
+D dynamics_tests.adb	20261215044943 898ea1ac dynamics_tests%b
+D fixture_reader.ads	20261215044920 de643b37 fixture_reader%s
+D fixture_replay.ads	20261215044920 b6331292 fixture_replay%s
 D gnat.ads		20250523110204 b5988c27 gnat%s
 D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
-D ricemath_dynamics.ads	20261215044513 81d918a3 ricemath_dynamics%s
-D ricemath_dynamics.adb	20261215044513 3a422db0 ricemath_dynamics%b
-D ricemath_dynamics-central.ads  20261215044739 0a5bff5f ricemath_dynamics.central%s
-D ricemath_dynamics-central.adb  20261215044740 2ec4ee50 ricemath_dynamics.central%b
-D ricemath_dynamics-free.ads  20261215044739 0a4e5afd ricemath_dynamics.free%s
-D ricemath_dynamics-free.adb  20261215044739 4aaa8dcf ricemath_dynamics.free%b
-D ricemath_dynamics_counts.ads  20261215044513 080a309e ricemath_dynamics_counts%s
+D ricemath_dynamics.ads	20261215044920 81d918a3 ricemath_dynamics%s
+D ricemath_dynamics.adb	20261215044920 3a422db0 ricemath_dynamics%b
+D ricemath_dynamics-central.ads  20261215044920 0a5bff5f ricemath_dynamics.central%s
+D ricemath_dynamics-central.adb  20261215044920 2ec4ee50 ricemath_dynamics.central%b
+D ricemath_dynamics-free.ads  20261215044921 0a4e5afd ricemath_dynamics.free%s
+D ricemath_dynamics-free.adb  20261215044921 4aaa8dcf ricemath_dynamics.free%b
+D ricemath_dynamics_counts.ads  20261215044921 080a309e ricemath_dynamics_counts%s
 D system.ads		20250523110204 14286b0f system%s
 D s-addima.ads		20250523110204 a1ec9d3a system.address_image%s
 D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
@@ -264,7 +264,7 @@ D s-vs_llu.ads		20250523110204 8f3536c5 system.vs_llu%s
 D s-vs_uns.ads		20250523110204 e7f47a27 system.vs_uns%s
 D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
 D s-wchstw.ads		20250523110204 2d112c01 system.wch_stw%s
-D test_main.adb		20261215044638 234aad29 test_main%b
+D test_main.adb		20261215044920 234aad29 test_main%b
 G a e
 G c Z b b [test_main standard 21 11 none]
 G r i none [test_main standard 21 11 none] [ricemath_dynamics standard 10 9 none]
@@ -284,12 +284,12 @@ X 1 ada.ads
 16K9*Ada 20e8 142|3r6 11r6 12r6 13r6 14r6 15r6 30r11 32r7 32r28 35r36 39r16
 . 125r16 169r14 174r7 175r7 175r30 176r7 177r7 178r7 179r7 180r7 190r16 199r14
 . 203r7 204r7 204r30 205r7 206r7 207r7 225r14 229r11 231r7 232r7 232r30 233r7
-. 234r7 235r7 236r7 239r19 323r7 323r41
+. 234r7 235r7 236r7 239r19 324r7 324r41
 X 6 a-comlin.ads
-36K13*Command_Line 144e21 142|3w10 323r11 323r45
+36K13*Command_Line 144e21 142|3w10 324r11 324r45
 70I9*Exit_Status<integer>
-73i4*Failure{70I9} 142|323r58
-75U14*Set_Exit_Status 142|323s24
+73i4*Failure{70I9} 142|324r58
+75U14*Set_Exit_Status 142|324s24
 X 7 a-contai.ads
 16K13*Containers 28e19 142|11w10 125r20 239r23
 22I9*Count_Type<integer> 142|125r31 239r34
@@ -328,9 +328,9 @@ X 46 ada_containers-aunit_lists.ads
 53R9*Cursor
 X 47 aunit.ads
 34K9*AUnit 48e10 142|4w6 5r6 5r28 6r6 7r6 8r6 9r6 10r6 26r24 291r26 293r26
-. 294r20 295r13 318r24 319r13 320r15 322r25
-40E9*Status 40e37 142|319r19
-40n20*Success{40E9} 142|322r31
+. 294r20 295r13 319r24 320r13 321r15 323r25
+40E9*Status 40e37 142|320r19
+40n20*Success{40E9} 142|323r31
 X 48 aunit-assertions.ads
 44K15*Assertions 155e21 142|5w12 5r34
 48U14*Assert 142|49s7 50s7 56s7 59s7 63s7 67s7 76s7 79s7 83s7 87s7 91s7 102s7
@@ -345,20 +345,20 @@ X 48 aunit-assertions.ads
 110R9*Failure_Iter<46|53R9[145]>
 113V13*First_Failure{110R9}
 X 54 aunit-reporter.ads
-36K15*Reporter 58e19 142|6r12 320r21
+36K15*Reporter 58e19 142|6r12 321r21
 X 55 aunit-reporter-text.ads
-33K24*Text 66e24 142|6w21 320r30
-35R9*Text_Reporter<54|38R9> 64e14 142|320r35
+33K24*Text 66e24 142|6w21 321r30
+35R9*Text_Reporter<54|38R9> 64e14 142|321r35
 X 56 aunit-run.ads
-38K15*Run 65e14 142|7w12 318r30
-60v13*Test_Runner_With_Status 142|318r34
+38K15*Run 65e14 142|7w12 319r30
+60v13*Test_Runner_With_Status 142|319r34
 X 59 aunit-test_caller.ads
 78k15*Test_Caller 121e22 142|8w12 291r32
 80R9 Test_Case<58|44R9>
 81P9 Test_Case_Access(80R9[142|291])
 85V13 Create{81P9[142|291]} 142|298s17[291] 299s26[291] 301s17[291] 303s17[291]
 . 306s17[291] 307s26[291] 309s17[291] 311s17[291] 312s26[291] 313s26[291]
-. 314s26[291]
+. 315s17[291]
 112P9 Fixture_Access(142|26R9)
 X 60 aunit-test_caller.adb
 38V13 New_Fixture[51|40]{59|112P9[142|291]} 52|38b13[142|291]
@@ -430,7 +430,7 @@ X 107 s-memory.ads
 X 119 s-stalib.adb
 87U14 Break_Start 88i<c,__gnat_break_start>22
 X 142 test_main.adb
-21U11*Test_Main 21b11 325l5 325t14
+21U11*Test_Main 21b11 326l5 326t14
 23K12 CF[75|10] 49r15 57r10 57r25 60r10 60r34 64r10 64r34 68r10 68r34 103r10
 . 103r34 111r10 111r34 256r15 258r15 259r15 261r14 261r28 262r15 262r26 264r14
 . 264r28 277r28 278r15 278r26
@@ -482,15 +482,15 @@ X 142 test_main.adb
 250r34 T{26R9} 251r28
 253f7 N{long_float} 262r39 266r26 267r33 272r23 273r39 274r23 275r39
 254f7 Z{long_float} 270r39 270r43 271r34 276r40
-282U14 Test_Dynamics 282b14 282=29 289l8 289t21 314r66
+282U14 Test_Dynamics 282b14 282=29 289l8 289t21 315r57
 282r29 T{26R9} 283r28
-284U17 Run_Float[67|5] 68|11b11 142|287s7
-285U17 Run_Long[67|5] 68|11b11 142|288s7
+284U17 Run_Float[67|5] 68|12b11 142|287s7
+285U17 Run_Long[67|5] 68|12b11 142|288s7
 291K12 Caller[59|78] 298r10 299r19 301r10 303r10 306r10 307r19 309r10 311r10
-. 312r19 313r19 314r19
-293V13 Suite{64|44P9} 293b13 316l8 316t13 318r59
+. 312r19 313r19 315r10
+293V13 Suite{64|44P9} 293b13 317l8 317t13 319r59
 294p7 S{64|44P9} 297r7 299r7 300r7 302r7 305r7 307r7 308r7 310r7 312r7 313r7
-. 314r7 315r14
-318V13 Run[56|60]{47|40E9} 57|94b13 142|322s7
-320r4 Reporter{55|35R9} 322r12
+. 314r7 316r14
+319V13 Run[56|60]{47|40E9} 57|94b13 142|323s7
+321r4 Reporter{55|35R9} 323r12
 

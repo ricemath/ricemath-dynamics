@@ -55,9 +55,9 @@ D a-stuten.ads		20250523110204 c6ced0ae ada.strings.utf_encoding%s
 D a-tags.ads		20250523110204 9eaa38c6 ada.tags%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
-D ricemath_dynamics.ads	20261215044513 81d918a3 ricemath_dynamics%s
-D ricemath_dynamics-central.ads  20261215044739 0a5bff5f ricemath_dynamics.central%s
-D ricemath_dynamics-central.adb  20261215044740 2ec4ee50 ricemath_dynamics.central%b
+D ricemath_dynamics.ads	20261215044920 81d918a3 ricemath_dynamics%s
+D ricemath_dynamics-central.ads  20261215044920 0a5bff5f ricemath_dynamics.central%s
+D ricemath_dynamics-central.adb  20261215044920 2ec4ee50 ricemath_dynamics.central%b
 D system.ads		20250523110204 14286b0f system%s
 D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
 D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
@@ -71,57 +71,56 @@ D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
 G a e
 G c Z s b [central ricemath_dynamics 4 27 none]
 X 15 ricemath_dynamics.ads
-9F9 Real 16|7r51 8r59 9r51 28r24 17|7r24 10r24 11r25 12r21 13r21 14r25 15r24
-. 16r15 17r21 18r21 19r21 20r11 21r15 40r24
-10k9*Ricemath_Dynamics 84e22 16|4r9 30r5 17|3r14 66r5
-17*4*Zero{9F9} 17|44r43
-18*4*One{9F9} 17|17r29 18r29
-19*4*Two{9F9} 17|14r47 16r46 19r38 29r38 29r58 60r31 61r70
-37V13*Is_Finite{boolean} 17|44s14 50s17 54s14 56s17
-41n22*Unstable{40E9} 17|61r51
-45R9*Error 60e14 16|16r23
-45e16 Kind{40E9} 17|61m43
-52*13 Limit{9F9} 17|61m61
-62V13*Invalid{45R9} 17|45s42 47s42 51s45 55s42 57s42 59s42
-68R9*Sdof 71e14 16|28r13 17|7r13 40r13
-69*7 Omega{9F9} 17|10r47 11r37 11r49 60r17 61r80
-70*7 Zeta{9F9} 17|10r36
+9F9 Real 16|7r51 8r59 9r51 30r18 17|8r18 13r25 14r25 15r25 16r25 17r25 18r25
+. 19r16 20r25 21r25 22r25 23r16 24r16 46r18
+10k9*Ricemath_Dynamics 84e22 16|4r9 34r5 17|3r14 79r5
+17*4*Zero{9F9} 17|51r43
+18*4*One{9F9} 17|20r33 21r33
+19*4*Two{9F9} 17|17r47 19r47 22r42 33r35 34r25 71r31 74r52
+37V13*Is_Finite{boolean} 17|51s14 59s17 63s14 65s17
+41n22*Unstable{40E9} 17|74r33
+45R9*Error 60e14 16|17r23
+45e16 Kind{40E9} 17|74m25
+52*13 Limit{9F9} 17|74m43
+62V13*Invalid{45R9} 17|54s24 56s42 60s45 64s42 66s42 70s24
+68R9*Sdof 71e14 16|29r18 17|7r18 45r18
+69*7 Omega{9F9} 17|13r48 14r37 14r49 71r17 74r62
+70*7 Zeta{9F9} 17|13r37
 X 16 ricemath_dynamics-central.ads
-4k27 Central 15|10k9 16|30l23 30e30 17|3b32 66l23 66t30
-7A9*Load_Array(15|9F9)<integer> 28r34 17|7r34 40r34
-8A9*Initial_State(15|9F9)<integer> 28r53 17|7r53 40r53
+4k27 Central 15|10k9 16|34l23 34e30 17|3b32 79l23 79t30
+7A9*Load_Array(15|9F9)<integer> 31r18 17|9r18 47r18
+8A9*Initial_State(15|9F9)<integer> 32r18 17|10r18 48r18
 9A9*State(15|9F9)<integer> 10r48
-10A9*History(9A9)<integer> 29r25 17|8r25 41r25
-11R9*Step_Result 11d22 18e14 29r41 17|41r41
-11b22 Ok{boolean} 12r12 17|45m18 47m18 51m21 55m18 57m18 59m18 61m18 64m15
-16r13 Failure{15|45R9} 17|45m31 47m31 51m34 55m31 57m31 59m31 61m31
-27V13*Central_Difference{11R9} 28>7 28>19 28>30 28>46 29=7 17|39b13 65l8
-. 65t26
-28r7 Sys{15|68R9} 17|40b7 60r13 61r76 63r14
-28*19 Dt{15|9F9} 17|40b19 44r25 44r37 60r25 63r19
-28a30 P{7A9} 17|40b30 46r13 49r21 58r31 63r23
-28a46 Init{8A9} 17|40b46 54r25 56r28 63r26
-29a7 Out_Rows{10A9} 17|41b7 58r13 63m32
+10A9*History(9A9)<integer> 33r25 17|11r25 49r25
+11R9*Step_Result 11d22 19e14 33r41 17|49r41
+11b22 Ok{boolean} 12r12 17|53m13 56m18 60m21 64m18 66m18 69m13 73m13 77m15
+17r13 Failure{15|45R9} 17|54m13 56m31 60m34 64m31 66m31 70m13 74m13
+28V13*Central_Difference{11R9} 29>7 30>7 31>7 32>7 33=7 17|44b13 78l8 78t26
+29r7 Sys{15|68R9} 17|45b7 71r13 74r58 76r14
+30*7 Dt{15|9F9} 17|46b7 51r25 51r37 71r25 76r19
+31a7 P{7A9} 17|47b7 55r13 58r21 67r31 76r23
+32a7 Init{8A9} 17|48b7 63r25 65r28 76r26
+33a7 Out_Rows{10A9} 17|49b7 67r13 76m32
 X 17 ricemath_dynamics-central.adb
-6U14 March 6b14 7>7 7>19 7>30 7>46 8=7 37l8 37t13 63s7
-7r7 Sys{15|68R9} 10r32 10r43 11r33 11r45
-7*19 Dt{15|9F9} 15r32 15r37 16r28 17r51 18r51 29r44
-7a30 P{16|7A9} 14r33 14r36 25r16 26r20 27r17 33r17
-7a46 Init{16|8A9} 12r29 13r29
-8a7 Out_Rows{16|10A9} 22r25 24m7 28m13
-10*7 Sigma{15|9F9} 14r53 17r43 18r43
-11*7 Omega2{15|9F9} 14r66 19r29
-12*7 U0{15|9F9} 14r75 16r23 20r19 24r27
-13*7 V0{15|9F9} 14r61 16r33 24r31
-14*7 Accel0{15|9F9} 16r52 24r35
-15*7 Step2{15|9F9} 16r38 17r35 18r35 19r44 29r77
-16*7 Prior{15|9F9} 26r33 29r28 29r68 31m10
-17*7 KH{15|9F9} 26r51
-18*7 CA{15|9F9} 26r28
-19*7 CB{15|9F9} 26r41
-20*7 U{15|9F9} 26r46 29r16 29r64 31r19 32m10
-21*7 Ahead{15|9F9} 26m10 29r20 29r50 32r15
-22i7 Slot{integer} 24r17 28r23 34m13 34r21
-25i11 I{integer} 26r23 27r13 33r13
-49*11 Sample{15|9F9} 50r28
+6U14 March 6b14 7>7 8>7 9>7 10>7 11=7 42l8 42t13 76s7
+7r7 Sys{15|68R9} 13r33 13r44 14r33 14r45
+8*7 Dt{15|9F9} 18r33 18r38 19r29 20r55 21r55 33r41
+9a7 P{16|7A9} 17r33 17r36 28r16 29r20 30r17 38r17
+10a7 Init{16|8A9} 15r33 16r33
+11a7 Out_Rows{16|10A9} 25r27 27m7 31m13
+13*7 Sigma{15|9F9} 17r53 20r47 21r47
+14*7 Omega2{15|9F9} 17r66 22r33
+15*7 U0{15|9F9} 17r75 19r24 23r24 27r27
+16*7 V0{15|9F9} 17r61 19r34 27r31
+17*7 Accel0{15|9F9} 19r53 27r35
+18*7 Step2{15|9F9} 19r39 20r39 21r39 22r48 34r44
+19*7 Prior{15|9F9} 29r33 33r25 34r35 36m10
+20*7 KH{15|9F9} 29r51
+21*7 CA{15|9F9} 29r28
+22*7 CB{15|9F9} 29r41
+23*7 U{15|9F9} 29r46 32r16 34r31 36r19 37m10
+24*7 Ahead{15|9F9} 29m10 33r17 34r17 37r15
+25i7 Slot{integer} 27r17 31r23 39m13 39r21
+28i11 I{integer} 29r23 30r13 38r13
+58*11 Sample{15|9F9} 59r28
 
