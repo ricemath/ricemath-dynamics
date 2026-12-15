@@ -7,3 +7,4 @@ The new regression tests failed on the merged code as expected: malformed XML an
 Focused tests pass (7 tests, under two seconds). ESLint found one optional-string interpolation in a new test; corrected it. Missing wasm now fails the build, as required by the owner override of SKIPPED behavior.
 TypeScript and ESLint now pass. Added build coverage for repository-relative output paths, copied resources and the required failure when wasm is absent; the gate remains active in Rust tests.
 All eight focused Node tests pass in about four seconds, including both build paths. The full gate finished compiling Rust tests and is replaying fixtures; standalone formatting, lint, metadata and manifest checks are green.
+The standard Rust suite and doctests passed. The gate has moved to no_std validation; no source or fixture changes were required outside the Excel add-in.
