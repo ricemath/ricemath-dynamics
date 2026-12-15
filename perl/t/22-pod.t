@@ -73,10 +73,8 @@ my $error = $@;
 my $bare = !$native && !length( $ENV{RICEMATH_DYNAMICS_LIB} // q{} )
     && ref $error && $error->isa('Math::RiceMath::Dynamics::Error::LibraryNotFound');
 ok( $native || $bare, 'library lookup succeeds or reports a bare machine' ) or diag "$error";
-if ($bare) {
-    skip 'native library is not installed on this machine', 2;
-}
-else {
+SKIP: {
+    skip 'native library is not installed on this machine', 2 if $bare;
     open my $child, '-|', $^X, "-I$dist/lib", '-e', $script
         or croak "Cannot run SYNOPSIS: $!";
     my $output = do { local $/ = undef; <$child> };
