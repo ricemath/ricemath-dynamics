@@ -37,3 +37,4 @@ All Ada gate checks passed. The final XLL Wine harness failed because /run/user/
 Final gate rerun uses writable cache and runtime directories. All requested Ada checks passed previously; waiting for the full gate to complete without environment permission failures.
 Final gate rerun uses writable cache and runtime directories. All requested Ada checks passed previously; waiting for the full gate to complete without environment permission failures.
 Final gate rerun uses writable cache and runtime directories. All requested Ada checks passed previously; waiting for the full gate to complete without environment permission failures.
+Final gate rerun uses writable cache and runtime directories. All requested Ada checks passed previously; waiting for the full gate to complete without environment permission failures.
