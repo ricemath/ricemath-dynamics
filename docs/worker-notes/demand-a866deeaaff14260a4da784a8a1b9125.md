@@ -21,3 +21,4 @@ Gate is still running; no Ada source changes since focused tests passed.
 Gate stopped at Go staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target; no code or gate changes needed.
 Gate rerun continues with writable caches under target; Ada implementation is unchanged.
 Gate rerun continues with writable caches under target; Ada implementation is unchanged.
+Gate rerun continues with writable caches under target; Ada implementation is unchanged.
