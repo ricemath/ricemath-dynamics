@@ -92,7 +92,7 @@ The XLL declares the Excel types and the callback numbers in its own text (`exce
 - gcc flags: `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -fanalyzer` and more (see `tools/gate.sh`).
 - clang-tidy with `excel-xll/.clang-tidy`, and cppcheck with `--error-exitcode=1`. A missing gate tool or Rust target fails the gate and names the prerequisite.
 - Lint exceptions use `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>` on the smallest affected item. The harness includes its test fragments in one translation unit, with a documented `bugprone-suspicious-include` exception for each fragment.
-- The wine harness `excel-xll/tests/harness.c` loads the XLL, checks every registration and replays each fixture row against the C result bit for bit. It also reads this document (`excel-xll/tests/docs.c`).
+- The wine harness `excel-xll/tests/harness.c` loads the XLL, checks every registration and replays the applicable f64 fixture rows against the C result bit for bit. Excel uses double precision, so f32 rows are counted and skipped; work-length rows with integer inputs above 2^53 are also counted and skipped after the harness checks that these inputs return #NUM!. It also reads this document (`excel-xll/tests/docs.c`).
 - The wine prefix is `target/xll/wine`. The gate sets `WINEDLLOVERRIDES="mscoree,mshtml="` so that wine does not ask for Mono or Gecko.
 - The harness calls the XLL functions directly; a fault in one of them ends the harness with a wine exception message, and the gate step fails.
 
