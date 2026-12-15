@@ -85,7 +85,7 @@ static void range_checks(HMODULE module) {
     for (size_t i = 0; i < 4; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = input[i]; }
     XLOPER12 range = {.val.array = {cells,2,2}, .xltype = xltypeMulti};
     check(rm_dynamics_srss(input,4,&expected,NULL) == 0); equal(entry.call(&range),&expected,1,1,1);
-    cells[1].xltype = xltypeStr; invalid(entry.call(&range));
+    range.val.array.lparray[1].xltype = xltypeStr; invalid(entry.call(&range));
     range.val.array.rows = INT32_MAX; range.val.array.columns = INT32_MAX; invalid(entry.call(&range));
     coerce_fails = 1; const XLOPER12 *refused = entry.call(&range);
     check(refused != NULL && refused->xltype == xltypeErr && refused->val.err == xlerrValue); coerce_fails = 0;
