@@ -1,2 +1,0 @@
-test_main.adb:271:26: warning: condition is always True [-gnatwc]
-test_main.adb:272:26: warning: condition is always True [-gnatwc]

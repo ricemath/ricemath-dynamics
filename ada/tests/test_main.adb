@@ -268,8 +268,8 @@ procedure Test_Main is
       Assert (CL.Is_NaN (CL.Max (1.0, N)), "max second NaN");
       Assert (Same_Bits (CL.Abs_Value (Z), 0.0), "abs clears zero sign");
       Assert (Same_Bits32 (CF.Abs_Value (-0.0), 0.0), "Float abs sign");
-      Assert (CF.Epsilon = 2.0**(-23), "Float epsilon");
-      Assert (CL.Epsilon = 2.0**(-52), "Long epsilon");
+      Assert (CF.To_F64 (CF.Epsilon) = 2.0**(-23), "Float epsilon");
+      Assert (CL.To_F64 (CL.Epsilon) = 2.0**(-52), "Long epsilon");
    end Test_Float_Helpers;
 
    package Caller is new AUnit.Test_Caller (Fixture);
