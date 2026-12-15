@@ -12,3 +12,4 @@ Retry again passed all Rust feature configurations, doctests, warning-free cargo
 Go staticcheck and golangci-lint now pass with zero issues using the writable cache. The gate is running Go race tests; no source failure has surfaced.
 The gate passed the previous timeout location: WebAssembly replay verified 7,486 fixture rows with equal bits and all documentation examples passed. Python binding validation is now running.
 Python binding compilation and lint passed; Python tests against the release C library are still advancing without a failure. Keeping the already-correct README unchanged.
+All 146 Python binding tests passed and the abi3 wheel built successfully. The gate is validating the installed wheel before the remaining Perl/Excel checks.
