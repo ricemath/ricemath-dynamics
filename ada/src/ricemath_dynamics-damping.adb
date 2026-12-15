@@ -98,7 +98,7 @@ is
      (U_First, U_Last : Real; Cycles : Natural) return Real_Result
    is
       S     : Status := Check ("u_first", U_First, Positive_Rule);
-      Delta : Real;
+      Decay : Real;
    begin
       if S.Ok then
          S := Check ("u_last", U_Last, Positive_Rule);
@@ -110,8 +110,8 @@ is
       elsif Cycles = 0 then
          return Fail_Real (Invalid ("cycles", "must be at least 1"));
       end if;
-      Delta := Math.Log (U_First / U_Last) / Real (Cycles);
-      return (Ok => True, Value => Delta / Hypot (Tau, Delta));
+      Decay := Math.Log (U_First / U_Last) / Real (Cycles);
+      return (Ok => True, Value => Decay / Hypot (Tau, Decay));
    end Zeta_From_Decay;
 
    function Zeta_From_Half_Power (F1, F2 : Real) return Real_Result is

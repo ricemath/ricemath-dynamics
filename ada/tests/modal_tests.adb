@@ -246,7 +246,7 @@ procedure Modal_Tests is
       Assert (not D.Ok and then Names.To_String (D.Failure.Name) = "a0", "a0");
       Assert (Damp.Rayleigh_Ratio (-0.1, -0.1, 1.0).Ok, "negative a allowed");
       Assert (not Harm.Harmonic_Response (0.0, 1.0).Ok, "resonance");
-      Assert (Harm.Resonance_Peak (2.0).Value = Harm.Peak'[0.0, 1.0], "peak limit");
+      Assert (Harm.Resonance_Peak (2.0).Value (1) = 0.0 and Harm.Resonance_Peak (2.0).Value (2) = 1.0, "peak limit");
    end Input_Errors;
 
    --  Given a diagonal pair, when solved, then modes are sorted ascending.
