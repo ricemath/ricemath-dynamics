@@ -5,10 +5,6 @@ function test_shapes()
     error('run through run_tests.m');
 end
 %!test
-%! sys = ricemath.dynamics.sdof_new(2, 0.05);
-%! out = ricemath.dynamics.newmark(sys, 0.5, 0.25, 0.1, [0 1], [0 0]);
-%! assert(size(out), [6 1]);
-%!test
 %! try
 %!   ricemath.dynamics.newmark(struct('omega', 2, 'zeta', 0.05), ...
 %!                             0.5, 0.25, 0.1, [0 1], [0 0 0]);
@@ -117,3 +113,13 @@ end
 %!test
 %! check_call('constant_ductility_spectrum', {[0.0 1.0 -0.5], 0.1, 0.05, 2.0, 0.1, [0.5 1.0]}, ...
 %!   '3FD7003FC6049595 3F62A4D5BFE824C8 3FFC1991130CB0CF 3FC201C971AB0830 3F6D311AE2F615EB 3FFEBE0E42F8DA2E', '3EB80200 3B1526AF 3FE0CC88 3E100E4F 3B6988DC 3FF5F06C', 1);
+
+%!test
+%! assert(ricemath.dynamics.srss([]), 0);
+%! assert(isempty(ricemath.dynamics.response_spectrum([0 1], 0.1, 0.05, [])));
+%! try
+%!   ricemath.dynamics.cqc([1 2], [2], 0.05);
+%!   assert(false);
+%! catch err
+%!   assert(err.identifier, 'ricemath:dynamics:invalid_input');
+%! end

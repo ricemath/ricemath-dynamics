@@ -110,9 +110,7 @@ def buffer_adapter(e: dict[str, Any], *, f32: bool) -> str:
         slot = e["args"].index(arg) if arg in e["args"] else 0
         if arg in e["counts"]:
             source = e["args"].index(e["counts"][arg])
-            lines.append(
-                f"    const size_t {arg} = mxGetNumberOfElements(args[{source}]);"
-            )
+            lines.append(f"    const size_t {arg} = mxGetNumberOfElements(args[{source}]);")
         elif param.startswith("size_t "):
             lines.append(f"    const size_t {arg} = rmx_size(args[{slot}]);")
         elif arg == "sys":
@@ -127,9 +125,7 @@ def buffer_adapter(e: dict[str, Any], *, f32: bool) -> str:
         lines.append(f"    const size_t len_{arg} = rmx_product({extent(expr)}, 1U);")
         if arg in e["args"]:
             slot = e["args"].index(arg)
-            lines.append(
-                f"    {typ} *{arg} = rmx_vector(args[{slot}], len_{arg}, {int(f32)});"
-            )
+            lines.append(f"    {typ} *{arg} = rmx_vector(args[{slot}], len_{arg}, {int(f32)});")
         else:
             lines.append(f"    {typ} *{arg} = mxCalloc(len_{arg} + 1U, sizeof({typ}));")
         allocated.append(arg)
@@ -220,9 +216,7 @@ def parse() -> tuple[list[dict[str, Any]], list[tuple[str, str]]]:
                 skipped.append((short, why))
             else:
                 argn = [
-                    p.split()[-1].lstrip("*")
-                    for p in params[:-1]
-                    if "out" not in p.split()[-1]
+                    p.split()[-1].lstrip("*") for p in params[:-1] if "out" not in p.split()[-1]
                 ]
                 bound.append(
                     {
@@ -282,9 +276,7 @@ def adapter(e: dict[str, Any], *, f32: bool) -> str:
     else:
         body.append(f"    {typ} res[{n_out}] = {{0}};")
         arg = "res"
-    body.append(
-        f"    const int32_t status = {fn}({', '.join([*call, arg, 'detail'])});"
-    )
+    body.append(f"    const int32_t status = {fn}({', '.join([*call, arg, 'detail'])});")
     if out_kind == "struct":
         body.append(f"    out[0] = {cv}res.omega;")
         body.append(f"    out[1] = {cv}res.zeta;")
@@ -337,8 +329,14 @@ def table(bound: list[dict[str, Any]]) -> str:
         if e["name"] in BUFFERS:
             out += [buffer_adapter(e, f32=False), buffer_adapter(e, f32=True)]
     out += [
-        "typedef int32_t (*rmx_buffer_fn)(const mxArray **, mxArray **, rm_dynamics_error_detail *);",
-        "static const struct { const char *name; size_t nargs; rmx_buffer_fn f64, f32; } rmx_buffers[] = {",
+        (
+            "typedef int32_t (*rmx_buffer_fn)(const mxArray **, mxArray **, "
+            "rm_dynamics_error_detail *);"
+        ),
+        (
+            "static const struct { const char *name; size_t nargs; "
+            "rmx_buffer_fn f64, f32; } rmx_buffers[] = {"
+        ),
     ]
     for e in bound:
         if e["name"] in BUFFERS:
@@ -368,7 +366,8 @@ def wrapper(e: dict[str, Any], copy: str) -> str:
             "    %",
             f"    %   Inputs: {args}. Real vectors and scalar parameters. A struct"
             if kind == "buffer"
-            else f"    %   Inputs: {args}. Real double or single arrays; scalars broadcast. A struct",
+            else f"    %   Inputs: {args}. Real double or single arrays; "
+            "scalars broadcast. A struct",
             "    %   input has the fields omega and zeta. Use one consistent unit system; angles",
             "    %   are in radians. A single input calls the single export and gives single.",
             f"    %   Output: {outdoc}.",
