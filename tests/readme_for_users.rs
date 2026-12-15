@@ -109,7 +109,11 @@ fn rust_code_lines_are_at_most_72_characters() {
     let mut rust = false;
     for line in README.lines() {
         if let Some(language) = line.strip_prefix("```") {
-            fence = if fence.is_some() { None } else { Some(language) };
+            fence = if fence.is_some() {
+                None
+            } else {
+                Some(language)
+            };
             rust = false;
             continue;
         }
