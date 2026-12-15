@@ -218,7 +218,7 @@ procedure Test_Main is
       end loop;
    end Test_Reopen;
 
-   --  Given empty fields and CRLF, when read, then field contents are preserved.
+   --  Given empty fields, when read, then field contents are preserved.
    procedure Test_Fields (T : in out Fixture) is
       pragma Unreferenced (T);
       F    : Ada.Text_IO.File_Type;
