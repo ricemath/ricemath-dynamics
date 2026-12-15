@@ -85,7 +85,7 @@ These are owner steps. The build has no signing step and no certificate placehol
 
 ## The declarations
 
-The XLL declares the Excel types and the callback numbers in its own text (`excel-xll/src/xll_abi.h`). They are written from the public reference of the interface. These original declarations use the repository licence, `MIT OR Apache-2.0`; no Microsoft SDK licence is needed. No Microsoft SDK file is in the tree and none is fetched. The size checks (`_Static_assert` on the size and the tag offset of `XLOPER12`) pin the layout, so a wrong declaration stops the build.
+The XLL declares the Excel types and the callback numbers in its own text (`excel-xll/src/xll_abi.h`). They encode the public interface facts recorded in `PROVENANCE.md`; no reference text or SDK header was copied. These original declarations use the repository licence, `MIT OR Apache-2.0`. No Microsoft SDK file is in the tree and none is fetched. The size checks (`_Static_assert` on the size and the tag offset of `XLOPER12`) pin the layout, so a wrong declaration stops the build.
 
 ## Lint and tests
 
