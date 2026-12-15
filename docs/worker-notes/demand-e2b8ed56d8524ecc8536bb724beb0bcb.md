@@ -15,3 +15,4 @@ WebAssembly replay passed all 7,486 rows with equal native bits and documentatio
 Python native extension formatting, linting and release build passed; Python tests are progressing without a reported failure.
 Python tests passed: 146 tests in 46.29 seconds. The gate is building and testing the local wheel; no upload or publishing command was run.
 Installed-wheel tests passed (19); the gate reached Perl syntax, POD and lint checks after all 146 main Python tests passed.
+Perl syntax, POD, perlcritic and perltidy passed. The full Perl test suite is now running; distribution/workflow tests passed again.
