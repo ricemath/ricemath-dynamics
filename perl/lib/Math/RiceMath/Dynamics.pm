@@ -161,7 +161,7 @@ invalid input or a nonfinite computed state.
 
 =head2 free_response_f32
 
-See L</free_response> for the call, limits, result, errors and example. Use this name for f32.
+Example: C<free_response_f32( $sys, 1, 0, 0.1 )>. Uses f32. See L</free_response> for the inputs, result, errors and example setup.
 
 =head2 central_difference
 
@@ -173,7 +173,7 @@ arrays. Throws C<Unstable> when C<omega*dt> is 2 or more.
 
 =head2 central_difference_f32
 
-See L</central_difference> for the call, limits, result, errors and example. Use this name for f32.
+Example: C<central_difference_f32( $sys, 0.1, [0, 1, 0], [0, 0], \@out )>. Uses f32. See L</central_difference> for the inputs, result, errors and example setup.
 
 =head2 rayleigh_coefficients
 
@@ -186,7 +186,7 @@ inputs.
 
 =head2 rayleigh_coefficients_f32
 
-See L</rayleigh_coefficients> for the call, limits, result, errors and example. Use this name for f32.
+Example: C<rayleigh_coefficients_f32( 2, 4, 0.05, 0.05 )>. Uses f32. See L</rayleigh_coefficients> for the inputs, result, errors and example setup.
 
 =head2 rayleigh_ratio
 
@@ -198,7 +198,7 @@ invalid inputs.
 
 =head2 rayleigh_ratio_f32
 
-See L</rayleigh_ratio> for the call, limits, result, errors and example. Use this name for f32.
+Example: C<rayleigh_ratio_f32( 0.5, 0.01, 2 )>. Uses f32. See L</rayleigh_ratio> for the inputs, result, errors and example setup.
 
 =head2 zeta_from_decay
 
@@ -210,7 +210,7 @@ C<u_last> are positive in the same unit. C<u_last> must not exceed C<u_first>. C
 
 =head2 zeta_from_decay_f32
 
-See L</zeta_from_decay> for the call, limits, result, errors and example. Use this name for f32.
+Example: C<zeta_from_decay_f32( 1, 0.5, 2 )>. Uses f32. See L</zeta_from_decay> for the inputs, result, errors and example setup.
 
 =head2 zeta_from_half_power
 
@@ -222,7 +222,7 @@ Throws C<InvalidInput> for invalid frequencies.
 
 =head2 zeta_from_half_power_f32
 
-See L</zeta_from_half_power> for the call, limits, result, errors and example. Use this name for f32.
+Example: C<zeta_from_half_power_f32( 9.5, 10.5 )>. Uses f32. See L</zeta_from_half_power> for the inputs, result, errors and example setup.
 
 =head2 rayleigh_damping_matrix
 
@@ -234,7 +234,7 @@ Throws C<InvalidInput> for invalid order, nonfinite inputs or short arrays.
 
 =head2 rayleigh_damping_matrix_f32
 
-See L</rayleigh_damping_matrix> for the call, limits, result, errors and example. Use this name for f32.
+Example: C<rayleigh_damping_matrix_f32( 0.5, 0.01, [1], [4], 1, \@c )>. Uses f32. See L</rayleigh_damping_matrix> for the inputs, result, errors and example setup.
 
 =head2 modal_damping_matrix
 
@@ -247,7 +247,7 @@ entries or lengths.
 
 =head2 modal_damping_matrix_f32
 
-See L</modal_damping_matrix> for the call, limits, result, errors and example. Use this name for f32.
+Example: C<modal_damping_matrix_f32( [4], [0.5], [9], [0.05], 1, \@work, \@c )>. Uses f32. See L</modal_damping_matrix> for the inputs, result, errors and example setup.
 
 =head2 modal_damping_ratios
 
@@ -260,7 +260,7 @@ lengths.
 
 =head2 modal_damping_ratios_f32
 
-See L</modal_damping_ratios> for the call, limits, result, errors and example. Use this name for f32.
+Example: C<modal_damping_ratios_f32( [1.2], [0.5], [9], 1, \@zeta )>. Uses f32. See L</modal_damping_ratios> for the inputs, result, errors and example setup.
 
 =head2 harmonic_response
 
@@ -272,7 +272,7 @@ radians from 0 to pi. Throws C<InvalidInput> for invalid inputs, undamped resona
 
 =head2 harmonic_response_f32
 
-See L</harmonic_response> for the call, limits, result, errors and example. Use this name for f32.
+Example: C<harmonic_response_f32( 0.05, 1 )>. Uses f32. See L</harmonic_response> for the inputs, result, errors and example setup.
 
 =head2 resonance_peak
 
@@ -284,7 +284,7 @@ damping.
 
 =head2 resonance_peak_f32
 
-See L</resonance_peak> for the call, limits, result, errors and example. Use this name for f32.
+Example: C<resonance_peak_f32( 0.05 )>. Uses f32. See L</resonance_peak> for the inputs, result, errors and example setup.
 
 =head2 modes_work_len
 
@@ -296,7 +296,7 @@ C<modes> rejects invalid orders and overflow.
 
 =head2 modes_work_len_f32
 
-See L</modes_work_len> for the call, limits, result, errors and example. Use this name for f32.
+Example: C<modes_work_len_f32(2)>. Uses f32. See L</modes_work_len> for the inputs, result, errors and example setup.
 
 =head2 modes
 
@@ -309,7 +309,7 @@ C<InvalidInput>, C<NotPositiveDefinite> for mass pivots, or C<NotConverged> afte
 
 =head2 modes_f32
 
-See L</modes> for the call, limits, result, errors and example. Use this name for f32.
+Example: C<modes_f32( [4], [1], 1, \@w, \@phi, \@work )>. Uses f32. See L</modes> for the inputs, result, errors and example setup.
 
 =head2 newmark
 
@@ -322,7 +322,7 @@ parameters, loads, initial values or lengths.
 
 =head2 newmark_f32
 
-See L</newmark> for the call, limits, result, errors and example. Use this name for f32.
+Example: C<newmark_f32( $sys, 0.5, 0.25, 0.1, [0, 1, 0], [0, 0], \@out )>. Uses f32. See L</newmark> for the inputs, result, errors and example setup.
 
 =head2 newmark_bilinear
 
@@ -335,7 +335,7 @@ invalid inputs or short output.
 
 =head2 newmark_bilinear_f32
 
-See L</newmark_bilinear> for the call, limits, result, errors and example. Use this name for f32.
+Example: C<newmark_bilinear_f32( $sys, 0.1, 0.05, 0.01, [0, 1, 0], \@out )>. Uses f32. See L</newmark_bilinear> for the inputs, result, errors and example setup.
 
 =head2 newmark_mdof_work_len
 
@@ -347,7 +347,7 @@ C<newmark_mdof> requires positive C<n> with a result below that maximum.
 
 =head2 newmark_mdof_work_len_f32
 
-See L</newmark_mdof_work_len> for the call, limits, result, errors and example. Use this name for f32.
+Example: C<newmark_mdof_work_len_f32(2)>. Uses f32. See L</newmark_mdof_work_len> for the inputs, result, errors and example setup.
 
 =head2 newmark_mdof
 
@@ -363,7 +363,7 @@ effective-stiffness pivot.
 
 =head2 newmark_mdof_f32
 
-See L</newmark_mdof> for the call, limits, result, errors and example. Use this name for f32.
+Example: C<newmark_mdof_f32( {m=E<gt>[1],c=E<gt>[0],k=E<gt>[4]}, 1, 0.01, [0], [[1],[0]], \@work, \@out )>. Uses f32. See L</newmark_mdof> for the inputs, result, errors and example setup.
 
 =head2 piecewise_exact
 
@@ -375,7 +375,7 @@ C<InvalidInput> for invalid step, load, initial values or short arrays.
 
 =head2 piecewise_exact_f32
 
-See L</piecewise_exact> for the call, limits, result, errors and example. Use this name for f32.
+Example: C<piecewise_exact_f32( $sys, 0.1, [0, 1, 0], [0, 0], \@out )>. Uses f32. See L</piecewise_exact> for the inputs, result, errors and example setup.
 
 =head2 piecewise_peak
 
@@ -387,7 +387,7 @@ or record.
 
 =head2 piecewise_peak_f32
 
-See L</piecewise_peak> for the call, limits, result, errors and example. Use this name for f32.
+Example: C<piecewise_peak_f32( $sys, 0.1, [0, 1, 0] )>. Uses f32. See L</piecewise_peak> for the inputs, result, errors and example setup.
 
 =head2 energy_history
 
@@ -399,7 +399,7 @@ are length squared/time squared. Returns C<undef>. Throws C<InvalidInput> for in
 
 =head2 energy_history_f32
 
-See L</energy_history> for the call, limits, result, errors and example. Use this name for f32.
+Example: C<energy_history_f32( $sys, 0.1, [0, 1, 0], \@out )>. Uses f32. See L</energy_history> for the inputs, result, errors and example setup.
 
 =head2 input_energy_spectrum
 
@@ -412,7 +412,7 @@ invalid inputs, a period that overflows frequency, or short output.
 
 =head2 input_energy_spectrum_f32
 
-See L</input_energy_spectrum> for the call, limits, result, errors and example. Use this name for f32.
+Example: C<input_energy_spectrum_f32( [0, 1, 0], 0.1, 0.05, [1], \@out )>. Uses f32. See L</input_energy_spectrum> for the inputs, result, errors and example setup.
 
 =head2 participation
 
@@ -424,7 +424,7 @@ reference with C<gamma> and C<effective_mass>. Throws C<InvalidInput> for invali
 
 =head2 participation_f32
 
-See L</participation> for the call, limits, result, errors and example. Use this name for f32.
+Example: C<participation_f32( [1, 0, 0, 1], 2, [1, 0], [1, 1] )>. Uses f32. See L</participation> for the inputs, result, errors and example setup.
 
 =head2 srss
 
@@ -436,7 +436,7 @@ squares. Throws C<InvalidInput> for empty or nonfinite input.
 
 =head2 srss_f32
 
-See L</srss> for the call, limits, result, errors and example. Use this name for f32.
+Example: C<srss_f32( [3, 4] )>. Uses f32. See L</srss> for the inputs, result, errors and example setup.
 
 =head2 cqc_correlation
 
@@ -448,7 +448,7 @@ C<InvalidInput> for invalid inputs.
 
 =head2 cqc_correlation_f32
 
-See L</cqc_correlation> for the call, limits, result, errors and example. Use this name for f32.
+Example: C<cqc_correlation_f32( 1.1, 0.05 )>. Uses f32. See L</cqc_correlation> for the inputs, result, errors and example setup.
 
 =head2 cqc
 
@@ -460,7 +460,7 @@ number in the unit of C<r>. Throws C<InvalidInput> for invalid entries, damping 
 
 =head2 cqc_f32
 
-See L</cqc> for the call, limits, result, errors and example. Use this name for f32.
+Example: C<cqc_f32( [3, 4], [10, 10.5], 0.05 )>. Uses f32. See L</cqc> for the inputs, result, errors and example setup.
 
 =head2 modal_time_history
 
@@ -474,7 +474,7 @@ Returns C<undef>. Throws C<InvalidInput> for invalid inputs or short arrays.
 
 =head2 modal_time_history_f32
 
-See L</modal_time_history> for the call, limits, result, errors and example. Use this name for f32.
+Example: C<modal_time_history_f32( $basis, 0.05, [0,1,0], 0.1, 0, \@work, \@out )>. Uses f32. See L</modal_time_history> for the inputs, result, errors and example setup.
 
 =head2 modal_force_frf
 
@@ -488,7 +488,7 @@ undamped resonance.
 
 =head2 modal_force_frf_f32
 
-See L</modal_force_frf> for the call, limits, result, errors and example. Use this name for f32.
+Example: C<modal_force_frf_f32( [4], [1], 1, 0.05, [1], 0, \@out )>. Uses f32. See L</modal_force_frf> for the inputs, result, errors and example setup.
 
 =head2 modal_ground_frf
 
@@ -502,7 +502,7 @@ invalid inputs, short arrays or undamped resonance.
 
 =head2 modal_ground_frf_f32
 
-See L</modal_ground_frf> for the call, limits, result, errors and example. Use this name for f32.
+Example: C<modal_ground_frf_f32( $basis, 0.05, 0, \@out )>. Uses f32. See L</modal_ground_frf> for the inputs, result, errors and example setup.
 
 =head2 step_response
 
@@ -514,7 +514,7 @@ physical motion. Throws C<InvalidInput> for invalid inputs or nonfinite internal
 
 =head2 step_response_f32
 
-See L</step_response> for the call, limits, result, errors and example. Use this name for f32.
+Example: C<step_response_f32( $sys, 1 )>. Uses f32. See L</step_response> for the inputs, result, errors and example setup.
 
 =head2 rectangular_pulse_response
 
@@ -527,7 +527,7 @@ nonfinite internal states.
 
 =head2 rectangular_pulse_response_f32
 
-See L</rectangular_pulse_response> for the call, limits, result, errors and example. Use this name for f32.
+Example: C<rectangular_pulse_response_f32( $sys, 1, 2 )>. Uses f32. See L</rectangular_pulse_response> for the inputs, result, errors and example setup.
 
 =head2 ramp_step_response
 
@@ -540,7 +540,7 @@ nonfinite internal states.
 
 =head2 ramp_step_response_f32
 
-See L</ramp_step_response> for the call, limits, result, errors and example. Use this name for f32.
+Example: C<ramp_step_response_f32( $sys, 1, 2 )>. Uses f32. See L</ramp_step_response> for the inputs, result, errors and example setup.
 
 =head2 half_sine_pulse_response
 
@@ -553,7 +553,7 @@ nonfinite internal states.
 
 =head2 half_sine_pulse_response_f32
 
-See L</half_sine_pulse_response> for the call, limits, result, errors and example. Use this name for f32.
+Example: C<half_sine_pulse_response_f32( $sys, 1, 2 )>. Uses f32. See L</half_sine_pulse_response> for the inputs, result, errors and example setup.
 
 =head2 triangular_pulse_response
 
@@ -566,7 +566,7 @@ nonfinite internal states.
 
 =head2 triangular_pulse_response_f32
 
-See L</triangular_pulse_response> for the call, limits, result, errors and example. Use this name for f32.
+Example: C<triangular_pulse_response_f32( $sys, 1, 2 )>. Uses f32. See L</triangular_pulse_response> for the inputs, result, errors and example setup.
 
 =head2 response_spectrum
 
@@ -579,7 +579,7 @@ C<InvalidInput> for invalid inputs, frequency overflow or short output.
 
 =head2 response_spectrum_f32
 
-See L</response_spectrum> for the call, limits, result, errors and example. Use this name for f32.
+Example: C<response_spectrum_f32( [0, 1, 0], 0.1, 0.05, [1], \@out )>. Uses f32. See L</response_spectrum> for the inputs, result, errors and example setup.
 
 =head2 response_spectrum_total
 
@@ -593,7 +593,7 @@ acceleration. Returns C<undef>. Throws C<InvalidInput> for invalid inputs, frequ
 
 =head2 response_spectrum_total_f32
 
-See L</response_spectrum_total> for the call, limits, result, errors and example. Use this name for f32.
+Example: C<response_spectrum_total_f32( [0,1,0], 0.1, 0.05, [1], \@work, \@out )>. Uses f32. See L</response_spectrum_total> for the inputs, result, errors and example setup.
 
 =head2 ductility_demand
 
@@ -606,7 +606,7 @@ work.
 
 =head2 ductility_demand_f32
 
-See L</ductility_demand> for the call, limits, result, errors and example. Use this name for f32.
+Example: C<ductility_demand_f32( $sys, 1, 0, 0.1, [0,1,0], \@work )>. Uses f32. See L</ductility_demand> for the inputs, result, errors and example setup.
 
 =head2 yield_strength_for_ductility
 
@@ -619,7 +619,7 @@ C<NotConverged> for zero response or no grid crossing.
 
 =head2 yield_strength_for_ductility_f32
 
-See L</yield_strength_for_ductility> for the call, limits, result, errors and example. Use this name for f32.
+Example: C<yield_strength_for_ductility_f32( $sys, 1, 0, 0.1, [0,1,0], \@work )>. Uses f32. See L</yield_strength_for_ductility> for the inputs, result, errors and example setup.
 
 =head2 constant_ductility_spectrum
 
@@ -635,7 +635,7 @@ C<yield_strength_for_ductility>.
 
 =head2 constant_ductility_spectrum_f32
 
-See L</constant_ductility_spectrum> for the call, limits, result, errors and example. Use this name for f32.
+Example: C<constant_ductility_spectrum_f32( [0,1,0], 0.1, 0.05, 1, 0, [1], \@work, \@out )>. Uses f32. See L</constant_ductility_spectrum> for the inputs, result, errors and example setup.
 
 =head1 ERRORS
 
