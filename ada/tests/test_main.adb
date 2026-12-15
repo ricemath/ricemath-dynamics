@@ -21,6 +21,7 @@ with Newmark_Tests;
 with Piecewise_Tests;
 with Pulse_Spectrum_Tests;
 with Newmark_Support_Tests;
+with Doc_Tests;
 
 procedure Test_Main is
 
@@ -314,6 +315,7 @@ procedure Test_Main is
       Newmark_Long;
       Support_Float;
       Support_Long;
+      Doc_Tests;
    end Test_Dynamics;
 
    package Caller is new AUnit.Test_Caller (Fixture);
