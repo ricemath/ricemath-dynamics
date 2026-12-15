@@ -6,6 +6,7 @@ with Ada.Numerics.Long_Elementary_Functions;
 with Ricemath_Dynamics.Modal;
 
 --  Replay of the rows of src/modal.rs functions, and ports of tests/modal.rs.
+
 procedure Modal_Replay_Tests is
    package Core is new Ricemath_Dynamics (Real);
    package M is new Core.Modal;
@@ -75,7 +76,9 @@ procedure Modal_Replay_Tests is
    end Judge;
 
    function To_Status (Value : Real_Result) return Status
-   is (if Value.Ok then (Ok => True) else (Ok => False, Failure => Value.Failure));
+   is (if Value.Ok
+       then (Ok => True)
+       else (Ok => False, Failure => Value.Failure));
 
    --  One row of cases.tsv: participation, srss, cqc_correlation or cqc.
    procedure Replay_Case (R : Row) is
@@ -88,14 +91,17 @@ procedure Modal_Replay_Tests is
             N : constant Natural := Count_Of (A (1));
             P : constant Pair_Result :=
               Participation
-                (A (2 .. 1 + N * N), N,
+                (A (2 .. 1 + N * N),
+                 N,
                  A (2 + N * N .. 1 + N * N + N),
                  A (2 + N * N + N .. 1 + N * N + 2 * N));
          begin
             Judge
-              ((if P.Ok then (Ok => True)
+              ((if P.Ok
+                then (Ok => True)
                 else (Ok => False, Failure => P.Failure)),
-               (if P.Ok then P.Value (Index + 1) else Zero), R);
+               (if P.Ok then P.Value (Index + 1) else Zero),
+               R);
          end;
       elsif Name = "srss" then
          declare
@@ -121,9 +127,9 @@ procedure Modal_Replay_Tests is
    end Replay_Case;
 
    procedure Replay_Cases is
-      Path : constant String :=
+      Path         : constant String :=
         (if Real'Machine_Mantissa = 24 then "cases_f32.tsv" else "cases.tsv");
-      Data : constant Table := Read ("../tests/fixtures/" & Path);
+      Data         : constant Table := Read ("../tests/fixtures/" & Path);
       type Counts is array (1 .. 4) of Natural;
       Rows, Errors : Counts := [others => 0];
       Want_Rows    : constant Counts := [24, 8, 20, 7];
@@ -132,10 +138,14 @@ procedure Modal_Replay_Tests is
    begin
       for R of Data.Rows loop
          Slot :=
-           (if To_String (R (1)) = "participation" then 1
-            elsif To_String (R (1)) = "srss" then 2
-            elsif To_String (R (1)) = "cqc_correlation" then 3
-            elsif To_String (R (1)) = "cqc" then 4
+           (if To_String (R (1)) = "participation"
+            then 1
+            elsif To_String (R (1)) = "srss"
+            then 2
+            elsif To_String (R (1)) = "cqc_correlation"
+            then 3
+            elsif To_String (R (1)) = "cqc"
+            then 4
             else 0);
          if Slot > 0 then
             Rows (Slot) := Rows (Slot) + 1;
@@ -150,11 +160,11 @@ procedure Modal_Replay_Tests is
 
    --  Rows of tests/data/modal_frf.tsv; the short cases cut one slice.
    procedure Replay_Frf is
-      Path : constant String :=
+      Path  : constant String :=
         (if Real'Machine_Mantissa = 24
          then "../tests/data/modal_frf_f32.tsv"
          else "../tests/data/modal_frf.tsv");
-      Data : constant Table := Read (Path);
+      Data  : constant Table := Read (Path);
       Count : Natural := 0;
    begin
       for R of Data.Rows loop
@@ -169,8 +179,7 @@ procedure Modal_Replay_Tests is
             Cut_O  : constant Natural := Boolean'Pos (Case_N = "short_out");
             E      : constant Vector := A (4 .. 3 + K - Cut_E);
             Phi    : constant Vector := A (4 + K .. 3 + K + K * K - Cut_P);
-            Gamma  : constant Vector :=
-              A (4 + K + K * K .. 3 + 2 * K + K * K);
+            Gamma  : constant Vector := A (4 + K + K * K .. 3 + 2 * K + K * K);
             Load   : constant Vector :=
               A (4 + 2 * K + K * K .. 3 + 3 * K + K * K - Cut_L);
             Output : Pair_Array (1 .. (1 - Cut_O) * (N + 1)) :=
@@ -213,11 +222,11 @@ procedure Modal_Replay_Tests is
 
    --  Rows of tests/data/modal_history.tsv.
    procedure Replay_History is
-      Path : constant String :=
+      Path                   : constant String :=
         (if Real'Machine_Mantissa = 24
          then "../tests/data/modal_history_f32.tsv"
          else "../tests/data/modal_history.tsv");
-      Data  : constant Table := Read (Path);
+      Data                   : constant Table := Read (Path);
       Value_Rows, Error_Rows : Natural := 0;
    begin
       for R of Data.Rows loop
@@ -235,10 +244,14 @@ procedure Modal_Replay_Tests is
             Phi     : constant Vector :=
               A (6 + Len .. 5 + Len + Len * Len - Cut_If ("phi"));
             Gamma   : constant Vector :=
-              A (6 + Len + Len * Len .. 5 + 2 * Len + Len * Len
-                    - Cut_If ("gamma"));
+              A
+                (6
+                 + Len
+                 + Len * Len
+                 .. 5 + 2 * Len + Len * Len - Cut_If ("gamma"));
             Ag      : Vector := Record_Values (To_String (R (5)), Samples);
-            Work    : Work_Array (1 .. Natural'Max (Samples, 1) - Cut_If ("work"));
+            Work    :
+              Work_Array (1 .. Natural'Max (Samples, 1) - Cut_If ("work"));
             Output  : Vector (1 .. Natural'Max (Samples, 1) - Cut_If ("out"));
             S       : Status;
             Y       : Real := Zero;
@@ -246,8 +259,9 @@ procedure Modal_Replay_Tests is
             if Case_N = "nan_ag" then
                Ag (2) := NaN;
             end if;
-            S := Modal_Time_History
-              (E, Phi, N, Gamma, A (3), Ag, A (4), Dof, Work, Output);
+            S :=
+              Modal_Time_History
+                (E, Phi, N, Gamma, A (3), Ag, A (4), Dof, Work, Output);
             if S.Ok then
                Y := Output (1 + Natural'Value (To_String (R (6))));
                Value_Rows := Value_Rows + 1;
@@ -262,7 +276,7 @@ procedure Modal_Replay_Tests is
 
    --  Ports of the tests of tests/modal.rs that need no fixture.
    procedure Port_Tests is
-      Tol : constant Real := 64.0 * Epsilon;
+      Tol         : constant Real := 64.0 * Epsilon;
       procedure Named (S : Status; Name : String) is
       begin
          Assert
@@ -272,20 +286,20 @@ procedure Modal_Replay_Tests is
       begin
          Named (To_Status (V), Name);
       end Named;
-      function Part (Mm : Vector; N : Natural; P, I : Vector)
-        return Status
-      is
+      function Part (Mm : Vector; N : Natural; P, I : Vector) return Status is
          V : constant Pair_Result := Participation (Mm, N, P, I);
       begin
-         return (if V.Ok then (Ok => True)
-                 else (Ok => False, Failure => V.Failure));
+         return
+           (if V.Ok
+            then (Ok => True)
+            else (Ok => False, Failure => V.Failure));
       end Part;
-      None : constant Vector (1 .. 0) := [others => 0.0];
-      Zetas : constant Vector := [0.02, 0.2];
-      Betas : constant Vector := [0.01, 0.5, 0.99, 2.0, 10.0];
+      None        : constant Vector (1 .. 0) := [others => 0.0];
+      Zetas       : constant Vector := [0.02, 0.2];
+      Betas       : constant Vector := [0.01, 0.5, 0.99, 2.0, 10.0];
       Nonpositive : constant Vector := [0.0, -1.0];
-      Bads : constant Vector := [NaN, Inf, -Inf];
-      One_Mass : constant Pair_Result :=
+      Bads        : constant Vector := [NaN, Inf, -Inf];
+      One_Mass    : constant Pair_Result :=
         Participation ([2.0], 1, [1.0], [1.0]);
    begin
       Assert (One_Mass.Ok and then One_Mass.Value = [1.0, 2.0], "example");
@@ -299,13 +313,15 @@ procedure Modal_Replay_Tests is
          for Beta of Betas loop
             Assert
               (abs (Cqc_Correlation (Beta, Zeta).Value
-                    - Cqc_Correlation (1.0 / Beta, Zeta).Value) < 1.0E3 * Tol,
+                    - Cqc_Correlation (1.0 / Beta, Zeta).Value)
+               < 1.0E3 * Tol,
                "reciprocity");
          end loop;
       end loop;
       Assert
         (abs (Cqc ([3.0, -4.0], [1.0, 10.0], 0.02).Value
-              - Srss ([3.0, -4.0]).Value) < 1.0E-3,
+              - Srss ([3.0, -4.0]).Value)
+         < 1.0E-3,
          "separated modes");
       Assert (Is_Finite (Srss ([1.0E20, 1.0E20]).Value), "srss scaled");
       Assert
@@ -347,18 +363,34 @@ procedure Modal_Replay_Tests is
       Out3 : Vector (1 .. 3) := [others => 7.0];
       S    : constant Status :=
         Modal_Time_History
-          ([4.0], [1.0], 1, [1.0], 0.0, [-4.0, -4.0, -4.0], 0.1, 0,
-           Work, Out3);
+          ([4.0],
+           [1.0],
+           1,
+           [1.0],
+           0.0,
+           [-4.0, -4.0, -4.0],
+           0.1,
+           0,
+           Work,
+           Out3);
       Bad  : constant Status :=
         Modal_Time_History
-          ([4.0], [1.0], 1, [1.0], 0.0, [-4.0, -4.0, -4.0], 0.1, 1,
-           Work, Out3);
+          ([4.0],
+           [1.0],
+           1,
+           [1.0],
+           0.0,
+           [-4.0, -4.0, -4.0],
+           0.1,
+           1,
+           Work,
+           Out3);
    begin
       Assert (S.Ok, "history ok");
+      Assert (abs (Out3 (3) - (1.0 - Real (Cos (0.4)))) < 1.0E-6, "u(2)");
       Assert
-        (abs (Out3 (3) - (1.0 - Real (Cos (0.4)))) < 1.0E-6, "u(2)");
-      Assert (not Bad.Ok and then Names.To_String (Bad.Failure.Name) = "dof",
-              "dof error");
+        (not Bad.Ok and then Names.To_String (Bad.Failure.Name) = "dof",
+         "dof error");
    end History_Example;
 begin
    Replay_Cases;

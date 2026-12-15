@@ -37,19 +37,17 @@ is
    end Finite_Prefix;
 
    function Short (Name : String; V : Vector; Len : Natural) return Status
-   is (if V'Length < Len
-       then Fail (Name, "too short")
-       else (Ok => True));
+   is (if V'Length < Len then Fail (Name, "too short") else (Ok => True));
 
    function Participation
      (M : Vector; N : Natural; Phi, Iota : Vector) return Pair_Result
    is
-      NN       : constant Long_Long_Integer :=
+      NN      : constant Long_Long_Integer :=
         Long_Long_Integer (N) * Long_Long_Integer (N);
-      Checked  : Status;
-      Ln, Mn   : Real := Zero;
-      Mi, Mf   : Real;
-      Gamma    : Real;
+      Checked : Status;
+      Ln, Mn  : Real := Zero;
+      Mi, Mf  : Real;
+      Gamma   : Real;
    begin
       if N = 0 then
          return Bad_Pair ("n", "must be at least 1");
@@ -102,7 +100,7 @@ is
    end Scale;
 
    function Srss (R : Vector) return Real_Result is
-      Big : constant Real_Result := Scale (R);
+      Big    : constant Real_Result := Scale (R);
       Acc, Q : Real := Zero;
    begin
       if not Big.Ok then
@@ -118,7 +116,7 @@ is
    end Srss;
 
    function Correlation (Beta, Zeta : Real) return Real is
-      D : constant Real := (One - Beta) * (One + Beta);
+      D   : constant Real := (One - Beta) * (One + Beta);
       Num : constant Real :=
         Eight * Zeta * Zeta * (One + Beta) * (Beta * Math.Sqrt (Beta));
    begin
@@ -158,7 +156,7 @@ is
    end Cqc_Correlation;
 
    function Cqc (R, Omega : Vector; Zeta : Real) return Real_Result is
-      Big : constant Real_Result := Scale (R);
+      Big         : constant Real_Result := Scale (R);
       Acc, Qi, Qj : Real := Zero;
    begin
       if not Big.Ok then
@@ -266,17 +264,25 @@ is
    is
       Checked : constant Status :=
         Check_History
-          (Omega2, Phi, Gamma, N, Zeta, Ag, Dt, Dof,
-           Work'Length, Out_Data'Length);
+          (Omega2,
+           Phi,
+           Gamma,
+           N,
+           Zeta,
+           Ag,
+           Dt,
+           Dof,
+           Work'Length,
+           Out_Data'Length);
       Count   : constant Natural := Ag'Length;
    begin
       if not Checked.Ok then
          return Checked;
       end if;
       declare
-         Rows : Steps.History (1 .. Count);
-         Load : Steps.Load_Array (1 .. Count);
-         Done : Status;
+         Rows   : Steps.History (1 .. Count);
+         Load   : Steps.Load_Array (1 .. Count);
+         Done   : Status;
          Factor : Real;
       begin
          for K in 1 .. Count loop
@@ -287,12 +293,14 @@ is
             Done :=
               Steps.Piecewise_Exact
                 ((Math.Sqrt (Omega2 (Omega2'First + J)), Zeta),
-                 Dt, Load, [Zero, Zero], Rows);
+                 Dt,
+                 Load,
+                 [Zero, Zero],
+                 Rows);
             if not Done.Ok then
                return Done;
             end if;
-            Factor :=
-              Phi (Phi'First + J * N + Dof) * Gamma (Gamma'First + J);
+            Factor := Phi (Phi'First + J * N + Dof) * Gamma (Gamma'First + J);
             for K in 1 .. Count loop
                Work (Work'First + K - 1) := Row3 (Rows (K));
                Out_Data (Out_Data'First + K - 1) :=
@@ -310,10 +318,11 @@ is
       Out_Data          : in out Pair_Array;
       Ground            : Boolean) return Status
    is
-      Name : constant String := (if Ground then "gamma" else "force");
-      NN   : constant Long_Long_Integer :=
+      Name                    : constant String :=
+        (if Ground then "gamma" else "force");
+      NN                      : constant Long_Long_Integer :=
         Long_Long_Integer (N) * Long_Long_Integer (N);
-      S    : Status;
+      S                       : Status;
       Wj, D, Q, Sc, Re, Im, L : Real;
    begin
       if N = 0 then
