@@ -35,20 +35,27 @@ static int doc_has(const char *text, const char *needle) {
     }
     return 0;
 }
-/* Return 0 when the document matches; print the first differing line otherwise. */
-static int docs_check(HMODULE module) {
-    static char text[1 << 18];
+/* Read the whole document before checking its contents. */
+static const char *doc_read(char *text, size_t capacity) {
     FILE *file = fopen(DOC_PATH, "rb");
-    if (file == NULL) { (void)printf("docs: cannot open %s\n", DOC_PATH); return 1; }
-    size_t size = fread(text, 1, sizeof text - 1, file);
-    int read_failed = ferror(file) != 0 || size == sizeof text - 1;
+    if (file == NULL) { (void)printf("docs: cannot open %s\n", DOC_PATH); return NULL; }
+    size_t size = fread(text, 1, capacity - 1, file);
+    int read_failed = ferror(file) != 0 || size == capacity - 1;
     (void)fclose(file); text[size] = 0;
-    if (read_failed != 0) { (void)printf("docs: cannot read complete document %s\n", DOC_PATH); return 1; }
+    if (read_failed != 0) { (void)printf("docs: cannot read complete document %s\n", DOC_PATH); return NULL; }
+    return text;
+}
+static int doc_check_ids(const char *text) {
     int bad = 0;
     for (size_t i = 0; i < sizeof doc_ids / sizeof doc_ids[0]; ++i) {
         char name[96]; int w = snprintf(name, sizeof name, "DYNAMICS.%s", doc_ids[i]);
         if (w <= 0 || !doc_has(text, name)) { (void)printf("docs: id missing: DYNAMICS.%s\n", doc_ids[i]); bad = 1; }
     }
+    return bad;
+}
+/* Print the first differing example line, preserving its document text. */
+static int doc_check_example(HMODULE module, const char *text) {
+    int bad = 0;
     char expected[DOC_LINES][DOC_WIDTH];
     doc_example(module, expected);
     for (size_t i = 0; i < DOC_LINES; ++i) { (void)puts(expected[i]); }
@@ -70,4 +77,12 @@ static int docs_check(HMODULE module) {
     }
     if (bad == 0 && strncmp(cursor, "```", 3) != 0) { (void)printf("docs: example block has extra lines\n"); bad = 1; }
     return bad;
+}
+/* Return 0 when the document matches the registered ids and exported UDFs. */
+static int docs_check(HMODULE module) {
+    static char text[1 << 18];
+    if (doc_read(text, sizeof text) == NULL) { return 1; }
+    int ids_bad = doc_check_ids(text);
+    int example_bad = doc_check_example(module, text);
+    return ids_bad != 0 || example_bad != 0;
 }
