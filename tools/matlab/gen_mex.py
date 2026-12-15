@@ -22,6 +22,107 @@ DECL = re.compile(r"^int32_t (rm_dynamics_\w+)\((.*)\);$")
 ARRAY_OUT = re.compile(r"^(double|float) out\[(\d+)\]$")
 
 
+# Buffer extents follow docs/c-api.md; counts beside slices are inferred from the vector.
+BUFFERS = {
+    "newmark": ("p:n init:2 out:3*n", ""),
+    "central_difference": ("p:n init:2 out:3*n", ""),
+    "piecewise_exact": ("p:n init:2 out:3*n", ""),
+    "piecewise_peak": ("p:n out:1", ""),
+    "response_spectrum": ("ag:ag_len periods:periods_len out:3*periods_len", ""),
+    "modes": ("k:n*n m:n*n omega2:n phi:n*n work:3*n*n", "n"),
+    "participation": ("m:n*n phi:n iota:n out:2", "n"),
+    "srss": ("r:n out:1", ""),
+    "cqc": ("r:r_len omega:omega_len out:1", ""),
+    "rayleigh_damping_matrix": ("m:n*n k:n*n c:n*n", "n"),
+    "modal_damping_matrix": ("m:n*n phi:n*n omega2:n zeta:n work:n*n c:n*n", "n"),
+    "modal_damping_ratios": ("c:n*n phi:n*n omega2:n zeta:n", "n"),
+    "newmark_bilinear": ("p:samples out:4*samples", ""),
+    "newmark_mdof": ("m:n*n c:n*n k:n*n p:p_len u0:n v0:n work:mdof out:3*p_len", "n"),
+    "energy_history": ("ag:samples out:4*samples", ""),
+    "input_energy_spectrum": ("ag:samples periods:periods_len out:2*periods_len", ""),
+    "modal_time_history": ("omega2:n phi:n*n gamma:n ag:samples work:3*samples out:samples", "dof"),
+    "modal_force_frf": ("omega2:n phi:n*n force:n out:2*n", ""),
+    "modal_ground_frf": ("omega2:n phi:n*n gamma:n out:2*n", ""),
+    "response_spectrum_total": ("ag:samples periods:periods_len work:3*samples out:2*periods_len", ""),
+    "ductility_demand": ("ag:samples work:4*samples out:1", ""),
+    "yield_strength_for_ductility": ("ag:samples work:4*samples out:1", ""),
+    "constant_ductility_spectrum": ("ag:samples periods:periods_len work:4*samples out:3*periods_len", ""),
+}
+
+
+def buffer_info(name: str, params: list[str]) -> dict[str, Any]:
+    """Describe the public inputs and the C-owned buffer roles."""
+    extents, explicit = BUFFERS[name]
+    sizes = dict(item.split(":") for item in extents.split())
+    inputs, outputs, counts = [], [], {}
+    for param in params[:-1]:
+        arg = param.split()[-1].lstrip("*").split("[")[0]
+        if arg in sizes and not param.startswith("const "):
+            outputs.append(arg)
+        elif param.startswith("size_t ") and arg not in explicit.split():
+            counts[arg] = next(key for key in inputs if sizes.get(key) == arg)
+        else:
+            inputs.append(arg)
+    return {"name": name, "params": params, "args": inputs, "sizes": sizes,
+            "outputs": outputs, "counts": counts, "kinds": "", "out": ("buffer", 0)}
+
+
+def extent(expr: str) -> str:
+    """Use checked products before allocating or exposing a C buffer."""
+    if expr == "mdof":
+        return "rm_dynamics_newmark_mdof_work_len(n)"
+    parts = expr.split("*")
+    result = parts[0]
+    for part in parts[1:]:
+        result = f"rmx_product({result}, {part})"
+    return result
+
+
+def buffer_adapter(e: dict[str, Any], *, f32: bool) -> str:
+    """Generate a checked vector call into one C precision."""
+    typ, suffix = ("float", "_f32") if f32 else ("double", "")
+    sfx = "f32" if f32 else "f64"
+    lines = [f"static int32_t rmx_{e['name']}_{sfx}(const mxArray **args, mxArray **out,",
+             "    rm_dynamics_error_detail *detail)", "{"]
+    call, allocated = [], []
+    for param in e["params"][:-1]:
+        arg = param.split()[-1].lstrip("*").split("[")[0]
+        slot = e["args"].index(arg) if arg in e["args"] else 0
+        if arg in e["counts"]:
+            source = e["args"].index(e["counts"][arg])
+            lines.append(f"    const size_t {arg} = mxGetNumberOfElements(args[{source}]);")
+        elif param.startswith("size_t "):
+            lines.append(f"    const size_t {arg} = rmx_size(args[{slot}]);")
+        elif arg == "sys":
+            lines += [f"    const rm_dynamics_sdof{suffix} sys = {{",
+                      f'        ({typ})rmx_scalar(mxGetField(args[{slot}], 0, "omega")),',
+                      f'        ({typ})rmx_scalar(mxGetField(args[{slot}], 0, "zeta"))}};']
+        elif arg not in e["sizes"]:
+            lines.append(f"    const {typ} {arg} = ({typ})rmx_scalar(args[{slot}]);")
+    for arg, expr in e["sizes"].items():
+        lines.append(f"    const size_t len_{arg} = {extent(expr)};")
+        if arg in e["args"]:
+            slot = e["args"].index(arg)
+            lines.append(f"    {typ} *{arg} = rmx_vector(args[{slot}], len_{arg}, {int(f32)});")
+        else:
+            lines.append(f"    {typ} *{arg} = mxCalloc(len_{arg} + 1U, sizeof({typ}));")
+        allocated.append(arg)
+    for param in e["params"][:-1]:
+        arg = param.split()[-1].lstrip("*").split("[")[0]
+        call.append("&sys" if arg == "sys" else arg)
+    lines.append(f"    const int32_t status = {PREFIX}{e['name']}{suffix}({', '.join(call)}, detail);")
+    results = [arg for arg in e["outputs"] if arg != "work"]
+    total = " + ".join(f"len_{arg}" for arg in results)
+    lines += [f"    *out = mxCreateNumericMatrix({total}, 1,",
+              f"        {'mxSINGLE_CLASS' if f32 else 'mxDOUBLE_CLASS'}, mxREAL);"]
+    for i, arg in enumerate(results):
+        offset = " + ".join(f"len_{a}" for a in results[:i]) or "0"
+        lines.append(f"    memcpy(({typ} *)mxGetData(*out) + {offset}, {arg}, len_{arg} * sizeof({typ}));")
+    lines += [f"    mxFree({arg});" for arg in allocated]
+    lines += ["    return status;", "}", ""]
+    return "\n".join(lines)
+
+
 def copyright_line() -> str:
     """Return the copyright line of LICENSE-MIT."""
     for line in LICENSE.read_text().splitlines():
@@ -72,6 +173,11 @@ def parse() -> tuple[list[dict[str, Any]], list[tuple[str, str]]]:
             full = m.group(1)
             short = full[len(PREFIX) :]
             params = m.group(2).split(", ")
+            if short in BUFFERS:
+                entry = buffer_info(short, params)
+                entry["doc"] = prev[3:-3].strip()
+                bound.append(entry)
+                continue
             kinds, out, why = classify(params)
             if why == "" and full + "_f32" not in names:
                 why = "no f32 export"
@@ -83,7 +189,7 @@ def parse() -> tuple[list[dict[str, Any]], list[tuple[str, str]]]:
                     p.split()[-1].lstrip("*") for p in params[:-1] if "out" not in p.split()[-1]
                 ]
                 bound.append({"name": short, "kinds": kinds, "out": out, "doc": doc, "args": argn})
-        elif line.startswith(("int32_t ", "size_t ", "const char")):
+        elif line.startswith("not a status export "):
             m2 = re.match(r"^\S+ \*?(rm_dynamics_\w+)\(", line)
             if m2 and not m2.group(1).endswith("_f32") and not DECL.match(line):
                 skipped.append((m2.group(1)[len(PREFIX) :], "not a status function"))
@@ -170,17 +276,31 @@ def table(bound: list[dict[str, Any]]) -> str:
         "",
     ]
     for e in bound:
+        if e["name"] in BUFFERS:
+            continue
         out.append(adapter(e, f32=False))
         out.append(adapter(e, f32=True))
     out.append("static const rmx_entry rmx_table[] = {")
     codes = {"scalar": 0, "array": 1, "struct": 2}
     for e in bound:
+        if e["name"] in BUFFERS:
+            continue
         n = e["name"]
         out.append(
             f'    {{"{n}", "{e["kinds"]}", {codes[e["out"][0]]}, {e["out"][1]}, '
             f"rmx_{n}_f64, rmx_{n}_f32}},"
         )
-    out += ["};", f"#define RMX_COUNT {len(bound)}", "", "#endif", ""]
+    out += ["};", f"#define RMX_COUNT {len(bound) - len(BUFFERS)}", ""]
+    for e in bound:
+        if e["name"] in BUFFERS:
+            out += [buffer_adapter(e, f32=False), buffer_adapter(e, f32=True)]
+    out += ["typedef int32_t (*rmx_buffer_fn)(const mxArray **, mxArray **, rm_dynamics_error_detail *);",
+            "static const struct { const char *name; size_t nargs; rmx_buffer_fn f64, f32; } rmx_buffers[] = {"]
+    for e in bound:
+        if e["name"] in BUFFERS:
+            n = e["name"]
+            out.append(f'    {{"{n}", {len(e["args"])}, rmx_{n}_f64, rmx_{n}_f32}},')
+    out += ["};", f"#define RMX_BUFFER_COUNT {len(BUFFERS)}", "", "#endif", ""]
     return "\n".join(out)
 
 
@@ -190,6 +310,7 @@ def wrapper(e: dict[str, Any], copy: str) -> str:
     args = ", ".join(e["args"])
     kind = e["out"][0]
     outdoc = {
+        "buffer": "a column vector in C order (modes: omega2 followed by phi)",
         "scalar": "a real array with the shape of the inputs",
         "array": f"{e['out'][1]} values per element, as the last dimension",
         "struct": "a struct with the fields omega and zeta",
