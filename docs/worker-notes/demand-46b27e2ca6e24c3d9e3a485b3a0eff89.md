@@ -23,3 +23,4 @@ Go race tests and one-shot benchmarks passed. Cross-platform Go builds are runni
 Go cross-platform builds passed. The gate is checking the standalone Go module before continuing to the bindings.
 Standalone Go checks, C examples, WebAssembly replay (7486 rows), and WebAssembly examples passed. Python native binding validation is now running.
 Python native binding lint and release build passed. Python package tests are running with no reported failures.
+Python package tests (146) and installed-wheel tests (19) passed. Perl syntax and POD checks are now running successfully.
