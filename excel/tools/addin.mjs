@@ -34,7 +34,9 @@ function fail(message) {
 function parseBlocks(dir) {
   const out = [];
   const pattern = /\/\*\*([\s\S]*?)\*\/\s*export function (\w+)\(([\s\S]*?)\):\s*([^{]+?)\s*\{/g;
-  for (const file of readdirSync(dir).filter((f) => f.endsWith(".ts")).sort()) {
+  for (const file of readdirSync(dir)
+    .filter((f) => f.endsWith(".ts"))
+    .sort()) {
     const text = readFileSync(join(dir, file), "utf8");
     for (const m of text.matchAll(pattern)) {
       const lines = m[1].split("\n").map((l) => l.replace(/^\s*\*\s?/, "").trim());
@@ -84,11 +86,10 @@ function cmdFunctionsJson() {
   const want = text.split("\n");
   for (let i = 0; i < Math.max(have.length, want.length); i++) {
     if (have[i] !== want[i]) {
-      const owner = functions.find((f) => want.indexOf(`      "id": ${JSON.stringify(f.id)},`) <= i);
       const near = want.slice(0, i + 1).findLast((l) => /^ {6}"id"/.test(l)) ?? "";
       fail(
         `functions.json differs at line ${i + 1}, function ${near.replace(/^.*: "|",$/g, "")}` +
-          `${owner === undefined ? "" : ""}: have ${JSON.stringify(have[i])}, want ${JSON.stringify(want[i])}`,
+          `: have ${JSON.stringify(have[i])}, want ${JSON.stringify(want[i])}`,
       );
     }
   }
@@ -116,7 +117,8 @@ function cmdCheckManifest() {
     fail("manifest: namespace is not DYNAMICS");
   }
   const version = JSON.parse(readFileSync(join(excel, "package.json"), "utf8")).version;
-  if (!xml.includes(`<Version>${version}.0</Version>`)) fail(`manifest: Version is not ${version}.0`);
+  if (!xml.includes(`<Version>${version}.0</Version>`))
+    fail(`manifest: Version is not ${version}.0`);
   const urls = [...xml.matchAll(/<(?:bt:Url|SourceLocation)\b[^>]*\bDefaultValue="([^"]*)"/g)];
   for (const [, url] of urls) {
     const path = url.replace(/^https:\/\/localhost:3000\//, "");
@@ -156,4 +158,7 @@ const commands = {
   "check-manifest": cmdCheckManifest,
   build: cmdBuild,
 };
-(commands[command] ?? (() => fail("usage: functions-json [--check] | check-manifest | build <out>")))();
+(
+  commands[command] ??
+  (() => fail("usage: functions-json [--check] | check-manifest | build <out>"))
+)();
