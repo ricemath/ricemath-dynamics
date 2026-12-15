@@ -13,3 +13,4 @@ Focused tests, lint and generator checks are green; the full gate continues with
 Full gate has not returned; focused MATLAB validation remains green and completes in under one second. No implementation changes are pending.
 Writable Go lint caches are populated; full gate is still active. Waiting for its exit status before completion.
 Full gate passed MATLAB and reached the final XLL harness; Wine failed creating its server directory under read-only /run/user/1000. Checking a writable Wine runtime environment.
+Final: all 23 MATLAB bindings, native-bit digest cases and error checks pass; generator and MATLAB lint checks pass. Full gate passes through MATLAB but cannot finish the XLL Wine harness because /run/user/1000/wine is read-only; direct retry confirms the host limitation. No git writes were made.
