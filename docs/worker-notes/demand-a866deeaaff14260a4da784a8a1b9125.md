@@ -13,3 +13,5 @@ First AUnit execution passed; rebuilding in the gate output directory to ensure 
 New support build exposed a GNAT argument-order warning for transposed access; fixed it with named arguments. Earlier AUnit output was the baseline binary, so rerunning from target/ada after compilation.
 Gate started. Focused builds now use target/ada; restored pre-existing tracked Ada build outputs to their original content. Checking only intended source/test changes remain.
 Rebuilt AUnit suite passed in target/ada: 11 tests, zero failures, Float and Long_Float support tests included. Gate continues through Rust and language bindings.
+Restored tracked Ada outputs with direct blob redirection and removed only newly generated files inside ada/obj. The earlier subprocess capture had shortened large git-show output; source and test files were unaffected.
+Continuation required: port newmark_bilinear and newmark_mdof with MdofMatrices, reuse Mdof_Support, and replay elastoplastic plus newmark_mdof f64/f32 tables with Rust property tests. Existing linear replay remains complete.
