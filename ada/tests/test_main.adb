@@ -1,5 +1,3 @@
-pragma Ada_2022;
-
 with Ada.Command_Line;
 with AUnit;
 with AUnit.Assertions; use AUnit.Assertions;
@@ -17,6 +15,7 @@ with Fixture_Reader;
 with Fixture_Replay;
 with Ricemath_Dynamics;
 with Dynamics_Tests;
+with Modal_Tests;
 
 procedure Test_Main is
 
@@ -283,9 +282,13 @@ procedure Test_Main is
       pragma Unreferenced (T);
       procedure Run_Float is new Dynamics_Tests (Float);
       procedure Run_Long is new Dynamics_Tests (Long_Float);
+      procedure Modal_Float is new Modal_Tests (Float);
+      procedure Modal_Long is new Modal_Tests (Long_Float);
    begin
       Run_Float;
       Run_Long;
+      Modal_Float;
+      Modal_Long;
    end Test_Dynamics;
 
    package Caller is new AUnit.Test_Caller (Fixture);
@@ -312,7 +315,8 @@ procedure Test_Main is
       S.Add_Test (Caller.Create ("Empty table fields", Test_Fields'Access));
       S.Add_Test (Caller.Create ("Float helpers", Test_Float_Helpers'Access));
       S.Add_Test
-        (Caller.Create ("Free and central, both types", Test_Dynamics'Access));
+        (Caller.Create
+           ("Dynamics and modal helpers, both types", Test_Dynamics'Access));
       return S;
    end Suite;
 

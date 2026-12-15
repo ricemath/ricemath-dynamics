@@ -1,9 +1,5 @@
-pragma Ada_2022;
-
 with Ada.Strings.Bounded;
 with Interfaces;
-
---  Version, error and result types for a float type.
 
 generic
    type Real is digits <>;
@@ -59,6 +55,27 @@ is
       end case;
    end record;
 
+   type Status (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            null;
+
+         when False =>
+            Failure : Error;
+      end case;
+   end record;
+   type Pair is array (Positive range 1 .. 2) of Real;
+   type Pair_Result (Ok : Boolean := False) is record
+      case Ok is
+         when True =>
+            Value : Pair;
+
+         when False =>
+            Failure : Error;
+      end case;
+   end record;
+   --  sqrt(x*x + y*y), scaled to avoid intermediate overflow. Same units as x,y.
+   function Hypot (X, Y : Real) return Real;
    function Invalid (Name, Reason : String) return Error;
 
    --  The text that the Rust Display gives.
