@@ -49,7 +49,6 @@ is
       end loop;
       return (Ok => True);
    end Cholesky;
-   --  A := L^-1 A L^-T, then made symmetric.
    procedure Transform (L : Vector; A : in out Vector; N : Natural) is
       Sum, V : Real;
    begin
