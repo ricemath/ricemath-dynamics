@@ -7,3 +7,4 @@ The existing port is complete; repeated assertion and replay wrappers account fo
 Consolidated scalar replay adapters and invalid-name assertions. The first focused build rejected an unconstrained result record; I replaced it with a fixed-capacity aggregate.
 Matrix validation now uses one shared runner for the existing invalid-input cases; focused rebuild is in progress.
 The first refactors removed about 100 lines after formatting. More consolidation is needed; I will shorten matrix access and reuse replay conversion helpers next.
+Focused tests exposed two refactor mistakes: a test vector aggregate needed explicit bounds, and a direct matrix index needs parentheses around its row expression. I am correcting both before the gate.
