@@ -23,3 +23,4 @@ All Ada checks passed in the full gate, but Wine could not write its runtime dir
 Generated Ada objects were restored to the initial checkout state. Final source/test growth is 1172 lines; the last full gate run uses writable caches and a writable Wine runtime directory.
 Restoring tracked objects overlapped a focused bind. I will rerun focused tests in target/ada-focused so generated artifacts remain isolated; source and replay checks are unchanged.
 The final gate rerun has passed Rust and Go checks with writable environment directories. The isolated Ada rebuild is running; generated paths will be restored after all checks finish.
+The isolated Ada suite passes. Generated objects are restored and their Git blob hashes are verified; only source, tests and these required notes remain changed.
