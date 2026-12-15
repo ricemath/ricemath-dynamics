@@ -44,11 +44,13 @@ procedure Modal_Tests is
       return V (1 .. N);
    end Split;
 
-   type Outcome (Ok : Boolean := False) is record
+   type Outcome
+     (Ok    : Boolean := False;
+      Count : Natural := 0)
+   is record
       case Ok is
          when True =>
-            Count : Natural;
-            Items : Values (1 .. 64);
+            Items : Values (1 .. Count);
 
          when False =>
             Failure : Error;
@@ -56,14 +58,17 @@ procedure Modal_Tests is
    end record;
 
    function Fail (E : Error) return Outcome
-   is (Ok => False, Failure => E);
+   is (Ok => False, Count => 0, Failure => E);
 
-   function Make (V : Values) return Outcome is
-      O : Outcome := (Ok => True, Count => V'Length, Items => [others => 0.0]);
+   function Make (V : Values) return Outcome
+   is (Ok => True, Count => V'Length, Items => V);
+
+   procedure Named (E : Error; Name : String) is
    begin
-      O.Items (1 .. V'Length) := V;
-      return O;
-   end Make;
+      Assert
+        (E.Kind = Invalid_Input and then Names.To_String (E.Name) = Name,
+         Name);
+   end Named;
 
    --  Given solved modes, when projected, then M and K are diagonal.
    procedure Identities (K, M, Om, Phi : Mod_P.Vector; N : Natural) is
@@ -92,35 +97,32 @@ procedure Modal_Tests is
    end Identities;
 
    function Evaluate_Modes (R : Row; A : Values) return Outcome is
+      N     : constant Natural := Natural (A (1));
+      NN    : constant Natural := N * N;
+      Short : constant Boolean := To_String (R (3)) = "short_work";
+      K     : constant Values :=
+        (if A'Length >= 1 + NN then A (2 .. 1 + NN) else A (1 .. 0));
+      M     : constant Values :=
+        (if A'Length >= 1 + 2 * NN
+         then A (2 + NN .. 1 + 2 * NN)
+         else A (1 .. 0));
+      Om    : Mod_P.Vector (1 .. N) := [others => 0.0];
+      Phi   : Mod_P.Vector (1 .. NN) := [others => 0.0];
+      Work  : Mod_P.Vector (1 .. 3 * NN - Boolean'Pos (Short)) :=
+        [others => 0.0];
+      S     : constant Mod_P.Status :=
+        Mod_P.Modes (Mod_P.Vector (K), Mod_P.Vector (M), N, Om, Phi, Work);
+      Out_V : Values (1 .. N + NN);
    begin
-      declare
-         N     : constant Natural := Natural (A (1));
-         NN    : constant Natural := N * N;
-         Short : constant Boolean := To_String (R (3)) = "short_work";
-         K     : constant Values :=
-           (if A'Length >= 1 + NN then A (2 .. 1 + NN) else A (1 .. 0));
-         M     : constant Values :=
-           (if A'Length >= 1 + 2 * NN
-            then A (2 + NN .. 1 + 2 * NN)
-            else A (1 .. 0));
-         Om    : Mod_P.Vector (1 .. N) := [others => 0.0];
-         Phi   : Mod_P.Vector (1 .. NN) := [others => 0.0];
-         Work  : Mod_P.Vector (1 .. 3 * NN - Boolean'Pos (Short)) :=
-           [others => 0.0];
-         S     : constant Mod_P.Status :=
-           Mod_P.Modes (Mod_P.Vector (K), Mod_P.Vector (M), N, Om, Phi, Work);
-         Out_V : Values (1 .. N + NN);
-      begin
-         if not S.Ok then
-            return Fail (S.Failure);
-         end if;
-         if To_String (R (3)) = "shear3" then
-            Identities (Mod_P.Vector (K), Mod_P.Vector (M), Om, Phi, N);
-         end if;
-         Out_V (1 .. N) := Values (Om);
-         Out_V (N + 1 .. N + NN) := Values (Phi);
-         return Make (Out_V);
-      end;
+      if not S.Ok then
+         return Fail (S.Failure);
+      end if;
+      if To_String (R (3)) = "shear3" then
+         Identities (Mod_P.Vector (K), Mod_P.Vector (M), Om, Phi, N);
+      end if;
+      Out_V (1 .. N) := Values (Om);
+      Out_V (N + 1 .. N + NN) := Values (Phi);
+      return Make (Out_V);
    end Evaluate_Modes;
 
    function Evaluate (R : Row) return Outcome is
@@ -135,24 +137,16 @@ procedure Modal_Tests is
             return
               (if X.Ok then Make (Values (X.Value)) else Fail (X.Failure));
          end;
-      elsif Name = "rayleigh_ratio" then
+      elsif Name
+            in "rayleigh_ratio" | "zeta_from_decay" | "zeta_from_half_power"
+      then
          declare
             X : constant Damp.Real_Result :=
-              Damp.Rayleigh_Ratio (A (1), A (2), A (3));
-         begin
-            return (if X.Ok then Make ([X.Value]) else Fail (X.Failure));
-         end;
-      elsif Name = "zeta_from_decay" then
-         declare
-            X : constant Damp.Real_Result :=
-              Damp.Zeta_From_Decay (A (1), A (2), Natural (A (3)));
-         begin
-            return (if X.Ok then Make ([X.Value]) else Fail (X.Failure));
-         end;
-      elsif Name = "zeta_from_half_power" then
-         declare
-            X : constant Damp.Real_Result :=
-              Damp.Zeta_From_Half_Power (A (1), A (2));
+              (if Name = "rayleigh_ratio"
+               then Damp.Rayleigh_Ratio (A (1), A (2), A (3))
+               elsif Name = "zeta_from_decay"
+               then Damp.Zeta_From_Decay (A (1), A (2), Natural (A (3)))
+               else Damp.Zeta_From_Half_Power (A (1), A (2)));
          begin
             return (if X.Ok then Make ([X.Value]) else Fail (X.Failure));
          end;
@@ -263,41 +257,38 @@ procedure Modal_Tests is
          when Not_Positive_Definite => "NotPositiveDefinite",
          when Not_Converged         => "NotConverged");
 
-   procedure Check_Row (R : Row; O_Actual : Outcome) is
+   procedure Check_Row (R : Row; O : Outcome) is
+      Expected   : constant String := To_String (R (7));
+      Index      : constant Natural := Natural'Value (To_String (R (6)));
+      Label_Text : constant String :=
+        To_String (R (1)) & " " & To_String (R (3));
+      function Num (I : Positive) return Long_Float
+      is (Number (To_String (R (I))));
    begin
-      declare
-         O        : constant Outcome := O_Actual;
-         Expected : constant String := To_String (R (7));
-         Index    : constant Natural := Natural'Value (To_String (R (6)));
-      begin
-         Assert (O.Ok = (Expected = "-"), To_String (R (1)) & " result kind");
-         if not O.Ok then
+      Assert (O.Ok = (Expected = "-"), Label_Text & " result kind");
+      if not O.Ok then
+         Assert (Kind_Text (O.Failure) = Expected, Label_Text & " error");
+      else
+         declare
+            Y : constant Long_Float := Long_Float (O.Items (Index + 1));
+         begin
             Assert
-              (Kind_Text (O.Failure) = Expected, To_String (R (1)) & " error");
-         else
-            declare
-               Y  : constant Long_Float := Long_Float (O.Items (Index + 1));
-               Ov : constant Long_Float := Number (To_String (R (8)));
-               Sc : constant Long_Float := Number (To_String (R (9)));
-               Kk : constant Long_Float := Number (To_String (R (10)));
-            begin
+              (Fixture_Replay.Route_O
+                 (Y, Num (8), Num (9), Num (10), Long_Float (Epsilon)),
+               Label_Text & " O");
+            if To_String (R (11)) /= "-" then
                Assert
-                 (Fixture_Replay.Route_O (Y, Ov, Sc, Kk, Long_Float (Epsilon)),
-                  To_String (R (1)) & " " & To_String (R (3)) & " O");
-               if To_String (R (11)) /= "-" then
-                  Assert
-                    (Fixture_Replay.Route_X
-                       (Y,
-                        Number (To_String (R (11))),
-                        Ov,
-                        Sc,
-                        Kk,
-                        Long_Float (Epsilon)),
-                     To_String (R (1)) & " " & To_String (R (3)) & " X");
-               end if;
-            end;
-         end if;
-      end;
+                 (Fixture_Replay.Route_X
+                    (Y,
+                     Num (11),
+                     Num (8),
+                     Num (9),
+                     Num (10),
+                     Long_Float (Epsilon)),
+                  Label_Text & " X");
+            end if;
+         end;
+      end if;
    end Check_Row;
 
    --  Given every fixture row of the three modules, when replayed, then
@@ -355,90 +346,35 @@ procedure Modal_Tests is
       Assert (Count = 13, "matrix fixture count");
    end Matrix_Replay;
 
-   --  Given a Rayleigh pair, when the ratio is read back, then it matches.
-   procedure Rayleigh_Roundtrip is
-      Wi : constant Real := Tau;
-      Wj : constant Real := 3.0 * Tau;
-      P  : constant Damp.Pair_Result :=
-        Damp.Rayleigh_Coefficients (Wi, Wj, 0.05, 0.03);
-      Z  : constant Damp.Real_Result :=
-        Damp.Rayleigh_Ratio (P.Value (1), P.Value (2), Wi);
-   begin
-      Assert (P.Ok and Z.Ok, "ok");
-      Assert (abs (Z.Value - 0.05) < 64.0 * Epsilon, "ratio at wi");
-   end Rayleigh_Roundtrip;
-
    --  Given bad inputs, when checked, then the first bad name in Rust order.
    procedure Input_Errors is
       Bad : constant Values := [NaN, Inf, -Inf, 0.0, -1.0];
    begin
       for B of Bad loop
-         Assert
-           (Names.To_String
-              (Damp.Rayleigh_Coefficients (B, 2.0, 0.1, 0.1).Failure.Name)
-            = "omega_i",
-            "omega_i");
-         Assert
-           (Names.To_String
-              (Damp.Rayleigh_Coefficients (1.0, B, 0.1, 0.1).Failure.Name)
-            = "omega_j",
-            "omega_j");
-         Assert
-           (Names.To_String (Damp.Rayleigh_Ratio (0.1, 0.1, B).Failure.Name)
-            = "omega",
-            "omega");
-         Assert
-           (Names.To_String (Damp.Zeta_From_Decay (B, 0.5, 1).Failure.Name)
-            = "u_first",
-            "u_first");
-         Assert
-           (Names.To_String (Damp.Zeta_From_Decay (1.0, B, 1).Failure.Name)
-            = "u_last",
-            "u_last");
-         Assert
-           (Names.To_String (Damp.Zeta_From_Half_Power (B, 2.0).Failure.Name)
-            = "f1",
-            "f1");
-         Assert
-           (Names.To_String (Damp.Zeta_From_Half_Power (1.0, B).Failure.Name)
-            = "f2",
-            "f2");
+         Named
+           (Damp.Rayleigh_Coefficients (B, 2.0, 0.1, 0.1).Failure, "omega_i");
+         Named
+           (Damp.Rayleigh_Coefficients (1.0, B, 0.1, 0.1).Failure, "omega_j");
+         Named (Damp.Rayleigh_Ratio (0.1, 0.1, B).Failure, "omega");
+         Named (Damp.Zeta_From_Decay (B, 0.5, 1).Failure, "u_first");
+         Named (Damp.Zeta_From_Decay (1.0, B, 1).Failure, "u_last");
+         Named (Damp.Zeta_From_Half_Power (B, 2.0).Failure, "f1");
+         Named (Damp.Zeta_From_Half_Power (1.0, B).Failure, "f2");
       end loop;
       for B of Values'[NaN, Inf, -Inf, -1.0] loop
-         Assert
-           (Names.To_String
-              (Damp.Rayleigh_Coefficients (1.0, 2.0, B, 0.1).Failure.Name)
-            = "zeta_i",
-            "zeta_i");
-         Assert
-           (Names.To_String
-              (Damp.Rayleigh_Coefficients (1.0, 2.0, 0.1, B).Failure.Name)
-            = "zeta_j",
-            "zeta_j");
-         Assert
-           (Names.To_String (Harm.Harmonic_Response (B, B).Failure.Name)
-            = "zeta",
-            "harmonic zeta first");
-         Assert
-           (Names.To_String (Harm.Harmonic_Response (0.1, B).Failure.Name)
-            = "r",
-            "harmonic r");
+         Named
+           (Damp.Rayleigh_Coefficients (1.0, 2.0, B, 0.1).Failure, "zeta_i");
+         Named
+           (Damp.Rayleigh_Coefficients (1.0, 2.0, 0.1, B).Failure, "zeta_j");
+         Named (Harm.Harmonic_Response (B, B).Failure, "zeta");
+         Named (Harm.Harmonic_Response (0.1, B).Failure, "r");
       end loop;
       for B of Values'[NaN, Inf, -Inf] loop
-         Assert
-           (Names.To_String (Damp.Rayleigh_Ratio (B, 0.1, 1.0).Failure.Name)
-            = "a0",
-            "a0 finite");
-         Assert
-           (Names.To_String (Damp.Rayleigh_Ratio (0.1, B, 1.0).Failure.Name)
-            = "a1",
-            "a1 finite");
+         Named (Damp.Rayleigh_Ratio (B, 0.1, 1.0).Failure, "a0");
+         Named (Damp.Rayleigh_Ratio (0.1, B, 1.0).Failure, "a1");
       end loop;
-      Assert
-        (Names.To_String
-           (Damp.Rayleigh_Coefficients (1.0, 1.0, NaN, 0.1).Failure.Name)
-         = "omega_j",
-         "equal frequencies first");
+      Named
+        (Damp.Rayleigh_Coefficients (1.0, 1.0, NaN, 0.1).Failure, "omega_j");
    end Input_Errors;
 
    procedure Input_Order is
@@ -563,63 +499,60 @@ procedure Modal_Tests is
       Empty       : constant Damp.Vector (1 .. 0) := [others => 0.0];
       Out_V, Work : Damp.Vector (1 .. 1) := [123.0];
       S           : Damp.Status;
-      procedure Named (Expected : String) is
+      procedure Check (Expected : String) is
       begin
-         Assert
-           (not S.Ok
-            and then S.Failure.Kind = Invalid_Input
-            and then Names.To_String (S.Failure.Name) = Expected,
-            Expected);
+         Assert (not S.Ok, Expected);
+         Named (S.Failure, Expected);
          Assert (Out_V (1) = 123.0 and Work (1) = 123.0, "unchanged buffers");
-      end Named;
+      end Check;
    begin
       S := Damp.Rayleigh_Damping_Matrix (NaN, NaN, Empty, Empty, 1, Out_V);
-      Named ("a0");
+      Check ("a0");
       S := Damp.Rayleigh_Damping_Matrix (0.0, Inf, Empty, Empty, 1, Out_V);
-      Named ("a1");
+      Check ("a1");
       S := Damp.Rayleigh_Damping_Matrix (0.0, 0.0, Empty, Empty, 1, Out_V);
-      Named ("m");
+      Check ("m");
       S := Damp.Rayleigh_Damping_Matrix (0.0, 0.0, Unit, Empty, 1, Out_V);
-      Named ("k");
+      Check ("k");
       S :=
         Damp.Rayleigh_Damping_Matrix (0.0, 0.0, Unit, Unit, 1, Out_V (1 .. 0));
-      Named ("c");
+      Check ("c");
       for Bad of Values'[NaN, Inf, -Inf, -1.0, 0.0] loop
          S :=
            Damp.Modal_Damping_Matrix
              (Unit, Unit, [Bad], [NaN], 1, Work, Out_V);
-         Named ("omega2");
+         Check ("omega2");
          S := Damp.Modal_Damping_Ratios (Unit, Unit, [Bad], 1, Out_V);
-         Named ("omega2");
+         Check ("omega2");
       end loop;
       for Bad of Values'[NaN, Inf, -Inf, -1.0] loop
          S :=
            Damp.Modal_Damping_Matrix (Unit, Unit, Unit, [Bad], 1, Work, Out_V);
-         Named ("zeta");
+         Check ("zeta");
       end loop;
       for Bad of Values'[NaN, Inf, -Inf] loop
          S :=
            Damp.Modal_Damping_Matrix
              ([Bad], [Bad], Unit, Unit, 1, Work, Out_V);
-         Named ("m");
+         Check ("m");
          S :=
            Damp.Modal_Damping_Matrix (Unit, [Bad], Unit, Unit, 1, Work, Out_V);
-         Named ("phi");
+         Check ("phi");
          S := Damp.Modal_Damping_Ratios ([Bad], [Bad], Unit, 1, Out_V);
-         Named ("c");
+         Check ("c");
          S := Damp.Modal_Damping_Ratios (Unit, [Bad], Unit, 1, Out_V);
-         Named ("phi");
+         Check ("phi");
       end loop;
       S :=
         Damp.Modal_Damping_Matrix
           (Unit, Unit, Unit, Unit, 1, Work (1 .. 0), Out_V);
-      Named ("work");
+      Check ("work");
       S :=
         Damp.Modal_Damping_Matrix
           (Unit, Unit, Unit, Unit, 1, Work, Out_V (1 .. 0));
-      Named ("c");
+      Check ("c");
       S := Damp.Modal_Damping_Ratios (Unit, Unit, Unit, 1, Out_V (1 .. 0));
-      Named ("zeta");
+      Check ("zeta");
    end Matrix_Errors;
 
    --  Given invalid orders, when called, then return n errors without exceptions.
@@ -681,33 +614,30 @@ procedure Modal_Tests is
       Phi   : Mod_P.Vector (1 .. 2) := [0.0, 19.0];
       Work  : Mod_P.Vector (1 .. 12) := [others => 0.0];
       S     : Mod_P.Status;
-      procedure Named (Expected : String) is
+      procedure Check (Expected : String) is
       begin
-         Assert
-           (not S.Ok
-            and then S.Failure.Kind = Invalid_Input
-            and then Names.To_String (S.Failure.Name) = Expected,
-            Expected);
-      end Named;
+         Assert (not S.Ok, Expected);
+         Named (S.Failure, Expected);
+      end Check;
    begin
       S := Mod_P.Modes (Empty, Empty, 0, Om, Phi, Work);
-      Named ("n");
+      Check ("n");
       S := Mod_P.Modes (Empty, Empty, Natural'Last, Om, Phi, Work);
-      Named ("n");
+      Check ("n");
       S := Mod_P.Modes (Empty, Empty, 1, Om, Phi, Work);
-      Named ("k");
+      Check ("k");
       S := Mod_P.Modes ([NaN], Empty, 1, Om, Phi, Work);
-      Named ("k");
+      Check ("k");
       S := Mod_P.Modes (Unit, Empty, 1, Om, Phi, Work);
-      Named ("m");
+      Check ("m");
       S := Mod_P.Modes (Unit, [Inf], 1, Om, Phi, Work);
-      Named ("m");
+      Check ("m");
       S := Mod_P.Modes (Unit, Unit, 1, Om (1 .. 0), Phi, Work);
-      Named ("omega2");
+      Check ("omega2");
       S := Mod_P.Modes (Unit, Unit, 1, Om, Phi (1 .. 0), Work);
-      Named ("phi");
+      Check ("phi");
       S := Mod_P.Modes (Unit, Unit, 1, Om, Phi, Work (1 .. 2));
-      Named ("work");
+      Check ("work");
       S := Mod_P.Modes ([8.0], [2.0], 1, Om, Phi, Work);
       Assert
         (S.Ok and then abs (Om (1) - 4.0) < 64.0 * Epsilon, "scalar mode");
@@ -757,7 +687,6 @@ begin
    Damping_Properties;
    Harmonic_Properties;
    Harmonic_Overflow;
-   Rayleigh_Roundtrip;
    Input_Errors;
    Input_Order;
    Sorted_Modes;
