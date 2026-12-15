@@ -1,0 +1,98 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnatya
+A -gnatyb
+A -gnatyc
+A -gnatye
+A -gnatyf
+A -gnatyh
+A -gnatyi
+A -gnatyk
+A -gnatyl
+A -gnatym
+A -gnatyn
+A -gnatyp
+A -gnatyr
+A -gnatyt
+A -gnatyM99
+A -mtune=generic
+A -march=x86-64
+P ZX
+
+RN
+RV NO_FLOATING_POINT
+RV NO_UNCHECKED_CONVERSION
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U fixture_replay%b	fixture_replay.adb	8a2d5858 NE OO PK
+W ada%s			ada.ads			ada.ali
+W ada.unchecked_conversion%s
+
+U fixture_replay%s	fixture_replay.ads	ca494cf5 EE NE OO PK
+W interfaces%s		interfac.ads		interfac.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D fixture_replay.ads	20261215021745 5b58b534 fixture_replay%s
+D fixture_replay.adb	20261215021745 dfeeca03 fixture_replay%b
+D interfac.ads		20250523110204 9111f9c1 interfaces%s
+D system.ads		20250523110204 14286b0f system%s
+G a e
+G c Z s b [bits fixture_replay 12 13 none]
+G c Z s b [bits32 fixture_replay 14 13 none]
+G c Z s b [same_bits fixture_replay 17 13 none]
+G c Z s b [same_bits32 fixture_replay 19 13 none]
+G c Z s b [route_o fixture_replay 21 13 none]
+G c Z s b [route_x fixture_replay 23 13 none]
+G c Z b b [to_bits fixture_replay 10 13 none]
+G c Z b b [to_bits32 fixture_replay 12 13 none]
+G c Z b b [is_nan fixture_replay 22 13 none]
+X 1 ada.ads
+16K9*Ada 20e8 4|3r6 11r6 13r6
+X 2 a-unccon.ads
+20v14*Unchecked_Conversion 4|3w10 11r10 13r10
+X 3 fixture_replay.ads
+10K9*Fixture_Replay 25l5 25e19 4|5b14 40l5 40t19
+12V13*Bits{5|84M9} 12>19 4|15b13 26s8 26s19
+12f19 X{long_float} 4|16r17
+14V13*Bits32{5|81M9} 14>21 4|18b13 29s8 29s21
+14f21 X{float} 4|19r19
+17V13*Same_Bits{boolean} 17>24 17>27 4|25b13
+17f24 A{long_float} 4|26r14 26r45 26r48
+17f27 B{long_float} 4|26r25 26r68 26r71
+19V13*Same_Bits32{boolean} 19>26 19>29 4|28b13
+19f26 A{float} 4|29r16 30r37 30r53
+19f29 B{float} 4|29r29 31r46 31r62
+21V13*Route_O{boolean} 21>22 21>25 21>28 21>35 21>38 4|33b13
+21f22 Y{long_float} 4|34r20 34r23 34r40
+21f25 O{long_float} 4|34r44
+21f28 Scale{long_float} 4|34r60
+21f35 K{long_float} 4|34r50
+21f38 Eps{long_float} 4|34r54
+23V13*Route_X{boolean} 23>22 23>25 23>28 23>31 23>38 23>41 4|36b13
+23f22 Y{long_float} 4|37r20 37r23 38r22
+23f25 X{long_float} 4|38r26 38r55
+23f28 O{long_float} 4|38r59
+23f31 Scale{long_float} 4|38r42
+23f38 K{long_float} 4|38r32
+23f41 Eps{long_float} 4|38r36
+X 4 fixture_replay.adb
+10V13 To_Bits[2|20]{5|84M9} 16s8
+12V13 To_Bits32[2|20]{5|81M9} 19s8
+22V13 Is_NaN{boolean} 22>21 22>24 26s37 26s60 30s17 31s26 34s12 37s12
+22f21 X{long_float} 23r8
+22f24 Y{long_float} 23r13
+X 5 interfac.ads
+38K9*Interfaces 3|3w6 12r42 14r39 4|7r13 8r13 11r44 13r39 15r42 18r39 5|233e15
+81M9*Unsigned_32 3|14r50 4|8r24 13r50 18r50
+84M9*Unsigned_64 3|12r53 4|7r24 11r55 15r53
+

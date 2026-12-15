@@ -1,0 +1,65 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnatya
+A -gnatyb
+A -gnatyc
+A -gnatye
+A -gnatyf
+A -gnatyh
+A -gnatyi
+A -gnatyk
+A -gnatyl
+A -gnatym
+A -gnatyn
+A -gnatyp
+A -gnatyr
+A -gnatyt
+A -gnatyM99
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_SECONDARY_STACK
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_dynamics_counts%b  ricemath_dynamics_counts.adb  2307041a NE OO PK
+Z system.assertions%s	s-assert.adb		s-assert.ali
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+
+U ricemath_dynamics_counts%s  ricemath_dynamics_counts.ads  080a309e EE NE OO PK
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ricemath_dynamics_counts.ads  20261215021745 080a309e ricemath_dynamics_counts%s
+D ricemath_dynamics_counts.adb  20261215021745 2b0d3484 ricemath_dynamics_counts%b
+D system.ads		20250523110204 14286b0f system%s
+D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+G a e
+G c Z s b [text ricemath_dynamics_counts 8 13 none]
+X 4 ricemath_dynamics_counts.ads
+5K9*Ricemath_Dynamics_Counts 10l5 10e29 5|3b14 19l5 19t29
+8V13*Text{string} 8>19 9r17 5|6b13
+8i19 N{natural} 5|6b19 8r30
+X 5 ricemath_dynamics_counts.adb
+7a7 S{string} 10r24 11m10 14r20 14r28 17r14
+8i7 Remaining{natural} 11r56 12m10 12r23 13r13
+10i11 I{integer} 11r13 14r23
+
