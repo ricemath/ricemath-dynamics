@@ -25,3 +25,4 @@ Standalone Go checks, C examples, WebAssembly replay (7486 rows), and WebAssembl
 Python native binding lint and release build passed. Python package tests are running with no reported failures.
 Python package tests (146) and installed-wheel tests (19) passed. Perl syntax and POD checks are now running successfully.
 Perl syntax, POD, lint, 969 tests and standalone package smoke tests passed. Excel and MATLAB checks passed; Ada validation is now running.
+Ada checks passed. The gate stopped at the XLL Wine harness because /run/user/1000 is read-only; investigate a temporary runtime directory override without touching repository code.
