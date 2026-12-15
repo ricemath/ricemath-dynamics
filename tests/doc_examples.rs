@@ -401,8 +401,8 @@ fn readme_indexes_every_root_function() {
     assert!(names.len() >= 21, "the root exports {names:?}");
     for name in &names {
         assert!(
-            README.contains(&format!("| [`{name}`](#{name}) |")),
-            "index row of {name}"
+            README.contains(&format!("\n- [`{name}`](#{name}): returns ")),
+            "index item of {name}"
         );
         assert!(
             README.contains(&format!("\n### `{name}`\n")),

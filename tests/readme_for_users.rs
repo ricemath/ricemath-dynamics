@@ -89,3 +89,37 @@ fn no_repository_work_text() {
         assert!(!README.contains(text), "README contains {text:?}");
     }
 }
+
+// Given the README, when its tables are listed, then none has four or more columns.
+#[test]
+fn no_table_has_four_or_more_columns() {
+    let mut fenced = false;
+    for line in README.lines() {
+        fenced ^= line.starts_with("```");
+        if !fenced && line.starts_with('|') {
+            assert!(line.matches('|').count() <= 4, "wide table: {line}");
+        }
+    }
+}
+
+// Given the fenced Rust code and signatures of the README, when measured, then lines fit 72.
+#[test]
+fn rust_code_lines_are_at_most_72_characters() {
+    let mut fence = None;
+    let mut rust = false;
+    for line in README.lines() {
+        if let Some(language) = line.strip_prefix("```") {
+            fence = if fence.is_some() {
+                None
+            } else {
+                Some(language)
+            };
+            rust = false;
+            continue;
+        }
+        rust |= line.starts_with("pub ") || fence.is_some_and(|f| f.starts_with("rust"));
+        if fence.is_some() && rust {
+            assert!(line.chars().count() <= 72, "long line: {line}");
+        }
+    }
+}
