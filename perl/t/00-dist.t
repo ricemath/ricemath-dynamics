@@ -72,12 +72,9 @@ like(
     qr{fastapi[.]metacpan[.]org/v1/release/Math-RiceMath-Dynamics-}x,
     'publish checks MetaCPAN for duplicates'
 );
-my $push_only = qr/^\s*if:\s*github[.]event_name\s*==\s*'push'\s*&&/xm;
-my $tag_v     = qr/startsWith\(github[.]ref,\s*'refs\/tags\/v'\)/xm;
-my $tag_perl  = qr/startsWith\(github[.]ref,\s*'refs\/tags\/perl-v'\)/xm;
 like(
     $workflow,
-    qr/$push_only\s*\(\s*$tag_v\s*\|\|\s*$tag_perl\s*\)\s*$/xm,
+    qr/^\s*if:\s*github[.]event_name\s*==\s*'push'\s*&&\s*\(\s*startsWith\(github[.]ref,\s*'refs\/tags\/v'\)\s*\|\|\s*startsWith\(github[.]ref,\s*'refs\/tags\/perl-v'\)\s*\)\s*$/xm,
     'publish is limited to tag pushes'
 );
 like( $workflow, qr/^\s*run: cpan-upload .*$/xm, 'tag publish uploads with cpan-upload' );
