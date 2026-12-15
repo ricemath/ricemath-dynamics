@@ -11,3 +11,4 @@ Generator passes the repository Ruff configuration. Added empty SRSS/spectrum an
 Strict C lint checks pass. Full gate retries now use the exact Ruff configuration; reduced test scaffolding to keep the non-generated change within the row limit.
 Expanded matrix and modal bit tests to two DOFs to check buffer extents and C ordering; running the final shape cases while the full gate proceeds.
 Checking the empty-slice expectation against Rust: one new edge block failed, while native-bit comparisons passed. The full gate is still running.
+Confirmed Rust rejects empty SRSS and empty period slices; tests will assert those C error identifiers. Two-DOF coverage caught a test-input phi length mistake, corrected without changing the gateway.
