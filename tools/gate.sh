@@ -643,6 +643,84 @@ cargo run --offline --locked $J --quiet -p ricemath-dynamics-wasm --example fixt
 RICEMATH_DYNAMICS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 printf 'MATLAB steps: build and tests took %s s\n' "$((SECONDS - MATLAB_START))"
 
+step "Ada: missing-tool gate regression tests"
+node --input-type=module <<'ADA_GATE_TESTS'
+// Given no gprbuild, all Ada checks must skip without invoking other tools.
+import assert from "node:assert/strict";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { spawnSync } from "node:child_process";
+import test from "node:test";
+
+const gate = readFileSync("tools/gate.sh", "utf8");
+const start = gate.indexOf('export RICEMATH_ADA_OBJ=', gate.indexOf("ADA_GATE_TESTS\n"));
+const end = gate.indexOf('step "XLL:', start);
+assert.ok(start >= 0 && end > start, "Ada gate section exists");
+const section = gate.slice(start, end);
+const tools = ["gprbuild", "gnatformat", "gnatcheck", "gnatprove", "gprbuild or AUnit"];
+
+for (const otherToolsPresent of [false, true]) {
+  test(`no gprbuild, other Ada tools present: ${otherToolsPresent}`, () => {
+    mkdirSync("target/ada/gate-tests", { recursive: true });
+    const bin = mkdtempSync(resolve("target/ada/gate-tests/bin-"));
+    const stub = (name, body) => {
+      const file = resolve(bin, name);
+      writeFileSync(file, `#!/bin/bash\n${body}\n`);
+      chmodSync(file, 0o755);
+    };
+    stub("mkdir", "exit 0");
+    if (otherToolsPresent) {
+      for (const tool of ["gnatformat", "gnatcheck", "gnatprove"]) {
+        stub(tool, "echo unexpected Ada tool invocation >&2; exit 73");
+      }
+    }
+    const result = spawnSync("/bin/bash", ["-c",
+      'set -euo pipefail\nJ="-j 2"\nstep() { :; }\n' + section +
+      'printf "GATE GREEN\\n"\n'],
+    { env: { PATH: bin }, encoding: "utf8" });
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.deepEqual(result.stdout.trim().split("\n"),
+      [...tools.map((tool) => `SKIPPED: ${tool}`), "GATE GREEN"]);
+  });
+}
+test("AUnit compilation failure fails the gate", () => {
+  mkdirSync("target/ada/gate-tests", { recursive: true });
+  const bin = mkdtempSync(resolve("target/ada/gate-tests/bin-"));
+  for (const [name, body] of [
+    ["mkdir", "exit 0"],
+    ["gprbuild", 'case "$*" in *RICEMATH_ADA_MODE=tests*) exit 73;; esac'],
+  ]) {
+    const file = resolve(bin, name);
+    writeFileSync(file, `#!/bin/bash\n${body}\n`);
+    chmodSync(file, 0o755);
+  }
+  const result = spawnSync("/bin/bash", ["-c",
+    'set -euo pipefail\nstep() { :; }\n' + section],
+  { env: { PATH: bin }, encoding: "utf8" });
+  assert.equal(result.status, 73, result.stdout + result.stderr);
+  assert.ok(!result.stdout.includes("SKIPPED: gprbuild or AUnit"));
+});
+ADA_GATE_TESTS
+
+export RICEMATH_ADA_OBJ="$PWD/target/ada"
+mkdir -p "$RICEMATH_ADA_OBJ/lib" "$RICEMATH_ADA_OBJ/libdir" "$RICEMATH_ADA_OBJ/tests"
+step "Ada: build with warnings as errors"
+if command -v gprbuild >/dev/null 2>&1; then (cd ada && gprbuild -P ricemath_dynamics.gpr -j2 -q); else echo "SKIPPED: gprbuild"; fi
+
+step "Ada: gnatformat --check"
+if command -v gnatformat >/dev/null 2>&1 && command -v gprbuild >/dev/null 2>&1; then (cd ada && gnatformat --check -P ricemath_dynamics.gpr && gnatformat --check -P ricemath_dynamics.gpr -XRICEMATH_ADA_MODE=tests); else echo "SKIPPED: gnatformat"; fi
+
+step "Ada: gnatcheck"
+if command -v gnatcheck >/dev/null 2>&1 && command -v gprbuild >/dev/null 2>&1; then (cd ada && gnatcheck -P ricemath_dynamics.gpr -rules -from=gnatcheck.rules); else echo "SKIPPED: gnatcheck"; fi
+
+step "Ada: gnatprove level 2, silver"
+if command -v gnatprove >/dev/null 2>&1 && command -v gprbuild >/dev/null 2>&1; then (cd ada && gnatprove -P ricemath_dynamics.gpr -j2 --level=2 --mode=silver --warnings=error); else echo "SKIPPED: gnatprove"; fi
+
+step "Ada: AUnit tests"
+if command -v gprbuild >/dev/null 2>&1 && gprbuild -P ada/ricemath_dynamics.gpr --implicit-with=aunit -j2 -q -c -u >/dev/null 2>&1; then
+  (cd ada && gprbuild -P ricemath_dynamics.gpr -XRICEMATH_ADA_MODE=tests --implicit-with=aunit -j2 -q && "$RICEMATH_ADA_OBJ/tests/test_main")
+else echo "SKIPPED: gprbuild or AUnit"; fi
+
 step "XLL: capi static library (windows-gnu)"
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu

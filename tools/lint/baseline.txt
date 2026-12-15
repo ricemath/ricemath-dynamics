@@ -2,5 +2,9 @@
 # cppcheck-suppress, //nolint markers). tools/lint/check_lints.py checks it. It only shrinks; a new
 # exception adds its line in the same change.
 src/float.rs 1
+<<<<<<< HEAD
 src/simd/x86_64.rs 1
 excel-xll/tests/harness.c 1
+=======
+excel-xll/tests/harness.c 2
+>>>>>>> origin/dev-002
