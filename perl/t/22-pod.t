@@ -5,10 +5,10 @@ use strict;
 use warnings;
 
 use Test2::V0;
-use Carp                     qw(croak);
-use Cwd                      qw(abs_path);
-use File::Find               qw(find);
-use FindBin                  qw($Bin);
+use Carp       qw(croak);
+use Cwd        qw(abs_path);
+use File::Find qw(find);
+use FindBin    qw($Bin);
 use Pod::Checker;
 use Math::RiceMath::Dynamics ();
 
@@ -50,7 +50,8 @@ $pod //= q{};
 # Given the main POD, when headings and exports are checked, then coverage is complete.
 my @required = (
     qw(NAME VERSION SYNOPSIS DESCRIPTION INSTALLATION EXPORTS FUNCTIONS ERRORS),
-    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT', 'AUTHOR', 'COPYRIGHT AND LICENSE',
+    'NUMBER TYPES AND ACCURACY',
+    'SEE ALSO', 'SUPPORT', 'AUTHOR', 'COPYRIGHT AND LICENSE',
 );
 my @headings = $pod =~ /^=head1[ ]([^\n]+)$/gxms;
 is( \@headings, \@required, 'all 13 CPAN sections appear in order' );
@@ -62,16 +63,20 @@ for my $name (@Math::RiceMath::Dynamics::EXPORT_OK) {
 
 # Given the SYNOPSIS, when run with this Perl and library, then it prints calculation results.
 my ($synopsis) = $pod =~ /^=head1[ ]SYNOPSIS\n(.*?)(?=^=head1|\z)/xms;
-my @code = ( $synopsis // q{} ) =~ /^[ ]{4}([^\n]*)$/gxms;
-my $script = join "\n", @code;
-like( $script, qr/use[ ]strict;/xms,   'SYNOPSIS enables strict' );
-like( $script, qr/use[ ]warnings;/xms, 'SYNOPSIS enables warnings' );
+my ($block)    = ( $synopsis // q{} ) =~ /\n((?:[ ]{4}[^\n]*\n|\n)+)/xms;
+my @code       = ( $block // q{} ) =~ /^[ ]{4}([^\n]*)$/gxms;
+my $script     = join "\n", @code;
+like( $script, qr/use[ ]strict;/xms,                         'SYNOPSIS enables strict' );
+like( $script, qr/use[ ]warnings;/xms,                       'SYNOPSIS enables warnings' );
 like( $script, qr/use[ ]Math::RiceMath::Dynamics[ ]qw\(/xms, 'SYNOPSIS imports functions' );
 unlike( $script, qr/\$VERSION|::VERSION/xms, 'SYNOPSIS calculates rather than prints VERSION' );
 my $native = eval { Math::RiceMath::Dynamics::FFI::find_library() };
-my $error = $@;
-my $bare = !$native && !length( $ENV{RICEMATH_DYNAMICS_LIB} // q{} )
-    && ref $error && $error->isa('Math::RiceMath::Dynamics::Error::LibraryNotFound');
+my $error  = $@;
+my $bare
+    = !$native
+    && !length( $ENV{RICEMATH_DYNAMICS_LIB} // q{} )
+    && ref $error
+    && $error->isa('Math::RiceMath::Dynamics::Error::LibraryNotFound');
 ok( $native || $bare, 'library lookup succeeds or reports a bare machine' ) or diag "$error";
 SKIP: {
     skip 'native library is not installed on this machine', 2 if $bare;
