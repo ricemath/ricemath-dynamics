@@ -40,17 +40,17 @@ procedure Piecewise_Tests is
    end Load;
    --  Given both methods' fixture rows, when replayed, then O, X and errors pass.
    procedure Replay_Row (R : Row) is
-      A          : constant Load_Array := Split (To_String (R (4)));
-      Peak       : constant Boolean := To_String (R (1)) = "piecewise_peak";
-      Count      : constant Natural := Natural (A ((if Peak then 4 else 6)));
-      P          : constant Load_Array := Load (To_String (R (5)), Count);
-      Short      : constant Boolean := To_String (R (3)) = "short_out";
-      Out_Rows   : History (-3 .. Count - 4 - Boolean'Pos (Short)) :=
+      A        : constant Load_Array := Split (To_String (R (4)));
+      Peak     : constant Boolean := To_String (R (1)) = "piecewise_peak";
+      Count    : constant Natural := Natural (A ((if Peak then 4 else 6)));
+      P        : constant Load_Array := Load (To_String (R (5)), Count);
+      Short    : constant Boolean := To_String (R (3)) = "short_out";
+      Out_Rows : History (-3 .. Count - 4 - Boolean'Pos (Short)) :=
         [others => [others => 123.0]];
-      Result     : Peak_Result;
-      S          : Status;
-      Expected   : constant String := To_String (R (7));
-      Label_Text : constant String :=
+      Result   : Peak_Result;
+      S        : Status;
+      Expected : constant String := To_String (R (7));
+      Tag      : constant String :=
         To_String (R (3)) & " " & To_String (R (6));
    begin
       if Peak then
@@ -64,13 +64,13 @@ procedure Piecewise_Tests is
            Piecewise_Exact
              ((A (1), A (2)), A (3), P, [A (4), A (5)], Out_Rows);
       end if;
-      Assert (S.Ok = (Expected = "-"), Label_Text & " kind");
+      Assert (S.Ok = (Expected = "-"), Tag & " kind");
       if not S.Ok then
          Assert
            (S.Failure.Kind = Invalid_Input
             and then "InvalidInput:" & Names.To_String (S.Failure.Name)
                      = Expected,
-            Label_Text);
+            Tag);
          for V of Out_Rows loop
             Assert (V = [123.0, 123.0, 123.0], "error preserves output");
          end loop;
@@ -83,23 +83,18 @@ procedure Piecewise_Tests is
              ((if Peak
                then Result.Value
                else Out_Rows (Index / 3 - 3) (Index mod 3 + 1)));
-         O     : constant Long_Float := Number (To_String (R (8)));
-         Scale : constant Long_Float := Number (To_String (R (9)));
-         K     : constant Long_Float := Number (To_String (R (10)));
+         function Num (I : Positive) return Long_Float
+         is (Number (To_String (R (I))));
+         E     : constant Long_Float := Long_Float (Epsilon);
       begin
          Assert
-           (Fixture_Replay.Route_O (Y, O, Scale, K, Long_Float (Epsilon)),
-            Label_Text & " O");
+           (Fixture_Replay.Route_O (Y, Num (8), Num (9), Num (10), E),
+            Tag & " O");
          if To_String (R (11)) /= "-" then
             Assert
               (Fixture_Replay.Route_X
-                 (Y,
-                  Number (To_String (R (11))),
-                  O,
-                  Scale,
-                  K,
-                  Long_Float (Epsilon)),
-               Label_Text & " X");
+                 (Y, Num (11), Num (8), Num (9), Num (10), E),
+               Tag & " X");
          end if;
       end;
    end Replay_Row;
@@ -204,16 +199,21 @@ procedure Piecewise_Tests is
             and then S.Failure.Kind = Invalid_Input
             and then Names.To_String (S.Failure.Name) = Name,
             "error " & Name);
-         Assert
-           (Names.To_String (S.Failure.Reason)
-            = (if Name = "dt"
+         declare
+            Reason : constant String :=
+              (if Name = "dt"
                then "must be finite and greater than 0"
                elsif Name = "out"
                then "must have at least one row per sample"
                elsif P'Length = 0
                then "must not be empty"
-               else "must be finite"),
-            "reason");
+               else "must be finite");
+         begin
+            Assert
+              (Error_Text (S.Failure)
+               = "invalid input " & Name & ": " & Reason,
+               "text");
+         end;
          for V of Output loop
             Assert (V = [123.0, 123.0, 123.0], "no writes");
          end loop;
