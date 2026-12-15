@@ -28,3 +28,5 @@ Gate rerun continues with writable caches under target; Ada implementation is un
 Gate rerun continues with writable caches under target; Ada implementation is unchanged.
 Gate rerun continues with writable caches under target; Ada implementation is unchanged.
 MATLAB checks have passed so far; waiting for the final Ada and XLL steps. Source diff remains limited to Ada support, tests, and these required notes.
+Final Ada/XLL gate checks are running; no implementation changes required.
+All Ada checks passed, including both precisions. Gate stopped at final Wine harness because /run/user/1000 is read-only. Rerunning with XDG_RUNTIME_DIR in target/runtime as well as writable caches.
