@@ -9,13 +9,10 @@ is
 
    type Rule is (Finite, Positive_Rule, Nonnegative);
 
-   function Fails (V : Real; R : Rule) return Boolean is
-   begin
-      return
-        not Is_Finite (V)
-        or else (R = Positive_Rule and then not (V > Zero))
-        or else (R = Nonnegative and then V < Zero);
-   end Fails;
+   function Fails (V : Real; R : Rule) return Boolean
+   is (not Is_Finite (V)
+       or else (R = Positive_Rule and then not (V > Zero))
+       or else (R = Nonnegative and then V < Zero));
 
    function Check (Name : String; V : Real; R : Rule) return Status is
    begin
@@ -51,6 +48,17 @@ is
    function Fail_Real (E : Error) return Real_Result
    is (Ok => False, Failure => E);
 
+   type Checks is array (Positive range <>) of Status;
+   function First_Error (Steps : Checks) return Status is
+   begin
+      for S of Steps loop
+         if not S.Ok then
+            return S;
+         end if;
+      end loop;
+      return (Ok => True);
+   end First_Error;
+
    function Rayleigh_Coefficients
      (Omega_I, Omega_J, Zeta_I, Zeta_J : Real) return Pair_Result
    is
@@ -82,29 +90,27 @@ is
    end Rayleigh_Coefficients;
 
    function Rayleigh_Ratio (A0, A1, Omega : Real) return Real_Result is
-      S : Status := Check ("a0", A0, Finite);
+      S : constant Status :=
+        First_Error
+          ([Check ("a0", A0, Finite),
+            Check ("a1", A1, Finite),
+            Check ("omega", Omega, Positive_Rule)]);
    begin
-      if S.Ok then
-         S := Check ("a1", A1, Finite);
-      end if;
-      if S.Ok then
-         S := Check ("omega", Omega, Positive_Rule);
-      end if;
-      if not S.Ok then
-         return Fail_Real (S.Failure);
-      end if;
-      return (Ok => True, Value => A0 / (Two * Omega) + A1 * Omega / Two);
+      return
+        (if not S.Ok
+         then Fail_Real (S.Failure)
+         else (Ok => True, Value => A0 / (Two * Omega) + A1 * Omega / Two));
    end Rayleigh_Ratio;
 
    function Zeta_From_Decay
      (U_First, U_Last : Real; Cycles : Natural) return Real_Result
    is
-      S     : Status := Check ("u_first", U_First, Positive_Rule);
+      S     : constant Status :=
+        First_Error
+          ([Check ("u_first", U_First, Positive_Rule),
+            Check ("u_last", U_Last, Positive_Rule)]);
       Decay : Real;
    begin
-      if S.Ok then
-         S := Check ("u_last", U_Last, Positive_Rule);
-      end if;
       if not S.Ok then
          return Fail_Real (S.Failure);
       elsif U_Last > U_First then
@@ -117,20 +123,17 @@ is
    end Zeta_From_Decay;
 
    function Zeta_From_Half_Power (F1, F2 : Real) return Real_Result is
-      S   : Status := Check ("f1", F1, Positive_Rule);
-      Num : Real;
-      Den : Real;
+      S   : constant Status :=
+        First_Error
+          ([Check ("f1", F1, Positive_Rule), Check ("f2", F2, Positive_Rule)]);
+      Num : constant Real := (F2 - F1) * (F2 + F1);
+      Den : constant Real := F1 * F1 + F2 * F2;
    begin
-      if S.Ok then
-         S := Check ("f2", F2, Positive_Rule);
-      end if;
       if not S.Ok then
          return Fail_Real (S.Failure);
       elsif F2 <= F1 then
          return Fail_Real (Invalid ("f2", "must exceed f1"));
       end if;
-      Num := (F2 - F1) * (F2 + F1);
-      Den := F1 * F1 + F2 * F2;
       return (Ok => True, Value => Math.Sin (Math.Arctan (Num, Den) / Two));
    end Zeta_From_Half_Power;
 
@@ -169,24 +172,23 @@ is
      (A0, A1 : Real; M, K : Vector; N : Natural; C : in out Vector)
       return Status
    is
-      Size  : Natural;
-      Steps : array (1 .. 5) of Status;
+      Size : Natural;
+      S    : Status;
    begin
       if not Order_Ok (N) then
          return Bad_Order;
       end if;
       Size := N * N;
-      Steps :=
-        [Check ("a0", A0, Finite),
-         Check ("a1", A1, Finite),
-         Input (M, Size, "m", Finite),
-         Input (K, Size, "k", Finite),
-         Buffer (C, Size, "c")];
-      for S of Steps loop
-         if not S.Ok then
-            return S;
-         end if;
-      end loop;
+      S :=
+        First_Error
+          ([Check ("a0", A0, Finite),
+            Check ("a1", A1, Finite),
+            Input (M, Size, "m", Finite),
+            Input (K, Size, "k", Finite),
+            Buffer (C, Size, "c")]);
+      if not S.Ok then
+         return S;
+      end if;
       for I in 0 .. Size - 1 loop
          C (C'First + I) := A0 * M (M'First + I) + A1 * K (K'First + I);
       end loop;
@@ -199,26 +201,25 @@ is
       Work                 : in out Vector;
       C                    : in out Vector) return Status
    is
-      Size  : Natural;
-      Steps : array (1 .. 6) of Status;
-      Sum   : Real;
+      Size : Natural;
+      S    : Status;
+      Sum  : Real;
    begin
       if not Order_Ok (N) then
          return Bad_Order;
       end if;
       Size := N * N;
-      Steps :=
-        [Input (M, Size, "m", Finite),
-         Input (Phi, Size, "phi", Finite),
-         Input (Omega2, N, "omega2", Positive_Rule),
-         Input (Zeta, N, "zeta", Nonnegative),
-         Buffer (Work, Size, "work"),
-         Buffer (C, Size, "c")];
-      for S of Steps loop
-         if not S.Ok then
-            return S;
-         end if;
-      end loop;
+      S :=
+        First_Error
+          ([Input (M, Size, "m", Finite),
+            Input (Phi, Size, "phi", Finite),
+            Input (Omega2, N, "omega2", Positive_Rule),
+            Input (Zeta, N, "zeta", Nonnegative),
+            Buffer (Work, Size, "work"),
+            Buffer (C, Size, "c")]);
+      if not S.Ok then
+         return S;
+      end if;
       for I in 0 .. N - 1 loop
          for J in 0 .. N - 1 loop
             Sum := Zero;
@@ -264,16 +265,15 @@ is
          return Bad_Order;
       end if;
       Size := N * N;
-      Steps :=
-        [Input (C, Size, "c", Finite),
-         Input (Phi, Size, "phi", Finite),
-         Input (Omega2, N, "omega2", Positive_Rule),
-         Buffer (Zeta, N, "zeta")];
-      for S of Steps loop
-         if not S.Ok then
-            return S;
-         end if;
-      end loop;
+      S :=
+        First_Error
+          ([Input (C, Size, "c", Finite),
+            Input (Phi, Size, "phi", Finite),
+            Input (Omega2, N, "omega2", Positive_Rule),
+            Buffer (Zeta, N, "zeta")]);
+      if not S.Ok then
+         return S;
+      end if;
       for J in 0 .. N - 1 loop
          Sum := Zero;
          for I in 0 .. N - 1 loop
