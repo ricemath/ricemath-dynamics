@@ -164,7 +164,7 @@ func TestDocsPageHasSectionsInOrder(t *testing.T) {
 }
 
 // docsFirstMarked returns the first marked example code and its output.
-func docsFirstMarked(t *testing.T) (string, string) {
+func docsFirstMarked(t *testing.T) (markedCode, markedOutput string) {
 	t.Helper()
 	source := docsRead(t, "example_test.go")
 	set, file := docsParse(t, "example_test.go", source)

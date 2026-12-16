@@ -101,8 +101,8 @@ func TestGateFixtureCopies(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() {
-		if err := root.Close(); err != nil {
-			t.Error(err)
+		if cerr := root.Close(); cerr != nil {
+			t.Error(cerr)
 		}
 	})
 	original, copyPath := "tests/fixtures/records.tsv", "go/testdata/fixtures/records.tsv"
