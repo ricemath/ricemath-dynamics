@@ -2,3 +2,4 @@
 - Found: general Duhamel quadrature and non-classical damping both absent from src/. Both need fixtures from tools/oracle (out of row scope) and complex eigensolver + new PROVENANCE row; docs/sverif/expansion.md says overlap with piecewise_exact is an open owner decision. Plan: write expansion doc recording left-out reasons, run gate, ask owner.
 - Wrote expansion doc. Next: commit and gate.
 - 2026-12-16T05:17:35Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/expansion/x48-general-numerical-duhamel-qu.md, docs/worker-notes/demand-c6377acaad164ccf97f8affe70be63cd.md.
+- 2026-12-16T05:18:35Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/expansion/x48-general-numerical-duhamel-qu.md, docs/worker-notes/demand-c6377acaad164ccf97f8affe70be63cd.md.
