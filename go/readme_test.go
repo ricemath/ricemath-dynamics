@@ -40,8 +40,8 @@ func readmeRun(t *testing.T, source string) string {
 	mod := "module example.com/docs\n\ngo 1.24\n\nrequire ricemath.com/dynamics v0.0.0\n\n" +
 		"replace ricemath.com/dynamics => " + here + "\n"
 	for name, text := range map[string]string{"go.mod": mod, "main.go": source} {
-		if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o600); err != nil {
-			t.Fatal(err)
+		if werr := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o600); werr != nil {
+			t.Fatal(werr)
 		}
 	}
 	cmd := exec.Command("go", "run", ".")
