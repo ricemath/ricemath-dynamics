@@ -1,0 +1,3 @@
+- Plan: check src/ for Duhamel/damping functions; build missing ones in Rust crate with tests; write docs/expansion/x48-general-numerical-duhamel-qu.md; run tools/gate.sh.
+- Found: general Duhamel quadrature and non-classical damping both absent from src/. Both need fixtures from tools/oracle (out of row scope) and complex eigensolver + new PROVENANCE row; docs/sverif/expansion.md says overlap with piecewise_exact is an open owner decision. Plan: write expansion doc recording left-out reasons, run gate, ask owner.
+- Wrote expansion doc. Next: commit and gate.
