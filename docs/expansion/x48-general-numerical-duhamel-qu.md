@@ -37,3 +37,5 @@ exist, a new task can build the quadrature and the complex-mode damping, with th
 Go (`go/`): this file lists nothing built, so this part adds no function.
 
 C ABI (`capi/`) and wasm/JavaScript/TypeScript (`wasm/`): nothing is built for this part, so no export is added.
+
+MATLAB/Octave (`matlab/`), Office.js (`excel/`) and XLL (`excel-xll/`): nothing is built for this part, so no binding is added.
