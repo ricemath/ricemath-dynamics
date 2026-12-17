@@ -1,6 +1,6 @@
 # ricemath-dynamics
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-dynamics/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-dynamics/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-dynamics/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-dynamics/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-dynamics/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-dynamics/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-dynamics/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-dynamics/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-dynamics/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#vb)
 
 Some things shake: a building in an earthquake, a bridge under a truck, a machine on a floor. This library tells you how they shake.
 You describe the thing with a few numbers. You give the push, for example a sudden load or a ground movement. The library gives you how far it moves, how fast it moves and how hard it speeds up.
@@ -15,7 +15,7 @@ The methods are the standard methods of structural dynamics textbooks, in consis
 
 - `no_std`: disable the default `std` feature to use the crate without the standard library.
 - No allocation: you supply the output and work slices.
-- No unsafe code: the crate root has `#![forbid(unsafe_code)]`.
+- No unsafe code with the default features: the crate root has `#![forbid(unsafe_code)]`.
 - `f32` and `f64`: all functions are generic over the sealed `Float` trait.
 - Same bits on every platform: transcendental functions use `libm`, the only dependency.
 
@@ -36,8 +36,26 @@ ricemath-dynamics = "0.1"
 - Versions: crates.io has releases 0.1.0 (2026-12-07), 0.1.1 (2026-12-08) and 0.1.2 (2026-12-14). You need Rust 1.85 or newer.
 - Platforms: any platform that Rust supports. The crate has no system dependency.
 - Go: run `go get ricemath.com/dynamics@latest`. The documentation is at https://pkg.go.dev/ricemath.com/dynamics.
+- Ada: run `alr with ricemath_dynamics`. See [the Ada page](docs/ada.md).
+- Perl: install the C library, then run `cpanm Math::RiceMath::Dynamics`. See [the Perl install guide](docs/perl.md).
 - [Excel XLL](docs/excel-xll.md)
+- [Excel add-in](docs/excel.md)
+- MATLAB and Octave: the functions `ricemath.dynamics.*` are described in [docs/matlab.md](docs/matlab.md).
 - For `no_std`, use `ricemath-dynamics = { version = "0.1", default-features = false }`.
+
+The optional `simd` feature adds AVX2 kernels on x86-64 and NEON kernels on ARM64.
+It is off by default. Turn it on in Cargo.toml:
+
+```toml
+ricemath-dynamics = { version = "0.1", features = ["simd"] }
+```
+
+It applies to `batch::rayleigh_ratio_batch` and `batch::cqc_correlation_batch`.
+Each result has the same bits as the scalar function for that element.
+The kernels keep the scalar operation order and do not use fused multiply-add.
+Other targets use the scalar kernel. On x86-64, AVX2 must be available at run time.
+Call `batch::batch_kernel()` to check which kernel is in use.
+Speed depends on the function and batch size. See the [measured benchmarks](docs/benchmarks.md).
 
 Import what you need from the crate root:
 
@@ -99,34 +117,32 @@ Some words that the sections use:
 This index lists every function that [the crate root](https://github.com/ricemath/ricemath-dynamics/blob/main/src/lib.rs) re-exports, and the `Sdof` methods.
 Each name links to its section below.
 
-| Function | Returns or writes (units) | Main inputs (units) | Note |
-|---|---|---|---|
-| [`free_response`](#free_response) | `[u, v, a]` (m, m/s, m/s²) | `sys`, `u0` (m), `v0` (m/s), `t` (s) | Closed-form free vibration for every damping ratio. |
-| [`harmonic_response`](#harmonic_response) | `[rd, phase, rv, ra, tr]` (factors dimensionless; phase rad) | `zeta`, forcing/natural frequency ratio `r` (dimensionless) | Displacement, velocity, acceleration amplification and transmissibility. |
-| [`resonance_peak`](#resonance_peak) | `[r_peak, rd_peak]` (dimensionless) | `zeta` (dimensionless) | Requires positive damping; returns `[0, 1]` when no nonzero-frequency peak exists. |
-| [`step_response`](#step_response) | Normalized `[u, v]` (dimensionless, s⁻¹) | `sys`, `t` (s) | Unit step from rest. |
-| [`rectangular_pulse_response`](#rectangular_pulse_response) | Normalized `[u, v]` (dimensionless, s⁻¹) | `sys`, duration `td`, `t` (s) | Rectangular pulse from rest. |
-| [`ramp_step_response`](#ramp_step_response) | Normalized `[u, v]` (dimensionless, s⁻¹) | `sys`, rise time `tr`, `t` (s) | Ramp to a constant force from rest. |
-| [`newmark`](#newmark) | Writes `[u, v, a]` per sample (m, m/s, m/s²); returns `()` | `sys`, `gamma`, `beta` (dimensionless), `dt` (s), `p`, initial `[u0, v0]`, `out` | Newmark-beta; average and linear acceleration choices. |
-| [`central_difference`](#central_difference) | Writes `[u, v, a]` per sample (m, m/s, m/s²); returns `()` | `sys`, `dt` (s), `p`, initial `[u0, v0]`, `out` | Explicit method; requires `omega * dt < 2`. |
-| [`piecewise_exact`](#piecewise_exact) | Writes `[u, v, a]` per sample (m, m/s, m/s²); returns `()` | `sys`, `dt` (s), `p`, initial `[u0, v0]`, `out` | Exact solution for a load linear between samples. |
-| [`piecewise_peak`](#piecewise_peak) | Maximum sampled absolute displacement (m) | `sys`, `dt` (s), `p` | Same piecewise linear load, starting from rest. |
-| [`response_spectrum`](#response_spectrum) | Writes `[SD, PSV, PSA]` per period (m, m/s, m/s²); returns `()` | `ag` (m/s²), `dt` (s), `zeta`, periods (s), `out` | Piecewise exact oscillator response from rest; sample peaks only. |
-| [`rayleigh_coefficients`](#rayleigh_coefficients) | `[a0, a1]` (s⁻¹, s) | Two distinct `omega` (rad/s), two `zeta` (dimensionless) | Fits mass- and stiffness-proportional damping. |
-| [`rayleigh_ratio`](#rayleigh_ratio) | Damping ratio (dimensionless) | `a0` (s⁻¹), `a1` (s), `omega` (rad/s) | Computes `a0 / (2 omega) + a1 omega / 2`. |
-| [`zeta_from_decay`](#zeta_from_decay) | Damping ratio (dimensionless) | `u_first`, `u_last` (same displacement units), cycle count | Logarithmic decrement of positive free-decay peaks. |
-| [`zeta_from_half_power`](#zeta_from_half_power) | Damping ratio (dimensionless) | `f1`, `f2` (same frequency units, e.g. Hz) | Exact half-power relation stated in the spec. |
-| [`modes_work_len`](#modes_work_len) | Work slice length (number of scalar elements) | Matrix order `n` (count) | `3 * n * n`; the length must fit in `usize`. |
-| [`modes`](#modes) | Writes `omega2` (s⁻²), mass-normalized `phi` (kg⁻¹ᐟ²); returns `()` | Stiffness `k` (N/m), mass `m` (kg), order `n`, output and work slices | Cholesky and cyclic Jacobi solve `K phi = omega² M phi`; eigenvalues sorted ascending. |
-| [`participation`](#participation) | `[gamma, effective_mass]` (inverse mode-shape units, kg) | Mass matrix (kg), `n`, one mode `phi`, dimensionless influence `iota` | For mass-normalized modes, `gamma` has units kg¹ᐟ². |
-| [`srss`](#srss) | Combined modal peak (same units as `r`) | Modal peaks `r` (one consistent response unit) | Square root of sum of squares. |
-| [`cqc_correlation`](#cqc_correlation) | Correlation coefficient (dimensionless) | Frequency ratio `beta`, common `zeta` (dimensionless) | Der Kiureghian complete quadratic combination correlation. |
-| [`cqc`](#cqc) | Combined modal peak (same units as `r`) | Modal peaks `r`, frequencies `omega` (rad/s), common `zeta` | Complete quadratic combination, including cross-modal correlations. |
-| [`Sdof::new`](#sdofnew) | `Sdof` with `omega` (rad/s), `zeta` (dimensionless) | `omega` (rad/s), `zeta` | Validates frequency and damping. |
-| [`Sdof::from_period`](#sdoffrom_period) | `Sdof` | Natural period (s), `zeta` | Converts period to circular frequency. |
-| [`Sdof::from_mass_stiffness`](#sdoffrom_mass_stiffness) | `Sdof` | Mass (kg), stiffness (N/m), viscous damping (N·s/m) | Computes `omega` and `zeta`. |
-| [`Sdof::period`](#sdofperiod) | Natural period (s) | `&self` | `2 pi / omega`. |
-| [`Sdof::damped_omega`](#sdofdamped_omega) | Damped circular frequency (rad/s) | `&self` | Zero for critical or overdamping. |
+- [`free_response`](#free_response): returns `[u, v, a]` (m, m/s, m/s²); inputs `sys`, `u0` (m), `v0` (m/s), `t` (s). Closed-form free vibration for every damping ratio.
+- [`harmonic_response`](#harmonic_response): returns `[rd, phase, rv, ra, tr]` (factors dimensionless; phase rad); inputs `zeta`, forcing/natural frequency ratio `r` (dimensionless). Displacement, velocity, acceleration amplification and transmissibility.
+- [`resonance_peak`](#resonance_peak): returns `[r_peak, rd_peak]` (dimensionless); inputs `zeta` (dimensionless). Requires positive damping; returns `[0, 1]` when no nonzero-frequency peak exists.
+- [`step_response`](#step_response): returns Normalized `[u, v]` (dimensionless, s⁻¹); inputs `sys`, `t` (s). Unit step from rest.
+- [`rectangular_pulse_response`](#rectangular_pulse_response): returns Normalized `[u, v]` (dimensionless, s⁻¹); inputs `sys`, duration `td`, `t` (s). Rectangular pulse from rest.
+- [`ramp_step_response`](#ramp_step_response): returns Normalized `[u, v]` (dimensionless, s⁻¹); inputs `sys`, rise time `tr`, `t` (s). Ramp to a constant force from rest.
+- [`newmark`](#newmark): returns `()`; writes `[u, v, a]` per sample (m, m/s, m/s²); inputs `sys`, `gamma`, `beta` (dimensionless), `dt` (s), `p`, initial `[u0, v0]`, `out`. Newmark-beta; average and linear acceleration choices.
+- [`central_difference`](#central_difference): returns `()`; writes `[u, v, a]` per sample (m, m/s, m/s²); inputs `sys`, `dt` (s), `p`, initial `[u0, v0]`, `out`. Explicit method; requires `omega * dt < 2`.
+- [`piecewise_exact`](#piecewise_exact): returns `()`; writes `[u, v, a]` per sample (m, m/s, m/s²); inputs `sys`, `dt` (s), `p`, initial `[u0, v0]`, `out`. Exact solution for a load linear between samples.
+- [`piecewise_peak`](#piecewise_peak): returns Maximum sampled absolute displacement (m); inputs `sys`, `dt` (s), `p`. Same piecewise linear load, starting from rest.
+- [`response_spectrum`](#response_spectrum): returns `()`; writes `[SD, PSV, PSA]` per period (m, m/s, m/s²); inputs `ag` (m/s²), `dt` (s), `zeta`, periods (s), `out`. Piecewise exact oscillator response from rest; sample peaks only.
+- [`rayleigh_coefficients`](#rayleigh_coefficients): returns `[a0, a1]` (s⁻¹, s); inputs Two distinct `omega` (rad/s), two `zeta` (dimensionless). Fits mass- and stiffness-proportional damping.
+- [`rayleigh_ratio`](#rayleigh_ratio): returns Damping ratio (dimensionless); inputs `a0` (s⁻¹), `a1` (s), `omega` (rad/s). Computes `a0 / (2 omega) + a1 omega / 2`.
+- [`zeta_from_decay`](#zeta_from_decay): returns Damping ratio (dimensionless); inputs `u_first`, `u_last` (same displacement units), cycle count. Logarithmic decrement of positive free-decay peaks.
+- [`zeta_from_half_power`](#zeta_from_half_power): returns Damping ratio (dimensionless); inputs `f1`, `f2` (same frequency units, e.g. Hz). Exact half-power relation stated in the spec.
+- [`modes_work_len`](#modes_work_len): returns Work slice length (number of scalar elements); inputs Matrix order `n` (count). `3 * n * n`; the length must fit in `usize`.
+- [`modes`](#modes): returns `()`; writes `omega2` (s⁻²), mass-normalized `phi` (kg⁻¹ᐟ²); inputs Stiffness `k` (N/m), mass `m` (kg), order `n`, output and work slices. Cholesky and cyclic Jacobi solve `K phi = omega² M phi`; eigenvalues sorted ascending.
+- [`participation`](#participation): returns `[gamma, effective_mass]` (inverse mode-shape units, kg); inputs Mass matrix (kg), `n`, one mode `phi`, dimensionless influence `iota`. For mass-normalized modes, `gamma` has units kg¹ᐟ².
+- [`srss`](#srss): returns Combined modal peak (same units as `r`); inputs Modal peaks `r` (one consistent response unit). Square root of sum of squares.
+- [`cqc_correlation`](#cqc_correlation): returns Correlation coefficient (dimensionless); inputs Frequency ratio `beta`, common `zeta` (dimensionless). Der Kiureghian complete quadratic combination correlation.
+- [`cqc`](#cqc): returns Combined modal peak (same units as `r`); inputs Modal peaks `r`, frequencies `omega` (rad/s), common `zeta`. Complete quadratic combination, including cross-modal correlations.
+- [`Sdof::new`](#sdofnew): returns `Sdof` with `omega` (rad/s), `zeta` (dimensionless); inputs `omega` (rad/s), `zeta`. Validates frequency and damping.
+- [`Sdof::from_period`](#sdoffrom_period): returns `Sdof`; inputs Natural period (s), `zeta`. Converts period to circular frequency.
+- [`Sdof::from_mass_stiffness`](#sdoffrom_mass_stiffness): returns `Sdof`; inputs Mass (kg), stiffness (N/m), viscous damping (N·s/m). Computes `omega` and `zeta`.
+- [`Sdof::period`](#sdofperiod): returns Natural period (s); inputs `&self`. `2 pi / omega`.
+- [`Sdof::damped_omega`](#sdofdamped_omega): returns Damped circular frequency (rad/s); inputs `&self`. Zero for critical or overdamping.
 
 `Float` is the sealed arithmetic trait for `f32` and `f64`. `Error` is the shared error type. `VERSION` is the version string.
 Each function works with `f32` and with `f64`: `T` in a call is one of the two. The section of a function shows the `f64` call.
@@ -144,10 +160,8 @@ pub fn new(omega: T, zeta: T) -> Result<Sdof<T>, Error<T>>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `omega` | `T` | rad/time | natural frequency, in radians per unit time | It must be finite, normal and greater than 0. |
-| `zeta` | `T` | none | damping ratio, no unit | It must be finite and 0 or more. |
+- `omega` (`T`; rad/time): Natural frequency, in radians per unit time. It must be finite, normal and greater than 0.
+- `zeta` (`T`; none): Damping ratio, no unit. It must be finite and 0 or more.
 
 - **Result:** `Sdof<T>`; the system (`omega` in rad per time unit, `zeta` with no unit).
 - **Errors:**
@@ -178,10 +192,8 @@ pub fn from_period(period: T, zeta: T) -> Result<Sdof<T>, Error<T>>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `period` | `T` | time | natural period, in time units | It must be finite and greater than 0. |
-| `zeta` | `T` | none | damping ratio, no unit | It must be finite and 0 or more. |
+- `period` (`T`; time): Natural period, in time units. It must be finite and greater than 0.
+- `zeta` (`T`; none): Damping ratio, no unit. It must be finite and 0 or more.
 
 - **Result:** `Sdof<T>` with `omega` equal to 2 pi divided by `period`.
 - **Errors:**
@@ -207,17 +219,19 @@ omega = 12.5664
 - **Call:**
 
 ```text
-pub fn from_mass_stiffness(m: T, k: T, c: T) -> Result<Sdof<T>, Error<T>>
+pub fn from_mass_stiffness(
+    m: T,
+    k: T,
+    c: T,
+) -> Result<Sdof<T>, Error<T>>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `m` | `&[T]` | mass | mass, for example in kg | It must be finite and greater than 0. |
-| `k` | `&[T]` | force/length | stiffness, force per length, for example in N/m | It must be finite and greater than 0. |
-| `c` | `T` | force/speed | damping coefficient, force per speed, for example in N s/m | It must be finite and 0 or more. |
-| (all three) | | | | All three must use one unit system. |
+- `m` (`&[T]`; mass): Mass, for example in kg. It must be finite and greater than 0.
+- `k` (`&[T]`; force/length): Stiffness, force per length, for example in N/m. It must be finite and greater than 0.
+- `c` (`T`; force/speed): Damping coefficient, force per speed, for example in N s/m. It must be finite and 0 or more.
+- (all three): All three must use one unit system.
 
 - **Result:** `Sdof<T>`; the system.
 - **Errors:**
@@ -305,17 +319,20 @@ damped omega = 9.9875
 - **Call:**
 
 ```text
-pub fn free_response<T: Float>(sys: &Sdof<T>, u0: T, v0: T, t: T) -> Result<[T; 3], Error<T>>
+pub fn free_response<T: Float>(
+    sys: &Sdof<T>,
+    u0: T,
+    v0: T,
+    t: T,
+) -> Result<[T; 3], Error<T>>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sys` | `&Sdof<T>` | - | the system | see the Errors line |
-| `u0` | `T` | length | start displacement, in length units | It must be finite. |
-| `v0` | `T` | length/time | start speed, in length per time | It must be finite. |
-| `t` | `T` | time | time after the start, in time units | It must be finite and 0 or more. |
+- `sys` (`&Sdof<T>`): The system. See the Errors line.
+- `u0` (`T`; length): Start displacement, in length units. It must be finite.
+- `v0` (`T`; length/time): Start speed, in length per time. It must be finite.
+- `t` (`T`; time): Time after the start, in time units. It must be finite and 0 or more.
 
 - **Result:** `[T; 3]` = `[u, v, a]`: displacement (length), speed (length/time), acceleration (length/time²) at time `t`.
 - **Errors:**
@@ -342,15 +359,16 @@ Ok::<(), Error<f64>>(())
 - **Call:**
 
 ```text
-pub fn step_response<T: Float>(sys: &Sdof<T>, t: T) -> Result<[T; 2], Error<T>>
+pub fn step_response<T: Float>(
+    sys: &Sdof<T>,
+    t: T,
+) -> Result<[T; 2], Error<T>>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sys` | `&Sdof<T>` | - | the system | see the Errors line |
-| `t` | `T` | time | time after the load starts, in time units | It must be finite and 0 or more. |
+- `sys` (`&Sdof<T>`): The system. See the Errors line.
+- `t` (`T`; time): Time after the load starts, in time units. It must be finite and 0 or more.
 
 - **Result:** `[T; 2]` = `[u, v]`: displacement and speed per unit of static deflection (no unit, and 1/time). Multiply both by the load divided by the stiffness.
 - **Errors:**
@@ -377,16 +395,18 @@ Ok::<(), Error<f64>>(())
 - **Call:**
 
 ```text
-pub fn rectangular_pulse_response<T: Float>(sys: &Sdof<T>, td: T, t: T) -> Result<[T; 2], Error<T>>
+pub fn rectangular_pulse_response<T: Float>(
+    sys: &Sdof<T>,
+    td: T,
+    t: T,
+) -> Result<[T; 2], Error<T>>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sys` | `&Sdof<T>` | - | the system | see the Errors line |
-| `td` | `T` | time | how long the load acts, in time units | It must be finite and greater than 0. |
-| `t` | `T` | time | time after the load starts, in time units | It must be finite and 0 or more. |
+- `sys` (`&Sdof<T>`): The system. See the Errors line.
+- `td` (`T`; time): How long the load acts, in time units. It must be finite and greater than 0.
+- `t` (`T`; time): Time after the load starts, in time units. It must be finite and 0 or more.
 
 - **Result:** `[T; 2]` = `[u, v]`: displacement and speed per unit of static deflection (no unit, and 1/time).
 - **Errors:**
@@ -413,16 +433,18 @@ Ok::<(), Error<f64>>(())
 - **Call:**
 
 ```text
-pub fn ramp_step_response<T: Float>(sys: &Sdof<T>, tr: T, t: T) -> Result<[T; 2], Error<T>>
+pub fn ramp_step_response<T: Float>(
+    sys: &Sdof<T>,
+    tr: T,
+    t: T,
+) -> Result<[T; 2], Error<T>>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sys` | `&Sdof<T>` | - | the system | see the Errors line |
-| `tr` | `T` | time | the rise time, in time units | It must be finite and greater than 0. |
-| `t` | `T` | time | time after the load starts, in time units | It must be finite and 0 or more. |
+- `sys` (`&Sdof<T>`): The system. See the Errors line.
+- `tr` (`T`; time): The rise time, in time units. It must be finite and greater than 0.
+- `t` (`T`; time): Time after the load starts, in time units. It must be finite and 0 or more.
 
 - **Result:** `[T; 2]` = `[u, v]`: displacement and speed per unit of static deflection (no unit, and 1/time).
 - **Errors:**
@@ -449,15 +471,16 @@ Ok::<(), Error<f64>>(())
 - **Call:**
 
 ```text
-pub fn harmonic_response<T: Float>(zeta: T, r: T) -> Result<[T; 5], Error<T>>
+pub fn harmonic_response<T: Float>(
+    zeta: T,
+    r: T,
+) -> Result<[T; 5], Error<T>>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `zeta` | `T` | none | damping ratio, no unit | It must be finite and 0 or more. |
-| `r` | `T` | none | the frequency of the push divided by the natural frequency, no unit | It must be finite and 0 or more. |
+- `zeta` (`T`; none): Damping ratio, no unit. It must be finite and 0 or more.
+- `r` (`T`; none): The frequency of the push divided by the natural frequency, no unit. It must be finite and 0 or more.
 
 - **Result:** `[T; 5]` = `[rd, phase, rv, ra, tr]`: displacement factor, phase lag (rad, 0 to pi), speed factor, acceleration factor and transmissibility. All but the phase have no unit.
 - **Errors:**
@@ -488,9 +511,7 @@ pub fn resonance_peak<T: Float>(zeta: T) -> Result<[T; 2], Error<T>>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `zeta` | `T` | none | damping ratio, no unit | It must be finite and greater than 0. |
+- `zeta` (`T`; none): Damping ratio, no unit. It must be finite and greater than 0.
 
 - **Result:** `[T; 2]` = `[r_peak, rd_peak]`: the frequency ratio of the peak and the largest displacement factor, both with no unit. For `zeta` above about 0.707 the result is `[0, 1]`.
 - **Errors:**
@@ -516,18 +537,22 @@ Ok::<(), Error<f64>>(())
 - **Call:**
 
 ```text
-pub fn piecewise_exact<T: Float>(sys: &Sdof<T>, dt: T, p: &[T], init: [T; 2], out: &mut [[T; 3]]) -> Result<(), Error<T>>
+pub fn piecewise_exact<T: Float>(
+    sys: &Sdof<T>,
+    dt: T,
+    p: &[T],
+    init: [T; 2],
+    out: &mut [[T; 3]],
+) -> Result<(), Error<T>>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sys` | `&Sdof<T>` | - | the system | see the Errors line |
-| `dt` | `T` | time | time step, in time units | It must be finite and greater than 0. |
-| `p` | `&[T]` | length/time² | the load per unit mass, one value for each step, in length per time squared | It must not be empty. Every value must be finite. |
-| `init` | `[T; 2]` | length, length/time | `[u0, v0]`, the start displacement and speed | Both must be finite. |
-| `out` | `&mut [[T; 3]]` | - | a list of rows to fill. It needs at least as many rows as `p` | see the Errors line |
+- `sys` (`&Sdof<T>`): The system. See the Errors line.
+- `dt` (`T`; time): Time step, in time units. It must be finite and greater than 0.
+- `p` (`&[T]`; length/time²): The load per unit mass, one value for each step, in length per time squared. It must not be empty. Every value must be finite.
+- `init` (`[T; 2]`; length, length/time): `[u0, v0]`, the start displacement and speed. Both must be finite.
+- `out` (`&mut [[T; 3]]`): A list of rows to fill. It needs at least as many rows as `p`. See the Errors line.
 
 - **Result:** `()`. The function writes row `i` of `out` as `[u, v, a]` (length, length/time, length/time²) at time `i * dt`. Extra rows stay as they were.
 - **Errors:**
@@ -562,16 +587,18 @@ Ok::<(), Error<f64>>(())
 - **Call:**
 
 ```text
-pub fn piecewise_peak<T: Float>(sys: &Sdof<T>, dt: T, p: &[T]) -> Result<T, Error<T>>
+pub fn piecewise_peak<T: Float>(
+    sys: &Sdof<T>,
+    dt: T,
+    p: &[T],
+) -> Result<T, Error<T>>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sys` | `&Sdof<T>` | - | the system | see the Errors line |
-| `dt` | `T` | time | time step, in time units | It must be finite and greater than 0. |
-| `p` | `&[T]` | length/time² | the load per unit mass, in length per time squared | It must not be empty. Every value must be finite. |
+- `sys` (`&Sdof<T>`): The system. See the Errors line.
+- `dt` (`T`; time): Time step, in time units. It must be finite and greater than 0.
+- `p` (`&[T]`; length/time²): The load per unit mass, in length per time squared. It must not be empty. Every value must be finite.
 
 - **Result:** `T`; the largest absolute displacement at the sample times, in length units. It is 0 or more.
 - **Errors:**
@@ -599,20 +626,26 @@ Ok::<(), Error<f64>>(())
 - **Call:**
 
 ```text
-pub fn newmark<T: Float>(sys: &Sdof<T>, gamma: T, beta: T, dt: T, p: &[T], init: [T; 2], out: &mut [[T; 3]]) -> Result<(), Error<T>>
+pub fn newmark<T: Float>(
+    sys: &Sdof<T>,
+    gamma: T,
+    beta: T,
+    dt: T,
+    p: &[T],
+    init: [T; 2],
+    out: &mut [[T; 3]],
+) -> Result<(), Error<T>>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sys` | `&Sdof<T>` | - | the system | see the Errors line |
-| `gamma` | `T` | none | the two settings of the method, no unit | Both must be finite and greater than 0. The pair 1/2 and 1/4 is the average acceleration method. The pair 1/2 and 1/6 is the linear acceleration method. |
-| `beta` | `T` | none | the two settings of the method, no unit | Both must be finite and greater than 0. The pair 1/2 and 1/4 is the average acceleration method. The pair 1/2 and 1/6 is the linear acceleration method. |
-| `dt` | `T` | time | time step, in time units | It must be finite and greater than 0. |
-| `p` | `&[T]` | length/time² | the load per unit mass, in length per time squared | It must not be empty. Every value must be finite. |
-| `init` | `[T; 2]` | length, length/time | `[u0, v0]`, the start displacement and speed | Both must be finite. |
-| `out` | `&mut [[T; 3]]` | - | a list of rows to fill. It needs at least as many rows as `p` | see the Errors line |
+- `sys` (`&Sdof<T>`): The system. See the Errors line.
+- `gamma` (`T`; none): The two settings of the method, no unit. Both must be finite and greater than 0. The pair 1/2 and 1/4 is the average acceleration method. The pair 1/2 and 1/6 is the linear acceleration method.
+- `beta` (`T`; none): The two settings of the method, no unit. Both must be finite and greater than 0. The pair 1/2 and 1/4 is the average acceleration method. The pair 1/2 and 1/6 is the linear acceleration method.
+- `dt` (`T`; time): Time step, in time units. It must be finite and greater than 0.
+- `p` (`&[T]`; length/time²): The load per unit mass, in length per time squared. It must not be empty. Every value must be finite.
+- `init` (`[T; 2]`; length, length/time): `[u0, v0]`, the start displacement and speed. Both must be finite.
+- `out` (`&mut [[T; 3]]`): A list of rows to fill. It needs at least as many rows as `p`. See the Errors line.
 
 - **Result:** `()`. The function writes row `i` of `out` as `[u, v, a]` (length, length/time, length/time²) at time `i * dt`.
 - **Errors:**
@@ -647,18 +680,22 @@ Ok::<(), Error<f64>>(())
 - **Call:**
 
 ```text
-pub fn central_difference<T: Float>(sys: &Sdof<T>, dt: T, p: &[T], init: [T; 2], out: &mut [[T; 3]]) -> Result<(), Error<T>>
+pub fn central_difference<T: Float>(
+    sys: &Sdof<T>,
+    dt: T,
+    p: &[T],
+    init: [T; 2],
+    out: &mut [[T; 3]],
+) -> Result<(), Error<T>>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sys` | `&Sdof<T>` | - | the system | see the Errors line |
-| `dt` | `T` | time | time step, in time units | It must be finite and greater than 0. The value of `omega` times `dt` must be less than 2. |
-| `p` | `&[T]` | length/time² | the load per unit mass, in length per time squared | It must not be empty. Every value must be finite. |
-| `init` | `[T; 2]` | length, length/time | `[u0, v0]`, the start displacement and speed | Both must be finite. |
-| `out` | `&mut [[T; 3]]` | - | a list of rows to fill. It needs at least as many rows as `p` | see the Errors line |
+- `sys` (`&Sdof<T>`): The system. See the Errors line.
+- `dt` (`T`; time): Time step, in time units. It must be finite and greater than 0. The value of `omega` times `dt` must be less than 2.
+- `p` (`&[T]`; length/time²): The load per unit mass, in length per time squared. It must not be empty. Every value must be finite.
+- `init` (`[T; 2]`; length, length/time): `[u0, v0]`, the start displacement and speed. Both must be finite.
+- `out` (`&mut [[T; 3]]`): A list of rows to fill. It needs at least as many rows as `p`. See the Errors line.
 
 - **Result:** `()`. The function writes row `i` of `out` as `[u, v, a]` (length, length/time, length/time²) at time `i * dt`.
 - **Errors:**
@@ -694,18 +731,22 @@ Ok::<(), Error<f64>>(())
 - **Call:**
 
 ```text
-pub fn response_spectrum<T: Float>(ag: &[T], dt: T, zeta: T, periods: &[T], out: &mut [[T; 3]]) -> Result<(), Error<T>>
+pub fn response_spectrum<T: Float>(
+    ag: &[T],
+    dt: T,
+    zeta: T,
+    periods: &[T],
+    out: &mut [[T; 3]],
+) -> Result<(), Error<T>>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `ag` | `&[T]` | length/time² | the ground acceleration record, for example in m/s² | It must not be empty. Every value must be finite. |
-| `dt` | `T` | time | time step of the record, in time units | It must be finite and greater than 0. |
-| `zeta` | `T` | none | damping ratio, no unit | It must be finite and 0 or more. |
-| `periods` | `&[T]` | time | the natural periods to check, in the time unit of `dt` | The list must not be empty. Each period must be finite and greater than 0. |
-| `out` | `&mut [[T; 3]]` | - | a list of rows to fill. It needs at least one row for each period | see the Errors line |
+- `ag` (`&[T]`; length/time²): The ground acceleration record, for example in m/s². It must not be empty. Every value must be finite.
+- `dt` (`T`; time): Time step of the record, in time units. It must be finite and greater than 0.
+- `zeta` (`T`; none): Damping ratio, no unit. It must be finite and 0 or more.
+- `periods` (`&[T]`; time): The natural periods to check, in the time unit of `dt`. The list must not be empty. Each period must be finite and greater than 0.
+- `out` (`&mut [[T; 3]]`): A list of rows to fill. It needs at least one row for each period. See the Errors line.
 
 - **Result:** `()`. The function writes row `j` of `out` as `[SD, PSV, PSA]` for `periods[j]`: largest displacement (length), pseudo speed (length/time) and pseudo acceleration (length/time²).
 - **Errors:**
@@ -738,17 +779,20 @@ Ok::<(), Error<f64>>(())
 - **Call:**
 
 ```text
-pub fn rayleigh_coefficients<T: Float>(omega_i: T, omega_j: T, zeta_i: T, zeta_j: T) -> Result<[T; 2], Error<T>>
+pub fn rayleigh_coefficients<T: Float>(
+    omega_i: T,
+    omega_j: T,
+    zeta_i: T,
+    zeta_j: T,
+) -> Result<[T; 2], Error<T>>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `omega_i` | `T` | rad/time | two natural frequencies, in radians per unit time | Both must be finite and greater than 0. They must be different. |
-| `omega_j` | `T` | rad/time | two natural frequencies, in radians per unit time | Both must be finite and greater than 0. They must be different. |
-| `zeta_i` | `T` | none | the wanted damping ratios at those frequencies, no unit | Both must be finite and 0 or more. |
-| `zeta_j` | `T` | none | the wanted damping ratios at those frequencies, no unit | Both must be finite and 0 or more. |
+- `omega_i` (`T`; rad/time): Two natural frequencies, in radians per unit time. Both must be finite and greater than 0. They must be different.
+- `omega_j` (`T`; rad/time): Two natural frequencies, in radians per unit time. Both must be finite and greater than 0. They must be different.
+- `zeta_i` (`T`; none): The wanted damping ratios at those frequencies, no unit. Both must be finite and 0 or more.
+- `zeta_j` (`T`; none): The wanted damping ratios at those frequencies, no unit. Both must be finite and 0 or more.
 
 - **Result:** `[T; 2]` = `[a0, a1]`: the mass part (1/time) and the stiffness part (time). Both can be negative.
 - **Errors:**
@@ -774,16 +818,18 @@ Ok::<(), Error<f64>>(())
 - **Call:**
 
 ```text
-pub fn rayleigh_ratio<T: Float>(a0: T, a1: T, omega: T) -> Result<T, Error<T>>
+pub fn rayleigh_ratio<T: Float>(
+    a0: T,
+    a1: T,
+    omega: T,
+) -> Result<T, Error<T>>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `a0` | `T` | 1/time | the part of the mass, in 1/time | It must be finite. |
-| `a1` | `T` | time | the part of the stiffness, in time | It must be finite. |
-| `omega` | `T` | rad/time | the frequency, in radians per unit time | It must be finite and greater than 0. |
+- `a0` (`T`; 1/time): The part of the mass, in 1/time. It must be finite.
+- `a1` (`T`; time): The part of the stiffness, in time. It must be finite.
+- `omega` (`T`; rad/time): The frequency, in radians per unit time. It must be finite and greater than 0.
 
 - **Result:** `T`; the damping ratio, no unit.
 - **Errors:**
@@ -809,16 +855,18 @@ Ok::<(), Error<f64>>(())
 - **Call:**
 
 ```text
-pub fn zeta_from_decay<T: Float>(u_first: T, u_last: T, cycles: u32) -> Result<T, Error<T>>
+pub fn zeta_from_decay<T: Float>(
+    u_first: T,
+    u_last: T,
+    cycles: u32,
+) -> Result<T, Error<T>>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `u_first` | `T` | any (same as `u_last`) | a peak at the start, in any unit | It must be finite and greater than 0. |
-| `u_last` | `T` | same as `u_first` | a later peak, in the same unit | It must be greater than 0 and not larger than `u_first`. |
-| `cycles` | `u32` | count | the number of full cycles between the two peaks, as a whole number of 1 or more | see the Errors line |
+- `u_first` (`T`; any (same as `u_last`)): A peak at the start, in any unit. It must be finite and greater than 0.
+- `u_last` (`T`; same as `u_first`): A later peak, in the same unit. It must be greater than 0 and not larger than `u_first`.
+- `cycles` (`u32`; count): The number of full cycles between the two peaks, as a whole number of 1 or more. See the Errors line.
 
 - **Result:** `T`; the damping ratio, no unit.
 - **Errors:**
@@ -844,15 +892,16 @@ Ok::<(), Error<f64>>(())
 - **Call:**
 
 ```text
-pub fn zeta_from_half_power<T: Float>(f1: T, f2: T) -> Result<T, Error<T>>
+pub fn zeta_from_half_power<T: Float>(
+    f1: T,
+    f2: T,
+) -> Result<T, Error<T>>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `f1` | `T` | frequency (Hz or rad/time) | the lower frequency, where the shaking is the peak divided by the square root of 2 | It must be finite and greater than 0. |
-| `f2` | `T` | same as `f1` | the upper frequency, in the same unit as `f1` (hertz or radians per second) | It must be finite and greater than `f1`. |
+- `f1` (`T`; frequency (Hz or rad/time)): The lower frequency, where the shaking is the peak divided by the square root of 2. It must be finite and greater than 0.
+- `f2` (`T`; same as `f1`): The upper frequency, in the same unit as `f1` (hertz or radians per second). It must be finite and greater than `f1`.
 
 - **Result:** `T`; the damping ratio, no unit.
 - **Errors:**
@@ -883,9 +932,7 @@ pub const fn modes_work_len(n: usize) -> usize
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `usize` | count | the number of masses (the order of the matrices) | It must be 1 or more, and the result must fit in a `usize`. |
+- `n` (`usize`; count): The number of masses (the order of the matrices). It must be 1 or more, and the result must fit in a `usize`.
 
 - **Result:** `usize`; the number of scalars that `work` needs: 3 times `n` times `n`.
 - **Errors:**
@@ -911,19 +958,24 @@ Ok::<(), Error<f64>>(())
 - **Call:**
 
 ```text
-pub fn modes<T: Float>(k: &[T], m: &[T], n: usize, omega2: &mut [T], phi: &mut [T], work: &mut [T]) -> Result<(), Error<T>>
+pub fn modes<T: Float>(
+    k: &[T],
+    m: &[T],
+    n: usize,
+    omega2: &mut [T],
+    phi: &mut [T],
+    work: &mut [T],
+) -> Result<(), Error<T>>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `k` | `&[T]` | force/length | the stiffness matrix, `n` by `n`, row by row, force per length | It must be symmetric and finite. |
-| `m` | `&[T]` | mass | the mass matrix, `n` by `n`, row by row, in mass units | It must be symmetric, finite and positive definite (a real physical mass matrix is). |
-| `n` | `usize` | count | the number of masses | It must be 1 or more. |
-| `omega2` | `&mut [T]` | rad²/time² | a list of `n` places for the squares of the natural frequencies, in (radians per unit time) squared | see the Errors line |
-| `phi` | `&mut [T]` | 1/sqrt(mass) | a list of `n` times `n` places for the mode shapes. Entry `j` times `n` plus `i` is the part `i` of mode `j` | see the Errors line |
-| `work` | `&mut [T]` | - | a list with at least `modes_work_len(n)` places | see the Errors line |
+- `k` (`&[T]`; force/length): The stiffness matrix, `n` by `n`, row by row, force per length. It must be symmetric and finite.
+- `m` (`&[T]`; mass): The mass matrix, `n` by `n`, row by row, in mass units. It must be symmetric, finite and positive definite (a real physical mass matrix is).
+- `n` (`usize`; count): The number of masses. It must be 1 or more.
+- `omega2` (`&mut [T]`; rad²/time²): A list of `n` places for the squares of the natural frequencies, in (radians per unit time) squared. See the Errors line.
+- `phi` (`&mut [T]`; 1/sqrt(mass)): A list of `n` times `n` places for the mode shapes. Entry `j` times `n` plus `i` is the part `i` of mode `j`. See the Errors line.
+- `work` (`&mut [T]`): A list with at least `modes_work_len(n)` places. See the Errors line.
 
 - **Result:** `()`. The function fills `omega2` (squares of the natural frequencies, rad² per time², smallest first) and `phi` (mass-normalized mode shapes, 1/sqrt(mass); entry `j * n + i` is part `i` of mode `j`).
 - **Errors:**
@@ -958,17 +1010,20 @@ Ok::<(), Error<f64>>(())
 - **Call:**
 
 ```text
-pub fn participation<T: Float>(m: &[T], n: usize, phi: &[T], iota: &[T]) -> Result<[T; 2], Error<T>>
+pub fn participation<T: Float>(
+    m: &[T],
+    n: usize,
+    phi: &[T],
+    iota: &[T],
+) -> Result<[T; 2], Error<T>>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `m` | `&[T]` | mass | the mass matrix, `n` by `n`, in mass units. All entries must be finite | see the Errors line |
-| `n` | `usize` | count | the number of masses | It must be 1 or more. |
-| `phi` | `&[T]` (`&mut [T]` in `modes`) | mode-shape unit | one mode shape of `n` finite values | see the Errors line |
-| `iota` | `&[T]` | none | the influence vector of `n` finite values (1 for each mass that moves with the ground) | see the Errors line |
+- `m` (`&[T]`; mass): The mass matrix, `n` by `n`, in mass units. All entries must be finite. See the Errors line.
+- `n` (`usize`; count): The number of masses. It must be 1 or more.
+- `phi` (`&[T]` (`&mut [T]` in `modes`); mode-shape unit): One mode shape of `n` finite values. See the Errors line.
+- `iota` (`&[T]`; none): The influence vector of `n` finite values (1 for each mass that moves with the ground). See the Errors line.
 
 - **Result:** `[T; 2]` = `[gamma, m_eff]`: the participation factor (1/mode-shape unit; kg^1/2 for mass-normalized modes) and the effective modal mass (mass units).
 - **Errors:**
@@ -1002,9 +1057,7 @@ pub fn srss<T: Float>(r: &[T]) -> Result<T, Error<T>>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `r` | `&[T]` | one response unit | the peak value of each mode, all in one unit | The list must not be empty. Every value must be finite. A value can be negative. |
+- `r` (`&[T]`; one response unit): The peak value of each mode, all in one unit. The list must not be empty. Every value must be finite. A value can be negative.
 
 - **Result:** `T`; the combined value, in the unit of `r`. It is 0 or more.
 - **Errors:**
@@ -1030,15 +1083,16 @@ Ok::<(), Error<f64>>(())
 - **Call:**
 
 ```text
-pub fn cqc_correlation<T: Float>(beta: T, zeta: T) -> Result<T, Error<T>>
+pub fn cqc_correlation<T: Float>(
+    beta: T,
+    zeta: T,
+) -> Result<T, Error<T>>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `beta` | `T` | none | the frequency of one mode divided by the frequency of the other, no unit | It must be finite and greater than 0. |
-| `zeta` | `T` | none | the damping ratio of both modes, no unit | It must be finite and greater than 0. |
+- `beta` (`T`; none): The frequency of one mode divided by the frequency of the other, no unit. It must be finite and greater than 0.
+- `zeta` (`T`; none): The damping ratio of both modes, no unit. It must be finite and greater than 0.
 
 - **Result:** `T`; the correlation, no unit, between 0 and 1. It is 1 when `beta` is 1.
 - **Errors:**
@@ -1064,16 +1118,18 @@ Ok::<(), Error<f64>>(())
 - **Call:**
 
 ```text
-pub fn cqc<T: Float>(r: &[T], omega: &[T], zeta: T) -> Result<T, Error<T>>
+pub fn cqc<T: Float>(
+    r: &[T],
+    omega: &[T],
+    zeta: T,
+) -> Result<T, Error<T>>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `r` | `&[T]` | one response unit | the peak value of each mode, all in one unit | The list must not be empty. Every value must be finite. |
-| `omega` | `&[T]` | rad/time | the natural frequency of each mode, in the same order as `r` | It has the same length as `r`. Each value must be finite and greater than 0. Give `omega`, not `omega` squared. |
-| `zeta` | `T` | none | one damping ratio for all modes, no unit | It must be finite and greater than 0. |
+- `r` (`&[T]`; one response unit): The peak value of each mode, all in one unit. The list must not be empty. Every value must be finite.
+- `omega` (`&[T]`; rad/time): The natural frequency of each mode, in the same order as `r`. It has the same length as `r`. Each value must be finite and greater than 0. Give `omega`, not `omega` squared.
+- `zeta` (`T`; none): One damping ratio for all modes, no unit. It must be finite and greater than 0.
 
 - **Result:** `T`; the combined value, in the unit of `r`. It is 0 or more.
 - **Errors:**

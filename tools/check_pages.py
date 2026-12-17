@@ -18,7 +18,8 @@ def _uc(n: str) -> tuple[str, str]:
 _LANGS = [
     ("Rust", B + "README.md"), ("Go", B + "go/README.md"), ("Python", B + "python/README.md"),
     ("JavaScript and TypeScript", B + "wasm/js/README.md"), ("C", B + "docs/c-api.md"),
-    _uc("R"), ("Perl", B + "docs/perl.md"), *[_uc(n) for n in list(_UCL)[1:]],
+    ("R", B + "r/README.md"), ("Perl", B + "docs/perl.md"), _uc("Java"), ("Ada", B + "docs/ada.md"),
+    *[_uc(n) for n in list(_UCL)[3:]],
 ]
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in _LANGS)
 FOOTER = (
@@ -31,14 +32,14 @@ FOOTER = (
 MARKER = "<!-- user-page -->"
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap"]
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
+PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md"]
 PLAIN, NAMES = "**In plain words:**", ("one_fn", "two_fn")
 NO_RELEASE = ("functions.md", "under-construction.md")
 
 
 def norm(name: str) -> str:
-    """Compare names without case and without underscores."""
-    return name.replace("_", "").lower()
+    """Compare names without case, underscores or the C export prefix."""
+    return name.removeprefix("rm_dynamics_").replace("_", "").lower()
 
 
 def same(a: str, b: str) -> bool:
@@ -104,7 +105,16 @@ def check_functions_md(root: Path, funcs: list[str]) -> tuple[dict[str, str], li
 def check_frame(rel: str, text: str) -> tuple[str, list[str]]:
     """Check the Languages line, footer, release notes and banned text."""
     name, errors = Path(rel).name, []
-    if LANGUAGES not in text:
+    languages = LANGUAGES
+    if rel in ("docs/matlab.md", "docs/pages/under-construction.md"):
+        languages = languages.replace(
+            f"[MATLAB and Octave (under construction)]({UC}matlab)",
+            f"[MATLAB and Octave]({B}docs/matlab.md)",
+        )
+    if rel in ("docs/excel.md", "docs/pages/under-construction.md"):
+        languages = languages.replace(
+            f"[Excel (under construction)]({UC}excel)", f"[Excel]({B}docs/excel.md)")
+    if languages not in text:
         errors.append(f"{rel}: the Languages line is missing or changed")
     if FOOTER not in text:
         errors.append(f"{rel}: the footer text is missing or changed")
@@ -159,6 +169,9 @@ def self_test() -> int:
     other = page.replace("### two_fn", "### other")
     cases = {
         "good": (funcs_md, page + tail, None),
+        "C export names": (
+            funcs_md, page.replace("OneFn", "rm_dynamics_one_fn").replace(
+                "### two_fn", "### rm_dynamics_two_fn") + tail, None),
         "missing function section": (funcs_md, other + tail, "two_fn"),
         "not in this language": (funcs_md, other + "Not in this language: TwoFn\n" + tail, None),
         "changed plain words": (funcs_md, (page + tail).replace("Says two_fn.", "X."), "differs"),

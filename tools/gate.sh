@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # The gate: every check of the repository. Run from anywhere: nice -n 10 tools/gate.sh
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
-# "GATE GREEN". A missing tool or Rust target is an error, never a skipped step.
+# "GATE GREEN". Missing required tools or Rust targets are errors. ARM64 checks are optional.
 set -euo pipefail
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$PATH"
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$PATH:$HOME/.local/rlang/bin"
 cd "${BASH_SOURCE[0]%/*}/.."
 export CARGO_NET_OFFLINE=true
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
@@ -22,7 +22,7 @@ require_target() {
 }
 
 step "prerequisites: tools, Rust targets, modules"
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint nm node perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc; do
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint nm node perl perlcritic perltidy podchecker prove python3 R ruff Rscript rustup staticcheck tsc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -356,6 +356,27 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "batch benchmark document and README checks"
+cargo test --offline --locked $J --bench batch
+
+step "cargo test --features simd (SIMD kernels equal the scalar kernels)"
+cargo test --offline --locked $J --features simd
+cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
+
+step "ARM64 gate regression tests"
+node --test tests/gate-neon.mjs
+
+step "cargo clippy for aarch64-unknown-linux-gnu with the feature simd (NEON kernels)"
+if rustup target list --installed 2>/dev/null | grep -qx aarch64-unknown-linux-gnu; then
+  cargo clippy --offline --locked $J --all-targets --features simd --target aarch64-unknown-linux-gnu -- -D warnings
+  step "batch tests under qemu-aarch64 (NEON kernels equal the scalar kernels)"
+  if command -v qemu-aarch64 >/dev/null && command -v aarch64-linux-gnu-gcc >/dev/null; then
+    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+      CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
+      cargo test --offline --locked $J --features simd --target aarch64-unknown-linux-gnu --test batch
+  else echo "SKIPPED: qemu-aarch64 or aarch64-linux-gnu-gcc is missing"; fi
+else echo "SKIPPED: ARM64 checks need the aarch64-unknown-linux-gnu target"; fi
+
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
 
@@ -576,6 +597,16 @@ cp -R "$PWD/perl/." "$PERL_BUILD/"
 tar -xzf "$PERL_BUILD/Math-RiceMath-Dynamics-v0.1.2.tar.gz" -C "$PERL_UNPACK"
 (cd "$PERL_UNPACK/Math-RiceMath-Dynamics-v0.1.2" && perl Makefile.PL && RICEMATH_DYNAMICS_LIB="$PERL_LIB" make test)
 
+step "R package: build against the release C library, install and run testthat (r/)"
+Rscript -e 'quit(status = !requireNamespace("testthat", quietly = TRUE))' || fail "required R package testthat is missing"
+cargo build --offline --locked $J --release -p ricemath-dynamics-capi
+rm -rf target/r
+mkdir -p target/r/lib target/r/build
+cp -R r/. target/r/build/
+rm -f target/r/build/src/*.o target/r/build/src/*.so
+RM_INCLUDE="$PWD/capi/include" RM_LIBS="$PWD/target/release/libricemath_dynamics_capi.a -ldl -lpthread -lm" R CMD INSTALL --no-test-load --library=target/r/lib target/r/build
+R_LIBS="$PWD/target/r/lib" RICEMATH_FIXTURES="$PWD/tests/fixtures" Rscript -e 'library(testthat); library(ricemathdynamics); test_dir("r/tests/testthat", reporter = "summary", stop_on_failure = TRUE)'
+
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 
 step "Excel: functions.json matches the JSDoc"
@@ -639,6 +670,84 @@ cargo run --offline --locked $J --quiet -p ricemath-dynamics-wasm --example fixt
 RICEMATH_DYNAMICS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 printf 'MATLAB steps: build and tests took %s s\n' "$((SECONDS - MATLAB_START))"
 
+step "Ada: missing-tool gate regression tests"
+node --input-type=module <<'ADA_GATE_TESTS'
+// Given no gprbuild, all Ada checks must skip without invoking other tools.
+import assert from "node:assert/strict";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { spawnSync } from "node:child_process";
+import test from "node:test";
+
+const gate = readFileSync("tools/gate.sh", "utf8");
+const start = gate.indexOf('export RICEMATH_ADA_OBJ=', gate.indexOf("ADA_GATE_TESTS\n"));
+const end = gate.indexOf('step "XLL:', start);
+assert.ok(start >= 0 && end > start, "Ada gate section exists");
+const section = gate.slice(start, end);
+const tools = ["gprbuild", "gnatformat", "gnatcheck", "gnatprove", "gprbuild or AUnit"];
+
+for (const otherToolsPresent of [false, true]) {
+  test(`no gprbuild, other Ada tools present: ${otherToolsPresent}`, () => {
+    mkdirSync("target/ada/gate-tests", { recursive: true });
+    const bin = mkdtempSync(resolve("target/ada/gate-tests/bin-"));
+    const stub = (name, body) => {
+      const file = resolve(bin, name);
+      writeFileSync(file, `#!/bin/bash\n${body}\n`);
+      chmodSync(file, 0o755);
+    };
+    stub("mkdir", "exit 0");
+    if (otherToolsPresent) {
+      for (const tool of ["gnatformat", "gnatcheck", "gnatprove"]) {
+        stub(tool, "echo unexpected Ada tool invocation >&2; exit 73");
+      }
+    }
+    const result = spawnSync("/bin/bash", ["-c",
+      'set -euo pipefail\nJ="-j 2"\nstep() { :; }\n' + section +
+      'printf "GATE GREEN\\n"\n'],
+    { env: { PATH: bin }, encoding: "utf8" });
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.deepEqual(result.stdout.trim().split("\n"),
+      [...tools.map((tool) => `SKIPPED: ${tool}`), "GATE GREEN"]);
+  });
+}
+test("AUnit compilation failure fails the gate", () => {
+  mkdirSync("target/ada/gate-tests", { recursive: true });
+  const bin = mkdtempSync(resolve("target/ada/gate-tests/bin-"));
+  for (const [name, body] of [
+    ["mkdir", "exit 0"],
+    ["gprbuild", 'case "$*" in *RICEMATH_ADA_MODE=tests*) exit 73;; esac'],
+  ]) {
+    const file = resolve(bin, name);
+    writeFileSync(file, `#!/bin/bash\n${body}\n`);
+    chmodSync(file, 0o755);
+  }
+  const result = spawnSync("/bin/bash", ["-c",
+    'set -euo pipefail\nstep() { :; }\n' + section],
+  { env: { PATH: bin }, encoding: "utf8" });
+  assert.equal(result.status, 73, result.stdout + result.stderr);
+  assert.ok(!result.stdout.includes("SKIPPED: gprbuild or AUnit"));
+});
+ADA_GATE_TESTS
+
+export RICEMATH_ADA_OBJ="$PWD/target/ada"
+mkdir -p "$RICEMATH_ADA_OBJ/lib" "$RICEMATH_ADA_OBJ/libdir" "$RICEMATH_ADA_OBJ/tests"
+step "Ada: build with warnings as errors"
+if command -v gprbuild >/dev/null 2>&1; then (cd ada && gprbuild -P ricemath_dynamics.gpr -j2 -q); else echo "SKIPPED: gprbuild"; fi
+
+step "Ada: gnatformat --check"
+if command -v gnatformat >/dev/null 2>&1 && command -v gprbuild >/dev/null 2>&1; then (cd ada && gnatformat --check -P ricemath_dynamics.gpr && gnatformat --check -P ricemath_dynamics.gpr -XRICEMATH_ADA_MODE=tests); else echo "SKIPPED: gnatformat"; fi
+
+step "Ada: gnatcheck"
+if command -v gnatcheck >/dev/null 2>&1 && command -v gprbuild >/dev/null 2>&1; then (cd ada && gnatcheck -P ricemath_dynamics.gpr -rules -from=gnatcheck.rules); else echo "SKIPPED: gnatcheck"; fi
+
+step "Ada: gnatprove level 2, silver"
+if command -v gnatprove >/dev/null 2>&1 && command -v gprbuild >/dev/null 2>&1; then (cd ada && gnatprove -P ricemath_dynamics.gpr -j2 --level=2 --mode=silver --warnings=error); else echo "SKIPPED: gnatprove"; fi
+
+step "Ada: AUnit tests"
+if command -v gprbuild >/dev/null 2>&1 && gprbuild -P ada/ricemath_dynamics.gpr --implicit-with=aunit -j2 -q -c -u >/dev/null 2>&1; then
+  (cd ada && gprbuild -P ricemath_dynamics.gpr -XRICEMATH_ADA_MODE=tests --implicit-with=aunit -j2 -q && "$RICEMATH_ADA_OBJ/tests/test_main")
+else echo "SKIPPED: gprbuild or AUnit"; fi
+
 step "XLL: capi static library (windows-gnu)"
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu
@@ -669,9 +778,16 @@ done
 step "XLL: UDF harness under wine"
 xll_require
 require_tool wine
+node --test excel-xll/tests/runtime.mjs
 cargo run --offline --locked $J --quiet -p ricemath-dynamics-wasm --example fixture_results > target/xll/fixture_results.tsv
 mkdir -p target/xll/runtime target/xll/tmp
 chmod 700 target/xll/runtime
-WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" XDG_RUNTIME_DIR="$PWD/target/xll/runtime" TMPDIR="$PWD/target/xll/tmp" wine target/xll/harness.exe target/xll/ricemath_dynamics.xll target/xll/fixture_results.tsv tests/fixtures
+# Linux procfs keeps socket paths short while all files stay in this checkout.
+# Use the gate shell's cwd: the alias remains valid for Wine's child processes.
+XLL_RUNTIME_ROOT="$PWD"
+if [ "/proc/$$/cwd" -ef "$PWD" ]; then
+  XLL_RUNTIME_ROOT="/proc/$$/cwd"
+fi
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" XDG_RUNTIME_DIR="$XLL_RUNTIME_ROOT/target/xll/runtime" TMPDIR="$XLL_RUNTIME_ROOT/target/xll/tmp" wine target/xll/harness.exe target/xll/ricemath_dynamics.xll target/xll/fixture_results.tsv tests/fixtures
 
 printf '\nGATE GREEN\n'

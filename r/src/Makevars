@@ -1,0 +1,5 @@
+# RM_INCLUDE: folder of ricemath_dynamics.h. RM_LIBS: the library to link.
+RM_INCLUDE ?= ../../capi/include
+RM_LIBS ?= -lricemath_dynamics_capi
+PKG_CPPFLAGS = -I"$(RM_INCLUDE)"
+PKG_LIBS = $(RM_LIBS)

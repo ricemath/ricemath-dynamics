@@ -1,23 +1,13 @@
 # ricemath-dynamics: languages under construction
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-dynamics/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-dynamics/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-dynamics/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-dynamics/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-dynamics/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-dynamics/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-dynamics/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-dynamics/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-dynamics/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#vb)
 
 This page lists the languages that this repository does not have yet. Each section says what the package will do and which page to use now.
-
-<a id="r"></a>
-## R
-
-Under construction. The R package will give you the same functions as the Rust library, with the same names in the style of R. Until then, use the Python or C page: see the Languages line at the top of this page.
 
 <a id="java"></a>
 ## Java
 
 Under construction. The Java package will give you the same functions as the Rust library, with the same names in the style of Java. Until then, use the C (call it through the Java foreign function interface) or Python page: see the Languages line at the top of this page.
-
-<a id="ada"></a>
-## Ada
-
-Under construction. The Ada package will give you the same functions as the Rust library, with the same names in the style of Ada. Until then, use the C (Ada can import C functions) page: see the Languages line at the top of this page.
 
 <a id="kotlin"></a>
 ## Kotlin
@@ -32,7 +22,7 @@ Under construction. The Fortran package will give you the same functions as the 
 <a id="matlab"></a>
 ## MATLAB and Octave
 
-Under construction. The MATLAB and Octave package will give you the same functions as the Rust library, with the same names in the style of MATLAB and Octave. Until then, use the Python page: see the Languages line at the top of this page.
+The MATLAB and Octave package is available from source. See the [MATLAB and Octave page](../matlab.md) for installation and function examples.
 
 <a id="csharp"></a>
 ## C# and .NET
@@ -42,7 +32,7 @@ Under construction. The C# and .NET package will give you the same functions as 
 <a id="excel"></a>
 ## Excel
 
-Under construction. The Excel package will give you the same functions as the Rust library, with the same names in the style of Excel. Until then, use the Python page: see the Languages line at the top of this page.
+Excel is no longer under construction. The Office.js add-in gives you the same functions as the Rust library, as worksheet functions in the namespace `DYNAMICS`. Use the [Excel page](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/excel.md).
 
 <a id="php"></a>
 ## PHP

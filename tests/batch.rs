@@ -150,5 +150,159 @@ fn length_errors_write_nothing() {
 
 #[test]
 fn kernel_name() {
-    assert_eq!(batch_kernel(), "scalar");
+    let want = if cfg!(feature = "simd") && has_simd() {
+        simd_name()
+    } else {
+        "scalar"
+    };
+    let _g = KERNEL
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    assert_eq!(batch_kernel(), want);
+}
+
+static KERNEL: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+fn simd_name() -> &'static str {
+    if cfg!(target_arch = "aarch64") {
+        "neon"
+    } else {
+        "avx2"
+    }
+}
+
+fn has_simd() -> bool {
+    #[cfg(target_arch = "aarch64")]
+    {
+        true
+    }
+    #[cfg(target_arch = "x86_64")]
+    {
+        std::is_x86_feature_detected!("avx2")
+    }
+    #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
+    {
+        false
+    }
+}
+
+/// Both kernels give the same bits for the same lanes, in every lane count and for bad lanes.
+#[cfg(all(feature = "simd", any(target_arch = "x86_64", target_arch = "aarch64")))]
+mod both {
+    use super::*;
+    use core::sync::atomic::Ordering;
+    use ricemath_dynamics::batch::FORCE_SCALAR_KERNEL;
+
+    fn force_scalar_kernel(on: bool) {
+        FORCE_SCALAR_KERNEL.store(on, Ordering::Relaxed);
+    }
+
+    fn run<T: Float>() -> Vec<u64> {
+        let mut bits = Vec::new();
+        for n in [0_usize, 1, 2, 3, 4, 5, 7, 8, 9, 63, 64, 65, 200] {
+            for special in [
+                T::NAN,
+                T::INFINITY,
+                T::from_f64(1.0),
+                T::from_f64(-1.0),
+                T::ZERO,
+            ] {
+                let (a0, a1, w) = lanes::<T>(n, n / 2, special);
+                let mut o = vec![T::ONE; n];
+                let _ = rayleigh_ratio_batch(&a0, &a1, &w, &mut o);
+                bits.extend(o.iter().map(|v| v.to_f64().to_bits()));
+                let _ = cqc_correlation_batch(&a0, &a1, &mut o);
+                bits.extend(o.iter().map(|v| v.to_f64().to_bits()));
+                let big = vec![T::from_f64(1e300); n];
+                let _ = cqc_correlation_batch(&big, &a1, &mut o);
+                bits.extend(o.iter().map(|v| v.to_f64().to_bits()));
+            }
+        }
+        bits
+    }
+
+    #[test]
+    fn edge_values_match_scalar() {
+        // Given extreme lanes, when either SIMD kernel runs, then each lane has scalar bits.
+        let _g = KERNEL
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        check_edges::<f64>();
+        check_edges::<f32>();
+    }
+
+    fn check_edges<T: Float>() {
+        let values = [
+            0.0,
+            -0.0,
+            1e-320,
+            1e-40,
+            1e-20,
+            0.999_999_999_999_999_9,
+            1.0,
+            1.000_000_000_000_000_2,
+            1e20,
+            1e38,
+            1e300,
+        ]
+        .map(T::from_f64);
+        for &x in &values {
+            for &y in &values {
+                let (a, b, w) = ([x; 9], [y; 9], [T::ONE; 9]);
+                let mut out = [T::ZERO; 9];
+                let ratio = rayleigh_ratio_batch(&a, &b, &w, &mut out);
+                check_edge_result(&out, &ratio, rayleigh_ratio(x, y, T::ONE));
+                let cqc = cqc_correlation_batch(&a, &b, &mut out);
+                check_edge_result(&out, &cqc, cqc_correlation(x, y));
+            }
+        }
+    }
+
+    fn check_edge_result<T: Float>(
+        out: &[T],
+        batch: &Result<(), BatchError<T>>,
+        scalar: Result<T, Error<T>>,
+    ) {
+        match scalar {
+            Ok(value) => {
+                assert!(batch.is_ok());
+                for lane in out {
+                    assert_eq!(lane.to_f64().to_bits(), value.to_f64().to_bits());
+                }
+            }
+            Err(error) => {
+                assert_eq!(*batch, Err(BatchError::Lane { index: 0, error }));
+                assert!(out.iter().all(|v| v.is_nan()));
+            }
+        }
+    }
+
+    #[test]
+    fn simd_has_the_bits_of_scalar() {
+        if !has_simd() {
+            return;
+        }
+        let _g = KERNEL
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        force_scalar_kernel(true);
+        assert_eq!(batch_kernel(), "scalar");
+        let (s64, s32) = (run::<f64>(), run::<f32>());
+        force_scalar_kernel(false);
+        assert_eq!(batch_kernel(), simd_name());
+        assert_eq!(s64, run::<f64>());
+        assert_eq!(s32, run::<f32>());
+    }
+
+    #[test]
+    fn forced_scalar_passes_the_cases() {
+        let _g = KERNEL
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        force_scalar_kernel(true);
+        check_counts::<f64>();
+        check_counts::<f32>();
+        fixture_rows_match_scalar();
+        force_scalar_kernel(false);
+    }
 }

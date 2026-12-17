@@ -1,8 +1,8 @@
 //! Batch functions: slices in, slices out, for the functions that a user calls for many inputs.
 //!
 //! The scalar function is the definition. Lane `i` of a batch result has the same bits as the
-//! scalar function for element `i`, or its error. The kernels are scalar in this build:
-//! [`batch_kernel`] returns `"scalar"`. The functions allocate nothing.
+//! scalar function for element `i`, or its error. The kernels are scalar, AVX2 or NEON
+//! with the feature `simd`; [`batch_kernel`] returns the name. The functions allocate nothing.
 //!
 //! Chosen: [`rayleigh_ratio_batch`] and [`cqc_correlation_batch`]. Their work is a fixed
 //! sequence of add, multiply, divide and square root. Left out: the spectrum and time-step
@@ -14,16 +14,17 @@ mod kernel;
 
 use crate::error::Error;
 use crate::float::Float;
-use kernel::{LANES, NAME, cqc_correlation_chunk, rayleigh_ratio_chunk};
+use kernel::{LANES, cqc_correlation_chunk, rayleigh_ratio_chunk};
 
-/// The name of the kernel in use: `"scalar"` in this build.
+/// The name of the kernel in use: `"neon"` on ARM64 or `"avx2"` on a processor with AVX2
+/// with the feature `simd`, else `"scalar"`.
 ///
 /// # Usage
 /// Call it to log which kernel the batch functions run.
 ///
 /// # Examples
 /// ```
-/// assert_eq!(ricemath_dynamics::batch::batch_kernel(), "scalar");
+/// assert!(["scalar", "avx2", "neon"].contains(&ricemath_dynamics::batch::batch_kernel()));
 /// ```
 ///
 /// # See also
@@ -33,8 +34,15 @@ use kernel::{LANES, NAME, cqc_correlation_chunk, rayleigh_ratio_chunk};
 /// Units: none. Range: no input; the result is a fixed name.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
-    NAME
+    kernel::name()
 }
+
+/// Test hook: while it holds `true`, the batch functions use the scalar kernel.
+///
+/// Set it in a test to compare the scalar kernel with the AVX2 kernel. It is global.
+#[cfg(all(feature = "simd", any(target_arch = "x86_64", target_arch = "aarch64")))]
+pub static FORCE_SCALAR_KERNEL: core::sync::atomic::AtomicBool =
+    core::sync::atomic::AtomicBool::new(false);
 
 /// Why a batch function gave a full or partial result.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
