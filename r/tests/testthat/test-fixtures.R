@@ -39,9 +39,10 @@ load_fixtures <- function() {
 run_case <- function(fn, a, rec) {
   n <- function(i) as.integer(a[i])
   rn <- function(i) if (is.na(a[i]) || a[i] < 0 || a[i] > length(rec)) rec else rec[seq_len(a[i])]
+  quad <- function(s) c(unclass(s), sdof_period(s), sdof_damped_omega(s))
   switch(fn,
-    "sdof mks" = unclass(sdof_from_mass_stiffness(a[1], a[2], a[3])),
-    "sdof period" = unclass(sdof_from_period(a[1], a[2])),
+    "sdof mks" = quad(sdof_from_mass_stiffness(a[1], a[2], a[3])),
+    "sdof period" = quad(sdof_from_period(a[1], a[2])),
     free_response = free_response(sdof_new(a[1], a[2]), a[3], a[4], a[5]),
     step_response = step_response(sdof_new(a[1], a[2]), a[3]),
     rectangular_pulse_response = rectangular_pulse_response(sdof_new(a[1], a[2]), a[3], a[4]),
