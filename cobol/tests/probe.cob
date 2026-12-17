@@ -1,0 +1,25 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PROBE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY RMDETAIL.
+       COPY RMSDOF.
+       01 ST PIC S9(9) COMP-5.
+       01 W  USAGE COMP-2 VALUE 6.283185307179586.
+       01 Z  USAGE COMP-2 VALUE 0.05.
+       01 PER USAGE COMP-2.
+       01 FW.
+          05 F  USAGE COMP-1 VALUE 2.5.
+          05 FPAD PIC X(4) VALUE LOW-VALUE.
+       01 FDW REDEFINES FW USAGE COMP-2.
+       PROCEDURE DIVISION.
+           CALL "rm_dynamics_sdof_new" USING BY VALUE W Z
+               BY REFERENCE RM-SDOF RM-DETAIL RETURNING ST
+           DISPLAY ST " " RM-SDOF-OMEGA " " RM-SDOF-ZETA
+           CALL "rm_dynamics_sdof_period" USING BY REFERENCE RM-SDOF
+               PER RM-DETAIL RETURNING ST
+           DISPLAY ST " " PER
+           CALL "rm_dynamics_sdof_new_f32" USING BY VALUE FDW FDW
+               BY REFERENCE RM-SDOF-F32 RM-DETAIL RETURNING ST
+           DISPLAY ST " " RM-SDOF32-OMEGA
+           STOP RUN.
