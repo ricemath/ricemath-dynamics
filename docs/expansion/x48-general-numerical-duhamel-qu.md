@@ -40,4 +40,6 @@ C ABI (`capi/`) and wasm/JavaScript/TypeScript (`wasm/`): nothing is built for t
 
 Python part (python/): nothing is built for this part, so no ctypes or pyo3 binding is added.
 
+Python part (python/): nothing is built for this part, so no ctypes or pyo3 binding is added.
+
 MATLAB/Octave (`matlab/`), Office.js (`excel/`) and XLL (`excel-xll/`): nothing is built for this part, so no binding is added.
