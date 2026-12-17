@@ -8,3 +8,4 @@
 - 2026-12-17T18:22:24Z launcher: no commit for 60 s; 331 s elapsed. Files changed so far: docs/expansion/x48-general-numerical-duhamel-qu.md, docs/worker-notes/demand-c4ccea453f0c4e6fbe2a71d161649b7e.md.
 - 2026-12-17T18:23:25Z launcher: no commit for 60 s; 392 s elapsed. Files changed so far: docs/expansion/x48-general-numerical-duhamel-qu.md, docs/worker-notes/demand-c4ccea453f0c4e6fbe2a71d161649b7e.md.
 - 2026-12-17T18:24:25Z launcher: no commit for 60 s; 452 s elapsed. Files changed so far: docs/expansion/x48-general-numerical-duhamel-qu.md, docs/worker-notes/demand-c4ccea453f0c4e6fbe2a71d161649b7e.md.
+- Gate run directly: GATE GREEN (earlier timeout was the harness wait). Committing notes.
