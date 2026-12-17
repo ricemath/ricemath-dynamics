@@ -13,7 +13,7 @@ const WHEELS = resolve(".github/workflows/wheels.yml");
 const TOOLS = [
   "c++", "cargo", "cc", "clang-tidy", "cppcheck", "g++", "gcc", "go", "gofumpt", "goimports",
   "golangci-lint", "nm", "node", "perl", "perlcritic", "perltidy", "podchecker", "prove",
-  "python3", "ruff", "rustup", "staticcheck", "tsc",
+  "python3", "R", "ruff", "Rscript", "rustup", "staticcheck", "tsc",
 ];
 const TARGETS = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown"];
 const SHA = "0123456789abcdef0123456789abcdef01234567";
@@ -414,7 +414,7 @@ test("gate setup installs every tool that the gate requires", () => {
     gcc: "build-essential", nm: "binutils", "clang-tidy": "clang-tidy", cppcheck: "cppcheck",
     perltidy: "perltidy", perlcritic: "libperl-critic-perl", gofumpt: "gofumpt@v", goimports: "goimports@v",
     staticcheck: "staticcheck@v", "golangci-lint": "golangci-lint@v", ruff: "ruff==", tsc: "typescript@",
-    maturin: "maturin==", prove: "perl", podchecker: "perl",
+    maturin: "maturin==", prove: "perl", podchecker: "perl", R: "r-base", Rscript: "r-base",
     cargo: "", rustup: "", go: "", node: "", perl: "", python3: "",
   };
   for (const tool of tools) {
