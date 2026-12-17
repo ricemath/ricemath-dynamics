@@ -1,2 +1,3 @@
 Task: x48 Duhamel quadrature + non-classical damping. Search src for existing; build missing in Rust; write expansion doc; gate.
 - 2026-12-17T04:02:12Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/expansion/x48-general-numerical-duhamel-qu.md, docs/worker-notes/demand-7bd2dbd82f6940dfa3ad45029962c4fd.md.
+- 2026-12-17T04:03:12Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/expansion/x48-general-numerical-duhamel-qu.md, docs/worker-notes/demand-7bd2dbd82f6940dfa3ad45029962c4fd.md.
