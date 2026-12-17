@@ -11,7 +11,7 @@
        01 FW.
           05 F  USAGE COMP-1 VALUE 2.5.
           05 FPAD PIC X(4) VALUE LOW-VALUE.
-       01 FD REDEFINES FW USAGE COMP-2.
+       01 FDW REDEFINES FW USAGE COMP-2.
        PROCEDURE DIVISION.
            CALL "rm_dynamics_sdof_new" USING BY VALUE W Z
                BY REFERENCE RM-SDOF RM-DETAIL RETURNING ST
@@ -19,7 +19,7 @@
            CALL "rm_dynamics_sdof_period" USING BY REFERENCE RM-SDOF
                PER RM-DETAIL RETURNING ST
            DISPLAY ST " " PER
-           CALL "rm_dynamics_sdof_new_f32" USING BY VALUE FD FD
+           CALL "rm_dynamics_sdof_new_f32" USING BY VALUE FDW FDW
                BY REFERENCE RM-SDOF-F32 RM-DETAIL RETURNING ST
            DISPLAY ST " " RM-SDOF32-OMEGA
            STOP RUN.
