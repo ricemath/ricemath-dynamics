@@ -1,0 +1,19 @@
+name = "ricemath-dynamics"
+version = "0.1.1"
+license = "MIT OR Apache-2.0"
+author = "Kevin J. Rice"
+maintainer = "Kevin J. Rice"
+description = "Fortran binding (iso_c_binding) of the ricemath_dynamics C library."
+
+[build]
+auto-executables = false
+auto-examples = false
+auto-tests = true
+implicit-typing = false
+implicit-external = false
+link = ["ricemath_dynamics_capi"]
+
+[[test]]
+name = "replay"
+source-dir = "test"
+main = "replay.f90"
