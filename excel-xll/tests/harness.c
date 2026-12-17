@@ -12,6 +12,7 @@
 #include <stringapiset.h>
 #include <winnls.h>
 #include "ricemath_dynamics.h"
+#include "harness.h"
 static unsigned registrations[38];
 static int failures;
 static unsigned frees;
@@ -24,9 +25,6 @@ static int text_is(const XLOPER12 *value, const char *text) {
     for (size_t i = 0; i < n; ++i) { if (value->val.str[i + 1] != (XCHAR)(unsigned char)text[i]) { return 0; } }
     return 1;
 }
-static int same_bits(double a, double b);
-#include "docs.c" // NOLINT(bugprone-suspicious-include): gate builds the harness as one translation unit.
-#include "replay.c" // NOLINT(bugprone-suspicious-include): gate builds the harness as one translation unit.
 __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result);
 int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result) {
     static XCHAR filename[] = {3, 'x', 'l', 'l'};
@@ -49,7 +47,7 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *resu
     }
     ++failures; return 1;
 }
-static int same_bits(double a, double b) {
+int same_bits(double a, double b) {
     uint64_t x = 0; uint64_t y = 0;
     memcpy(&x, &a, sizeof x); memcpy(&y, &b, sizeof y); return x == y;
 }

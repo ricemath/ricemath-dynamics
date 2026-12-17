@@ -7,7 +7,7 @@
 //! kernel does the rest. It does no input check. NEON is always present on ARM64.
 #![expect(
     unsafe_code,
-    reason = "NEON loads and stores need unsafe; this is the only module with unsafe code"
+    reason = "NEON loads, stores and target_feature calls have no safe core wrapper"
 )]
 
 use core::arch::aarch64::{

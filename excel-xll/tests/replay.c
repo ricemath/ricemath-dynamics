@@ -1,6 +1,10 @@
 /* Given native f64 rows, when each registered UDF runs, then all result bits agree. */
+#include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <inttypes.h>
+#include "harness.h"
+#include "ricemath_dynamics.h"
 static const char *const required[] = {     "free_response",     "central_difference",     "rayleigh_coefficients",     "rayleigh_ratio",     "zeta_from_decay",     "zeta_from_half_power",     "rayleigh_damping_matrix",     "modal_damping_matrix",     "modal_damping_ratios",     "harmonic_response",     "resonance_peak",     "modes_work_len",     "modes",     "newmark",     "newmark_bilinear",     "newmark_mdof_work_len",     "newmark_mdof",     "piecewise_exact",     "piecewise_peak",     "energy_history",     "input_energy_spectrum",     "participation",     "srss",     "cqc_correlation",     "cqc",     "modal_time_history",     "modal_force_frf",     "modal_ground_frf",     "step_response",     "rectangular_pulse_response",     "ramp_step_response",     "half_sine_pulse_response",     "triangular_pulse_response",     "response_spectrum",     "response_spectrum_total",     "ductility_demand",     "yield_strength_for_ductility",     "constant_ductility_spectrum", };
 static const char *const registered_names[] = {
 #define X(name, id, shape, args, help) #name,
@@ -98,7 +102,7 @@ static XLOPER12 *dispatch_replay(HMODULE module, unsigned f, const double *a, si
     return invoke_3(address,f,a,na,cells);
 }
 #undef CALL
-static size_t decode(const char *text, double *out, size_t capacity) {
+size_t decode(const char *text, double *out, size_t capacity) {
     if (strcmp(text,"-") == 0) { return 0; }
     size_t n = 0;
     while (*text != '\0') {
@@ -120,7 +124,7 @@ static int matches(const XLOPER12 *value, const double *expected, size_t n, int 
 static int registered(unsigned f) {
     for (size_t i = 0; i < sizeof registered_names/sizeof registered_names[0]; ++i) { if (strcmp(required[f],registered_names[i]) == 0) { return 1; } } return 0;
 }
-static int oversized_integer(unsigned f, const double *a, size_t n) {
+int oversized_integer(unsigned f, const double *a, size_t n) {
     return (f == 11 || f == 15) && n == 1 && a[0] > 9007199254740992.0;
 }
 static int replay_line(HMODULE module, char *line, struct Replay *stats, double *a, double *expected, XLOPER12 *cells) {
@@ -145,7 +149,7 @@ static int replay_line(HMODULE module, char *line, struct Replay *stats, double 
     else if (code == 0) { ++stats->successful[f]; }
     return 1;
 }
-static int replay(HMODULE module, const char *path) {
+int replay(HMODULE module, const char *path) {
     FILE *input = fopen(path,"r");
     if (input == NULL) { (void)printf("XLL replay: missing results file\n"); return 1; }
     char *line = malloc(4194304); double *a = calloc(65536,sizeof *a); double *expected = calloc(65536,sizeof *expected); XLOPER12 *cells = calloc(65536,sizeof *cells);

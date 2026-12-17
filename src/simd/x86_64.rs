@@ -6,7 +6,7 @@
 //! returns the number of lanes done; the scalar kernel does the rest. It does no input check.
 #![expect(
     unsafe_code,
-    reason = "AVX2 intrinsics need unsafe; this is the only module with unsafe code"
+    reason = "AVX2 loads, stores and target_feature calls have no safe core wrapper"
 )]
 
 use core::arch::x86_64::{
