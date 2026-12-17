@@ -1,7 +1,12 @@
 /* Given docs/excel-xll.md, when the harness runs, then the example block and the id list equal the XLL. */
-#include "harness.h"
+#include <stddef.h>
 #include <stdio.h>
 #include <string.h>
+#include "xll_abi.h"
+#include <minwindef.h>
+#include <winnt.h>
+#include <libloaderapi.h>
+#include "harness.h"
 #define DOC_PATH "docs/excel-xll.md"
 #define DOC_LINES 4
 #define DOC_WIDTH 96
