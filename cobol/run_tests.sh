@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Build and run the COBOL tests against the release C library. Run from the repository root.
+set -euo pipefail
+LIB="${RICEMATH_LIB_DIR:-target/release}"
+OUT="${RICEMATH_COBOL_OUT:-target/cobol}"
+cobc --version | head -1
+mkdir -p "$OUT"
+for t in replay smoke; do
+  cobc -x -static -free -I cobol/copy -o "$OUT/$t" "cobol/tests/$t.cob" \
+    -L "$LIB" -lricemath_dynamics_capi -lm
+done
+export LD_LIBRARY_PATH="$LIB${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+"$OUT/replay" tests/fixtures/cases.tsv 64
+"$OUT/replay" tests/fixtures/cases_f32.tsv 32
+"$OUT/smoke"
