@@ -1,0 +1,3 @@
+- Plan: the doc lists no built function (quadrature and complex damping left out by owner), so Python support has nothing to bind.
+- Action: add one line to the doc saying so for the Python part, run tools/gate.sh, commit, stop.
+- Added the Python line to the doc; running gate next.

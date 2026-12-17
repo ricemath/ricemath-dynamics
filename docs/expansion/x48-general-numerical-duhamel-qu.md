@@ -35,3 +35,5 @@ reference values were computed, so no test is added. When the overlap decision a
 exist, a new task can build the quadrature and the complex-mode damping, with the test rules of `AGENTS.md`.
 
 C ABI (`capi/`) and wasm/JavaScript/TypeScript (`wasm/`): nothing is built for this part, so no export is added.
+
+Python part (python/): nothing is built for this part, so no ctypes or pyo3 binding is added.
