@@ -1,0 +1,13 @@
+Package: ricemathdynamics
+Type: Package
+Title: Structural Dynamics Functions from the Ricemath Dynamics C Library
+Version: 0.1.1
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"), email = "noreply@ricemath.com")
+Description: Responses of one-mass and many-mass systems to free shaking, steps,
+    pulses, ramps, harmonic loads, load histories and earthquake records. It calls
+    the C library of the ricemath-dynamics project.
+License: MIT + file LICENSE
+Encoding: UTF-8
+SystemRequirements: the ricemath_dynamics C library (libricemath_dynamics_capi)
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3

@@ -1,0 +1,7 @@
+useDynLib(ricemathdynamics, .registration = TRUE, .fixes = "C_")
+export(sdof_new, sdof_from_period, sdof_from_mass_stiffness, sdof_period, sdof_damped_omega)
+export(free_response, step_response, rectangular_pulse_response, ramp_step_response)
+export(harmonic_response, resonance_peak, piecewise_exact, piecewise_peak, newmark, central_difference)
+export(response_spectrum, rayleigh_coefficients, rayleigh_ratio, zeta_from_decay, zeta_from_half_power)
+export(modes_work_len, modes, participation, srss, cqc_correlation, cqc, library_version)
+S3method(print, ricemath_sdof)
