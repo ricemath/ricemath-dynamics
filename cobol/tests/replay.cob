@@ -174,7 +174,7 @@
                    ADD 1 TO N-ROWS
                    IF ST NOT = 0
                        ADD 1 TO N-FAIL
-                       DISPLAY "FAIL " FUNCTION TRIM(G-FUNC) " status "
+                       DISPLAY "FAIL " FUNCTION TRIM(G-FUNC) " args " FUNCTION TRIM(G-ARGS(1:60)) " a1 " ARG(1) " a2 " ARG(2) " status "
                            ST
                    ELSE
                        IF WS-MODE = "32"
@@ -187,7 +187,7 @@
                        IF DIFF > TOL
                            ADD 1 TO N-FAIL
                            DISPLAY "FAIL " FUNCTION TRIM(G-FUNC) " idx "
-                               G-IDX(I) " got " YV " want " G-O(I)
+                               G-IDX(I) " got " YV " want " G-O(I) " tol " TOL " k " G-K(I) " sc " G-SCALE(I)
                        END-IF
                    END-IF
                END-PERFORM
