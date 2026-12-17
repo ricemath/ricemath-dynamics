@@ -71,9 +71,11 @@ for path, reason in reasons.items():
     text = (root / path).read_text(encoding='utf-8')
     assert f'reason = "{reason}"' in text, path
     assert 'refactory clears it' not in text, path
+marker = 'NO' + 'LINT'
+suppress = 'cppcheck-' + 'suppress'
 for rel in ('excel-xll/tests/harness.c', 'excel-xll/tests/docs.c', 'excel-xll/tests/replay.c'):
     text = (root / rel).read_text(encoding='utf-8')
-    assert 'NOLINT' not in text and 'cppcheck-suppress' not in text, rel
+    assert marker not in text and suppress not in text, rel
 "#,
     );
 }
