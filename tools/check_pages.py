@@ -18,7 +18,7 @@ def _uc(n: str) -> tuple[str, str]:
 _LANGS = [
     ("Rust", B + "README.md"), ("Go", B + "go/README.md"), ("Python", B + "python/README.md"),
     ("JavaScript and TypeScript", B + "wasm/js/README.md"), ("C", B + "docs/c-api.md"),
-    _uc("R"), ("Perl", B + "docs/perl.md"), _uc("Java"), ("Ada", B + "docs/ada.md"),
+    ("R", B + "r/README.md"), ("Perl", B + "docs/perl.md"), _uc("Java"), ("Ada", B + "docs/ada.md"),
     *[_uc(n) for n in list(_UCL)[3:]],
 ]
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in _LANGS)
@@ -32,7 +32,7 @@ FOOTER = (
 MARKER = "<!-- user-page -->"
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap"]
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
+PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md"]
 PLAIN, NAMES = "**In plain words:**", ("one_fn", "two_fn")
 NO_RELEASE = ("functions.md", "under-construction.md")
 
