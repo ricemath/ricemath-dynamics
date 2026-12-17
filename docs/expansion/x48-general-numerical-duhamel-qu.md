@@ -39,3 +39,5 @@ Go (`go/`): this file lists nothing built, so this part adds no function.
 C ABI (`capi/`) and wasm/JavaScript/TypeScript (`wasm/`): nothing is built for this part, so no export is added.
 
 Ada (`ada/`) and Perl (`perl/`) bindings: nothing is built for this part, so no Ada port or Perl binding is added.
+
+MATLAB/Octave (`matlab/`), Office.js (`excel/`) and XLL (`excel-xll/`): nothing is built for this part, so no binding is added.
