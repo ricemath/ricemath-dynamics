@@ -34,6 +34,10 @@ the planned 0.1 scope, which this task does not allow. No source text was read f
 reference values were computed, so no test is added. When the overlap decision and a complex-eigensolver plan
 exist, a new task can build the quadrature and the complex-mode damping, with the test rules of `AGENTS.md`.
 
+Go (`go/`): this file lists nothing built, so this part adds no function.
+
 C ABI (`capi/`) and wasm/JavaScript/TypeScript (`wasm/`): nothing is built for this part, so no export is added.
 
 Python part (python/): nothing is built for this part, so no ctypes or pyo3 binding is added.
+
+MATLAB/Octave (`matlab/`), Office.js (`excel/`) and XLL (`excel-xll/`): nothing is built for this part, so no binding is added.

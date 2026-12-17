@@ -13,3 +13,18 @@ __pycache__/
 /wasm/js/LICENSE-APACHE
 /wasm/js/NOTICE
 /wasm/js/*.tgz
+# Build and scratch output; never committed.
+/ada/obj/
+/perl/blib/
+/perl/Makefile
+/perl/MYMETA.*
+/perl/pm_to_blib
+/perl/*.tar.gz
+*.o
+*.ali
+*.lexch
+*.bexch
+*.stderr
+*.stdout
+*.log
+/go/gate.out
