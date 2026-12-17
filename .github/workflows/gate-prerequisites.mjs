@@ -414,7 +414,7 @@ test("gate setup installs every tool that the gate requires", () => {
     gcc: "build-essential", nm: "binutils", "clang-tidy": "clang-tidy", cppcheck: "cppcheck",
     perltidy: "perltidy", perlcritic: "libperl-critic-perl", gofumpt: "gofumpt@v", goimports: "goimports@v",
     staticcheck: "staticcheck@v", "golangci-lint": "golangci-lint@v", ruff: "ruff==", tsc: "typescript@",
-    maturin: "maturin==", prove: "perl", podchecker: "perl",
+    maturin: "maturin==", prove: "perl", podchecker: "perl", R: "r-base", Rscript: "r-base",
     cargo: "", rustup: "", go: "", node: "", perl: "", python3: "",
   };
   for (const tool of tools) {
