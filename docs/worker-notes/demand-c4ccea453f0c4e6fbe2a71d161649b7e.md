@@ -1,0 +1,1 @@
+- Resolved single conflict in x48 doc by keeping both language-part sentences (Ada/Perl and Python). Next: verify no markers, commit.
