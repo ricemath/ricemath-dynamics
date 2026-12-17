@@ -8,3 +8,4 @@ Task: x48 Duhamel quadrature + non-classical damping. Search src for existing; b
 - 2026-12-17T04:08:14Z launcher: no commit for 60 s; 452 s elapsed. Files changed so far: docs/expansion/x48-general-numerical-duhamel-qu.md, docs/worker-notes/demand-7bd2dbd82f6940dfa3ad45029962c4fd.md.
 - 2026-12-17T04:09:14Z launcher: no commit for 60 s; 512 s elapsed. Files changed so far: docs/expansion/x48-general-numerical-duhamel-qu.md, docs/worker-notes/demand-7bd2dbd82f6940dfa3ad45029962c4fd.md.
 - 2026-12-17T04:10:15Z launcher: no commit for 60 s; 572 s elapsed. Files changed so far: docs/expansion/x48-general-numerical-duhamel-qu.md, docs/worker-notes/demand-7bd2dbd82f6940dfa3ad45029962c4fd.md.
+- 04:10 gate GREEN; stopping. No code built: both functions left out per recorded owner decision.
