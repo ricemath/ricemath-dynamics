@@ -3,7 +3,7 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN". Missing required tools or Rust targets are errors. ARM64 checks are optional.
 set -euo pipefail
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$PATH"
+export PATH="$HOME/.local/rlang/bin:$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$PATH"
 cd "${BASH_SOURCE[0]%/*}/.."
 export CARGO_NET_OFFLINE=true
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
@@ -22,7 +22,7 @@ require_target() {
 }
 
 step "prerequisites: tools, Rust targets, modules"
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint nm node perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc; do
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint nm node perl perlcritic perltidy podchecker prove python3 R ruff Rscript rustup staticcheck tsc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -596,6 +596,16 @@ cp -R "$PWD/perl/." "$PERL_BUILD/"
 (cd "$PERL_BUILD" && perl Makefile.PL && make distcheck && make dist)
 tar -xzf "$PERL_BUILD/Math-RiceMath-Dynamics-v0.1.1.tar.gz" -C "$PERL_UNPACK"
 (cd "$PERL_UNPACK/Math-RiceMath-Dynamics-v0.1.1" && perl Makefile.PL && RICEMATH_DYNAMICS_LIB="$PERL_LIB" make test)
+
+step "R package: build against the release C library, install and run testthat (r/)"
+Rscript -e 'quit(status = !requireNamespace("testthat", quietly = TRUE))' || fail "required R package testthat is missing"
+cargo build --offline --locked $J --release -p ricemath-dynamics-capi
+rm -rf target/r
+mkdir -p target/r/lib target/r/build
+cp -R r/. target/r/build/
+rm -f target/r/build/src/*.o target/r/build/src/*.so
+RM_INCLUDE="$PWD/capi/include" RM_LIBS="$PWD/target/release/libricemath_dynamics_capi.a -ldl -lpthread -lm" R CMD INSTALL --no-test-load --library=target/r/lib target/r/build
+R_LIBS="$PWD/target/r/lib" RICEMATH_FIXTURES="$PWD/tests/fixtures" Rscript -e 'library(testthat); library(ricemathdynamics); test_dir("r/tests/testthat", reporter = "summary", stop_on_failure = TRUE)'
 
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 
