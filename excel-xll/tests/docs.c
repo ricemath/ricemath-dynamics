@@ -4,7 +4,6 @@
 #include <string.h>
 #include "xll_abi.h"
 #include <minwindef.h>
-#include <winnt.h>
 #include <libloaderapi.h>
 #include "harness.h"
 #define DOC_PATH "docs/excel-xll.md"

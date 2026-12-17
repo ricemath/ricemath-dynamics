@@ -6,7 +6,6 @@
 #include <string.h>
 #include "xll_abi.h"
 #include <minwindef.h>
-#include <winnt.h>
 #include <libloaderapi.h>
 #include "ricemath_dynamics.h"
 #include "harness.h"
