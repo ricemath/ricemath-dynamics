@@ -13,7 +13,7 @@ const WHEELS = resolve(".github/workflows/wheels.yml");
 const TOOLS = [
   "c++", "cargo", "cc", "clang-tidy", "cppcheck", "g++", "gcc", "go", "gofumpt", "goimports",
   "golangci-lint", "nm", "node", "perl", "perlcritic", "perltidy", "podchecker", "prove",
-  "python3", "ruff", "rustup", "staticcheck", "tsc",
+  "python3", "R", "ruff", "Rscript", "rustup", "staticcheck", "tsc",
 ];
 const TARGETS = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown"];
 const SHA = "0123456789abcdef0123456789abcdef01234567";
