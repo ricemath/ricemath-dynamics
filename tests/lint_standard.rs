@@ -45,6 +45,42 @@ fn sample() {}
 }
 
 #[test]
+fn kept_baseline_exceptions_have_specific_reasons() {
+    // Given the repository baseline, when the lint standard runs, then it passes and every
+    // remaining exception names why that code cannot satisfy the lint.
+    python(
+        r#"
+import pathlib
+import runpy
+
+root = pathlib.Path('.')
+checker = runpy.run_path('tools/lint/check_lints.py')
+faults, total = checker['check'](root)
+assert not faults, faults
+reasons = {
+    'src/float.rs': 'the rounding of f64 to f32 is the purpose of this function',
+    'src/simd/aarch64.rs': 'NEON loads, stores and target_feature calls have no safe core wrapper',
+    'src/simd/x86_64.rs': 'AVX2 loads, stores and target_feature calls have no safe core wrapper',
+}
+base = checker['baseline'](root)
+assert base == {path: 1 for path in reasons}, base
+assert total == 3, total
+_r3, found = checker['counts'](root)
+assert found == base, found
+for path, reason in reasons.items():
+    text = (root / path).read_text(encoding='utf-8')
+    assert f'reason = "{reason}"' in text, path
+    assert 'refactory clears it' not in text, path
+marker = 'NO' + 'LINT'
+suppress = 'cppcheck-' + 'suppress'
+for rel in ('excel-xll/tests/harness.c', 'excel-xll/tests/docs.c', 'excel-xll/tests/replay.c'):
+    text = (root / rel).read_text(encoding='utf-8')
+    assert marker not in text and suppress not in text, rel
+"#,
+    );
+}
+
+#[test]
 fn failed_ruff_is_never_a_clean_baseline() {
     // Given failed Ruff execution, when baseline pairs are checked, then the checker rejects it.
     python(

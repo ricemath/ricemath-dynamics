@@ -1,4 +1,11 @@
 /* Given docs/excel-xll.md, when the harness runs, then the example block and the id list equal the XLL. */
+#include <stddef.h>
+#include <stdio.h>
+#include <string.h>
+#include "xll_abi.h"
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include "harness.h"
 #define DOC_PATH "docs/excel-xll.md"
 #define DOC_LINES 4
 #define DOC_WIDTH 96
@@ -79,7 +86,7 @@ static int doc_check_example(HMODULE module, const char *text) {
     return bad;
 }
 /* Return 0 when the document matches the registered ids and exported UDFs. */
-static int docs_check(HMODULE module) {
+int docs_check(HMODULE module) {
     static char text[1 << 18];
     if (doc_read(text, sizeof text) == NULL) { return 1; }
     int ids_bad = doc_check_ids(text);
