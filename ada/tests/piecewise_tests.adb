@@ -1,0 +1,229 @@
+with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
+with AUnit.Assertions;      use AUnit.Assertions;
+with Fixture_Reader;        use Fixture_Reader;
+with Fixture_Replay;        use Fixture_Replay;
+with Ricemath_Dynamics.Free;
+with Ricemath_Dynamics.Piecewise;
+
+procedure Piecewise_Tests is
+   package Core is new Ricemath_Dynamics (Real);
+   package Motion is new Core.Free;
+   package N is new Core.Piecewise;
+   use Core;
+   use N;
+   Records : constant Table := Read ("../tests/fixtures/records.tsv");
+   NaN     : constant Real := Real (Number ("nan"));
+   Inf     : constant Real := Real (Number ("inf"));
+   function Split (S : String) return Load_Array is
+      V     : Load_Array (1 .. 6001);
+      Count : Natural := 0;
+      Start : Positive := S'First;
+   begin
+      for I in S'First .. S'Last + 1 loop
+         if I > S'Last or else S (I) = ',' then
+            Count := Count + 1;
+            V (Count) := Real (Number (S (Start .. I - 1)));
+            Start := I + 1;
+         end if;
+      end loop;
+      return V (1 .. Count);
+   end Split;
+   function Load (Name : String; Count : Natural) return Load_Array is
+   begin
+      for R of Records.Rows loop
+         if To_String (R (1)) = Name then
+            return Split (To_String (R (2))) (1 .. Count);
+         end if;
+      end loop;
+      return [1 .. 0 => 0.0];
+   end Load;
+   procedure Replay_Row (R : Row) is
+      A        : constant Load_Array := Split (To_String (R (4)));
+      Peak     : constant Boolean := To_String (R (1)) = "piecewise_peak";
+      Count    : constant Natural := Natural (A ((if Peak then 4 else 6)));
+      P        : constant Load_Array := Load (To_String (R (5)), Count);
+      Short    : constant Boolean := To_String (R (3)) = "short_out";
+      H        : History (-3 .. Count - 4 - Boolean'Pos (Short)) :=
+        [others => [others => 123.0]];
+      Rst      : Peak_Result;
+      S        : Status;
+      Expected : constant String := To_String (R (7));
+      Tag      : constant String :=
+        To_String (R (3)) & " " & To_String (R (6));
+   begin
+      if Peak then
+         Rst := Piecewise_Peak ((A (1), A (2)), A (3), P);
+         S :=
+           (if Rst.Ok
+            then (Ok => True)
+            else (Ok => False, Failure => Rst.Failure));
+      else
+         S := Piecewise_Exact ((A (1), A (2)), A (3), P, [A (4), A (5)], H);
+      end if;
+      Assert (S.Ok = (Expected = "-"), Tag & " kind");
+      if not S.Ok then
+         Assert
+           (S.Failure.Kind = Invalid_Input
+            and then "InvalidInput:" & Names.To_String (S.Failure.Name)
+                     = Expected,
+            Tag);
+         return;
+      end if;
+      declare
+         Index : constant Natural := Natural'Value (To_String (R (6)));
+         Y     : constant Long_Float :=
+           Long_Float
+             ((if Peak
+               then Rst.Value
+               else H (Index / 3 - 3) (Index mod 3 + 1)));
+         function Num (I : Positive) return Long_Float
+         is (Number (To_String (R (I))));
+         E     : constant Long_Float := Long_Float (Epsilon);
+      begin
+         Assert (Route_O (Y, Num (8), Num (9), Num (10), E), Tag & " O");
+         if To_String (R (11)) /= "-" then
+            Assert
+              (Route_X (Y, Num (11), Num (8), Num (9), Num (10), E),
+               Tag & " X");
+         end if;
+      end;
+   end Replay_Row;
+   procedure Replay is
+      Path         : constant String :=
+        (if Real'Machine_Mantissa = 24 then "cases_f32.tsv" else "cases.tsv");
+      Data         : constant Table := Read ("../tests/fixtures/" & Path);
+      Rows, Errors : array (Boolean) of Natural := [others => 0];
+      Peak         : Boolean;
+   begin
+      for R of Data.Rows loop
+         if To_String (R (1)) in "piecewise_exact" | "piecewise_peak" then
+            Peak := To_String (R (1)) = "piecewise_peak";
+            Rows (Peak) := Rows (Peak) + 1;
+            if To_String (R (7)) /= "-" then
+               Errors (Peak) := Errors (Peak) + 1;
+            end if;
+            Replay_Row (R);
+         end if;
+      end loop;
+      Assert (Rows (True) = 6 and Errors (True) = 1, "peak coverage");
+      Assert (Rows (False) = 165 and Errors (False) = 3, "exact coverage");
+   end Replay;
+   procedure Constant_Loads is
+      Zetas : constant Load_Array := [0.05, 1.5];
+      Tol   : constant Real :=
+        (if Real'Machine_Mantissa = 24
+         then 512.0 * Epsilon
+         else Real (Long_Float'(1.0E-13)));
+   begin
+      for Z of Zetas loop
+         declare
+            W           : constant Real := (if Z > 1.0 then 10.0 else 4.0);
+            Sys         : constant Sdof := (W, Z);
+            P           : constant Load_Array (1 .. 400) := [others => W * W];
+            Output      : History (1 .. 400);
+            S           : constant Status :=
+              Piecewise_Exact (Sys, 0.01, P, [0.0, 0.0], Output);
+            T, Previous : Real := 0.0;
+         begin
+            Assert (S.Ok, "constant status");
+            for V of Output loop
+               declare
+                  F : constant Motion.State_Result :=
+                    Motion.Free_Response (Sys, -1.0, 0.0, T);
+               begin
+                  Assert
+                    (F.Ok and then abs (V (1) - (1.0 + F.Value (1))) < Tol,
+                     "step");
+               end;
+               if Z > 1.0 then
+                  Assert
+                    (V (1) + Tol >= Previous and V (1) <= 1.0 + Tol,
+                     "monotone");
+               end if;
+               Previous := V (1);
+               T := T + 0.01;
+            end loop;
+            Assert (Z < 1.0 or Previous > 0.99, "settles");
+         end;
+      end loop;
+   end Constant_Loads;
+   procedure Negation is
+      Zetas : constant Load_Array := [0.0, 0.05, 1.5];
+      P     : constant Load_Array :=
+        [0.0, 0.4, 1.2, -0.3, 0.8, 0.1, -1.5, 0.2];
+      Q     : Load_Array (P'Range);
+   begin
+      for I in P'Range loop
+         Q (I) := -P (I);
+      end loop;
+      for Z of Zetas loop
+         declare
+            A : constant Peak_Result := Piecewise_Peak ((6.0, Z), 0.02, P);
+            B : constant Peak_Result := Piecewise_Peak ((6.0, Z), 0.02, Q);
+         begin
+            Assert (A.Ok and B.Ok, "peak status");
+            Assert
+              (Same_Bits (Long_Float (A.Value), Long_Float (B.Value)),
+               "negation bits");
+         end;
+      end loop;
+   end Negation;
+   procedure Invalid_Inputs is
+      procedure Check
+        (Name : String;
+         Dt   : Real := 1.0;
+         P    : Load_Array := [1.0, 2.0, 3.0];
+         Init : Initial_State := [0.0, 0.0])
+      is
+         Output : History (1 .. 2) := [others => [others => 123.0]];
+         S      : constant Status :=
+           Piecewise_Exact ((2.0, 0.05), Dt, P, Init, Output);
+      begin
+         Assert (not S.Ok, Name);
+         Assert (S.Failure.Kind = Invalid_Input, Name);
+         Assert (Names.To_String (S.Failure.Name) = Name, Name);
+         for V of Output loop
+            Assert (V = [123.0, 123.0, 123.0], "no writes");
+         end loop;
+      end Check;
+      Bad_Steps : constant Load_Array := [0.0, -1.0, NaN, Inf, -Inf];
+   begin
+      for Dt of Bad_Steps loop
+         Check ("dt", Dt, [1 .. 0 => 0.0], [NaN, NaN]);
+         declare
+            R : constant Peak_Result :=
+              Piecewise_Peak ((2.0, 0.05), Dt, [1.0]);
+         begin
+            Assert
+              (not R.Ok and then Names.To_String (R.Failure.Name) = "dt",
+               "peak dt");
+         end;
+      end loop;
+      Check ("p", P => [1 .. 0 => 0.0]);
+      Check ("p", P => [1.0, NaN, 1.0]);
+      Check ("p", P => [1.0, Inf], Init => [NaN, 0.0]);
+      Check ("out");
+      Check ("u0", Init => [NaN, 0.0]);
+      Check ("v0", Init => [0.0, Inf]);
+   end Invalid_Inputs;
+   procedure One_Sample is
+      Output : History (-2 .. -1) := [others => [others => 9.0]];
+      S      : constant Status :=
+        Piecewise_Exact
+          ((2.0, 0.25), 0.05, [7 .. 7 => 7.0], [1.0, 2.0], Output);
+      R      : constant Peak_Result :=
+        Piecewise_Peak ((2.0, 0.25), 0.05, [7.0]);
+   begin
+      Assert
+        (S.Ok and then Output (-2) = [1.0, 2.0, 1.0], "initial equilibrium");
+      Assert (Output (-1) = [9.0, 9.0, 9.0], "tail");
+      Assert
+        (R.Ok and then Same_Bits (Long_Float (R.Value), 0.0), "rest peak");
+   end One_Sample;
+begin
+   Replay;
+   Constant_Loads;
+   Negation;
+   Invalid_Inputs;
+   One_Sample;
+end Piecewise_Tests;

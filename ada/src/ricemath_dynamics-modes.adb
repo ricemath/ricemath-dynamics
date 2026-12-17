@@ -1,0 +1,251 @@
+with Ada.Numerics.Generic_Elementary_Functions;
+
+package body Ricemath_Dynamics.Modes
+  with SPARK_Mode => Off  --  float arithmetic and math functions
+is
+   package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
+   function Cell (A : Vector; Order, Row, Col : Natural) return Real
+   is (A (A'First + Row * Order + Col));
+   function Bad
+     (Name : String; Reason : String := "slice is too short") return Status
+   is (Ok => False, Failure => Invalid (Name, Reason));
+   function Matrix_Check
+     (A : Vector; Size : Natural; Name : String) return Status is
+   begin
+      if A'Length < Size then
+         return Bad (Name, "slice is too short");
+      end if;
+      for I in A'First .. A'First + Size - 1 loop
+         if not Is_Finite (A (I)) then
+            return Bad (Name, "must be finite");
+         end if;
+      end loop;
+      return (Ok => True);
+   end Matrix_Check;
+   function Cholesky (M : Vector; L : in out Vector; N : Natural) return Status
+   is
+      D, Sum, Pivot : Real;
+   begin
+      L := [others => Zero];
+      for J in 0 .. N - 1 loop
+         D := Cell (M, N, J, J);
+         Sum := Zero;
+         for R in 0 .. J - 1 loop
+            Sum := Sum + Cell (L, N, J, R) * Cell (L, N, J, R);
+         end loop;
+         D := D - Sum;
+         if D <= Zero or else Is_NaN (D) then
+            return (Ok => False, Failure => (Not_Positive_Definite, J));
+         end if;
+         Pivot := Math.Sqrt (D);
+         L (L'First + J * N + J) := Pivot;
+         for I in J + 1 .. N - 1 loop
+            Sum := Zero;
+            for R in 0 .. J - 1 loop
+               Sum := Sum + Cell (L, N, I, R) * Cell (L, N, J, R);
+            end loop;
+            L (L'First + I * N + J) := (Cell (M, N, I, J) - Sum) / Pivot;
+         end loop;
+      end loop;
+      return (Ok => True);
+   end Cholesky;
+   procedure Transform (L : Vector; A : in out Vector; N : Natural) is
+      Sum, V : Real;
+   begin
+      for J in 0 .. N - 1 loop
+         for I in 0 .. N - 1 loop
+            Sum := Zero;
+            for R in 0 .. I - 1 loop
+               Sum := Sum + Cell (L, N, I, R) * Cell (A, N, R, J);
+            end loop;
+            A (A'First + I * N + J) :=
+              (Cell (A, N, I, J) - Sum) / Cell (L, N, I, I);
+         end loop;
+      end loop;
+      for I in 0 .. N - 1 loop
+         for J in 0 .. N - 1 loop
+            Sum := Zero;
+            for R in 0 .. J - 1 loop
+               Sum := Sum + Cell (A, N, I, R) * Cell (L, N, J, R);
+            end loop;
+            A (A'First + I * N + J) :=
+              (Cell (A, N, I, J) - Sum) / Cell (L, N, J, J);
+         end loop;
+      end loop;
+      for I in 0 .. N - 1 loop
+         for J in I + 1 .. N - 1 loop
+            V := (Cell (A, N, I, J) + Cell (A, N, J, I)) / Two;
+            A (A'First + I * N + J) := V;
+            A (A'First + J * N + I) := V;
+         end loop;
+      end loop;
+   end Transform;
+   procedure Columns
+     (A : in out Vector; Order, Col_P, Col_Q : Natural; Cs, Sn : Real)
+   is
+      X, Y : Real;
+   begin
+      for R in 0 .. Order - 1 loop
+         X := Cell (A, Order, R, Col_P);
+         Y := Cell (A, Order, R, Col_Q);
+         A (A'First + R * Order + Col_P) := Cs * X - Sn * Y;
+         A (A'First + R * Order + Col_Q) := Sn * X + Cs * Y;
+      end loop;
+   end Columns;
+   procedure Rotate (A, V : in out Vector; N, P, Q : Natural; X : Real) is
+      Th           : constant Real :=
+        (Cell (A, N, Q, Q) - Cell (A, N, P, P)) / (Two * X);
+      T            : Real := One / (abs Th + Math.Sqrt (Th * Th + One));
+      C, S, Xr, Yr : Real;
+   begin
+      if Th < Zero then
+         T := -T;
+      end if;
+      C := One / Math.Sqrt (T * T + One);
+      S := T * C;
+      Columns (A, N, P, Q, C, S);
+      for R in 0 .. N - 1 loop
+         Xr := Cell (A, N, P, R);
+         Yr := Cell (A, N, Q, R);
+         A (A'First + P * N + R) := C * Xr - S * Yr;
+         A (A'First + Q * N + R) := S * Xr + C * Yr;
+      end loop;
+      A (A'First + P * N + Q) := Zero;
+      A (A'First + Q * N + P) := Zero;
+      Columns (V, N, P, Q, C, S);
+   end Rotate;
+   function Jacobi (A, V : in out Vector; N : Natural) return Status is
+      Norm2, Off, X : Real := Zero;
+   begin
+      V := [others => Zero];
+      for I in 0 .. N - 1 loop
+         V (V'First + I * N + I) := One;
+      end loop;
+      for E of A loop
+         Norm2 := Norm2 + E * E;
+      end loop;
+      for Sweep in 1 .. 30 loop
+         Off := Zero;
+         for P in 0 .. N - 1 loop
+            for Q in P + 1 .. N - 1 loop
+               X := Cell (A, N, P, Q);
+               Off := Off + X * X;
+            end loop;
+         end loop;
+         if Off <= (Epsilon * Epsilon) * Norm2 then
+            return (Ok => True);
+         end if;
+         for P in 0 .. N - 1 loop
+            for Q in P + 1 .. N - 1 loop
+               X := Cell (A, N, P, Q);
+               if X /= Zero then
+                  Rotate (A, V, N, P, Q, X);
+               end if;
+            end loop;
+         end loop;
+      end loop;
+      return (Ok => False, Failure => (Not_Converged, 30));
+   end Jacobi;
+   procedure Finish
+     (L, V : Vector; N : Natural; Omega2 : in out Vector; Phi : in out Vector)
+   is
+      Sum, Max_Abs, T : Real;
+      I               : Integer;
+   begin
+      for J in 0 .. N - 1 loop
+         for I in reverse 0 .. N - 1 loop
+            Sum := Zero;
+            for R in I + 1 .. N - 1 loop
+               Sum := Sum + Cell (L, N, R, I) * Cell (Phi, N, J, R);
+            end loop;
+            Phi (Phi'First + J * N + I) :=
+              (Cell (V, N, I, J) - Sum) / Cell (L, N, I, I);
+         end loop;
+      end loop;
+      for J in 1 .. N - 1 loop
+         I := J;
+         while I > 0
+           and then Omega2 (Omega2'First + I) < Omega2 (Omega2'First + I - 1)
+         loop
+            T := Omega2 (Omega2'First + I);
+            Omega2 (Omega2'First + I) := Omega2 (Omega2'First + I - 1);
+            Omega2 (Omega2'First + I - 1) := T;
+            for R in 0 .. N - 1 loop
+               T := Cell (Phi, N, I, R);
+               Phi (Phi'First + I * N + R) := Cell (Phi, N, I - 1, R);
+               Phi (Phi'First + (I - 1) * N + R) := T;
+            end loop;
+            I := I - 1;
+         end loop;
+      end loop;
+      for Mode in 0 .. N - 1 loop
+         Max_Abs := Zero;
+         for R in 0 .. N - 1 loop
+            Max_Abs := Max (Max_Abs, abs Cell (Phi, N, Mode, R));
+         end loop;
+         for R in 0 .. N - 1 loop
+            if Two * abs Cell (Phi, N, Mode, R) >= Max_Abs then
+               if Cell (Phi, N, Mode, R) < Zero then
+                  for C in 0 .. N - 1 loop
+                     Phi (Phi'First + Mode * N + C) := -Cell (Phi, N, Mode, C);
+                  end loop;
+               end if;
+               exit;
+            end if;
+         end loop;
+      end loop;
+   end Finish;
+   function Modes
+     (K, M   : Vector;
+      N      : Natural;
+      Omega2 : in out Vector;
+      Phi    : in out Vector;
+      Work   : in out Vector) return Status
+   is
+      Size  : constant Natural :=
+        (if N > 0 and then N <= (Natural'Last / 3) / N then N * N else 0);
+      Steps : array (1 .. 2) of Status;
+   begin
+      if Size = 0 then
+         return Bad ("n", "order must be positive and fit in usize");
+      end if;
+      Steps := [Matrix_Check (K, Size, "k"), Matrix_Check (M, Size, "m")];
+      for S of Steps loop
+         if not S.Ok then
+            return S;
+         end if;
+      end loop;
+      if Omega2'Length < N then
+         return Bad ("omega2");
+      elsif Phi'Length < Size then
+         return Bad ("phi");
+      elsif Work'Length < Modes_Work_Len (N) then
+         return Bad ("work");
+      end if;
+      declare
+         W  : constant Integer := Work'First;
+         L  : Vector renames Work (W .. W + Size - 1);
+         A  : Vector renames Work (W + Size .. W + 2 * Size - 1);
+         V  : Vector renames Work (W + 2 * Size .. W + 3 * Size - 1);
+         S  : Status := Cholesky (M, L, N);
+         Ph : Vector renames Phi (Phi'First .. Phi'First + Size - 1);
+      begin
+         if not S.Ok then
+            return S;
+         end if;
+         for I in 0 .. Size - 1 loop
+            A (A'First + I) := K (K'First + I);
+         end loop;
+         Transform (L, A, N);
+         S := Jacobi (A, V, N);
+         if not S.Ok then
+            return S;
+         end if;
+         for J in 0 .. N - 1 loop
+            Omega2 (Omega2'First + J) := Cell (A, N, J, J);
+         end loop;
+         Finish (L, V, N, Omega2, Ph);
+      end;
+      return (Ok => True);
+   end Modes;
+end Ricemath_Dynamics.Modes;
