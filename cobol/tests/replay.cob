@@ -61,6 +61,9 @@
        01 NARGS        PIC 9(4).
        01 PTR          PIC 9(5).
        01 TOK          PIC X(60).
+       01 BUF          PIC X(80).
+       01 FMT          PIC X(4) VALUE X"256C6600".
+       01 PV           USAGE COMP-2.
        01 I            PIC 9(4).
        01 IX1          PIC 9(4).
        01 IX2          PIC 9(4).
@@ -70,7 +73,7 @@
        01 KIND         PIC S9(9) COMP-5.
        01 WANT-KIND    PIC S9(9) COMP-5.
        01 DIFF         USAGE COMP-2.
-       01 LIMIT        USAGE COMP-2.
+       01 TOL        USAGE COMP-2.
        01 YV           USAGE COMP-2.
        01 N-GROUPS     PIC 9(6) VALUE 0.
        01 N-ROWS       PIC 9(6) VALUE 0.
@@ -124,10 +127,15 @@
            END-IF
            ADD 1 TO G-COUNT
            COMPUTE G-IDX(G-COUNT) = FUNCTION NUMVAL(F-IDX)
-           COMPUTE G-O(G-COUNT) = FUNCTION NUMVAL-F(FUNCTION TRIM(F-O))
-           COMPUTE G-SCALE(G-COUNT) =
-               FUNCTION NUMVAL-F(FUNCTION TRIM(F-SCALE))
-           COMPUTE G-K(G-COUNT) = FUNCTION NUMVAL-F(FUNCTION TRIM(F-K))
+           MOVE F-O TO TOK
+           PERFORM PARSE-ONE
+           MOVE PV TO G-O(G-COUNT)
+           MOVE F-SCALE TO TOK
+           PERFORM PARSE-ONE
+           MOVE PV TO G-SCALE(G-COUNT)
+           MOVE F-K TO TOK
+           PERFORM PARSE-ONE
+           MOVE PV TO G-K(G-COUNT)
            .
        RUN-GROUP.
            IF G-COUNT = 0
@@ -175,8 +183,8 @@
                            MOVE OUT(G-IDX(I) + 1) TO YV
                        END-IF
                        COMPUTE DIFF = FUNCTION ABS(YV - G-O(I))
-                       COMPUTE LIMIT = G-K(I) * WS-EPS * G-SCALE(I)
-                       IF DIFF > LIMIT
+                       COMPUTE TOL = G-K(I) * WS-EPS * G-SCALE(I)
+                       IF DIFF > TOL
                            ADD 1 TO N-FAIL
                            DISPLAY "FAIL " FUNCTION TRIM(G-FUNC) " idx "
                                G-IDX(I) " got " YV " want " G-O(I)
@@ -185,6 +193,15 @@
                END-PERFORM
            END-IF
            MOVE 0 TO G-COUNT
+           .
+       PARSE-ONE.
+      *> The C library of the system reads the text, so that the value is
+      *> the nearest double, as in the fixture file.
+           MOVE LOW-VALUES TO BUF
+           STRING FUNCTION TRIM(TOK) DELIMITED BY SIZE X"00"
+               DELIMITED BY SIZE INTO BUF
+           MOVE 0 TO PV
+           CALL "sscanf" USING BY REFERENCE BUF FMT PV
            .
        PARSE-ARGS.
            MOVE 0 TO NARGS
@@ -196,8 +213,8 @@
                    WITH POINTER PTR
                END-UNSTRING
                ADD 1 TO NARGS
-               COMPUTE ARG(NARGS) = FUNCTION NUMVAL-F(
-                   FUNCTION TRIM(TOK))
+               PERFORM PARSE-ONE
+               MOVE PV TO ARG(NARGS)
                MOVE ARG(NARGS) TO ARG-F32(NARGS)
                MOVE ARG(NARGS) TO FARR(NARGS)
            END-PERFORM
