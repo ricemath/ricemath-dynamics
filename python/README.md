@@ -1183,6 +1183,9 @@ These measurements do not guarantee the accuracy for every input.
 
 - **Unreleased**
   - A C library, a Go package and a Perl module are in the repository, in no package registry. They do not change this package.
+- **Python 0.1.2 (2026-12-14)**
+  - New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+  - No change to the functions or their results.
 - **Python 0.1.1 (2026-12-09)**
   - First release of `pyrmathdynamics` on PyPI. It works with f64 and f32 numbers.
 - **Rust 0.1.1 (2026-12-08)** and **Rust 0.1.0 (2026-12-07)**: the Rust crate `ricemath-dynamics` on crates.io. This package calls it.

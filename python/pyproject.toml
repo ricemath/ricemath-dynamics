@@ -9,7 +9,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathdynamics"
-version = "0.1.1"
+version = "0.1.2"
 description = "Calculate how buildings, bridges and machines shake: vibration, earthquake spectra and modes."
 readme = "README.md"
 keywords = ["structural dynamics", "vibration", "earthquake", "response spectrum", "newmark", "modal analysis", "damping", "engineering"]

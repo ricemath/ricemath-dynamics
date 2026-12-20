@@ -17,7 +17,7 @@ go get ricemath.com/dynamics@latest
 To use a fixed version, run:
 
 ```sh
-go get ricemath.com/dynamics@v0.1.1
+go get ricemath.com/dynamics@v0.1.2
 ```
 
 Import the package:

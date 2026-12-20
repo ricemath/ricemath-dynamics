@@ -33,7 +33,7 @@ Or add this line to the `[dependencies]` section of Cargo.toml:
 ricemath-dynamics = "0.1"
 ```
 
-- Versions: crates.io has releases 0.1.0 (2026-12-07) and 0.1.1 (2026-12-08). You need Rust 1.85 or newer.
+- Versions: crates.io has releases 0.1.0 (2026-12-07), 0.1.1 (2026-12-08) and 0.1.2 (2026-12-14). You need Rust 1.85 or newer.
 - Platforms: any platform that Rust supports. The crate has no system dependency.
 - Go: run `go get ricemath.com/dynamics@latest`. The documentation is at https://pkg.go.dev/ricemath.com/dynamics.
 - Ada: run `alr with ricemath_dynamics`. See [the Ada page](docs/ada.md).
@@ -1229,6 +1229,12 @@ The programs mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 gave reference values on
 ## Release notes
 
 Newest first. [CHANGELOG.md](https://github.com/ricemath/ricemath-dynamics/blob/main/CHANGELOG.md) has the full list for all languages.
+
+### Rust 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- New module `batch` with `rayleigh_ratio_batch` and `cqc_correlation_batch`. Each one runs its function for many inputs in one call. Each result has the same bits as one call of the function. `batch_kernel` tells you which kernel runs.
+- No change to the other functions or their results.
 
 ### Rust 0.1.1 (2026-12-08)
 
