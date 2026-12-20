@@ -138,7 +138,7 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: npm 11.5.1
         run: npm install -g npm@11.5.1
       - name: dry run
@@ -154,7 +154,7 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: check the tag
         working-directory: wasm/js
         env:
@@ -192,7 +192,7 @@ def self_test() -> int:
         (_mutate('if [ "$TAG" != "npm-v$version" ]; then exit 1; fi', "exit 0"),
          "tag/version check is missing"),
         # An action is not pinned by a sha.
-        (_mutate("actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2",
+        (_mutate("actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1",
                  "actions/checkout@v4"), "not pinned by a 40-character sha"),
         # npm is not a fixed version of 11.5.1 or later.
         (_mutate("npm install -g npm@11.5.1", "npm install -g npm@11"),
