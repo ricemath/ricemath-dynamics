@@ -603,7 +603,7 @@ See the [validation report](https://github.com/ricemath/ricemath-dynamics/blob/m
 The Go code uses the Go `math` package. A Go result can differ from the Rust result in the last bits. It is not bit for bit the same.
 ## Release notes
 Newest first. Only changes that a Go user can see are here.
-- 0.1.1: first Go release, as the git tag `go/v0.1.1`. It has the functions of the Rust crate, for `float32` and `float64`. Tags have the form `go/vX.Y.Z`. The version is the version of the Rust crate. Version 0 makes no promise of a stable API.
+- 0.1.2: first Go release, as the git tag `go/v0.1.2`. It has the functions of the Rust crate, for `float32` and `float64`. Tags have the form `go/vX.Y.Z`. The version is the version of the Rust crate. Version 0 makes no promise of a stable API.
 The full list is in the [CHANGELOG](CHANGELOG.md) of this folder.
 ## Help
 If something is wrong or not clear, open an issue on the [issues page](https://github.com/ricemath/ricemath-dynamics/issues).

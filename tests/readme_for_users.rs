@@ -54,6 +54,7 @@ fn languages_line_comes_before_install() {
 // Given the README, when it is searched, then it has dated release notes and the footer.
 #[test]
 fn release_notes_and_footer() {
+    assert!(README.contains("### Rust 0.1.2 (2026-12-14)"));
     assert!(README.contains("### Rust 0.1.1 (2026-12-08)"));
     assert!(README.contains("justanyone.com"));
     assert!(README.contains("Copyright (c) 2026"));

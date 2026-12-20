@@ -7,7 +7,7 @@ package Ricemath_Dynamics with
     SPARK_Mode => Off  --  float arithmetic and error text formatting
 is
 
-   Version : constant String := "0.1.1";
+   Version : constant String := "0.1.2";
 
    --  Constants are rounded from binary64 as in the Rust Float trait.
    Zero            : constant Real := 0.0;

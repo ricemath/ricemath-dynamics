@@ -82,7 +82,7 @@ run_command( $^X,   'Makefile.PL' );
 run_command( $make, 'distcheck' );
 run_command( $make, 'dist' );
 my @tarballs = glob 'Math-RiceMath-Dynamics-*.tar.gz';
-is( \@tarballs, ['Math-RiceMath-Dynamics-v0.1.1.tar.gz'], 'make dist produced the v0.1.1 tarball' );
+is( \@tarballs, ['Math-RiceMath-Dynamics-v0.1.2.tar.gz'], 'make dist produced the v0.1.2 tarball' );
 chdir $cwd or croak "Cannot restore working directory: $!";
 is( [ files($dist) ], \@before, 'packaging left no files in the source tree' );
 

@@ -6,6 +6,12 @@
 - A C library is in this repository, in no package registry. You build it from a checkout. It has static and shared libraries, a header file, and the functions of `docs/c-api.md` in f64 and f32.
 - A Go package and a Perl module are in this repository, in no package registry. You build them from a checkout. See `docs/go.md` and `docs/perl.md`.
 
+## Rust and Python 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- Batch functions `rayleigh_ratio_batch` and `cqc_correlation_batch` are in the Rust library only (module `batch`). Each lane has the bits of the scalar function. The kernel is scalar; `batch_kernel()` returns `"scalar"`.
+- No change to the other functions or their results.
+
 ## Python 0.1.1 (2026-12-09)
 
 - First release of the Python package `pyrmathdynamics` on PyPI. It works with f64 and f32 numbers. See `docs/python.md`.

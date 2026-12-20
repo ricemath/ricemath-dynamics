@@ -517,7 +517,7 @@ shopt -u nullglob
 [ "${#wheels[@]}" -eq 1 ] || fail "wheel: expected exactly one wheel, found ${#wheels[@]}"
 wheel_file=${wheels[0]}
 case "${wheel_file##*/}" in
-  pyrmathdynamics-0.1.1-cp311-abi3-linux_*.whl) ;;
+  pyrmathdynamics-0.1.2-cp311-abi3-linux_*.whl) ;;
   *) fail "wheel: unexpected name $wheel_file" ;;
 esac
 wheel_list=$(python3 -I -m zipfile -l "$wheel_file")
@@ -594,8 +594,8 @@ PERL_BUILD=$(mktemp -d)
 PERL_UNPACK=$(mktemp -d)
 cp -R "$PWD/perl/." "$PERL_BUILD/"
 (cd "$PERL_BUILD" && perl Makefile.PL && make distcheck && make dist)
-tar -xzf "$PERL_BUILD/Math-RiceMath-Dynamics-v0.1.1.tar.gz" -C "$PERL_UNPACK"
-(cd "$PERL_UNPACK/Math-RiceMath-Dynamics-v0.1.1" && perl Makefile.PL && RICEMATH_DYNAMICS_LIB="$PERL_LIB" make test)
+tar -xzf "$PERL_BUILD/Math-RiceMath-Dynamics-v0.1.2.tar.gz" -C "$PERL_UNPACK"
+(cd "$PERL_UNPACK/Math-RiceMath-Dynamics-v0.1.2" && perl Makefile.PL && RICEMATH_DYNAMICS_LIB="$PERL_LIB" make test)
 
 step "R package: build against the release C library, install and run testthat (r/)"
 Rscript -e 'quit(status = !requireNamespace("testthat", quietly = TRUE))' || fail "required R package testthat is missing"

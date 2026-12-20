@@ -1168,7 +1168,7 @@ y = ricemath.dynamics.version();
 fprintf('%s\n', y);
 ```
 ```text
-0.1.1
+0.1.2
 ```
 **Method:** It returns the library version string.
 

@@ -3898,7 +3898,7 @@ printf("%s\n", rm_dynamics_version());
 ```
 Prints:
 ```text
-0.1.1
+0.1.2
 ```
 
 **Method:** It returns the compiled package version.
