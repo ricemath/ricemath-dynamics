@@ -7,7 +7,7 @@ The main functions are: free vibration, step, pulse and harmonic response, Newma
 The library does not read files. You give it the output arrays, so it does not allocate memory. It works with Float and Long_Float.
 
 See https://ricemath.com/dynamics for the user page."""
-version = "0.1.1"
+version = "0.1.2"
 website = "https://ricemath.com/dynamics"
 authors = ["Kevin J. Rice"]
 maintainers = ["Kevin J. Rice <info@ricemath.com>"]
