@@ -415,6 +415,7 @@ test("gate setup installs every tool that the gate requires", () => {
     perltidy: "perltidy", perlcritic: "libperl-critic-perl", gofumpt: "gofumpt@v", goimports: "goimports@v",
     staticcheck: "staticcheck@v", "golangci-lint": "golangci-lint@v", ruff: "ruff==", tsc: "typescript@",
     maturin: "maturin==", prove: "perl", podchecker: "perl", R: "r-base", Rscript: "r-base",
+    java: "openjdk-22-jdk-headless", javac: "openjdk-22-jdk-headless", javadoc: "openjdk-22-jdk-headless",
     cargo: "", rustup: "", go: "", node: "", perl: "", python3: "",
   };
   for (const tool of tools) {
