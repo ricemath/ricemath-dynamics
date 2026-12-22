@@ -22,7 +22,7 @@ require_target() {
 }
 
 step "prerequisites: tools, Rust targets, modules"
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint nm node perl perlcritic perltidy podchecker prove python3 R ruff Rscript rustup staticcheck tsc; do
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint java javac javadoc nm node perl perlcritic perltidy podchecker prove python3 R ruff Rscript rustup staticcheck tsc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -487,6 +487,26 @@ b='PY''RM'
 if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then
   fail "old Python name prefix: rename to pyrmath"
 fi
+step "Java: javac -Xlint:all -Werror, tests under java/src/test/java over the release C library, javadoc -Xdoclint:all"
+# Java 22 or newer is required (final Foreign Function and Memory API); no tool is installed or downloaded here.
+java_major=$(java -version 2>&1 | sed -n 's/^[a-z]* version "\([0-9]*\).*/\1/p' | head -n 1)
+[ "${java_major:-0}" -ge 22 ] || fail "required Java 22 or newer (java, javac, javadoc) is not installed"
+mkdir -p target/java/main target/java/test target/java/doc
+javac --release 22 -Xlint:all -Werror -d target/java/main $(find java/src/main/java -name '*.java' | sort)
+javac --release 22 -Xlint:all -Werror -cp target/java/main -d target/java/test $(find java/src/test/java -name '*.java' | sort)
+for jtest in CoverageTest ReplayTest ErrorTest ThreadTest; do
+  java --enable-native-access=ALL-UNNAMED -Dricemath.dynamics.lib="$PWD/target/release/libricemath_dynamics_capi.so" -cp target/java/main:target/java/test "com.ricemath.dynamics.$jtest"
+done
+java --enable-native-access=ALL-UNNAMED -Dricemath.dynamics.lib="$PWD/target/release/libricemath_dynamics_capi.so" -cp target/java/main:target/java/test com.ricemath.dynamics.ReadmeExample > target/java/example.actual
+awk '/^<!-- expected output of java\/src\/test\/java\/com\/ricemath\/dynamics\/ReadmeExample.java -->$/ {marker=1; next}
+     marker && /^```text$/ {block=1; marker=0; next}
+     block && /^```$/ {exit}
+     block {print}' java/README.md > target/java/example.expected
+test -s target/java/example.expected
+diff -u target/java/example.expected target/java/example.actual
+javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java/doc $(find java/src/main/java -name '*.java' | sort) > target/java/javadoc.log 2>&1 || { cat target/java/javadoc.log; fail "javadoc failed"; }
+if grep -qi 'warning' target/java/javadoc.log; then cat target/java/javadoc.log; fail "javadoc has a warning"; fi
+
 step "Python package: lint and format"
 ruff check --config tools/lint/ruff.toml --select ALL python
 ruff format --config tools/lint/ruff.toml --check python
