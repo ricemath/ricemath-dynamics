@@ -17,7 +17,7 @@ public final class Dynamics {
     }
 
     /**
-     * Returns the number of work values that {@link #modes(double[], double[], int)} uses.
+     * Returns the number of work values that {@code modes} uses.
      *
      * @param n number of degrees of freedom
      * @return the work length
@@ -65,11 +65,11 @@ public final class Dynamics {
      *
      * @param sys the system
      * @param gamma Newmark gamma setting
-     * @param beta Newmark beta setting (or the frequency ratio for the correlation)
+     * @param beta Newmark beta setting, or the frequency ratio
      * @param dt time step
      * @param p load per unit mass at each time step
      * @param init start displacement and speed, two values {@code [u0, v0]}
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static double[] newmark(Sdof sys, double gamma, double beta, double dt, double[] p, double[] init) {
@@ -82,7 +82,7 @@ public final class Dynamics {
             MemorySegment sysSeg = Natives.sdof(arena, sys);
             MemorySegment pSeg = Natives.in(arena, p);
             MemorySegment initSeg = Natives.in(arena, init);
-            MemorySegment outSeg = Natives.alloc(arena, double.BYTES, 3*n);
+            MemorySegment outSeg = Natives.alloc(arena, Double.BYTES, 3 * nL);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -100,11 +100,11 @@ public final class Dynamics {
      *
      * @param sys the system
      * @param gamma Newmark gamma setting
-     * @param beta Newmark beta setting (or the frequency ratio for the correlation)
+     * @param beta Newmark beta setting, or the frequency ratio
      * @param dt time step
      * @param p load per unit mass at each time step
      * @param init start displacement and speed, two values {@code [u0, v0]}
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static float[] newmark(SdofF32 sys, float gamma, float beta, float dt, float[] p, float[] init) {
@@ -117,7 +117,7 @@ public final class Dynamics {
             MemorySegment sysSeg = Natives.sdof(arena, sys);
             MemorySegment pSeg = Natives.in(arena, p);
             MemorySegment initSeg = Natives.in(arena, init);
-            MemorySegment outSeg = Natives.alloc(arena, float.BYTES, 3*n);
+            MemorySegment outSeg = Natives.alloc(arena, Float.BYTES, 3 * nL);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -137,7 +137,7 @@ public final class Dynamics {
      * @param dt time step
      * @param p load per unit mass at each time step
      * @param init start displacement and speed, two values {@code [u0, v0]}
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static double[] centralDifference(Sdof sys, double dt, double[] p, double[] init) {
@@ -150,7 +150,7 @@ public final class Dynamics {
             MemorySegment sysSeg = Natives.sdof(arena, sys);
             MemorySegment pSeg = Natives.in(arena, p);
             MemorySegment initSeg = Natives.in(arena, init);
-            MemorySegment outSeg = Natives.alloc(arena, double.BYTES, 3*n);
+            MemorySegment outSeg = Natives.alloc(arena, Double.BYTES, 3 * nL);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -170,7 +170,7 @@ public final class Dynamics {
      * @param dt time step
      * @param p load per unit mass at each time step
      * @param init start displacement and speed, two values {@code [u0, v0]}
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static float[] centralDifference(SdofF32 sys, float dt, float[] p, float[] init) {
@@ -183,7 +183,7 @@ public final class Dynamics {
             MemorySegment sysSeg = Natives.sdof(arena, sys);
             MemorySegment pSeg = Natives.in(arena, p);
             MemorySegment initSeg = Natives.in(arena, init);
-            MemorySegment outSeg = Natives.alloc(arena, float.BYTES, 3*n);
+            MemorySegment outSeg = Natives.alloc(arena, Float.BYTES, 3 * nL);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -203,7 +203,7 @@ public final class Dynamics {
      * @param dt time step
      * @param p load per unit mass at each time step
      * @param init start displacement and speed, two values {@code [u0, v0]}
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static double[] piecewiseExact(Sdof sys, double dt, double[] p, double[] init) {
@@ -216,7 +216,7 @@ public final class Dynamics {
             MemorySegment sysSeg = Natives.sdof(arena, sys);
             MemorySegment pSeg = Natives.in(arena, p);
             MemorySegment initSeg = Natives.in(arena, init);
-            MemorySegment outSeg = Natives.alloc(arena, double.BYTES, 3*n);
+            MemorySegment outSeg = Natives.alloc(arena, Double.BYTES, 3 * nL);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -236,7 +236,7 @@ public final class Dynamics {
      * @param dt time step
      * @param p load per unit mass at each time step
      * @param init start displacement and speed, two values {@code [u0, v0]}
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static float[] piecewiseExact(SdofF32 sys, float dt, float[] p, float[] init) {
@@ -249,7 +249,7 @@ public final class Dynamics {
             MemorySegment sysSeg = Natives.sdof(arena, sys);
             MemorySegment pSeg = Natives.in(arena, p);
             MemorySegment initSeg = Natives.in(arena, init);
-            MemorySegment outSeg = Natives.alloc(arena, float.BYTES, 3*n);
+            MemorySegment outSeg = Natives.alloc(arena, Float.BYTES, 3 * nL);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -278,7 +278,7 @@ public final class Dynamics {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment sysSeg = Natives.sdof(arena, sys);
             MemorySegment pSeg = Natives.in(arena, p);
-            MemorySegment outSeg = Natives.alloc(arena, double.BYTES, 1);
+            MemorySegment outSeg = Natives.alloc(arena, Double.BYTES, 1);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -307,7 +307,7 @@ public final class Dynamics {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment sysSeg = Natives.sdof(arena, sys);
             MemorySegment pSeg = Natives.in(arena, p);
-            MemorySegment outSeg = Natives.alloc(arena, float.BYTES, 1);
+            MemorySegment outSeg = Natives.alloc(arena, Float.BYTES, 1);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -327,7 +327,7 @@ public final class Dynamics {
      * @param dt time step
      * @param zeta damping ratio
      * @param periods natural periods
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static double[] responseSpectrum(double[] ag, double dt, double zeta, double[] periods) {
@@ -338,7 +338,7 @@ public final class Dynamics {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment agSeg = Natives.in(arena, ag);
             MemorySegment periodsSeg = Natives.in(arena, periods);
-            MemorySegment outSeg = Natives.alloc(arena, double.BYTES, 3*periodsLenL);
+            MemorySegment outSeg = Natives.alloc(arena, Double.BYTES, 3 * periodsLenL);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -358,7 +358,7 @@ public final class Dynamics {
      * @param dt time step
      * @param zeta damping ratio
      * @param periods natural periods
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static float[] responseSpectrum(float[] ag, float dt, float zeta, float[] periods) {
@@ -369,7 +369,7 @@ public final class Dynamics {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment agSeg = Natives.in(arena, ag);
             MemorySegment periodsSeg = Natives.in(arena, periods);
-            MemorySegment outSeg = Natives.alloc(arena, float.BYTES, 3*periodsLenL);
+            MemorySegment outSeg = Natives.alloc(arena, Float.BYTES, 3 * periodsLenL);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -388,21 +388,21 @@ public final class Dynamics {
      * @param k stiffness matrix, row-major, n by n values
      * @param m mass matrix, row-major, n by n values
      * @param n number of degrees of freedom
-     * @return the result: the eigenvalues and mode shapes
+     * @return the eigenvalues and mode shapes
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static Modes modes(double[] k, double[] m, int n) {
         Objects.requireNonNull(k, "k");
-        Natives.length("k", k.length, (long) n * n);
+        Natives.length("k", k.length, nn * nn);
         Objects.requireNonNull(m, "m");
-        Natives.length("m", m.length, (long) n * n);
+        Natives.length("m", m.length, nn * nn);
         long nn = Natives.size("n", n);
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment kSeg = Natives.in(arena, k);
             MemorySegment mSeg = Natives.in(arena, m);
-            MemorySegment omega2Seg = Natives.alloc(arena, double.BYTES, n);
-            MemorySegment phiSeg = Natives.alloc(arena, double.BYTES, (long) n * n);
-            MemorySegment workSeg = Natives.alloc(arena, double.BYTES, (long) modesWorkLen(n)); 
+            MemorySegment omega2Seg = Natives.alloc(arena, Double.BYTES, nn);
+            MemorySegment phiSeg = Natives.alloc(arena, Double.BYTES, nn * nn);
+            MemorySegment workSeg = Natives.alloc(arena, Double.BYTES, Dynamics.modesWorkLen(n));
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -421,21 +421,21 @@ public final class Dynamics {
      * @param k stiffness matrix, row-major, n by n values
      * @param m mass matrix, row-major, n by n values
      * @param n number of degrees of freedom
-     * @return the result: the eigenvalues and mode shapes
+     * @return the eigenvalues and mode shapes
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static ModesF32 modes(float[] k, float[] m, int n) {
         Objects.requireNonNull(k, "k");
-        Natives.length("k", k.length, (long) n * n);
+        Natives.length("k", k.length, nn * nn);
         Objects.requireNonNull(m, "m");
-        Natives.length("m", m.length, (long) n * n);
+        Natives.length("m", m.length, nn * nn);
         long nn = Natives.size("n", n);
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment kSeg = Natives.in(arena, k);
             MemorySegment mSeg = Natives.in(arena, m);
-            MemorySegment omega2Seg = Natives.alloc(arena, float.BYTES, n);
-            MemorySegment phiSeg = Natives.alloc(arena, float.BYTES, (long) n * n);
-            MemorySegment workSeg = Natives.alloc(arena, float.BYTES, (long) modesWorkLen(n)); 
+            MemorySegment omega2Seg = Natives.alloc(arena, Float.BYTES, nn);
+            MemorySegment phiSeg = Natives.alloc(arena, Float.BYTES, nn * nn);
+            MemorySegment workSeg = Natives.alloc(arena, Float.BYTES, Dynamics.modesWorkLen(n));
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -455,22 +455,22 @@ public final class Dynamics {
      * @param n number of degrees of freedom
      * @param phi mode shapes
      * @param iota influence vector
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static double[] participation(double[] m, int n, double[] phi, double[] iota) {
         Objects.requireNonNull(m, "m");
-        Natives.length("m", m.length, (long) n * n);
+        Natives.length("m", m.length, nn * nn);
         long nn = Natives.size("n", n);
         Objects.requireNonNull(phi, "phi");
-        Natives.length("phi", phi.length, (long) n);
+        Natives.length("phi", phi.length, nn);
         Objects.requireNonNull(iota, "iota");
-        Natives.length("iota", iota.length, (long) n);
+        Natives.length("iota", iota.length, nn);
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment mSeg = Natives.in(arena, m);
             MemorySegment phiSeg = Natives.in(arena, phi);
             MemorySegment iotaSeg = Natives.in(arena, iota);
-            MemorySegment outSeg = Natives.alloc(arena, double.BYTES, 2);
+            MemorySegment outSeg = Natives.alloc(arena, Double.BYTES, 2);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -490,22 +490,22 @@ public final class Dynamics {
      * @param n number of degrees of freedom
      * @param phi mode shapes
      * @param iota influence vector
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static float[] participation(float[] m, int n, float[] phi, float[] iota) {
         Objects.requireNonNull(m, "m");
-        Natives.length("m", m.length, (long) n * n);
+        Natives.length("m", m.length, nn * nn);
         long nn = Natives.size("n", n);
         Objects.requireNonNull(phi, "phi");
-        Natives.length("phi", phi.length, (long) n);
+        Natives.length("phi", phi.length, nn);
         Objects.requireNonNull(iota, "iota");
-        Natives.length("iota", iota.length, (long) n);
+        Natives.length("iota", iota.length, nn);
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment mSeg = Natives.in(arena, m);
             MemorySegment phiSeg = Natives.in(arena, phi);
             MemorySegment iotaSeg = Natives.in(arena, iota);
-            MemorySegment outSeg = Natives.alloc(arena, float.BYTES, 2);
+            MemorySegment outSeg = Natives.alloc(arena, Float.BYTES, 2);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -530,7 +530,7 @@ public final class Dynamics {
         long nL = r.length;
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment rSeg = Natives.in(arena, r);
-            MemorySegment outSeg = Natives.alloc(arena, double.BYTES, 1);
+            MemorySegment outSeg = Natives.alloc(arena, Double.BYTES, 1);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -555,7 +555,7 @@ public final class Dynamics {
         long nL = r.length;
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment rSeg = Natives.in(arena, r);
-            MemorySegment outSeg = Natives.alloc(arena, float.BYTES, 1);
+            MemorySegment outSeg = Natives.alloc(arena, Float.BYTES, 1);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -585,7 +585,7 @@ public final class Dynamics {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment rSeg = Natives.in(arena, r);
             MemorySegment omegaSeg = Natives.in(arena, omega);
-            MemorySegment outSeg = Natives.alloc(arena, double.BYTES, 1);
+            MemorySegment outSeg = Natives.alloc(arena, Double.BYTES, 1);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -615,7 +615,7 @@ public final class Dynamics {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment rSeg = Natives.in(arena, r);
             MemorySegment omegaSeg = Natives.in(arena, omega);
-            MemorySegment outSeg = Natives.alloc(arena, float.BYTES, 1);
+            MemorySegment outSeg = Natives.alloc(arena, Float.BYTES, 1);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -633,7 +633,7 @@ public final class Dynamics {
      *
      * @param omega angular frequency
      * @param zeta damping ratio
-     * @return the result: the system
+     * @return the system
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static Sdof sdofNew(double omega, double zeta) {
@@ -657,7 +657,7 @@ public final class Dynamics {
      *
      * @param omega angular frequency
      * @param zeta damping ratio
-     * @return the result: the system
+     * @return the system
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static SdofF32 sdofNew(float omega, float zeta) {
@@ -681,7 +681,7 @@ public final class Dynamics {
      *
      * @param period natural period
      * @param zeta damping ratio
-     * @return the result: the system
+     * @return the system
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static Sdof sdofFromPeriod(double period, double zeta) {
@@ -705,7 +705,7 @@ public final class Dynamics {
      *
      * @param period natural period
      * @param zeta damping ratio
-     * @return the result: the system
+     * @return the system
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static SdofF32 sdofFromPeriod(float period, float zeta) {
@@ -730,7 +730,7 @@ public final class Dynamics {
      * @param m mass matrix, row-major, n by n values
      * @param k stiffness matrix, row-major, n by n values
      * @param c damping matrix, row-major, n by n values
-     * @return the result: the system
+     * @return the system
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static Sdof sdofFromMassStiffness(double m, double k, double c) {
@@ -755,7 +755,7 @@ public final class Dynamics {
      * @param m mass matrix, row-major, n by n values
      * @param k stiffness matrix, row-major, n by n values
      * @param c damping matrix, row-major, n by n values
-     * @return the result: the system
+     * @return the system
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static SdofF32 sdofFromMassStiffness(float m, float k, float c) {
@@ -779,13 +779,13 @@ public final class Dynamics {
      *
      * @param zeta damping ratio
      * @param r responses in mode order
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static double[] harmonicResponse(double zeta, double r) {
         
         try (Arena arena = Arena.ofConfined()) {
-            MemorySegment outSeg = Natives.alloc(arena, double.BYTES, 5);
+            MemorySegment outSeg = Natives.alloc(arena, Double.BYTES, 5);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -803,13 +803,13 @@ public final class Dynamics {
      *
      * @param zeta damping ratio
      * @param r responses in mode order
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static float[] harmonicResponse(float zeta, float r) {
         
         try (Arena arena = Arena.ofConfined()) {
-            MemorySegment outSeg = Natives.alloc(arena, float.BYTES, 5);
+            MemorySegment outSeg = Natives.alloc(arena, Float.BYTES, 5);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -826,13 +826,13 @@ public final class Dynamics {
      * Returns the resonance peak [r_peak, rd_peak].
      *
      * @param zeta damping ratio
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static double[] resonancePeak(double zeta) {
         
         try (Arena arena = Arena.ofConfined()) {
-            MemorySegment outSeg = Natives.alloc(arena, double.BYTES, 2);
+            MemorySegment outSeg = Natives.alloc(arena, Double.BYTES, 2);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -849,13 +849,13 @@ public final class Dynamics {
      * Returns the resonance peak [r_peak, rd_peak].
      *
      * @param zeta damping ratio
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static float[] resonancePeak(float zeta) {
         
         try (Arena arena = Arena.ofConfined()) {
-            MemorySegment outSeg = Natives.alloc(arena, float.BYTES, 2);
+            MemorySegment outSeg = Natives.alloc(arena, Float.BYTES, 2);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -875,13 +875,13 @@ public final class Dynamics {
      * @param omegaJ second angular frequency
      * @param zetaI first damping ratio
      * @param zetaJ second damping ratio
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static double[] rayleighCoefficients(double omegaI, double omegaJ, double zetaI, double zetaJ) {
         
         try (Arena arena = Arena.ofConfined()) {
-            MemorySegment outSeg = Natives.alloc(arena, double.BYTES, 2);
+            MemorySegment outSeg = Natives.alloc(arena, Double.BYTES, 2);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -901,13 +901,13 @@ public final class Dynamics {
      * @param omegaJ second angular frequency
      * @param zetaI first damping ratio
      * @param zetaJ second damping ratio
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static float[] rayleighCoefficients(float omegaI, float omegaJ, float zetaI, float zetaJ) {
         
         try (Arena arena = Arena.ofConfined()) {
-            MemorySegment outSeg = Natives.alloc(arena, float.BYTES, 2);
+            MemorySegment outSeg = Natives.alloc(arena, Float.BYTES, 2);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -932,7 +932,7 @@ public final class Dynamics {
     public static double rayleighRatio(double a0, double a1, double omega) {
         
         try (Arena arena = Arena.ofConfined()) {
-            MemorySegment outSeg = Natives.alloc(arena, double.BYTES, 1);
+            MemorySegment outSeg = Natives.alloc(arena, Double.BYTES, 1);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -957,7 +957,7 @@ public final class Dynamics {
     public static float rayleighRatio(float a0, float a1, float omega) {
         
         try (Arena arena = Arena.ofConfined()) {
-            MemorySegment outSeg = Natives.alloc(arena, float.BYTES, 1);
+            MemorySegment outSeg = Natives.alloc(arena, Float.BYTES, 1);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -982,7 +982,7 @@ public final class Dynamics {
     public static double zetaFromDecay(double uFirst, double uLast, int cycles) {
         int cyclesU = Natives.count("cycles", cycles);
         try (Arena arena = Arena.ofConfined()) {
-            MemorySegment outSeg = Natives.alloc(arena, double.BYTES, 1);
+            MemorySegment outSeg = Natives.alloc(arena, Double.BYTES, 1);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -1007,7 +1007,7 @@ public final class Dynamics {
     public static float zetaFromDecay(float uFirst, float uLast, int cycles) {
         int cyclesU = Natives.count("cycles", cycles);
         try (Arena arena = Arena.ofConfined()) {
-            MemorySegment outSeg = Natives.alloc(arena, float.BYTES, 1);
+            MemorySegment outSeg = Natives.alloc(arena, Float.BYTES, 1);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -1031,7 +1031,7 @@ public final class Dynamics {
     public static double zetaFromHalfPower(double f1, double f2) {
         
         try (Arena arena = Arena.ofConfined()) {
-            MemorySegment outSeg = Natives.alloc(arena, double.BYTES, 1);
+            MemorySegment outSeg = Natives.alloc(arena, Double.BYTES, 1);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -1055,7 +1055,7 @@ public final class Dynamics {
     public static float zetaFromHalfPower(float f1, float f2) {
         
         try (Arena arena = Arena.ofConfined()) {
-            MemorySegment outSeg = Natives.alloc(arena, float.BYTES, 1);
+            MemorySegment outSeg = Natives.alloc(arena, Float.BYTES, 1);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -1071,7 +1071,7 @@ public final class Dynamics {
     /**
      * Returns the equal-damping CQC correlation coefficient.
      *
-     * @param beta Newmark beta setting (or the frequency ratio for the correlation)
+     * @param beta Newmark beta setting, or the frequency ratio
      * @param zeta damping ratio
      * @return the result value
      * @throws DynamicsException when the library rejects the input or a length is wrong
@@ -1079,7 +1079,7 @@ public final class Dynamics {
     public static double cqcCorrelation(double beta, double zeta) {
         
         try (Arena arena = Arena.ofConfined()) {
-            MemorySegment outSeg = Natives.alloc(arena, double.BYTES, 1);
+            MemorySegment outSeg = Natives.alloc(arena, Double.BYTES, 1);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -1095,7 +1095,7 @@ public final class Dynamics {
     /**
      * Returns the equal-damping CQC correlation coefficient.
      *
-     * @param beta Newmark beta setting (or the frequency ratio for the correlation)
+     * @param beta Newmark beta setting, or the frequency ratio
      * @param zeta damping ratio
      * @return the result value
      * @throws DynamicsException when the library rejects the input or a length is wrong
@@ -1103,7 +1103,7 @@ public final class Dynamics {
     public static float cqcCorrelation(float beta, float zeta) {
         
         try (Arena arena = Arena.ofConfined()) {
-            MemorySegment outSeg = Natives.alloc(arena, float.BYTES, 1);
+            MemorySegment outSeg = Natives.alloc(arena, Float.BYTES, 1);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -1127,7 +1127,7 @@ public final class Dynamics {
         Objects.requireNonNull(sys, "sys");
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment sysSeg = Natives.sdof(arena, sys);
-            MemorySegment outSeg = Natives.alloc(arena, double.BYTES, 1);
+            MemorySegment outSeg = Natives.alloc(arena, Double.BYTES, 1);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -1151,7 +1151,7 @@ public final class Dynamics {
         Objects.requireNonNull(sys, "sys");
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment sysSeg = Natives.sdof(arena, sys);
-            MemorySegment outSeg = Natives.alloc(arena, float.BYTES, 1);
+            MemorySegment outSeg = Natives.alloc(arena, Float.BYTES, 1);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -1175,7 +1175,7 @@ public final class Dynamics {
         Objects.requireNonNull(sys, "sys");
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment sysSeg = Natives.sdof(arena, sys);
-            MemorySegment outSeg = Natives.alloc(arena, double.BYTES, 1);
+            MemorySegment outSeg = Natives.alloc(arena, Double.BYTES, 1);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -1199,7 +1199,7 @@ public final class Dynamics {
         Objects.requireNonNull(sys, "sys");
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment sysSeg = Natives.sdof(arena, sys);
-            MemorySegment outSeg = Natives.alloc(arena, float.BYTES, 1);
+            MemorySegment outSeg = Natives.alloc(arena, Float.BYTES, 1);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -1219,14 +1219,14 @@ public final class Dynamics {
      * @param u0 start displacement
      * @param v0 start speed
      * @param t time
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static double[] freeResponse(Sdof sys, double u0, double v0, double t) {
         Objects.requireNonNull(sys, "sys");
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment sysSeg = Natives.sdof(arena, sys);
-            MemorySegment outSeg = Natives.alloc(arena, double.BYTES, 3);
+            MemorySegment outSeg = Natives.alloc(arena, Double.BYTES, 3);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -1246,14 +1246,14 @@ public final class Dynamics {
      * @param u0 start displacement
      * @param v0 start speed
      * @param t time
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static float[] freeResponse(SdofF32 sys, float u0, float v0, float t) {
         Objects.requireNonNull(sys, "sys");
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment sysSeg = Natives.sdof(arena, sys);
-            MemorySegment outSeg = Natives.alloc(arena, float.BYTES, 3);
+            MemorySegment outSeg = Natives.alloc(arena, Float.BYTES, 3);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -1271,14 +1271,14 @@ public final class Dynamics {
      *
      * @param sys the system
      * @param t time
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static double[] stepResponse(Sdof sys, double t) {
         Objects.requireNonNull(sys, "sys");
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment sysSeg = Natives.sdof(arena, sys);
-            MemorySegment outSeg = Natives.alloc(arena, double.BYTES, 2);
+            MemorySegment outSeg = Natives.alloc(arena, Double.BYTES, 2);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -1296,14 +1296,14 @@ public final class Dynamics {
      *
      * @param sys the system
      * @param t time
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static float[] stepResponse(SdofF32 sys, float t) {
         Objects.requireNonNull(sys, "sys");
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment sysSeg = Natives.sdof(arena, sys);
-            MemorySegment outSeg = Natives.alloc(arena, float.BYTES, 2);
+            MemorySegment outSeg = Natives.alloc(arena, Float.BYTES, 2);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -1322,14 +1322,14 @@ public final class Dynamics {
      * @param sys the system
      * @param td pulse length
      * @param t time
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static double[] rectangularPulseResponse(Sdof sys, double td, double t) {
         Objects.requireNonNull(sys, "sys");
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment sysSeg = Natives.sdof(arena, sys);
-            MemorySegment outSeg = Natives.alloc(arena, double.BYTES, 2);
+            MemorySegment outSeg = Natives.alloc(arena, Double.BYTES, 2);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -1348,14 +1348,14 @@ public final class Dynamics {
      * @param sys the system
      * @param td pulse length
      * @param t time
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static float[] rectangularPulseResponse(SdofF32 sys, float td, float t) {
         Objects.requireNonNull(sys, "sys");
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment sysSeg = Natives.sdof(arena, sys);
-            MemorySegment outSeg = Natives.alloc(arena, float.BYTES, 2);
+            MemorySegment outSeg = Natives.alloc(arena, Float.BYTES, 2);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -1374,14 +1374,14 @@ public final class Dynamics {
      * @param sys the system
      * @param tr rise time
      * @param t time
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static double[] rampStepResponse(Sdof sys, double tr, double t) {
         Objects.requireNonNull(sys, "sys");
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment sysSeg = Natives.sdof(arena, sys);
-            MemorySegment outSeg = Natives.alloc(arena, double.BYTES, 2);
+            MemorySegment outSeg = Natives.alloc(arena, Double.BYTES, 2);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -1400,14 +1400,14 @@ public final class Dynamics {
      * @param sys the system
      * @param tr rise time
      * @param t time
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static float[] rampStepResponse(SdofF32 sys, float tr, float t) {
         Objects.requireNonNull(sys, "sys");
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment sysSeg = Natives.sdof(arena, sys);
-            MemorySegment outSeg = Natives.alloc(arena, float.BYTES, 2);
+            MemorySegment outSeg = Natives.alloc(arena, Float.BYTES, 2);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -1428,19 +1428,19 @@ public final class Dynamics {
      * @param m mass matrix, row-major, n by n values
      * @param k stiffness matrix, row-major, n by n values
      * @param n number of degrees of freedom
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static double[] rayleighDampingMatrix(double a0, double a1, double[] m, double[] k, int n) {
         Objects.requireNonNull(m, "m");
-        Natives.length("m", m.length, (long) n * n);
+        Natives.length("m", m.length, nn * nn);
         Objects.requireNonNull(k, "k");
-        Natives.length("k", k.length, (long) n * n);
+        Natives.length("k", k.length, nn * nn);
         long nn = Natives.size("n", n);
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment mSeg = Natives.in(arena, m);
             MemorySegment kSeg = Natives.in(arena, k);
-            MemorySegment outSeg = Natives.alloc(arena, double.BYTES, (long) n * n);
+            MemorySegment outSeg = Natives.alloc(arena, Double.BYTES, nn * nn);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -1461,19 +1461,19 @@ public final class Dynamics {
      * @param m mass matrix, row-major, n by n values
      * @param k stiffness matrix, row-major, n by n values
      * @param n number of degrees of freedom
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static float[] rayleighDampingMatrix(float a0, float a1, float[] m, float[] k, int n) {
         Objects.requireNonNull(m, "m");
-        Natives.length("m", m.length, (long) n * n);
+        Natives.length("m", m.length, nn * nn);
         Objects.requireNonNull(k, "k");
-        Natives.length("k", k.length, (long) n * n);
+        Natives.length("k", k.length, nn * nn);
         long nn = Natives.size("n", n);
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment mSeg = Natives.in(arena, m);
             MemorySegment kSeg = Natives.in(arena, k);
-            MemorySegment outSeg = Natives.alloc(arena, float.BYTES, (long) n * n);
+            MemorySegment outSeg = Natives.alloc(arena, Float.BYTES, nn * nn);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -1494,26 +1494,26 @@ public final class Dynamics {
      * @param omega2 squared angular frequencies
      * @param zeta damping ratio
      * @param n number of degrees of freedom
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static double[] modalDampingMatrix(double[] m, double[] phi, double[] omega2, double[] zeta, int n) {
         Objects.requireNonNull(m, "m");
-        Natives.length("m", m.length, (long) n * n);
+        Natives.length("m", m.length, nn * nn);
         Objects.requireNonNull(phi, "phi");
-        Natives.length("phi", phi.length, (long) n * n);
+        Natives.length("phi", phi.length, nn * nn);
         Objects.requireNonNull(omega2, "omega2");
-        Natives.length("omega2", omega2.length, (long) n);
+        Natives.length("omega2", omega2.length, nn);
         Objects.requireNonNull(zeta, "zeta");
-        Natives.length("zeta", zeta.length, (long) n);
+        Natives.length("zeta", zeta.length, nn);
         long nn = Natives.size("n", n);
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment mSeg = Natives.in(arena, m);
             MemorySegment phiSeg = Natives.in(arena, phi);
             MemorySegment omega2Seg = Natives.in(arena, omega2);
             MemorySegment zetaSeg = Natives.in(arena, zeta);
-            MemorySegment workSeg = Natives.alloc(arena, double.BYTES, (long) n * n); 
-            MemorySegment outSeg = Natives.alloc(arena, double.BYTES, (long) n * n);
+            MemorySegment workSeg = Natives.alloc(arena, Double.BYTES, nn * nn);
+            MemorySegment outSeg = Natives.alloc(arena, Double.BYTES, nn * nn);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -1534,26 +1534,26 @@ public final class Dynamics {
      * @param omega2 squared angular frequencies
      * @param zeta damping ratio
      * @param n number of degrees of freedom
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static float[] modalDampingMatrix(float[] m, float[] phi, float[] omega2, float[] zeta, int n) {
         Objects.requireNonNull(m, "m");
-        Natives.length("m", m.length, (long) n * n);
+        Natives.length("m", m.length, nn * nn);
         Objects.requireNonNull(phi, "phi");
-        Natives.length("phi", phi.length, (long) n * n);
+        Natives.length("phi", phi.length, nn * nn);
         Objects.requireNonNull(omega2, "omega2");
-        Natives.length("omega2", omega2.length, (long) n);
+        Natives.length("omega2", omega2.length, nn);
         Objects.requireNonNull(zeta, "zeta");
-        Natives.length("zeta", zeta.length, (long) n);
+        Natives.length("zeta", zeta.length, nn);
         long nn = Natives.size("n", n);
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment mSeg = Natives.in(arena, m);
             MemorySegment phiSeg = Natives.in(arena, phi);
             MemorySegment omega2Seg = Natives.in(arena, omega2);
             MemorySegment zetaSeg = Natives.in(arena, zeta);
-            MemorySegment workSeg = Natives.alloc(arena, float.BYTES, (long) n * n); 
-            MemorySegment outSeg = Natives.alloc(arena, float.BYTES, (long) n * n);
+            MemorySegment workSeg = Natives.alloc(arena, Float.BYTES, nn * nn);
+            MemorySegment outSeg = Natives.alloc(arena, Float.BYTES, nn * nn);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -1573,22 +1573,22 @@ public final class Dynamics {
      * @param phi mode shapes
      * @param omega2 squared angular frequencies
      * @param n number of degrees of freedom
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static double[] modalDampingRatios(double[] c, double[] phi, double[] omega2, int n) {
         Objects.requireNonNull(c, "c");
-        Natives.length("c", c.length, (long) n * n);
+        Natives.length("c", c.length, nn * nn);
         Objects.requireNonNull(phi, "phi");
-        Natives.length("phi", phi.length, (long) n * n);
+        Natives.length("phi", phi.length, nn * nn);
         Objects.requireNonNull(omega2, "omega2");
-        Natives.length("omega2", omega2.length, (long) n);
+        Natives.length("omega2", omega2.length, nn);
         long nn = Natives.size("n", n);
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment cSeg = Natives.in(arena, c);
             MemorySegment phiSeg = Natives.in(arena, phi);
             MemorySegment omega2Seg = Natives.in(arena, omega2);
-            MemorySegment outSeg = Natives.alloc(arena, double.BYTES, n);
+            MemorySegment outSeg = Natives.alloc(arena, Double.BYTES, nn);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -1608,22 +1608,22 @@ public final class Dynamics {
      * @param phi mode shapes
      * @param omega2 squared angular frequencies
      * @param n number of degrees of freedom
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static float[] modalDampingRatios(float[] c, float[] phi, float[] omega2, int n) {
         Objects.requireNonNull(c, "c");
-        Natives.length("c", c.length, (long) n * n);
+        Natives.length("c", c.length, nn * nn);
         Objects.requireNonNull(phi, "phi");
-        Natives.length("phi", phi.length, (long) n * n);
+        Natives.length("phi", phi.length, nn * nn);
         Objects.requireNonNull(omega2, "omega2");
-        Natives.length("omega2", omega2.length, (long) n);
+        Natives.length("omega2", omega2.length, nn);
         long nn = Natives.size("n", n);
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment cSeg = Natives.in(arena, c);
             MemorySegment phiSeg = Natives.in(arena, phi);
             MemorySegment omega2Seg = Natives.in(arena, omega2);
-            MemorySegment outSeg = Natives.alloc(arena, float.BYTES, n);
+            MemorySegment outSeg = Natives.alloc(arena, Float.BYTES, nn);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -1644,7 +1644,7 @@ public final class Dynamics {
      * @param hardening hardening ratio
      * @param dt time step
      * @param p load per unit mass at each time step
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static double[] newmarkBilinear(Sdof sys, double yieldForce, double hardening, double dt, double[] p) {
@@ -1654,7 +1654,7 @@ public final class Dynamics {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment sysSeg = Natives.sdof(arena, sys);
             MemorySegment pSeg = Natives.in(arena, p);
-            MemorySegment outSeg = Natives.alloc(arena, double.BYTES, 4*samplesL);
+            MemorySegment outSeg = Natives.alloc(arena, Double.BYTES, 4 * samplesL);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -1675,7 +1675,7 @@ public final class Dynamics {
      * @param hardening hardening ratio
      * @param dt time step
      * @param p load per unit mass at each time step
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static float[] newmarkBilinear(SdofF32 sys, float yieldForce, float hardening, float dt, float[] p) {
@@ -1685,7 +1685,7 @@ public final class Dynamics {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment sysSeg = Natives.sdof(arena, sys);
             MemorySegment pSeg = Natives.in(arena, p);
-            MemorySegment outSeg = Natives.alloc(arena, float.BYTES, 4*samplesL);
+            MemorySegment outSeg = Natives.alloc(arena, Float.BYTES, 4 * samplesL);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -1709,24 +1709,24 @@ public final class Dynamics {
      * @param p load per unit mass at each time step
      * @param u0 start displacement
      * @param v0 start speed
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static double[] newmarkMdof(double[] m, double[] c, double[] k, int n, double dt, double[] p, double[] u0, double[] v0) {
         Objects.requireNonNull(m, "m");
-        Natives.length("m", m.length, (long) n * n);
+        Natives.length("m", m.length, nn * nn);
         Objects.requireNonNull(c, "c");
-        Natives.length("c", c.length, (long) n * n);
+        Natives.length("c", c.length, nn * nn);
         Objects.requireNonNull(k, "k");
-        Natives.length("k", k.length, (long) n * n);
+        Natives.length("k", k.length, nn * nn);
         long nn = Natives.size("n", n);
         Objects.requireNonNull(p, "p");
-        Natives.length("p", p.length, (long) n * n);
+        Natives.length("p", p.length, nn * nn);
         long pLenL = p.length;
         Objects.requireNonNull(u0, "u0");
-        Natives.length("u0", u0.length, (long) n);
+        Natives.length("u0", u0.length, nn);
         Objects.requireNonNull(v0, "v0");
-        Natives.length("v0", v0.length, (long) n);
+        Natives.length("v0", v0.length, nn);
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment mSeg = Natives.in(arena, m);
             MemorySegment cSeg = Natives.in(arena, c);
@@ -1734,8 +1734,8 @@ public final class Dynamics {
             MemorySegment pSeg = Natives.in(arena, p);
             MemorySegment u0Seg = Natives.in(arena, u0);
             MemorySegment v0Seg = Natives.in(arena, v0);
-            MemorySegment workSeg = Natives.alloc(arena, double.BYTES, (long) newmarkMdofWorkLen(n)); 
-            MemorySegment outSeg = Natives.alloc(arena, double.BYTES, 3*pLenL);
+            MemorySegment workSeg = Natives.alloc(arena, Double.BYTES, Dynamics.newmarkMdofWorkLen(n));
+            MemorySegment outSeg = Natives.alloc(arena, Double.BYTES, 3 * pLenL);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -1759,24 +1759,24 @@ public final class Dynamics {
      * @param p load per unit mass at each time step
      * @param u0 start displacement
      * @param v0 start speed
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static float[] newmarkMdof(float[] m, float[] c, float[] k, int n, float dt, float[] p, float[] u0, float[] v0) {
         Objects.requireNonNull(m, "m");
-        Natives.length("m", m.length, (long) n * n);
+        Natives.length("m", m.length, nn * nn);
         Objects.requireNonNull(c, "c");
-        Natives.length("c", c.length, (long) n * n);
+        Natives.length("c", c.length, nn * nn);
         Objects.requireNonNull(k, "k");
-        Natives.length("k", k.length, (long) n * n);
+        Natives.length("k", k.length, nn * nn);
         long nn = Natives.size("n", n);
         Objects.requireNonNull(p, "p");
-        Natives.length("p", p.length, (long) n * n);
+        Natives.length("p", p.length, nn * nn);
         long pLenL = p.length;
         Objects.requireNonNull(u0, "u0");
-        Natives.length("u0", u0.length, (long) n);
+        Natives.length("u0", u0.length, nn);
         Objects.requireNonNull(v0, "v0");
-        Natives.length("v0", v0.length, (long) n);
+        Natives.length("v0", v0.length, nn);
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment mSeg = Natives.in(arena, m);
             MemorySegment cSeg = Natives.in(arena, c);
@@ -1784,8 +1784,8 @@ public final class Dynamics {
             MemorySegment pSeg = Natives.in(arena, p);
             MemorySegment u0Seg = Natives.in(arena, u0);
             MemorySegment v0Seg = Natives.in(arena, v0);
-            MemorySegment workSeg = Natives.alloc(arena, float.BYTES, (long) newmarkMdofWorkLen(n)); 
-            MemorySegment outSeg = Natives.alloc(arena, float.BYTES, 3*pLenL);
+            MemorySegment workSeg = Natives.alloc(arena, Float.BYTES, Dynamics.newmarkMdofWorkLen(n));
+            MemorySegment outSeg = Natives.alloc(arena, Float.BYTES, 3 * pLenL);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -1804,7 +1804,7 @@ public final class Dynamics {
      * @param sys the system
      * @param dt time step
      * @param ag ground acceleration at each time step
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static double[] energyHistory(Sdof sys, double dt, double[] ag) {
@@ -1814,7 +1814,7 @@ public final class Dynamics {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment sysSeg = Natives.sdof(arena, sys);
             MemorySegment agSeg = Natives.in(arena, ag);
-            MemorySegment outSeg = Natives.alloc(arena, double.BYTES, 4*samplesL);
+            MemorySegment outSeg = Natives.alloc(arena, Double.BYTES, 4 * samplesL);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -1833,7 +1833,7 @@ public final class Dynamics {
      * @param sys the system
      * @param dt time step
      * @param ag ground acceleration at each time step
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static float[] energyHistory(SdofF32 sys, float dt, float[] ag) {
@@ -1843,7 +1843,7 @@ public final class Dynamics {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment sysSeg = Natives.sdof(arena, sys);
             MemorySegment agSeg = Natives.in(arena, ag);
-            MemorySegment outSeg = Natives.alloc(arena, float.BYTES, 4*samplesL);
+            MemorySegment outSeg = Natives.alloc(arena, Float.BYTES, 4 * samplesL);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -1863,7 +1863,7 @@ public final class Dynamics {
      * @param dt time step
      * @param zeta damping ratio
      * @param periods natural periods
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static double[] inputEnergySpectrum(double[] ag, double dt, double zeta, double[] periods) {
@@ -1874,7 +1874,7 @@ public final class Dynamics {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment agSeg = Natives.in(arena, ag);
             MemorySegment periodsSeg = Natives.in(arena, periods);
-            MemorySegment outSeg = Natives.alloc(arena, double.BYTES, 2);
+            MemorySegment outSeg = Natives.alloc(arena, Double.BYTES, 2 * periodsLenL);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -1894,7 +1894,7 @@ public final class Dynamics {
      * @param dt time step
      * @param zeta damping ratio
      * @param periods natural periods
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static float[] inputEnergySpectrum(float[] ag, float dt, float zeta, float[] periods) {
@@ -1905,7 +1905,7 @@ public final class Dynamics {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment agSeg = Natives.in(arena, ag);
             MemorySegment periodsSeg = Natives.in(arena, periods);
-            MemorySegment outSeg = Natives.alloc(arena, float.BYTES, 2);
+            MemorySegment outSeg = Natives.alloc(arena, Float.BYTES, 2 * periodsLenL);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -1929,19 +1929,19 @@ public final class Dynamics {
      * @param ag ground acceleration at each time step
      * @param dt time step
      * @param dof zero-based index of the degree of freedom
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static double[] modalTimeHistory(double[] omega2, double[] phi, int n, double[] gamma, double zeta, double[] ag, double dt, int dof) {
         Objects.requireNonNull(omega2, "omega2");
-        Natives.length("omega2", omega2.length, (long) n);
+        Natives.length("omega2", omega2.length, nn);
         Objects.requireNonNull(phi, "phi");
-        Natives.length("phi", phi.length, (long) n * n);
+        Natives.length("phi", phi.length, nn * nn);
         long nn = Natives.size("n", n);
         Objects.requireNonNull(gamma, "gamma");
-        Natives.length("gamma", gamma.length, (long) n);
+        Natives.length("gamma", gamma.length, nn);
         Objects.requireNonNull(ag, "ag");
-        Natives.length("ag", ag.length, (long) n * n);
+        Natives.length("ag", ag.length, nn * nn);
         long samplesL = ag.length;
         long dofL = Natives.size("dof", dof);
         try (Arena arena = Arena.ofConfined()) {
@@ -1949,8 +1949,8 @@ public final class Dynamics {
             MemorySegment phiSeg = Natives.in(arena, phi);
             MemorySegment gammaSeg = Natives.in(arena, gamma);
             MemorySegment agSeg = Natives.in(arena, ag);
-            MemorySegment workSeg = Natives.alloc(arena, double.BYTES, 3*samples); 
-            MemorySegment outSeg = Natives.alloc(arena, double.BYTES, samplesL);
+            MemorySegment workSeg = Natives.alloc(arena, Double.BYTES, 3 * samplesL);
+            MemorySegment outSeg = Natives.alloc(arena, Double.BYTES, samplesL);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -1974,19 +1974,19 @@ public final class Dynamics {
      * @param ag ground acceleration at each time step
      * @param dt time step
      * @param dof zero-based index of the degree of freedom
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static float[] modalTimeHistory(float[] omega2, float[] phi, int n, float[] gamma, float zeta, float[] ag, float dt, int dof) {
         Objects.requireNonNull(omega2, "omega2");
-        Natives.length("omega2", omega2.length, (long) n);
+        Natives.length("omega2", omega2.length, nn);
         Objects.requireNonNull(phi, "phi");
-        Natives.length("phi", phi.length, (long) n * n);
+        Natives.length("phi", phi.length, nn * nn);
         long nn = Natives.size("n", n);
         Objects.requireNonNull(gamma, "gamma");
-        Natives.length("gamma", gamma.length, (long) n);
+        Natives.length("gamma", gamma.length, nn);
         Objects.requireNonNull(ag, "ag");
-        Natives.length("ag", ag.length, (long) n * n);
+        Natives.length("ag", ag.length, nn * nn);
         long samplesL = ag.length;
         long dofL = Natives.size("dof", dof);
         try (Arena arena = Arena.ofConfined()) {
@@ -1994,8 +1994,8 @@ public final class Dynamics {
             MemorySegment phiSeg = Natives.in(arena, phi);
             MemorySegment gammaSeg = Natives.in(arena, gamma);
             MemorySegment agSeg = Natives.in(arena, ag);
-            MemorySegment workSeg = Natives.alloc(arena, float.BYTES, 3*samples); 
-            MemorySegment outSeg = Natives.alloc(arena, float.BYTES, samplesL);
+            MemorySegment workSeg = Natives.alloc(arena, Float.BYTES, 3 * samplesL);
+            MemorySegment outSeg = Natives.alloc(arena, Float.BYTES, samplesL);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -2017,22 +2017,22 @@ public final class Dynamics {
      * @param zeta damping ratio
      * @param force force vector
      * @param w forcing angular frequency
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static double[] modalForceFrf(double[] omega2, double[] phi, int n, double zeta, double[] force, double w) {
         Objects.requireNonNull(omega2, "omega2");
-        Natives.length("omega2", omega2.length, (long) n);
+        Natives.length("omega2", omega2.length, nn);
         Objects.requireNonNull(phi, "phi");
-        Natives.length("phi", phi.length, (long) n * n);
+        Natives.length("phi", phi.length, nn * nn);
         long nn = Natives.size("n", n);
         Objects.requireNonNull(force, "force");
-        Natives.length("force", force.length, (long) n);
+        Natives.length("force", force.length, nn);
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment omega2Seg = Natives.in(arena, omega2);
             MemorySegment phiSeg = Natives.in(arena, phi);
             MemorySegment forceSeg = Natives.in(arena, force);
-            MemorySegment outSeg = Natives.alloc(arena, double.BYTES, 2);
+            MemorySegment outSeg = Natives.alloc(arena, Double.BYTES, 2 * nn);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -2054,22 +2054,22 @@ public final class Dynamics {
      * @param zeta damping ratio
      * @param force force vector
      * @param w forcing angular frequency
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static float[] modalForceFrf(float[] omega2, float[] phi, int n, float zeta, float[] force, float w) {
         Objects.requireNonNull(omega2, "omega2");
-        Natives.length("omega2", omega2.length, (long) n);
+        Natives.length("omega2", omega2.length, nn);
         Objects.requireNonNull(phi, "phi");
-        Natives.length("phi", phi.length, (long) n * n);
+        Natives.length("phi", phi.length, nn * nn);
         long nn = Natives.size("n", n);
         Objects.requireNonNull(force, "force");
-        Natives.length("force", force.length, (long) n);
+        Natives.length("force", force.length, nn);
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment omega2Seg = Natives.in(arena, omega2);
             MemorySegment phiSeg = Natives.in(arena, phi);
             MemorySegment forceSeg = Natives.in(arena, force);
-            MemorySegment outSeg = Natives.alloc(arena, float.BYTES, 2);
+            MemorySegment outSeg = Natives.alloc(arena, Float.BYTES, 2 * nn);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -2091,22 +2091,22 @@ public final class Dynamics {
      * @param gamma Newmark gamma setting
      * @param zeta damping ratio
      * @param w forcing angular frequency
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static double[] modalGroundFrf(double[] omega2, double[] phi, int n, double[] gamma, double zeta, double w) {
         Objects.requireNonNull(omega2, "omega2");
-        Natives.length("omega2", omega2.length, (long) n);
+        Natives.length("omega2", omega2.length, nn);
         Objects.requireNonNull(phi, "phi");
-        Natives.length("phi", phi.length, (long) n * n);
+        Natives.length("phi", phi.length, nn * nn);
         long nn = Natives.size("n", n);
         Objects.requireNonNull(gamma, "gamma");
-        Natives.length("gamma", gamma.length, (long) n);
+        Natives.length("gamma", gamma.length, nn);
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment omega2Seg = Natives.in(arena, omega2);
             MemorySegment phiSeg = Natives.in(arena, phi);
             MemorySegment gammaSeg = Natives.in(arena, gamma);
-            MemorySegment outSeg = Natives.alloc(arena, double.BYTES, 2);
+            MemorySegment outSeg = Natives.alloc(arena, Double.BYTES, 2 * nn);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -2128,22 +2128,22 @@ public final class Dynamics {
      * @param gamma Newmark gamma setting
      * @param zeta damping ratio
      * @param w forcing angular frequency
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static float[] modalGroundFrf(float[] omega2, float[] phi, int n, float[] gamma, float zeta, float w) {
         Objects.requireNonNull(omega2, "omega2");
-        Natives.length("omega2", omega2.length, (long) n);
+        Natives.length("omega2", omega2.length, nn);
         Objects.requireNonNull(phi, "phi");
-        Natives.length("phi", phi.length, (long) n * n);
+        Natives.length("phi", phi.length, nn * nn);
         long nn = Natives.size("n", n);
         Objects.requireNonNull(gamma, "gamma");
-        Natives.length("gamma", gamma.length, (long) n);
+        Natives.length("gamma", gamma.length, nn);
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment omega2Seg = Natives.in(arena, omega2);
             MemorySegment phiSeg = Natives.in(arena, phi);
             MemorySegment gammaSeg = Natives.in(arena, gamma);
-            MemorySegment outSeg = Natives.alloc(arena, float.BYTES, 2);
+            MemorySegment outSeg = Natives.alloc(arena, Float.BYTES, 2 * nn);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -2163,7 +2163,7 @@ public final class Dynamics {
      * @param dt time step
      * @param zeta damping ratio
      * @param periods natural periods
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static double[] responseSpectrumTotal(double[] ag, double dt, double zeta, double[] periods) {
@@ -2174,8 +2174,8 @@ public final class Dynamics {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment agSeg = Natives.in(arena, ag);
             MemorySegment periodsSeg = Natives.in(arena, periods);
-            MemorySegment workSeg = Natives.alloc(arena, double.BYTES, 3*samples); 
-            MemorySegment outSeg = Natives.alloc(arena, double.BYTES, 2);
+            MemorySegment workSeg = Natives.alloc(arena, Double.BYTES, 3 * samplesL);
+            MemorySegment outSeg = Natives.alloc(arena, Double.BYTES, 2 * periodsLenL);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -2195,7 +2195,7 @@ public final class Dynamics {
      * @param dt time step
      * @param zeta damping ratio
      * @param periods natural periods
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static float[] responseSpectrumTotal(float[] ag, float dt, float zeta, float[] periods) {
@@ -2206,8 +2206,8 @@ public final class Dynamics {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment agSeg = Natives.in(arena, ag);
             MemorySegment periodsSeg = Natives.in(arena, periods);
-            MemorySegment workSeg = Natives.alloc(arena, float.BYTES, 3*samples); 
-            MemorySegment outSeg = Natives.alloc(arena, float.BYTES, 2);
+            MemorySegment workSeg = Natives.alloc(arena, Float.BYTES, 3 * samplesL);
+            MemorySegment outSeg = Natives.alloc(arena, Float.BYTES, 2 * periodsLenL);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -2238,8 +2238,8 @@ public final class Dynamics {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment sysSeg = Natives.sdof(arena, sys);
             MemorySegment agSeg = Natives.in(arena, ag);
-            MemorySegment workSeg = Natives.alloc(arena, double.BYTES, 4*samples); 
-            MemorySegment outSeg = Natives.alloc(arena, double.BYTES, 1);
+            MemorySegment workSeg = Natives.alloc(arena, Double.BYTES, 4 * samplesL);
+            MemorySegment outSeg = Natives.alloc(arena, Double.BYTES, 1);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -2270,8 +2270,8 @@ public final class Dynamics {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment sysSeg = Natives.sdof(arena, sys);
             MemorySegment agSeg = Natives.in(arena, ag);
-            MemorySegment workSeg = Natives.alloc(arena, float.BYTES, 4*samples); 
-            MemorySegment outSeg = Natives.alloc(arena, float.BYTES, 1);
+            MemorySegment workSeg = Natives.alloc(arena, Float.BYTES, 4 * samplesL);
+            MemorySegment outSeg = Natives.alloc(arena, Float.BYTES, 1);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -2302,8 +2302,8 @@ public final class Dynamics {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment sysSeg = Natives.sdof(arena, sys);
             MemorySegment agSeg = Natives.in(arena, ag);
-            MemorySegment workSeg = Natives.alloc(arena, double.BYTES, 4*samples); 
-            MemorySegment outSeg = Natives.alloc(arena, double.BYTES, 1);
+            MemorySegment workSeg = Natives.alloc(arena, Double.BYTES, 4 * samplesL);
+            MemorySegment outSeg = Natives.alloc(arena, Double.BYTES, 1);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -2334,8 +2334,8 @@ public final class Dynamics {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment sysSeg = Natives.sdof(arena, sys);
             MemorySegment agSeg = Natives.in(arena, ag);
-            MemorySegment workSeg = Natives.alloc(arena, float.BYTES, 4*samples); 
-            MemorySegment outSeg = Natives.alloc(arena, float.BYTES, 1);
+            MemorySegment workSeg = Natives.alloc(arena, Float.BYTES, 4 * samplesL);
+            MemorySegment outSeg = Natives.alloc(arena, Float.BYTES, 1);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -2357,7 +2357,7 @@ public final class Dynamics {
      * @param mu target ductility
      * @param hardening hardening ratio
      * @param periods natural periods
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static double[] constantDuctilitySpectrum(double[] ag, double dt, double zeta, double mu, double hardening, double[] periods) {
@@ -2368,8 +2368,8 @@ public final class Dynamics {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment agSeg = Natives.in(arena, ag);
             MemorySegment periodsSeg = Natives.in(arena, periods);
-            MemorySegment workSeg = Natives.alloc(arena, double.BYTES, 4*samples); 
-            MemorySegment outSeg = Natives.alloc(arena, double.BYTES, 3*periodsLenL);
+            MemorySegment workSeg = Natives.alloc(arena, Double.BYTES, 4 * samplesL);
+            MemorySegment outSeg = Natives.alloc(arena, Double.BYTES, 3 * periodsLenL);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -2391,7 +2391,7 @@ public final class Dynamics {
      * @param mu target ductility
      * @param hardening hardening ratio
      * @param periods natural periods
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static float[] constantDuctilitySpectrum(float[] ag, float dt, float zeta, float mu, float hardening, float[] periods) {
@@ -2402,8 +2402,8 @@ public final class Dynamics {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment agSeg = Natives.in(arena, ag);
             MemorySegment periodsSeg = Natives.in(arena, periods);
-            MemorySegment workSeg = Natives.alloc(arena, float.BYTES, 4*samples); 
-            MemorySegment outSeg = Natives.alloc(arena, float.BYTES, 3*periodsLenL);
+            MemorySegment workSeg = Natives.alloc(arena, Float.BYTES, 4 * samplesL);
+            MemorySegment outSeg = Natives.alloc(arena, Float.BYTES, 3 * periodsLenL);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -2422,14 +2422,14 @@ public final class Dynamics {
      * @param sys the system
      * @param td pulse length
      * @param t time
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static double[] halfSinePulseResponse(Sdof sys, double td, double t) {
         Objects.requireNonNull(sys, "sys");
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment sysSeg = Natives.sdof(arena, sys);
-            MemorySegment outSeg = Natives.alloc(arena, double.BYTES, 2);
+            MemorySegment outSeg = Natives.alloc(arena, Double.BYTES, 2);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -2448,14 +2448,14 @@ public final class Dynamics {
      * @param sys the system
      * @param td pulse length
      * @param t time
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static float[] halfSinePulseResponse(SdofF32 sys, float td, float t) {
         Objects.requireNonNull(sys, "sys");
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment sysSeg = Natives.sdof(arena, sys);
-            MemorySegment outSeg = Natives.alloc(arena, float.BYTES, 2);
+            MemorySegment outSeg = Natives.alloc(arena, Float.BYTES, 2);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -2474,14 +2474,14 @@ public final class Dynamics {
      * @param sys the system
      * @param td pulse length
      * @param t time
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static double[] triangularPulseResponse(Sdof sys, double td, double t) {
         Objects.requireNonNull(sys, "sys");
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment sysSeg = Natives.sdof(arena, sys);
-            MemorySegment outSeg = Natives.alloc(arena, double.BYTES, 2);
+            MemorySegment outSeg = Natives.alloc(arena, Double.BYTES, 2);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
@@ -2500,14 +2500,14 @@ public final class Dynamics {
      * @param sys the system
      * @param td pulse length
      * @param t time
-     * @return the result: the values in the order of the C library
+     * @return the result values, in the order of the C library
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static float[] triangularPulseResponse(SdofF32 sys, float td, float t) {
         Objects.requireNonNull(sys, "sys");
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment sysSeg = Natives.sdof(arena, sys);
-            MemorySegment outSeg = Natives.alloc(arena, float.BYTES, 2);
+            MemorySegment outSeg = Natives.alloc(arena, Float.BYTES, 2);
             MemorySegment detail = Natives.detail(arena);
             int code;
             try {
