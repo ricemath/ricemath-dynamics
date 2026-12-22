@@ -11,8 +11,20 @@ fn check(root: &std::path::Path) -> Output {
         .unwrap()
 }
 
+/// True when python3 starts; otherwise print the SKIP reason.
+fn python_starts() -> bool {
+    let started = Command::new("python3").arg("-V").output().is_ok();
+    if !started {
+        println!("SKIP: python3 cannot start");
+    }
+    started
+}
+
 #[test]
 fn public_function_sections_are_required() {
+    if !python_starts() {
+        return;
+    }
     let root = std::env::temp_dir().join(format!("fn-docs-{}", std::process::id()));
     fs::create_dir_all(root.join("src/nested")).unwrap();
     // Given a public function without rustdoc, when checked, then report its line and sections.

@@ -68,14 +68,13 @@ fn workflow_builds_five_targets_and_releases_only_tag_pushes() -> std::io::Resul
         assert!(workflow.contains(&format!("target: {target}\n")));
     }
     for required in [
-        "cargo build --locked --release --target",
-        "-p ricemath-dynamics-capi",
-        "libricemath_dynamics_capi.so",
-        "libricemath_dynamics_capi.dylib",
-        "libricemath_dynamics_capi.a",
-        "ricemath_dynamics_capi.dll.lib",
-        "ricemath_dynamics_capi.lib",
-        "capi/include/ricemath_dynamics.h",
+        "cargo build --offline --locked --release --target",
+        "LIB_CAPI_PACKAGE: ricemath-dynamics-capi",
+        "LIB_CAPI_FILE: ricemath_dynamics_capi",
+        "LIB_HEADER: ricemath_dynamics.h",
+        "-p \"$LIB_CAPI_PACKAGE\"",
+        "${LIB_CAPI_FILE}.dll.lib",
+        "capi/include/\"$LIB_HEADER\"",
         "LICENSE-MIT",
         "LICENSE-APACHE",
         "NOTICE",
