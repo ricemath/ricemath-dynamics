@@ -33,3 +33,4 @@ Statement: the authors did not read, translate or run the source or tests of any
 Numerical Recipes or of OpenSees while writing this repository. Nothing was downloaded.
 
 | Microsoft Excel C API reference (public documentation on Microsoft Learn) | public reference | interface facts only, owner-approved 2026-12-04 | no text read (`read: none`; locator: missing) | used for interoperability facts only (XLOPER12 type layout, xltype* and xlf*/xlc* constants, Excel12/Excel12v and xlAutoOpen/xlAutoClose/xlAutoFree12 signatures, calling convention). No documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04. |
+| https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/docs/ci-template.md | 2026-12-22 | fd27fba2d1f377fa133f9e04ce338f3efc3375f7e29fa2ee2d6e354e838ae625 | docs/sources/ci-template/ci-template.md |
