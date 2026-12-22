@@ -687,6 +687,37 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 - `static double[] triangularPulseResponse(Sdof sys, double td, double t)`
 - `static float[] triangularPulseResponse(SdofF32 sys, float td, float t)`
 
+### modesWorkLen
+
+**In plain words:** Tells you how much work memory `modes` needs. Use it to make the work list the right size before you call `modes`.
+
+**Inputs:**
+- `n`: the number of masses (the order of the matrices). It must be 1 or more, and the result must fit in a `usize`.
+
+**Result:** The needed length of the work list: 3 times `n` times `n`.
+
+**It fails when:** it never fails. For a very large `n` the answer is not valid, and `modes` rejects it.
+
+**In Java:** the method gives the number as a `long`.
+
+- `static long modesWorkLen(int n)`
+
+### newmarkMdofWorkLen
+
+**In plain words:** Returns the number of work values that the multi-degree Newmark method needs.
+
+**In Java:** the method gives the number as a `long`.
+
+- `static long newmarkMdofWorkLen(int n)`
+
+### version
+
+**In plain words:** Returns the version text of the C library.
+
+**In Java:** the method gives the version as a `String`.
+
+- `static String version()`
+
 ## Release notes
 Newest first. Only changes that a Java user can see are here.
 - 0.1.2: first Java release. It has the functions of the C library, for `double` and `float`, with the loader, the error class and the records.

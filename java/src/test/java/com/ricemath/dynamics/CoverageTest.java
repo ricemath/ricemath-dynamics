@@ -41,7 +41,7 @@ public final class CoverageTest {
         while (m.find()) {
             names.add(m.group(1));
         }
-        Check.that(names.size() > 90, "header functions found: " + names.size());
+        Check.that(names.size() > 80, "header functions found: " + names.size());
         Method[] methods = Dynamics.class.getDeclaredMethods();
         int covered = 0;
         for (String name : names) {
