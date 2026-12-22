@@ -12,7 +12,7 @@ const GATE = resolve("tools/gate.sh");
 const WHEELS = resolve(".github/workflows/wheels.yml");
 const TOOLS = [
   "c++", "cargo", "cc", "clang-tidy", "cppcheck", "g++", "gcc", "go", "gofumpt", "goimports",
-  "golangci-lint", "nm", "node", "perl", "perlcritic", "perltidy", "podchecker", "prove",
+  "golangci-lint", "java", "javac", "javadoc", "nm", "node", "perl", "perlcritic", "perltidy", "podchecker", "prove",
   "python3", "R", "ruff", "Rscript", "rustup", "staticcheck", "tsc",
 ];
 const TARGETS = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown"];
