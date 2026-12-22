@@ -18,7 +18,8 @@ def _uc(n: str) -> tuple[str, str]:
 _LANGS = [
     ("Rust", B + "README.md"), ("Go", B + "go/README.md"), ("Python", B + "python/README.md"),
     ("JavaScript and TypeScript", B + "wasm/js/README.md"), ("C", B + "docs/c-api.md"),
-    ("R", B + "r/README.md"), ("Perl", B + "docs/perl.md"), ("Java", B + "java/README.md"), ("Ada", B + "docs/ada.md"),
+    ("R", B + "r/README.md"), ("Perl", B + "docs/perl.md"), ("Java", B + "java/README.md"),
+    ("Ada", B + "docs/ada.md"),
     *[_uc(n) for n in list(_UCL)[2:]],
 ]
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in _LANGS)
