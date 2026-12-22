@@ -61,18 +61,18 @@ def test_install_page() -> None:
 def test_wheels_page() -> None:
     """Given wheels.yml, when the wheels page is read, then its table has each built platform."""
     workflow = read(".github/workflows/wheels.yml")
-    targets = re.findall(r"^\s+target: ([a-z0-9_]+-[a-z0-9_-]+)$", workflow, re.MULTILINE)
-    tags = {
-        "x86_64-unknown-linux-gnu": "manylinux_2_28_x86_64",
-        "aarch64-unknown-linux-gnu": "manylinux_2_28_aarch64",
-        "x86_64-apple-darwin": "macosx_11_0_x86_64",
-        "aarch64-apple-darwin": "macosx_11_0_arm64",
-        "x86_64-pc-windows-msvc": "win_amd64",
+    runners = {
+        "manylinux_2_28_x86_64": "os: ubuntu-24.04,",
+        "manylinux_2_28_aarch64": "os: ubuntu-24.04-arm,",
+        "macosx_11_0_x86_64": "os: macos-15-intel,",
+        "macosx_11_0_arm64": "os: macos-15,",
+        "win_amd64": "os: windows-2025,",
     }
-    require(sorted(targets) == sorted(tags), f"Workflow targets differ: {targets}")
+    for tag, runner in runners.items():
+        require(runner in workflow, f"Workflow runner missing for {tag}")
     rows = re.findall(r"^\|.*`cp311-abi3` \|$", read(PAGES["Wheels"]), re.MULTILINE)
-    require(len(rows) == len(tags), f"Table rows differ: {rows}")
-    for tag in tags.values():
+    require(len(rows) == len(runners), f"Table rows differ: {rows}")
+    for tag in runners:
         require(any(f"`{tag}`" in row for row in rows), f"Missing wheel: {tag}")
 
 
