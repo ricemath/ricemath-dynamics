@@ -2,23 +2,40 @@ package com.ricemath.dynamics;
 
 /** Error of the library. It holds the error kind and the fields of the error detail of the C library. */
 public final class DynamicsException extends RuntimeException {
+    /** Serial version. */
     private static final long serialVersionUID = 1L;
+    /** Bit of the set mask: EXPECTED. */
     private static final int EXPECTED = 1;
+    /** Bit of the set mask: FOUND. */
     private static final int FOUND = 2;
+    /** Bit of the set mask: INDEX. */
     private static final int INDEX = 4;
+    /** Bit of the set mask: EXPECTED_VALUE. */
     private static final int EXPECTED_VALUE = 8;
+    /** Bit of the set mask: FOUND_VALUE. */
     private static final int FOUND_VALUE = 16;
 
+    /** The kind value of the error. */
     private final ErrorKind kind;
+    /** The position value of the error. */
     private final int position;
+    /** The argumentCode value of the error. */
     private final int argumentCode;
+    /** The set value of the error. */
     private final int set;
+    /** The expected value of the error. */
     private final long expected;
+    /** The found value of the error. */
     private final long found;
+    /** The index value of the error. */
     private final long index;
+    /** The expectedValue value of the error. */
     private final double expectedValue;
+    /** The foundValue value of the error. */
     private final double foundValue;
+    /** The field value of the error. */
     private final String field;
+    /** The reason value of the error. */
     private final String reason;
 
     /**

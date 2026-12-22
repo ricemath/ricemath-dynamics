@@ -18,6 +18,7 @@ import java.util.Locale;
 import java.util.concurrent.ConcurrentHashMap;
 
 /** Loader, calls and memory helpers. Not public API. */
+@SuppressWarnings("restricted")
 final class Natives {
     private static final String PROPERTY = "ricemath.dynamics.lib";
     private static final String ENVIRONMENT = "RICEMATH_DYNAMICS_LIB";

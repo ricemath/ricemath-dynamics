@@ -51,6 +51,7 @@ public final class Dynamics {
      *
      * @return the version
      */
+    @SuppressWarnings("restricted")
     public static String version() {
         try {
             MemorySegment s = (MemorySegment) Natives.handle("rm_dynamics_version", "p:").invokeExact();
@@ -87,8 +88,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_newmark", "i:pdddpjppp").invokeExact(sysSeg, gamma, beta, dt, pSeg, nL, initSeg, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_DOUBLE);
@@ -122,8 +123,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_newmark_f32", "i:pfffpjppp").invokeExact(sysSeg, gamma, beta, dt, pSeg, nL, initSeg, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_FLOAT);
@@ -155,8 +156,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_central_difference", "i:pdpjppp").invokeExact(sysSeg, dt, pSeg, nL, initSeg, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_DOUBLE);
@@ -188,8 +189,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_central_difference_f32", "i:pfpjppp").invokeExact(sysSeg, dt, pSeg, nL, initSeg, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_FLOAT);
@@ -221,8 +222,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_piecewise_exact", "i:pdpjppp").invokeExact(sysSeg, dt, pSeg, nL, initSeg, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_DOUBLE);
@@ -254,8 +255,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_piecewise_exact_f32", "i:pfpjppp").invokeExact(sysSeg, dt, pSeg, nL, initSeg, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_FLOAT);
@@ -283,8 +284,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_piecewise_peak", "i:pdpjpp").invokeExact(sysSeg, dt, pSeg, nL, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -312,8 +313,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_piecewise_peak_f32", "i:pfpjpp").invokeExact(sysSeg, dt, pSeg, nL, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.get(ValueLayout.JAVA_FLOAT, 0);
@@ -343,8 +344,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_response_spectrum", "i:pjddpjpp").invokeExact(agSeg, agLenL, dt, zeta, periodsSeg, periodsLenL, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_DOUBLE);
@@ -374,8 +375,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_response_spectrum_f32", "i:pjffpjpp").invokeExact(agSeg, agLenL, dt, zeta, periodsSeg, periodsLenL, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_FLOAT);
@@ -392,11 +393,11 @@ public final class Dynamics {
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static Modes modes(double[] k, double[] m, int n) {
+        long nn = Natives.size("n", n);
         Objects.requireNonNull(k, "k");
         Natives.length("k", k.length, nn * nn);
         Objects.requireNonNull(m, "m");
         Natives.length("m", m.length, nn * nn);
-        long nn = Natives.size("n", n);
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment kSeg = Natives.in(arena, k);
             MemorySegment mSeg = Natives.in(arena, m);
@@ -407,8 +408,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_modes", "i:ppjpppp").invokeExact(kSeg, mSeg, nn, omega2Seg, phiSeg, workSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return new Modes(omega2Seg.toArray(ValueLayout.JAVA_DOUBLE), phiSeg.toArray(ValueLayout.JAVA_DOUBLE));
@@ -425,11 +426,11 @@ public final class Dynamics {
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static ModesF32 modes(float[] k, float[] m, int n) {
+        long nn = Natives.size("n", n);
         Objects.requireNonNull(k, "k");
         Natives.length("k", k.length, nn * nn);
         Objects.requireNonNull(m, "m");
         Natives.length("m", m.length, nn * nn);
-        long nn = Natives.size("n", n);
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment kSeg = Natives.in(arena, k);
             MemorySegment mSeg = Natives.in(arena, m);
@@ -440,8 +441,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_modes_f32", "i:ppjpppp").invokeExact(kSeg, mSeg, nn, omega2Seg, phiSeg, workSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return new ModesF32(omega2Seg.toArray(ValueLayout.JAVA_FLOAT), phiSeg.toArray(ValueLayout.JAVA_FLOAT));
@@ -459,9 +460,9 @@ public final class Dynamics {
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static double[] participation(double[] m, int n, double[] phi, double[] iota) {
+        long nn = Natives.size("n", n);
         Objects.requireNonNull(m, "m");
         Natives.length("m", m.length, nn * nn);
-        long nn = Natives.size("n", n);
         Objects.requireNonNull(phi, "phi");
         Natives.length("phi", phi.length, nn);
         Objects.requireNonNull(iota, "iota");
@@ -475,8 +476,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_participation", "i:pjpppp").invokeExact(mSeg, nn, phiSeg, iotaSeg, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_DOUBLE);
@@ -494,9 +495,9 @@ public final class Dynamics {
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static float[] participation(float[] m, int n, float[] phi, float[] iota) {
+        long nn = Natives.size("n", n);
         Objects.requireNonNull(m, "m");
         Natives.length("m", m.length, nn * nn);
-        long nn = Natives.size("n", n);
         Objects.requireNonNull(phi, "phi");
         Natives.length("phi", phi.length, nn);
         Objects.requireNonNull(iota, "iota");
@@ -510,8 +511,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_participation_f32", "i:pjpppp").invokeExact(mSeg, nn, phiSeg, iotaSeg, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_FLOAT);
@@ -535,8 +536,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_srss", "i:pjpp").invokeExact(rSeg, nL, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -560,8 +561,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_srss_f32", "i:pjpp").invokeExact(rSeg, nL, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.get(ValueLayout.JAVA_FLOAT, 0);
@@ -590,8 +591,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_cqc", "i:pjpjdpp").invokeExact(rSeg, rLenL, omegaSeg, omegaLenL, zeta, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -620,8 +621,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_cqc_f32", "i:pjpjfpp").invokeExact(rSeg, rLenL, omegaSeg, omegaLenL, zeta, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.get(ValueLayout.JAVA_FLOAT, 0);
@@ -644,8 +645,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_sdof_new", "i:ddpp").invokeExact(omega, zeta, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return new Sdof(outSeg.get(ValueLayout.JAVA_DOUBLE, 0), outSeg.get(ValueLayout.JAVA_DOUBLE, 8));
@@ -668,8 +669,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_sdof_new_f32", "i:ffpp").invokeExact(omega, zeta, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return new SdofF32(outSeg.get(ValueLayout.JAVA_FLOAT, 0), outSeg.get(ValueLayout.JAVA_FLOAT, 4));
@@ -692,8 +693,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_sdof_from_period", "i:ddpp").invokeExact(period, zeta, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return new Sdof(outSeg.get(ValueLayout.JAVA_DOUBLE, 0), outSeg.get(ValueLayout.JAVA_DOUBLE, 8));
@@ -716,8 +717,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_sdof_from_period_f32", "i:ffpp").invokeExact(period, zeta, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return new SdofF32(outSeg.get(ValueLayout.JAVA_FLOAT, 0), outSeg.get(ValueLayout.JAVA_FLOAT, 4));
@@ -741,8 +742,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_sdof_from_mass_stiffness", "i:dddpp").invokeExact(m, k, c, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return new Sdof(outSeg.get(ValueLayout.JAVA_DOUBLE, 0), outSeg.get(ValueLayout.JAVA_DOUBLE, 8));
@@ -766,8 +767,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_sdof_from_mass_stiffness_f32", "i:fffpp").invokeExact(m, k, c, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return new SdofF32(outSeg.get(ValueLayout.JAVA_FLOAT, 0), outSeg.get(ValueLayout.JAVA_FLOAT, 4));
@@ -790,8 +791,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_harmonic_response", "i:ddpp").invokeExact(zeta, r, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_DOUBLE);
@@ -814,8 +815,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_harmonic_response_f32", "i:ffpp").invokeExact(zeta, r, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_FLOAT);
@@ -837,8 +838,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_resonance_peak", "i:dpp").invokeExact(zeta, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_DOUBLE);
@@ -860,8 +861,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_resonance_peak_f32", "i:fpp").invokeExact(zeta, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_FLOAT);
@@ -886,8 +887,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_rayleigh_coefficients", "i:ddddpp").invokeExact(omegaI, omegaJ, zetaI, zetaJ, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_DOUBLE);
@@ -912,8 +913,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_rayleigh_coefficients_f32", "i:ffffpp").invokeExact(omegaI, omegaJ, zetaI, zetaJ, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_FLOAT);
@@ -937,8 +938,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_rayleigh_ratio", "i:dddpp").invokeExact(a0, a1, omega, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -962,8 +963,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_rayleigh_ratio_f32", "i:fffpp").invokeExact(a0, a1, omega, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.get(ValueLayout.JAVA_FLOAT, 0);
@@ -987,8 +988,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_zeta_from_decay", "i:ddipp").invokeExact(uFirst, uLast, cyclesU, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -1012,8 +1013,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_zeta_from_decay_f32", "i:ffipp").invokeExact(uFirst, uLast, cyclesU, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.get(ValueLayout.JAVA_FLOAT, 0);
@@ -1036,8 +1037,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_zeta_from_half_power", "i:ddpp").invokeExact(f1, f2, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -1060,8 +1061,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_zeta_from_half_power_f32", "i:ffpp").invokeExact(f1, f2, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.get(ValueLayout.JAVA_FLOAT, 0);
@@ -1084,8 +1085,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_cqc_correlation", "i:ddpp").invokeExact(beta, zeta, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -1108,8 +1109,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_cqc_correlation_f32", "i:ffpp").invokeExact(beta, zeta, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.get(ValueLayout.JAVA_FLOAT, 0);
@@ -1132,8 +1133,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_sdof_period", "i:ppp").invokeExact(sysSeg, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -1156,8 +1157,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_sdof_period_f32", "i:ppp").invokeExact(sysSeg, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.get(ValueLayout.JAVA_FLOAT, 0);
@@ -1180,8 +1181,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_sdof_damped_omega", "i:ppp").invokeExact(sysSeg, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -1204,8 +1205,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_sdof_damped_omega_f32", "i:ppp").invokeExact(sysSeg, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.get(ValueLayout.JAVA_FLOAT, 0);
@@ -1231,8 +1232,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_free_response", "i:pdddpp").invokeExact(sysSeg, u0, v0, t, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_DOUBLE);
@@ -1258,8 +1259,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_free_response_f32", "i:pfffpp").invokeExact(sysSeg, u0, v0, t, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_FLOAT);
@@ -1283,8 +1284,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_step_response", "i:pdpp").invokeExact(sysSeg, t, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_DOUBLE);
@@ -1308,8 +1309,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_step_response_f32", "i:pfpp").invokeExact(sysSeg, t, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_FLOAT);
@@ -1334,8 +1335,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_rectangular_pulse_response", "i:pddpp").invokeExact(sysSeg, td, t, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_DOUBLE);
@@ -1360,8 +1361,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_rectangular_pulse_response_f32", "i:pffpp").invokeExact(sysSeg, td, t, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_FLOAT);
@@ -1386,8 +1387,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_ramp_step_response", "i:pddpp").invokeExact(sysSeg, tr, t, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_DOUBLE);
@@ -1412,8 +1413,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_ramp_step_response_f32", "i:pffpp").invokeExact(sysSeg, tr, t, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_FLOAT);
@@ -1432,11 +1433,11 @@ public final class Dynamics {
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static double[] rayleighDampingMatrix(double a0, double a1, double[] m, double[] k, int n) {
+        long nn = Natives.size("n", n);
         Objects.requireNonNull(m, "m");
         Natives.length("m", m.length, nn * nn);
         Objects.requireNonNull(k, "k");
         Natives.length("k", k.length, nn * nn);
-        long nn = Natives.size("n", n);
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment mSeg = Natives.in(arena, m);
             MemorySegment kSeg = Natives.in(arena, k);
@@ -1445,8 +1446,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_rayleigh_damping_matrix", "i:ddppjpp").invokeExact(a0, a1, mSeg, kSeg, nn, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_DOUBLE);
@@ -1465,11 +1466,11 @@ public final class Dynamics {
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static float[] rayleighDampingMatrix(float a0, float a1, float[] m, float[] k, int n) {
+        long nn = Natives.size("n", n);
         Objects.requireNonNull(m, "m");
         Natives.length("m", m.length, nn * nn);
         Objects.requireNonNull(k, "k");
         Natives.length("k", k.length, nn * nn);
-        long nn = Natives.size("n", n);
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment mSeg = Natives.in(arena, m);
             MemorySegment kSeg = Natives.in(arena, k);
@@ -1478,8 +1479,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_rayleigh_damping_matrix_f32", "i:ffppjpp").invokeExact(a0, a1, mSeg, kSeg, nn, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_FLOAT);
@@ -1498,6 +1499,7 @@ public final class Dynamics {
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static double[] modalDampingMatrix(double[] m, double[] phi, double[] omega2, double[] zeta, int n) {
+        long nn = Natives.size("n", n);
         Objects.requireNonNull(m, "m");
         Natives.length("m", m.length, nn * nn);
         Objects.requireNonNull(phi, "phi");
@@ -1506,7 +1508,6 @@ public final class Dynamics {
         Natives.length("omega2", omega2.length, nn);
         Objects.requireNonNull(zeta, "zeta");
         Natives.length("zeta", zeta.length, nn);
-        long nn = Natives.size("n", n);
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment mSeg = Natives.in(arena, m);
             MemorySegment phiSeg = Natives.in(arena, phi);
@@ -1518,8 +1519,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_modal_damping_matrix", "i:ppppjppp").invokeExact(mSeg, phiSeg, omega2Seg, zetaSeg, nn, workSeg, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_DOUBLE);
@@ -1538,6 +1539,7 @@ public final class Dynamics {
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static float[] modalDampingMatrix(float[] m, float[] phi, float[] omega2, float[] zeta, int n) {
+        long nn = Natives.size("n", n);
         Objects.requireNonNull(m, "m");
         Natives.length("m", m.length, nn * nn);
         Objects.requireNonNull(phi, "phi");
@@ -1546,7 +1548,6 @@ public final class Dynamics {
         Natives.length("omega2", omega2.length, nn);
         Objects.requireNonNull(zeta, "zeta");
         Natives.length("zeta", zeta.length, nn);
-        long nn = Natives.size("n", n);
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment mSeg = Natives.in(arena, m);
             MemorySegment phiSeg = Natives.in(arena, phi);
@@ -1558,8 +1559,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_modal_damping_matrix_f32", "i:ppppjppp").invokeExact(mSeg, phiSeg, omega2Seg, zetaSeg, nn, workSeg, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_FLOAT);
@@ -1577,13 +1578,13 @@ public final class Dynamics {
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static double[] modalDampingRatios(double[] c, double[] phi, double[] omega2, int n) {
+        long nn = Natives.size("n", n);
         Objects.requireNonNull(c, "c");
         Natives.length("c", c.length, nn * nn);
         Objects.requireNonNull(phi, "phi");
         Natives.length("phi", phi.length, nn * nn);
         Objects.requireNonNull(omega2, "omega2");
         Natives.length("omega2", omega2.length, nn);
-        long nn = Natives.size("n", n);
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment cSeg = Natives.in(arena, c);
             MemorySegment phiSeg = Natives.in(arena, phi);
@@ -1593,8 +1594,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_modal_damping_ratios", "i:pppjpp").invokeExact(cSeg, phiSeg, omega2Seg, nn, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_DOUBLE);
@@ -1612,13 +1613,13 @@ public final class Dynamics {
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static float[] modalDampingRatios(float[] c, float[] phi, float[] omega2, int n) {
+        long nn = Natives.size("n", n);
         Objects.requireNonNull(c, "c");
         Natives.length("c", c.length, nn * nn);
         Objects.requireNonNull(phi, "phi");
         Natives.length("phi", phi.length, nn * nn);
         Objects.requireNonNull(omega2, "omega2");
         Natives.length("omega2", omega2.length, nn);
-        long nn = Natives.size("n", n);
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment cSeg = Natives.in(arena, c);
             MemorySegment phiSeg = Natives.in(arena, phi);
@@ -1628,8 +1629,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_modal_damping_ratios_f32", "i:pppjpp").invokeExact(cSeg, phiSeg, omega2Seg, nn, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_FLOAT);
@@ -1659,8 +1660,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_newmark_bilinear", "i:pdddpjpp").invokeExact(sysSeg, yieldForce, hardening, dt, pSeg, samplesL, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_DOUBLE);
@@ -1690,8 +1691,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_newmark_bilinear_f32", "i:pfffpjpp").invokeExact(sysSeg, yieldForce, hardening, dt, pSeg, samplesL, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_FLOAT);
@@ -1713,13 +1714,13 @@ public final class Dynamics {
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static double[] newmarkMdof(double[] m, double[] c, double[] k, int n, double dt, double[] p, double[] u0, double[] v0) {
+        long nn = Natives.size("n", n);
         Objects.requireNonNull(m, "m");
         Natives.length("m", m.length, nn * nn);
         Objects.requireNonNull(c, "c");
         Natives.length("c", c.length, nn * nn);
         Objects.requireNonNull(k, "k");
         Natives.length("k", k.length, nn * nn);
-        long nn = Natives.size("n", n);
         Objects.requireNonNull(p, "p");
         Natives.length("p", p.length, nn * nn);
         long pLenL = p.length;
@@ -1740,8 +1741,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_newmark_mdof", "i:pppjdpjppppp").invokeExact(mSeg, cSeg, kSeg, nn, dt, pSeg, pLenL, u0Seg, v0Seg, workSeg, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_DOUBLE);
@@ -1763,13 +1764,13 @@ public final class Dynamics {
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static float[] newmarkMdof(float[] m, float[] c, float[] k, int n, float dt, float[] p, float[] u0, float[] v0) {
+        long nn = Natives.size("n", n);
         Objects.requireNonNull(m, "m");
         Natives.length("m", m.length, nn * nn);
         Objects.requireNonNull(c, "c");
         Natives.length("c", c.length, nn * nn);
         Objects.requireNonNull(k, "k");
         Natives.length("k", k.length, nn * nn);
-        long nn = Natives.size("n", n);
         Objects.requireNonNull(p, "p");
         Natives.length("p", p.length, nn * nn);
         long pLenL = p.length;
@@ -1790,8 +1791,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_newmark_mdof_f32", "i:pppjfpjppppp").invokeExact(mSeg, cSeg, kSeg, nn, dt, pSeg, pLenL, u0Seg, v0Seg, workSeg, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_FLOAT);
@@ -1819,8 +1820,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_energy_history", "i:pdpjpp").invokeExact(sysSeg, dt, agSeg, samplesL, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_DOUBLE);
@@ -1848,8 +1849,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_energy_history_f32", "i:pfpjpp").invokeExact(sysSeg, dt, agSeg, samplesL, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_FLOAT);
@@ -1879,8 +1880,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_input_energy_spectrum", "i:pjddpjpp").invokeExact(agSeg, samplesL, dt, zeta, periodsSeg, periodsLenL, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_DOUBLE);
@@ -1910,8 +1911,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_input_energy_spectrum_f32", "i:pjffpjpp").invokeExact(agSeg, samplesL, dt, zeta, periodsSeg, periodsLenL, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_FLOAT);
@@ -1933,11 +1934,11 @@ public final class Dynamics {
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static double[] modalTimeHistory(double[] omega2, double[] phi, int n, double[] gamma, double zeta, double[] ag, double dt, int dof) {
+        long nn = Natives.size("n", n);
         Objects.requireNonNull(omega2, "omega2");
         Natives.length("omega2", omega2.length, nn);
         Objects.requireNonNull(phi, "phi");
         Natives.length("phi", phi.length, nn * nn);
-        long nn = Natives.size("n", n);
         Objects.requireNonNull(gamma, "gamma");
         Natives.length("gamma", gamma.length, nn);
         Objects.requireNonNull(ag, "ag");
@@ -1955,8 +1956,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_modal_time_history", "i:ppjpdpjdjppp").invokeExact(omega2Seg, phiSeg, nn, gammaSeg, zeta, agSeg, samplesL, dt, dofL, workSeg, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_DOUBLE);
@@ -1978,11 +1979,11 @@ public final class Dynamics {
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static float[] modalTimeHistory(float[] omega2, float[] phi, int n, float[] gamma, float zeta, float[] ag, float dt, int dof) {
+        long nn = Natives.size("n", n);
         Objects.requireNonNull(omega2, "omega2");
         Natives.length("omega2", omega2.length, nn);
         Objects.requireNonNull(phi, "phi");
         Natives.length("phi", phi.length, nn * nn);
-        long nn = Natives.size("n", n);
         Objects.requireNonNull(gamma, "gamma");
         Natives.length("gamma", gamma.length, nn);
         Objects.requireNonNull(ag, "ag");
@@ -2000,8 +2001,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_modal_time_history_f32", "i:ppjpfpjfjppp").invokeExact(omega2Seg, phiSeg, nn, gammaSeg, zeta, agSeg, samplesL, dt, dofL, workSeg, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_FLOAT);
@@ -2021,11 +2022,11 @@ public final class Dynamics {
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static double[] modalForceFrf(double[] omega2, double[] phi, int n, double zeta, double[] force, double w) {
+        long nn = Natives.size("n", n);
         Objects.requireNonNull(omega2, "omega2");
         Natives.length("omega2", omega2.length, nn);
         Objects.requireNonNull(phi, "phi");
         Natives.length("phi", phi.length, nn * nn);
-        long nn = Natives.size("n", n);
         Objects.requireNonNull(force, "force");
         Natives.length("force", force.length, nn);
         try (Arena arena = Arena.ofConfined()) {
@@ -2037,8 +2038,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_modal_force_frf", "i:ppjdpdpp").invokeExact(omega2Seg, phiSeg, nn, zeta, forceSeg, w, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_DOUBLE);
@@ -2058,11 +2059,11 @@ public final class Dynamics {
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static float[] modalForceFrf(float[] omega2, float[] phi, int n, float zeta, float[] force, float w) {
+        long nn = Natives.size("n", n);
         Objects.requireNonNull(omega2, "omega2");
         Natives.length("omega2", omega2.length, nn);
         Objects.requireNonNull(phi, "phi");
         Natives.length("phi", phi.length, nn * nn);
-        long nn = Natives.size("n", n);
         Objects.requireNonNull(force, "force");
         Natives.length("force", force.length, nn);
         try (Arena arena = Arena.ofConfined()) {
@@ -2074,8 +2075,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_modal_force_frf_f32", "i:ppjfpfpp").invokeExact(omega2Seg, phiSeg, nn, zeta, forceSeg, w, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_FLOAT);
@@ -2095,11 +2096,11 @@ public final class Dynamics {
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static double[] modalGroundFrf(double[] omega2, double[] phi, int n, double[] gamma, double zeta, double w) {
+        long nn = Natives.size("n", n);
         Objects.requireNonNull(omega2, "omega2");
         Natives.length("omega2", omega2.length, nn);
         Objects.requireNonNull(phi, "phi");
         Natives.length("phi", phi.length, nn * nn);
-        long nn = Natives.size("n", n);
         Objects.requireNonNull(gamma, "gamma");
         Natives.length("gamma", gamma.length, nn);
         try (Arena arena = Arena.ofConfined()) {
@@ -2111,8 +2112,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_modal_ground_frf", "i:ppjpddpp").invokeExact(omega2Seg, phiSeg, nn, gammaSeg, zeta, w, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_DOUBLE);
@@ -2132,11 +2133,11 @@ public final class Dynamics {
      * @throws DynamicsException when the library rejects the input or a length is wrong
      */
     public static float[] modalGroundFrf(float[] omega2, float[] phi, int n, float[] gamma, float zeta, float w) {
+        long nn = Natives.size("n", n);
         Objects.requireNonNull(omega2, "omega2");
         Natives.length("omega2", omega2.length, nn);
         Objects.requireNonNull(phi, "phi");
         Natives.length("phi", phi.length, nn * nn);
-        long nn = Natives.size("n", n);
         Objects.requireNonNull(gamma, "gamma");
         Natives.length("gamma", gamma.length, nn);
         try (Arena arena = Arena.ofConfined()) {
@@ -2148,8 +2149,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_modal_ground_frf_f32", "i:ppjpffpp").invokeExact(omega2Seg, phiSeg, nn, gammaSeg, zeta, w, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_FLOAT);
@@ -2180,8 +2181,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_response_spectrum_total", "i:pjddpjppp").invokeExact(agSeg, samplesL, dt, zeta, periodsSeg, periodsLenL, workSeg, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_DOUBLE);
@@ -2212,8 +2213,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_response_spectrum_total_f32", "i:pjffpjppp").invokeExact(agSeg, samplesL, dt, zeta, periodsSeg, periodsLenL, workSeg, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_FLOAT);
@@ -2244,8 +2245,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_ductility_demand", "i:pdddpjppp").invokeExact(sysSeg, yieldForce, hardening, dt, agSeg, samplesL, workSeg, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -2276,8 +2277,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_ductility_demand_f32", "i:pfffpjppp").invokeExact(sysSeg, yieldForce, hardening, dt, agSeg, samplesL, workSeg, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.get(ValueLayout.JAVA_FLOAT, 0);
@@ -2308,8 +2309,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_yield_strength_for_ductility", "i:pdddpjppp").invokeExact(sysSeg, mu, hardening, dt, agSeg, samplesL, workSeg, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -2340,8 +2341,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_yield_strength_for_ductility_f32", "i:pfffpjppp").invokeExact(sysSeg, mu, hardening, dt, agSeg, samplesL, workSeg, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.get(ValueLayout.JAVA_FLOAT, 0);
@@ -2374,8 +2375,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_constant_ductility_spectrum", "i:pjddddpjppp").invokeExact(agSeg, samplesL, dt, zeta, mu, hardening, periodsSeg, periodsLenL, workSeg, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_DOUBLE);
@@ -2408,8 +2409,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_constant_ductility_spectrum_f32", "i:pjffffpjppp").invokeExact(agSeg, samplesL, dt, zeta, mu, hardening, periodsSeg, periodsLenL, workSeg, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_FLOAT);
@@ -2434,8 +2435,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_half_sine_pulse_response", "i:pddpp").invokeExact(sysSeg, td, t, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_DOUBLE);
@@ -2460,8 +2461,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_half_sine_pulse_response_f32", "i:pffpp").invokeExact(sysSeg, td, t, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_FLOAT);
@@ -2486,8 +2487,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_triangular_pulse_response", "i:pddpp").invokeExact(sysSeg, td, t, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_DOUBLE);
@@ -2512,8 +2513,8 @@ public final class Dynamics {
             int code;
             try {
                 code = (int) Natives.handle("rm_dynamics_triangular_pulse_response_f32", "i:pffpp").invokeExact(sysSeg, td, t, outSeg, detail);
-            } catch (Throwable t) {
-                throw Natives.rethrow(t);
+            } catch (Throwable failure) {
+                throw Natives.rethrow(failure);
             }
             Natives.check(code, detail);
             return outSeg.toArray(ValueLayout.JAVA_FLOAT);
