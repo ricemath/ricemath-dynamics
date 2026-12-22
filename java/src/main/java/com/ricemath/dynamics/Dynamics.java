@@ -1722,7 +1722,6 @@ public final class Dynamics {
         Objects.requireNonNull(k, "k");
         Natives.length("k", k.length, nn * nn);
         Objects.requireNonNull(p, "p");
-        Natives.length("p", p.length, nn * nn);
         long pLenL = p.length;
         Objects.requireNonNull(u0, "u0");
         Natives.length("u0", u0.length, nn);
@@ -1772,7 +1771,6 @@ public final class Dynamics {
         Objects.requireNonNull(k, "k");
         Natives.length("k", k.length, nn * nn);
         Objects.requireNonNull(p, "p");
-        Natives.length("p", p.length, nn * nn);
         long pLenL = p.length;
         Objects.requireNonNull(u0, "u0");
         Natives.length("u0", u0.length, nn);
@@ -1942,7 +1940,6 @@ public final class Dynamics {
         Objects.requireNonNull(gamma, "gamma");
         Natives.length("gamma", gamma.length, nn);
         Objects.requireNonNull(ag, "ag");
-        Natives.length("ag", ag.length, nn * nn);
         long samplesL = ag.length;
         long dofL = Natives.size("dof", dof);
         try (Arena arena = Arena.ofConfined()) {
@@ -1987,7 +1984,6 @@ public final class Dynamics {
         Objects.requireNonNull(gamma, "gamma");
         Natives.length("gamma", gamma.length, nn);
         Objects.requireNonNull(ag, "ag");
-        Natives.length("ag", ag.length, nn * nn);
         long samplesL = ag.length;
         long dofL = Natives.size("dof", dof);
         try (Arena arena = Arena.ofConfined()) {

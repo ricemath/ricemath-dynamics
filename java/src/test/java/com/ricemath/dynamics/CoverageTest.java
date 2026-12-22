@@ -46,10 +46,10 @@ public final class CoverageTest {
         int covered = 0;
         for (String name : names) {
             boolean f32 = name.endsWith("_f32");
-            String java = camel(name.substring("rm_dynamics_".length(), name.length() - (f32 ? 4 : 0)));
+            String javaName = camel(name.substring("rm_dynamics_".length(), name.length() - (f32 ? 4 : 0)));
             boolean found = false;
             for (Method method : methods) {
-                if (!method.getName().equals(java) || !java.lang.reflect.Modifier.isPublic(method.getModifiers())) {
+                if (!method.getName().equals(javaName) || !java.lang.reflect.Modifier.isPublic(method.getModifiers())) {
                     continue;
                 }
                 boolean narrow = false;
@@ -66,7 +66,7 @@ public final class CoverageTest {
             if (found) {
                 covered++;
             } else {
-                Check.that(EXCEPTIONS.contains(name), name + " has no Java method " + java + " and is not in the exception list");
+                Check.that(EXCEPTIONS.contains(name), name + " has no Java method " + javaName + " and is not in the exception list");
                 Check.that(readme.contains(name) && readme.contains("Not in Java:"),
                         name + " has no named reason in java/README.md");
             }

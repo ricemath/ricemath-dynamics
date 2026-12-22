@@ -13,15 +13,24 @@ public final class ReplayTest {
     private ReplayTest() {
     }
 
+    private static double parse(String s) {
+        return switch (s) {
+            case "nan" -> Double.NaN;
+            case "inf" -> Double.POSITIVE_INFINITY;
+            case "-inf" -> Double.NEGATIVE_INFINITY;
+            default -> Double.parseDouble(s);
+        };
+    }
+
     private static double num(String s) {
-        return s.equals("-") ? Double.NaN : Double.parseDouble(s);
+        return s.equals("-") ? Double.NaN : parse(s);
     }
 
     private static double[] nums(String s) {
         if (s.equals("-") || s.isEmpty()) {
             return new double[0];
         }
-        return Arrays.stream(s.split(",")).mapToDouble(Double::parseDouble).toArray();
+        return Arrays.stream(s.split(",")).mapToDouble(ReplayTest::parse).toArray();
     }
 
     private static double[] slice(double[] a, int from, int len) {
