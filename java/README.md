@@ -12,14 +12,35 @@ The Java package is `com.ricemath.dynamics`. It calls the C library of this proj
 
 You need Java 22 or newer. Java 22 is the first Java with the final Foreign Function and Memory API.
 
-1. Build the C library: `cargo build --release -p ricemath-dynamics-capi`. This makes `target/release/libricemath_dynamics_capi.so` (`.dylib` on macOS, `ricemath_dynamics_capi.dll` on Windows).
-2. Build the package: `javac --release 22 -d out $(find java/src/main/java -name '*.java')`.
-3. Run your program with the library: `java --enable-native-access=ALL-UNNAMED -Dricemath.dynamics.lib=target/release/libricemath_dynamics_capi.so -cp out YourProgram`.
+The jar holds the C library for each platform, so you install no C library. Add one dependency.
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-dynamics</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-dynamics:0.1.2'
+```
+
+Run your program with `--enable-native-access=ALL-UNNAMED`.
+
+Platforms in the jar (`native/<os>-<arch>/<file>`): linux-x86_64, linux-aarch64, macos-x86_64, macos-aarch64, windows-x86_64.
+The loader copies the file of your platform to a private temporary folder, loads it and removes it when the process ends. On another platform the error names the platform and the property `ricemath.dynamics.lib`.
+
+To build from source: build the C library with `cargo build --release -p ricemath-dynamics-capi`, build the package with `javac --release 22 -d out $(find java/src/main/java -name '*.java')`, and run with `-Dricemath.dynamics.lib=target/release/libricemath_dynamics_capi.so -cp out`.
 
 The package finds the library in this order:
 1. The file named by the system property `ricemath.dynamics.lib`.
 2. The file named by the environment variable `RICEMATH_DYNAMICS_LIB`.
-3. A library packed in the jar.
+3. The library packed in the jar for your platform.
 4. The system library path.
 
 If none works, the error `LIBRARY_UNAVAILABLE` names the property `ricemath.dynamics.lib` and the expected file name, for example `libricemath_dynamics_capi.so`.
