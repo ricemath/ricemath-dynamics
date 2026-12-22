@@ -57,7 +57,7 @@ public final class CoverageTest {
                     narrow |= t == float.class || t == float[].class || t == SdofF32.class;
                 }
                 boolean wide = !narrow;
-                if (!f32 && (wide || !hasFloatForm(name))) {
+                if (!f32 && wide) {
                     found = true;
                 } else if (f32 && narrow) {
                     found = true;
@@ -72,9 +72,5 @@ public final class CoverageTest {
             }
         }
         System.out.println("CoverageTest ok: " + covered + " of " + names.size() + " functions have a Java method");
-    }
-
-    private static boolean hasFloatForm(String name) {
-        return false;
     }
 }
