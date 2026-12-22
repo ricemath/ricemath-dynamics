@@ -6,7 +6,7 @@ from pathlib import Path
 
 B = "https://github.com/ricemath/ricemath-dynamics/blob/main/"
 UC = B + "docs/pages/under-construction.md#"
-_UCL = {"R": "r", "Java": "java", "Ada": "ada", "Kotlin": "kotlin", "Fortran": "fortran",
+_UCL = {"R": "r", "Ada": "ada", "Kotlin": "kotlin", "Fortran": "fortran",
         "MATLAB and Octave": "matlab", "C# and .NET": "csharp", "Excel": "excel",
         "PHP": "php", "Swift": "swift", "Visual Basic": "vb"}
 
@@ -18,8 +18,9 @@ def _uc(n: str) -> tuple[str, str]:
 _LANGS = [
     ("Rust", B + "README.md"), ("Go", B + "go/README.md"), ("Python", B + "python/README.md"),
     ("JavaScript and TypeScript", B + "wasm/js/README.md"), ("C", B + "docs/c-api.md"),
-    ("R", B + "r/README.md"), ("Perl", B + "docs/perl.md"), _uc("Java"), ("Ada", B + "docs/ada.md"),
-    *[_uc(n) for n in list(_UCL)[3:]],
+    ("R", B + "r/README.md"), ("Perl", B + "docs/perl.md"), ("Java", B + "java/README.md"),
+    ("Ada", B + "docs/ada.md"),
+    *[_uc(n) for n in list(_UCL)[2:]],
 ]
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in _LANGS)
 FOOTER = (
@@ -32,7 +33,8 @@ FOOTER = (
 MARKER = "<!-- user-page -->"
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap"]
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md"]
+PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
+         "java/README.md"]
 PLAIN, NAMES = "**In plain words:**", ("one_fn", "two_fn")
 NO_RELEASE = ("functions.md", "under-construction.md")
 
