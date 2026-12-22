@@ -38,11 +38,11 @@ public final class ReplayTest {
     }
 
     private static double[] pair(Sdof s) {
-        return new double[] {s.omega(), s.zeta()};
+        return new double[] {s.omega(), s.zeta(), Dynamics.sdofPeriod(s), Dynamics.sdofDampedOmega(s)};
     }
 
     private static double[] pair(SdofF32 s) {
-        return new double[] {s.omega(), s.zeta()};
+        return new double[] {s.omega(), s.zeta(), Dynamics.sdofPeriod(s), Dynamics.sdofDampedOmega(s)};
     }
 
     /** Calls the Java method that the row names; the arguments follow the order of the fixture columns. */
