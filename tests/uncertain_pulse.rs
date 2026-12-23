@@ -87,7 +87,7 @@ fn step_and_free_gradients_match_central_differences() {
     for (z, t) in [(0.05, 0.01), (0.05, 2.0), (2.0, 2.0)] {
         let x = [6.0, z, 1.0, 0.5, t];
         let p = free_response_propagate(x, [0.0; 5], None).unwrap();
-        for out in 0..3 {
+        for (out, grad) in p.gradients.iter().enumerate() {
             for i in 0..5 {
                 let h = 1e-6;
                 let (mut a, mut b) = (x, x);
@@ -96,7 +96,7 @@ fn step_and_free_gradients_match_central_differences() {
                 let f =
                     |y: [f64; 5]| free_response(&sys(y[0], y[1]), y[2], y[3], y[4]).unwrap()[out];
                 let fd = (f(a) - f(b)) / (2.0 * h);
-                let g = p.gradients[out][i];
+                let g = grad[i];
                 assert!(
                     (g - fd).abs() <= 1e-5 * (1.0 + fd.abs()),
                     "free z {z} t {t} {out} {i}: {g} vs {fd}"
@@ -113,7 +113,7 @@ impl Rng {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        (f64::from(u32::try_from(self.0 >> 32).unwrap()) + 0.5) / 4_294_967_296.0
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.uniform(), self.uniform());
