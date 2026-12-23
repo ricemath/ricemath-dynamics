@@ -1,6 +1,6 @@
 //! Numbers with an uncertainty for the module: one numbered call for f64 and one for f32.
 //! The argument list holds the N values, then the N standard deviations (then `cycles` for
-//! `zeta_from_decay`). The result list holds, for each output, value, std_dev, note and the N
+//! `zeta_from_decay`). The result list holds, for each output, value, `std_dev`, note and the N
 //! gradient values. The inputs count as independent. This file has no formula of its own.
 use super::{Fault, LIMIT, RM_DYNAMICS_WASM_BAD_CALL, STATE, address, blank};
 use core::ffi::CStr;
@@ -108,25 +108,42 @@ fn call_u<T: Float>(
     }
     match f {
         0 => go!(5, |v, s| free::free_response_propagate(v, s, None)),
-        1 => go!(4, |v, s| damping::rayleigh_coefficients_propagate(v, s, None)),
-        2 => go!(3, |v, s| single(damping::rayleigh_ratio_propagate(v, s, None))),
+        1 => go!(4, |v, s| damping::rayleigh_coefficients_propagate(
+            v, s, None
+        )),
+        2 => go!(3, |v, s| single(damping::rayleigh_ratio_propagate(
+            v, s, None
+        ))),
         3 => {
             let cycles = args.get(2 * n).copied().unwrap_or(0.0);
-            let c = cycles as u32;
-            if f64::from(c) != cycles {
-                return Err(Fault::BadCall("cycles is not a whole number"));
-            }
-            go!(2, |v, s| single(damping::zeta_from_decay_propagate(v, s, c, None)))
+            let count = super::Rd(&[cycles]).n();
+            let c = count
+                .ok()
+                .and_then(|k| u32::try_from(k).ok())
+                .ok_or(Fault::BadCall("cycles is not a whole number"))?;
+            go!(2, |v, s| single(damping::zeta_from_decay_propagate(
+                v, s, c, None
+            )))
         }
-        4 => go!(2, |v, s| single(damping::zeta_from_half_power_propagate(v, s, None))),
+        4 => go!(2, |v, s| single(damping::zeta_from_half_power_propagate(
+            v, s, None
+        ))),
         5 => go!(2, |v, s| harmonic::harmonic_response_propagate(v, s, None)),
         6 => go!(1, |v, s| harmonic::resonance_peak_propagate(v, s, None)),
-        7 => go!(2, |v, s| single(modal::cqc_correlation_propagate(v, s, None))),
+        7 => go!(2, |v, s| single(modal::cqc_correlation_propagate(
+            v, s, None
+        ))),
         8 => go!(3, |v, s| pulse::step_response_propagate(v, s, None)),
-        9 => go!(4, |v, s| pulse::rectangular_pulse_response_propagate(v, s, None)),
+        9 => go!(4, |v, s| pulse::rectangular_pulse_response_propagate(
+            v, s, None
+        )),
         10 => go!(4, |v, s| pulse::ramp_step_response_propagate(v, s, None)),
-        11 => go!(4, |v, s| pulse::half_sine_pulse_response_propagate(v, s, None)),
-        _ => go!(4, |v, s| pulse::triangular_pulse_response_propagate(v, s, None)),
+        11 => go!(4, |v, s| pulse::half_sine_pulse_response_propagate(
+            v, s, None
+        )),
+        _ => go!(4, |v, s| pulse::triangular_pulse_response_propagate(
+            v, s, None
+        )),
     }
 }
 fn run_u<T: Float>(function: u32) -> i32 {
@@ -206,7 +223,10 @@ mod tests {
         let args = [0.05, 0.8, 0.0, 0.0];
         assert!(call_u::<f64>(5, &args, &mut out, &mut reasons).is_ok());
         let plain = harmonic::harmonic_response(0.05_f64, 0.8).unwrap();
-        assert_eq!(out.first().map(|x| x.to_bits()), plain.first().map(|x| x.to_bits()));
+        assert_eq!(
+            out.first().map(|x| x.to_bits()),
+            plain.first().map(|x| x.to_bits())
+        );
         assert_eq!(out.len(), 5 * 5);
         assert!(call_u::<f64>(5, &[0.05, 0.8, -1.0, 0.0], &mut out, &mut reasons).is_err());
     }

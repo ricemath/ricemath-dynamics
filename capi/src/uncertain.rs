@@ -109,7 +109,7 @@ pub fn fault_of_uncertain<T: Float>(e: &UncertainError<T>, params: &[&str]) -> F
         _ => fault(RM_DYNAMICS_UNKNOWN_ERROR, "", ""),
     }
 }
-/// Note of a near_limit warning that names `input`; `params` names the inputs in order.
+/// Note of a `near_limit` warning that names `input`; `params` names the inputs in order.
 #[must_use]
 pub fn near_limit_note(input: &str, params: &[&str]) -> i32 {
     at(RM_NOTE_NEAR_LIMIT, input, params)
