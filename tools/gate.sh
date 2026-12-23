@@ -494,7 +494,7 @@ java_major=$(java -version 2>&1 | sed -n 's/^[a-z]* version "\([0-9]*\).*/\1/p' 
 mkdir -p target/java/main target/java/test target/java/doc
 javac --release 22 -Xlint:all -Werror -d target/java/main $(find java/src/main/java -name '*.java' | sort)
 javac --release 22 -Xlint:all -Werror -cp target/java/main -d target/java/test $(find java/src/test/java -name '*.java' | sort)
-for jtest in CoverageTest ReplayTest ErrorTest ThreadTest; do
+for jtest in CoverageTest ReplayTest ErrorTest ThreadTest PlatformTest; do
   java --enable-native-access=ALL-UNNAMED -Dricemath.dynamics.lib="$PWD/target/release/libricemath_dynamics_capi.so" -cp target/java/main:target/java/test "com.ricemath.dynamics.$jtest"
 done
 java --enable-native-access=ALL-UNNAMED -Dricemath.dynamics.lib="$PWD/target/release/libricemath_dynamics_capi.so" -cp target/java/main:target/java/test com.ricemath.dynamics.ReadmeExample > target/java/example.actual
@@ -504,6 +504,55 @@ awk '/^<!-- expected output of java\/src\/test\/java\/com\/ricemath\/dynamics\/R
      block {print}' java/README.md > target/java/example.expected
 test -s target/java/example.expected
 diff -u target/java/example.expected target/java/example.actual
+# Jar for this platform, built with the jar tool; the replay runs from it with no property and no library path.
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) java_platform=linux-x86_64 ;;
+  Linux-aarch64) java_platform=linux-aarch64 ;;
+  Darwin-x86_64) java_platform=macos-x86_64 ;;
+  Darwin-arm64) java_platform=macos-aarch64 ;;
+  *) fail "Java jar: unknown platform $(uname -s)-$(uname -m)" ;;
+esac
+java_lib=""
+for candidate in target/release/libricemath_dynamics_capi.so target/release/libricemath_dynamics_capi.dylib; do
+  if [ -f "$candidate" ]; then java_lib=$candidate; break; fi
+done
+test -n "$java_lib"
+bash java/build-jar.sh target/java/ricemath-dynamics.jar target/java/main "$java_platform=$java_lib"
+jar --list --file target/java/ricemath-dynamics.jar | grep -q "^native/$java_platform/$(basename "$java_lib")$" || fail "Java jar: library missing"
+mkdir -p target/java/jartest
+javac --release 22 -Xlint:all -Werror -cp target/java/ricemath-dynamics.jar -d target/java/jartest $(find java/src/test/java -name '*.java' | sort)
+# ErrorTest expects a missing library, so the jar run leaves it out.
+for jtest in CoverageTest ReplayTest ThreadTest PlatformTest; do
+  env -u RICEMATH_DYNAMICS_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH java --enable-native-access=ALL-UNNAMED -cp target/java/ricemath-dynamics.jar:target/java/jartest "com.ricemath.dynamics.$jtest"
+done
+python3 -I - <<'PY' || fail "java/pom.xml or .github/workflows/maven.yml check"
+import re
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+root = ET.parse("java/pom.xml").getroot()
+text = Path("Cargo.toml").read_text(encoding="utf-8")
+cargo = re.search(r'^version = "([^"]+)"', text, re.M).group(1)
+for tag in ("groupId", "artifactId", "version", "name", "description", "url"):
+    if not (root.findtext(f"m:{tag}", namespaces=ns) or "").strip():
+        sys.exit(f"pom.xml: missing {tag}")
+if root.findtext("m:version", namespaces=ns) != cargo:
+    sys.exit("pom.xml: version differs from Cargo.toml")
+if root.findtext("m:groupId", namespaces=ns) != "com.ricemath" or root.findtext("m:artifactId", namespaces=ns) != "ricemath-dynamics":
+    sys.exit("pom.xml: coordinates")
+if len(root.findall("m:licenses/m:license", ns)) != 2 or not root.findall("m:developers/m:developer", ns) or root.find("m:scm/m:url", ns) is None:
+    sys.exit("pom.xml: licenses, developers or scm")
+if root.find("m:dependencies", ns) is not None:
+    sys.exit("pom.xml: no dependency allowed")
+wf = Path(".github/workflows/maven.yml").read_text(encoding="utf-8")
+if "tags: ['v*']" not in wf or "environment: maven-central" not in wf or "uses: ricemath/" in wf:
+    sys.exit("maven.yml: trigger, environment or uses")
+for line in wf.splitlines():
+    if "uses:" in line and not re.search(r"@[0-9a-f]{40} # ", line):
+        sys.exit(f"maven.yml: unpinned: {line}")
+PY
 javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java/doc $(find java/src/main/java -name '*.java' | sort) > target/java/javadoc.log 2>&1 || { cat target/java/javadoc.log; fail "javadoc failed"; }
 if grep -qi 'warning' target/java/javadoc.log; then cat target/java/javadoc.log; fail "javadoc has a warning"; fi
 

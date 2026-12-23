@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-dynamics</artifactId>
+  <version>0.1.2</version>
+  <packaging>jar</packaging>
+  <name>ricemath-dynamics</name>
+  <description>Structural dynamics for Java: single and multi degree of freedom systems, with the C library packed in the jar for each platform.</description>
+  <url>https://ricemath.com</url>
+  <licenses>
+    <license>
+      <name>MIT License</name>
+      <url>https://opensource.org/licenses/MIT</url>
+      <distribution>repo</distribution>
+    </license>
+    <license>
+      <name>Apache License, Version 2.0</name>
+      <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+      <distribution>repo</distribution>
+    </license>
+  </licenses>
+  <developers>
+    <developer>
+      <name>ricemath</name>
+      <organization>ricemath</organization>
+      <organizationUrl>https://ricemath.com</organizationUrl>
+    </developer>
+  </developers>
+  <scm>
+    <connection>scm:git:https://github.com/ricemath/ricemath-dynamics.git</connection>
+    <developerConnection>scm:git:https://github.com/ricemath/ricemath-dynamics.git</developerConnection>
+    <url>https://github.com/ricemath/ricemath-dynamics</url>
+  </scm>
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.compiler.release>22</maven.compiler.release>
+  </properties>
+</project>

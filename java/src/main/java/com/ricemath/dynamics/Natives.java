@@ -30,11 +30,38 @@ final class Natives {
     }
 
     static String fileName() {
-        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+        return fileName(System.getProperty("os.name", ""));
+    }
+
+    static String fileName(String osName) {
+        String os = osName.toLowerCase(Locale.ROOT);
         if (os.contains("win")) {
             return "ricemath_dynamics_capi.dll";
         }
         return os.contains("mac") ? "libricemath_dynamics_capi.dylib" : "libricemath_dynamics_capi.so";
+    }
+
+    /** Platform name such as linux-x86_64. An unknown platform gives an error that names it and the property. */
+    static String platform(String osName, String archName) {
+        String os = osName.toLowerCase(Locale.ROOT);
+        String arch = archName.toLowerCase(Locale.ROOT);
+        String o = os.contains("win") ? "windows" : os.contains("mac") ? "macos" : os.contains("linux") ? "linux" : null;
+        String a = arch.equals("amd64") || arch.equals("x86_64") ? "x86_64"
+                : arch.equals("aarch64") || arch.equals("arm64") ? "aarch64" : null;
+        if (o == null || a == null) {
+            throw unsupported(osName + "-" + archName);
+        }
+        return o + "-" + a;
+    }
+
+    static DynamicsException unsupported(String platform) {
+        return new DynamicsException(ErrorKind.LIBRARY_UNAVAILABLE, "", "this jar holds no library for the platform "
+                + platform + ". Set the system property " + PROPERTY + " to the path of a library built for it");
+    }
+
+    /** Path of the library inside the jar for a platform. */
+    static String resourcePath(String osName, String archName) {
+        return "/native/" + platform(osName, archName) + "/" + fileName(osName);
     }
 
     private static SymbolLookup load() {
@@ -55,14 +82,22 @@ final class Natives {
                 tried.add("environment variable " + ENVIRONMENT + "=" + env + " (" + e.getMessage() + ")");
             }
         }
-        try (InputStream in = Natives.class.getResourceAsStream("/com/ricemath/dynamics/native/" + fileName())) {
-            if (in != null) {
-                Path dir = Files.createTempDirectory("ricemath-dynamics");
-                Path file = dir.resolve(fileName());
-                Files.copy(in, file);
-                file.toFile().deleteOnExit();
-                dir.toFile().deleteOnExit();
-                return SymbolLookup.libraryLookup(file, Arena.global());
+        String osName = System.getProperty("os.name", "");
+        String archName = System.getProperty("os.arch", "");
+        Path temp = null;
+        try {
+            String resource = resourcePath(osName, archName);
+            try (InputStream in = Natives.class.getResourceAsStream(resource)) {
+                if (in == null) {
+                    tried.add(unsupported(platform(osName, archName)).getMessage());
+                } else {
+                    temp = Files.createTempDirectory("ricemath-dynamics");
+                    Path file = temp.resolve(fileName());
+                    Files.copy(in, file);
+                    SymbolLookup found = SymbolLookup.libraryLookup(file, Arena.global());
+                    removeAtExit(file, temp);
+                    return found;
+                }
             }
         } catch (IOException | RuntimeException e) {
             tried.add("library packed in the jar (" + e.getMessage() + ")");
@@ -75,6 +110,18 @@ final class Natives {
         throw new DynamicsException(ErrorKind.LIBRARY_UNAVAILABLE, "", "cannot load " + fileName()
                 + ". Set the system property " + PROPERTY + " or the environment variable " + ENVIRONMENT
                 + " to the path of the file " + fileName() + ". Tried: " + String.join("; ", tried));
+    }
+
+    private static void removeAtExit(Path file, Path dir) {
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            try {
+                Files.deleteIfExists(file);
+                Files.deleteIfExists(dir);
+            } catch (IOException e) {
+                file.toFile().deleteOnExit();
+                dir.toFile().deleteOnExit();
+            }
+        }));
     }
 
     private static SymbolLookup lookup() {
