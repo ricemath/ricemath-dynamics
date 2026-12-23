@@ -11,7 +11,11 @@ from functools import partial
 from pathlib import Path
 
 import mpmath
+from typing import Any
+
 from mpmath import mp, mpf
+
+Num = Any  # an mpmath number
 
 mp.dps = 50
 ROOT = Path(__file__).resolve().parents[2]
@@ -100,14 +104,14 @@ def public_functions() -> list[tuple[str, str]]:
 # ---- the formulas of each side of each seam (mpmath) -------------------------------------
 
 
-def harm(z: mpf, r: mpf) -> tuple[mpf, mpf]:
+def harm(z: Num, r: Num) -> tuple[Num, Num]:
     """Dynamic amplification and phase of a harmonic response."""
     d = 1 - r * r
     q = 2 * z * r
     return 1 / mpmath.hypot(d, q), mpmath.atan2(q, d)
 
 
-def free(w: mpf, z: mpf, u0: mpf, v0: mpf, t: mpf) -> tuple[mpf, mpf]:
+def free(w: Num, z: Num, u0: Num, v0: Num, t: Num) -> tuple[Num, Num]:
     """Free-vibration displacement and velocity at time t."""
     s = z * w
     b = w * mpmath.sqrt(1 - z * z)
@@ -118,26 +122,26 @@ def free(w: mpf, z: mpf, u0: mpf, v0: mpf, t: mpf) -> tuple[mpf, mpf]:
     return u, v
 
 
-def step(w: mpf, z: mpf, t: mpf) -> tuple[mpf, mpf]:
+def step(w: Num, z: Num, t: Num) -> tuple[Num, Num]:
     """Return the unit step response."""
     u, v = free(w, z, -1, 0, t)
     return 1 + u, v
 
 
-def ramp_left(w: mpf, z: mpf, tr: mpf, t: mpf) -> tuple[mpf, mpf]:
+def ramp_left(w: Num, z: Num, tr: Num, t: Num) -> tuple[Num, Num]:
     """Ramp-step response for t <= tr."""
     u, v = free(w, z, 2 * z / (w * tr), -1 / tr, t)
     return (t - 2 * z / w) / tr + u, 1 / tr + v
 
 
-def ramp_right(w: mpf, z: mpf, tr: mpf, t: mpf) -> tuple[mpf, mpf]:
+def ramp_right(w: Num, z: Num, tr: Num, t: Num) -> tuple[Num, Num]:
     """Ramp-step response for t > tr."""
     u1, v1 = ramp_left(w, z, tr, tr)
     u, v = free(w, z, u1 - 1, v1, t - tr)
     return 1 + u, v
 
 
-def hs_left(w: mpf, z: mpf, td: mpf, t: mpf) -> tuple[mpf, mpf]:
+def hs_left(w: Num, z: Num, td: Num, t: Num) -> tuple[Num, Num]:
     """Half-sine pulse response for t <= td."""
     om, wl = w, mpmath.pi / td
     rd, ph = harm(z, wl / om)
@@ -146,13 +150,7 @@ def hs_left(w: mpf, z: mpf, td: mpf, t: mpf) -> tuple[mpf, mpf]:
     return rd * mpmath.sin(arg) + uf, rd * wl * mpmath.cos(arg) + vf
 
 
-def hs_right(w: mpf, z: mpf, td: mpf, t: mpf) -> tuple[mpf, mpf]:
-    """Half-sine pulse response for t > td."""
-    u1, v1 = hs_left(w, z, td, td)
-    return free(w, z, u1, v1, t - td)
-
-
-def tri_mid(w: mpf, z: mpf, td: mpf, t: mpf) -> tuple[mpf, mpf]:
+def tri_mid(w: Num, z: Num, td: Num, t: Num) -> tuple[Num, Num]:
     """Triangular pulse response between td / 2 and td."""
     h = td / 2
     b = -1 / h
@@ -162,28 +160,35 @@ def tri_mid(w: mpf, z: mpf, td: mpf, t: mpf) -> tuple[mpf, mpf]:
     return 1 + b * (t - h) - k + uf, b + vf
 
 
-def tri_right(w: mpf, z: mpf, td: mpf, t: mpf) -> tuple[mpf, mpf]:
-    """Triangular pulse response for t > td."""
-    u2, v2 = tri_mid(w, z, td, td)
-    return free(w, z, u2, v2, t - td)
+def after_pulse(inside: Callable[..., tuple[Num, Num]]) -> Callable[..., tuple[Num, Num]]:
+    """Return the response for t > td: free vibration from the state at t = td."""
+
+    def outside(w: Num, z: Num, td: Num, t: Num) -> tuple[Num, Num]:
+        u1, v1 = inside(w, z, td, td)
+        return free(w, z, u1, v1, t - td)
+
+    return outside
 
 
-Fn = Callable[[mpf], tuple[mpf, mpf]]
-Pulse = Callable[[mpf, mpf, mpf, mpf], tuple[mpf, mpf]]
+hs_right = after_pulse(hs_left)
+tri_right = after_pulse(tri_mid)
+
+Fn = Callable[[Num], tuple[Num, Num]]
+Pulse = Callable[[Num, Num, Num, Num], tuple[Num, Num]]
 W = mpf(6)
 Z = mpf("0.05")
 EPS = mpf("1e-20")
-Row = tuple[str, str, str, str, mpf, mpf, mpf]
+Row = tuple[str, str, str, str, Num, Num, Num]
 
 
-def slope(f: Fn, x0: mpf, idx: int, side: int) -> mpf:
+def slope(f: Fn, x0: Num, idx: int, side: int) -> Num:
     """One-sided finite-difference slope of component idx of f at x0."""
     h = EPS * side
     return (f(x0 + h)[idx] - f(x0)[idx]) / h
 
 
 def time_seam(
-    name: str, label: str, pair: tuple[Pulse, Pulse], seam_of: Callable[[mpf], mpf]
+    name: str, label: str, pair: tuple[Pulse, Pulse], seam_of: Callable[[Num], Num]
 ) -> list[Row]:
     """Rows for a seam in t at t = seam (shape parameter 1)."""
     left, right = pair
@@ -211,43 +216,43 @@ def shape_seam(name: str, label: str, pair: tuple[Pulse, Pulse]) -> list[Row]:
     return rows
 
 
-def rect_left(w: mpf, z: mpf, td: mpf, t: mpf) -> tuple[mpf, mpf]:
+def rect_left(w: Num, z: Num, td: Num, t: Num) -> tuple[Num, Num]:
     """Rectangular pulse response for t <= td."""
     return step(w, z, t + 0 * td)
 
 
-def rect_right(w: mpf, z: mpf, td: mpf, t: mpf) -> tuple[mpf, mpf]:
+def rect_right(w: Num, z: Num, td: Num, t: Num) -> tuple[Num, Num]:
     """Rectangular pulse response for t > td."""
     u1, v1 = step(w, z, td)
     return free(w, z, u1, v1, t - td)
 
 
-def tri_left(w: mpf, z: mpf, td: mpf, t: mpf) -> tuple[mpf, mpf]:
+def tri_left(w: Num, z: Num, td: Num, t: Num) -> tuple[Num, Num]:
     """Triangular pulse response for t <= td / 2."""
     return ramp_left(w, z, td / 2, t)
 
 
-def damped_omega(zz: mpf) -> mpf:
+def damped_omega(zz: Num) -> Num:
     """Damped frequency for zeta below 1."""
     return W * mpmath.sqrt(1 - zz * zz)
 
 
-def peak_ratio(zz: mpf) -> mpf:
+def peak_ratio(zz: Num) -> Num:
     """Frequency ratio of the resonance peak."""
     return mpmath.sqrt(1 - 2 * zz * zz)
 
 
-def peak_amp(zz: mpf) -> mpf:
+def peak_amp(zz: Num) -> Num:
     """Amplification at the resonance peak."""
     return 1 / (2 * zz * mpmath.sqrt(1 - zz * zz))
 
 
-def left_slope(g: Callable[[mpf], mpf], x: mpf) -> mpf:
+def left_slope(g: Callable[[Num], Num], x: Num) -> Num:
     """Slope of g from the side below x."""
     return (g(x - EPS) - g(x - 2 * EPS)) / EPS
 
 
-def series_c_s(b2: mpf, zz: mpf, t: mpf) -> tuple[mpf, mpf]:
+def series_c_s(b2: Num, zz: Num, t: Num) -> tuple[Num, Num]:
     """Return the 7-term series form of the free-vibration C and S factors."""
     c_div = [2, 12, 30, 56, 90, 132, 182]
     s_div = [6, 20, 42, 72, 110, 156, 210]
@@ -260,7 +265,7 @@ def series_c_s(b2: mpf, zz: mpf, t: mpf) -> tuple[mpf, mpf]:
     return ee * c_, ee * t * s_
 
 
-def closed_c_s(b2: mpf, zz: mpf, t: mpf) -> tuple[mpf, mpf]:
+def closed_c_s(b2: Num, zz: Num, t: Num) -> tuple[Num, Num]:
     """Return the closed form of the free-vibration C and S factors."""
     b = mpmath.sqrt(b2)
     ee = mpmath.exp(-zz * W * t)
@@ -280,12 +285,12 @@ def free_response_rows() -> list[Row]:
     return rows
 
 
-def same_p(p: mpf) -> mpf:
+def same_p(p: Num) -> Num:
     """Return the shape parameter."""
     return p
 
 
-def half_p(p: mpf) -> mpf:
+def half_p(p: Num) -> Num:
     """Return half the shape parameter."""
     return p / 2
 
@@ -323,12 +328,12 @@ def seams() -> list[Row]:
     return rows + free_response_rows()
 
 
-def fmt(x: mpf) -> str:
+def fmt(x: Num) -> str:
     """Six significant digits."""
     return mpmath.nstr(x, 6)
 
 
-def verdict(step_value: mpf) -> str:
+def verdict(step_value: Num) -> str:
     """Corner or jump by the 1 % rule."""
     return "corner" if step_value <= LIMIT else "jump"
 
