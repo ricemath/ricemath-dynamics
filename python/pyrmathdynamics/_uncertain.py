@@ -16,8 +16,7 @@ import ctypes as ct
 import functools
 import inspect
 import warnings
-from collections.abc import Callable
-from typing import Any
+from collections.abc import Callable, Iterator
 
 from ._native import LIB, Detail, DynamicsError, check
 
@@ -39,6 +38,7 @@ SPEC: dict[str, tuple[tuple[str, ...], tuple[str, ...] | None, tuple[str, ...]]]
     "triangular_pulse_response": (("sys", "td", "t"), ("u", "v"), ()),
 }
 _BAD_STD_DEV, _BAD_CORRELATION, _UNAVAILABLE = 8, 9, 10
+_NOTE_NEAR_LIMIT, _NOTE_UNAVAILABLE = 1, 2
 _NUMBERS = (float, int)
 
 
@@ -51,7 +51,7 @@ class BadStdDevError(DynamicsError, ValueError):
 
 
 class BadCorrelationError(DynamicsError, ValueError):
-    """A correlation matrix that is not symmetric, not unit-diagonal or not positive semidefinite."""
+    """A correlation matrix that is not valid."""
 
 
 class UnavailableError(DynamicsError, ArithmeticError):
@@ -70,28 +70,43 @@ def is_uncertain(x: object) -> bool:
     return type(x) not in _NUMBERS and hasattr(x, "nominal") and hasattr(x, "std_dev")
 
 
-class UncertainResult(tuple):
-    """A tuple of uncertain values; `unavailable` maps a field name to its reason."""
+class UncertainResult:
+    """Uncertain values by field; iterating gives them in order, like the plain tuple.
 
-    _fields: tuple[str, ...] = ()
-    unavailable: dict[str, str]
+    `unavailable` maps the name of an unavailable field (its value is None) to the reason.
+    """
 
-    def __new__(cls, fields: tuple[str, ...], values: list, unavailable: dict[str, str]):
-        """Make the result with one value (or None) for each field."""
-        self = super().__new__(cls, values)
-        self._fields, self.unavailable = fields, unavailable
+    def __init__(
+        self,
+        fields: tuple[str, ...],
+        values: list[object],
+        unavailable: dict[str, str],
+    ) -> None:
+        """Keep one value (or None) for each field."""
+        self._fields, self._values, self.unavailable = fields, tuple(values), unavailable
         for name, value in zip(fields, values, strict=True):
             setattr(self, name, value)
-        return self
+
+    def __iter__(self) -> Iterator[object]:
+        """Iterate over the values in the order of the plain result."""
+        return iter(self._values)
+
+    def __len__(self) -> int:
+        """Return the number of fields."""
+        return len(self._values)
+
+    def __getitem__(self, index: int) -> object:
+        """Return one value by position."""
+        return self._values[index]
 
     def __repr__(self) -> str:
         """Show each field, and for an unavailable field its reason."""
-        items = ", ".join(f"{n}={v!r}" for n, v in zip(self._fields, self, strict=True))
+        items = ", ".join(f"{n}={v!r}" for n, v in zip(self._fields, self._values, strict=True))
         reasons = "".join(f"; {n} unavailable: {r}" for n, r in self.unavailable.items())
         return f"UncertainResult({items}{reasons})"
 
 
-def _prototype(name: str, precision: int, extra: int) -> Any:
+def _prototype(name: str, precision: int, extra: int) -> object:
     scalar = (ct.c_double, ct.c_float)[precision]
     function = getattr(LIB, f"rm_dynamics_{name}{'_f32' if precision else ''}_propagate")
     pointer = ct.POINTER(scalar)
@@ -118,7 +133,7 @@ def _correlation(xs: list, stds: list[float]) -> list[float] | None:
     return matrix if any_off else None
 
 
-def propagate(name: str, precision: int, inputs: list, extra: list[int]) -> UncertainResult | Any:
+def propagate(name: str, precision: int, inputs: list, extra: list[int]) -> object:
     """Call the C propagate function and build the uncertain result."""
     names, fields, _ = SPEC[name]
     flat = [n for n in names if n != "sys"]
@@ -145,11 +160,11 @@ def propagate(name: str, precision: int, inputs: list, extra: list[int]) -> Unce
     for k in range(n_out):
         field = fields[k] if fields else name
         note = out_n[k]
-        if note & 255 == 2:
+        if note & 255 == _NOTE_UNAVAILABLE:
             unavailable[field] = ct.string_at(LIB.rm_dynamics_note_text(note)).decode()
             values.append(None)
             continue
-        if note & 255 == 1 and note >> 8 and flat[(note >> 8) - 1] not in warned:
+        if note & 255 == _NOTE_NEAR_LIMIT and note >> 8 and flat[(note >> 8) - 1] not in warned:
             warned.append(flat[(note >> 8) - 1])
         result = out_v[k]
         for i, x in enumerate(inputs):
@@ -164,13 +179,18 @@ def propagate(name: str, precision: int, inputs: list, extra: list[int]) -> Unce
     return UncertainResult(fields, values, unavailable)
 
 
-def wrap(name: str, plain: Callable[..., Any], precision: int, sdof: type) -> Callable[..., Any]:
+def wrap(
+    name: str,
+    plain: Callable[..., object],
+    precision: int,
+    sdof: type,
+) -> Callable[..., object]:
     """Return `plain` extended for uncertain arguments; a plain call takes the plain path."""
     signature = inspect.signature(plain)
     names, _, extra_names = SPEC[name.removesuffix("_f32")]
 
     @functools.wraps(plain)
-    def call(*args: Any, **kwargs: Any) -> Any:
+    def call(*args: object, **kwargs: object) -> object:
         for x in (*args, *kwargs.values()):
             t = type(x)
             if t is float or t is int:
@@ -187,7 +207,10 @@ def wrap(name: str, plain: Callable[..., Any], precision: int, sdof: type) -> Ca
             else:
                 inputs.append(bound[n])
         return propagate(
-            name.removesuffix("_f32"), precision, inputs, [bound[n] for n in extra_names]
+            name.removesuffix("_f32"),
+            precision,
+            inputs,
+            [bound[n] for n in extra_names],
         )
 
     return call

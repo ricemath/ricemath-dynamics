@@ -21,7 +21,7 @@ from ._native import (
     ErrorKind,
     LibraryNotFoundError,
 )
-from ._uncertain import (  # noqa: E402
+from ._uncertain import (
     SPEC,
     BadCorrelationError,
     BadStdDevError,
@@ -87,16 +87,16 @@ globals().update(_functions)
 globals().update({error.__name__: error for error in ERRORS.values()})
 __all__ = [
     "BACKEND",
+    "BadCorrelationError",
+    "BadStdDevError",
     "DynamicsError",
     "ErrorKind",
     "LibraryNotFoundError",
     "MdofMatrices",
     "ModalBasis",
-    "BadCorrelationError",
-    "BadStdDevError",
     "NearLimitWarning",
-    "UnavailableError",
     "Sdof",
+    "UnavailableError",
     "__version__",
 ]
 __all__ += [name for name in EXPORTS if not name.startswith("_")]
