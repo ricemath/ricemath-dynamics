@@ -1,4 +1,0 @@
-- start: checking Sdof _u state in capi vs src/uncertain.rs
-- Rust Sdof _u/_propagate added in src/system.rs; next C exports
-- C tests pass, clippy clean; next docs/c-api.md Sdof lines, CHANGELOG, check_pages
-- done: Rust+C+header+tests+docs; fast checks pass
