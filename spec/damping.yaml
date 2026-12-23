@@ -3,12 +3,21 @@ name: damping
 module: damping
 status: implemented
 row: DAMPING-ESTIMATES
-items: [rayleigh_coefficients, rayleigh_ratio, zeta_from_decay, zeta_from_half_power]
+items: [rayleigh_coefficients, rayleigh_ratio, zeta_from_decay, zeta_from_half_power, RayleighCoefficientsU, rayleigh_coefficients_u, rayleigh_coefficients_propagate, rayleigh_ratio_u, rayleigh_ratio_propagate, zeta_from_decay_u, zeta_from_decay_propagate, zeta_from_half_power_u, zeta_from_half_power_propagate]
 signatures: |
   pub fn rayleigh_coefficients<T: Float>(omega_i: T, omega_j: T, zeta_i: T, zeta_j: T) -> Result<[T; 2], Error<T>>
   pub fn rayleigh_ratio<T: Float>(a0: T, a1: T, omega: T) -> Result<T, Error<T>>
   pub fn zeta_from_decay<T: Float>(u_first: T, u_last: T, cycles: u32) -> Result<T, Error<T>>
   pub fn zeta_from_half_power<T: Float>(f1: T, f2: T) -> Result<T, Error<T>>
+  pub struct RayleighCoefficientsU<T> (a0, a1: Field<T>)
+  pub fn rayleigh_coefficients_u<T: Float>(omega_i: Measured<T>, omega_j: Measured<T>, zeta_i: Measured<T>, zeta_j: Measured<T>) -> Result<RayleighCoefficientsU<T>, UncertainError<T>>
+  pub fn rayleigh_coefficients_propagate<T: Float>(values: [T; 4], std_dev: [T; 4], corr: Option<&[[T; 4]; 4]>) -> Result<PropagatedMany<T, 4, 2>, UncertainError<T>>
+  pub fn rayleigh_ratio_u<T: Float>(a0: Measured<T>, a1: Measured<T>, omega: Measured<T>) -> Result<Uncertain<T>, UncertainError<T>>
+  pub fn rayleigh_ratio_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], corr: Option<&[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError<T>>
+  pub fn zeta_from_decay_u<T: Float>(u_first: Measured<T>, u_last: Measured<T>, cycles: u32) -> Result<Uncertain<T>, UncertainError<T>>
+  pub fn zeta_from_decay_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], cycles: u32, corr: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError<T>>
+  pub fn zeta_from_half_power_u<T: Float>(f1: Measured<T>, f2: Measured<T>) -> Result<Uncertain<T>, UncertainError<T>>
+  pub fn zeta_from_half_power_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], corr: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError<T>>
 summary: "Rayleigh damping coefficients and ratios, and the damping ratio from a free decay or the half-power frequencies"
 fixture: cases.tsv rayleigh_coefficients
 formula: "zeta(omega) = a0 / (2 omega) + a1 omega / 2; delta = ln(u1 / u2) / cycles, zeta = delta / hypot(2 pi, delta); zeta = sin(atan2(f2^2 - f1^2, f1^2 + f2^2) / 2)"

@@ -3,12 +3,14 @@ name: modal
 module: modal
 status: implemented
 row: MODAL-COMBINATION
-items: [participation, srss, cqc_correlation, cqc]
+items: [participation, srss, cqc_correlation, cqc, cqc_correlation_u, cqc_correlation_propagate]
 signatures: |
   pub fn participation<T: Float>(m: &[T], n: usize, phi: &[T], iota: &[T]) -> Result<[T; 2], Error<T>>
   pub fn srss<T: Float>(r: &[T]) -> Result<T, Error<T>>
   pub fn cqc_correlation<T: Float>(beta: T, zeta: T) -> Result<T, Error<T>>
   pub fn cqc<T: Float>(r: &[T], omega: &[T], zeta: T) -> Result<T, Error<T>>
+  pub fn cqc_correlation_u<T: Float>(beta: Measured<T>, zeta: Measured<T>) -> Result<Uncertain<T>, UncertainError<T>>
+  pub fn cqc_correlation_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], corr: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError<T>>
 summary: "participation factors, effective modal masses, and the SRSS and CQC combinations"
 fixture: cases.tsv participation
 formula: "gamma = phi^T M iota / phi^T M phi; m_eff = (phi^T M iota)^2 / phi^T M phi; SRSS = sqrt(sum r_i^2); CQC = sqrt(sum_ij rho_ij r_i r_j), rho = 8 zeta^2 (1 + beta) beta^1.5 / ((1 - beta^2)^2 + 4 zeta^2 beta (1 + beta)^2)"
