@@ -246,6 +246,53 @@ t: must be finite and not negative
 invalid input t: must be finite and not negative
 ```
 
+## Numbers with an uncertainty
+
+Plain calls do not change: same signature, same result bits, no new argument. This
+section is only for a caller who has a standard deviation for an input.
+
+A plain call and an uncertain call side by side. The uncertain function has `U` at the
+end of its name and takes one `Measured` (`Value`, `StdDev`) for each input, in the
+order of the plain function. `dynamics.Exact(v)` is an input with `StdDev` 0.
+
+```go
+plain, err := dynamics.RayleighRatio(0.5, 0.002, 10.0)
+```
+
+```go
+u, err := dynamics.RayleighRatioU(
+	dynamics.Measured[float64]{Value: 0.5, StdDev: 0.01},
+	dynamics.Exact(0.002),
+	dynamics.Exact(10.0),
+)
+fmt.Println(u) // value +/- std_dev, and a warning when there is one
+```
+
+`u.Value` has the same bits as `plain`. `u.StdDev` follows the variance of the
+partial derivatives. A function with several outputs returns a struct of `Uncertain`
+values, for example `HarmonicResponseU` gives `Rd`, `Phase`, `Rv`, `Ra` and `Tr`.
+For a correlation matrix and the gradients, use the `Propagate` form, which takes
+slices: `RayleighRatioPropagate(values, stdDev, corr)` (`corr` is `nil` for none).
+It returns `Propagated` with `Outputs` and `Gradients`.
+
+- A `StdDev` that is negative, infinite or NaN gives `*BadStdDevError` (it names the input).
+- A wrong correlation matrix gives `*BadCorrelationError`.
+- A nominal value outside the range gives the plain `*InvalidInputError`.
+- Nominal value +/- 2 standard deviations outside the range, or a corner of the
+  function within that distance: `err` is nil and `Warning` names the input
+  (`near_limit: zeta`); `String` shows it.
+- A jump, or a pole, makes that output unavailable: `Value` and `StdDev` are NaN and
+  `Err` (`*UnavailableError`) has the reason. Other outputs are normal. When no output
+  is left, the call returns the `*UnavailableError` as `err`.
+
+The functions are `RayleighCoefficientsU`, `RayleighRatioU`, `ZetaFromDecayU`,
+`ZetaFromHalfPowerU`, `HarmonicResponseU`, `ResonancePeakU`, `CqcCorrelationU`,
+`FreeResponseU`, `StepResponseU`, `RectangularPulseResponseU`, `RampStepResponseU`,
+`HalfSinePulseResponseU` and `TriangularPulseResponseU`, each with a `...Propagate`
+form. They follow `src/uncertain.rs` of the Rust library. The `Sdof` constructors and
+methods have no uncertain form in the Rust library, so they have none here.
+Values and gradients are checked against `go/testdata/uncertain_reference.tsv`.
+
 ## cgo package
 
 Import `ricemath.com/dynamics/cgo` as `dynamicscgo` to

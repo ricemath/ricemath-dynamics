@@ -8,6 +8,8 @@
 - A C library is in this repository, in no package registry. You build it from a checkout. It has static and shared libraries, a header file, and the functions of `docs/c-api.md` in f64 and f32.
 - A Go package and a Perl module are in this repository, in no package registry. You build them from a checkout. See `docs/go.md` and `docs/perl.md`.
 
+- Go: functions with the suffix `U` and `Propagate` take and return numbers with an uncertainty (`Measured`, `Uncertain`). They are a native port of `src/uncertain.rs`. The plain Go functions do not change. See `docs/go.md`.
+
 ## Rust and Python 0.1.2 (2026-12-14)
 
 - New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
