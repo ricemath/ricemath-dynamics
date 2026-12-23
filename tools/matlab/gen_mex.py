@@ -417,7 +417,7 @@ def unc_entries() -> list[dict[str, Any]]:
         for m in re.finditer(r"typedef struct \{([^}]*)\} (\w+);", text)
     }
     entries = []
-    for m in re.finditer(r"^int32_t rm_dynamics_(\w+)_u\((.*)\);$", text, re.M):
+    for m in re.finditer(r"^int32_t rm_dynamics_(\w+)_u\((.*)\);$", text, re.MULTILINE):
         name, params = m.group(1), [p.strip() for p in m.group(2).split(",")]
         if name.endswith("_f32") or f"rm_dynamics_{name}_propagate(" not in text:
             continue
