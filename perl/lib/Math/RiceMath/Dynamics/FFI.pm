@@ -224,7 +224,7 @@ sub binding {
     my %type   = ( sys => 'opaque', n => 'size_t', dof => 'size_t', cycles => 'uint32' );
     my @types  = map { /^\#/xms ? 'size_t' : /:/xms ? 'opaque' : $type{$_} // $real } @wire;
     my $helper = $name =~ /_work_len\z/xms;
-    my $scalar_only = !$helper && !grep { /[:#]/xms } @wire;
+    my $scalar_only = !$helper && !grep { !/\A[+]result:result\z/xms && /[:#]/xms } @wire;
     my ($sys_at) = grep { $args[$_] eq 'sys' } 0 .. $#args;
     ( my $base = $name ) =~ s/_f32\z//xms;
     push @types, 'record(Math::RiceMath::Dynamics::FFI::Detail)*' if !$helper; my $native;
