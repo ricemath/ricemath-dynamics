@@ -284,7 +284,10 @@ fn pair<T: Float, const N: usize>(
     r: Option<&[[f64; N]; N]>,
     warn: [Option<Warning>; 2],
 ) -> Result<PropagatedMany<T, N, 2>, UncertainError<T>> {
-    let make = |i: usize| field(values[i], &g[i], u, r, warn[i]);
+    let make = |i: usize| match field(values[i], &g[i], u, r, warn[i]) {
+        Ok((o, gr)) => (Ok(o), gr),
+        Err(e) => (Err(e), [T::ZERO; N]),
+    };
     let (f0, g0) = make(0);
     let (f1, g1) = make(1);
     if let (Err(e), Err(_)) = (&f0, &f1) {

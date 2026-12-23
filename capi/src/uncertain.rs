@@ -6,7 +6,7 @@ use super::{
 };
 use core::ffi::c_char;
 use ricemath_dynamics::uncertain::{Field, Propagated, PropagatedMany, UncertainError};
-use ricemath_dynamics::{Float, damping, free, harmonic, modal, pulse};
+use ricemath_dynamics::{Float, Sdof, damping, free, harmonic, modal, pulse};
 
 /// Kind of a bad standard deviation.
 pub const RM_DYNAMICS_BAD_STD_DEV: i32 = 8;
@@ -321,3 +321,8 @@ unc! { "Uncertain `rectangular_pulse_response` `[u,v]`.", rm_dynamics_rectangula
 unc! { "Uncertain `ramp_step_response` `[u,v]`.", rm_dynamics_ramp_step_response_u, rm_dynamics_ramp_step_response_f32_u, rm_dynamics_ramp_step_response_propagate, rm_dynamics_ramp_step_response_f32_propagate, pulse::ramp_step_response_propagate, same, 2, ["omega", "zeta", "tr", "t"], sys, (tr, t), () }
 unc! { "Uncertain `half_sine_pulse_response` `[u,v]`.", rm_dynamics_half_sine_pulse_response_u, rm_dynamics_half_sine_pulse_response_f32_u, rm_dynamics_half_sine_pulse_response_propagate, rm_dynamics_half_sine_pulse_response_f32_propagate, pulse::half_sine_pulse_response_propagate, same, 2, ["omega", "zeta", "td", "t"], sys, (td, t), () }
 unc! { "Uncertain `triangular_pulse_response` `[u,v]`.", rm_dynamics_triangular_pulse_response_u, rm_dynamics_triangular_pulse_response_f32_u, rm_dynamics_triangular_pulse_response_propagate, rm_dynamics_triangular_pulse_response_f32_propagate, pulse::triangular_pulse_response_propagate, same, 2, ["omega", "zeta", "td", "t"], sys, (td, t), () }
+unc! { "Uncertain `Sdof::new` `[omega,zeta]`.", rm_dynamics_sdof_new_u, rm_dynamics_sdof_new_f32_u, rm_dynamics_sdof_new_propagate, rm_dynamics_sdof_new_f32_propagate, Sdof::new_propagate, same, 2, ["omega", "zeta"], plain, (omega, zeta), () }
+unc! { "Uncertain `Sdof::from_period` `[omega,zeta]`.", rm_dynamics_sdof_from_period_u, rm_dynamics_sdof_from_period_f32_u, rm_dynamics_sdof_from_period_propagate, rm_dynamics_sdof_from_period_f32_propagate, Sdof::from_period_propagate, same, 2, ["period", "zeta"], plain, (period, zeta), () }
+unc! { "Uncertain `Sdof::from_mass_stiffness` `[omega,zeta]`.", rm_dynamics_sdof_from_mass_stiffness_u, rm_dynamics_sdof_from_mass_stiffness_f32_u, rm_dynamics_sdof_from_mass_stiffness_propagate, rm_dynamics_sdof_from_mass_stiffness_f32_propagate, Sdof::from_mass_stiffness_propagate, same, 2, ["m", "k", "c"], plain, (m, k, c), () }
+unc! { "Uncertain `Sdof::period`.", rm_dynamics_sdof_period_u, rm_dynamics_sdof_period_f32_u, rm_dynamics_sdof_period_propagate, rm_dynamics_sdof_period_f32_propagate, Sdof::period_propagate, one, 1, ["omega", "zeta"], sys, (), () }
+unc! { "Uncertain `Sdof::damped_omega`.", rm_dynamics_sdof_damped_omega_u, rm_dynamics_sdof_damped_omega_f32_u, rm_dynamics_sdof_damped_omega_propagate, rm_dynamics_sdof_damped_omega_f32_propagate, Sdof::damped_omega_propagate, one, 1, ["omega", "zeta"], sys, (), () }
