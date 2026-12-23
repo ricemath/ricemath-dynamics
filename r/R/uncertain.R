@@ -2,7 +2,7 @@
 #
 # An argument of the S3 class "uncertain" is accepted in place of a number. The package does not
 # import an uncertainty package; it knows only the class name and the accessors nominal() and
-# std_dev() (found on the search path), and it uses the operators of the class. An optional
+# std_dev() (found from the calling environment), and it uses the operators of the class. An optional
 # covariance(x, y) function, when it exists, gives the correlation of two inputs.
 # A plain call takes the plain function and does not change.
 
@@ -30,8 +30,8 @@
   for (x in args) if (.is_u(x)) return(TRUE)
   FALSE
 }
-.accessor <- function(name) {
-  f <- get0(name, envir = globalenv(), mode = "function", inherits = TRUE)
+.accessor <- function(name, env) {
+  f <- get0(name, envir = env, mode = "function", inherits = TRUE)
   if (is.null(f)) stop(sprintf("an object of class 'uncertain' needs the function %s()", name), call. = FALSE)
   f
 }
@@ -53,8 +53,8 @@
   out
 }
 
-.u_corr <- function(xs, s) {
-  covariance <- get0("covariance", envir = globalenv(), mode = "function", inherits = TRUE)
+.u_corr <- function(xs, s, env) {
+  covariance <- get0("covariance", envir = env, mode = "function", inherits = TRUE)
   n <- length(xs)
   if (is.null(covariance) || n < 2L) return(NULL)
   m <- diag(n)
@@ -66,18 +66,18 @@
   if (all(m == diag(n))) NULL else m
 }
 
-.u_call <- function(name, args) {
+.u_call <- function(name, args, env) {
   spec <- .unc_spec[[name]]
   flat <- if (identical(spec[[1L]], "sys")) c("omega", "zeta") else unlist(lapply(spec[[1L]], function(n) {
     if (n == "sys") c("omega", "zeta") else n
   }))
   xs <- .u_inputs(spec[[1L]], args)
-  nominal <- .accessor("nominal")
-  std_dev <- .accessor("std_dev")
+  nominal <- .accessor("nominal", env)
+  std_dev <- .accessor("std_dev", env)
   val <- vapply(xs, function(x) if (.is_u(x)) as.double(nominal(x)) else as.double(x), 0)
   sd <- vapply(xs, function(x) if (.is_u(x)) as.double(std_dev(x)) else 0, 0)
-  r <- .check(.Call(C_propagate, name, val, sd, .u_corr(xs, sd), if (is.null(args$cycles)) 1 else .num(args$cycles)),
-              call = sys.call(-2L))
+  r <- .check(.Call(C_propagate, name, val, sd, .u_corr(xs, sd, env), if (is.null(args$cycles)) 1 else .num(args$cycles)),
+              call = NULL)
   nout <- length(r$value)
   grad <- matrix(r$grad, nrow = nout, ncol = length(xs), byrow = TRUE)
   fields <- if (is.null(spec[[2L]])) name else spec[[2L]]
@@ -128,7 +128,7 @@ print.ricemath_uncertain_result <- function(x, ...) {
   formals(f) <- formals(plain)
   body(f) <- substitute({
     .a <- mget(FMLS, environment())
-    if (.any_u(.a)) .u_call(NAME, .a) else do.call(PLAIN, .a)
+    if (.any_u(.a)) .u_call(NAME, .a, parent.frame()) else do.call(PLAIN, .a)
   }, list(FMLS = fmls, NAME = name, PLAIN = plain))
   environment(f) <- environment(plain)
   f
