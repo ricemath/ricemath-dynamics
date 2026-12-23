@@ -4,8 +4,8 @@ use 5.020;
 use strict;
 use warnings;
 use Carp qw(croak);
-use overload q{""} => sub { return $_[0]->{message} }, fallback => 1; my @kinds = qw(Ok InvalidInput Unstable NotPositiveDefinite NotConverged NullPointer Panic UnknownError);
-my @names = qw(ok invalid_input unstable not_positive_definite not_converged null_pointer panic unknown_error);
+use overload q{""} => sub { return $_[0]->{message} }, fallback => 1; my @kinds = qw(Ok InvalidInput Unstable NotPositiveDefinite NotConverged NullPointer Panic UnknownError BadStdDev BadCorrelation Unavailable);
+my @names = qw(ok invalid_input unstable not_positive_definite not_converged null_pointer panic unknown_error bad_std_dev bad_correlation unavailable);
 sub throw {
     my ( $class, %fields ) = @_;
     croak bless \%fields, $class;

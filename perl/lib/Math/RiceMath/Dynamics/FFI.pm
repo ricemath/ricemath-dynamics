@@ -21,6 +21,8 @@ use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use File::Basename        qw(dirname);
 use Cwd qw(abs_path);
 use Config ();
+use Carp qw(carp croak);
+use Scalar::Util qw(blessed);
 use Math::RiceMath::Dynamics::Error; my $ffi;
 my $releases = 'https://github.com/ricemath/ricemath-dynamics/releases';
 sub library_names {
@@ -108,6 +110,102 @@ sub marshal {
     }
     return ( \@call, \@buffers, \@copy );
 }
+
+# A record { value => ..., std_dev => ... } is looked for only after the plain path found a reference.
+sub is_record {
+    my ($x) = @_;
+    my $class = ref $x;
+    return 0 if !$class;
+    if ( blessed $x ) {
+        croak 'an Uncertain object of the RiceMath uncertain library is not accepted: its correlations would be lost; give { value => ..., std_dev => ... } records and the gradient'
+            if $class =~ /Uncertain/xms;
+        return 0;
+    }
+    return $class eq 'HASH' ? 1 : 0;
+}
+sub has_record {
+    my ( $sys_at, @in ) = @_;
+    for my $i ( 0 .. $#in ) {
+        my $x = $in[$i];
+        next if !ref $x;
+        if ( defined $sys_at && $i == $sys_at ) {
+            next if ref $x ne 'HASH';
+            return 1 if grep { is_record( $x->{$_} ) } qw(omega zeta);
+            next;
+        }
+        return 1 if is_record($x);
+    }
+    return 0;
+}
+sub measured {
+    my ( $label, $x ) = @_;
+    return ( $x, 0 ) if !is_record($x);
+    croak "$label: a record has the numbers value and std_dev"
+        if !defined $x->{value} || !defined $x->{std_dev} || ref $x->{value} || ref $x->{std_dev};
+    return ( $x->{value}, $x->{std_dev} );
+}
+sub uncertain_call {
+    my ( $name, $args, $fields, $single, @in ) = @_;
+    my @names = split /[ ]/xms, $args;
+    croak "$name needs " . scalar(@names) . ' arguments' if @in != @names;
+    my ( @val, @dev, @label, @extra );
+    for my $i ( 0 .. $#names ) {
+        my $key = $names[$i];
+        if ( $key eq 'sys' ) {
+            croak "$name: sys is a record with omega and zeta" if ref $in[$i] ne 'HASH';
+            for my $part (qw(omega zeta)) {
+                my ( $v, $d ) = measured( $part, $in[$i]{$part} );
+                push @val, $v; push @dev, $d; push @label, $part;
+            }
+        }
+        elsif ( $key eq 'cycles' ) {
+            croak "$name: cycles is an exact input: give a number" if ref $in[$i];
+            push @extra, $in[$i];
+        }
+        else {
+            my ( $v, $d ) = measured( $key, $in[$i] );
+            push @val, $v; push @dev, $d; push @label, $key;
+        }
+    }
+    my @out = split /[ ]/xms, $fields;
+    my ( $inputs, $outputs ) = ( scalar @val, scalar @out );
+    my $pack = $single ? 'f*' : 'd*';
+    my $cname = $name . ( $single ? '_f32' : q{} );
+    my $vbuf = pack $pack, @val, 0;
+    my $dbuf = pack $pack, @dev, 0;
+    my $obuf = pack $pack, (0) x ( $outputs + 1 );
+    my $sbuf = pack $pack, (0) x ( $outputs + 1 );
+    my $nbuf = pack 'l*', (0) x ( $outputs + 1 );
+    my $gbuf = pack $pack, (0) x ( $outputs * $inputs + 1 );
+    my $real = 'opaque';
+    my @types = ( ($real) x 7, ( @extra ? 'uint32' : () ), 'record(Math::RiceMath::Dynamics::FFI::Detail)*' );
+    my $native = library()->function( "rm_dynamics_${cname}_propagate", \@types, 'sint32' );
+    my $detail = Math::RiceMath::Dynamics::FFI::Detail->new;
+    my @ptr = map { ( scalar_to_buffer($_) )[0] } ( $vbuf, $dbuf );
+    my $status = $native->call( @ptr, undef, ( map { ( scalar_to_buffer($_) )[0] } ( $obuf, $sbuf, $nbuf, $gbuf ) ), @extra, $detail );
+    Math::RiceMath::Dynamics::Error->from_detail($detail) if $status;
+    my @value = unpack $pack, $obuf;
+    my @sd    = unpack $pack, $sbuf;
+    my @note  = unpack 'l*', $nbuf;
+    my @grad  = unpack $pack, $gbuf;
+    my ( %result, @warnings, %unavailable );
+    for my $k ( 0 .. $outputs - 1 ) {
+        my $kind = $note[$k] & 255;
+        my $input = $label[ ( $note[$k] >> 8 ) - 1 ] // q{};
+        if ( $kind == 2 ) {
+            $unavailable{ $out[$k] } = "unavailable: $input";
+            $result{ $out[$k] } = undef;
+            next;
+        }
+        push @warnings, { kind => 'near_limit', input => $input, output => $out[$k] } if $kind == 1;
+        $result{ $out[$k] } = { value => $value[$k], std_dev => $sd[$k],
+            gradient => [ @grad[ $k * $inputs .. $k * $inputs + $inputs - 1 ] ] };
+    }
+    carp "ricemath dynamics $name: near_limit: $_->{input} (output $_->{output})" for @warnings;
+    my %extras = ( warnings => \@warnings, unavailable => \%unavailable );
+    return { %{ $result{ $out[0] } }, %extras } if $fields eq 'value';
+    return { %result, %extras };
+}
 sub binding {
     my ( $name, $args, $wire, $fields, $single ) = @_; my @args   = split /[ ]/xms, $args;
     my @wire   = split /[ ]/xms, $wire;
@@ -115,8 +213,12 @@ sub binding {
     my %type   = ( sys => 'opaque', n => 'size_t', dof => 'size_t', cycles => 'uint32' );
     my @types  = map { /^\#/xms ? 'size_t' : /:/xms ? 'opaque' : $type{$_} // $real } @wire;
     my $helper = $name =~ /_work_len\z/xms;
+    my $scalar_only = !$helper && !grep { /[:#]/xms } @wire;
+    my ($sys_at) = grep { $args[$_] eq 'sys' } 0 .. $#args;
+    ( my $base = $name ) =~ s/_f32\z//xms;
     push @types, 'record(Math::RiceMath::Dynamics::FFI::Detail)*' if !$helper; my $native;
     return sub {
+        return uncertain_call( $base, $args, $fields, $single, @_ ) if $scalar_only && has_record( $sys_at, @_ );
         $native
             //= library()->function( "rm_dynamics_$name", \@types, $helper ? 'size_t' : 'sint32' );
         my %v;
