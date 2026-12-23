@@ -407,7 +407,7 @@ fn cell<T: Float>(a: &[T], n: usize, i: usize, j: usize) -> T {
 // Numbers with an uncertainty: the `_u` and `_propagate` forms (see `crate::uncertain`).
 
 use crate::uncertain::{
-    Field, Measured, Propagated, PropagatedMany, Uncertain, Unavailable, UncertainError, field,
+    Field, Measured, Propagated, PropagatedMany, Unavailable, Uncertain, UncertainError, field,
     first, low, near, prepare, single, split, to64,
 };
 

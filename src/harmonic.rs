@@ -383,13 +383,18 @@ pub fn resonance_peak_propagate<T: Float>(
     let seam = Float::sqrt(0.5_f64);
     let x = 1.0 - 2.0 * (z * z);
     let side = |zz: f64| 1.0 - zz * zz;
-    let slope = |zz: f64| -(1.0 - 2.0 * zz * zz) / (2.0 * zz * zz * side(zz) * Float::sqrt(side(zz)));
+    let slope =
+        |zz: f64| -(1.0 - 2.0 * zz * zz) / (2.0 * zz * zz * side(zz) * Float::sqrt(side(zz)));
     let g_amp_formula = slope(z);
     let amp_formula = |zz: f64| 1.0 / (2.0 * zz * Float::sqrt(side(zz)));
     let near_seam = s > 0.0 && (z - seam).abs() <= 2.0 * s;
     let low_warn = low("zeta", z, s, 0.0, true);
     // Ratio: sqrt(x) has an infinite slope at the seam from below.
-    let g_ratio = if x > 0.0 { -2.0 * z / Float::sqrt(x) } else { 0.0 };
+    let g_ratio = if x > 0.0 {
+        -2.0 * z / Float::sqrt(x)
+    } else {
+        0.0
+    };
     let ratio_warn = if x > 0.0 && s > 0.0 && z + 2.0 * s >= seam {
         first([low_warn, Some(crate::uncertain::near("zeta"))])
     } else {
@@ -402,7 +407,11 @@ pub fn resonance_peak_propagate<T: Float>(
     } else {
         field(ratio, &[g_ratio], &u, rm.as_ref(), ratio_warn).map(|(o, _)| o)
     };
-    let ratio_grad = if ratio_field.is_ok() { [T::from_f64(g_ratio)] } else { [T::ZERO] };
+    let ratio_grad = if ratio_field.is_ok() {
+        [T::from_f64(g_ratio)]
+    } else {
+        [T::ZERO]
+    };
     // Amplification: a corner at the seam.
     let mut g_amp = if x > 0.0 { g_amp_formula } else { 0.0 };
     let amp_field: Field<T> = if near_seam && z < 1.0 {
@@ -419,7 +428,11 @@ pub fn resonance_peak_propagate<T: Float>(
         let step = if raw_step <= 1e-14 { 0.0 } else { raw_step };
         if step <= 0.01 * ua || step == 0.0 {
             let warn = first([low_warn, Some(crate::uncertain::near("zeta"))]);
-            g_amp = if ua > 0.0 { sign * big * (ua + step) / ua } else { 0.0 };
+            g_amp = if ua > 0.0 {
+                sign * big * (ua + step) / ua
+            } else {
+                0.0
+            };
             if ua == 0.0 && step > 0.0 {
                 g_amp = step / s;
             }
@@ -432,7 +445,11 @@ pub fn resonance_peak_propagate<T: Float>(
     } else {
         field(amp, &[g_amp], &u, rm.as_ref(), low_warn).map(|(o, _)| o)
     };
-    let amp_grad = if amp_field.is_ok() { [T::from_f64(g_amp)] } else { [T::ZERO] };
+    let amp_grad = if amp_field.is_ok() {
+        [T::from_f64(g_amp)]
+    } else {
+        [T::ZERO]
+    };
     if ratio_field.is_err() && amp_field.is_err() {
         return Err(UncertainError::Unavailable(Unavailable {
             reason: "no output of the resonance peak is available at this point",
@@ -473,7 +490,9 @@ pub fn resonance_peak_propagate<T: Float>(
 ///
 /// # Units and range
 /// Units and range: as the plain call.
-pub fn resonance_peak_u<T: Float>(zeta: Measured<T>) -> Result<ResonancePeakU<T>, UncertainError<T>> {
+pub fn resonance_peak_u<T: Float>(
+    zeta: Measured<T>,
+) -> Result<ResonancePeakU<T>, UncertainError<T>> {
     let (v, s) = split([zeta]);
     let [ratio, amplification] = resonance_peak_propagate(v, s, None)?.outputs;
     Ok(ResonancePeakU {
