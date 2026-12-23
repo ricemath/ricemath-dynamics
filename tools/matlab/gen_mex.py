@@ -426,11 +426,18 @@ def unc_entries() -> list[dict[str, Any]]:
             for p in params
             if p.startswith(("rm_measured ", "const rm_dynamics_sdof_u "))
         )
+        labels = []
+        for p in params:
+            if p.startswith("const rm_dynamics_sdof_u "):
+                labels += ["omega", "zeta"]
+            elif p.startswith("rm_measured "):
+                labels.append(p.split()[-1])
         out = params[-2]
         n_out = 1 if out.startswith("rm_measured_out ") else structs[out.split()[0]]
         entries.append(
             {"name": name, "n_in": n_in, "n_out": n_out,
-             "cycles": any(p.startswith("uint32_t ") for p in params)}
+             "cycles": any(p.startswith("uint32_t ") for p in params),
+             "labels": " ".join(labels)}
         )
     return entries
 
@@ -464,8 +471,8 @@ def unc_table() -> str:
             "",
         ]
     out = [line for line in out if line is not None]
-    out.append("static const struct { const char *name; size_t n_in, n_out; rmu_fn f64; } rmu_table[] = {")
-    out += [f'    {{"{e["name"]}", {e["n_in"]}U, {e["n_out"]}U, rmu_{e["name"]}}},' for e in entries]
+    out.append("static const struct { const char *name; const char *labels; size_t n_in, n_out; rmu_fn f64; } rmu_table[] = {")
+    out += [f'    {{"{e["name"]}", "{e["labels"]}", {e["n_in"]}U, {e["n_out"]}U, rmu_{e["name"]}}},' for e in entries]
     out += ["};", f"#define RMU_COUNT {len(entries)}U", "", "#endif", ""]
     return "\n".join(out)
 

@@ -483,6 +483,19 @@ static void rmx_dispatch(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prh
         rmx_list(plhs);
         return;
     }
+    if (strcmp(name, "uncertain_labels") == 0 && nrhs == 2 && mxIsChar(prhs[1])) {
+        char fname[64];
+        plhs[0] = mxCreateString("");
+        if (mxGetString(prhs[1], fname, sizeof fname) == 0) {
+            for (size_t i = 0; i < RMU_COUNT; i++) {
+                if (strcmp(rmu_table[i].name, fname) == 0) {
+                    mxDestroyArray(plhs[0]);
+                    plhs[0] = mxCreateString(rmu_table[i].labels);
+                }
+            }
+        }
+        return;
+    }
     if (strcmp(name, "uncertain") == 0) {
         rmx_uncertain(nrhs - 1, &prhs[1], plhs, nlhs);
         return;

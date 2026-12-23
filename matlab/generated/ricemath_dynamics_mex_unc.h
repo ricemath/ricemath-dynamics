@@ -152,25 +152,25 @@ static int32_t rmu_sdof_damped_omega(const double *v, const double *s, double *o
     return rm_dynamics_sdof_damped_omega_propagate(v, s, NULL, ov, os, note, grad, detail);
 }
 
-static const struct { const char *name; size_t n_in, n_out; rmu_fn f64; } rmu_table[] = {
-    {"rayleigh_coefficients", 4U, 2U, rmu_rayleigh_coefficients},
-    {"rayleigh_ratio", 3U, 1U, rmu_rayleigh_ratio},
-    {"zeta_from_decay", 2U, 1U, rmu_zeta_from_decay},
-    {"zeta_from_half_power", 2U, 1U, rmu_zeta_from_half_power},
-    {"cqc_correlation", 2U, 1U, rmu_cqc_correlation},
-    {"harmonic_response", 2U, 5U, rmu_harmonic_response},
-    {"resonance_peak", 1U, 2U, rmu_resonance_peak},
-    {"free_response", 5U, 3U, rmu_free_response},
-    {"step_response", 3U, 2U, rmu_step_response},
-    {"rectangular_pulse_response", 4U, 2U, rmu_rectangular_pulse_response},
-    {"ramp_step_response", 4U, 2U, rmu_ramp_step_response},
-    {"half_sine_pulse_response", 4U, 2U, rmu_half_sine_pulse_response},
-    {"triangular_pulse_response", 4U, 2U, rmu_triangular_pulse_response},
-    {"sdof_new", 2U, 2U, rmu_sdof_new},
-    {"sdof_from_period", 2U, 2U, rmu_sdof_from_period},
-    {"sdof_from_mass_stiffness", 3U, 2U, rmu_sdof_from_mass_stiffness},
-    {"sdof_period", 2U, 1U, rmu_sdof_period},
-    {"sdof_damped_omega", 2U, 1U, rmu_sdof_damped_omega},
+static const struct { const char *name; const char *labels; size_t n_in, n_out; rmu_fn f64; } rmu_table[] = {
+    {"rayleigh_coefficients", "omega_i omega_j zeta_i zeta_j", 4U, 2U, rmu_rayleigh_coefficients},
+    {"rayleigh_ratio", "a0 a1 omega", 3U, 1U, rmu_rayleigh_ratio},
+    {"zeta_from_decay", "u_first u_last", 2U, 1U, rmu_zeta_from_decay},
+    {"zeta_from_half_power", "f1 f2", 2U, 1U, rmu_zeta_from_half_power},
+    {"cqc_correlation", "beta zeta", 2U, 1U, rmu_cqc_correlation},
+    {"harmonic_response", "zeta r", 2U, 5U, rmu_harmonic_response},
+    {"resonance_peak", "zeta", 1U, 2U, rmu_resonance_peak},
+    {"free_response", "omega zeta u0 v0 t", 5U, 3U, rmu_free_response},
+    {"step_response", "omega zeta t", 3U, 2U, rmu_step_response},
+    {"rectangular_pulse_response", "omega zeta td t", 4U, 2U, rmu_rectangular_pulse_response},
+    {"ramp_step_response", "omega zeta tr t", 4U, 2U, rmu_ramp_step_response},
+    {"half_sine_pulse_response", "omega zeta td t", 4U, 2U, rmu_half_sine_pulse_response},
+    {"triangular_pulse_response", "omega zeta td t", 4U, 2U, rmu_triangular_pulse_response},
+    {"sdof_new", "omega zeta", 2U, 2U, rmu_sdof_new},
+    {"sdof_from_period", "period zeta", 2U, 2U, rmu_sdof_from_period},
+    {"sdof_from_mass_stiffness", "m k c", 3U, 2U, rmu_sdof_from_mass_stiffness},
+    {"sdof_period", "omega zeta", 2U, 1U, rmu_sdof_period},
+    {"sdof_damped_omega", "omega zeta", 2U, 1U, rmu_sdof_damped_omega},
 };
 #define RMU_COUNT 18U
 
