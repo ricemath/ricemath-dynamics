@@ -21,7 +21,7 @@ from mpmath import atan2, hypot, log, mp, mpf, pi, sin, sqrt
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-mp.prec = 169  # about 50 digits
+setattr(mp, "prec", 169)  # about 50 digits
 
 Num = Any
 
