@@ -18,8 +18,8 @@ use ricemath_dynamics::pulse::{
     triangular_pulse_response,
 };
 use ricemath_dynamics::{
-    Error, Float, Sdof, free_response, harmonic_response, rayleigh_coefficients, rayleigh_ratio,
-    resonance_peak, zeta_from_decay, zeta_from_half_power,
+    free_response, harmonic_response, rayleigh_coefficients, rayleigh_ratio, resonance_peak,
+    zeta_from_decay, zeta_from_half_power, Error, Float, Sdof,
 };
 use std::collections::BTreeMap;
 use std::fs;
@@ -66,13 +66,16 @@ fn rust_signatures() -> Vec<String> {
     rs_files(&Path::new(ROOT).join("src"), &mut files);
     let mut out = Vec::new();
     for f in files {
-        let rel = f.strip_prefix(ROOT).map_or_else(|_| String::new(), |r| r.display().to_string());
+        let rel = f
+            .strip_prefix(ROOT)
+            .map_or_else(|_| String::new(), |r| r.display().to_string());
         let text = fs::read_to_string(&f).unwrap_or_default();
         let lines: Vec<&str> = text.lines().collect();
         let mut i = 0;
         while i < lines.len() {
             let t = lines.get(i).copied().unwrap_or("").trim_start();
-            if !t.starts_with("//") && (t.starts_with("pub fn ") || t.starts_with("pub const fn ")) {
+            if !t.starts_with("//") && (t.starts_with("pub fn ") || t.starts_with("pub const fn "))
+            {
                 let mut sig = String::new();
                 while let Some(l) = lines.get(i) {
                     sig.push(' ');
@@ -137,7 +140,11 @@ fn c_declarations() -> Vec<String> {
     for stmt in header_code().split(';') {
         let s = norm(stmt);
         if s.contains('(') && !s.starts_with("typedef") && !s.contains('{') && !s.contains('}') {
-            let name = s.split('(').next().and_then(|h| h.split_whitespace().last()).unwrap_or("");
+            let name = s
+                .split('(')
+                .next()
+                .and_then(|h| h.split_whitespace().last())
+                .unwrap_or("");
             out.push(format!("capi {name} | {s}"));
         }
     }
@@ -164,20 +171,40 @@ fn pin<T: Float + Bits>(ty: &str, out: &mut Vec<String>) {
         add("Sdof::new", &[w, z], show(s.map(|s| vec![s.omega, s.zeta])));
         if let Ok(s) = s {
             add("Sdof::period", &[w, z], show::<T, ()>(Ok(vec![s.period()])));
-            add("Sdof::damped_omega", &[w, z], show::<T, ()>(Ok(vec![s.damped_omega()])));
+            add(
+                "Sdof::damped_omega",
+                &[w, z],
+                show::<T, ()>(Ok(vec![s.damped_omega()])),
+            );
         }
     }
     for (p, z) in [(1.0, 0.05), (0.5, 0.02), (2.0, 0.1)] {
         let s = Sdof::from_period(f(p), f(z));
-        add("Sdof::from_period", &[p, z], show(s.map(|s| vec![s.omega, s.zeta])));
+        add(
+            "Sdof::from_period",
+            &[p, z],
+            show(s.map(|s| vec![s.omega, s.zeta])),
+        );
     }
     for (m, k, c) in [(1.0, 100.0, 0.5), (2.0, 800.0, 1.0), (10.0, 4000.0, 20.0)] {
         let s = Sdof::from_mass_stiffness(f(m), f(k), f(c));
-        add("Sdof::from_mass_stiffness", &[m, k, c], show(s.map(|s| vec![s.omega, s.zeta])));
+        add(
+            "Sdof::from_mass_stiffness",
+            &[m, k, c],
+            show(s.map(|s| vec![s.omega, s.zeta])),
+        );
     }
-    for (a, b, c, d) in [(6.0, 18.0, 0.05, 0.05), (10.0, 40.0, 0.02, 0.03), (5.0, 25.0, 0.04, 0.06)] {
+    for (a, b, c, d) in [
+        (6.0, 18.0, 0.05, 0.05),
+        (10.0, 40.0, 0.02, 0.03),
+        (5.0, 25.0, 0.04, 0.06),
+    ] {
         let r = rayleigh_coefficients(f(a), f(b), f(c), f(d));
-        add("rayleigh_coefficients", &[a, b, c, d], show(r.map(|r| r.to_vec())));
+        add(
+            "rayleigh_coefficients",
+            &[a, b, c, d],
+            show(r.map(|r| r.to_vec())),
+        );
     }
     for (a0, a1, w) in [(0.5, 0.002, 10.0), (0.2, 0.001, 20.0), (1.0, 0.01, 5.0)] {
         let r = rayleigh_ratio(f(a0), f(a1), f(w));
@@ -185,7 +212,11 @@ fn pin<T: Float + Bits>(ty: &str, out: &mut Vec<String>) {
     }
     for (u0, u1, n) in [(1.0, 0.5, 3_u32), (2.0, 0.8, 5), (1.0, 0.1, 10)] {
         let r = zeta_from_decay(f(u0), f(u1), n);
-        add("zeta_from_decay", &[u0, u1, f64::from(n)], show(r.map(|r| vec![r])));
+        add(
+            "zeta_from_decay",
+            &[u0, u1, f64::from(n)],
+            show(r.map(|r| vec![r])),
+        );
     }
     for (a, b) in [(9.5, 10.5), (4.8, 5.3), (19.0, 21.0)] {
         let r = zeta_from_half_power(f(a), f(b));
@@ -200,25 +231,42 @@ fn pin<T: Float + Bits>(ty: &str, out: &mut Vec<String>) {
         add("harmonic_response", &[z, r], show(h.map(|r| r.to_vec())));
     }
     for z in [0.05, 0.1, 0.2] {
-        add("resonance_peak", &[z], show(resonance_peak(f(z)).map(|r| r.to_vec())));
+        add(
+            "resonance_peak",
+            &[z],
+            show(resonance_peak(f(z)).map(|r| r.to_vec())),
+        );
     }
-    let Ok(sys) = Sdof::new(f(6.0), f(0.05)) else { return };
+    let Ok(sys) = Sdof::new(f(6.0), f(0.05)) else {
+        return;
+    };
     for (u0, v0, t) in [(1.0, 0.0, 0.5), (0.5, 2.0, 1.3), (0.0, 1.0, 2.7)] {
         let r = free_response(&sys, f(u0), f(v0), f(t));
         add("free_response", &[u0, v0, t], show(r.map(|r| r.to_vec())));
     }
     for t in [0.5, 1.3, 2.7] {
-        add("step_response", &[t], show(step_response(&sys, f(t)).map(|r| r.to_vec())));
+        add(
+            "step_response",
+            &[t],
+            show(step_response(&sys, f(t)).map(|r| r.to_vec())),
+        );
     }
     let pulses: [(&str, Pulse<T>); 4] = [
-        ("rectangular_pulse_response", rectangular_pulse_response::<T>),
+        (
+            "rectangular_pulse_response",
+            rectangular_pulse_response::<T>,
+        ),
         ("ramp_step_response", ramp_step_response::<T>),
         ("half_sine_pulse_response", half_sine_pulse_response::<T>),
         ("triangular_pulse_response", triangular_pulse_response::<T>),
     ];
     for (name, g) in pulses {
         for (td, t) in [(1.0, 0.5), (1.0, 2.0), (0.5, 3.1)] {
-            add(name, &[td, t], show(g(&sys, f(td), f(t)).map(|r| r.to_vec())));
+            add(
+                name,
+                &[td, t],
+                show(g(&sys, f(td), f(t)).map(|r| r.to_vec())),
+            );
         }
     }
 }
@@ -232,7 +280,9 @@ fn current_values() -> Vec<String> {
 
 /// The key of a pinned line: the text before ` = ` (values) or before ` | ` (signatures).
 fn key_of(line: &str) -> &str {
-    line.split_once(" = ").or_else(|| line.split_once(" | ")).map_or(line, |(k, _)| k)
+    line.split_once(" = ")
+        .or_else(|| line.split_once(" | "))
+        .map_or(line, |(k, _)| k)
 }
 
 #[test]
@@ -249,8 +299,12 @@ fn print_pins() {
 }
 
 fn pinned() -> Vec<String> {
-    let text = fs::read_to_string(Path::new(ROOT).join("tests/data/plain_api.txt")).unwrap_or_default();
-    text.lines().filter(|l| !l.trim().is_empty()).map(str::to_string).collect()
+    let text =
+        fs::read_to_string(Path::new(ROOT).join("tests/data/plain_api.txt")).unwrap_or_default();
+    text.lines()
+        .filter(|l| !l.trim().is_empty())
+        .map(str::to_string)
+        .collect()
 }
 
 fn check(kind: &str, pins: &[String], now: &[String]) {
@@ -268,7 +322,12 @@ fn check(kind: &str, pins: &[String], now: &[String]) {
             Some(_) => {}
         }
     }
-    assert!(bad.is_empty(), "{} pinned lines of kind {kind} differ:\n{}", bad.len(), bad.join("\n"));
+    assert!(
+        bad.is_empty(),
+        "{} pinned lines of kind {kind} differ:\n{}",
+        bad.len(),
+        bad.join("\n")
+    );
 }
 
 #[test]

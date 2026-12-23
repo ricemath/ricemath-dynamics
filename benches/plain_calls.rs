@@ -3,7 +3,7 @@
 use core::hint::black_box;
 use core::time::Duration;
 use ricemath_dynamics::pulse::step_response;
-use ricemath_dynamics::{Sdof, free_response, harmonic_response};
+use ricemath_dynamics::{free_response, harmonic_response, Sdof};
 use std::io::{self, Write};
 use std::time::Instant;
 
@@ -50,24 +50,48 @@ fn plain_call_timings() -> Result<(), Box<dyn core::error::Error>> {
     let t64 = |i: u32| 0.01 + f64::from(i % 17) * 0.1;
     let t32 = |i: u32| 0.01 + (i % 17) as f32 * 0.1;
     let rows = [
-        ("free_response", "f64", ns_per_call(|i| {
-            black_box(free_response(black_box(&sys64), 1.0, 0.5, t64(i)).ok());
-        })),
-        ("free_response", "f32", ns_per_call(|i| {
-            black_box(free_response(black_box(&sys32), 1.0, 0.5, t32(i)).ok());
-        })),
-        ("harmonic_response", "f64", ns_per_call(|i| {
-            black_box(harmonic_response(0.05_f64, black_box(t64(i))).ok());
-        })),
-        ("harmonic_response", "f32", ns_per_call(|i| {
-            black_box(harmonic_response(0.05_f32, black_box(t32(i))).ok());
-        })),
-        ("step_response", "f64", ns_per_call(|i| {
-            black_box(step_response(black_box(&sys64), t64(i)).ok());
-        })),
-        ("step_response", "f32", ns_per_call(|i| {
-            black_box(step_response(black_box(&sys32), t32(i)).ok());
-        })),
+        (
+            "free_response",
+            "f64",
+            ns_per_call(|i| {
+                black_box(free_response(black_box(&sys64), 1.0, 0.5, t64(i)).ok());
+            }),
+        ),
+        (
+            "free_response",
+            "f32",
+            ns_per_call(|i| {
+                black_box(free_response(black_box(&sys32), 1.0, 0.5, t32(i)).ok());
+            }),
+        ),
+        (
+            "harmonic_response",
+            "f64",
+            ns_per_call(|i| {
+                black_box(harmonic_response(0.05_f64, black_box(t64(i))).ok());
+            }),
+        ),
+        (
+            "harmonic_response",
+            "f32",
+            ns_per_call(|i| {
+                black_box(harmonic_response(0.05_f32, black_box(t32(i))).ok());
+            }),
+        ),
+        (
+            "step_response",
+            "f64",
+            ns_per_call(|i| {
+                black_box(step_response(black_box(&sys64), t64(i)).ok());
+            }),
+        ),
+        (
+            "step_response",
+            "f32",
+            ns_per_call(|i| {
+                black_box(step_response(black_box(&sys32), t32(i)).ok());
+            }),
+        ),
     ];
     for (name, ty, ns) in rows {
         writeln!(out, "{name} {ty} {ns:.3}")?;
