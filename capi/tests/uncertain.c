@@ -156,7 +156,7 @@ static int split(char *line, char **f, int max)
     }
     return n;
 }
-static int numbers(char *text, double *out, int max)
+static int numbers(const char *text, double *out, int max)
 {
     int n = 0;
     char *end;
