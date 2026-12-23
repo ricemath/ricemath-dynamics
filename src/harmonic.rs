@@ -383,7 +383,8 @@ pub fn resonance_peak_propagate<T: Float>(
     let seam = Float::sqrt(0.5_f64);
     let x = 1.0 - 2.0 * (z * z);
     let side = |zz: f64| 1.0 - zz * zz;
-    let g_amp_formula = -x / (2.0 * z * z * side(z) * Float::sqrt(side(z)));
+    let slope = |zz: f64| -(1.0 - 2.0 * zz * zz) / (2.0 * zz * zz * side(zz) * Float::sqrt(side(zz)));
+    let g_amp_formula = slope(z);
     let amp_formula = |zz: f64| 1.0 / (2.0 * zz * Float::sqrt(side(zz)));
     let near_seam = s > 0.0 && (z - seam).abs() <= 2.0 * s;
     let low_warn = low("zeta", z, s, 0.0, true);
@@ -405,13 +406,20 @@ pub fn resonance_peak_propagate<T: Float>(
     // Amplification: a corner at the seam.
     let mut g_amp = if x > 0.0 { g_amp_formula } else { 0.0 };
     let amp_field: Field<T> = if near_seam && z < 1.0 {
-        let ua = g_amp_formula.abs() * s;
+        // The slope of the formula side, the largest over the 2 std_dev interval: near the
+        // seam the slope changes fast and the value at the nominal point alone would understate.
+        let big = [z - 2.0 * s, z, z + 2.0 * s]
+            .iter()
+            .filter(|zz| **zz > 0.0 && **zz < 1.0)
+            .fold(0.0_f64, |a, zz| a.max(slope(*zz).abs()));
+        let sign = if g_amp_formula < 0.0 { -1.0 } else { 1.0 };
+        let ua = big * s;
         let raw_step = (amp_formula(seam) - 1.0).abs();
         // A step of the size of the rounding error of the formula is no step.
         let step = if raw_step <= 1e-14 { 0.0 } else { raw_step };
         if step <= 0.01 * ua || step == 0.0 {
             let warn = first([low_warn, Some(crate::uncertain::near("zeta"))]);
-            g_amp = if ua > 0.0 { g_amp_formula * (ua + step) / ua } else { 0.0 };
+            g_amp = if ua > 0.0 { sign * big * (ua + step) / ua } else { 0.0 };
             if ua == 0.0 && step > 0.0 {
                 g_amp = step / s;
             }

@@ -90,30 +90,30 @@ fn derivatives_agree_with_the_mpmath_reference() {
 
 #[test]
 fn value_has_the_bits_of_the_plain_result_and_exact_inputs_give_zero() {
-    let m = Measured::exact;
+    let m = Measured::<f64>::exact;
     let z = rayleigh_ratio_u(m(0.5_f64), m(0.002), m(10.0)).unwrap();
-    assert_eq!(z.value.to_bits(), rayleigh_ratio(0.5, 0.002, 10.0).unwrap().to_bits());
+    assert_eq!(z.value.to_bits(), rayleigh_ratio(0.5_f64, 0.002, 10.0).unwrap().to_bits());
     assert_eq!(z.std_dev, 0.0);
     let c = rayleigh_coefficients_u(m(6.0_f64), m(20.0), m(0.05), m(0.03)).unwrap();
-    let p = rayleigh_coefficients(6.0, 20.0, 0.05, 0.03).unwrap();
+    let p = rayleigh_coefficients(6.0_f64, 20.0, 0.05, 0.03).unwrap();
     assert_eq!(c.a0.unwrap().value.to_bits(), p[0].to_bits());
     assert_eq!(c.a1.unwrap().value.to_bits(), p[1].to_bits());
     assert_eq!(c.a1.unwrap().std_dev, 0.0);
     let d = zeta_from_decay_u(m(1.0_f64), m(0.5), 3).unwrap();
-    assert_eq!(d.value.to_bits(), zeta_from_decay(1.0, 0.5, 3).unwrap().to_bits());
+    assert_eq!(d.value.to_bits(), zeta_from_decay(1.0_f64, 0.5, 3).unwrap().to_bits());
     assert_eq!(d.std_dev, 0.0);
     let h = zeta_from_half_power_u(m(9.0_f64), m(11.0)).unwrap();
-    assert_eq!(h.value.to_bits(), zeta_from_half_power(9.0, 11.0).unwrap().to_bits());
+    assert_eq!(h.value.to_bits(), zeta_from_half_power(9.0_f64, 11.0).unwrap().to_bits());
     let hr = harmonic_response_u(m(0.05_f64), m(0.5)).unwrap();
-    let hp = harmonic_response(0.05, 0.5).unwrap();
+    let hp = harmonic_response(0.05_f64, 0.5).unwrap();
     assert_eq!(hr.tr.unwrap().value.to_bits(), hp[4].to_bits());
     assert_eq!(hr.phase.unwrap().std_dev, 0.0);
     let pk = resonance_peak_u(m(0.3_f64)).unwrap();
-    assert_eq!(pk.amplification.unwrap().value.to_bits(), resonance_peak(0.3).unwrap()[1].to_bits());
+    assert_eq!(pk.amplification.unwrap().value.to_bits(), resonance_peak(0.3_f64).unwrap()[1].to_bits());
     let q = cqc_correlation_u(m(1.2_f64), m(0.05)).unwrap();
-    assert_eq!(q.value.to_bits(), cqc_correlation(1.2, 0.05).unwrap().to_bits());
+    assert_eq!(q.value.to_bits(), cqc_correlation(1.2_f64, 0.05).unwrap().to_bits());
     // f32: same bits as the plain f32 call.
-    let f = cqc_correlation_u(m(1.2_f32), Measured::new(0.05_f32, 0.001).unwrap()).unwrap();
+    let f = cqc_correlation_u(Measured::exact(1.2_f32), Measured::new(0.05_f32, 0.001).unwrap()).unwrap();
     assert_eq!(f.value.to_bits(), cqc_correlation(1.2_f32, 0.05).unwrap().to_bits());
     assert!(f.std_dev > 0.0);
 }
