@@ -16,12 +16,10 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from mpmath import atan2, hypot, log, mp, mpf, pi, sin, sqrt
+from mpmath import atan2, hypot, log, mp, mpf, pi, sin, sqrt, workprec
 
 if TYPE_CHECKING:
     from collections.abc import Callable
-
-setattr(mp, "prec", 169)  # about 50 decimal digits
 
 Num = Any
 
@@ -129,26 +127,27 @@ def main() -> None:
     """Write the reference table."""
     out = Path(__file__).resolve().parents[2] / "tests" / "data" / "uncertain_reference.tsv"
     lines = ["# written by tools/oracle/uncertain_reference.py (mpmath, 50 digits); do not edit"]
-    for name, outputs, points in CASES:
-        for point in points:
-            xs = [mpf(s) for s in point.split(",")]
-            for k, (_, f) in enumerate(outputs):
-                n = len(xs)
-                grad = []
-                for i in range(n):
-                    orders = tuple(1 if j == i else 0 for j in range(n))
-                    grad.append(mp.diff(f, tuple(xs), orders))
-                lines.append(
-                    "\t".join(
-                        [
-                            name,
-                            str(k),
-                            point,
-                            str(mp.nstr(f(*xs), 30)),
-                            ",".join(str(mp.nstr(g, 30)) for g in grad),
-                        ],
-                    ),
-                )
+    with workprec(169):  # about 50 decimal digits
+        for name, outputs, points in CASES:
+            for point in points:
+                xs = [mpf(s) for s in point.split(",")]
+                for k, (_, f) in enumerate(outputs):
+                    n = len(xs)
+                    grad = []
+                    for i in range(n):
+                        orders = tuple(1 if j == i else 0 for j in range(n))
+                        grad.append(mp.diff(f, tuple(xs), orders))
+                    lines.append(
+                        "\t".join(
+                            [
+                                name,
+                                str(k),
+                                point,
+                                str(mp.nstr(f(*xs), 30)),
+                                ",".join(str(mp.nstr(g, 30)) for g in grad),
+                            ],
+                        ),
+                    )
     out.write_text("\n".join(lines) + "\n")
     print("wrote", out)
 
