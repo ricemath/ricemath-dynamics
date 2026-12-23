@@ -42,7 +42,13 @@ use crate::error::{Error, check_nonnegative, check_positive};
 use crate::float::Float;
 use crate::free::free_response;
 use crate::harmonic::harmonic_response;
+use crate::dual::{
+    D, Kind, Seam, Sides, half_sine_d, inputs, ramp_d, rect_d, run, step_d, triangular_d,
+};
 use crate::system::Sdof;
+use crate::uncertain::{
+    Field, Measured, PropagatedMany, Unavailable, UncertainError, first, low, prepare, split, to64,
+};
 
 /// Response `[u, v]` from rest to a unit step, per unit static deflection.
 /// Use it to see how a system moves from rest when a load starts at once and then stays, like a
@@ -353,4 +359,497 @@ pub fn triangular_pulse_response<T: Float>(sys: &Sdof<T>, td: T, t: T) -> Result
     }
     let [u, v, _] = free_response(sys, u2, v2, t - td)?;
     Ok([u, v])
+}
+
+/// The result of the `_u` forms of the pulse responses: each field is available or has a reason.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PulseResponseU<T> {
+    /// The displacement.
+    pub u: Field<T>,
+    /// The velocity.
+    pub v: Field<T>,
+}
+
+/// The warning, the seams and the pole of the half-sine pulse of the four-input responses.
+fn pulse4<T: Float>(
+    kind: Kind,
+    values: [T; 4],
+    std_dev: [T; 4],
+    corr: Option<&[[T; 4]; 4]>,
+) -> Result<PropagatedMany<T, 4, 2>, UncertainError<T>> {
+    let [vw, vz, vp, vt] = values;
+    let sys = Sdof::new(vw, vz)?;
+    let plain = match kind {
+        Kind::Rectangular => rectangular_pulse_response(&sys, vp, vt),
+        Kind::Ramp => ramp_step_response(&sys, vp, vt),
+        Kind::HalfSine => half_sine_pulse_response(&sys, vp, vt),
+        Kind::Triangular => triangular_pulse_response(&sys, vp, vt),
+    }?;
+    let pname = if matches!(kind, Kind::Ramp) { "tr" } else { "td" };
+    let (u, rm) = prepare(&std_dev, &["omega", "zeta", pname, "t"], corr)?;
+    let x = inputs(to64(&values));
+    let [w, _, p, t] = x;
+    let [xw, xz, xp, xt] = to64(&values);
+    let [sw, sz, sp, st] = u;
+    let warn = first([
+        low("omega", xw, sw, 0.0, true),
+        low("zeta", xz, sz, 0.0, false),
+        low(pname, xp, sp, 0.0, true),
+        low("t", xt, st, 0.0, false),
+    ]);
+    if matches!(kind, Kind::HalfSine) {
+        let r = D::c(core::f64::consts::PI) / p / w;
+        let sr = crate::uncertain::variance(&r.g, &u, rm.as_ref())
+            .max(0.0)
+            .sqrt();
+        let at_pole = (r.v - 1.0).abs() <= 2.0 * sr;
+        if (xz == 0.0 && (r.v - 1.0).abs() < 1e-12)
+            || ((sz > 0.0 || sr > 0.0) && xz <= 2.0 * sz && at_pole)
+        {
+            return Err(UncertainError::Unavailable(Unavailable {
+                reason: "zeta is within 2 std_dev of 0 and the frequency ratio within 2 std_dev of 1: the slope has no single value",
+            }));
+        }
+    }
+    let seam = |q: D<4>, thr: f64| Some(Seam { q, thr, name: "t" });
+    let half = D::c(0.5);
+    let seams = match kind {
+        Kind::Triangular => [seam(t - p * half, p.v * 0.5), seam(t - p, p.v)],
+        _ => [seam(t - p, p.v), None],
+    };
+    run(x, plain, (&u, &rm), 3, seams, warn, |x, sd: Sides| {
+        let [w, z, p, t] = *x;
+        match kind {
+            Kind::Rectangular => rect_d(w, z, p, t, sd),
+            Kind::Ramp => ramp_d(w, z, p, t, sd.a),
+            Kind::HalfSine => half_sine_d(w, z, p, t, sd),
+            Kind::Triangular => triangular_d(w, z, p, t, sd),
+        }
+    })
+}
+
+/// The `_propagate` form of [`step_response_u`]: the standard deviation and the gradient of each output.
+///
+/// The inputs are `omega`, `zeta` and `t` in this order. There is no seam.
+///
+/// # Usage
+///
+/// Use it with arrays of values and standard deviations and an optional correlation matrix. The
+/// gradient holds the derivative of each output with respect to each input, also of an exact one.
+///
+/// # Errors
+///
+/// The plain error as `Plain`; `BadStdDev`; `BadCorrelation`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dynamics::pulse::step_response_propagate;
+/// let p = step_response_propagate([6.0_f64, 0.05, 0.5], [0.0; 3], None).unwrap();
+/// assert_eq!(p.outputs[0].unwrap().std_dev, 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// Lower-level form of [`step_response_u`].
+///
+/// # See also
+///
+/// - [`step_response`]: the plain call.
+///
+/// # Units and range
+/// Units: as the plain call. Range: as the plain call; `near_limit` when an input with a range
+/// is within 2 standard deviations of its limit.
+pub fn step_response_propagate<T: Float>(
+    values: [T; 3],
+    std_dev: [T; 3],
+    corr: Option<&[[T; 3]; 3]>,
+) -> Result<PropagatedMany<T, 3, 2>, UncertainError<T>> {
+    let [vw, vz, vt] = values;
+    let plain = step_response(&Sdof::new(vw, vz)?, vt)?;
+    let (u, rm) = prepare(&std_dev, &["omega", "zeta", "t"], corr)?;
+    let x = inputs(to64(&values));
+    let [xw, xz, xt] = to64(&values);
+    let [sw, sz, st] = u;
+    let warn = first([
+        low("omega", xw, sw, 0.0, true),
+        low("zeta", xz, sz, 0.0, false),
+        low("t", xt, st, 0.0, false),
+    ]);
+    run(x, plain, (&u, &rm), 2, [None, None], warn, |x, _| {
+        let [w, z, t] = *x;
+        step_d(w, z, t)
+    })
+}
+
+/// [`step_response`] for measured numbers: `omega`, `zeta` and `t`, each with a standard deviation.
+///
+/// # Usage
+///
+/// Use it when an input has an uncertainty. For no uncertainty use [`step_response`].
+///
+/// # Errors
+///
+/// As [`step_response_propagate`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dynamics::pulse::step_response_u;
+/// use ricemath_dynamics::uncertain::Measured;
+/// let m = |v, s| Measured::new(v, s).unwrap();
+/// let r = step_response_u(m(6.0_f64, 0.1), m(0.05, 0.005), m(0.5, 0.01)).unwrap();
+/// assert!(r.u.unwrap().std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// Same inputs as [`step_response`], each with a standard deviation.
+///
+/// # See also
+///
+/// - [`step_response_propagate`]: the array form.
+///
+/// # Units and range
+/// Units: as the plain call. Range: as the plain call.
+pub fn step_response_u<T: Float>(
+    omega: Measured<T>,
+    zeta: Measured<T>,
+    t: Measured<T>,
+) -> Result<PulseResponseU<T>, UncertainError<T>> {
+    let (v, s) = split([omega, zeta, t]);
+    let [u, v] = step_response_propagate(v, s, None)?.outputs;
+    Ok(PulseResponseU { u, v })
+}
+
+/// The `_propagate` form of [`rectangular_pulse_response_u`]: the standard deviation and the gradient of each output.
+///
+/// The inputs are `omega`, `zeta`, `td` and `t` in this order. A corner at `t = td`.
+///
+/// # Usage
+///
+/// Use it with arrays of values and standard deviations and an optional correlation matrix. The
+/// gradient holds the derivative of each output with respect to each input, also of an exact one.
+///
+/// # Errors
+///
+/// The plain error as `Plain`; `BadStdDev`; `BadCorrelation`; `Unavailable` when no output is
+/// available.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dynamics::pulse::rectangular_pulse_response_propagate;
+/// let p = rectangular_pulse_response_propagate([6.0_f64, 0.05, 1.0, 0.5], [0.0; 4], None).unwrap();
+/// assert_eq!(p.outputs[0].unwrap().std_dev, 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// Lower-level form of [`rectangular_pulse_response_u`].
+///
+/// # See also
+///
+/// - [`rectangular_pulse_response`]: the plain call.
+///
+/// # Units and range
+/// Units: as the plain call. Range: as the plain call; `near_limit` when an input with a range
+/// is within 2 standard deviations of its limit.
+pub fn rectangular_pulse_response_propagate<T: Float>(
+    values: [T; 4],
+    std_dev: [T; 4],
+    corr: Option<&[[T; 4]; 4]>,
+) -> Result<PropagatedMany<T, 4, 2>, UncertainError<T>> {
+    pulse4(Kind::Rectangular, values, std_dev, corr)
+}
+
+/// [`rectangular_pulse_response`] for measured numbers: `omega`, `zeta`, `td` and `t`, each with a standard deviation.
+///
+/// # Usage
+///
+/// Use it when an input has an uncertainty. For no uncertainty use [`rectangular_pulse_response`]. A result at a
+/// corner has the `near_limit` warning; an output that jumps is unavailable with a reason.
+///
+/// # Errors
+///
+/// As [`rectangular_pulse_response_propagate`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dynamics::pulse::rectangular_pulse_response_u;
+/// use ricemath_dynamics::uncertain::Measured;
+/// let m = |v, s| Measured::new(v, s).unwrap();
+/// let r = rectangular_pulse_response_u(m(6.0_f64, 0.1), m(0.05, 0.005), m(1.0, 0.01), m(0.5, 0.01)).unwrap();
+/// assert!(r.u.unwrap().std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// Same inputs as [`rectangular_pulse_response`], each with a standard deviation.
+///
+/// # See also
+///
+/// - [`rectangular_pulse_response_propagate`]: the array form.
+///
+/// # Units and range
+/// Units: as the plain call. Range: as the plain call.
+pub fn rectangular_pulse_response_u<T: Float>(
+    omega: Measured<T>,
+    zeta: Measured<T>,
+    td: Measured<T>,
+    t: Measured<T>,
+) -> Result<PulseResponseU<T>, UncertainError<T>> {
+    let (v, s) = split([omega, zeta, td, t]);
+    let [u, v] = rectangular_pulse_response_propagate(v, s, None)?.outputs;
+    Ok(PulseResponseU { u, v })
+}
+
+/// The `_propagate` form of [`ramp_step_response_u`]: the standard deviation and the gradient of each output.
+///
+/// The inputs are `omega`, `zeta`, `tr` and `t` in this order. A corner at `t = tr`.
+///
+/// # Usage
+///
+/// Use it with arrays of values and standard deviations and an optional correlation matrix. The
+/// gradient holds the derivative of each output with respect to each input, also of an exact one.
+///
+/// # Errors
+///
+/// The plain error as `Plain`; `BadStdDev`; `BadCorrelation`; `Unavailable` when no output is
+/// available.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dynamics::pulse::ramp_step_response_propagate;
+/// let p = ramp_step_response_propagate([6.0_f64, 0.05, 1.0, 0.5], [0.0; 4], None).unwrap();
+/// assert_eq!(p.outputs[0].unwrap().std_dev, 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// Lower-level form of [`ramp_step_response_u`].
+///
+/// # See also
+///
+/// - [`ramp_step_response`]: the plain call.
+///
+/// # Units and range
+/// Units: as the plain call. Range: as the plain call; `near_limit` when an input with a range
+/// is within 2 standard deviations of its limit.
+pub fn ramp_step_response_propagate<T: Float>(
+    values: [T; 4],
+    std_dev: [T; 4],
+    corr: Option<&[[T; 4]; 4]>,
+) -> Result<PropagatedMany<T, 4, 2>, UncertainError<T>> {
+    pulse4(Kind::Ramp, values, std_dev, corr)
+}
+
+/// [`ramp_step_response`] for measured numbers: `omega`, `zeta`, `tr` and `t`, each with a standard deviation.
+///
+/// # Usage
+///
+/// Use it when an input has an uncertainty. For no uncertainty use [`ramp_step_response`]. A result at a
+/// corner has the `near_limit` warning; an output that jumps is unavailable with a reason.
+///
+/// # Errors
+///
+/// As [`ramp_step_response_propagate`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dynamics::pulse::ramp_step_response_u;
+/// use ricemath_dynamics::uncertain::Measured;
+/// let m = |v, s| Measured::new(v, s).unwrap();
+/// let r = ramp_step_response_u(m(6.0_f64, 0.1), m(0.05, 0.005), m(1.0, 0.01), m(0.5, 0.01)).unwrap();
+/// assert!(r.u.unwrap().std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// Same inputs as [`ramp_step_response`], each with a standard deviation.
+///
+/// # See also
+///
+/// - [`ramp_step_response_propagate`]: the array form.
+///
+/// # Units and range
+/// Units: as the plain call. Range: as the plain call.
+pub fn ramp_step_response_u<T: Float>(
+    omega: Measured<T>,
+    zeta: Measured<T>,
+    tr: Measured<T>,
+    t: Measured<T>,
+) -> Result<PulseResponseU<T>, UncertainError<T>> {
+    let (v, s) = split([omega, zeta, tr, t]);
+    let [u, v] = ramp_step_response_propagate(v, s, None)?.outputs;
+    Ok(PulseResponseU { u, v })
+}
+
+/// The `_propagate` form of [`half_sine_pulse_response_u`]: the standard deviation and the gradient of each output.
+///
+/// The inputs are `omega`, `zeta`, `td` and `t` in this order. A corner at `t = td`; unavailable near `zeta = 0` and a frequency ratio of 1.
+///
+/// # Usage
+///
+/// Use it with arrays of values and standard deviations and an optional correlation matrix. The
+/// gradient holds the derivative of each output with respect to each input, also of an exact one.
+///
+/// # Errors
+///
+/// The plain error as `Plain`; `BadStdDev`; `BadCorrelation`; `Unavailable` when no output is
+/// available.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dynamics::pulse::half_sine_pulse_response_propagate;
+/// let p = half_sine_pulse_response_propagate([6.0_f64, 0.05, 1.0, 0.5], [0.0; 4], None).unwrap();
+/// assert_eq!(p.outputs[0].unwrap().std_dev, 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// Lower-level form of [`half_sine_pulse_response_u`].
+///
+/// # See also
+///
+/// - [`half_sine_pulse_response`]: the plain call.
+///
+/// # Units and range
+/// Units: as the plain call. Range: as the plain call; `near_limit` when an input with a range
+/// is within 2 standard deviations of its limit.
+pub fn half_sine_pulse_response_propagate<T: Float>(
+    values: [T; 4],
+    std_dev: [T; 4],
+    corr: Option<&[[T; 4]; 4]>,
+) -> Result<PropagatedMany<T, 4, 2>, UncertainError<T>> {
+    pulse4(Kind::HalfSine, values, std_dev, corr)
+}
+
+/// [`half_sine_pulse_response`] for measured numbers: `omega`, `zeta`, `td` and `t`, each with a standard deviation.
+///
+/// # Usage
+///
+/// Use it when an input has an uncertainty. For no uncertainty use [`half_sine_pulse_response`]. A result at a
+/// corner has the `near_limit` warning; an output that jumps is unavailable with a reason.
+///
+/// # Errors
+///
+/// As [`half_sine_pulse_response_propagate`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dynamics::pulse::half_sine_pulse_response_u;
+/// use ricemath_dynamics::uncertain::Measured;
+/// let m = |v, s| Measured::new(v, s).unwrap();
+/// let r = half_sine_pulse_response_u(m(6.0_f64, 0.1), m(0.05, 0.005), m(1.0, 0.01), m(0.5, 0.01)).unwrap();
+/// assert!(r.u.unwrap().std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// Same inputs as [`half_sine_pulse_response`], each with a standard deviation.
+///
+/// # See also
+///
+/// - [`half_sine_pulse_response_propagate`]: the array form.
+///
+/// # Units and range
+/// Units: as the plain call. Range: as the plain call.
+pub fn half_sine_pulse_response_u<T: Float>(
+    omega: Measured<T>,
+    zeta: Measured<T>,
+    td: Measured<T>,
+    t: Measured<T>,
+) -> Result<PulseResponseU<T>, UncertainError<T>> {
+    let (v, s) = split([omega, zeta, td, t]);
+    let [u, v] = half_sine_pulse_response_propagate(v, s, None)?.outputs;
+    Ok(PulseResponseU { u, v })
+}
+
+/// The `_propagate` form of [`triangular_pulse_response_u`]: the standard deviation and the gradient of each output.
+///
+/// The inputs are `omega`, `zeta`, `td` and `t` in this order. Corners at `t = td / 2` and `t = td`.
+///
+/// # Usage
+///
+/// Use it with arrays of values and standard deviations and an optional correlation matrix. The
+/// gradient holds the derivative of each output with respect to each input, also of an exact one.
+///
+/// # Errors
+///
+/// The plain error as `Plain`; `BadStdDev`; `BadCorrelation`; `Unavailable` when no output is
+/// available.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dynamics::pulse::triangular_pulse_response_propagate;
+/// let p = triangular_pulse_response_propagate([6.0_f64, 0.05, 1.0, 0.5], [0.0; 4], None).unwrap();
+/// assert_eq!(p.outputs[0].unwrap().std_dev, 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// Lower-level form of [`triangular_pulse_response_u`].
+///
+/// # See also
+///
+/// - [`triangular_pulse_response`]: the plain call.
+///
+/// # Units and range
+/// Units: as the plain call. Range: as the plain call; `near_limit` when an input with a range
+/// is within 2 standard deviations of its limit.
+pub fn triangular_pulse_response_propagate<T: Float>(
+    values: [T; 4],
+    std_dev: [T; 4],
+    corr: Option<&[[T; 4]; 4]>,
+) -> Result<PropagatedMany<T, 4, 2>, UncertainError<T>> {
+    pulse4(Kind::Triangular, values, std_dev, corr)
+}
+
+/// [`triangular_pulse_response`] for measured numbers: `omega`, `zeta`, `td` and `t`, each with a standard deviation.
+///
+/// # Usage
+///
+/// Use it when an input has an uncertainty. For no uncertainty use [`triangular_pulse_response`]. A result at a
+/// corner has the `near_limit` warning; an output that jumps is unavailable with a reason.
+///
+/// # Errors
+///
+/// As [`triangular_pulse_response_propagate`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dynamics::pulse::triangular_pulse_response_u;
+/// use ricemath_dynamics::uncertain::Measured;
+/// let m = |v, s| Measured::new(v, s).unwrap();
+/// let r = triangular_pulse_response_u(m(6.0_f64, 0.1), m(0.05, 0.005), m(1.0, 0.01), m(0.5, 0.01)).unwrap();
+/// assert!(r.u.unwrap().std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// Same inputs as [`triangular_pulse_response`], each with a standard deviation.
+///
+/// # See also
+///
+/// - [`triangular_pulse_response_propagate`]: the array form.
+///
+/// # Units and range
+/// Units: as the plain call. Range: as the plain call.
+pub fn triangular_pulse_response_u<T: Float>(
+    omega: Measured<T>,
+    zeta: Measured<T>,
+    td: Measured<T>,
+    t: Measured<T>,
+) -> Result<PulseResponseU<T>, UncertainError<T>> {
+    let (v, s) = split([omega, zeta, td, t]);
+    let [u, v] = triangular_pulse_response_propagate(v, s, None)?.outputs;
+    Ok(PulseResponseU { u, v })
 }
