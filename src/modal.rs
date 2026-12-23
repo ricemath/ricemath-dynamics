@@ -63,6 +63,8 @@ use crate::{Error, Float, Sdof, piecewise_exact};
 /// Returns `[gamma, m_eff]`, where `gamma = phi^T M iota / phi^T M phi`
 /// and `m_eff = gamma * phi^T M iota`. The matrix is stored row by row.
 /// Only the first `n*n` matrix entries and first `n` vector entries are used.
+/// Use it to see how strongly one mode takes part in a ground movement, and how much mass that
+/// mode moves.
 ///
 /// # Usage
 /// Use it for one mode, for example one from [`modes`](fn@crate::modes); combine peak
@@ -83,6 +85,12 @@ use crate::{Error, Float, Sdof, piecewise_exact};
 /// assert_eq!(result, [1.0, 2.0]);
 /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
 /// ```
+///
+/// # How it fits
+///
+/// Take one mode shape from [`modes`](fn@crate::modes): mode `j` is `phi[j * n .. j * n + n]`.
+/// Then add the modal peaks with [`srss`] or [`cqc`]. See [modal
+/// analysis](https://en.wikipedia.org/wiki/Modal_analysis).
 ///
 /// # See also
 /// - [`modes`](fn@crate::modes): the mode shapes to give as `phi`.
@@ -154,6 +162,8 @@ fn response_scale<T: Float>(r: &[T]) -> Result<T, Error<T>> {
 
 /// Returns `sqrt(sum r_i^2)`, scaling by the largest magnitude before squaring.
 /// Responses must be nonempty and finite; signed responses are accepted.
+/// Use it to add the peak values of several modes into one value, quickly, when the mode
+/// frequencies are far apart.
 ///
 /// # Usage
 /// Use it for peak modal responses of well separated frequencies; for close frequencies
@@ -171,6 +181,11 @@ fn response_scale<T: Float>(r: &[T]) -> Result<T, Error<T>> {
 /// assert_eq!(srss(&[3.0_f64, 4.0])?, 5.0);
 /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
 /// ```
+///
+/// # How it fits
+///
+/// If some frequencies are close, use [`cqc`]. The modes come from
+/// [`modes`](fn@crate::modes), and their weights from [`participation`].
 ///
 /// # See also
 /// - [`cqc`]: includes the correlation between modes.
@@ -196,6 +211,8 @@ pub fn srss<T: Float>(r: &[T]) -> Result<T, Error<T>> {
 /// Returns the equal-damping CQC coefficient for `beta = omega_j / omega_i`:
 /// `8 zeta^2 (1+beta) beta^1.5 / ((1-beta^2)^2 + 4 zeta^2 beta (1+beta)^2)`.
 /// Both inputs must be finite and strictly positive.
+/// Use it to see how strongly two modes with a given frequency ratio act together, for example
+/// to decide if SRSS is good enough.
 ///
 /// # Usage
 /// Use it to see how strongly two modes couple; for the combined response use [`cqc`].
@@ -211,6 +228,11 @@ pub fn srss<T: Float>(r: &[T]) -> Result<T, Error<T>> {
 /// assert_eq!(cqc_correlation(1.0_f64, 0.05)?, 1.0);
 /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
 /// ```
+///
+/// # How it fits
+///
+/// [`cqc`] calls this for every pair of modes. For modes far apart,
+/// [`srss`] is close to [`cqc`].
 ///
 /// # See also
 /// - [`cqc`]: applies this coefficient to every pair of modes.
@@ -250,6 +272,8 @@ fn correlation<T: Float>(beta: T, zeta: T) -> T {
 /// Returns `sqrt(max(sum_ij rho_ij r_i r_j, 0))`, scaling responses before squaring.
 /// Responses must be nonempty and finite. Frequencies must have the same length,
 /// be finite and strictly positive; damping `zeta` must be finite and positive.
+/// Use it to add the peak values of several modes into one value, also when some mode
+/// frequencies are close.
 ///
 /// # Usage
 /// Use it for peak modal responses with close frequencies; [`srss`] is enough for well
@@ -267,6 +291,12 @@ fn correlation<T: Float>(beta: T, zeta: T) -> T {
 /// assert_eq!(cqc(&[3.0_f64], &[2.0], 0.05)?, 3.0);
 /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
 /// ```
+///
+/// # How it fits
+///
+/// It is the alternative to [`srss`]. Give it the frequencies from
+/// [`modes`](fn@crate::modes) as `omega` and not as `omega2`.
+/// [`cqc_correlation`] is the weight of one pair.
 ///
 /// # See also
 /// - [`srss`]: the combination without correlation.

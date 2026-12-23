@@ -50,6 +50,8 @@ use crate::free::transition;
 use crate::system::Sdof;
 
 /// Exact samples `[u, v, a]` for a load that is linear between samples.
+/// Use it to get the whole motion of a system at every time step under a load that you give as
+/// a list of numbers, for example a measured force or a ground record.
 ///
 /// On each step the load goes from `p_i` to `p_{i+1}` with slope `dp / dt`
 /// (`dp = p_{i+1} - p_i`). The particular solution is
@@ -95,6 +97,15 @@ use crate::system::Sdof;
 /// piecewise_exact(&sys, 0.1, &[4.0; 3], [0.0, 0.0], &mut out).unwrap();
 /// assert!((out[2][0] - (1.0 - 0.4_f64.cos())).abs() < 1e-14);
 /// ```
+///
+/// # How it fits
+///
+/// Make the system with [`Sdof::new`](crate::Sdof::new) first.
+/// [`piecewise_peak`] gives only the largest displacement.
+/// [`newmark`](fn@crate::newmark) and [`central_difference`](crate::central_difference) are
+/// other step-by-step methods. [`response_spectrum`](crate::response_spectrum) repeats the peak
+/// for many periods. The load is a [piecewise linear
+/// function](https://en.wikipedia.org/wiki/Piecewise_linear_function) of time.
 ///
 /// # See also
 ///
@@ -146,6 +157,8 @@ pub fn piecewise_exact<T: Float>(
 }
 
 /// Largest absolute displacement from rest under a load linear between samples.
+/// Use it to get the largest displacement of a system that starts at rest under a load that you
+/// give as a list, when you do not need the whole history.
 ///
 /// Runs the same steps as [`piecewise_exact`] with `u0 = v0 = 0` and returns
 /// `max |u_i|` over every sample (the value the response spectrum asks for).
@@ -175,6 +188,11 @@ pub fn piecewise_exact<T: Float>(
 /// let peak = piecewise_peak(&sys, 0.1, &[4.0; 3]).unwrap();
 /// assert!((peak - (1.0 - 0.4_f64.cos())).abs() < 1e-14);
 /// ```
+///
+/// # How it fits
+///
+/// It runs the same steps as [`piecewise_exact`] and needs no output
+/// list. [`response_spectrum`](crate::response_spectrum) calls it once for each period.
 ///
 /// # See also
 ///

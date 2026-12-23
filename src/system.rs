@@ -30,6 +30,8 @@ pub struct Sdof<T> {
 
 impl<T: Float> Sdof<T> {
     /// The system with natural circular frequency `omega` and damping ratio `zeta`.
+    /// Use it to make the one-mass system when you know how fast it swings by itself (`omega`)
+    /// and how fast the swing dies out (`zeta`).
     ///
     /// # Usage
     ///
@@ -53,6 +55,16 @@ impl<T: Float> Sdof<T> {
     /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
     /// ```
     ///
+    /// # How it fits
+    ///
+    /// Call it first: the time functions take the system that it returns, for example
+    /// [`free_response`](crate::free_response), [`step_response`](crate::step_response) and
+    /// [`piecewise_exact`](crate::piecewise_exact). With a period or with mass and stiffness,
+    /// use [`Sdof::from_period`](crate::Sdof::from_period) or
+    /// [`Sdof::from_mass_stiffness`](crate::Sdof::from_mass_stiffness). See [natural
+    /// frequency](https://en.wikipedia.org/wiki/Natural_frequency) and [damping
+    /// ratio](https://en.wikipedia.org/wiki/Damping_ratio).
+    ///
     /// # See also
     ///
     /// - [`Sdof::from_period`]: the same system from the natural period.
@@ -73,6 +85,7 @@ impl<T: Float> Sdof<T> {
 
     /// The system with natural period `period` (`omega = 2 pi / period`) and damping ratio
     /// `zeta`.
+    /// Use it to make the system when you know the time of one full swing, the natural period.
     ///
     /// # Usage
     ///
@@ -97,6 +110,13 @@ impl<T: Float> Sdof<T> {
     /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
     /// ```
     ///
+    /// # How it fits
+    ///
+    /// It gives the same system as [`Sdof::new`](crate::Sdof::new) with `omega = 2 pi /
+    /// period`, and [`Sdof::period`](crate::Sdof::period) reads the period back. Then go on to
+    /// [`free_response`](crate::free_response) or [`step_response`](crate::step_response). See
+    /// [angular frequency](https://en.wikipedia.org/wiki/Angular_frequency).
+    ///
     /// # See also
     ///
     /// - [`Sdof::period`]: the inverse, the period of a system.
@@ -115,6 +135,8 @@ impl<T: Float> Sdof<T> {
 
     /// The system of mass `m`, stiffness `k` and viscous damping coefficient `c`:
     /// `omega = sqrt(k / m)`, `zeta = c / (2 (sqrt(k) sqrt(m)))`.
+    /// Use it to make the system from real parts: the mass, the spring stiffness and the damper
+    /// coefficient.
     ///
     /// # Usage
     ///
@@ -140,6 +162,13 @@ impl<T: Float> Sdof<T> {
     /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
     /// ```
     ///
+    /// # How it fits
+    ///
+    /// Use [`Sdof::new`](crate::Sdof::new) when you have `omega` and `zeta`, or
+    /// [`Sdof::from_period`](crate::Sdof::from_period) when you have the period. Then go on to
+    /// the time functions, for example [`step_response`](crate::step_response). See the
+    /// [mass-spring-damper model](https://en.wikipedia.org/wiki/Mass-spring-damper_model).
+    ///
     /// # See also
     ///
     /// - [`Sdof::new`]: from `omega` and `zeta` directly.
@@ -158,6 +187,7 @@ impl<T: Float> Sdof<T> {
     }
 
     /// The natural period `2 pi / omega`.
+    /// Use it to read the time of one undamped swing, `2 pi / omega`, from a system.
     ///
     /// # Usage
     ///
@@ -175,6 +205,13 @@ impl<T: Float> Sdof<T> {
     /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
     /// ```
     ///
+    /// # How it fits
+    ///
+    /// It is the inverse of [`Sdof::from_period`](crate::Sdof::from_period). With damping the
+    /// swing that you see is slower: use [`Sdof::damped_omega`](crate::Sdof::damped_omega). The
+    /// periods that you give to [`response_spectrum`](crate::response_spectrum) are periods of
+    /// this kind. See [frequency](https://en.wikipedia.org/wiki/Frequency).
+    ///
     /// # See also
     ///
     /// - [`Sdof::from_period`]: the inverse, a system from its period.
@@ -189,6 +226,7 @@ impl<T: Float> Sdof<T> {
 
     /// The damped circular frequency `omega sqrt((1 - zeta) (1 + zeta))` for `zeta < 1`, and 0
     /// for `zeta >= 1` (no oscillation).
+    /// Use it to get the frequency at which the system really swings when it has damping.
     ///
     /// # Usage
     ///
@@ -206,6 +244,13 @@ impl<T: Float> Sdof<T> {
     /// assert_eq!(Sdof::new(2.0_f64, 1.0)?.damped_omega(), 0.0);
     /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
     /// ```
+    ///
+    /// # How it fits
+    ///
+    /// Compare it with the swing that you measure on a free shake or compute with
+    /// [`free_response`](crate::free_response). The undamped values are in
+    /// [`Sdof::new`](crate::Sdof::new) and [`Sdof::period`](crate::Sdof::period). See [damping
+    /// ratio](https://en.wikipedia.org/wiki/Damping_ratio).
     ///
     /// # See also
     ///

@@ -24,6 +24,8 @@ use crate::float::Float;
 use crate::system::Sdof;
 
 /// Central-difference samples of a linear SDOF system under the load `p`.
+/// Use it for a fast step-by-step solution when the time step is small; it refuses a step that
+/// would give wrong answers.
 ///
 /// `sys` is the system, `dt` the time step, `p` the load per unit mass at `t_i = i dt`,
 /// `init` the start state `[u0, v0]`, and `out` the rows `[u_i, v_i, a_i]`. The method is
@@ -72,6 +74,13 @@ use crate::system::Sdof;
 /// assert_eq!(out[0][0].to_bits(), 1.0_f64.to_bits());
 /// assert_eq!(out[1][0].to_bits(), 0.875_f64.to_bits());
 /// ```
+///
+/// # How it fits
+///
+/// Make the system with [`Sdof::new`](crate::Sdof::new) first. For a step that is too large for
+/// it, use [`newmark`](fn@crate::newmark) or [`piecewise_exact`](crate::piecewise_exact). See
+/// [explicit methods](https://en.wikipedia.org/wiki/Explicit_and_implicit_methods) and [finite
+/// differences](https://en.wikipedia.org/wiki/Finite_difference).
 ///
 /// # See also
 ///

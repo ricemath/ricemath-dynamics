@@ -45,6 +45,8 @@ use crate::error::{check_finite, check_positive, invalid};
 use crate::{Error, Float, Sdof};
 
 /// Steps `u'' + 2 zeta omega u' + omega^2 u = p` with the Newmark-beta method.
+/// Use it to step a system through time under a sampled load, with your own settings `gamma`
+/// and `beta` of the Newmark method.
 ///
 /// The defining updates are
 /// `u1 = u0 + dt v0 + dt^2 ((1/2 - beta) a0 + beta a1)` and
@@ -82,6 +84,14 @@ use crate::{Error, Float, Sdof};
 /// assert_eq!(out[0], [1.0, 0.0, -4.0]);
 /// # Ok::<(), Error<f64>>(())
 /// ```
+///
+/// # How it fits
+///
+/// Make the system with [`Sdof::new`](crate::Sdof::new) first.
+/// [`piecewise_exact`](crate::piecewise_exact) is exact for a load that is a straight line
+/// between samples. [`central_difference`](crate::central_difference) is the explicit choice
+/// for small steps. See the [Newmark-beta
+/// method](https://en.wikipedia.org/wiki/Newmark-beta_method).
 ///
 /// # See also
 ///

@@ -45,6 +45,8 @@ use crate::harmonic::harmonic_response;
 use crate::system::Sdof;
 
 /// Response `[u, v]` from rest to a unit step, per unit static deflection.
+/// Use it to see how a system moves from rest when a load starts at once and then stays, like a
+/// weight put on a spring.
 ///
 /// With `[uf, vf, _] = free_response(sys, -1, 0, t)`, the response is
 /// `[1 + uf, vf]`. Time `t` must be finite and nonnegative.
@@ -73,6 +75,14 @@ use crate::system::Sdof;
 /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
 /// ```
 ///
+/// # How it fits
+///
+/// Give it a system from [`Sdof::new`](crate::Sdof::new). If the load stops after a time, use
+/// [`rectangular_pulse_response`]; if it grows slowly, use
+/// [`ramp_step_response`]; for a measured load use
+/// [`piecewise_exact`](crate::piecewise_exact). The load is a [step
+/// function](https://en.wikipedia.org/wiki/Heaviside_step_function).
+///
 /// # See also
 ///
 /// - [`rectangular_pulse_response`]: the step load removed at `td`.
@@ -90,6 +100,8 @@ pub fn step_response<T: Float>(sys: &Sdof<T>, t: T) -> Result<[T; 2], Error<T>> 
 }
 
 /// Response `[u, v]` from rest to a rectangular pulse of duration `td`.
+/// Use it to see how a system moves when a constant load acts for a short time and then stops,
+/// like a knock or a blast of known length.
 ///
 /// The response equals `step_response(sys, t)` for `t <= td`; afterward it is
 /// the free vibration from the step state at `td`, evaluated at `t - td`.
@@ -121,6 +133,14 @@ pub fn step_response<T: Float>(sys: &Sdof<T>, t: T) -> Result<[T; 2], Error<T>> 
 /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
 /// ```
 ///
+/// # How it fits
+///
+/// Before `td` it equals [`step_response`]; after `td` it follows
+/// [`free_response`] from the state at `td`. For a load that grows slowly
+/// use [`ramp_step_response`]; for any shape use
+/// [`piecewise_exact`](crate::piecewise_exact). The load is a [rectangular
+/// function](https://en.wikipedia.org/wiki/Rectangular_function).
+///
 /// # See also
 ///
 /// - [`step_response`]: the same load never removed.
@@ -147,6 +167,8 @@ pub fn rectangular_pulse_response<T: Float>(
 }
 
 /// Response `[u, v]` from rest to a ramp reaching a constant unit load at `tr`.
+/// Use it to see how a system moves when a load grows in a straight line for a rise time and
+/// then stays.
 ///
 /// For `t <= tr`, add `[(t - 2 zeta / omega) / tr, 1 / tr]` to the free
 /// response from `[2 zeta / (omega tr), -1 / tr]`. After `tr`, use
@@ -179,6 +201,14 @@ pub fn rectangular_pulse_response<T: Float>(
 /// assert!((u - 1.0).abs() < 1e-14 && v.abs() < 1e-14);
 /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
 /// ```
+///
+/// # How it fits
+///
+/// Use [`step_response`] when the load arrives at once and
+/// [`rectangular_pulse_response`] when it stops again. The
+/// code builds on [`free_response`]. For a load of any shape use
+/// [`piecewise_exact`](crate::piecewise_exact). See the [ramp
+/// function](https://en.wikipedia.org/wiki/Ramp_function).
 ///
 /// # See also
 ///

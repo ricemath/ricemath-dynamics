@@ -55,6 +55,7 @@ use crate::error::{check_finite, invalid};
 use crate::{Error, Float};
 
 /// Work length `3 * n * n` for [`modes`], for a matrix order `n >= 1`.
+/// Use it to find how long the work list for the function `modes` must be.
 ///
 /// # Usage
 /// Use it to size the `work` slice of [`modes`]; it is `const`, so it can size an array.
@@ -68,6 +69,10 @@ use crate::{Error, Float};
 /// let work = [0.0_f64; modes_work_len(2)];
 /// assert_eq!(work.len(), 12);
 /// ```
+///
+/// # How it fits
+///
+/// Call it before [`modes`](fn@crate::modes) and make the work list with this length.
 ///
 /// # See also
 /// - [`modes`]: the eigen solution that uses the work memory.
@@ -244,6 +249,8 @@ fn finish<T: Float>(l: &[T], v: &[T], n: usize, omega2: &mut [T], phi: &mut [T])
 }
 
 /// Solves `K phi = omega2 M phi` with `phi_j^T M phi_j = 1`.
+/// Use it to find the natural frequencies and the shake patterns (the modes) of a system with
+/// many masses, from its mass matrix and stiffness matrix.
 ///
 /// Symmetric finite `k` and positive definite `m` contain at least `n*n` row-major
 /// entries, with `n >= 1`. Outputs have at least `n` and `n*n` entries;
@@ -272,6 +279,16 @@ fn finish<T: Float>(l: &[T], v: &[T], n: usize, omega2: &mut [T], phi: &mut [T])
 /// assert!((omega2[0] - 4.0).abs() < 1e-14);
 /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
 /// ```
+///
+/// # How it fits
+///
+/// Call [`modes_work_len`] first for the work list. Then call
+/// [`participation`](crate::participation) for each mode and add the peaks with
+/// [`srss`](crate::srss) or [`cqc`](crate::cqc). The square roots of `omega2` are the
+/// frequencies for [`rayleigh_coefficients`](crate::rayleigh_coefficients). The method uses the
+/// [Cholesky decomposition](https://en.wikipedia.org/wiki/Cholesky_decomposition) and the
+/// [Jacobi eigenvalue algorithm](https://en.wikipedia.org/wiki/Jacobi_eigenvalue_algorithm);
+/// see also [normal modes](https://en.wikipedia.org/wiki/Normal_mode).
 ///
 /// # See also
 /// - [`modes_work_len`]: the length of `work`.

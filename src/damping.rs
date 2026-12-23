@@ -52,6 +52,8 @@ use crate::error::{check_finite, check_nonnegative, check_positive, invalid};
 use crate::{Error, Float};
 
 /// Returns Rayleigh coefficients `[a0, a1]` for two modal damping ratios.
+/// Use it to get the two numbers `a0` and `a1` that make damping from the mass and the
+/// stiffness, so that two chosen frequencies get the damping ratios that you want.
 ///
 /// With `d = (omega_j - omega_i) * (omega_j + omega_i)`, the coefficients are
 /// `a0 = 2 omega_i omega_j (zeta_i omega_j - zeta_j omega_i) / d` and
@@ -74,6 +76,13 @@ use crate::{Error, Float};
 /// assert!((rayleigh_ratio(a0, a1, 2.0)? - 0.05).abs() < 1e-15);
 /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
 /// ```
+///
+/// # How it fits
+///
+/// Take the frequencies from [`modes`](fn@crate::modes) (square roots of `omega2`) and the
+/// ratios from tests, for example [`zeta_from_decay`].
+/// [`rayleigh_ratio`] checks the result. See
+/// [damping](https://en.wikipedia.org/wiki/Damping).
 ///
 /// # See also
 /// - [`rayleigh_ratio`]: the inverse direction, the ratio at one frequency.
@@ -104,6 +113,7 @@ pub fn rayleigh_coefficients<T: Float>(
 }
 
 /// Returns the Rayleigh damping ratio `a0 / (2 omega) + a1 omega / 2`.
+/// Use it to find the damping ratio that Rayleigh damping gives at one frequency.
 ///
 /// # Usage
 /// Use it for the damping ratio that known `a0`, `a1` give at one frequency; to find the
@@ -122,6 +132,12 @@ pub fn rayleigh_coefficients<T: Float>(
 /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It checks [`rayleigh_coefficients`]: at one of the two chosen
+/// frequencies it returns the wanted ratio. See [damping
+/// ratio](https://en.wikipedia.org/wiki/Damping_ratio).
+///
 /// # See also
 /// - [`rayleigh_coefficients`]: the inverse, `[a0, a1]` from two modal ratios.
 ///
@@ -136,6 +152,7 @@ pub fn rayleigh_ratio<T: Float>(a0: T, a1: T, omega: T) -> Result<T, Error<T>> {
 }
 
 /// Estimates viscous damping from two positive free-decay peaks `cycles` periods apart.
+/// Use it to get the damping ratio of a system from two peaks of a free shake.
 ///
 /// The logarithmic decrement is `delta = ln(u_first / u_last) / cycles`;
 /// the exact damping ratio is `delta / hypot(2 pi, delta)`.
@@ -157,6 +174,14 @@ pub fn rayleigh_ratio<T: Float>(a0: T, a1: T, omega: T) -> Result<T, Error<T>> {
 /// assert!((zeta - 0.1097).abs() < 1e-4);
 /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
 /// ```
+///
+/// # How it fits
+///
+/// Use the peaks of a test record, or of a shake from [`free_response`](crate::free_response).
+/// Give the result to [`Sdof::new`](crate::Sdof::new) or
+/// [`rayleigh_coefficients`]. With a resonance curve instead, use
+/// [`zeta_from_half_power`]. See the [logarithmic
+/// decrement](https://en.wikipedia.org/wiki/Logarithmic_decrement).
 ///
 /// # See also
 /// - [`zeta_from_half_power`]: the same ratio from the half-power frequencies.
@@ -180,6 +205,8 @@ pub fn zeta_from_decay<T: Float>(u_first: T, u_last: T, cycles: u32) -> Result<T
 }
 
 /// Estimates damping from displacement half-power frequencies in any consistent unit.
+/// Use it to get the damping ratio of a system from the two half-power frequencies that you
+/// read from a measured resonance curve.
 ///
 /// Returns `sin(atan2((f2 - f1) (f2 + f1), f1^2 + f2^2) / 2)`, the exact
 /// relation for amplitudes equal to the peak amplitude divided by `sqrt(2)`.
@@ -201,6 +228,13 @@ pub fn zeta_from_decay<T: Float>(u_first: T, u_last: T, cycles: u32) -> Result<T
 /// assert!((zeta - 0.0976).abs() < 1e-4);
 /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
 /// ```
+///
+/// # How it fits
+///
+/// It is the other way to measure damping, next to [`zeta_from_decay`].
+/// The curve is the kind that [`harmonic_response`](crate::harmonic_response) computes. Give
+/// the result to [`Sdof::new`](crate::Sdof::new). See the [half-power
+/// point](https://en.wikipedia.org/wiki/Half-power_point).
 ///
 /// # See also
 /// - [`zeta_from_decay`]: the same ratio from a free decay.
