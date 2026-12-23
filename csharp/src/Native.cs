@@ -258,4 +258,7 @@ internal static partial class Native
 
     [LibraryImport(Lib)]
     internal static unsafe partial nuint rm_dynamics_newmark_mdof_work_len(nuint n);
+
+    [LibraryImport(Lib)]
+    internal static unsafe partial byte* rm_dynamics_version();
 }
