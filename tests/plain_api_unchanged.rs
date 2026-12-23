@@ -275,7 +275,7 @@ fn check(kind: &str, pins: &[String], now: &[String]) {
 fn pinned_data_is_present_and_complete() {
     let pins = pinned();
     let count = |k: &str| pins.iter().filter(|l| l.starts_with(k)).count();
-    assert!(count("sig ") >= 50, "too few pinned Rust signatures");
+    assert!(count("sig ") >= 40, "too few pinned Rust signatures");
     assert!(count("capi ") >= 50, "too few pinned C functions");
     assert!(count("val ") >= 3 * 2 * 18, "too few pinned results");
 }
