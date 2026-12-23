@@ -12,18 +12,9 @@ end
 %!  grad = str2double(strsplit(f{5}, ','));
 %!endfunction
 
-%!function out = pick(r, name, index)
-%!  if isstruct(r) && isfield(r, 'value')
-%!    out = r;
-%!  else
-%!    keys = fieldnames(r);
-%!    out = r.(keys{index});
-%!  end
-%!endfunction
-
 %!test
 %! % Given the reference file, when records with std_dev 0 are used, then value bits and gradient agree.
-%! here = fileparts(mfilename('fullpath'));
+%! here = fileparts(which('test_uncertain'));
 %! text = fileread(fullfile(here, '..', '..', 'tests', 'data', 'uncertain_reference.tsv'));
 %! lines = strsplit(text, "\n");
 %! rows = 0;
