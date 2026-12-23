@@ -508,6 +508,18 @@ These Perl functions have no section of their own yet. Their calls are in the mo
 | `modal_time_history` | Displacement history at one degree of freedom, from modes. Single precision: `modal_time_history_f32`. | fills `out` |
 | `modal_force_frf` | Displacement frequency response to a force vector. Single precision: `modal_force_frf_f32`. | `[real, imag]` per degree of freedom |
 | `modal_ground_frf` | Relative displacement frequency response per ground acceleration. Single precision: `modal_ground_frf_f32`. | `[real, imag]` per degree of freedom |
+## Numbers with an uncertainty
+Plain calls do not change: same arguments, same results, same speed. A measured number is a record `{ value => ..., std_dev => ... }`. Give one record for each input, in the order of the plain function. A plain number and a record can be mixed; a plain number is an exact input.
+```perl
+my $plain = resonance_peak(0.05);
+my $measured = resonance_peak( { value => 0.05, std_dev => 0.002 } );
+```
+The plain call returns `r_peak` and `rd_peak` as numbers. The measured call returns, for each output, a record with `value` (the same bits as the plain value), `std_dev` and `gradient` (the partial derivatives in the order of the inputs). The result also has `warnings` and `unavailable`.
+
+The inputs count as independent. If they are not, use the gradient with your own correlation matrix: the variance is the sum over i and j of `g[i] * g[j] * u[i] * u[j] * r[i][j]`.
+
+If the nominal value plus or minus 2 standard deviations leaves the range of an input, the call gives the full result, a `near_limit` entry in `warnings` that names the input, and a `carp` message. An output that the core cannot give is `undef`, and `unavailable` maps its name to the reason. A `std_dev` that is negative, infinite or NaN gives an error that names `std_dev`. An `Uncertain` object of the RiceMath uncertain library gives an error, because its correlations would be lost. Arrays of samples are not in scope.
+
 ## Errors
 A call that fails throws an object. Its class is under `Math::RiceMath::Dynamics::Error`. Save `$@` at once, then test it with `->isa`. Quick start program 2 shows the code.
 - Classes: `InvalidInput`, `Unstable`, `NotPositiveDefinite`, `NotConverged`, `NullPointer`, `Panic`, `UnknownError`, and `LibraryNotFound` (the C library is not found).
