@@ -9,10 +9,9 @@ import re
 from collections.abc import Callable
 from functools import partial
 from pathlib import Path
-
-import mpmath
 from typing import Any
 
+import mpmath
 from mpmath import mp, mpf
 
 Num = Any  # an mpmath number
@@ -330,7 +329,7 @@ def seams() -> list[Row]:
 
 def fmt(x: Num) -> str:
     """Six significant digits."""
-    return mpmath.nstr(x, 6)
+    return str(mpmath.nstr(x, 6))
 
 
 def verdict(step_value: Num) -> str:
