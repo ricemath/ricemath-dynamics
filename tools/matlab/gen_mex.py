@@ -413,7 +413,7 @@ def unc_entries() -> list[dict[str, Any]]:
     """Describe the functions that take numbers with an uncertainty (double precision)."""
     text = UHEADER.read_text(encoding="utf-8")
     structs = {
-        m.group(2): m.group(1).count("rm_measured_out ")
+        m.group(2): re.findall(r"rm_measured_out (\w+);", m.group(1))
         for m in re.finditer(r"typedef struct \{([^}]*)\} (\w+);", text)
     }
     entries = []
@@ -433,11 +433,12 @@ def unc_entries() -> list[dict[str, Any]]:
             elif p.startswith("rm_measured "):
                 labels.append(p.split()[-1])
         out = params[-2]
-        n_out = 1 if out.startswith("rm_measured_out ") else structs[out.split()[0]]
+        outs = ["value"] if out.startswith("rm_measured_out ") else structs[out.split()[0]]
+        n_out = len(outs)
         entries.append(
             {"name": name, "n_in": n_in, "n_out": n_out,
              "cycles": any(p.startswith("uint32_t ") for p in params),
-             "labels": " ".join(labels)}
+             "labels": " ".join(labels) + "|" + " ".join(outs)}
         )
     return entries
 
