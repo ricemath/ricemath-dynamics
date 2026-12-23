@@ -968,12 +968,6 @@ module ricemath_dynamics
       integer(c_size_t) :: rm_dynamics_newmark_mdof_work_len
       integer(c_size_t), value :: n
     end function rm_dynamics_newmark_mdof_work_len
-    function rm_dynamics_error_kind(code) &
-        bind(c, name='rm_dynamics_error_kind')
-      import
-      integer(c_int32_t) :: rm_dynamics_error_kind
-      integer(c_int32_t), value :: code
-    end function rm_dynamics_error_kind
   end interface
   public :: rm_dynamics_newmark, rm_dynamics_newmark_f32
   public :: rm_dynamics_central_difference, rm_dynamics_central_difference_f32
@@ -1017,7 +1011,6 @@ module ricemath_dynamics
   public :: rm_dynamics_half_sine_pulse_response, rm_dynamics_half_sine_pulse_response_f32
   public :: rm_dynamics_triangular_pulse_response, rm_dynamics_triangular_pulse_response_f32
   public :: rm_dynamics_modes_work_len, rm_dynamics_newmark_mdof_work_len
-  public :: rm_dynamics_error_kind
 contains
   pure integer function rm_dynamics_error_kind(status)
     integer(c_int32_t), intent(in) :: status
