@@ -24,12 +24,21 @@ HELPER = "helper that reports a count, a size or a name, not a measured value"
 TABLE = {
     "Sdof::new": ("in", "omega finite, normal, > 0; zeta finite, >= 0"),
     "Sdof::from_period": ("in", "period finite, > 0 (omega = 2 pi / period); zeta finite, >= 0"),
-    "Sdof::from_mass_stiffness": ("in", "m, k finite, > 0; c finite, >= 0; zeta = c / (2 sqrt(k m))"),
+    "Sdof::from_mass_stiffness": (
+        "in",
+        "m, k finite, > 0; c finite, >= 0; zeta = c / (2 sqrt(k m))",
+    ),
     "Sdof::period": ("in", "any Sdof; result 2 pi / omega"),
     "Sdof::damped_omega": ("in", "any Sdof; result in [0, omega]"),
-    "rayleigh_coefficients": ("in", "omega_i, omega_j finite, > 0 and different; zeta_i, zeta_j finite, >= 0"),
+    "rayleigh_coefficients": (
+        "in",
+        "omega_i, omega_j finite, > 0 and different; zeta_i, zeta_j finite, >= 0",
+    ),
     "rayleigh_ratio": ("in", "a0, a1 finite; omega finite, > 0"),
-    "zeta_from_decay": ("in", "u_first, u_last finite, > 0, u_last <= u_first; cycles >= 1 (integer, exact input)"),
+    "zeta_from_decay": (
+        "in",
+        "u_first, u_last finite, > 0, u_last <= u_first; cycles >= 1 (integer, exact input)",
+    ),
     "zeta_from_half_power": ("in", "f1, f2 finite, > 0, f1 < f2"),
     "cqc_correlation": ("in", "beta, zeta finite, > 0"),
     "harmonic_response": ("in", "zeta, r finite, >= 0; not (zeta = 0 and r = 1)"),
@@ -46,12 +55,31 @@ TABLE = {
     "rayleigh_ratio_batch": ("out", BATCH),
     "cqc_correlation_batch": ("out", BATCH),
 }
-for n in ("central_difference", "newmark", "newmark_bilinear", "newmark_mdof", "piecewise_exact",
-          "piecewise_peak", "energy_history", "input_energy_spectrum", "response_spectrum",
-          "response_spectrum_total", "ductility_demand", "yield_strength_for_ductility",
-          "constant_ductility_spectrum", "rayleigh_damping_matrix", "modal_damping_matrix",
-          "modal_damping_ratios", "participation", "srss", "cqc", "modal_time_history",
-          "modal_force_frf", "modal_ground_frf", "modes"):
+for n in (
+    "central_difference",
+    "newmark",
+    "newmark_bilinear",
+    "newmark_mdof",
+    "piecewise_exact",
+    "piecewise_peak",
+    "energy_history",
+    "input_energy_spectrum",
+    "response_spectrum",
+    "response_spectrum_total",
+    "ductility_demand",
+    "yield_strength_for_ductility",
+    "constant_ductility_spectrum",
+    "rayleigh_damping_matrix",
+    "modal_damping_matrix",
+    "modal_damping_ratios",
+    "participation",
+    "srss",
+    "cqc",
+    "modal_time_history",
+    "modal_force_frf",
+    "modal_ground_frf",
+    "modes",
+):
     TABLE[n] = ("out", ARR)
 
 
@@ -182,14 +210,26 @@ def seams():
     # damped_omega at zeta = 1: omega sqrt(1 - zeta^2) below, 0 at and above (wrt zeta).
     eps = mpf("1e-20")
     f = lambda zz: w * mpmath.sqrt(1 - zz * zz)
-    rows.append(("Sdof::damped_omega", "zeta = 1", "omega_d", "zeta", abs(f(mpf(1))), (f(1 - eps) - f(1 - 2 * eps)) / eps, mpf(0)))
+    rows.append(
+        (
+            "Sdof::damped_omega",
+            "zeta = 1",
+            "omega_d",
+            "zeta",
+            abs(f(mpf(1))),
+            (f(1 - eps) - f(1 - 2 * eps)) / eps,
+            mpf(0),
+        )
+    )
     # resonance_peak at zeta = 1 / sqrt(2).
     zc = 1 / mpmath.sqrt(2)
     ratio = lambda zz: mpmath.sqrt(1 - 2 * zz * zz)
     amp = lambda zz: 1 / (2 * zz * mpmath.sqrt(1 - zz * zz))
     for name, g, right_v in (("ratio", ratio, mpf(0)), ("amplification", amp, mpf(1))):
         sl = (g(zc - eps) - g(zc - 2 * eps)) / eps
-        rows.append(("resonance_peak", "zeta = 1/sqrt(2)", name, "zeta", abs(g(zc) - right_v), sl, mpf(0)))
+        rows.append(
+            ("resonance_peak", "zeta = 1/sqrt(2)", name, "zeta", abs(g(zc) - right_v), sl, mpf(0))
+        )
     # free_response: series (b2 t^2 < 1/16) against the closed form, wrt t. Both are the same
     # function; the step is the truncation of the 7-term series.
     c_div = [2, 12, 30, 56, 90, 132, 182]
@@ -268,9 +308,9 @@ def render():
         "rounding error.",
         "",
         "Step and slopes are calculated with mpmath at 50 digits, with the formula of each side of the",
-        f"seam, for omega = 6, zeta = 0.05 and a shape parameter of 1. Rule: corner when the step is at",
+        "seam, for omega = 6, zeta = 0.05 and a shape parameter of 1. Rule: corner when the step is at",
         f"most 1 % of the std_dev that the caller can expect. Here the typical std_dev is {fmt(SIGMA)}",
-        f"for an input and for a response value (dimensionless, per unit static deflection), so a",
+        "for an input and for a response value (dimensionless, per unit static deflection), so a",
         f"step of at most {fmt(LIMIT)} is a corner. Slopes are per unit of the named variable, on the",
         "side below the seam and the side above it. A slope marked as large grows without bound at",
         "the seam (square-root singularity).",
@@ -279,7 +319,9 @@ def render():
         "|---|---|---|---|---:|---:|---:|---|",
     ]
     for name, seam, out, var, st, sl, sr in seams():
-        lines.append(f"| `{name}` | {seam} | {out} | {var} | {fmt(st)} | {fmt(sl)} | {fmt(sr)} | {verdict(st)} |")
+        lines.append(
+            f"| `{name}` | {seam} | {out} | {var} | {fmt(st)} | {fmt(sl)} | {fmt(sr)} | {verdict(st)} |"
+        )
     lines += [
         "",
         "Reading the table: the step is the gap of the value at the seam, so a corner is a continuous",
