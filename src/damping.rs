@@ -402,3 +402,437 @@ fn input<T: Float>(a: &[T], size: usize, rule: (&'static str, Check<T>)) -> Resu
 fn cell<T: Float>(a: &[T], n: usize, i: usize, j: usize) -> T {
     a.get(i * n + j).copied().unwrap_or(T::ZERO)
 }
+
+// ---------------------------------------------------------------------------------------------
+// Numbers with an uncertainty: the `_u` and `_propagate` forms (see `crate::uncertain`).
+
+use crate::uncertain::{
+    Field, Measured, Propagated, PropagatedMany, Uncertain, Unavailable, UncertainError, field,
+    first, low, near, prepare, single, split, to64,
+};
+
+/// The result of [`rayleigh_coefficients_u`]: each field is available or has a reason.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct RayleighCoefficientsU<T> {
+    /// The mass-proportional coefficient `a0`.
+    pub a0: Field<T>,
+    /// The stiffness-proportional coefficient `a1`.
+    pub a1: Field<T>,
+}
+
+const RC_NAMES: [&str; 4] = ["omega_i", "omega_j", "zeta_i", "zeta_j"];
+
+/// The Rayleigh coefficients `[a0, a1]` with the standard deviation of each, from the four
+/// inputs in the order of [`rayleigh_coefficients`], and the full gradient of each.
+/// Both outputs are unavailable when `omega_i` and `omega_j` are within 2 standard deviations
+/// of each other (the formula has a pole at `omega_i = omega_j`) and an input has a deviation.
+///
+/// # Usage
+///
+/// Use it with a correlation matrix, or to get the gradient (also of an exact input).
+/// `corr` is a symmetric positive semidefinite matrix with a diagonal of 1, or `None`.
+///
+/// # Errors
+///
+/// The error of the plain call as `Plain`; `BadStdDev` naming the input; `BadCorrelation`;
+/// `Unavailable` when both outputs are unavailable.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dynamics::damping::rayleigh_coefficients_propagate;
+/// let p = rayleigh_coefficients_propagate([6.0_f64, 20.0, 0.05, 0.05], [0.0; 4], None).unwrap();
+/// assert_eq!(p.outputs[0].unwrap().std_dev, 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// The array form of [`rayleigh_coefficients_u`].
+///
+/// # See also
+///
+/// - [`rayleigh_coefficients`]: the plain call.
+///
+/// # Units and range
+/// Units: as the plain call; the standard deviation has the unit of its input.
+/// Range: as the plain call; `near_limit` when `omega +/- 2 std_dev` or `zeta - 2 std_dev`
+/// leaves its range.
+pub fn rayleigh_coefficients_propagate<T: Float>(
+    values: [T; 4],
+    std_dev: [T; 4],
+    corr: Option<&[[T; 4]; 4]>,
+) -> Result<PropagatedMany<T, 4, 2>, UncertainError<T>> {
+    let [wi, wj, zi, zj] = values;
+    let [a0, a1] = rayleigh_coefficients(wi, wj, zi, zj)?;
+    let (u, r) = prepare(&std_dev, &RC_NAMES, corr)?;
+    let [wi, wj, zi, zj] = to64(&values);
+    let [swi, swj, szi, szj] = u;
+    let d = (wj - wi) * (wj + wi);
+    let (v0, v1) = (
+        2.0 * wi * wj * (zi * wj - zj * wi) / d,
+        2.0 * (zj * wj - zi * wi) / d,
+    );
+    let dd = [-2.0 * wi, 2.0 * wj, 0.0, 0.0];
+    let n0 = [
+        2.0 * wj * (zi * wj - zj * wi) - 2.0 * wi * wj * zj,
+        2.0 * wi * (zi * wj - zj * wi) + 2.0 * wi * wj * zi,
+        2.0 * wi * wj * wj,
+        -2.0 * wi * wi * wj,
+    ];
+    let n1 = [-2.0 * zi, 2.0 * zj, -2.0 * wi, 2.0 * wj];
+    let (mut g0, mut g1) = ([0.0; 4], [0.0; 4]);
+    for (((o0, o1), (a, b)), c) in g0
+        .iter_mut()
+        .zip(g1.iter_mut())
+        .zip(n0.iter().zip(&n1))
+        .zip(&dd)
+    {
+        *o0 = (a - v0 * c) / d;
+        *o1 = (b - v1 * c) / d;
+    }
+    let warn = first([
+        low("omega_i", wi, swi, 0.0, true),
+        low("omega_j", wj, swj, 0.0, true),
+        low("zeta_i", zi, szi, 0.0, false),
+        low("zeta_j", zj, szj, 0.0, false),
+    ]);
+    // Pole: the standard deviation of omega_j - omega_i against the distance of the two.
+    let rho = r
+        .as_ref()
+        .and_then(|m| m.first())
+        .and_then(|row| row.get(1))
+        .copied()
+        .unwrap_or(0.0);
+    let var_diff = swi * swi + swj * swj - 2.0 * rho * swi * swj;
+    let pole = (swi > 0.0 || swj > 0.0) && (wj - wi).abs() <= 2.0 * var_diff.max(0.0).sqrt();
+    let reason = Unavailable {
+        reason: "omega_i and omega_j are within 2 std_dev of each other: the formula has a pole",
+    };
+    let make = |value: T, g: &[f64; 4]| -> (Field<T>, [T; 4]) {
+        if pole {
+            return (Err(reason), [T::ZERO; 4]);
+        }
+        match field(value, g, &u, r.as_ref(), warn) {
+            Ok((o, gr)) => (Ok(o), gr),
+            Err(e) => (Err(e), [T::ZERO; 4]),
+        }
+    };
+    let (f0, gr0) = make(a0, &g0);
+    let (f1, gr1) = make(a1, &g1);
+    if let (Err(e), Err(_)) = (&f0, &f1) {
+        return Err(UncertainError::Unavailable(*e));
+    }
+    Ok(PropagatedMany {
+        outputs: [f0, f1],
+        gradients: [gr0, gr1],
+    })
+}
+
+/// [`rayleigh_coefficients`] for measured numbers: one [`Measured`] for each input, in the
+/// order of the plain function. The values have the bits of the plain result.
+///
+/// # Usage
+///
+/// Use it when the frequencies or damping ratios of the two modes have an uncertainty. For no
+/// uncertainty use [`rayleigh_coefficients`].
+///
+/// # Errors
+///
+/// As [`rayleigh_coefficients_propagate`] (without a correlation matrix).
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dynamics::damping::rayleigh_coefficients_u;
+/// use ricemath_dynamics::uncertain::Measured;
+/// let m = |v, s| Measured::new(v, s).unwrap();
+/// let r = rayleigh_coefficients_u(m(6.0_f64, 0.1), m(20.0, 0.1), m(0.05, 0.005), m(0.05, 0.005)).unwrap();
+/// assert!(r.a0.unwrap().std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// Same inputs as [`rayleigh_coefficients`], each with a standard deviation.
+///
+/// # See also
+///
+/// - [`rayleigh_coefficients_propagate`]: the array form with a correlation matrix.
+///
+/// # Units and range
+/// Units and range: as the plain call.
+pub fn rayleigh_coefficients_u<T: Float>(
+    omega_i: Measured<T>,
+    omega_j: Measured<T>,
+    zeta_i: Measured<T>,
+    zeta_j: Measured<T>,
+) -> Result<RayleighCoefficientsU<T>, UncertainError<T>> {
+    let (v, s) = split([omega_i, omega_j, zeta_i, zeta_j]);
+    let p = rayleigh_coefficients_propagate(v, s, None)?;
+    let [a0, a1] = p.outputs;
+    Ok(RayleighCoefficientsU { a0, a1 })
+}
+
+/// The Rayleigh damping ratio with its standard deviation and gradient: the array form of
+/// [`rayleigh_ratio_u`], with an optional correlation matrix.
+///
+/// # Usage
+///
+/// Use it with a correlation matrix, or to get the gradient (also of an exact input).
+///
+/// # Errors
+///
+/// The plain error as `Plain`; `BadStdDev`; `BadCorrelation`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dynamics::damping::rayleigh_ratio_propagate;
+/// let p = rayleigh_ratio_propagate([0.5_f64, 0.002, 10.0], [0.0; 3], None).unwrap();
+/// assert!((p.gradient[0] - 0.05).abs() < 1e-15);
+/// ```
+///
+/// # How it fits
+///
+/// Lower-level form of [`rayleigh_ratio_u`].
+///
+/// # See also
+///
+/// - [`rayleigh_ratio`]: the plain call.
+///
+/// # Units and range
+/// Units and range: as the plain call; `near_limit` when `omega - 2 std_dev <= 0`.
+pub fn rayleigh_ratio_propagate<T: Float>(
+    values: [T; 3],
+    std_dev: [T; 3],
+    corr: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError<T>> {
+    let [va, vb, vw] = values;
+    let value = rayleigh_ratio(va, vb, vw)?;
+    let (u, r) = prepare(&std_dev, &["a0", "a1", "omega"], corr)?;
+    let [a0, a1, w] = to64(&values);
+    let g = [1.0 / (2.0 * w), w / 2.0, -a0 / (2.0 * w * w) + a1 / 2.0];
+    let sw = u.get(2).copied().unwrap_or(0.0);
+    let warn = low("omega", w, sw, 0.0, true);
+    single(value, &g, &u, r.as_ref(), warn)
+}
+
+/// [`rayleigh_ratio`] for measured numbers.
+///
+/// # Usage
+///
+/// Use it when `a0`, `a1` or `omega` has an uncertainty. For no uncertainty use
+/// [`rayleigh_ratio`].
+///
+/// # Errors
+///
+/// As [`rayleigh_ratio_propagate`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dynamics::damping::rayleigh_ratio_u;
+/// use ricemath_dynamics::uncertain::Measured;
+/// let z = rayleigh_ratio_u(Measured::exact(0.5_f64), Measured::exact(0.002), Measured::new(10.0, 0.1).unwrap()).unwrap();
+/// assert!(z.std_dev > 0.0 && z.warning.is_none());
+/// ```
+///
+/// # How it fits
+///
+/// Same inputs as [`rayleigh_ratio`], each with a standard deviation.
+///
+/// # See also
+///
+/// - [`rayleigh_ratio_propagate`]: the array form.
+///
+/// # Units and range
+/// Units and range: as the plain call.
+pub fn rayleigh_ratio_u<T: Float>(
+    a0: Measured<T>,
+    a1: Measured<T>,
+    omega: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError<T>> {
+    let (v, s) = split([a0, a1, omega]);
+    Ok(rayleigh_ratio_propagate(v, s, None)?.output)
+}
+
+/// The damping ratio of a decay with its standard deviation and gradient: the array form of
+/// [`zeta_from_decay_u`]. `cycles` stays an integer.
+///
+/// # Usage
+///
+/// Use it with a correlation matrix of `u_first` and `u_last`, or to get the gradient.
+///
+/// # Errors
+///
+/// The plain error as `Plain`; `BadStdDev`; `BadCorrelation`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dynamics::damping::zeta_from_decay_propagate;
+/// let p = zeta_from_decay_propagate([1.0_f64, 0.5], [0.0; 2], 3, None).unwrap();
+/// assert!(p.gradient[0] > 0.0 && p.gradient[1] < 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// Lower-level form of [`zeta_from_decay_u`].
+///
+/// # See also
+///
+/// - [`zeta_from_decay`]: the plain call.
+///
+/// # Units and range
+/// Units: the amplitudes in one unit. Range: as the plain call; `near_limit` when
+/// `u_last + 2 std_dev` passes `u_first` or an amplitude minus 2 std_dev reaches 0.
+pub fn zeta_from_decay_propagate<T: Float>(
+    values: [T; 2],
+    std_dev: [T; 2],
+    cycles: u32,
+    corr: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError<T>> {
+    let [vf, vl] = values;
+    let value = zeta_from_decay(vf, vl, cycles)?;
+    let (u, r) = prepare(&std_dev, &["u_first", "u_last"], corr)?;
+    let [uf, ul] = to64(&values);
+    let n = f64::from(cycles);
+    let delta = Float::ln(uf / ul) / n;
+    let h = Float::hypot(core::f64::consts::TAU, delta);
+    let dz = core::f64::consts::TAU * core::f64::consts::TAU / (h * h * h);
+    let g = [dz / (n * uf), -dz / (n * ul)];
+    let [sf, sl] = u;
+    let warn = first([
+        low("u_first", uf, sf, 0.0, true),
+        low("u_last", ul, sl, 0.0, true),
+        (ul + 2.0 * sl > uf - 2.0 * sf && (sf > 0.0 || sl > 0.0)).then_some(near("u_last")),
+    ]);
+    single(value, &g, &u, r.as_ref(), warn)
+}
+
+/// [`zeta_from_decay`] for measured peaks.
+///
+/// # Usage
+///
+/// Use it when the two peak amplitudes have an uncertainty. `cycles` stays plain.
+///
+/// # Errors
+///
+/// As [`zeta_from_decay_propagate`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dynamics::damping::zeta_from_decay_u;
+/// use ricemath_dynamics::uncertain::Measured;
+/// let m = |v, s| Measured::new(v, s).unwrap();
+/// let z = zeta_from_decay_u(m(1.0_f64, 0.01), m(0.5, 0.01), 3).unwrap();
+/// assert!(z.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// Same inputs as [`zeta_from_decay`], each peak with a standard deviation.
+///
+/// # See also
+///
+/// - [`zeta_from_decay_propagate`]: the array form.
+///
+/// # Units and range
+/// Units and range: as the plain call.
+pub fn zeta_from_decay_u<T: Float>(
+    u_first: Measured<T>,
+    u_last: Measured<T>,
+    cycles: u32,
+) -> Result<Uncertain<T>, UncertainError<T>> {
+    let (v, s) = split([u_first, u_last]);
+    Ok(zeta_from_decay_propagate(v, s, cycles, None)?.output)
+}
+
+/// The damping ratio from the half-power frequencies with its standard deviation and
+/// gradient: the array form of [`zeta_from_half_power_u`].
+///
+/// # Usage
+///
+/// Use it with a correlation matrix of `f1` and `f2`, or to get the gradient.
+///
+/// # Errors
+///
+/// The plain error as `Plain`; `BadStdDev`; `BadCorrelation`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dynamics::damping::zeta_from_half_power_propagate;
+/// let p = zeta_from_half_power_propagate([9.0_f64, 11.0], [0.0; 2], None).unwrap();
+/// assert!(p.gradient[0] < 0.0 && p.gradient[1] > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// Lower-level form of [`zeta_from_half_power_u`].
+///
+/// # See also
+///
+/// - [`zeta_from_half_power`]: the plain call.
+///
+/// # Units and range
+/// Units: any frequency unit. Range: as the plain call; `near_limit` when `f1 - 2 std_dev`
+/// reaches 0 or `f2 - 2 std_dev` reaches `f1 + 2 std_dev`.
+pub fn zeta_from_half_power_propagate<T: Float>(
+    values: [T; 2],
+    std_dev: [T; 2],
+    corr: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError<T>> {
+    let [v1, v2] = values;
+    let value = zeta_from_half_power(v1, v2)?;
+    let (u, r) = prepare(&std_dev, &["f1", "f2"], corr)?;
+    let [f1, f2] = to64(&values);
+    let theta = Float::atan2((f2 - f1) * (f2 + f1), f1 * f1 + f2 * f2);
+    let c = Float::cos(theta / 2.0) / 2.0;
+    let q = (f1 * f1) * (f1 * f1) + (f2 * f2) * (f2 * f2);
+    let g = [c * (-2.0 * f1 * f2 * f2 / q), c * (2.0 * f2 * f1 * f1 / q)];
+    let [s1, s2] = u;
+    let warn = first([
+        low("f1", f1, s1, 0.0, true),
+        (f2 - 2.0 * s2 <= f1 + 2.0 * s1 && (s1 > 0.0 || s2 > 0.0)).then_some(near("f2")),
+    ]);
+    single(value, &g, &u, r.as_ref(), warn)
+}
+
+/// [`zeta_from_half_power`] for measured frequencies.
+///
+/// # Usage
+///
+/// Use it when `f1` or `f2` has an uncertainty.
+///
+/// # Errors
+///
+/// As [`zeta_from_half_power_propagate`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dynamics::damping::zeta_from_half_power_u;
+/// use ricemath_dynamics::uncertain::Measured;
+/// let m = |v, s| Measured::new(v, s).unwrap();
+/// let z = zeta_from_half_power_u(m(9.0_f64, 0.05), m(11.0, 0.05)).unwrap();
+/// assert!(z.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// Same inputs as [`zeta_from_half_power`], each with a standard deviation.
+///
+/// # See also
+///
+/// - [`zeta_from_half_power_propagate`]: the array form.
+///
+/// # Units and range
+/// Units and range: as the plain call.
+pub fn zeta_from_half_power_u<T: Float>(
+    f1: Measured<T>,
+    f2: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError<T>> {
+    let (v, s) = split([f1, f2]);
+    Ok(zeta_from_half_power_propagate(v, s, None)?.output)
+}
