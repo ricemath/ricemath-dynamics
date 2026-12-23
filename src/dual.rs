@@ -360,7 +360,28 @@ where
             .filter(|_| n0)
             .or(s1.filter(|_| n1))
             .map_or("t", |s| s.name);
-        let all = combos.map(|(a, b)| eval(&x, Sides { a, b }));
+        // The slope of a side can change fast near a seam (a kink of second order), so the
+        // gradient of each side is also taken at points of the 2 std_dev box.
+        let shifted = |pattern: usize| {
+            let mut xs = x;
+            for (i, (xi, ui)) in xs.iter_mut().zip(u).enumerate() {
+                let sign = match pattern {
+                    0 => 0.0,
+                    1 => 1.0,
+                    2 => -1.0,
+                    3 if i % 2 == 0 => 1.0,
+                    3 => -1.0,
+                    _ if i % 2 == 0 => -1.0,
+                    _ => 1.0,
+                };
+                xi.v += sign * 2.0 * ui;
+            }
+            xs
+        };
+        let all: [[D<N>; K]; 20] = core::array::from_fn(|i| {
+            let (a, b) = combos.get(i / 5).copied().unwrap_or((0, 0));
+            eval(&shifted(i % 5), Sides { a, b })
+        });
         for (j, ((out, gr), p)) in outputs
             .iter_mut()
             .zip(gradients.iter_mut())
