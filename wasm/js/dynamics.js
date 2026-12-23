@@ -98,6 +98,11 @@ const TABLE = /** @type {Array<[string, string, string, (string | string[] | nul
  * @property {() => number} rm_dynamics_wasm_version
  * @property {(number: number) => number} rm_dynamics_wasm_call
  * @property {(number: number) => number} rm_dynamics_wasm_call_f32
+ * @property {(number: number) => number} [rm_dynamics_wasm_call_u]
+ * @property {(number: number) => number} [rm_dynamics_wasm_call_u_f32]
+ * @property {() => number} [rm_dynamics_wasm_uncertain_count]
+ * @property {(index: number) => number} rm_dynamics_wasm_uncertain_name
+ * @property {(output: number) => number} rm_dynamics_wasm_reason
  */
 
 /**
@@ -118,9 +123,11 @@ function text(memory, at, max = 4096) {
  * @param {Exports} ex
  * @param {'rm_dynamics_wasm_call' | 'rm_dynamics_wasm_call_f32'} callName
  * @param {string[]} names
+ * @param {string[]} uncertainNames Names of the functions that take numbers with an uncertainty.
  */
-function precision(ex, callName, names) {
+function precision(ex, callName, names, uncertainNames) {
   const call = ex[callName];
+  const callU = ex[callName === 'rm_dynamics_wasm_call' ? 'rm_dynamics_wasm_call_u' : 'rm_dynamics_wasm_call_u_f32'];
   const memory = ex.memory;
   /**
    * @param {number} status
@@ -173,6 +180,106 @@ function precision(ex, callName, names) {
     const result = ex.rm_dynamics_wasm_result_ptr();
     return Float64Array.from(new Float64Array(memory.buffer, result, len));
   };
+
+  /**
+   * A record `{ value, stdDev }` of the caller (a plain object), looked for only after the plain
+   * path found that an argument is not a number.
+   * @param {any} a
+   * @returns {boolean}
+   */
+  const isRecord = (a) => {
+    if (a === null || typeof a !== 'object' || Array.isArray(a) || ArrayBuffer.isView(a)) return false;
+    const proto = Object.getPrototypeOf(a);
+    if (proto !== Object.prototype && proto !== null) {
+      if (a.constructor && a.constructor.name === 'Uncertain') {
+        throw new DynamicsError(STATUS.BAD_CALL, 'bad_call', '',
+          'an Uncertain object of the RiceMath uncertain library is not accepted: its correlations would be lost; give { value, stdDev } records and the gradient');
+      }
+      return false;
+    }
+    return 'value' in a || 'stdDev' in a;
+  };
+  /**
+   * @param {string} member
+   * @param {string} name
+   * @param {string[]} inputs
+   * @param {(string | string[] | null)} shape
+   * @param {any[]} args
+   */
+  const invokeUncertain = (member, name, inputs, shape, args) => {
+    const number = uncertainNames.indexOf(name);
+    if (number < 0 || callU === undefined || shape === null) {
+      throw new DynamicsError(STATUS.BAD_CALL, 'bad_call', '', `${member} does not take numbers with an uncertainty`);
+    }
+    if (args.length !== inputs.length) {
+      throw new DynamicsError(STATUS.BAD_CALL, 'bad_call', '', `${member} needs ${inputs.length} arguments`);
+    }
+    const values = [];
+    const devs = [];
+    const extra = [];
+    args.forEach((a, i) => {
+      const exactOnly = name === 'zeta_from_decay' && i === 2;
+      if (isRecord(a)) {
+        if (exactOnly) throw new DynamicsError(STATUS.BAD_CALL, 'bad_call', inputs[i], 'cycles is an exact input: give a number');
+        const { value, stdDev } = a;
+        if (typeof value !== 'number' || typeof stdDev !== 'number') {
+          throw new DynamicsError(STATUS.BAD_CALL, 'bad_call', inputs[i], 'a record has the numbers value and stdDev');
+        }
+        values.push(value);
+        devs.push(stdDev);
+      } else if (typeof a === 'number') {
+        if (exactOnly) extra.push(a);
+        else { values.push(a); devs.push(0); }
+      } else {
+        throw new DynamicsError(STATUS.BAD_CALL, 'bad_call', inputs[i], 'an input is a number or a { value, stdDev } record');
+      }
+    });
+    const list = values.concat(devs, extra);
+    const at = ex.rm_dynamics_wasm_args(list.length);
+    new Float64Array(memory.buffer, at, list.length).set(list);
+    const status = callU(number);
+    if (status !== 0) {
+      const d = ex.rm_dynamics_wasm_error_ptr();
+      const view = new DataView(memory.buffer);
+      throw fail(
+        status === STATUS.BAD_CALL ? status : status & 0xff,
+        text(memory, d + DETAIL_FIELD, 32),
+        text(memory, d + DETAIL_REASON, 128),
+        view.getInt32(d + DETAIL_CODE, true),
+      );
+    }
+    const n = values.length;
+    const len = ex.rm_dynamics_wasm_result_len();
+    const raw = Float64Array.from(new Float64Array(memory.buffer, ex.rm_dynamics_wasm_result_ptr(), len));
+    const keys = typeof shape === 'string' ? [shape] : shape;
+    const warnings = [];
+    /** @type {Record<string, string>} */
+    const unavailable = {};
+    /** @type {Record<string, any>} */
+    const outputs = {};
+    keys.forEach((key, k) => {
+      const base = k * (3 + n);
+      const note = raw[base + 2];
+      const gradient = Object.freeze(Array.from(raw.subarray(base + 3, base + 3 + n)));
+      if ((note & 255) === 2) {
+        const p = ex.rm_dynamics_wasm_reason(k);
+        unavailable[key] = p === 0 ? 'unavailable' : text(memory, p, 256);
+        outputs[key] = null;
+        return;
+      }
+      if ((note & 255) === 1) {
+        const input = inputs[(note >> 8) - 1];
+        warnings.push(Object.freeze({ kind: 'near_limit', input, output: key }));
+      }
+      outputs[key] = Object.freeze({ value: raw[base], stdDev: raw[base + 1], gradient });
+    });
+    for (const w of warnings) {
+      // The warning is never silent: the result has it and the console shows it.
+      globalThis.console?.warn?.(`ricemath dynamics ${name}: near_limit: ${w.input} (output ${w.output})`);
+    }
+    const extras = { warnings: Object.freeze(warnings), unavailable: Object.freeze(unavailable) };
+    return Object.freeze(typeof shape === 'string' ? { ...outputs[shape], ...extras } : { ...outputs, ...extras });
+  };
   /** @type {Record<string, (...args: any[]) => any>} */
   const api = {
     /**
@@ -183,8 +290,12 @@ function precision(ex, callName, names) {
     call: (name, args) => invoke(name, args),
   };
   for (const row of TABLE) {
-    const [member, name, , shape] = row;
+    const [member, name, argText, shape] = row;
+    const inputs = argText.split(' ');
     api[member] = (/** @type {any[]} */ ...args) => {
+      for (const a of args) {
+        if (typeof a !== 'number' && isRecord(a)) return invokeUncertain(member, name, inputs, shape, args);
+      }
       const out = invoke(name, args);
       if (shape === null) return out;
       if (typeof shape === 'string') return out[0];
@@ -231,11 +342,14 @@ export async function load(source) {
   const functionNames = [];
   const count = ex.rm_dynamics_wasm_function_count();
   for (let i = 0; i < count; i += 1) functionNames.push(text(ex.memory, ex.rm_dynamics_wasm_function_name(i), 128));
+  const uncertainNames = [];
+  const uncertainCount = ex.rm_dynamics_wasm_uncertain_count?.() ?? 0;
+  for (let i = 0; i < uncertainCount; i += 1) uncertainNames.push(text(ex.memory, ex.rm_dynamics_wasm_uncertain_name(i), 128));
   return {
     version: text(ex.memory, ex.rm_dynamics_wasm_version(), 128),
     exports: ex,
     functionNames: Object.freeze(functionNames),
-    f64: precision(ex, 'rm_dynamics_wasm_call', functionNames),
-    f32: precision(ex, 'rm_dynamics_wasm_call_f32', functionNames),
+    f64: precision(ex, 'rm_dynamics_wasm_call', functionNames, uncertainNames),
+    f32: precision(ex, 'rm_dynamics_wasm_call_f32', functionNames, uncertainNames),
   };
 }
