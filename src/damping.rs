@@ -684,7 +684,7 @@ pub fn rayleigh_ratio_u<T: Float>(
 ///
 /// # Units and range
 /// Units: the amplitudes in one unit. Range: as the plain call; `near_limit` when
-/// `u_last + 2 std_dev` passes `u_first` or an amplitude minus 2 std_dev reaches 0.
+/// `u_last + 2 std_dev` passes `u_first` or an amplitude minus 2 `std_dev` reaches 0.
 pub fn zeta_from_decay_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],

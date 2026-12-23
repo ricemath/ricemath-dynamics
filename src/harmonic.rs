@@ -250,10 +250,10 @@ pub fn harmonic_response_propagate<T: Float>(
     let (hr, hz) = ((d * (-2.0 * r) + q * 2.0 * z) / h, q * 2.0 * r / h);
     let rd = 1.0 / h;
     let (rd_r, rd_z) = (-hr / h2, -hz / h2);
-    let g_rd = [rd_z, rd_r];
+    let displacement_gradient = [rd_z, rd_r];
     let g_phase = [d * 2.0 * r / h2, (d * 2.0 * z + q * 2.0 * r) / h2];
-    let g_rv = [r * rd_z, rd + r * rd_r];
-    let g_ra = [r * r * rd_z, 2.0 * r * rd + r * r * rd_r];
+    let velocity_gradient = [r * rd_z, rd + r * rd_r];
+    let acceleration_gradient = [r * r * rd_z, 2.0 * r * rd + r * r * rd_r];
     let gg = Float::hypot(1.0, q);
     let (gg_z, gg_r) = (q * 2.0 * r / gg, q * 2.0 * z / gg);
     let g_tr = [gg_z / h - gg * hz / h2, gg_r / h - gg * hr / h2];
@@ -265,10 +265,10 @@ pub fn harmonic_response_propagate<T: Float>(
     let mut outputs: [Field<T>; 5] = [Err(reason); 5];
     let mut gradients = [[T::ZERO; 2]; 5];
     let items = [
-        (plain[0], g_rd),
+        (plain[0], displacement_gradient),
         (plain[1], g_phase),
-        (plain[2], g_rv),
-        (plain[3], g_ra),
+        (plain[2], velocity_gradient),
+        (plain[3], acceleration_gradient),
         (plain[4], g_tr),
     ];
     for ((out, gr), (v, g)) in outputs.iter_mut().zip(gradients.iter_mut()).zip(items) {

@@ -229,7 +229,7 @@ pub enum UncertainError<T> {
 impl<T: fmt::Display> fmt::Display for UncertainError<T> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::BadStdDev { input } if input.is_empty() => {
+            Self::BadStdDev { input: "" } => {
                 write!(f, "std_dev is negative, infinite or NaN")
             }
             Self::BadStdDev { input } => {
@@ -437,12 +437,14 @@ pub(crate) fn single<T: Float, const N: usize>(
         .map_err(UncertainError::Unavailable)
 }
 
+type Prepared<const N: usize> = ([f64; N], Option<[[f64; N]; N]>);
+
 /// The deviations and the checked correlation matrix of a call.
 pub(crate) fn prepare<T: Float, const N: usize>(
     std: &[T; N],
     names: &[&'static str; N],
     corr: Option<&[[T; N]; N]>,
-) -> Result<([f64; N], Option<[[f64; N]; N]>), UncertainError<T>> {
+) -> Result<Prepared<N>, UncertainError<T>> {
     let u = std_f64(std, names)?;
     let r = corr.map(check_correlation).transpose()?;
     Ok((u, r))
