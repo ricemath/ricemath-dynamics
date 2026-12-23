@@ -15,7 +15,7 @@ my %keys = (
     resonance_peak        => [qw(r_peak rd_peak)],
     free_response         => [qw(u v a)],
 );
-my $close = sub { my ( $x, $y, $t ) = @_; abs( $x - $y ) <= $t * ( abs($x) > abs($y) ? abs($x) : abs($y) > 1e-12 ? abs($y) : 1e-12 ) };
+my $near = sub { my ( $x, $y, $t ) = @_; abs( $x - $y ) <= $t * ( abs($x) > abs($y) ? abs($x) : abs($y) > 1e-12 ? abs($y) : 1e-12 ) };
 
 # Given tests/data/uncertain_reference.tsv, when records go to the functions, then value, std_dev and gradient agree.
 open my $fh, '<', "$Bin/../../tests/data/uncertain_reference.tsv" or croak "reference file: $!";
@@ -38,7 +38,7 @@ for my $line (@lines) {
     my $pv  = $keys{$name} ? $plain->{ $keys{$name}[$index] } : ref $plain ? $plain->{value} : $plain;
     is( $out->{value}, $pv, "$name value bits" );
     is( $out->{std_dev}, 0, "$name exact std_dev" );
-    ok( $close->( $out->{gradient}[$_], $grad[$_], 1e-9 ) || abs( $out->{gradient}[$_] - $grad[$_] ) < 1e-12, "$name gradient $_" ) for 0 .. $#grad;
+    ok( $near->( $out->{gradient}[$_], $grad[$_], 1e-9 ) || abs( $out->{gradient}[$_] - $grad[$_] ) < 1e-12, "$name gradient $_" ) for 0 .. $#grad;
     $rows++;
 }
 ok( $rows > 15, 'reference rows were used' );
