@@ -4027,6 +4027,9 @@ The `value` of the result has the same bits as `plain`.
 `std_dev` has the unit of the result.
 A function with more outputs writes a struct with one `rm_measured_out` for each output.
 A function that takes a system takes `rm_dynamics_sdof_u` with measured `omega` and `zeta`.
+The system functions `rm_dynamics_sdof_period_u` and `rm_dynamics_sdof_damped_omega_u` give one `rm_measured_out`.
+The constructors `rm_dynamics_sdof_new_u`, `rm_dynamics_sdof_from_period_u` and `rm_dynamics_sdof_from_mass_stiffness_u` give `rm_dynamics_sdof_u_out` with the `omega` and the `zeta` of the new system.
+Near `zeta` = 1 the result of `rm_dynamics_sdof_damped_omega_u` has the note `near_limit`; when its slope has no finite value the status is `unavailable` (10).
 The suffix `_f32_u` is the single-precision form.
 
 Read `note` of each output.
