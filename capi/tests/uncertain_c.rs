@@ -10,21 +10,25 @@ fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
 }
 
-fn build_library() -> PathBuf {
+fn build_library() -> std::io::Result<PathBuf> {
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
     let target = root().join("target").join("uncertain_c");
     let status = Command::new(cargo)
         .args(["build", "--offline", "-p", "ricemath-dynamics-capi"])
         .env("CARGO_TARGET_DIR", &target)
         .current_dir(root())
-        .status()
-        .expect("cargo runs");
+        .status()?;
     assert!(status.success(), "the C library builds");
-    target.join("debug").join("libricemath_dynamics_capi.a")
+    Ok(target.join("debug").join("libricemath_dynamics_capi.a"))
 }
 
-fn compile_and_run(compiler: &str, standard: &str, source: &str, name: &str) {
-    let lib = build_library();
+fn compile_and_run(
+    compiler: &str,
+    standard: &str,
+    source: &str,
+    name: &str,
+) -> std::io::Result<()> {
+    let lib = build_library()?;
     let exe = lib.with_file_name(name);
     let status = Command::new(compiler)
         .args([standard, "-Wall", "-Wextra", "-Werror", "-pedantic"])
@@ -40,28 +44,27 @@ fn compile_and_run(compiler: &str, standard: &str, source: &str, name: &str) {
         .args(["-ldl", "-lpthread", "-lm", "-o"])
         .arg(&exe)
         .current_dir(root())
-        .status()
-        .expect("the compiler runs");
+        .status()?;
     assert!(status.success(), "{source} compiles");
     let status = Command::new(&exe)
         .arg("tests/data/uncertain_reference.tsv")
         .current_dir(root())
-        .status()
-        .expect("the test program runs");
+        .status()?;
     assert!(status.success(), "{source} passes");
+    Ok(())
 }
 
 #[test]
-fn c99_replay_errors_notes_and_threads() {
-    compile_and_run("cc", "-std=c99", "capi/tests/uncertain.c", "uncertain_c99");
+fn c99_replay_errors_notes_and_threads() -> std::io::Result<()> {
+    compile_and_run("cc", "-std=c99", "capi/tests/uncertain.c", "uncertain_c99")
 }
 
 #[test]
-fn cpp_with_two_headers_compiles_and_runs() {
+fn cpp_with_two_headers_compiles_and_runs() -> std::io::Result<()> {
     compile_and_run(
         "c++",
         "-std=c++11",
         "capi/tests/uncertain_cpp.cpp",
         "uncertain_cpp",
-    );
+    )
 }

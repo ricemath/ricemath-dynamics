@@ -207,14 +207,12 @@ pub(crate) unsafe fn run_p<T: Float, const N: usize, const K: usize>(
         }))
     };
     let r = f(v, s, c.as_ref())?;
-    // SAFETY: the caller guarantees K writable values in each output array.
-    let (ov, os, on) = unsafe {
-        (
-            core::slice::from_raw_parts_mut(ov, K),
-            core::slice::from_raw_parts_mut(os, K),
-            core::slice::from_raw_parts_mut(on, K),
-        )
-    };
+    // SAFETY: the caller guarantees K writable values in the output array.
+    let ov = unsafe { core::slice::from_raw_parts_mut(ov, K) };
+    // SAFETY: as above.
+    let os = unsafe { core::slice::from_raw_parts_mut(os, K) };
+    // SAFETY: as above.
+    let on = unsafe { core::slice::from_raw_parts_mut(on, K) };
     let converted = r.outputs.map(|o| convert(&o, params));
     for (((d, o), n), c) in ov
         .iter_mut()
