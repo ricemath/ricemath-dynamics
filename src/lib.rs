@@ -68,6 +68,8 @@ mod error;
 mod float;
 mod system;
 
+pub mod uncertain;
+
 pub mod free;
 
 pub mod batch;
