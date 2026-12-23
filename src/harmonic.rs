@@ -22,6 +22,8 @@ use crate::error::{Error, check_nonnegative, check_positive, invalid};
 use crate::float::Float;
 
 /// The steady-state factors `[rd, phase, rv, ra, tr]` of a harmonic force.
+/// Use it to find how many times larger than the still (static) movement a system shakes when a
+/// push goes up and down at a steady rate, and how much of the push reaches the support.
 ///
 /// `zeta` is the damping ratio and `r` the frequency ratio (both finite and >= 0).
 /// The operation order, which the fixture bounds were measured with, is
@@ -58,6 +60,14 @@ use crate::float::Float;
 /// assert!((rd - 1.0).abs() < 1e-15 && phase.abs() < 1e-15);
 /// assert!(rv.abs() < 1e-15 && ra.abs() < 1e-15 && (tr - 1.0).abs() < 1e-15);
 /// ```
+///
+/// # How it fits
+///
+/// It needs no system, only `zeta` and the frequency ratio `r`.
+/// [`resonance_peak`] finds the worst `r`. For the whole motion in time
+/// use [`piecewise_exact`](crate::piecewise_exact). See [steady
+/// state](https://en.wikipedia.org/wiki/Steady_state) and
+/// [transmissibility](https://en.wikipedia.org/wiki/Transmissibility_(vibration)).
 ///
 /// # See also
 ///
@@ -100,6 +110,8 @@ pub fn harmonic_response<T: Float>(zeta: T, r: T) -> Result<[T; 5], Error<T>> {
 }
 
 /// The resonance peak `[r_peak, rd_peak]` of the displacement amplification.
+/// Use it for a quick check of the worst case of a steady up and down push: the frequency ratio
+/// where the shaking is largest, and how large it is.
 ///
 /// `zeta` is the damping ratio and must be finite and greater than 0. With
 /// `x = 1 - 2 * (zeta * zeta)`: when `x > 0`, `r_peak = sqrt(x)` and
@@ -128,6 +140,13 @@ pub fn harmonic_response<T: Float>(zeta: T, r: T) -> Result<[T; 5], Error<T>> {
 /// let [r0, rd0] = resonance_peak(0.8_f64).unwrap();
 /// assert!(r0.abs() < 1e-15 && (rd0 - 1.0).abs() < 1e-15);
 /// ```
+///
+/// # How it fits
+///
+/// It finds the maximum of the curve that [`harmonic_response`] gives
+/// for each `r`. A measured resonance curve gives the damping with
+/// [`zeta_from_half_power`](crate::zeta_from_half_power). See
+/// [resonance](https://en.wikipedia.org/wiki/Resonance).
 ///
 /// # See also
 ///

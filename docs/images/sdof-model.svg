@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" width="560" height="300" role="img" font-family="sans-serif" font-size="14" fill="currentColor">
+<title>A one-mass system: a mass on a spring and a damper</title>
+<desc>A block of mass m stands on a spring of stiffness k and a damper of coefficient c. Both stand on the ground. A push p(t) acts on the block from above. The arrow u shows the displacement of the block. Illustration, not to scale.</desc>
+<g stroke="currentColor" stroke-width="2" fill="none">
+<line x1="60" y1="265" x2="320" y2="265"/>
+<line x1="70" y1="265" x2="58" y2="280"/>
+<line x1="90" y1="265" x2="78" y2="280"/>
+<line x1="110" y1="265" x2="98" y2="280"/>
+<line x1="130" y1="265" x2="118" y2="280"/>
+<line x1="150" y1="265" x2="138" y2="280"/>
+<line x1="170" y1="265" x2="158" y2="280"/>
+<line x1="190" y1="265" x2="178" y2="280"/>
+<line x1="210" y1="265" x2="198" y2="280"/>
+<line x1="230" y1="265" x2="218" y2="280"/>
+<line x1="250" y1="265" x2="238" y2="280"/>
+<line x1="270" y1="265" x2="258" y2="280"/>
+<line x1="290" y1="265" x2="278" y2="280"/>
+<line x1="310" y1="265" x2="298" y2="280"/>
+<polyline points="130,265 130,250 148,240 112,220 148,200 112,180 130,170 130,150"/>
+<rect x="215" y="205" width="30" height="60"/>
+<line x1="230" y1="150" x2="230" y2="235"/>
+<line x1="215" y1="235" x2="245" y2="235"/>
+<rect x="90" y="100" width="180" height="50" fill="#3b82f6" fill-opacity="0.35"/>
+<line x1="180" y1="30" x2="180" y2="92"/>
+<polyline points="172,80 180,94 188,80"/>
+<line x1="300" y1="150" x2="300" y2="104"/>
+<polyline points="292,116 300,102 308,116"/>
+</g>
+<g stroke="none">
+<text x="180" y="132" text-anchor="middle">mass m</text>
+<text x="190" y="46">push p(t)</text>
+<text x="312" y="132">u: displacement</text>
+<text x="100" y="215" text-anchor="end">spring k</text>
+<text x="258" y="224">damper c</text>
+<text x="60" y="296">ground</text>
+<text x="350" y="205" font-weight="bold">What the library keeps</text>
+<text x="350" y="228">omega = sqrt(k / m)</text>
+<text x="350" y="250">zeta = c / (2 sqrt(k m))</text>
+<text x="350" y="278">(Sdof::from_mass_stiffness)</text>
+</g>
+</svg>

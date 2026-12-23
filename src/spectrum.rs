@@ -27,6 +27,8 @@ use crate::piecewise::piecewise_peak;
 use crate::system::Sdof;
 
 /// The elastic response spectrum `[SD, PSV, PSA]` of a ground acceleration record.
+/// Use it to see how large a movement a ground acceleration record causes in systems of many
+/// different periods, for example to find which systems an earthquake hits hardest.
 ///
 /// For each period `T_j`, spectral displacement `SD` is the peak absolute displacement
 /// from rest of the SDOF system with that period and damping ratio `zeta`, under the
@@ -77,6 +79,14 @@ use crate::system::Sdof;
 /// assert!((psv - core::f64::consts::TAU * sd).abs() < 1e-14);
 /// # Ok::<(), ricemath_dynamics::Error<f64>>(())
 /// ```
+///
+/// # How it fits
+///
+/// It needs no system: it makes one for each period with
+/// [`Sdof::from_period`](crate::Sdof::from_period). Its engine is
+/// [`piecewise_peak`]. To see the whole history of one system, use
+/// [`piecewise_exact`](crate::piecewise_exact) with `-ag`. See the [response
+/// spectrum](https://en.wikipedia.org/wiki/Response_spectrum).
 ///
 /// # See also
 ///

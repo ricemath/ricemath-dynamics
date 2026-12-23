@@ -74,6 +74,8 @@ pub(crate) fn transition<T: Float>(sys: &Sdof<T>, t: T) -> (T, T) {
 }
 
 /// The free vibration `[u, v, a]` of `sys` at time `t` from `u(0) = u0`, `u'(0) = v0`.
+/// Use it to find where a system is, how fast it moves and how hard it speeds up at one time,
+/// after you pull it away or hit it and let it go.
 ///
 /// The formula and the stable forms are in the module doc. `a` follows from the equation of
 /// motion: `a = -(2 zeta omega v) - omega^2 u`.
@@ -99,6 +101,14 @@ pub(crate) fn transition<T: Float>(sys: &Sdof<T>, t: T) -> (T, T) {
 /// let [u, v, _a] = free_response(&sys, 1.0, 0.0, 1.0).unwrap();
 /// assert!((u - 1.0).abs() < 1e-14 && v.abs() < 1e-13);
 /// ```
+///
+/// # How it fits
+///
+/// Give it a system from [`Sdof::new`](crate::Sdof::new). For a load that starts from rest use
+/// [`step_response`](crate::step_response); for a load given as a list use
+/// [`piecewise_exact`](crate::piecewise_exact). [`zeta_from_decay`](crate::zeta_from_decay)
+/// turns the peaks of such a shake into a damping ratio. The method is the closed-form solution
+/// of the [damped harmonic oscillator](https://en.wikipedia.org/wiki/Harmonic_oscillator).
 ///
 /// # See also
 ///
