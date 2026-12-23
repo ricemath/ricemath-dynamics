@@ -472,8 +472,14 @@ def unc_table() -> str:
             "",
         ]
     out = [line for line in out if line is not None]
-    out.append("static const struct { const char *name; const char *labels; size_t n_in, n_out; rmu_fn f64; } rmu_table[] = {")
-    out += [f'    {{"{e["name"]}", "{e["labels"]}", {e["n_in"]}U, {e["n_out"]}U, rmu_{e["name"]}}},' for e in entries]
+    out.append(
+        "static const struct { const char *name; const char *labels; "
+        "size_t n_in, n_out; rmu_fn f64; } rmu_table[] = {"
+    )
+    out += [
+        f'    {{"{e["name"]}", "{e["labels"]}", {e["n_in"]}U, {e["n_out"]}U, rmu_{e["name"]}}},'
+        for e in entries
+    ]
     out += ["};", f"#define RMU_COUNT {len(entries)}U", "", "#endif", ""]
     return "\n".join(out)
 
