@@ -1,0 +1,241 @@
+sig src/batch.rs batch_kernel | pub fn batch_kernel() -> &'static str
+sig src/batch.rs rayleigh_ratio_batch | pub fn rayleigh_ratio_batch<T: Float>( a0: &[T], a1: &[T], omega: &[T], out: &mut [T], ) -> Result<(), BatchError<T>>
+sig src/batch.rs cqc_correlation_batch | pub fn cqc_correlation_batch<T: Float>( beta: &[T], zeta: &[T], out: &mut [T], ) -> Result<(), BatchError<T>>
+sig src/central.rs central_difference | pub fn central_difference<T: Float>( sys: &Sdof<T>, dt: T, p: &[T], init: [T; 2], out: &mut [[T; 3]], ) -> Result<(), Error<T>>
+sig src/damping.rs rayleigh_coefficients | pub fn rayleigh_coefficients<T: Float>( omega_i: T, omega_j: T, zeta_i: T, zeta_j: T, ) -> Result<[T; 2], Error<T>>
+sig src/damping.rs rayleigh_ratio | pub fn rayleigh_ratio<T: Float>(a0: T, a1: T, omega: T) -> Result<T, Error<T>>
+sig src/damping.rs zeta_from_decay | pub fn zeta_from_decay<T: Float>(u_first: T, u_last: T, cycles: u32) -> Result<T, Error<T>>
+sig src/damping.rs zeta_from_half_power | pub fn zeta_from_half_power<T: Float>(f1: T, f2: T) -> Result<T, Error<T>>
+sig src/damping.rs rayleigh_damping_matrix | pub fn rayleigh_damping_matrix<T: Float>( a0: T, a1: T, m: &[T], k: &[T], n: usize, c: &mut [T], ) -> Result<(), Error<T>>
+sig src/damping.rs modal_damping_matrix | pub fn modal_damping_matrix<T: Float>( m: &[T], phi: &[T], omega2: &[T], zeta: &[T], n: usize, work: &mut [T], c: &mut [T], ) -> Result<(), Error<T>>
+sig src/damping.rs modal_damping_ratios | pub fn modal_damping_ratios<T: Float>( c: &[T], phi: &[T], omega2: &[T], n: usize, zeta: &mut [T], ) -> Result<(), Error<T>>
+sig src/free.rs free_response | pub fn free_response<T: Float>(sys: &Sdof<T>, u0: T, v0: T, t: T) -> Result<[T; 3], Error<T>>
+sig src/harmonic.rs harmonic_response | pub fn harmonic_response<T: Float>(zeta: T, r: T) -> Result<[T; 5], Error<T>>
+sig src/harmonic.rs resonance_peak | pub fn resonance_peak<T: Float>(zeta: T) -> Result<[T; 2], Error<T>>
+sig src/modal.rs participation | pub fn participation<T: Float>( m: &[T], n: usize, phi: &[T], iota: &[T], ) -> Result<[T; 2], Error<T>>
+sig src/modal.rs srss | pub fn srss<T: Float>(r: &[T]) -> Result<T, Error<T>>
+sig src/modal.rs cqc_correlation | pub fn cqc_correlation<T: Float>(beta: T, zeta: T) -> Result<T, Error<T>>
+sig src/modal.rs cqc | pub fn cqc<T: Float>(r: &[T], omega: &[T], zeta: T) -> Result<T, Error<T>>
+sig src/modal.rs modal_time_history | pub fn modal_time_history<T: Float>( basis: ModalBasis<'_, T>, zeta: T, ag: &[T], dt: T, dof: usize, work: &mut [[T; 3]], out: &mut [T], ) -> Result<(), Error<T>>
+sig src/modal.rs modal_force_frf | pub fn modal_force_frf<T: Float>( omega2: &[T], phi: &[T], n: usize, zeta: T, force: &[T], w: T, out: &mut [[T; 2]], ) -> Result<(), Error<T>>
+sig src/modal.rs modal_ground_frf | pub fn modal_ground_frf<T: Float>( basis: ModalBasis<'_, T>, zeta: T, w: T, out: &mut [[T; 2]], ) -> Result<(), Error<T>>
+sig src/modes.rs modes_work_len | pub const fn modes_work_len(n: usize) -> usize
+sig src/modes.rs modes | pub fn modes<T: Float>( k: &[T], m: &[T], n: usize, omega2: &mut [T], phi: &mut [T], work: &mut [T], ) -> Result<(), Error<T>>
+sig src/newmark.rs newmark | pub fn newmark<T: Float>( sys: &Sdof<T>, gamma: T, beta: T, dt: T, p: &[T], init: [T; 2], out: &mut [[T; 3]], ) -> Result<(), Error<T>>
+sig src/newmark.rs newmark_bilinear | pub fn newmark_bilinear<T: Float>( sys: &Sdof<T>, yield_force: T, hardening: T, dt: T, p: &[T], out: &mut [[T; 4]], ) -> Result<(), Error<T>>
+sig src/newmark.rs newmark_mdof_work_len | pub const fn newmark_mdof_work_len(n: usize) -> usize
+sig src/newmark.rs newmark_mdof | pub fn newmark_mdof<T: Float>( matrices: MdofMatrices<'_, T>, n: usize, dt: T, p: &[T], init: [&[T]; 2], work: &mut [T], out: &mut [T], ) -> Result<(), Error<T>>
+sig src/piecewise.rs piecewise_exact | pub fn piecewise_exact<T: Float>( sys: &Sdof<T>, dt: T, p: &[T], init: [T; 2], out: &mut [[T; 3]], ) -> Result<(), Error<T>>
+sig src/piecewise.rs piecewise_peak | pub fn piecewise_peak<T: Float>(sys: &Sdof<T>, dt: T, p: &[T]) -> Result<T, Error<T>>
+sig src/piecewise.rs energy_history | pub fn energy_history<T: Float>( sys: &Sdof<T>, dt: T, ag: &[T], out: &mut [[T; 4]], ) -> Result<(), Error<T>>
+sig src/piecewise.rs input_energy_spectrum | pub fn input_energy_spectrum<T: Float>( ag: &[T], dt: T, zeta: T, periods: &[T], out: &mut [[T; 2]], ) -> Result<(), Error<T>>
+sig src/pulse.rs step_response | pub fn step_response<T: Float>(sys: &Sdof<T>, t: T) -> Result<[T; 2], Error<T>>
+sig src/pulse.rs rectangular_pulse_response | pub fn rectangular_pulse_response<T: Float>( sys: &Sdof<T>, td: T, t: T, ) -> Result<[T; 2], Error<T>>
+sig src/pulse.rs ramp_step_response | pub fn ramp_step_response<T: Float>(sys: &Sdof<T>, tr: T, t: T) -> Result<[T; 2], Error<T>>
+sig src/pulse.rs half_sine_pulse_response | pub fn half_sine_pulse_response<T: Float>(sys: &Sdof<T>, td: T, t: T) -> Result<[T; 2], Error<T>>
+sig src/pulse.rs triangular_pulse_response | pub fn triangular_pulse_response<T: Float>(sys: &Sdof<T>, td: T, t: T) -> Result<[T; 2], Error<T>>
+sig src/spectrum.rs response_spectrum | pub fn response_spectrum<T: Float>( ag: &[T], dt: T, zeta: T, periods: &[T], out: &mut [[T; 3]], ) -> Result<(), Error<T>>
+sig src/spectrum.rs response_spectrum_total | pub fn response_spectrum_total<T: Float>( ag: &[T], dt: T, zeta: T, periods: &[T], work: &mut [[T; 3]], out: &mut [[T; 2]], ) -> Result<(), Error<T>>
+sig src/spectrum.rs ductility_demand | pub fn ductility_demand<T: Float>( sys: &Sdof<T>, yield_force: T, hardening: T, dt: T, ag: &[T], work: &mut [[T; 4]], ) -> Result<T, Error<T>>
+sig src/spectrum.rs yield_strength_for_ductility | pub fn yield_strength_for_ductility<T: Float>( sys: &Sdof<T>, mu: T, hardening: T, dt: T, ag: &[T], work: &mut [[T; 4]], ) -> Result<T, Error<T>>
+sig src/spectrum.rs constant_ductility_spectrum | pub fn constant_ductility_spectrum<T: Float>( ag: &[T], dt: T, zeta: T, mu: T, hardening: T, periods: &[T], work: &mut [[T; 4]], out: &mut [[T; 3]], ) -> Result<(), Error<T>>
+sig src/system.rs new | pub fn new(omega: T, zeta: T) -> Result<Self, Error<T>>
+sig src/system.rs from_period | pub fn from_period(period: T, zeta: T) -> Result<Self, Error<T>>
+sig src/system.rs from_mass_stiffness | pub fn from_mass_stiffness(m: T, k: T, c: T) -> Result<Self, Error<T>>
+sig src/system.rs period | pub fn period(&self) -> T
+sig src/system.rs damped_omega | pub fn damped_omega(&self) -> T
+capi rm_dynamics_newmark | int32_t rm_dynamics_newmark(const rm_dynamics_sdof *sys, double gamma, double beta, double dt, const double *p, size_t n, const double init[2], double *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_newmark_f32 | int32_t rm_dynamics_newmark_f32(const rm_dynamics_sdof_f32 *sys, float gamma, float beta, float dt, const float *p, size_t n, const float init[2], float *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_central_difference | int32_t rm_dynamics_central_difference(const rm_dynamics_sdof *sys, double dt, const double *p, size_t n, const double init[2], double *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_central_difference_f32 | int32_t rm_dynamics_central_difference_f32(const rm_dynamics_sdof_f32 *sys, float dt, const float *p, size_t n, const float init[2], float *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_piecewise_exact | int32_t rm_dynamics_piecewise_exact(const rm_dynamics_sdof *sys, double dt, const double *p, size_t n, const double init[2], double *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_piecewise_exact_f32 | int32_t rm_dynamics_piecewise_exact_f32(const rm_dynamics_sdof_f32 *sys, float dt, const float *p, size_t n, const float init[2], float *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_piecewise_peak | int32_t rm_dynamics_piecewise_peak(const rm_dynamics_sdof *sys, double dt, const double *p, size_t n, double *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_piecewise_peak_f32 | int32_t rm_dynamics_piecewise_peak_f32(const rm_dynamics_sdof_f32 *sys, float dt, const float *p, size_t n, float *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_response_spectrum | int32_t rm_dynamics_response_spectrum(const double *ag, size_t ag_len, double dt, double zeta, const double *periods, size_t periods_len, double *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_response_spectrum_f32 | int32_t rm_dynamics_response_spectrum_f32(const float *ag, size_t ag_len, float dt, float zeta, const float *periods, size_t periods_len, float *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_modes | int32_t rm_dynamics_modes(const double *k, const double *m, size_t n, double *omega2, double *phi, double *work, rm_dynamics_error_detail *detail)
+capi rm_dynamics_modes_f32 | int32_t rm_dynamics_modes_f32(const float *k, const float *m, size_t n, float *omega2, float *phi, float *work, rm_dynamics_error_detail *detail)
+capi rm_dynamics_participation | int32_t rm_dynamics_participation(const double *m, size_t n, const double *phi, const double *iota, double out[2], rm_dynamics_error_detail *detail)
+capi rm_dynamics_participation_f32 | int32_t rm_dynamics_participation_f32(const float *m, size_t n, const float *phi, const float *iota, float out[2], rm_dynamics_error_detail *detail)
+capi rm_dynamics_srss | int32_t rm_dynamics_srss(const double *r, size_t n, double *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_srss_f32 | int32_t rm_dynamics_srss_f32(const float *r, size_t n, float *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_cqc | int32_t rm_dynamics_cqc(const double *r, size_t r_len, const double *omega, size_t omega_len, double zeta, double *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_cqc_f32 | int32_t rm_dynamics_cqc_f32(const float *r, size_t r_len, const float *omega, size_t omega_len, float zeta, float *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_sdof_new | int32_t rm_dynamics_sdof_new(double omega, double zeta, rm_dynamics_sdof *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_sdof_new_f32 | int32_t rm_dynamics_sdof_new_f32(float omega, float zeta, rm_dynamics_sdof_f32 *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_sdof_from_period | int32_t rm_dynamics_sdof_from_period(double period, double zeta, rm_dynamics_sdof *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_sdof_from_period_f32 | int32_t rm_dynamics_sdof_from_period_f32(float period, float zeta, rm_dynamics_sdof_f32 *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_sdof_from_mass_stiffness | int32_t rm_dynamics_sdof_from_mass_stiffness(double m, double k, double c, rm_dynamics_sdof *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_sdof_from_mass_stiffness_f32 | int32_t rm_dynamics_sdof_from_mass_stiffness_f32(float m, float k, float c, rm_dynamics_sdof_f32 *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_harmonic_response | int32_t rm_dynamics_harmonic_response(double zeta, double r, double out[5], rm_dynamics_error_detail *detail)
+capi rm_dynamics_harmonic_response_f32 | int32_t rm_dynamics_harmonic_response_f32(float zeta, float r, float out[5], rm_dynamics_error_detail *detail)
+capi rm_dynamics_resonance_peak | int32_t rm_dynamics_resonance_peak(double zeta, double out[2], rm_dynamics_error_detail *detail)
+capi rm_dynamics_resonance_peak_f32 | int32_t rm_dynamics_resonance_peak_f32(float zeta, float out[2], rm_dynamics_error_detail *detail)
+capi rm_dynamics_rayleigh_coefficients | int32_t rm_dynamics_rayleigh_coefficients(double omega_i, double omega_j, double zeta_i, double zeta_j, double out[2], rm_dynamics_error_detail *detail)
+capi rm_dynamics_rayleigh_coefficients_f32 | int32_t rm_dynamics_rayleigh_coefficients_f32(float omega_i, float omega_j, float zeta_i, float zeta_j, float out[2], rm_dynamics_error_detail *detail)
+capi rm_dynamics_rayleigh_ratio | int32_t rm_dynamics_rayleigh_ratio(double a0, double a1, double omega, double *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_rayleigh_ratio_f32 | int32_t rm_dynamics_rayleigh_ratio_f32(float a0, float a1, float omega, float *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_zeta_from_decay | int32_t rm_dynamics_zeta_from_decay(double u_first, double u_last, uint32_t cycles, double *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_zeta_from_decay_f32 | int32_t rm_dynamics_zeta_from_decay_f32(float u_first, float u_last, uint32_t cycles, float *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_zeta_from_half_power | int32_t rm_dynamics_zeta_from_half_power(double f1, double f2, double *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_zeta_from_half_power_f32 | int32_t rm_dynamics_zeta_from_half_power_f32(float f1, float f2, float *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_cqc_correlation | int32_t rm_dynamics_cqc_correlation(double beta, double zeta, double *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_cqc_correlation_f32 | int32_t rm_dynamics_cqc_correlation_f32(float beta, float zeta, float *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_sdof_period | int32_t rm_dynamics_sdof_period(const rm_dynamics_sdof *sys, double *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_sdof_period_f32 | int32_t rm_dynamics_sdof_period_f32(const rm_dynamics_sdof_f32 *sys, float *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_sdof_damped_omega | int32_t rm_dynamics_sdof_damped_omega(const rm_dynamics_sdof *sys, double *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_sdof_damped_omega_f32 | int32_t rm_dynamics_sdof_damped_omega_f32(const rm_dynamics_sdof_f32 *sys, float *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_free_response | int32_t rm_dynamics_free_response(const rm_dynamics_sdof *sys, double u0, double v0, double t, double out[3], rm_dynamics_error_detail *detail)
+capi rm_dynamics_free_response_f32 | int32_t rm_dynamics_free_response_f32(const rm_dynamics_sdof_f32 *sys, float u0, float v0, float t, float out[3], rm_dynamics_error_detail *detail)
+capi rm_dynamics_step_response | int32_t rm_dynamics_step_response(const rm_dynamics_sdof *sys, double t, double out[2], rm_dynamics_error_detail *detail)
+capi rm_dynamics_step_response_f32 | int32_t rm_dynamics_step_response_f32(const rm_dynamics_sdof_f32 *sys, float t, float out[2], rm_dynamics_error_detail *detail)
+capi rm_dynamics_rectangular_pulse_response | int32_t rm_dynamics_rectangular_pulse_response(const rm_dynamics_sdof *sys, double td, double t, double out[2], rm_dynamics_error_detail *detail)
+capi rm_dynamics_rectangular_pulse_response_f32 | int32_t rm_dynamics_rectangular_pulse_response_f32(const rm_dynamics_sdof_f32 *sys, float td, float t, float out[2], rm_dynamics_error_detail *detail)
+capi rm_dynamics_ramp_step_response | int32_t rm_dynamics_ramp_step_response(const rm_dynamics_sdof *sys, double tr, double t, double out[2], rm_dynamics_error_detail *detail)
+capi rm_dynamics_ramp_step_response_f32 | int32_t rm_dynamics_ramp_step_response_f32(const rm_dynamics_sdof_f32 *sys, float tr, float t, float out[2], rm_dynamics_error_detail *detail)
+capi rm_dynamics_rayleigh_damping_matrix | int32_t rm_dynamics_rayleigh_damping_matrix(double a0, double a1, const double *m, const double *k, size_t n, double *c, rm_dynamics_error_detail *detail)
+capi rm_dynamics_rayleigh_damping_matrix_f32 | int32_t rm_dynamics_rayleigh_damping_matrix_f32(float a0, float a1, const float *m, const float *k, size_t n, float *c, rm_dynamics_error_detail *detail)
+capi rm_dynamics_modal_damping_matrix | int32_t rm_dynamics_modal_damping_matrix(const double *m, const double *phi, const double *omega2, const double *zeta, size_t n, double *work, double *c, rm_dynamics_error_detail *detail)
+capi rm_dynamics_modal_damping_matrix_f32 | int32_t rm_dynamics_modal_damping_matrix_f32(const float *m, const float *phi, const float *omega2, const float *zeta, size_t n, float *work, float *c, rm_dynamics_error_detail *detail)
+capi rm_dynamics_modal_damping_ratios | int32_t rm_dynamics_modal_damping_ratios(const double *c, const double *phi, const double *omega2, size_t n, double *zeta, rm_dynamics_error_detail *detail)
+capi rm_dynamics_modal_damping_ratios_f32 | int32_t rm_dynamics_modal_damping_ratios_f32(const float *c, const float *phi, const float *omega2, size_t n, float *zeta, rm_dynamics_error_detail *detail)
+capi rm_dynamics_newmark_bilinear | int32_t rm_dynamics_newmark_bilinear(const rm_dynamics_sdof *sys, double yield_force, double hardening, double dt, const double *p, size_t samples, double *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_newmark_bilinear_f32 | int32_t rm_dynamics_newmark_bilinear_f32(const rm_dynamics_sdof_f32 *sys, float yield_force, float hardening, float dt, const float *p, size_t samples, float *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_newmark_mdof | int32_t rm_dynamics_newmark_mdof(const double *m, const double *c, const double *k, size_t n, double dt, const double *p, size_t p_len, const double *u0, const double *v0, double *work, double *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_newmark_mdof_f32 | int32_t rm_dynamics_newmark_mdof_f32(const float *m, const float *c, const float *k, size_t n, float dt, const float *p, size_t p_len, const float *u0, const float *v0, float *work, float *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_energy_history | int32_t rm_dynamics_energy_history(const rm_dynamics_sdof *sys, double dt, const double *ag, size_t samples, double *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_energy_history_f32 | int32_t rm_dynamics_energy_history_f32(const rm_dynamics_sdof_f32 *sys, float dt, const float *ag, size_t samples, float *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_input_energy_spectrum | int32_t rm_dynamics_input_energy_spectrum(const double *ag, size_t samples, double dt, double zeta, const double *periods, size_t periods_len, double out[2], rm_dynamics_error_detail *detail)
+capi rm_dynamics_input_energy_spectrum_f32 | int32_t rm_dynamics_input_energy_spectrum_f32(const float *ag, size_t samples, float dt, float zeta, const float *periods, size_t periods_len, float out[2], rm_dynamics_error_detail *detail)
+capi rm_dynamics_modal_time_history | int32_t rm_dynamics_modal_time_history(const double *omega2, const double *phi, size_t n, const double *gamma, double zeta, const double *ag, size_t samples, double dt, size_t dof, double *work, double *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_modal_time_history_f32 | int32_t rm_dynamics_modal_time_history_f32(const float *omega2, const float *phi, size_t n, const float *gamma, float zeta, const float *ag, size_t samples, float dt, size_t dof, float *work, float *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_modal_force_frf | int32_t rm_dynamics_modal_force_frf(const double *omega2, const double *phi, size_t n, double zeta, const double *force, double w, double out[2], rm_dynamics_error_detail *detail)
+capi rm_dynamics_modal_force_frf_f32 | int32_t rm_dynamics_modal_force_frf_f32(const float *omega2, const float *phi, size_t n, float zeta, const float *force, float w, float out[2], rm_dynamics_error_detail *detail)
+capi rm_dynamics_modal_ground_frf | int32_t rm_dynamics_modal_ground_frf(const double *omega2, const double *phi, size_t n, const double *gamma, double zeta, double w, double out[2], rm_dynamics_error_detail *detail)
+capi rm_dynamics_modal_ground_frf_f32 | int32_t rm_dynamics_modal_ground_frf_f32(const float *omega2, const float *phi, size_t n, const float *gamma, float zeta, float w, float out[2], rm_dynamics_error_detail *detail)
+capi rm_dynamics_response_spectrum_total | int32_t rm_dynamics_response_spectrum_total(const double *ag, size_t samples, double dt, double zeta, const double *periods, size_t periods_len, double *work, double out[2], rm_dynamics_error_detail *detail)
+capi rm_dynamics_response_spectrum_total_f32 | int32_t rm_dynamics_response_spectrum_total_f32(const float *ag, size_t samples, float dt, float zeta, const float *periods, size_t periods_len, float *work, float out[2], rm_dynamics_error_detail *detail)
+capi rm_dynamics_ductility_demand | int32_t rm_dynamics_ductility_demand(const rm_dynamics_sdof *sys, double yield_force, double hardening, double dt, const double *ag, size_t samples, double *work, double *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_ductility_demand_f32 | int32_t rm_dynamics_ductility_demand_f32(const rm_dynamics_sdof_f32 *sys, float yield_force, float hardening, float dt, const float *ag, size_t samples, float *work, float *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_yield_strength_for_ductility | int32_t rm_dynamics_yield_strength_for_ductility(const rm_dynamics_sdof *sys, double mu, double hardening, double dt, const double *ag, size_t samples, double *work, double *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_yield_strength_for_ductility_f32 | int32_t rm_dynamics_yield_strength_for_ductility_f32(const rm_dynamics_sdof_f32 *sys, float mu, float hardening, float dt, const float *ag, size_t samples, float *work, float *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_constant_ductility_spectrum | int32_t rm_dynamics_constant_ductility_spectrum(const double *ag, size_t samples, double dt, double zeta, double mu, double hardening, const double *periods, size_t periods_len, double *work, double *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_constant_ductility_spectrum_f32 | int32_t rm_dynamics_constant_ductility_spectrum_f32(const float *ag, size_t samples, float dt, float zeta, float mu, float hardening, const float *periods, size_t periods_len, float *work, float *out, rm_dynamics_error_detail *detail)
+capi rm_dynamics_half_sine_pulse_response | int32_t rm_dynamics_half_sine_pulse_response(const rm_dynamics_sdof *sys, double td, double t, double out[2], rm_dynamics_error_detail *detail)
+capi rm_dynamics_half_sine_pulse_response_f32 | int32_t rm_dynamics_half_sine_pulse_response_f32(const rm_dynamics_sdof_f32 *sys, float td, float t, float out[2], rm_dynamics_error_detail *detail)
+capi rm_dynamics_triangular_pulse_response | int32_t rm_dynamics_triangular_pulse_response(const rm_dynamics_sdof *sys, double td, double t, double out[2], rm_dynamics_error_detail *detail)
+capi rm_dynamics_triangular_pulse_response_f32 | int32_t rm_dynamics_triangular_pulse_response_f32(const rm_dynamics_sdof_f32 *sys, float td, float t, float out[2], rm_dynamics_error_detail *detail)
+capi rm_dynamics_modes_work_len | size_t rm_dynamics_modes_work_len(size_t n)
+capi rm_dynamics_newmark_mdof_work_len | size_t rm_dynamics_newmark_mdof_work_len(size_t n)
+capi rm_dynamics_error_kind | int32_t rm_dynamics_error_kind(int32_t code)
+capi *rm_dynamics_error_kind_name | const char *rm_dynamics_error_kind_name(int32_t code)
+capi *rm_dynamics_version | const char *rm_dynamics_version(void)
+val Sdof::new f64 6.0 0.05 = 4018000000000000 3fa999999999999a
+val Sdof::period f64 6.0 0.05 = 3ff0c152382d7365
+val Sdof::damped_omega f64 6.0 0.05 = 4017f850b08da98f
+val Sdof::new f64 10.0 0.02 = 4024000000000000 3f947ae147ae147b
+val Sdof::period f64 10.0 0.02 = 3fe41b2f769cf0e0
+val Sdof::damped_omega f64 10.0 0.02 = 4023fef9d46c7c43
+val Sdof::new f64 30.0 0.2 = 403e000000000000 3fc999999999999a
+val Sdof::period f64 30.0 0.2 = 3fcacee9f37bebd5
+val Sdof::damped_omega f64 30.0 0.2 = 403d64d51e0db1c5
+val Sdof::from_period f64 1.0 0.05 = 401921fb54442d18 3fa999999999999a
+val Sdof::from_period f64 0.5 0.02 = 402921fb54442d18 3f947ae147ae147b
+val Sdof::from_period f64 2.0 0.1 = 400921fb54442d18 3fb999999999999a
+val Sdof::from_mass_stiffness f64 1.0 100.0 0.5 = 4024000000000000 3f9999999999999a
+val Sdof::from_mass_stiffness f64 2.0 800.0 1.0 = 4034000000000000 3f89999999999998
+val Sdof::from_mass_stiffness f64 10.0 4000.0 20.0 = 4034000000000000 3fa999999999999a
+val rayleigh_coefficients f64 6.0 18.0 0.05 0.05 = 3fdccccccccccccc 3f71111111111111
+val rayleigh_coefficients f64 10.0 40.0 0.02 0.03 = 3fd1111111111111 3f55d867c3ece2a5
+val rayleigh_coefficients f64 5.0 25.0 0.04 0.06 = 3fd2aaaaaaaaaaab 3f71bfd44f307826
+val rayleigh_ratio f64 0.5 0.002 10.0 = 3fa1eb851eb851ec
+val rayleigh_ratio f64 0.2 0.001 20.0 = 3f8eb851eb851eb8
+val rayleigh_ratio f64 1.0 0.01 5.0 = 3fc0000000000000
+val zeta_from_decay f64 1.0 0.5 3.0 = 3fa2d09a4ef861c2
+val zeta_from_decay f64 2.0 0.8 5.0 = 3f9dda8ea562cfc1
+val zeta_from_decay f64 1.0 0.1 10.0 = 3fa2c02501bb395e
+val zeta_from_half_power f64 9.5 10.5 = 3fa971051482fd29
+val zeta_from_half_power f64 4.8 5.3 = 3fa93151a8f99615
+val zeta_from_half_power f64 19.0 21.0 = 3fa971051482fd29
+val cqc_correlation f64 0.8 0.05 = 3fc5338446a121fa
+val cqc_correlation f64 1.5 0.02 = 3f8314950d1932e4
+val cqc_correlation f64 0.5 0.1 = 3fb1e0e24aaa0fa6
+val harmonic_response f64 0.05 0.5 = 3ff5493cc273cdf0 3fb10a9c765f3724 3fe5493cc273cdf0 3fd5493cc273cdf0 3ff5500b6d529b48
+val harmonic_response f64 0.1 1.0 = 4014000000000000 3ff921fb54442d18 4014000000000000 4014000000000000 401465655f122ff7
+val harmonic_response f64 0.2 2.0 = 3fd49cee5b7c9593 40070c449f55a998 3fe49cee5b7c9593 3ff49cee5b7c9593 3fda65c4e16064f1
+val resonance_peak f64 0.05 = 3fefeb7e8cca7b39 402406697a79578b
+val resonance_peak f64 0.1 = 3fefadaa8f7eed52 401419cb2a4ba1d2
+val resonance_peak f64 0.2 = 3feeb17d88be6cf0 40046993ff898290
+val free_response f64 1.0 0.0 0.5 = bfeb0d7347156b1c bfe7f6f148a71046 403ee2296954d401
+val free_response f64 0.5 2.0 1.3 = 3fd0e52192c80f5f c0001680d09b94a2 c02097ff3f702166
+val free_response f64 0.0 1.0 2.7 = bfa14613b790c93c bfd8b68ccea814df 3ff723d1b3e8e586
+val step_response f64 0.5 = 3ffd86b9a38ab58e 3fe7f6f148a71046
+val step_response f64 1.3 = 3fed899d7c830149 40103c96f13472be
+val step_response f64 2.7 = 3ff6808d2be7ef64 bff36ed62e82e264
+val rectangular_pulse_response f64 1.0 0.5 = 3ffd86b9a38ab58e 3fe7f6f148a71046
+val rectangular_pulse_response f64 1.0 2.0 = 3fd05af76a81f402 bfe11f4a816f95ce
+val rectangular_pulse_response f64 0.5 3.1 = bfea71eeb810288d bfefa40704866871
+val ramp_step_response f64 1.0 0.5 = 3fdcb3413ddc679d 3ffd86b9a38ab58e
+val ramp_step_response f64 1.0 2.0 = 3ff02b6eefee84f9 3fd05af76a81f400
+val ramp_step_response f64 0.5 3.1 = 3ff151d53d81288e bffa71eeb810288d
+val half_sine_pulse_response f64 1.0 0.5 = 3ff328a1900e19ae 400f716b7ab0f7f0
+val half_sine_pulse_response f64 1.0 2.0 = 3fdedab5aa0c82e4 c013587d796d9339
+val half_sine_pulse_response f64 0.5 3.1 = bfe466b825a7c623 bfe592bece07e104
+val triangular_pulse_response f64 1.0 0.5 = 3fecb3413ddc679d 400d86b9a38ab58e
+val triangular_pulse_response f64 1.0 2.0 = 3fdb52eb477bdcca c0122c4f66257a16
+val triangular_pulse_response f64 0.5 3.1 = bfe07e8361b82538 bfe11d485e0b32c4
+val Sdof::new f32 6.0 0.05 = 40c00000 3d4ccccd
+val Sdof::period f32 6.0 0.05 = 3f860a92
+val Sdof::damped_omega f32 6.0 0.05 = 40bfc285
+val Sdof::new f32 10.0 0.02 = 41200000 3ca3d70a
+val Sdof::period f32 10.0 0.02 = 3f20d97c
+val Sdof::damped_omega f32 10.0 0.02 = 411ff7ce
+val Sdof::new f32 30.0 0.2 = 41f00000 3e4ccccd
+val Sdof::period f32 30.0 0.2 = 3e567750
+val Sdof::damped_omega f32 30.0 0.2 = 41eb26aa
+val Sdof::from_period f32 1.0 0.05 = 40c90fdb 3d4ccccd
+val Sdof::from_period f32 0.5 0.02 = 41490fdb 3ca3d70a
+val Sdof::from_period f32 2.0 0.1 = 40490fdb 3dcccccd
+val Sdof::from_mass_stiffness f32 1.0 100.0 0.5 = 41200000 3ccccccd
+val Sdof::from_mass_stiffness f32 2.0 800.0 1.0 = 41a00000 3c4ccccd
+val Sdof::from_mass_stiffness f32 10.0 4000.0 20.0 = 41a00000 3d4ccccd
+val rayleigh_coefficients f32 6.0 18.0 0.05 0.05 = 3ee66667 3b888889
+val rayleigh_coefficients f32 10.0 40.0 0.02 0.03 = 3e888888 3aaec33d
+val rayleigh_coefficients f32 5.0 25.0 0.04 0.06 = 3e955556 3b8dfea2
+val rayleigh_ratio f32 0.5 0.002 10.0 = 3d0f5c29
+val rayleigh_ratio f32 0.2 0.001 20.0 = 3c75c290
+val rayleigh_ratio f32 1.0 0.01 5.0 = 3e000000
+val zeta_from_decay f32 1.0 0.5 3.0 = 3d1684d2
+val zeta_from_decay f32 2.0 0.8 5.0 = 3ceed474
+val zeta_from_decay f32 1.0 0.1 10.0 = 3d160128
+val zeta_from_half_power f32 9.5 10.5 = 3d4b8829
+val zeta_from_half_power f32 4.8 5.3 = 3d498a8d
+val zeta_from_half_power f32 19.0 21.0 = 3d4b8829
+val cqc_correlation f32 0.8 0.05 = 3e299c25
+val cqc_correlation f32 1.5 0.02 = 3c18a4a9
+val cqc_correlation f32 0.5 0.1 = 3d8f0712
+val harmonic_response f32 0.05 0.5 = 3faa49e6 3d8854e4 3f2a49e6 3eaa49e6 3faa805b
+val harmonic_response f32 0.1 1.0 = 40a00000 3fc90fdb 40a00000 40a00000 40a32b2b
+val harmonic_response f32 0.2 2.0 = 3ea4e773 40386225 3f24e773 3fa4e773 3ed32e27
+val resonance_peak f32 0.05 = 3f7f5bf4 4120334c
+val resonance_peak f32 0.1 = 3f7d6d55 40a0ce5a
+val resonance_peak f32 0.2 = 3f758bec 40234c9f
+val free_response f32 1.0 0.0 0.5 = bf586b9b bf3fb796 41f7114c
+val free_response f32 0.5 2.0 1.3 = 3e872915 c000b402 c104c004
+val free_response f32 0.0 1.0 2.7 = bd0a3099 bec5b468 3fb91e88
+val step_response f32 0.5 = 3fec35ce 3f3fb796
+val step_response f32 1.3 = 3f6c4ce4 4081e4b7
+val step_response f32 2.7 = 3fb4046a bf9b76ac
+val rectangular_pulse_response f32 1.0 0.5 = 3fec35ce 3f3fb796
+val rectangular_pulse_response f32 1.0 2.0 = 3e82d7bf bf08fa5a
+val rectangular_pulse_response f32 0.5 3.1 = bf538f71 bf7d20bd
+val ramp_step_response f32 1.0 0.5 = 3ee59a09 3fec35ce
+val ramp_step_response f32 1.0 2.0 = 3f815b78 3e82d7bf
+val ramp_step_response f32 0.5 3.1 = 3f8a8eae bfd38f71
+val half_sine_pulse_response f32 1.0 0.5 = 3f99450c 407b8b5c
+val half_sine_pulse_response f32 1.0 2.0 = 3ef6d5b1 c09ac3ea
+val half_sine_pulse_response f32 0.5 3.1 = bf2335c2 bf2c964a
+val triangular_pulse_response f32 1.0 0.5 = 3f659a09 406c35ce
+val triangular_pulse_response f32 1.0 2.0 = 3eda9764 c091627b
+val triangular_pulse_response f32 0.5 3.1 = bf03f417 bf08ea98
