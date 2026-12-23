@@ -206,6 +206,17 @@ sub uncertain_call {
     return { %{ $result{ $out[0] } }, %extras } if $fields eq 'value';
     return { %result, %extras };
 }
+sub spread_groups {
+    my ($v) = @_;
+    if ( $v->{matrices} ) {
+        @{$v}{qw(m c k)} = @{ $v->{matrices} }{qw(m c k)};
+        @{$v}{qw(u0 v0)} = @{ $v->{init} };
+    }
+    if ( $v->{basis} ) {
+        @{$v}{qw(omega2 phi n gamma)} = @{ $v->{basis} }{qw(omega2 phi n gamma)};
+    }
+    return;
+}
 sub binding {
     my ( $name, $args, $wire, $fields, $single ) = @_; my @args   = split /[ ]/xms, $args;
     my @wire   = split /[ ]/xms, $wire;
@@ -223,13 +234,7 @@ sub binding {
             //= library()->function( "rm_dynamics_$name", \@types, $helper ? 'size_t' : 'sint32' );
         my %v;
         @v{@args} = @_;
-        if ( $v{matrices} ) {
-            @v{qw(m c k)} = @{ $v{matrices} }{qw(m c k)};
-            @v{qw(u0 v0)} = @{ $v{init} };
-        }
-        if ( $v{basis} ) {
-            @v{qw(omega2 phi n gamma)} = @{ $v{basis} }{qw(omega2 phi n gamma)};
-        }
+        spread_groups( \%v );
         my $n    = $v{n} // 0;
         my %size = (n=>$n, nn=>$n*$n, modes=>3*$n*$n, mdof=>2*$n*$n+2*$n, pair=>2, n2=>2*$n);
         for my $key (qw(p ag periods r omega)) {
