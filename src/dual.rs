@@ -291,6 +291,82 @@ fn std_of<const N: usize>(d: &D<N>, u: &[f64; N], r: Option<&[[f64; N]; N]>) -> 
     variance(&d.g, u, r).max(0.0).sqrt()
 }
 
+/// The point `x` moved by 2 standard deviations of each input, by a sign pattern.
+fn shift_box<const N: usize>(x: &[D<N>; N], u: &[f64; N], pattern: usize) -> [D<N>; N] {
+    let mut xs = *x;
+    for (i, (xi, ui)) in xs.iter_mut().zip(u).enumerate() {
+        let even = i % 2 == 0;
+        let alt = if even { 1.0 } else { -1.0 };
+        let sign = match pattern {
+            0 => 0.0,
+            1 => 1.0,
+            2 => -1.0,
+            3 => alt,
+            _ => -alt,
+        };
+        xi.v += sign * 2.0 * ui;
+    }
+    xs
+}
+
+/// The step of each output across the near seams, at the seam position of `t_idx`.
+fn seam_steps<const N: usize, const K: usize, F>(
+    x: &[D<N>; N],
+    t_idx: usize,
+    seams: [(Option<Seam<N>>, bool); 2],
+    eval: &F,
+) -> [f64; K]
+where
+    F: Fn(&[D<N>; N], Sides) -> [D<N>; K],
+{
+    let mut steps = [0.0_f64; K];
+    for (k, (s, n)) in seams.into_iter().enumerate() {
+        let Some(s) = s.filter(|_| n) else { continue };
+        let mut x2 = *x;
+        if let Some(tt) = x2.get_mut(t_idx) {
+            tt.v = s.thr;
+        }
+        let side = |m: i8| {
+            if k == 0 {
+                Sides { a: m, b: 0 }
+            } else {
+                Sides { a: 0, b: m }
+            }
+        };
+        let (lo, hi) = (eval(&x2, side(-1)), eval(&x2, side(1)));
+        for ((st, l), h) in steps.iter_mut().zip(lo).zip(hi) {
+            *st += (l.v - h.v).abs();
+        }
+    }
+    steps
+}
+
+type FieldCtx<'a, const N: usize> = (&'a [f64; N], Option<&'a [[f64; N]; N]>, Option<Warning>);
+
+/// The outputs away from every seam: the full gradient of the one formula.
+fn plain_fields<T: Float, const N: usize, const K: usize>(
+    outputs: &mut [Field<T>; K],
+    gradients: &mut [[T; N]; K],
+    plain: [T; K],
+    auto: &[D<N>; K],
+    (u, r, warn): FieldCtx<'_, N>,
+) {
+    for (((out, gr), p), a) in outputs
+        .iter_mut()
+        .zip(gradients.iter_mut())
+        .zip(plain)
+        .zip(auto)
+    {
+        match field(p, &a.g, u, r, warn) {
+            Ok((o, g)) => {
+                *out = Ok(o);
+                *gr = g;
+            }
+            Err(e) => *out = Err(e),
+        }
+    }
+}
+
 /// Calculates the outputs with the seam rules: a corner gives `u + s` with the warning, a jump
 /// makes the output unavailable. `t_idx` is the input that moves to the seam for the step.
 pub(crate) fn run<T: Float, const N: usize, const K: usize, F>(
@@ -319,65 +395,19 @@ where
     let mut outputs: [Field<T>; K] = [Err(Unavailable { reason: "" }); K];
     let mut gradients = [[T::ZERO; N]; K];
     if !n0 && !n1 {
-        for (((out, gr), p), a) in outputs
-            .iter_mut()
-            .zip(gradients.iter_mut())
-            .zip(plain)
-            .zip(auto)
-        {
-            match field(p, &a.g, u, r, warn) {
-                Ok((o, g)) => {
-                    *out = Ok(o);
-                    *gr = g;
-                }
-                Err(e) => *out = Err(e),
-            }
-        }
+        plain_fields(&mut outputs, &mut gradients, plain, &auto, (u, r, warn));
     } else {
         let opt = |n: bool| if n { [-1_i8, 1] } else { [0, 0] };
         let ([a0, a1], [b0, b1]) = (opt(n0), opt(n1));
         let combos = [(a0, b0), (a0, b1), (a1, b0), (a1, b1)];
-        let mut steps = [0.0_f64; K];
-        for (k, (s, n)) in [(s0, n0), (s1, n1)].into_iter().enumerate() {
-            let Some(s) = s.filter(|_| n) else { continue };
-            let mut x2 = x;
-            if let Some(tt) = x2.get_mut(t_idx) {
-                tt.v = s.thr;
-            }
-            let side = |m: i8| {
-                if k == 0 {
-                    Sides { a: m, b: 0 }
-                } else {
-                    Sides { a: 0, b: m }
-                }
-            };
-            let (lo, hi) = (eval(&x2, side(-1)), eval(&x2, side(1)));
-            for ((st, l), h) in steps.iter_mut().zip(lo).zip(hi) {
-                *st += (l.v - h.v).abs();
-            }
-        }
+        let steps = seam_steps(&x, t_idx, [(s0, n0), (s1, n1)], &eval);
         let name = s0
             .filter(|_| n0)
             .or(s1.filter(|_| n1))
             .map_or("t", |s| s.name);
         // The slope of a side can change fast near a seam (a kink of second order), so the
         // gradient of each side is also taken at points of the 2 std_dev box.
-        let shifted = |pattern: usize| {
-            let mut xs = x;
-            for (i, (xi, ui)) in xs.iter_mut().zip(u).enumerate() {
-                let sign = match pattern {
-                    0 => 0.0,
-                    1 => 1.0,
-                    2 => -1.0,
-                    3 if i % 2 == 0 => 1.0,
-                    3 => -1.0,
-                    _ if i % 2 == 0 => -1.0,
-                    _ => 1.0,
-                };
-                xi.v += sign * 2.0 * ui;
-            }
-            xs
-        };
+        let shifted = |pattern: usize| shift_box(&x, u, pattern);
         let all: [[D<N>; K]; 20] = core::array::from_fn(|i| {
             let (a, b) = combos.get(i / 5).copied().unwrap_or((0, 0));
             eval(&shifted(i % 5), Sides { a, b })
