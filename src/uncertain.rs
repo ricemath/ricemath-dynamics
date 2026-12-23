@@ -12,7 +12,7 @@
 //! use ricemath_dynamics::damping::{rayleigh_ratio, rayleigh_ratio_u};
 //! let plain = rayleigh_ratio(0.5_f64, 0.002, 10.0).unwrap();
 //! let u = rayleigh_ratio_u(
-//!     Measured::new(0.5, 0.01).unwrap(),
+//!     Measured::new(0.5_f64, 0.01).unwrap(),
 //!     Measured::exact(0.002),
 //!     Measured::exact(10.0),
 //! )
@@ -36,10 +36,31 @@ pub struct Measured<T> {
 impl<T: Float> Measured<T> {
     /// A measured number. The standard deviation must not be negative, infinite or NaN.
     ///
+    /// # Usage
+    ///
+    /// Pass the nominal value and its standard deviation in the same units. The function
+    /// that receives the measured number checks the nominal value against its input range.
+    ///
     /// # Errors
     ///
     /// [`UncertainError::BadStdDev`] with an empty `input` for a bad standard deviation. The
     /// value is not checked here: the function that receives it checks its range.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_dynamics::uncertain::Measured;
+    /// let input = Measured::new(10.0_f64, 0.5)?;
+    /// assert_eq!(input.value(), 10.0);
+    /// assert_eq!(input.std_dev(), 0.5);
+    /// assert!(Measured::new(10.0_f64, -0.5).is_err());
+    /// # Ok::<(), ricemath_dynamics::uncertain::UncertainError<f64>>(())
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::exact`]: an input with zero standard deviation.
+    /// - [`Self::value`] and [`Self::std_dev`]: read the stored numbers.
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError<T>> {
         if std_dev.is_finite() && std_dev >= T::ZERO {
             Ok(Self { value, std_dev })
@@ -49,6 +70,24 @@ impl<T: Float> Measured<T> {
     }
 
     /// An exact number (standard deviation 0).
+    ///
+    /// # Usage
+    ///
+    /// Use an exact input when its uncertainty does not contribute to the result. The
+    /// function that receives the input still checks the nominal value against its range.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_dynamics::uncertain::Measured;
+    /// let input = Measured::exact(10.0_f64);
+    /// assert_eq!(input.value(), 10.0);
+    /// assert_eq!(input.std_dev(), 0.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::new`]: an input with a checked standard deviation.
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -58,12 +97,47 @@ impl<T: Float> Measured<T> {
     }
 
     /// The nominal value.
+    ///
+    /// # Usage
+    ///
+    /// Read the value supplied to [`Self::new`] or [`Self::exact`]. This accessor does
+    /// not validate the value against a function's input range.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_dynamics::uncertain::Measured;
+    /// let input = Measured::exact(10.0_f32);
+    /// assert_eq!(input.value(), 10.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::std_dev`]: the standard deviation paired with this value.
     #[must_use]
     pub fn value(&self) -> T {
         self.value
     }
 
     /// The standard deviation.
+    ///
+    /// # Usage
+    ///
+    /// Read the nonnegative, finite standard deviation in the same units as the nominal
+    /// value. An input made with [`Self::exact`] has standard deviation zero.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_dynamics::uncertain::Measured;
+    /// let input = Measured::new(10.0_f32, 0.5)?;
+    /// assert_eq!(input.std_dev(), 0.5);
+    /// # Ok::<(), ricemath_dynamics::uncertain::UncertainError<f32>>(())
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::value`]: the nominal value paired with this standard deviation.
     #[must_use]
     pub fn std_dev(&self) -> T {
         self.std_dev
