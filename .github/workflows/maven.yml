@@ -109,7 +109,7 @@ jobs:
           done
           test "${#pairs[@]}" -eq 5
           name="ricemath-dynamics-$version"
-          java/build-jar.sh "dist/$name.jar" target/mvn/classes "${pairs[@]}"
+          bash java/build-jar.sh "dist/$name.jar" target/mvn/classes "${pairs[@]}"
           jar --create --file "dist/$name-sources.jar" -C java/src/main/java .
           javadoc --release 22 -quiet -d target/mvn/doc $(find java/src/main/java -name '*.java' | sort)
           jar --create --file "dist/$name-javadoc.jar" -C target/mvn/doc .

@@ -517,7 +517,7 @@ for candidate in target/release/libricemath_dynamics_capi.so target/release/libr
   if [ -f "$candidate" ]; then java_lib=$candidate; break; fi
 done
 test -n "$java_lib"
-java/build-jar.sh target/java/ricemath-dynamics.jar target/java/main "$java_platform=$java_lib"
+bash java/build-jar.sh target/java/ricemath-dynamics.jar target/java/main "$java_platform=$java_lib"
 jar --list --file target/java/ricemath-dynamics.jar | grep -q "^native/$java_platform/$(basename "$java_lib")$" || fail "Java jar: library missing"
 mkdir -p target/java/jartest
 javac --release 22 -Xlint:all -Werror -cp target/java/ricemath-dynamics.jar -d target/java/jartest $(find java/src/test/java -name '*.java' | sort)
