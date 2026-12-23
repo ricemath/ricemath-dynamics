@@ -56,8 +56,8 @@ like( dies { resonance_peak( bless { value => 1 }, 'Math::RiceMath::Uncertain' )
 
 # Given an input near its limit, when the function runs, then the full result and a warning come back.
 my @warned;
-my $near = do { local $SIG{__WARN__} = sub { push @warned, @_ }; resonance_peak( { value => 0.05, std_dev => 0.03 } ) };
-is( $near->{warnings}[0]{input}, 'zeta', 'warning names the input' );
+my $limit_result = do { local $SIG{__WARN__} = sub { push @warned, @_ }; resonance_peak( { value => 0.05, std_dev => 0.03 } ) };
+is( $limit_result->{warnings}[0]{input}, 'zeta', 'warning names the input' );
 ok( scalar @warned, 'carp called' );
 done_testing;
 
