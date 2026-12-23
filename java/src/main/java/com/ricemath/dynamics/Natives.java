@@ -54,6 +54,11 @@ final class Natives {
         return o + "-" + a;
     }
 
+    /** Text of a C string that the library owns (a static text). */
+    static String text(MemorySegment p) {
+        return p.reinterpret(512).getString(0);
+    }
+
     static DynamicsException unsupported(String platform) {
         return new DynamicsException(ErrorKind.LIBRARY_UNAVAILABLE, "", "this jar holds no library for the platform "
                 + platform + ". Set the system property " + PROPERTY + " to the path of a library built for it");
