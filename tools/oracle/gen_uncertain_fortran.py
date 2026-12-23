@@ -1,12 +1,12 @@
-"""Writes fortran/src/ricemath_dynamics_uncertain.f90: the module with numbers that have an uncertainty.
+"""Writes fortran/src/ricemath_dynamics_uncertain.f90: the module for uncertain numbers.
 
 Each function of docs/uncertainty-scope.md that is in scope gets a specific procedure that calls the
-C function rm_dynamics_<name>_propagate, and a generic interface with the name of the plain function.
+C function rm_dynamics_<name>_propagate, and a generic interface with the plain name.
 Run: python3 tools/oracle/gen_uncertain_fortran.py
 """
 import pathlib
 
-# name, plain inputs ("sys" is a system of omega and zeta), number of outputs, extra integer argument
+# name, plain inputs ("sys" is a system of omega and zeta), outputs, extra integer argument
 FUNCS = [
     ("rayleigh_coefficients", ["omega_i", "omega_j", "zeta_i", "zeta_j"], 2, False),
     ("rayleigh_ratio", ["a0", "a1", "omega"], 1, False),
@@ -61,9 +61,11 @@ module ricemath_dynamics_uncertain
 """
 
 
-def c_iface(name, extra):
+def c_iface(name: str, *, extra: bool) -> str:
+    """Return the C interface block of one propagate function."""
     ex = " cycles," if extra else ""
-    lines = [f"    function rm_dynamics_{name}_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad,{ex} detail) &",
+    lines = [(f"    function rm_dynamics_{name}_propagate(value, std_dev, corr, out_value, "
+              f"out_std_dev, out_note, out_grad,{ex} detail) &"),
              f"        bind(c, name='rm_dynamics_{name}_propagate')", "      import",
              f"      integer(c_int32_t) :: rm_dynamics_{name}_propagate",
              "      real(c_double), intent(in) :: value(*), std_dev(*)",
@@ -72,11 +74,13 @@ def c_iface(name, extra):
              "      integer(c_int32_t), intent(inout) :: out_note(*)"]
     if extra:
         lines.append("      integer(c_int32_t), value :: cycles")
-    lines += ["      type(c_ptr), value :: detail", f"    end function rm_dynamics_{name}_propagate"]
+    lines += ["      type(c_ptr), value :: detail",
+              f"    end function rm_dynamics_{name}_propagate"]
     return "\n".join(lines)
 
 
-def wrapper(name, ins, k, extra):
+def wrapper(name: str, ins: list, k: int, *, extra: bool) -> tuple:
+    """Return the wrapper text and its specific procedure name."""
     args = []
     decl = []
     flat = []
@@ -103,7 +107,8 @@ def wrapper(name, ins, k, extra):
               f"    real(c_double), intent(out), optional :: grad({n},{k})",
               "    type(rm_dynamics_error_detail), intent(inout), optional, target :: detail",
               "    integer(c_int32_t) :: status",
-              f"    real(c_double), target :: v({n}), s({n}), ov({k}), os({k}), g({n},{k}), rc({n},{n})",
+              (f"    real(c_double), target :: v({n}), s({n}), ov({k}), os({k}), "
+               f"g({n},{k}), rc({n},{n})"),
               f"    integer(c_int32_t) :: on({k})",
               "    type(c_ptr) :: cp, dp"]
     for i, f in enumerate(flat, 1):
@@ -123,20 +128,22 @@ def wrapper(name, ins, k, extra):
     return "\n".join(lines), sp
 
 
-def main():
+def main() -> None:
+    """Write the Fortran module."""
     root = pathlib.Path(__file__).resolve().parents[2]
     uses = ",&\n    ".join(f"rm_plain_{n} => rm_dynamics_{n}" for n, *_ in FUNCS)
     head = HEAD.replace("@USE@", "  use ricemath_dynamics, " + uses)
     out = [head.rstrip("\n")]
     for name, _ins, _k, extra in FUNCS:
-        out.append(c_iface(name, extra))
+        out.append(c_iface(name, extra=extra))
     out.append("  end interface")
     wr = []
     privs = []
     for name, ins, k, extra in FUNCS:
-        text, sp = wrapper(name, ins, k, extra)
+        text, sp = wrapper(name, ins, k, extra=extra)
         wr.append(text)
-        out.append(f"  interface rm_dynamics_{name}\n    module procedure {sp}\n    procedure :: rm_plain_{name}\n  end interface rm_dynamics_{name}")
+        out.append(f"  interface rm_dynamics_{name}\n    module procedure {sp}\n"
+                   f"    procedure :: rm_plain_{name}\n  end interface rm_dynamics_{name}")
         privs.append(f"rm_plain_{name}, {sp}")
     out.append("  private :: " + ", ".join(privs))
     out.append("contains")
