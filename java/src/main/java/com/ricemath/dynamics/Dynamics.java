@@ -2516,4 +2516,509 @@ public final class Dynamics {
             return outSeg.toArray(ValueLayout.JAVA_FLOAT);
         }
     }
+
+    /**
+     * Uncertain form of rayleighCoefficients  [a0, a1]: the same name, one {@link Measured} for each input, in the order of the plain method.
+     * The value has the same bits as the plain result.
+     *
+     * @param omegaI measured input omega_i
+     * @param omegaJ measured input omega_j
+     * @param zetaI measured input zeta_i
+     * @param zetaJ measured input zeta_j
+     * @return one result for each output, in the order of the plain method
+     * @throws DynamicsException when an input is rejected, or no output is available
+     */
+    public static Uncertain[] rayleighCoefficients(Measured omegaI, Measured omegaJ, Measured zetaI, Measured zetaJ) {
+        Uncertain[] res = Propagation.measured("rayleigh_coefficients", new String[] {"omega_i", "omega_j", "zeta_i", "zeta_j"}, 2, -1, omegaI, omegaJ, zetaI, zetaJ);
+        return res;
+    }
+
+    /**
+     * Lower-level form of rayleighCoefficients  [a0, a1]: arrays and an optional correlation matrix.
+     *
+     * @param value nominal values, in the order of the inputs
+     * @param stdDev standard deviations, one for each value
+     * @param corr row-major correlation matrix, or null for independent inputs
+     * @return one result for each output, in the order of the plain method
+     * @throws DynamicsException when an input or the matrix is rejected, or no output is available
+     */
+    public static Uncertain[] rayleighCoefficientsPropagate(double[] value, double[] stdDev, double[][] corr) {
+        return Propagation.run("rayleigh_coefficients", new String[] {"omega_i", "omega_j", "zeta_i", "zeta_j"}, 2, -1, value, stdDev, corr);
+    }
+
+    /**
+     * Uncertain form of rayleighRatio: the same name, one {@link Measured} for each input, in the order of the plain method.
+     * The value has the same bits as the plain result.
+     *
+     * @param a0 measured input a0
+     * @param a1 measured input a1
+     * @param omega measured input omega
+     * @return the result with its standard deviation, gradient and warnings
+     * @throws DynamicsException when an input is rejected, or no output is available
+     */
+    public static Uncertain rayleighRatio(Measured a0, Measured a1, Measured omega) {
+        Uncertain[] res = Propagation.measured("rayleigh_ratio", new String[] {"a0", "a1", "omega"}, 1, -1, a0, a1, omega);
+        return res[0];
+    }
+
+    /**
+     * Lower-level form of rayleighRatio: arrays and an optional correlation matrix.
+     *
+     * @param value nominal values, in the order of the inputs
+     * @param stdDev standard deviations, one for each value
+     * @param corr row-major correlation matrix, or null for independent inputs
+     * @return one result for each output, in the order of the plain method
+     * @throws DynamicsException when an input or the matrix is rejected, or no output is available
+     */
+    public static Uncertain[] rayleighRatioPropagate(double[] value, double[] stdDev, double[][] corr) {
+        return Propagation.run("rayleigh_ratio", new String[] {"a0", "a1", "omega"}, 1, -1, value, stdDev, corr);
+    }
+
+    /**
+     * Uncertain form of zetaFromDecay: the same name, one {@link Measured} for each input, in the order of the plain method.
+     * The value has the same bits as the plain result.
+     *
+     * @param uFirst measured input u_first
+     * @param uLast measured input u_last
+     * @param cycles number of cycles, an exact count
+     * @return the result with its standard deviation, gradient and warnings
+     * @throws DynamicsException when an input is rejected, or no output is available
+     */
+    public static Uncertain zetaFromDecay(Measured uFirst, Measured uLast, int cycles) {
+        Natives.count("cycles", cycles);
+        Uncertain[] res = Propagation.measured("zeta_from_decay", new String[] {"u_first", "u_last"}, 1, cycles, uFirst, uLast);
+        return res[0];
+    }
+
+    /**
+     * Lower-level form of zetaFromDecay: arrays and an optional correlation matrix.
+     *
+     * @param value nominal values, in the order of the inputs
+     * @param stdDev standard deviations, one for each value
+     * @param corr row-major correlation matrix, or null for independent inputs
+     * @param cycles number of cycles, an exact count
+     * @return one result for each output, in the order of the plain method
+     * @throws DynamicsException when an input or the matrix is rejected, or no output is available
+     */
+    public static Uncertain[] zetaFromDecayPropagate(double[] value, double[] stdDev, double[][] corr, int cycles) {
+        Natives.count("cycles", cycles);
+        return Propagation.run("zeta_from_decay", new String[] {"u_first", "u_last"}, 1, cycles, value, stdDev, corr);
+    }
+
+    /**
+     * Uncertain form of zetaFromHalfPower: the same name, one {@link Measured} for each input, in the order of the plain method.
+     * The value has the same bits as the plain result.
+     *
+     * @param f1 measured input f1
+     * @param f2 measured input f2
+     * @return the result with its standard deviation, gradient and warnings
+     * @throws DynamicsException when an input is rejected, or no output is available
+     */
+    public static Uncertain zetaFromHalfPower(Measured f1, Measured f2) {
+        Uncertain[] res = Propagation.measured("zeta_from_half_power", new String[] {"f1", "f2"}, 1, -1, f1, f2);
+        return res[0];
+    }
+
+    /**
+     * Lower-level form of zetaFromHalfPower: arrays and an optional correlation matrix.
+     *
+     * @param value nominal values, in the order of the inputs
+     * @param stdDev standard deviations, one for each value
+     * @param corr row-major correlation matrix, or null for independent inputs
+     * @return one result for each output, in the order of the plain method
+     * @throws DynamicsException when an input or the matrix is rejected, or no output is available
+     */
+    public static Uncertain[] zetaFromHalfPowerPropagate(double[] value, double[] stdDev, double[][] corr) {
+        return Propagation.run("zeta_from_half_power", new String[] {"f1", "f2"}, 1, -1, value, stdDev, corr);
+    }
+
+    /**
+     * Uncertain form of cqcCorrelation: the same name, one {@link Measured} for each input, in the order of the plain method.
+     * The value has the same bits as the plain result.
+     *
+     * @param beta measured input beta
+     * @param zeta measured input zeta
+     * @return the result with its standard deviation, gradient and warnings
+     * @throws DynamicsException when an input is rejected, or no output is available
+     */
+    public static Uncertain cqcCorrelation(Measured beta, Measured zeta) {
+        Uncertain[] res = Propagation.measured("cqc_correlation", new String[] {"beta", "zeta"}, 1, -1, beta, zeta);
+        return res[0];
+    }
+
+    /**
+     * Lower-level form of cqcCorrelation: arrays and an optional correlation matrix.
+     *
+     * @param value nominal values, in the order of the inputs
+     * @param stdDev standard deviations, one for each value
+     * @param corr row-major correlation matrix, or null for independent inputs
+     * @return one result for each output, in the order of the plain method
+     * @throws DynamicsException when an input or the matrix is rejected, or no output is available
+     */
+    public static Uncertain[] cqcCorrelationPropagate(double[] value, double[] stdDev, double[][] corr) {
+        return Propagation.run("cqc_correlation", new String[] {"beta", "zeta"}, 1, -1, value, stdDev, corr);
+    }
+
+    /**
+     * Uncertain form of harmonicResponse  [rd, phase, rv, ra, tr]: the same name, one {@link Measured} for each input, in the order of the plain method.
+     * The value has the same bits as the plain result.
+     *
+     * @param zeta measured input zeta
+     * @param r measured input r
+     * @return one result for each output, in the order of the plain method
+     * @throws DynamicsException when an input is rejected, or no output is available
+     */
+    public static Uncertain[] harmonicResponse(Measured zeta, Measured r) {
+        Uncertain[] res = Propagation.measured("harmonic_response", new String[] {"zeta", "r"}, 5, -1, zeta, r);
+        return res;
+    }
+
+    /**
+     * Lower-level form of harmonicResponse  [rd, phase, rv, ra, tr]: arrays and an optional correlation matrix.
+     *
+     * @param value nominal values, in the order of the inputs
+     * @param stdDev standard deviations, one for each value
+     * @param corr row-major correlation matrix, or null for independent inputs
+     * @return one result for each output, in the order of the plain method
+     * @throws DynamicsException when an input or the matrix is rejected, or no output is available
+     */
+    public static Uncertain[] harmonicResponsePropagate(double[] value, double[] stdDev, double[][] corr) {
+        return Propagation.run("harmonic_response", new String[] {"zeta", "r"}, 5, -1, value, stdDev, corr);
+    }
+
+    /**
+     * Uncertain form of resonancePeak  [ratio, amplification]: the same name, one {@link Measured} for each input, in the order of the plain method.
+     * The value has the same bits as the plain result.
+     *
+     * @param zeta measured input zeta
+     * @return one result for each output, in the order of the plain method
+     * @throws DynamicsException when an input is rejected, or no output is available
+     */
+    public static Uncertain[] resonancePeak(Measured zeta) {
+        Uncertain[] res = Propagation.measured("resonance_peak", new String[] {"zeta"}, 2, -1, zeta);
+        return res;
+    }
+
+    /**
+     * Lower-level form of resonancePeak  [ratio, amplification]: arrays and an optional correlation matrix.
+     *
+     * @param value nominal values, in the order of the inputs
+     * @param stdDev standard deviations, one for each value
+     * @param corr row-major correlation matrix, or null for independent inputs
+     * @return one result for each output, in the order of the plain method
+     * @throws DynamicsException when an input or the matrix is rejected, or no output is available
+     */
+    public static Uncertain[] resonancePeakPropagate(double[] value, double[] stdDev, double[][] corr) {
+        return Propagation.run("resonance_peak", new String[] {"zeta"}, 2, -1, value, stdDev, corr);
+    }
+
+    /**
+     * Uncertain form of freeResponse  [u, v, a]: the same name, one {@link Measured} for each input, in the order of the plain method.
+     * The value has the same bits as the plain result.
+     *
+     * @param sys the system, with a measured omega and zeta
+     * @param u0 measured input u0
+     * @param v0 measured input v0
+     * @param t measured input t
+     * @return one result for each output, in the order of the plain method
+     * @throws DynamicsException when an input is rejected, or no output is available
+     */
+    public static Uncertain[] freeResponse(MeasuredSdof sys, Measured u0, Measured v0, Measured t) {
+        Objects.requireNonNull(sys, "sys");
+        Uncertain[] res = Propagation.measured("free_response", new String[] {"omega", "zeta", "u0", "v0", "t"}, 3, -1, sys.omega(), sys.zeta(), u0, v0, t);
+        return res;
+    }
+
+    /**
+     * Lower-level form of freeResponse  [u, v, a]: arrays and an optional correlation matrix.
+     *
+     * @param value nominal values, in the order of the inputs (omega and zeta of the system first)
+     * @param stdDev standard deviations, one for each value
+     * @param corr row-major correlation matrix, or null for independent inputs
+     * @return one result for each output, in the order of the plain method
+     * @throws DynamicsException when an input or the matrix is rejected, or no output is available
+     */
+    public static Uncertain[] freeResponsePropagate(double[] value, double[] stdDev, double[][] corr) {
+        return Propagation.run("free_response", new String[] {"omega", "zeta", "u0", "v0", "t"}, 3, -1, value, stdDev, corr);
+    }
+
+    /**
+     * Uncertain form of stepResponse  [u, v]: the same name, one {@link Measured} for each input, in the order of the plain method.
+     * The value has the same bits as the plain result.
+     *
+     * @param sys the system, with a measured omega and zeta
+     * @param t measured input t
+     * @return one result for each output, in the order of the plain method
+     * @throws DynamicsException when an input is rejected, or no output is available
+     */
+    public static Uncertain[] stepResponse(MeasuredSdof sys, Measured t) {
+        Objects.requireNonNull(sys, "sys");
+        Uncertain[] res = Propagation.measured("step_response", new String[] {"omega", "zeta", "t"}, 2, -1, sys.omega(), sys.zeta(), t);
+        return res;
+    }
+
+    /**
+     * Lower-level form of stepResponse  [u, v]: arrays and an optional correlation matrix.
+     *
+     * @param value nominal values, in the order of the inputs (omega and zeta of the system first)
+     * @param stdDev standard deviations, one for each value
+     * @param corr row-major correlation matrix, or null for independent inputs
+     * @return one result for each output, in the order of the plain method
+     * @throws DynamicsException when an input or the matrix is rejected, or no output is available
+     */
+    public static Uncertain[] stepResponsePropagate(double[] value, double[] stdDev, double[][] corr) {
+        return Propagation.run("step_response", new String[] {"omega", "zeta", "t"}, 2, -1, value, stdDev, corr);
+    }
+
+    /**
+     * Uncertain form of rectangularPulseResponse  [u, v]: the same name, one {@link Measured} for each input, in the order of the plain method.
+     * The value has the same bits as the plain result.
+     *
+     * @param sys the system, with a measured omega and zeta
+     * @param td measured input td
+     * @param t measured input t
+     * @return one result for each output, in the order of the plain method
+     * @throws DynamicsException when an input is rejected, or no output is available
+     */
+    public static Uncertain[] rectangularPulseResponse(MeasuredSdof sys, Measured td, Measured t) {
+        Objects.requireNonNull(sys, "sys");
+        Uncertain[] res = Propagation.measured("rectangular_pulse_response", new String[] {"omega", "zeta", "td", "t"}, 2, -1, sys.omega(), sys.zeta(), td, t);
+        return res;
+    }
+
+    /**
+     * Lower-level form of rectangularPulseResponse  [u, v]: arrays and an optional correlation matrix.
+     *
+     * @param value nominal values, in the order of the inputs (omega and zeta of the system first)
+     * @param stdDev standard deviations, one for each value
+     * @param corr row-major correlation matrix, or null for independent inputs
+     * @return one result for each output, in the order of the plain method
+     * @throws DynamicsException when an input or the matrix is rejected, or no output is available
+     */
+    public static Uncertain[] rectangularPulseResponsePropagate(double[] value, double[] stdDev, double[][] corr) {
+        return Propagation.run("rectangular_pulse_response", new String[] {"omega", "zeta", "td", "t"}, 2, -1, value, stdDev, corr);
+    }
+
+    /**
+     * Uncertain form of rampStepResponse  [u, v]: the same name, one {@link Measured} for each input, in the order of the plain method.
+     * The value has the same bits as the plain result.
+     *
+     * @param sys the system, with a measured omega and zeta
+     * @param tr measured input tr
+     * @param t measured input t
+     * @return one result for each output, in the order of the plain method
+     * @throws DynamicsException when an input is rejected, or no output is available
+     */
+    public static Uncertain[] rampStepResponse(MeasuredSdof sys, Measured tr, Measured t) {
+        Objects.requireNonNull(sys, "sys");
+        Uncertain[] res = Propagation.measured("ramp_step_response", new String[] {"omega", "zeta", "tr", "t"}, 2, -1, sys.omega(), sys.zeta(), tr, t);
+        return res;
+    }
+
+    /**
+     * Lower-level form of rampStepResponse  [u, v]: arrays and an optional correlation matrix.
+     *
+     * @param value nominal values, in the order of the inputs (omega and zeta of the system first)
+     * @param stdDev standard deviations, one for each value
+     * @param corr row-major correlation matrix, or null for independent inputs
+     * @return one result for each output, in the order of the plain method
+     * @throws DynamicsException when an input or the matrix is rejected, or no output is available
+     */
+    public static Uncertain[] rampStepResponsePropagate(double[] value, double[] stdDev, double[][] corr) {
+        return Propagation.run("ramp_step_response", new String[] {"omega", "zeta", "tr", "t"}, 2, -1, value, stdDev, corr);
+    }
+
+    /**
+     * Uncertain form of halfSinePulseResponse  [u, v]: the same name, one {@link Measured} for each input, in the order of the plain method.
+     * The value has the same bits as the plain result.
+     *
+     * @param sys the system, with a measured omega and zeta
+     * @param td measured input td
+     * @param t measured input t
+     * @return one result for each output, in the order of the plain method
+     * @throws DynamicsException when an input is rejected, or no output is available
+     */
+    public static Uncertain[] halfSinePulseResponse(MeasuredSdof sys, Measured td, Measured t) {
+        Objects.requireNonNull(sys, "sys");
+        Uncertain[] res = Propagation.measured("half_sine_pulse_response", new String[] {"omega", "zeta", "td", "t"}, 2, -1, sys.omega(), sys.zeta(), td, t);
+        return res;
+    }
+
+    /**
+     * Lower-level form of halfSinePulseResponse  [u, v]: arrays and an optional correlation matrix.
+     *
+     * @param value nominal values, in the order of the inputs (omega and zeta of the system first)
+     * @param stdDev standard deviations, one for each value
+     * @param corr row-major correlation matrix, or null for independent inputs
+     * @return one result for each output, in the order of the plain method
+     * @throws DynamicsException when an input or the matrix is rejected, or no output is available
+     */
+    public static Uncertain[] halfSinePulseResponsePropagate(double[] value, double[] stdDev, double[][] corr) {
+        return Propagation.run("half_sine_pulse_response", new String[] {"omega", "zeta", "td", "t"}, 2, -1, value, stdDev, corr);
+    }
+
+    /**
+     * Uncertain form of triangularPulseResponse  [u, v]: the same name, one {@link Measured} for each input, in the order of the plain method.
+     * The value has the same bits as the plain result.
+     *
+     * @param sys the system, with a measured omega and zeta
+     * @param td measured input td
+     * @param t measured input t
+     * @return one result for each output, in the order of the plain method
+     * @throws DynamicsException when an input is rejected, or no output is available
+     */
+    public static Uncertain[] triangularPulseResponse(MeasuredSdof sys, Measured td, Measured t) {
+        Objects.requireNonNull(sys, "sys");
+        Uncertain[] res = Propagation.measured("triangular_pulse_response", new String[] {"omega", "zeta", "td", "t"}, 2, -1, sys.omega(), sys.zeta(), td, t);
+        return res;
+    }
+
+    /**
+     * Lower-level form of triangularPulseResponse  [u, v]: arrays and an optional correlation matrix.
+     *
+     * @param value nominal values, in the order of the inputs (omega and zeta of the system first)
+     * @param stdDev standard deviations, one for each value
+     * @param corr row-major correlation matrix, or null for independent inputs
+     * @return one result for each output, in the order of the plain method
+     * @throws DynamicsException when an input or the matrix is rejected, or no output is available
+     */
+    public static Uncertain[] triangularPulseResponsePropagate(double[] value, double[] stdDev, double[][] corr) {
+        return Propagation.run("triangular_pulse_response", new String[] {"omega", "zeta", "td", "t"}, 2, -1, value, stdDev, corr);
+    }
+
+    /**
+     * Uncertain form of sdofNew  [omega, zeta]: the same name, one {@link Measured} for each input, in the order of the plain method.
+     * The value has the same bits as the plain result.
+     *
+     * @param omega measured input omega
+     * @param zeta measured input zeta
+     * @return one result for each output, in the order of the plain method
+     * @throws DynamicsException when an input is rejected, or no output is available
+     */
+    public static Uncertain[] sdofNew(Measured omega, Measured zeta) {
+        Uncertain[] res = Propagation.measured("sdof_new", new String[] {"omega", "zeta"}, 2, -1, omega, zeta);
+        return res;
+    }
+
+    /**
+     * Lower-level form of sdofNew  [omega, zeta]: arrays and an optional correlation matrix.
+     *
+     * @param value nominal values, in the order of the inputs
+     * @param stdDev standard deviations, one for each value
+     * @param corr row-major correlation matrix, or null for independent inputs
+     * @return one result for each output, in the order of the plain method
+     * @throws DynamicsException when an input or the matrix is rejected, or no output is available
+     */
+    public static Uncertain[] sdofNewPropagate(double[] value, double[] stdDev, double[][] corr) {
+        return Propagation.run("sdof_new", new String[] {"omega", "zeta"}, 2, -1, value, stdDev, corr);
+    }
+
+    /**
+     * Uncertain form of sdofFromPeriod  [omega, zeta]: the same name, one {@link Measured} for each input, in the order of the plain method.
+     * The value has the same bits as the plain result.
+     *
+     * @param period measured input period
+     * @param zeta measured input zeta
+     * @return one result for each output, in the order of the plain method
+     * @throws DynamicsException when an input is rejected, or no output is available
+     */
+    public static Uncertain[] sdofFromPeriod(Measured period, Measured zeta) {
+        Uncertain[] res = Propagation.measured("sdof_from_period", new String[] {"period", "zeta"}, 2, -1, period, zeta);
+        return res;
+    }
+
+    /**
+     * Lower-level form of sdofFromPeriod  [omega, zeta]: arrays and an optional correlation matrix.
+     *
+     * @param value nominal values, in the order of the inputs
+     * @param stdDev standard deviations, one for each value
+     * @param corr row-major correlation matrix, or null for independent inputs
+     * @return one result for each output, in the order of the plain method
+     * @throws DynamicsException when an input or the matrix is rejected, or no output is available
+     */
+    public static Uncertain[] sdofFromPeriodPropagate(double[] value, double[] stdDev, double[][] corr) {
+        return Propagation.run("sdof_from_period", new String[] {"period", "zeta"}, 2, -1, value, stdDev, corr);
+    }
+
+    /**
+     * Uncertain form of sdofFromMassStiffness  [omega, zeta]: the same name, one {@link Measured} for each input, in the order of the plain method.
+     * The value has the same bits as the plain result.
+     *
+     * @param m measured input m
+     * @param k measured input k
+     * @param c measured input c
+     * @return one result for each output, in the order of the plain method
+     * @throws DynamicsException when an input is rejected, or no output is available
+     */
+    public static Uncertain[] sdofFromMassStiffness(Measured m, Measured k, Measured c) {
+        Uncertain[] res = Propagation.measured("sdof_from_mass_stiffness", new String[] {"m", "k", "c"}, 2, -1, m, k, c);
+        return res;
+    }
+
+    /**
+     * Lower-level form of sdofFromMassStiffness  [omega, zeta]: arrays and an optional correlation matrix.
+     *
+     * @param value nominal values, in the order of the inputs
+     * @param stdDev standard deviations, one for each value
+     * @param corr row-major correlation matrix, or null for independent inputs
+     * @return one result for each output, in the order of the plain method
+     * @throws DynamicsException when an input or the matrix is rejected, or no output is available
+     */
+    public static Uncertain[] sdofFromMassStiffnessPropagate(double[] value, double[] stdDev, double[][] corr) {
+        return Propagation.run("sdof_from_mass_stiffness", new String[] {"m", "k", "c"}, 2, -1, value, stdDev, corr);
+    }
+
+    /**
+     * Uncertain form of sdofPeriod: the same name, one {@link Measured} for each input, in the order of the plain method.
+     * The value has the same bits as the plain result.
+     *
+     * @param sys the system, with a measured omega and zeta
+     * @return the result with its standard deviation, gradient and warnings
+     * @throws DynamicsException when an input is rejected, or no output is available
+     */
+    public static Uncertain sdofPeriod(MeasuredSdof sys) {
+        Objects.requireNonNull(sys, "sys");
+        Uncertain[] res = Propagation.measured("sdof_period", new String[] {"omega", "zeta"}, 1, -1, sys.omega(), sys.zeta());
+        return res[0];
+    }
+
+    /**
+     * Lower-level form of sdofPeriod: arrays and an optional correlation matrix.
+     *
+     * @param value nominal values, in the order of the inputs (omega and zeta of the system first)
+     * @param stdDev standard deviations, one for each value
+     * @param corr row-major correlation matrix, or null for independent inputs
+     * @return one result for each output, in the order of the plain method
+     * @throws DynamicsException when an input or the matrix is rejected, or no output is available
+     */
+    public static Uncertain[] sdofPeriodPropagate(double[] value, double[] stdDev, double[][] corr) {
+        return Propagation.run("sdof_period", new String[] {"omega", "zeta"}, 1, -1, value, stdDev, corr);
+    }
+
+    /**
+     * Uncertain form of sdofDampedOmega: the same name, one {@link Measured} for each input, in the order of the plain method.
+     * The value has the same bits as the plain result.
+     *
+     * @param sys the system, with a measured omega and zeta
+     * @return the result with its standard deviation, gradient and warnings
+     * @throws DynamicsException when an input is rejected, or no output is available
+     */
+    public static Uncertain sdofDampedOmega(MeasuredSdof sys) {
+        Objects.requireNonNull(sys, "sys");
+        Uncertain[] res = Propagation.measured("sdof_damped_omega", new String[] {"omega", "zeta"}, 1, -1, sys.omega(), sys.zeta());
+        return res[0];
+    }
+
+    /**
+     * Lower-level form of sdofDampedOmega: arrays and an optional correlation matrix.
+     *
+     * @param value nominal values, in the order of the inputs (omega and zeta of the system first)
+     * @param stdDev standard deviations, one for each value
+     * @param corr row-major correlation matrix, or null for independent inputs
+     * @return one result for each output, in the order of the plain method
+     * @throws DynamicsException when an input or the matrix is rejected, or no output is available
+     */
+    public static Uncertain[] sdofDampedOmegaPropagate(double[] value, double[] stdDev, double[][] corr) {
+        return Propagation.run("sdof_damped_omega", new String[] {"omega", "zeta"}, 1, -1, value, stdDev, corr);
+    }
 }

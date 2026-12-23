@@ -9,6 +9,8 @@
 
 - Go: functions with the suffix `U` and `Propagate` take and return numbers with an uncertainty (`Measured`, `Uncertain`). They are a native port of `src/uncertain.rs`. The plain Go functions do not change. See `docs/go.md`.
 
+- Java: methods with the same names take `Measured` inputs and give `Uncertain` results, and `...Propagate` methods take arrays and a correlation matrix. They call the `_propagate` C functions. The plain Java methods do not change. See `java/README.md`.
+
 ## Rust and Python 0.1.2 (2026-12-14)
 
 - New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
