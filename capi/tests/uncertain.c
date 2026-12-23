@@ -207,9 +207,9 @@ static void replay(const char *path)
     CHECK(fp != NULL);
     if (!fp) { return; }
     while (fgets(line, sizeof line, fp)) {
-        double x[8];
-        double s[8];
-        double g[8];
+        double x[8] = {0};
+        double s[8] = {0};
+        double g[8] = {0};
         Result r;
         int n;
         int i;
