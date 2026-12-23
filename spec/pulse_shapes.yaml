@@ -2,10 +2,14 @@ name: pulse_shapes
 module: pulse
 status: implemented
 row: HALF-SINE-TRIANGULAR-PULSES
-items: [half_sine_pulse_response, triangular_pulse_response]
+items: [half_sine_pulse_response, triangular_pulse_response, half_sine_pulse_response_u, half_sine_pulse_response_propagate, triangular_pulse_response_u, triangular_pulse_response_propagate]
 signatures: |
   pub fn half_sine_pulse_response<T: Float>(sys: &Sdof<T>, td: T, t: T) -> Result<[T; 2], Error<T>>
   pub fn triangular_pulse_response<T: Float>(sys: &Sdof<T>, td: T, t: T) -> Result<[T; 2], Error<T>>
+  pub fn half_sine_pulse_response_u<T: Float>(omega: Measured<T>, zeta: Measured<T>, td: Measured<T>, t: Measured<T>) -> Result<PulseResponseU<T>, UncertainError<T>>
+  pub fn half_sine_pulse_response_propagate<T: Float>(values: [T; 4], std_dev: [T; 4], corr: Option<&[[T; 4]; 4]>) -> Result<PropagatedMany<T, 4, 2>, UncertainError<T>>
+  pub fn triangular_pulse_response_u<T: Float>(omega: Measured<T>, zeta: Measured<T>, td: Measured<T>, t: Measured<T>) -> Result<PulseResponseU<T>, UncertainError<T>>
+  pub fn triangular_pulse_response_propagate<T: Float>(values: [T; 4], std_dev: [T; 4], corr: Option<&[[T; 4]; 4]>) -> Result<PropagatedMany<T, 4, 2>, UncertainError<T>>
 summary: "the response from rest to a half-sine pulse and a symmetric triangular pulse (per unit static deflection)"
 fixture: ../data/pulse_shapes.tsv half_sine_pulse_response
 formula: "half-sine, w=pi/td, r=w/omega: zeta>0 rd sin(w t - phase) + free(rd sin(phase), -rd w cos(phase), t); zeta=0 closed form without cancellation near r=1; triangle: ramp to td/2, then load 1 + b s with b=-2/td plus free vibration of the mismatch; after td free vibration from the state at td"

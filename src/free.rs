@@ -18,9 +18,13 @@
 //! `exp(-(sigma - b) t)` and `exp(-(sigma + b) t)` with `sigma - b = omega^2 / (sigma + b)`
 //! (no cancellation for a large `zeta`, no overflow of `cosh`).
 
+use crate::dual::{D, Seam, free_d, inputs, run};
 use crate::error::{Error, check_finite, check_nonnegative, invalid};
 use crate::float::Float;
 use crate::system::Sdof;
+use crate::uncertain::{
+    Field, Measured, PropagatedMany, UncertainError, first, low, prepare, split, to64,
+};
 
 /// The Horner divisors of `C = sum y^k / (2k)!` (`(2k + 1) (2k + 2)`, k = 0 to 6).
 const C_SERIES: [f64; 7] = [2.0, 12.0, 30.0, 56.0, 90.0, 132.0, 182.0];
@@ -134,6 +138,132 @@ pub fn free_response<T: Float>(sys: &Sdof<T>, u0: T, v0: T, t: T) -> Result<[T; 
     } else {
         Err(invalid("t", "the response is not finite in the type"))
     }
+}
+
+/// The result of [`free_response_u`]: each field is available or has a reason.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct FreeResponseU<T> {
+    /// The displacement.
+    pub u: Field<T>,
+    /// The velocity.
+    pub v: Field<T>,
+    /// The acceleration.
+    pub a: Field<T>,
+}
+
+/// The free vibration `[u, v, a]` with the standard deviation and the gradient of each output.
+///
+/// The inputs are `omega`, `zeta`, `u0`, `v0`, `t` in this order. The formula changes where
+/// `|b2| t^2 = 1/16` (series and closed form): a corner with a step far below the limit, so
+/// the result near it has the `near_limit` warning and the standard deviation `u + s`.
+///
+/// # Usage
+///
+/// Use it with the array form of the call, an optional correlation matrix and the gradient.
+/// The gradient holds the derivative of each output with respect to each input, also of an
+/// exact input (standard deviation 0).
+///
+/// # Errors
+///
+/// The plain error as `Plain`; `BadStdDev` for a bad standard deviation; `BadCorrelation` for
+/// a matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dynamics::free::free_response_propagate;
+/// let p = free_response_propagate([6.0_f64, 0.05, 1.0, 0.0, 0.5], [0.0; 5], None).unwrap();
+/// assert_eq!(p.outputs[0].unwrap().std_dev, 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// Lower-level form of [`free_response_u`].
+///
+/// # See also
+///
+/// - [`free_response`]: the plain call.
+/// - [`free_response_u`]: one measured number for each input.
+///
+/// # Units and range
+/// Units: as the plain call. Range: as the plain call; `near_limit` when `omega - 2 std_dev`
+/// reaches 0 or `zeta - 2 std_dev` or `t - 2 std_dev` is below 0.
+pub fn free_response_propagate<T: Float>(
+    values: [T; 5],
+    std_dev: [T; 5],
+    corr: Option<&[[T; 5]; 5]>,
+) -> Result<PropagatedMany<T, 5, 3>, UncertainError<T>> {
+    let [vw, vz, vu0, vv0, vt] = values;
+    let plain = free_response(&Sdof::new(vw, vz)?, vu0, vv0, vt)?;
+    let (u, rm) = prepare(&std_dev, &["omega", "zeta", "u0", "v0", "t"], corr)?;
+    let x = inputs(to64(&values));
+    let [w, z, ..] = x;
+    let [sw, sz, _, _, st] = u;
+    let [xw, xz, _, _, xt] = to64(&values);
+    let b2 = (w * w * ((D::c(1.0) - z) * (D::c(1.0) + z))).abs();
+    let seam = Seam {
+        q: b2 * x[4] * x[4] - D::c(0.0625),
+        thr: if b2.v > 0.0 {
+            0.25 / Float::sqrt(b2.v)
+        } else {
+            f64::INFINITY
+        },
+        name: "t",
+    };
+    let warn = first([
+        low("omega", xw, sw, 0.0, true),
+        low("zeta", xz, sz, 0.0, false),
+        low("t", xt, st, 0.0, false),
+    ]);
+    let seams = [if b2.v > 0.0 { Some(seam) } else { None }, None];
+    run(x, plain, (&u, &rm), 4, seams, warn, |x, sd| {
+        let [w, z, u0, v0, t] = *x;
+        free_d(w, z, u0, v0, t, sd.a)
+    })
+}
+
+/// [`free_response`] for measured numbers: `omega`, `zeta`, `u0`, `v0` and `t`.
+///
+/// # Usage
+///
+/// Use it when an input has an uncertainty. For no uncertainty use [`free_response`]. A
+/// result with a corner has the `near_limit` warning.
+///
+/// # Errors
+///
+/// As [`free_response_propagate`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dynamics::free::free_response_u;
+/// use ricemath_dynamics::uncertain::Measured;
+/// let m = |v, s| Measured::new(v, s).unwrap();
+/// let r = free_response_u(m(6.0_f64, 0.1), m(0.05, 0.005), m(1.0, 0.0), m(0.0, 0.0), m(0.5, 0.01))
+///     .unwrap();
+/// assert!(r.u.unwrap().std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// Same inputs as [`free_response`], each with a standard deviation.
+///
+/// # See also
+///
+/// - [`free_response_propagate`]: the array form.
+///
+/// # Units and range
+/// Units: as the plain call. Range: as the plain call.
+pub fn free_response_u<T: Float>(
+    omega: Measured<T>,
+    zeta: Measured<T>,
+    u0: Measured<T>,
+    v0: Measured<T>,
+    t: Measured<T>,
+) -> Result<FreeResponseU<T>, UncertainError<T>> {
+    let (v, s) = split([omega, zeta, u0, v0, t]);
+    let [u, v, a] = free_response_propagate(v, s, None)?.outputs;
+    Ok(FreeResponseU { u, v, a })
 }
 
 #[cfg(test)]

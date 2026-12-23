@@ -3,10 +3,16 @@ name: harmonic
 module: harmonic
 status: implemented
 row: HARMONIC-RESPONSE
-items: [harmonic_response, resonance_peak]
+items: [harmonic_response, resonance_peak, HarmonicResponseU, ResonancePeakU, harmonic_response_u, harmonic_response_propagate, resonance_peak_u, resonance_peak_propagate]
 signatures: |
   pub fn harmonic_response<T: Float>(zeta: T, r: T) -> Result<[T; 5], Error<T>>
   pub fn resonance_peak<T: Float>(zeta: T) -> Result<[T; 2], Error<T>>
+  pub struct HarmonicResponseU<T> (rd, phase, rv, ra, tr: Field<T>)
+  pub struct ResonancePeakU<T> (ratio, amplification: Field<T>)
+  pub fn harmonic_response_u<T: Float>(zeta: Measured<T>, r: Measured<T>) -> Result<HarmonicResponseU<T>, UncertainError<T>>
+  pub fn harmonic_response_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], corr: Option<&[[T; 2]; 2]>) -> Result<PropagatedMany<T, 2, 5>, UncertainError<T>>
+  pub fn resonance_peak_u<T: Float>(zeta: Measured<T>) -> Result<ResonancePeakU<T>, UncertainError<T>>
+  pub fn resonance_peak_propagate<T: Float>(values: [T; 1], std_dev: [T; 1], corr: Option<&[[T; 1]; 1]>) -> Result<PropagatedMany<T, 1, 2>, UncertainError<T>>
 summary: "the steady-state amplification factors, phase, transmissibility and resonance peak"
 fixture: cases.tsv harmonic_response
 formula: "rd = 1 / hypot((1 - r)(1 + r), 2 zeta r); phase = atan2(2 zeta r, (1 - r)(1 + r)); rv = r rd; ra = r^2 rd; tr = rd hypot(1, 2 zeta r); peak: r = sqrt(1 - 2 zeta^2), rd = 1 / (2 zeta sqrt(1 - zeta^2)) for 2 zeta^2 < 1, else (0, 1)"

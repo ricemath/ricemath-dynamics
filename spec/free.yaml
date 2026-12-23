@@ -3,9 +3,12 @@ name: free
 module: free
 status: implemented
 row: seed
-items: [free_response]
+items: [free_response, FreeResponseU, free_response_u, free_response_propagate]
 signatures: |
   pub fn free_response<T: Float>(sys: &Sdof<T>, u0: T, v0: T, t: T) -> Result<[T; 3], Error<T>>
+  pub struct FreeResponseU<T> (u, v, a: Field<T>)
+  pub fn free_response_u<T: Float>(omega: Measured<T>, zeta: Measured<T>, u0: Measured<T>, v0: Measured<T>, t: Measured<T>) -> Result<FreeResponseU<T>, UncertainError<T>>
+  pub fn free_response_propagate<T: Float>(values: [T; 5], std_dev: [T; 5], corr: Option<&[[T; 5]; 5]>) -> Result<PropagatedMany<T, 5, 3>, UncertainError<T>>
 summary: "the free vibration of a damped SDOF system from an initial state (closed form, every zeta)"
 fixture: cases.tsv free_response
 formula: "u = E C u0 + E S (v0 + sigma u0); v = E C v0 - E S (sigma v0 + omega^2 u0); a = -(2 sigma v) - omega^2 u; E = exp(-sigma t), C = cos(b t), S = sin(b t) / b, b^2 = omega^2 (1 - zeta^2) (hyperbolic forms for zeta > 1, series near zeta = 1)"

@@ -3,11 +3,18 @@ name: pulse
 module: pulse
 status: implemented
 row: PULSE-RESPONSES
-items: [step_response, rectangular_pulse_response, ramp_step_response]
+items: [step_response, rectangular_pulse_response, ramp_step_response, PulseResponseU, step_response_u, step_response_propagate, rectangular_pulse_response_u, rectangular_pulse_response_propagate, ramp_step_response_u, ramp_step_response_propagate]
 signatures: |
   pub fn step_response<T: Float>(sys: &Sdof<T>, t: T) -> Result<[T; 2], Error<T>>
   pub fn rectangular_pulse_response<T: Float>(sys: &Sdof<T>, td: T, t: T) -> Result<[T; 2], Error<T>>
   pub fn ramp_step_response<T: Float>(sys: &Sdof<T>, tr: T, t: T) -> Result<[T; 2], Error<T>>
+  pub struct PulseResponseU<T> (u, v: Field<T>)
+  pub fn step_response_u<T: Float>(omega: Measured<T>, zeta: Measured<T>, t: Measured<T>) -> Result<PulseResponseU<T>, UncertainError<T>>
+  pub fn step_response_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], corr: Option<&[[T; 3]; 3]>) -> Result<PropagatedMany<T, 3, 2>, UncertainError<T>>
+  pub fn rectangular_pulse_response_u<T: Float>(omega: Measured<T>, zeta: Measured<T>, td: Measured<T>, t: Measured<T>) -> Result<PulseResponseU<T>, UncertainError<T>>
+  pub fn rectangular_pulse_response_propagate<T: Float>(values: [T; 4], std_dev: [T; 4], corr: Option<&[[T; 4]; 4]>) -> Result<PropagatedMany<T, 4, 2>, UncertainError<T>>
+  pub fn ramp_step_response_u<T: Float>(omega: Measured<T>, zeta: Measured<T>, tr: Measured<T>, t: Measured<T>) -> Result<PulseResponseU<T>, UncertainError<T>>
+  pub fn ramp_step_response_propagate<T: Float>(values: [T; 4], std_dev: [T; 4], corr: Option<&[[T; 4]; 4]>) -> Result<PropagatedMany<T, 4, 2>, UncertainError<T>>
 summary: "the response from rest to a unit step, a rectangular pulse and a ramp to a constant (per unit static deflection)"
 fixture: cases.tsv step_response
 formula: "step: 1 + free(-1, 0, t); pulse after td: free vibration from the state at td; ramp: (t - 2 zeta / omega) / tr + free(2 zeta / (omega tr), -1 / tr, t), after tr: 1 + free(u(tr) - 1, v(tr), t - tr)"
