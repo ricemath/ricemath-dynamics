@@ -84,25 +84,35 @@ pub(crate) fn guard_u<T: Float>(
             name,
             "the pointer is null",
         )),
-        Ok(Err(UFail::Unc(e))) => Err(match e {
-            UncertainError::BadStdDev { input } => fault(
-                at(RM_DYNAMICS_BAD_STD_DEV, input, params),
-                input,
-                "std_dev must be finite and not negative",
-            ),
-            UncertainError::BadCorrelation { reason } => {
-                fault(RM_DYNAMICS_BAD_CORRELATION, "corr", reason)
-            }
-            UncertainError::Unavailable(u) => fault(RM_DYNAMICS_UNAVAILABLE, "", u.reason),
-            UncertainError::Plain(p) => fault_of(&p, params),
-            _ => fault(RM_DYNAMICS_UNKNOWN_ERROR, "", ""),
-        }),
+        Ok(Err(UFail::Unc(e))) => Err(fault_of_uncertain(&e, params)),
         Err(_) => Err(fault(
             RM_DYNAMICS_PANIC,
             "",
             "the library had an internal error",
         )),
     }
+}
+/// Maps an uncertain-call error to a compact fault; `params` names the inputs in order.
+#[must_use]
+pub fn fault_of_uncertain<T: Float>(e: &UncertainError<T>, params: &[&str]) -> Fault {
+    match e {
+        UncertainError::BadStdDev { input } => fault(
+            at(RM_DYNAMICS_BAD_STD_DEV, input, params),
+            input,
+            "std_dev must be finite and not negative",
+        ),
+        UncertainError::BadCorrelation { reason } => {
+            fault(RM_DYNAMICS_BAD_CORRELATION, "corr", reason)
+        }
+        UncertainError::Unavailable(u) => fault(RM_DYNAMICS_UNAVAILABLE, "", u.reason),
+        UncertainError::Plain(p) => fault_of(p, params),
+        _ => fault(RM_DYNAMICS_UNKNOWN_ERROR, "", ""),
+    }
+}
+/// Note of a near_limit warning that names `input`; `params` names the inputs in order.
+#[must_use]
+pub fn near_limit_note(input: &str, params: &[&str]) -> i32 {
+    at(RM_NOTE_NEAR_LIMIT, input, params)
 }
 pub(crate) fn not_null<T, P>(p: *const P, name: &'static str) -> Result<(), UFail<T>> {
     if p.is_null() {
