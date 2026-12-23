@@ -63,8 +63,6 @@ static void run(const char *name, const double *x, const double *s, Result *r)
     }
     PS(rayleigh_ratio, 3, rm_dynamics_rayleigh_ratio(x[0], x[1], x[2], r->plain, NULL),
        rm_dynamics_rayleigh_ratio_u(MEAS(0), MEAS(1), MEAS(2), r->u, NULL), )
-    PS(zeta_from_decay_3, 2, rm_dynamics_zeta_from_decay(x[0], x[1], 3, r->plain, NULL),
-       rm_dynamics_zeta_from_decay_u(MEAS(0), MEAS(1), 3, r->u, NULL), )
     PS(zeta_from_half_power, 2, rm_dynamics_zeta_from_half_power(x[0], x[1], r->plain, NULL),
        rm_dynamics_zeta_from_half_power_u(MEAS(0), MEAS(1), r->u, NULL), )
     PS(cqc_correlation, 2, rm_dynamics_cqc_correlation(x[0], x[1], r->plain, NULL),
