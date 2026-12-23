@@ -220,6 +220,47 @@ static void propagate_forms(void)
     CHECK(st == RM_DYNAMICS_BAD_CORRELATION && ov == 7 && os == 7 && on == 7);
 }
 
+static void sdof_forms(void)
+{
+    rm_dynamics_sdof plain_sys;
+    rm_dynamics_sdof_u_out so;
+    rm_measured_out one, sentinel = {7, 7, 7};
+    const rm_dynamics_sdof_u sys = {{2, 0.01}, {0.05, 0}};
+    const rm_dynamics_sdof_u bad = {{2, -1}, {0.05, 0}};
+    const rm_dynamics_sdof_u seam = {{2, 0}, {0.99, 0.01}};
+    const rm_dynamics_sdof_u on_seam = {{2, 0}, {1.0, 0.01}};
+    rm_dynamics_sdof plain_in;
+    double p;
+    int32_t st;
+    plain_in.omega = 2;
+    plain_in.zeta = 0.05;
+    CHECK(rm_dynamics_sdof_new(20, 0.05, &plain_sys, NULL) == 0);
+    CHECK(rm_dynamics_sdof_new_u((rm_measured){20, 0.1}, (rm_measured){0.05, 0.01}, &so, NULL) == 0);
+    CHECK(same_bits(so.omega.value, plain_sys.omega) && same_bits(so.zeta.value, plain_sys.zeta));
+    CHECK(close_to(so.omega.std_dev, 0.1) && close_to(so.zeta.std_dev, 0.01));
+    CHECK(rm_dynamics_sdof_from_mass_stiffness_u((rm_measured){1, 0.01}, (rm_measured){4, 0}, (rm_measured){0.2, 0}, &so, NULL) == 0);
+    CHECK(close_to(so.omega.std_dev, 0.01) && so.omega.note == 0);
+    CHECK(rm_dynamics_sdof_from_period_u((rm_measured){1, 0.01}, (rm_measured){0.05, 0}, &so, NULL) == 0);
+    CHECK(close_to(so.omega.std_dev, 6.283185307179586 * 0.01) && close_to(so.zeta.std_dev, 0));
+    /* the value has the bits of the plain call */
+    CHECK(rm_dynamics_sdof_period(&plain_in, &p, NULL) == 0);
+    CHECK(rm_dynamics_sdof_period_u(&sys, &one, NULL) == 0 && same_bits(one.value, p));
+    CHECK(close_to(one.std_dev, 6.283185307179586 / 4 * 0.01) && one.note == 0);
+    CHECK(rm_dynamics_sdof_damped_omega(&plain_in, &p, NULL) == 0);
+    CHECK(rm_dynamics_sdof_damped_omega_u(&sys, &one, NULL) == 0 && same_bits(one.value, p));
+    /* an error writes nothing */
+    one = sentinel;
+    st = rm_dynamics_sdof_period_u(&bad, &one, NULL);
+    CHECK((st & 255) == RM_DYNAMICS_BAD_STD_DEV && one.value == 7 && one.std_dev == 7 && one.note == 7);
+    CHECK((rm_dynamics_sdof_period_u(NULL, &one, NULL) & 255) == 5 && one.note == 7);
+    /* the seam of damped_omega at zeta = 1: a corner with a warning, or no result */
+    CHECK(rm_dynamics_sdof_damped_omega_u(&seam, &one, NULL) == 0);
+    CHECK(one.note == 1 + 256 * 1 && isfinite(one.std_dev) && one.std_dev > 0);
+    one = sentinel;
+    st = rm_dynamics_sdof_damped_omega_u(&on_seam, &one, NULL);
+    CHECK(st == RM_DYNAMICS_UNAVAILABLE && one.note == 7);
+}
+
 static void *worker(void *arg)
 {
     int i, *bad = (int *)arg;
@@ -252,6 +293,7 @@ int main(int argc, char **argv)
     replay(argv[1]);
     warnings_and_errors();
     propagate_forms();
+    sdof_forms();
     threads();
     printf("uncertain.c: %u checks, %s\n", checks, failed ? "FAILED" : "ok");
     return failed;
