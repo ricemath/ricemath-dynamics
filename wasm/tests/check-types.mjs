@@ -16,7 +16,7 @@ const body = declarations.match(/export interface Functions \{([\s\S]*?)^\}/mu);
 assert(body, 'Functions declaration exists');
 const bytes = await readFile(process.argv[2] ?? 'target/wasm/ricemath_dynamics_wasm.wasm');
 const m = await wrapper.load(bytes);
-const members = names(body[1], /^  (\w+)\(/gmu);
+const members = [...new Set(names(body[1], /^  (\w+)\(/gmu))].sort();
 assert.deepEqual(members, Object.keys(m.f64).sort());
 assert.deepEqual(members, Object.keys(m.f32).sort());
 assert.equal('private' in pkg, false, 'the npm package is publishable');
