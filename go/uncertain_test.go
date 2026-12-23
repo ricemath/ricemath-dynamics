@@ -49,6 +49,16 @@ func exactOutputs(t *testing.T, name string, x []float64) Propagated[float64] {
 		p, e = ResonancePeakPropagate(x, z, nil)
 	case "cqc_correlation":
 		p, e = CqcCorrelationPropagate(x, z, nil)
+	case "sdof_new":
+		p, e = NewSdofPropagate(x, z, nil)
+	case "sdof_from_period":
+		p, e = SdofFromPeriodPropagate(x, z, nil)
+	case "sdof_from_mass_stiffness":
+		p, e = SdofFromMassStiffnessPropagate(x, z, nil)
+	case "sdof_period":
+		p, e = SdofPeriodPropagate(x, z, nil)
+	case "sdof_damped_omega":
+		p, e = SdofDampedOmegaPropagate(x, z, nil)
 	default:
 		t.Fatalf("unknown function %s", name)
 	}
