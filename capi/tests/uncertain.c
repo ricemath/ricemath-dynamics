@@ -19,7 +19,14 @@ static void check(int ok, const char *name, int line)
 }
 #define CHECK(x) check((x), #x, __LINE__)
 
-static int same_bits(double a, double b) { return memcmp(&a, &b, sizeof a) == 0; }
+static int same_bits(double a, double b)
+{
+    uint64_t ia = 0;
+    uint64_t ib = 0;
+    memcpy(&ia, &a, sizeof ia);
+    memcpy(&ib, &b, sizeof ib);
+    return ia == ib;
+}
 static int close_to(double a, double b)
 {
     return fabs(a - b) <= 1e-9 * fabs(b) + 1e-12;
@@ -92,7 +99,8 @@ static int run_decay(const double *x, const double *s, Result *r)
 /* The five Sdof functions: a system is [omega, zeta] in both the plain and the measured form. */
 static int run_sdof(const char *name, const double *x, const double *s, Result *r)
 {
-    rm_dynamics_sdof sys, plain_sys;
+    rm_dynamics_sdof sys;
+    rm_dynamics_sdof plain_sys;
     rm_dynamics_sdof_u msys;
     rm_dynamics_sdof_u_out res;
     memset(r, 0, sizeof *r);
@@ -160,54 +168,65 @@ static int numbers(char *text, double *out, int max)
     return n;
 }
 
+/* Checks of one row of the table once its inputs are run: values, gradient, std_dev and note. */
+static void check_row(const char *const *f, const double *x, const double *s, const double *g, int n, const Result *r)
+{
+    int idx = (int)strtol(f[1], NULL, 10);
+    int i;
+    double var = 0;
+    double u;
+    CHECK(r->n == n);
+    if (strcmp(f[0], "sdof_damped_omega") == 0 && x[1] == 1.0) {
+        /* zeta = 1 with std_dev > 0: the only output is unavailable, so both forms give status 10 */
+        CHECK(r->status[0] == 0 && r->status[1] == RM_DYNAMICS_UNAVAILABLE && r->status[2] == RM_DYNAMICS_UNAVAILABLE);
+        CHECK(close_to(r->plain[0], strtod(f[3], NULL)));
+        return;
+    }
+    CHECK(r->status[0] == 0 && r->status[1] == 0 && r->status[2] == 0);
+    CHECK(idx < r->k);
+    if (idx >= r->k) { return; }
+    CHECK(same_bits(r->u[idx].value, r->plain[idx]));
+    CHECK(same_bits(r->pv[idx], r->plain[idx]));
+    CHECK(close_to(r->plain[idx], strtod(f[3], NULL)));
+    for (i = 0; i < n; ++i) {
+        CHECK(close_to(r->grad[(idx * n) + i], g[i]));
+        var += g[i] * g[i] * s[i] * s[i];
+    }
+    u = sqrt(var);
+    CHECK(close_to(r->u[idx].std_dev, u));
+    CHECK(close_to(r->ps[idx], u));
+    CHECK(r->u[idx].note == 0 && r->pn[idx] == 0);
+}
+
 static void replay(const char *path)
 {
-    char line[4096], *f[6];
+    char line[4096];
+    char *f[6];
     FILE *fp = fopen(path, "r");
     unsigned int rows = 0;
     CHECK(fp != NULL);
     if (!fp) { return; }
     while (fgets(line, sizeof line, fp)) {
-        double x[8], s[8], g[8], u = 0, var = 0;
+        double x[8];
+        double s[8];
+        double g[8];
         Result r;
-        int n, i, idx, ok, corner;
-        line[strcspn(line, "\r\n")] = '\0';
+        int n;
+        int i;
+        size_t len = strcspn(line, "\r\n");
+        if (len >= sizeof line) { continue; }
+        line[len] = '\0';
         if (line[0] == '#' || split(line, f, 6) < 5) { continue; }
-        idx = atoi(f[1]);
         n = numbers(f[2], x, 8);
         (void)numbers(f[4], g, 8);
         for (i = 0; i < n; ++i) { s[i] = 1e-7 * (double)(i + 1); }
-        if (strcmp(f[0], "zeta_from_decay_3") == 0) { run_decay(x, s, &r); }
+        if (strcmp(f[0], "zeta_from_decay_3") == 0) { (void)run_decay(x, s, &r); }
         else if (strncmp(f[0], "sdof_", 5) == 0) { CHECK(run_sdof(f[0], x, s, &r)); }
         else { run(f[0], x, s, &r); }
-        CHECK(r.n == n);
-        corner = strcmp(f[0], "sdof_damped_omega") == 0 && x[1] == 1.0;
-        if (corner) {
-            /* zeta = 1 with std_dev > 0: the only output is unavailable, so both forms give status 10 */
-            CHECK(r.status[0] == 0 && r.status[1] == RM_DYNAMICS_UNAVAILABLE && r.status[2] == RM_DYNAMICS_UNAVAILABLE);
-            CHECK(close_to(r.plain[0], strtod(f[3], NULL)));
-            ++rows;
-            continue;
-        }
-        CHECK(r.status[0] == 0 && r.status[1] == 0 && r.status[2] == 0);
-        ok = idx < r.k;
-        CHECK(ok);
-        if (!ok) { continue; }
-        CHECK(same_bits(r.u[idx].value, r.plain[idx]));
-        CHECK(same_bits(r.pv[idx], r.plain[idx]));
-        CHECK(close_to(r.plain[idx], strtod(f[3], NULL)));
-        for (i = 0; i < n; ++i) {
-            double gi = r.grad[idx * n + i];
-            CHECK(close_to(gi, g[i]));
-            var += g[i] * g[i] * s[i] * s[i];
-        }
-        u = sqrt(var);
-        CHECK(close_to(r.u[idx].std_dev, u));
-        CHECK(close_to(r.ps[idx], u));
-        CHECK(r.u[idx].note == 0 && r.pn[idx] == 0);
+        check_row((const char *const *)f, x, s, g, n, &r);
         ++rows;
     }
-    fclose(fp);
+    (void)fclose(fp);
     CHECK(rows > 30);
 }
 
@@ -258,10 +277,15 @@ static void warnings_and_errors(void)
 
 static void propagate_forms(void)
 {
-    const double v[3] = {0.5, 0.002, 10}, s[3] = {0.01, 0, 0}, c3[9] = {1, 0, 0, 0, 1, 0, 0, 0, 1};
+    const double v[3] = {0.5, 0.002, 10};
+    const double s[3] = {0.01, 0, 0};
+    const double c3[9] = {1, 0, 0, 0, 1, 0, 0, 0, 1};
     const double bad_c[9] = {1, 2, 0, 2, 1, 0, 0, 0, 1};
-    double ov = 7, os = 7, grad[3] = {7, 7, 7};
-    int32_t on = 7, st;
+    double ov = 7;
+    double os = 7;
+    double grad[3] = {7, 7, 7};
+    int32_t on = 7;
+    int32_t st;
     st = rm_dynamics_rayleigh_ratio_propagate(v, s, c3, &ov, &os, &on, grad, NULL);
     CHECK(st == 0 && on == 0 && close_to(os, 0.01 / 20) && close_to(grad[0], 0.05));
     /* out_grad may be NULL; corr may be NULL */
@@ -281,7 +305,8 @@ static void sdof_forms(void)
 {
     rm_dynamics_sdof plain_sys;
     rm_dynamics_sdof_u_out so;
-    rm_measured_out one, sentinel = {7, 7, 7};
+    rm_measured_out one;
+    rm_measured_out sentinel = {7, 7, 7};
     const rm_dynamics_sdof_u sys = {{2, 0.01}, {0.05, 0}};
     const rm_dynamics_sdof_u bad = {{2, -1}, {0.05, 0}};
     const rm_dynamics_sdof_u seam = {{2, 0}, {0.99, 0.01}};
@@ -320,7 +345,8 @@ static void sdof_forms(void)
 
 static void *worker(void *arg)
 {
-    int i, *bad = (int *)arg;
+    int i;
+    int *bad = (int *)arg;
     for (i = 0; i < 2000; ++i) {
         rm_measured_out o;
         double plain;
@@ -335,7 +361,8 @@ static void *worker(void *arg)
 static void threads(void)
 {
     pthread_t t[4];
-    int bad[4] = {0, 0, 0, 0}, i;
+    int bad[4] = {0, 0, 0, 0};
+    int i;
     for (i = 0; i < 4; ++i) { CHECK(pthread_create(&t[i], NULL, worker, &bad[i]) == 0); }
     for (i = 0; i < 4; ++i) { (void)pthread_join(t[i], NULL); CHECK(bad[i] == 0); }
 }
