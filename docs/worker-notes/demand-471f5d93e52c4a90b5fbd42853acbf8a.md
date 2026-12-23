@@ -1,1 +1,2 @@
 - start: checking Sdof _u state in capi vs src/uncertain.rs
+- Rust Sdof _u/_propagate added in src/system.rs; next C exports
