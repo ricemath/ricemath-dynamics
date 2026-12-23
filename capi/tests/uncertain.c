@@ -183,8 +183,8 @@ static void check_row(const char *const *f, const double *x, const double *s, co
         return;
     }
     CHECK(r->status[0] == 0 && r->status[1] == 0 && r->status[2] == 0);
-    CHECK(idx < r->k);
-    if (idx >= r->k) { return; }
+    CHECK(idx >= 0 && idx < r->k);
+    if (idx < 0 || idx >= r->k) { return; }
     CHECK(same_bits(r->u[idx].value, r->plain[idx]));
     CHECK(same_bits(r->pv[idx], r->plain[idx]));
     CHECK(close_to(r->plain[idx], strtod(f[3], NULL)));
