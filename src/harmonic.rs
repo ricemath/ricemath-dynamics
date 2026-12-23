@@ -319,7 +319,7 @@ pub fn harmonic_response_propagate<T: Float>(
 /// - [`harmonic_response_propagate`]: the array form.
 ///
 /// # Units and range
-/// Units and range: as the plain call.
+/// Units: as the plain call. Range: as the plain call.
 pub fn harmonic_response_u<T: Float>(
     zeta: Measured<T>,
     r: Measured<T>,
@@ -489,7 +489,7 @@ pub fn resonance_peak_propagate<T: Float>(
 /// - [`resonance_peak_propagate`]: the array form.
 ///
 /// # Units and range
-/// Units and range: as the plain call.
+/// Units: as the plain call. Range: as the plain call.
 pub fn resonance_peak_u<T: Float>(
     zeta: Measured<T>,
 ) -> Result<ResonancePeakU<T>, UncertainError<T>> {

@@ -61,6 +61,10 @@ impl<T: Float> Measured<T> {
     ///
     /// - [`Self::exact`]: an input with zero standard deviation.
     /// - [`Self::value`] and [`Self::std_dev`]: read the stored numbers.
+    ///
+    /// # Units and range
+    ///
+    /// Units: the unit of the measured quantity. Range: any value; the receiving function checks it.
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError<T>> {
         if std_dev.is_finite() && std_dev >= T::ZERO {
             Ok(Self { value, std_dev })
@@ -88,6 +92,10 @@ impl<T: Float> Measured<T> {
     /// # See also
     ///
     /// - [`Self::new`]: an input with a checked standard deviation.
+    ///
+    /// # Units and range
+    ///
+    /// Units: the unit of the measured quantity. Range: any value; the receiving function checks it.
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -114,6 +122,10 @@ impl<T: Float> Measured<T> {
     /// # See also
     ///
     /// - [`Self::std_dev`]: the standard deviation paired with this value.
+    ///
+    /// # Units and range
+    ///
+    /// Units: the unit of the measured quantity. Range: any value; the receiving function checks it.
     #[must_use]
     pub fn value(&self) -> T {
         self.value
@@ -138,6 +150,10 @@ impl<T: Float> Measured<T> {
     /// # See also
     ///
     /// - [`Self::value`]: the nominal value paired with this standard deviation.
+    ///
+    /// # Units and range
+    ///
+    /// Units: the unit of the measured quantity. Range: zero or more, finite.
     #[must_use]
     pub fn std_dev(&self) -> T {
         self.std_dev

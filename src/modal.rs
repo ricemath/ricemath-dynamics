@@ -683,7 +683,7 @@ pub fn cqc_correlation_propagate<T: Float>(
 /// - [`cqc_correlation_propagate`]: the array form.
 ///
 /// # Units and range
-/// Units and range: as the plain call.
+/// Units: as the plain call. Range: as the plain call.
 pub fn cqc_correlation_u<T: Float>(
     beta: Measured<T>,
     zeta: Measured<T>,

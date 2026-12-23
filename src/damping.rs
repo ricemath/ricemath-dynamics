@@ -559,7 +559,7 @@ pub fn rayleigh_coefficients_propagate<T: Float>(
 /// - [`rayleigh_coefficients_propagate`]: the array form with a correlation matrix.
 ///
 /// # Units and range
-/// Units and range: as the plain call.
+/// Units: as the plain call. Range: as the plain call.
 pub fn rayleigh_coefficients_u<T: Float>(
     omega_i: Measured<T>,
     omega_j: Measured<T>,
@@ -600,7 +600,7 @@ pub fn rayleigh_coefficients_u<T: Float>(
 /// - [`rayleigh_ratio`]: the plain call.
 ///
 /// # Units and range
-/// Units and range: as the plain call; `near_limit` when `omega - 2 std_dev <= 0`.
+/// Units: as the plain call. Range: as the plain call; `near_limit` when `omega - 2 std_dev <= 0`.
 pub fn rayleigh_ratio_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -645,7 +645,7 @@ pub fn rayleigh_ratio_propagate<T: Float>(
 /// - [`rayleigh_ratio_propagate`]: the array form.
 ///
 /// # Units and range
-/// Units and range: as the plain call.
+/// Units: as the plain call. Range: as the plain call.
 pub fn rayleigh_ratio_u<T: Float>(
     a0: Measured<T>,
     a1: Measured<T>,
@@ -738,7 +738,7 @@ pub fn zeta_from_decay_propagate<T: Float>(
 /// - [`zeta_from_decay_propagate`]: the array form.
 ///
 /// # Units and range
-/// Units and range: as the plain call.
+/// Units: as the plain call. Range: as the plain call.
 pub fn zeta_from_decay_u<T: Float>(
     u_first: Measured<T>,
     u_last: Measured<T>,
@@ -828,7 +828,7 @@ pub fn zeta_from_half_power_propagate<T: Float>(
 /// - [`zeta_from_half_power_propagate`]: the array form.
 ///
 /// # Units and range
-/// Units and range: as the plain call.
+/// Units: as the plain call. Range: as the plain call.
 pub fn zeta_from_half_power_u<T: Float>(
     f1: Measured<T>,
     f2: Measured<T>,
