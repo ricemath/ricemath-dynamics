@@ -28,7 +28,13 @@ fn compile_and_run(compiler: &str, standard: &str, source: &str, name: &str) {
     let exe = lib.with_file_name(name);
     let status = Command::new(compiler)
         .args([standard, "-Wall", "-Wextra", "-Werror", "-pedantic"])
-        .args(["-D_POSIX_C_SOURCE=200809L", "-I", "capi/include", "-I", "capi/tests"])
+        .args([
+            "-D_POSIX_C_SOURCE=200809L",
+            "-I",
+            "capi/include",
+            "-I",
+            "capi/tests",
+        ])
         .arg(source)
         .arg(&lib)
         .args(["-ldl", "-lpthread", "-lm", "-o"])
@@ -52,5 +58,10 @@ fn c99_replay_errors_notes_and_threads() {
 
 #[test]
 fn cpp_with_two_headers_compiles_and_runs() {
-    compile_and_run("c++", "-std=c++11", "capi/tests/uncertain_cpp.cpp", "uncertain_cpp");
+    compile_and_run(
+        "c++",
+        "-std=c++11",
+        "capi/tests/uncertain_cpp.cpp",
+        "uncertain_cpp",
+    );
 }
