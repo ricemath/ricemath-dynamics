@@ -18,9 +18,9 @@
 //! `exp(-(sigma - b) t)` and `exp(-(sigma + b) t)` with `sigma - b = omega^2 / (sigma + b)`
 //! (no cancellation for a large `zeta`, no overflow of `cosh`).
 
+use crate::dual::{D, Seam, free_d, inputs, run};
 use crate::error::{Error, check_finite, check_nonnegative, invalid};
 use crate::float::Float;
-use crate::dual::{D, Seam, inputs, free_d, run};
 use crate::system::Sdof;
 use crate::uncertain::{
     Field, Measured, PropagatedMany, UncertainError, first, low, prepare, split, to64,
@@ -203,7 +203,11 @@ pub fn free_response_propagate<T: Float>(
     let b2 = (w * w * ((D::c(1.0) - z) * (D::c(1.0) + z))).abs();
     let seam = Seam {
         q: b2 * x[4] * x[4] - D::c(0.0625),
-        thr: if b2.v > 0.0 { 0.25 / Float::sqrt(b2.v) } else { f64::INFINITY },
+        thr: if b2.v > 0.0 {
+            0.25 / Float::sqrt(b2.v)
+        } else {
+            f64::INFINITY
+        },
         name: "t",
     };
     let warn = first([

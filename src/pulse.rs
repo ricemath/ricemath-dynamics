@@ -38,13 +38,13 @@
 //! crate-internal helpers `crate::error::{invalid, check_finite, check_positive,
 //! check_nonnegative}` for the input checks.
 
+use crate::dual::{
+    D, Kind, Seam, Sides, half_sine_d, inputs, ramp_d, rect_d, run, step_d, triangular_d,
+};
 use crate::error::{Error, check_nonnegative, check_positive};
 use crate::float::Float;
 use crate::free::free_response;
 use crate::harmonic::harmonic_response;
-use crate::dual::{
-    D, Kind, Seam, Sides, half_sine_d, inputs, ramp_d, rect_d, run, step_d, triangular_d,
-};
 use crate::system::Sdof;
 use crate::uncertain::{
     Field, Measured, PropagatedMany, Unavailable, UncertainError, first, low, prepare, split, to64,
@@ -385,7 +385,11 @@ fn pulse4<T: Float>(
         Kind::HalfSine => half_sine_pulse_response(&sys, vp, vt),
         Kind::Triangular => triangular_pulse_response(&sys, vp, vt),
     }?;
-    let pname = if matches!(kind, Kind::Ramp) { "tr" } else { "td" };
+    let pname = if matches!(kind, Kind::Ramp) {
+        "tr"
+    } else {
+        "td"
+    };
     let (u, rm) = prepare(&std_dev, &["omega", "zeta", pname, "t"], corr)?;
     let x = inputs(to64(&values));
     let [w, _, p, t] = x;

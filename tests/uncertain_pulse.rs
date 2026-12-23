@@ -1,16 +1,15 @@
 //! The `_u` forms of the free vibration and the pulse responses: values, gradients, seams.
 
 use ricemath_dynamics::free::{free_response_propagate, free_response_u};
-use ricemath_dynamics::pulse::{half_sine_pulse_response,
-    half_sine_pulse_response_propagate, half_sine_pulse_response_u, ramp_step_response_propagate,
-    ramp_step_response_u, rectangular_pulse_response_propagate, rectangular_pulse_response_u,
-    step_response_propagate, step_response_u, triangular_pulse_response_propagate,
-    triangular_pulse_response_u,
+use ricemath_dynamics::pulse::{
+    half_sine_pulse_response, half_sine_pulse_response_propagate, half_sine_pulse_response_u,
+    ramp_step_response_propagate, ramp_step_response_u, rectangular_pulse_response_propagate,
+    rectangular_pulse_response_u, step_response_propagate, step_response_u,
+    triangular_pulse_response_propagate, triangular_pulse_response_u,
 };
 use ricemath_dynamics::uncertain::{Measured, WarningKind};
 use ricemath_dynamics::{
-    Sdof, free_response, ramp_step_response,
-    rectangular_pulse_response, step_response,
+    Sdof, free_response, ramp_step_response, rectangular_pulse_response, step_response,
 };
 
 fn plain4(kind: usize, x: [f64; 4]) -> [f64; 2] {
@@ -23,7 +22,11 @@ fn plain4(kind: usize, x: [f64; 4]) -> [f64; 2] {
     }
 }
 
-fn prop4(kind: usize, x: [f64; 4], s: [f64; 4]) -> ricemath_dynamics::uncertain::PropagatedMany<f64, 4, 2> {
+fn prop4(
+    kind: usize,
+    x: [f64; 4],
+    s: [f64; 4],
+) -> ricemath_dynamics::uncertain::PropagatedMany<f64, 4, 2> {
     match kind {
         0 => rectangular_pulse_response_propagate(x, s, None),
         1 => ramp_step_response_propagate(x, s, None),
@@ -75,7 +78,10 @@ fn step_and_free_gradients_match_central_differences() {
         b[i] -= h;
         let f = |y: [f64; 3]| step_response(&sys(y[0], y[1]), y[2]).unwrap()[1];
         let fd = (f(a) - f(b)) / (2.0 * h);
-        assert!((p.gradients[1][i] - fd).abs() <= 1e-6 * (1.0 + fd.abs()), "step {i}");
+        assert!(
+            (p.gradients[1][i] - fd).abs() <= 1e-6 * (1.0 + fd.abs()),
+            "step {i}"
+        );
     }
     // The three branches of the free vibration: series, under-damped, over-damped.
     for (z, t) in [(0.05, 0.01), (0.05, 2.0), (2.0, 2.0)] {
@@ -87,10 +93,14 @@ fn step_and_free_gradients_match_central_differences() {
                 let (mut a, mut b) = (x, x);
                 a[i] += h;
                 b[i] -= h;
-                let f = |y: [f64; 5]| free_response(&sys(y[0], y[1]), y[2], y[3], y[4]).unwrap()[out];
+                let f =
+                    |y: [f64; 5]| free_response(&sys(y[0], y[1]), y[2], y[3], y[4]).unwrap()[out];
                 let fd = (f(a) - f(b)) / (2.0 * h);
                 let g = p.gradients[out][i];
-                assert!((g - fd).abs() <= 1e-5 * (1.0 + fd.abs()), "free z {z} t {t} {out} {i}: {g} vs {fd}");
+                assert!(
+                    (g - fd).abs() <= 1e-5 * (1.0 + fd.abs()),
+                    "free z {z} t {t} {out} {i}: {g} vs {fd}"
+                );
             }
         }
     }
@@ -136,7 +146,11 @@ fn corner_std_dev_is_not_below_monte_carlo() {
             let mean = sums[k][0] / f64::from(n);
             let mc = (sums[k][1] / f64::from(n) - mean * mean).max(0.0).sqrt();
             let o = p.outputs[k].unwrap();
-            assert!(o.std_dev >= 0.97 * mc, "kind {kind} out {k}: {} vs mc {mc}", o.std_dev);
+            assert!(
+                o.std_dev >= 0.97 * mc,
+                "kind {kind} out {k}: {} vs mc {mc}",
+                o.std_dev
+            );
             assert_eq!(o.warning.unwrap().kind, WarningKind::NearLimit);
         }
     }
@@ -149,20 +163,33 @@ fn near_limit_for_each_input_with_a_range() {
     assert_eq!(r.u.unwrap().warning.unwrap().input, "zeta");
     let r = step_response_u(m(6.0, 0.1), m(0.05, 0.001), m(0.5, 0.3)).unwrap();
     assert_eq!(r.u.unwrap().warning.unwrap().input, "t");
-    let r = ramp_step_response_u(m(6.0, 0.1), m(0.05, 0.001), m(0.1, 0.06), m(0.05, 0.001)).unwrap();
+    let r =
+        ramp_step_response_u(m(6.0, 0.1), m(0.05, 0.001), m(0.1, 0.06), m(0.05, 0.001)).unwrap();
     assert_eq!(r.u.unwrap().warning.unwrap().input, "tr");
-    let r = rectangular_pulse_response_u(m(6.0, 4.0), m(0.05, 0.001), m(1.0, 0.0), m(0.5, 0.0)).unwrap();
+    let r = rectangular_pulse_response_u(m(6.0, 4.0), m(0.05, 0.001), m(1.0, 0.0), m(0.5, 0.0))
+        .unwrap();
     assert_eq!(r.v.unwrap().warning.unwrap().input, "omega");
     assert!(
-        free_response_u(m(6.0, 0.1), m(0.05, 0.03), m(1.0, 0.0), m(0.0, 0.0), m(0.5, 0.0))
-            .unwrap()
-            .a
-            .unwrap()
-            .warning
-            .is_some()
+        free_response_u(
+            m(6.0, 0.1),
+            m(0.05, 0.03),
+            m(1.0, 0.0),
+            m(0.0, 0.0),
+            m(0.5, 0.0)
+        )
+        .unwrap()
+        .a
+        .unwrap()
+        .warning
+        .is_some()
     );
-    assert!(half_sine_pulse_response_u(m(6.0, 0.1), m(0.05, 0.001), m(1.0, 0.01), m(0.4, 0.01)).is_ok());
-    assert!(triangular_pulse_response_u(m(6.0, 0.1), m(0.05, 0.001), m(1.0, 0.01), m(0.4, 0.01)).is_ok());
+    assert!(
+        half_sine_pulse_response_u(m(6.0, 0.1), m(0.05, 0.001), m(1.0, 0.01), m(0.4, 0.01)).is_ok()
+    );
+    assert!(
+        triangular_pulse_response_u(m(6.0, 0.1), m(0.05, 0.001), m(1.0, 0.01), m(0.4, 0.01))
+            .is_ok()
+    );
 }
 
 #[test]
@@ -170,9 +197,16 @@ fn bad_inputs_and_the_half_sine_pole_are_refused() {
     let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
     assert!(Measured::new(1.0_f64, f64::NAN).is_err());
     assert!(
-        rectangular_pulse_response_propagate([6.0, 0.05, 1.0, 0.5], [0.0, 0.0, 0.0, 0.0], Some(&[[1.0, 0.5, 0.0, 0.0]; 4])).is_err()
+        rectangular_pulse_response_propagate(
+            [6.0, 0.05, 1.0, 0.5],
+            [0.0, 0.0, 0.0, 0.0],
+            Some(&[[1.0, 0.5, 0.0, 0.0]; 4])
+        )
+        .is_err()
     );
     // zeta = 0 and r = 1 (td = pi / omega): no single slope.
     let td = core::f64::consts::PI / 6.0;
-    assert!(half_sine_pulse_response_u(m(6.0, 0.1), m(0.0, 0.01), m(td, 0.01), m(0.1, 0.0)).is_err());
+    assert!(
+        half_sine_pulse_response_u(m(6.0, 0.1), m(0.0, 0.01), m(td, 0.01), m(0.1, 0.0)).is_err()
+    );
 }
