@@ -13,6 +13,7 @@ env:
   LIB_CAPI_PACKAGE: ricemath-dynamics-capi
   LIB_CAPI_FILE: ricemath_dynamics_capi
   LIB_HEADER: ricemath_dynamics.h
+  LIB_HEADER_UNCERTAIN: ricemath_dynamics_uncertain.h
   CARGO_BUILD_JOBS: '2'
   # LF line ends on every runner: git reads these before the checkout step.
   GIT_CONFIG_COUNT: '2'
@@ -79,6 +80,7 @@ jobs:
           echo "PACKAGE=$package" >> "$GITHUB_ENV"
           mkdir -p "$package/include" "$package/lib" dist
           cp capi/include/"$LIB_HEADER" "$package/include/"
+          cp capi/include/"$LIB_HEADER_UNCERTAIN" "$package/include/"
           cp LICENSE-MIT LICENSE-APACHE NOTICE "$package/"
           cp "target/$TARGET/release/$SHARED" "$package/lib/"
           if [[ "$RUNNER_OS" != Windows || -f "target/$TARGET/release/$STATIC" ]]; then
@@ -154,6 +156,7 @@ jobs:
               *) tar -tzf "$f" > listing.txt ;;
             esac
             grep -q "include/$LIB_HEADER" listing.txt
+            grep -q "include/$LIB_HEADER_UNCERTAIN" listing.txt
             grep -q "LICENSE" listing.txt
             grep -q "lib/" listing.txt
             rm -f listing.txt

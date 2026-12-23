@@ -22,7 +22,7 @@ require_target() {
 }
 
 step "prerequisites: tools, Rust targets, modules"
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint java javac javadoc nm node perl perlcritic perltidy podchecker prove python3 R ruff Rscript rustup staticcheck tsc; do
+for tool in c++ cargo cc clang-tidy cppcheck dotnet g++ gcc go gofumpt goimports golangci-lint java javac javadoc nm node perl perlcritic perltidy podchecker prove python3 R ruff Rscript rustup staticcheck tsc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -392,11 +392,13 @@ step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-dynamics-capi
 mkdir -p target/capi
 step "C library: header names equal the exported symbols"
-sed -n 's/^[a-z0-9_ *]*\(rm_dynamics_[a-z0-9_]*\)(.*);$/\1/p' capi/include/ricemath_dynamics.h | sort > target/capi/header.names
+sed -n 's/^[a-z0-9_ *]*\(rm_dynamics_[a-z0-9_]*\)(.*);$/\1/p' capi/include/ricemath_dynamics.h capi/include/ricemath_dynamics_uncertain.h | sort > target/capi/header.names
 nm -g --defined-only target/release/libricemath_dynamics_capi.a 2>/dev/null | awk '$2 == "T" && $3 ~ /^rm_dynamics_/ {print $3}' | sort > target/capi/symbols.names
 test -s target/capi/header.names
 diff -u target/capi/header.names target/capi/symbols.names
 step "C library: header is valid C99 and C++11"
+printf '#include "ricemath_dynamics_uncertain.h"\n' | cc -std=c99 -ffreestanding -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c -
+printf '#include "ricemath_dynamics_uncertain.h"\n' | c++ -std=c++11 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c++ -
 printf '#include "ricemath_dynamics.h"\n' | cc -std=c99 -ffreestanding -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c -
 printf '#include "ricemath_dynamics.h"\n' | c++ -std=c++11 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c++ -
 step "C library: no_std static library (thumbv7em-none-eabihf)"
@@ -404,6 +406,8 @@ cargo rustc --offline --locked $J --release -p ricemath-dynamics-capi --lib --cr
 test -s target/thumbv7em-none-eabihf/release/libricemath_dynamics_capi.a
 
 step "C library: C99 smoke test"
+cc -std=c99 -Wall -Wextra -Werror -pedantic -D_POSIX_C_SOURCE=200809L -I capi/include capi/tests/uncertain.c target/release/libricemath_dynamics_capi.a -ldl -lpthread -lm -o target/capi/uncertain
+target/capi/uncertain tests/data/uncertain_reference.tsv
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_dynamics_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
 
@@ -555,6 +559,15 @@ for line in wf.splitlines():
 PY
 javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java/doc $(find java/src/main/java -name '*.java' | sort) > target/java/javadoc.log 2>&1 || { cat target/java/javadoc.log; fail "javadoc failed"; }
 if grep -qi 'warning' target/java/javadoc.log; then cat target/java/javadoc.log; fail "javadoc has a warning"; fi
+
+step "C#: dotnet build with no package source, dotnet format, console tests over the release C library"
+command -v dotnet >/dev/null 2>&1 || fail "required tool dotnet is not installed (install the .NET 10 SDK; the gate does not install it)"
+mkdir -p target/csharp
+dotnet build csharp/src/RiceMath.Dynamics.csproj -c Release -o target/csharp/main --nologo -v q -p:RestoreSources=
+dotnet build csharp/tests/RiceMath.Dynamics.Tests.csproj -c Release -o target/csharp/test --nologo -v q -p:RestoreSources=
+dotnet format csharp/src/RiceMath.Dynamics.csproj --verify-no-changes --no-restore
+dotnet format csharp/tests/RiceMath.Dynamics.Tests.csproj --verify-no-changes --no-restore
+RICEMATH_DYNAMICS_LIB="$PWD/target/release/libricemath_dynamics_capi.so" dotnet target/csharp/test/RiceMath.Dynamics.Tests.dll
 
 step "Python package: lint and format"
 ruff check --config tools/lint/ruff.toml --select ALL python

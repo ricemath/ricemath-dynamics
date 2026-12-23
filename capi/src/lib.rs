@@ -668,6 +668,8 @@ system! { "Returns `triangular_pulse_response` `[u,v]`.", rm_dynamics_triangular
 pub extern "C" fn rm_dynamics_newmark_mdof_work_len(n: usize) -> usize {
     ricemath_dynamics::newmark::newmark_mdof_work_len(n)
 }
+mod uncertain;
+pub use uncertain::*;
 /// Returns the kind from a full error code.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_dynamics_error_kind(code: i32) -> i32 {
@@ -685,6 +687,9 @@ pub extern "C" fn rm_dynamics_error_kind_name(code: i32) -> *const c_char {
         5 => c"null_pointer",
         6 => c"panic",
         7 => c"unknown_error",
+        8 => c"bad_std_dev",
+        9 => c"bad_correlation",
+        10 => c"unavailable",
         _ => c"unknown",
     }
     .as_ptr()

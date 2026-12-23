@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The C library has an optional header `ricemath_dynamics_uncertain.h` with `_u` functions (measured inputs `rm_measured`, outputs `rm_measured_out` with a `note`) and `_propagate` functions (arrays, correlation matrix, gradient) for the response, damping, harmonic and pulse functions. The plain header and plain calls do not change. The five `Sdof` functions follow in a later row.
 - Batch functions `rayleigh_ratio_batch` and `cqc_correlation_batch` are in the Rust library only (module `batch`). Each lane has the bits of the scalar function. The optional `simd` feature uses NEON on ARM64 and AVX2 on supported x86-64 processors. `batch_kernel()` names the active kernel. The default kernel is scalar.
 - A C library is in this repository, in no package registry. You build it from a checkout. It has static and shared libraries, a header file, and the functions of `docs/c-api.md` in f64 and f32.
 - A Go package and a Perl module are in this repository, in no package registry. You build them from a checkout. See `docs/go.md` and `docs/perl.md`.

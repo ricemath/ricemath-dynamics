@@ -1,6 +1,6 @@
 # ricemath-dynamics for C
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-dynamics/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-dynamics/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-dynamics/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-dynamics/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-dynamics/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-dynamics/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-dynamics/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-dynamics/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-dynamics/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-dynamics/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-dynamics/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-dynamics/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET](https://github.com/ricemath/ricemath-dynamics/blob/main/csharp/README.md) | [Excel (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#vb)
 
 Some things shake: a building in an earthquake, a bridge under a truck, a machine on a floor. This library tells you how they shake.
 You describe the thing with a few numbers. You give the push, for example a sudden load or a ground movement. The library gives you how far it moves, how fast it moves and how hard it speeds up.
@@ -4007,6 +4007,46 @@ Check the result again with a smaller time step when that error matters.
 Pseudo-velocity and pseudo-acceleration are frequency times displacement peaks.
 They differ from true peak speed and total acceleration.
 The calculations supply no design-code limits or safety factors.
+
+## Numbers with an uncertainty
+
+Include `ricemath_dynamics_uncertain.h` to use measured inputs.
+It includes the plain header, and the plain calls do not change.
+Each input is one `rm_measured` with a value and a `std_dev`, in the order of the plain function.
+A `std_dev` of 0 is an exact input.
+
+```c
+double plain;
+rm_measured_out result;
+rm_dynamics_rayleigh_ratio(0.5, 0.002, 10.0, &plain, NULL);
+rm_dynamics_rayleigh_ratio_u((rm_measured){0.5, 0.01}, (rm_measured){0.002, 0},
+                             (rm_measured){10.0, 0}, &result, NULL);
+```
+
+The `value` of the result has the same bits as `plain`.
+`std_dev` has the unit of the result.
+A function with more outputs writes a struct with one `rm_measured_out` for each output.
+A function that takes a system takes `rm_dynamics_sdof_u` with measured `omega` and `zeta`.
+The system functions `rm_dynamics_sdof_period_u` and `rm_dynamics_sdof_damped_omega_u` give one `rm_measured_out`.
+The constructors `rm_dynamics_sdof_new_u`, `rm_dynamics_sdof_from_period_u` and `rm_dynamics_sdof_from_mass_stiffness_u` give `rm_dynamics_sdof_u_out` with the `omega` and the `zeta` of the new system.
+Near `zeta` = 1 the result of `rm_dynamics_sdof_damped_omega_u` has the note `near_limit`; when its slope has no finite value the status is `unavailable` (10).
+The suffix `_f32_u` is the single-precision form.
+
+Read `note` of each output.
+The status is 0 also when `note` is not 0.
+A `note` of 0 means nothing to report.
+Otherwise `note` is kind + 256 * (input position + 1).
+Kind 1 is `near_limit`: the result is valid, but the nominal value plus or minus 2 standard deviations of that input leaves its range.
+Kind 2 is `unavailable`: `value` and `std_dev` are NaN.
+`rm_dynamics_note_text(note)` gives a static text.
+A bad `std_dev` (negative, infinite or NaN) gives error kind 8, `bad_std_dev`, and the position of the input.
+An error writes nothing to the outputs.
+
+The lower-level form `rm_dynamics_<name>_propagate` is for linked inputs and other languages.
+It takes arrays `value` and `std_dev`, and a row-major correlation matrix `corr` (NULL for independent inputs).
+It writes `out_value`, `out_std_dev`, `out_note` and, when not NULL, `out_grad` (outputs by inputs, row-major).
+`out_grad` holds the partial derivative for every input, also an exact one.
+Kind 9, `bad_correlation`, is the error for a matrix that is not valid.
 
 ## Release notes
 

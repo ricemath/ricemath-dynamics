@@ -11,7 +11,7 @@ import { dirname, join, resolve } from "node:path";
 const GATE = resolve("tools/gate.sh");
 const WHEELS = resolve(".github/workflows/wheels.yml");
 const TOOLS = [
-  "c++", "cargo", "cc", "clang-tidy", "cppcheck", "g++", "gcc", "go", "gofumpt", "goimports",
+  "c++", "cargo", "cc", "clang-tidy", "cppcheck", "dotnet", "g++", "gcc", "go", "gofumpt", "goimports",
   "golangci-lint", "java", "javac", "javadoc", "nm", "node", "perl", "perlcritic", "perltidy", "podchecker", "prove",
   "python3", "R", "ruff", "Rscript", "rustup", "staticcheck", "tsc",
 ];
@@ -416,7 +416,7 @@ test("gate setup installs every tool that the gate requires", () => {
     staticcheck: "staticcheck@v", "golangci-lint": "golangci-lint@v", ruff: "ruff==", tsc: "typescript@",
     maturin: "maturin==", prove: "perl", podchecker: "perl", R: "r-base", Rscript: "r-base",
     java: "openjdk-22-jdk-headless", javac: "openjdk-22-jdk-headless", javadoc: "openjdk-22-jdk-headless",
-    cargo: "", rustup: "", go: "", node: "", perl: "", python3: "",
+    dotnet: "dotnet-sdk-10.0", cargo: "", rustup: "", go: "", node: "", perl: "", python3: "",
   };
   for (const tool of tools) {
     assert.ok(tool in provided, `tool ${tool} has no entry in the setup test`);
