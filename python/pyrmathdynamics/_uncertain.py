@@ -58,7 +58,11 @@ class UnavailableError(DynamicsError, ArithmeticError):
     """No output has a correct std_dev at this point."""
 
 
-_ERRORS = {_BAD_STD_DEV: BadStdDevError, _BAD_CORRELATION: BadCorrelationError, _UNAVAILABLE: UnavailableError}
+_ERRORS = {
+    _BAD_STD_DEV: BadStdDevError,
+    _BAD_CORRELATION: BadCorrelationError,
+    _UNAVAILABLE: UnavailableError,
+}
 
 
 def is_uncertain(x: object) -> bool:
@@ -182,6 +186,8 @@ def wrap(name: str, plain: Callable[..., Any], precision: int, sdof: type) -> Ca
                 inputs += [bound[n].omega, bound[n].zeta]
             else:
                 inputs.append(bound[n])
-        return propagate(name.removesuffix("_f32"), precision, inputs, [bound[n] for n in extra_names])
+        return propagate(
+            name.removesuffix("_f32"), precision, inputs, [bound[n] for n in extra_names]
+        )
 
     return call

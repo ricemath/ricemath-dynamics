@@ -164,6 +164,10 @@ The remaining public names describe data, errors and the library version:
 | `NullPointerError` | kind 5 | Also a `ValueError`; required pointer was null. |
 | `PanicError` | kind 6 | Also an `ArithmeticError`; native panic captured with std. |
 | `UnknownError` | kind 7 or unrecognized kind | Also an `ArithmeticError`; unknown native failure. |
+| `BadStdDevError` | kind 8 | Also a `ValueError`; a `std_dev` that is negative, infinite or NaN. `name` is the input. |
+| `BadCorrelationError` | kind 9 | Also a `ValueError`; the correlation matrix is not valid. |
+| `UnavailableError` | kind 10 | Also an `ArithmeticError`; no output has a correct `std_dev` here. |
+| `NearLimitWarning` | note kind 1 | A `UserWarning`; the result is valid and an input is within 2 standard deviations of its limit. |
 | `LibraryNotFoundError` | Shared-library loader failure | Subclass of `OSError`; raised during import. |
 
 Every native exception has `status` (the complete C code), `kind` (low byte),
@@ -224,3 +228,27 @@ error: code=2 kind=2 name=unstable position=none
 stable limit: 0.005
 error: code=257 kind=1 name=invalid_input position=0
 ```
+
+## Numbers with an uncertainty
+
+The functions `rayleigh_coefficients`, `rayleigh_ratio`, `zeta_from_decay`, `zeta_from_half_power`,
+`cqc_correlation`, `harmonic_response`, `resonance_peak`, `free_response`, `step_response` and the
+four pulse responses (and their `_f32` forms) take, under the same name, any object that has the
+attributes `nominal` and `std_dev` (for example `pyrmathuncertain.Uncertain`) in place of a number.
+Plain calls do not change. The package does not import an uncertainty package.
+
+```python
+import pyrmathdynamics as d
+
+plain = d.resonance_peak(0.05)  # (ratio, amplification)
+# With u = pyrmathuncertain.Uncertain: the same call, one measured number per input.
+# measured = d.resonance_peak(u(0.05, 0.002))  # fields have .nominal and .std_dev
+```
+
+The value of each result field has the bits of the plain result. The result is built with the
+operators of your objects, so correlations with other numbers of yours are kept (the same
+input in two calls, then subtracted, gives the std_dev of the combined derivative). When two inputs
+are correlated and their type has a `covariance(other)` method, the correlation matrix goes to the C
+function. A field that is unavailable is `None`, and the result's `unavailable` maps its name to the
+reason. Near an input limit, `warnings.warn` is called with `NearLimitWarning` naming the input. A
+bad `std_dev` raises `BadStdDevError`. Arrays of the batch functions take no uncertain numbers.
