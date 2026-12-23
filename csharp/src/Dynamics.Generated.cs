@@ -11,20 +11,13 @@ public static unsafe partial class Dynamics
         double[] result = Buffer<double>(3L * p.Length);
         ErrorDetail detail = default;
         fixed (double* q_p = Pin(p))
-        {
             fixed (double* q_init = Pin(init))
-            {
                 fixed (double* q_result = result)
                 {
                     int code = Native.rm_dynamics_newmark(q_sys, gamma, beta, dt, q_p, (nuint)p.Length, q_init, q_result, &detail);
-                    if (code != 0)
-                    {
-                        throw DynamicsException.FromCode(code, in detail);
-                    }
+                    if (code != 0) throw DynamicsException.FromCode(code, in detail);
                     return Fit(result, 3L * p.Length);
                 }
-            }
-        }
     }
 
     /// <summary>Newmark: p has n samples; init is `[u0,v0]`; out has n rows `[u,v,a]` in sample order.</summary>
@@ -35,20 +28,13 @@ public static unsafe partial class Dynamics
         float[] result = Buffer<float>(3L * p.Length);
         ErrorDetail detail = default;
         fixed (float* q_p = Pin(p))
-        {
             fixed (float* q_init = Pin(init))
-            {
                 fixed (float* q_result = result)
                 {
                     int code = Native.rm_dynamics_newmark_f32(q_sys, gamma, beta, dt, q_p, (nuint)p.Length, q_init, q_result, &detail);
-                    if (code != 0)
-                    {
-                        throw DynamicsException.FromCode(code, in detail);
-                    }
+                    if (code != 0) throw DynamicsException.FromCode(code, in detail);
                     return Fit(result, 3L * p.Length);
                 }
-            }
-        }
     }
 
     /// <summary>Central difference: p has n samples; init is `[u0,v0]`; out has n rows `[u,v,a]` in sample order.</summary>
@@ -59,20 +45,13 @@ public static unsafe partial class Dynamics
         double[] result = Buffer<double>(3L * p.Length);
         ErrorDetail detail = default;
         fixed (double* q_p = Pin(p))
-        {
             fixed (double* q_init = Pin(init))
-            {
                 fixed (double* q_result = result)
                 {
                     int code = Native.rm_dynamics_central_difference(q_sys, dt, q_p, (nuint)p.Length, q_init, q_result, &detail);
-                    if (code != 0)
-                    {
-                        throw DynamicsException.FromCode(code, in detail);
-                    }
+                    if (code != 0) throw DynamicsException.FromCode(code, in detail);
                     return Fit(result, 3L * p.Length);
                 }
-            }
-        }
     }
 
     /// <summary>Central difference: p has n samples; init is `[u0,v0]`; out has n rows `[u,v,a]` in sample order.</summary>
@@ -83,20 +62,13 @@ public static unsafe partial class Dynamics
         float[] result = Buffer<float>(3L * p.Length);
         ErrorDetail detail = default;
         fixed (float* q_p = Pin(p))
-        {
             fixed (float* q_init = Pin(init))
-            {
                 fixed (float* q_result = result)
                 {
                     int code = Native.rm_dynamics_central_difference_f32(q_sys, dt, q_p, (nuint)p.Length, q_init, q_result, &detail);
-                    if (code != 0)
-                    {
-                        throw DynamicsException.FromCode(code, in detail);
-                    }
+                    if (code != 0) throw DynamicsException.FromCode(code, in detail);
                     return Fit(result, 3L * p.Length);
                 }
-            }
-        }
     }
 
     /// <summary>Exact steps: p has n samples; init is `[u0,v0]`; out has n rows `[u,v,a]` in sample order.</summary>
@@ -107,20 +79,13 @@ public static unsafe partial class Dynamics
         double[] result = Buffer<double>(3L * p.Length);
         ErrorDetail detail = default;
         fixed (double* q_p = Pin(p))
-        {
             fixed (double* q_init = Pin(init))
-            {
                 fixed (double* q_result = result)
                 {
                     int code = Native.rm_dynamics_piecewise_exact(q_sys, dt, q_p, (nuint)p.Length, q_init, q_result, &detail);
-                    if (code != 0)
-                    {
-                        throw DynamicsException.FromCode(code, in detail);
-                    }
+                    if (code != 0) throw DynamicsException.FromCode(code, in detail);
                     return Fit(result, 3L * p.Length);
                 }
-            }
-        }
     }
 
     /// <summary>Exact steps: p has n samples; init is `[u0,v0]`; out has n rows `[u,v,a]` in sample order.</summary>
@@ -131,20 +96,13 @@ public static unsafe partial class Dynamics
         float[] result = Buffer<float>(3L * p.Length);
         ErrorDetail detail = default;
         fixed (float* q_p = Pin(p))
-        {
             fixed (float* q_init = Pin(init))
-            {
                 fixed (float* q_result = result)
                 {
                     int code = Native.rm_dynamics_piecewise_exact_f32(q_sys, dt, q_p, (nuint)p.Length, q_init, q_result, &detail);
-                    if (code != 0)
-                    {
-                        throw DynamicsException.FromCode(code, in detail);
-                    }
+                    if (code != 0) throw DynamicsException.FromCode(code, in detail);
                     return Fit(result, 3L * p.Length);
                 }
-            }
-        }
     }
 
     /// <summary>Peak: p has n samples in time order; out holds one peak displacement.</summary>
@@ -154,17 +112,12 @@ public static unsafe partial class Dynamics
         double[] result = Buffer<double>(1);
         ErrorDetail detail = default;
         fixed (double* q_p = Pin(p))
-        {
             fixed (double* q_result = result)
             {
                 int code = Native.rm_dynamics_piecewise_peak(q_sys, dt, q_p, (nuint)p.Length, q_result, &detail);
-                if (code != 0)
-                {
-                    throw DynamicsException.FromCode(code, in detail);
-                }
+                if (code != 0) throw DynamicsException.FromCode(code, in detail);
                 return result[0];
             }
-        }
     }
 
     /// <summary>Peak: p has n samples in time order; out holds one peak displacement.</summary>
@@ -174,17 +127,12 @@ public static unsafe partial class Dynamics
         float[] result = Buffer<float>(1);
         ErrorDetail detail = default;
         fixed (float* q_p = Pin(p))
-        {
             fixed (float* q_result = result)
             {
                 int code = Native.rm_dynamics_piecewise_peak_f32(q_sys, dt, q_p, (nuint)p.Length, q_result, &detail);
-                if (code != 0)
-                {
-                    throw DynamicsException.FromCode(code, in detail);
-                }
+                if (code != 0) throw DynamicsException.FromCode(code, in detail);
                 return result[0];
             }
-        }
     }
 
     /// <summary>Spectrum: ag has `ag_len` time samples; periods has `periods_len` values; out has `periods_len` rows `[SD,PSV,PSA]` in period order. Earlier rows remain written if a later computed omega overflows.</summary>
@@ -193,20 +141,13 @@ public static unsafe partial class Dynamics
         double[] result = Buffer<double>(3L * periods.Length);
         ErrorDetail detail = default;
         fixed (double* q_ag = Pin(ag))
-        {
             fixed (double* q_periods = Pin(periods))
-            {
                 fixed (double* q_result = result)
                 {
                     int code = Native.rm_dynamics_response_spectrum(q_ag, (nuint)ag.Length, dt, zeta, q_periods, (nuint)periods.Length, q_result, &detail);
-                    if (code != 0)
-                    {
-                        throw DynamicsException.FromCode(code, in detail);
-                    }
+                    if (code != 0) throw DynamicsException.FromCode(code, in detail);
                     return Fit(result, 3L * periods.Length);
                 }
-            }
-        }
     }
 
     /// <summary>Spectrum: ag has `ag_len` time samples; periods has `periods_len` values; out has `periods_len` rows `[SD,PSV,PSA]` in period order. Earlier rows remain written if a later computed omega overflows.</summary>
@@ -215,20 +156,13 @@ public static unsafe partial class Dynamics
         float[] result = Buffer<float>(3L * periods.Length);
         ErrorDetail detail = default;
         fixed (float* q_ag = Pin(ag))
-        {
             fixed (float* q_periods = Pin(periods))
-            {
                 fixed (float* q_result = result)
                 {
                     int code = Native.rm_dynamics_response_spectrum_f32(q_ag, (nuint)ag.Length, dt, zeta, q_periods, (nuint)periods.Length, q_result, &detail);
-                    if (code != 0)
-                    {
-                        throw DynamicsException.FromCode(code, in detail);
-                    }
+                    if (code != 0) throw DynamicsException.FromCode(code, in detail);
                     return Fit(result, 3L * periods.Length);
                 }
-            }
-        }
     }
 
     /// <summary>Modes: k,m are row-major n by n; omega2 holds n rising eigenvalues; phi holds n by n values, mode-major; work holds 3 n n scratch values. Work may change on `NotPositiveDefinite` or `NotConverged`.</summary>
@@ -242,26 +176,15 @@ public static unsafe partial class Dynamics
         double[] work = Buffer<double>(3 * nn);
         ErrorDetail detail = default;
         fixed (double* q_k = Pin(k))
-        {
             fixed (double* q_m = Pin(m))
-            {
                 fixed (double* q_omega2 = omega2)
-                {
                     fixed (double* q_phi = phi)
-                    {
                         fixed (double* q_work = work)
                         {
                             int code = Native.rm_dynamics_modes(q_k, q_m, (nuint)n, q_omega2, q_phi, q_work, &detail);
-                            if (code != 0)
-                            {
-                                throw DynamicsException.FromCode(code, in detail);
-                            }
+                            if (code != 0) throw DynamicsException.FromCode(code, in detail);
                             return new Modes(Fit(omega2, n), Fit(phi, nn));
                         }
-                    }
-                }
-            }
-        }
     }
 
     /// <summary>Modes: k,m are row-major n by n; omega2 holds n rising eigenvalues; phi holds n by n values, mode-major; work holds 3 n n scratch values. Work may change on `NotPositiveDefinite` or `NotConverged`.</summary>
@@ -275,26 +198,15 @@ public static unsafe partial class Dynamics
         float[] work = Buffer<float>(3 * nn);
         ErrorDetail detail = default;
         fixed (float* q_k = Pin(k))
-        {
             fixed (float* q_m = Pin(m))
-            {
                 fixed (float* q_omega2 = omega2)
-                {
                     fixed (float* q_phi = phi)
-                    {
                         fixed (float* q_work = work)
                         {
                             int code = Native.rm_dynamics_modes_f32(q_k, q_m, (nuint)n, q_omega2, q_phi, q_work, &detail);
-                            if (code != 0)
-                            {
-                                throw DynamicsException.FromCode(code, in detail);
-                            }
+                            if (code != 0) throw DynamicsException.FromCode(code, in detail);
                             return new ModesF32(Fit(omega2, n), Fit(phi, nn));
                         }
-                    }
-                }
-            }
-        }
     }
 
     /// <summary>Participation: m is row-major n by n; phi,iota hold n components in DOF order; out is `[gamma,effective mass]`.</summary>
@@ -307,23 +219,14 @@ public static unsafe partial class Dynamics
         double[] result = Buffer<double>(2);
         ErrorDetail detail = default;
         fixed (double* q_m = Pin(m))
-        {
             fixed (double* q_phi = Pin(phi))
-            {
                 fixed (double* q_iota = Pin(iota))
-                {
                     fixed (double* q_result = result)
                     {
                         int code = Native.rm_dynamics_participation(q_m, (nuint)n, q_phi, q_iota, q_result, &detail);
-                        if (code != 0)
-                        {
-                            throw DynamicsException.FromCode(code, in detail);
-                        }
+                        if (code != 0) throw DynamicsException.FromCode(code, in detail);
                         return Fit(result, 2);
                     }
-                }
-            }
-        }
     }
 
     /// <summary>Participation: m is row-major n by n; phi,iota hold n components in DOF order; out is `[gamma,effective mass]`.</summary>
@@ -336,23 +239,14 @@ public static unsafe partial class Dynamics
         float[] result = Buffer<float>(2);
         ErrorDetail detail = default;
         fixed (float* q_m = Pin(m))
-        {
             fixed (float* q_phi = Pin(phi))
-            {
                 fixed (float* q_iota = Pin(iota))
-                {
                     fixed (float* q_result = result)
                     {
                         int code = Native.rm_dynamics_participation_f32(q_m, (nuint)n, q_phi, q_iota, q_result, &detail);
-                        if (code != 0)
-                        {
-                            throw DynamicsException.FromCode(code, in detail);
-                        }
+                        if (code != 0) throw DynamicsException.FromCode(code, in detail);
                         return Fit(result, 2);
                     }
-                }
-            }
-        }
     }
 
     /// <summary>SRSS: r holds n responses in mode order; out holds one combined response.</summary>
@@ -361,17 +255,12 @@ public static unsafe partial class Dynamics
         double[] result = Buffer<double>(1);
         ErrorDetail detail = default;
         fixed (double* q_r = Pin(r))
-        {
             fixed (double* q_result = result)
             {
                 int code = Native.rm_dynamics_srss(q_r, (nuint)r.Length, q_result, &detail);
-                if (code != 0)
-                {
-                    throw DynamicsException.FromCode(code, in detail);
-                }
+                if (code != 0) throw DynamicsException.FromCode(code, in detail);
                 return result[0];
             }
-        }
     }
 
     /// <summary>SRSS: r holds n responses in mode order; out holds one combined response.</summary>
@@ -380,17 +269,12 @@ public static unsafe partial class Dynamics
         float[] result = Buffer<float>(1);
         ErrorDetail detail = default;
         fixed (float* q_r = Pin(r))
-        {
             fixed (float* q_result = result)
             {
                 int code = Native.rm_dynamics_srss_f32(q_r, (nuint)r.Length, q_result, &detail);
-                if (code != 0)
-                {
-                    throw DynamicsException.FromCode(code, in detail);
-                }
+                if (code != 0) throw DynamicsException.FromCode(code, in detail);
                 return result[0];
             }
-        }
     }
 
     /// <summary>CQC: r holds `r_len` responses and omega holds `omega_len` frequencies in matching mode order; out holds one combined response.</summary>
@@ -399,20 +283,13 @@ public static unsafe partial class Dynamics
         double[] result = Buffer<double>(1);
         ErrorDetail detail = default;
         fixed (double* q_r = Pin(r))
-        {
             fixed (double* q_omega = Pin(omega))
-            {
                 fixed (double* q_result = result)
                 {
                     int code = Native.rm_dynamics_cqc(q_r, (nuint)r.Length, q_omega, (nuint)omega.Length, zeta, q_result, &detail);
-                    if (code != 0)
-                    {
-                        throw DynamicsException.FromCode(code, in detail);
-                    }
+                    if (code != 0) throw DynamicsException.FromCode(code, in detail);
                     return result[0];
                 }
-            }
-        }
     }
 
     /// <summary>CQC: r holds `r_len` responses and omega holds `omega_len` frequencies in matching mode order; out holds one combined response.</summary>
@@ -421,20 +298,13 @@ public static unsafe partial class Dynamics
         float[] result = Buffer<float>(1);
         ErrorDetail detail = default;
         fixed (float* q_r = Pin(r))
-        {
             fixed (float* q_omega = Pin(omega))
-            {
                 fixed (float* q_result = result)
                 {
                     int code = Native.rm_dynamics_cqc_f32(q_r, (nuint)r.Length, q_omega, (nuint)omega.Length, zeta, q_result, &detail);
-                    if (code != 0)
-                    {
-                        throw DynamicsException.FromCode(code, in detail);
-                    }
+                    if (code != 0) throw DynamicsException.FromCode(code, in detail);
                     return result[0];
                 }
-            }
-        }
     }
 
     /// <summary>Returns the system from angular frequency and damping ratio.</summary>
@@ -443,10 +313,7 @@ public static unsafe partial class Dynamics
         Sdof result = default;
         ErrorDetail detail = default;
         int code = Native.rm_dynamics_sdof_new(omega, zeta, &result, &detail);
-        if (code != 0)
-        {
-            throw DynamicsException.FromCode(code, in detail);
-        }
+        if (code != 0) throw DynamicsException.FromCode(code, in detail);
         return result;
     }
 
@@ -456,10 +323,7 @@ public static unsafe partial class Dynamics
         SdofF32 result = default;
         ErrorDetail detail = default;
         int code = Native.rm_dynamics_sdof_new_f32(omega, zeta, &result, &detail);
-        if (code != 0)
-        {
-            throw DynamicsException.FromCode(code, in detail);
-        }
+        if (code != 0) throw DynamicsException.FromCode(code, in detail);
         return result;
     }
 
@@ -469,10 +333,7 @@ public static unsafe partial class Dynamics
         Sdof result = default;
         ErrorDetail detail = default;
         int code = Native.rm_dynamics_sdof_from_period(period, zeta, &result, &detail);
-        if (code != 0)
-        {
-            throw DynamicsException.FromCode(code, in detail);
-        }
+        if (code != 0) throw DynamicsException.FromCode(code, in detail);
         return result;
     }
 
@@ -482,10 +343,7 @@ public static unsafe partial class Dynamics
         SdofF32 result = default;
         ErrorDetail detail = default;
         int code = Native.rm_dynamics_sdof_from_period_f32(period, zeta, &result, &detail);
-        if (code != 0)
-        {
-            throw DynamicsException.FromCode(code, in detail);
-        }
+        if (code != 0) throw DynamicsException.FromCode(code, in detail);
         return result;
     }
 
@@ -495,10 +353,7 @@ public static unsafe partial class Dynamics
         Sdof result = default;
         ErrorDetail detail = default;
         int code = Native.rm_dynamics_sdof_from_mass_stiffness(m, k, c, &result, &detail);
-        if (code != 0)
-        {
-            throw DynamicsException.FromCode(code, in detail);
-        }
+        if (code != 0) throw DynamicsException.FromCode(code, in detail);
         return result;
     }
 
@@ -508,10 +363,7 @@ public static unsafe partial class Dynamics
         SdofF32 result = default;
         ErrorDetail detail = default;
         int code = Native.rm_dynamics_sdof_from_mass_stiffness_f32(m, k, c, &result, &detail);
-        if (code != 0)
-        {
-            throw DynamicsException.FromCode(code, in detail);
-        }
+        if (code != 0) throw DynamicsException.FromCode(code, in detail);
         return result;
     }
 
@@ -523,10 +375,7 @@ public static unsafe partial class Dynamics
         fixed (double* q_result = result)
         {
             int code = Native.rm_dynamics_harmonic_response(zeta, r, q_result, &detail);
-            if (code != 0)
-            {
-                throw DynamicsException.FromCode(code, in detail);
-            }
+            if (code != 0) throw DynamicsException.FromCode(code, in detail);
             return Fit(result, 5);
         }
     }
@@ -539,10 +388,7 @@ public static unsafe partial class Dynamics
         fixed (float* q_result = result)
         {
             int code = Native.rm_dynamics_harmonic_response_f32(zeta, r, q_result, &detail);
-            if (code != 0)
-            {
-                throw DynamicsException.FromCode(code, in detail);
-            }
+            if (code != 0) throw DynamicsException.FromCode(code, in detail);
             return Fit(result, 5);
         }
     }
@@ -555,10 +401,7 @@ public static unsafe partial class Dynamics
         fixed (double* q_result = result)
         {
             int code = Native.rm_dynamics_resonance_peak(zeta, q_result, &detail);
-            if (code != 0)
-            {
-                throw DynamicsException.FromCode(code, in detail);
-            }
+            if (code != 0) throw DynamicsException.FromCode(code, in detail);
             return Fit(result, 2);
         }
     }
@@ -571,10 +414,7 @@ public static unsafe partial class Dynamics
         fixed (float* q_result = result)
         {
             int code = Native.rm_dynamics_resonance_peak_f32(zeta, q_result, &detail);
-            if (code != 0)
-            {
-                throw DynamicsException.FromCode(code, in detail);
-            }
+            if (code != 0) throw DynamicsException.FromCode(code, in detail);
             return Fit(result, 2);
         }
     }
@@ -587,10 +427,7 @@ public static unsafe partial class Dynamics
         fixed (double* q_result = result)
         {
             int code = Native.rm_dynamics_rayleigh_coefficients(omegaI, omegaJ, zetaI, zetaJ, q_result, &detail);
-            if (code != 0)
-            {
-                throw DynamicsException.FromCode(code, in detail);
-            }
+            if (code != 0) throw DynamicsException.FromCode(code, in detail);
             return Fit(result, 2);
         }
     }
@@ -603,10 +440,7 @@ public static unsafe partial class Dynamics
         fixed (float* q_result = result)
         {
             int code = Native.rm_dynamics_rayleigh_coefficients_f32(omegaI, omegaJ, zetaI, zetaJ, q_result, &detail);
-            if (code != 0)
-            {
-                throw DynamicsException.FromCode(code, in detail);
-            }
+            if (code != 0) throw DynamicsException.FromCode(code, in detail);
             return Fit(result, 2);
         }
     }
@@ -619,10 +453,7 @@ public static unsafe partial class Dynamics
         fixed (double* q_result = result)
         {
             int code = Native.rm_dynamics_rayleigh_ratio(a0, a1, omega, q_result, &detail);
-            if (code != 0)
-            {
-                throw DynamicsException.FromCode(code, in detail);
-            }
+            if (code != 0) throw DynamicsException.FromCode(code, in detail);
             return result[0];
         }
     }
@@ -635,10 +466,7 @@ public static unsafe partial class Dynamics
         fixed (float* q_result = result)
         {
             int code = Native.rm_dynamics_rayleigh_ratio_f32(a0, a1, omega, q_result, &detail);
-            if (code != 0)
-            {
-                throw DynamicsException.FromCode(code, in detail);
-            }
+            if (code != 0) throw DynamicsException.FromCode(code, in detail);
             return result[0];
         }
     }
@@ -651,10 +479,7 @@ public static unsafe partial class Dynamics
         fixed (double* q_result = result)
         {
             int code = Native.rm_dynamics_zeta_from_decay(uFirst, uLast, cycles, q_result, &detail);
-            if (code != 0)
-            {
-                throw DynamicsException.FromCode(code, in detail);
-            }
+            if (code != 0) throw DynamicsException.FromCode(code, in detail);
             return result[0];
         }
     }
@@ -667,10 +492,7 @@ public static unsafe partial class Dynamics
         fixed (float* q_result = result)
         {
             int code = Native.rm_dynamics_zeta_from_decay_f32(uFirst, uLast, cycles, q_result, &detail);
-            if (code != 0)
-            {
-                throw DynamicsException.FromCode(code, in detail);
-            }
+            if (code != 0) throw DynamicsException.FromCode(code, in detail);
             return result[0];
         }
     }
@@ -683,10 +505,7 @@ public static unsafe partial class Dynamics
         fixed (double* q_result = result)
         {
             int code = Native.rm_dynamics_zeta_from_half_power(f1, f2, q_result, &detail);
-            if (code != 0)
-            {
-                throw DynamicsException.FromCode(code, in detail);
-            }
+            if (code != 0) throw DynamicsException.FromCode(code, in detail);
             return result[0];
         }
     }
@@ -699,10 +518,7 @@ public static unsafe partial class Dynamics
         fixed (float* q_result = result)
         {
             int code = Native.rm_dynamics_zeta_from_half_power_f32(f1, f2, q_result, &detail);
-            if (code != 0)
-            {
-                throw DynamicsException.FromCode(code, in detail);
-            }
+            if (code != 0) throw DynamicsException.FromCode(code, in detail);
             return result[0];
         }
     }
@@ -715,10 +531,7 @@ public static unsafe partial class Dynamics
         fixed (double* q_result = result)
         {
             int code = Native.rm_dynamics_cqc_correlation(beta, zeta, q_result, &detail);
-            if (code != 0)
-            {
-                throw DynamicsException.FromCode(code, in detail);
-            }
+            if (code != 0) throw DynamicsException.FromCode(code, in detail);
             return result[0];
         }
     }
@@ -731,10 +544,7 @@ public static unsafe partial class Dynamics
         fixed (float* q_result = result)
         {
             int code = Native.rm_dynamics_cqc_correlation_f32(beta, zeta, q_result, &detail);
-            if (code != 0)
-            {
-                throw DynamicsException.FromCode(code, in detail);
-            }
+            if (code != 0) throw DynamicsException.FromCode(code, in detail);
             return result[0];
         }
     }
@@ -748,10 +558,7 @@ public static unsafe partial class Dynamics
         fixed (double* q_result = result)
         {
             int code = Native.rm_dynamics_sdof_period(q_sys, q_result, &detail);
-            if (code != 0)
-            {
-                throw DynamicsException.FromCode(code, in detail);
-            }
+            if (code != 0) throw DynamicsException.FromCode(code, in detail);
             return result[0];
         }
     }
@@ -765,10 +572,7 @@ public static unsafe partial class Dynamics
         fixed (float* q_result = result)
         {
             int code = Native.rm_dynamics_sdof_period_f32(q_sys, q_result, &detail);
-            if (code != 0)
-            {
-                throw DynamicsException.FromCode(code, in detail);
-            }
+            if (code != 0) throw DynamicsException.FromCode(code, in detail);
             return result[0];
         }
     }
@@ -782,10 +586,7 @@ public static unsafe partial class Dynamics
         fixed (double* q_result = result)
         {
             int code = Native.rm_dynamics_sdof_damped_omega(q_sys, q_result, &detail);
-            if (code != 0)
-            {
-                throw DynamicsException.FromCode(code, in detail);
-            }
+            if (code != 0) throw DynamicsException.FromCode(code, in detail);
             return result[0];
         }
     }
@@ -799,10 +600,7 @@ public static unsafe partial class Dynamics
         fixed (float* q_result = result)
         {
             int code = Native.rm_dynamics_sdof_damped_omega_f32(q_sys, q_result, &detail);
-            if (code != 0)
-            {
-                throw DynamicsException.FromCode(code, in detail);
-            }
+            if (code != 0) throw DynamicsException.FromCode(code, in detail);
             return result[0];
         }
     }
@@ -816,10 +614,7 @@ public static unsafe partial class Dynamics
         fixed (double* q_result = result)
         {
             int code = Native.rm_dynamics_free_response(q_sys, u0, v0, t, q_result, &detail);
-            if (code != 0)
-            {
-                throw DynamicsException.FromCode(code, in detail);
-            }
+            if (code != 0) throw DynamicsException.FromCode(code, in detail);
             return Fit(result, 3);
         }
     }
@@ -833,10 +628,7 @@ public static unsafe partial class Dynamics
         fixed (float* q_result = result)
         {
             int code = Native.rm_dynamics_free_response_f32(q_sys, u0, v0, t, q_result, &detail);
-            if (code != 0)
-            {
-                throw DynamicsException.FromCode(code, in detail);
-            }
+            if (code != 0) throw DynamicsException.FromCode(code, in detail);
             return Fit(result, 3);
         }
     }
@@ -850,10 +642,7 @@ public static unsafe partial class Dynamics
         fixed (double* q_result = result)
         {
             int code = Native.rm_dynamics_step_response(q_sys, t, q_result, &detail);
-            if (code != 0)
-            {
-                throw DynamicsException.FromCode(code, in detail);
-            }
+            if (code != 0) throw DynamicsException.FromCode(code, in detail);
             return Fit(result, 2);
         }
     }
@@ -867,10 +656,7 @@ public static unsafe partial class Dynamics
         fixed (float* q_result = result)
         {
             int code = Native.rm_dynamics_step_response_f32(q_sys, t, q_result, &detail);
-            if (code != 0)
-            {
-                throw DynamicsException.FromCode(code, in detail);
-            }
+            if (code != 0) throw DynamicsException.FromCode(code, in detail);
             return Fit(result, 2);
         }
     }
@@ -884,10 +670,7 @@ public static unsafe partial class Dynamics
         fixed (double* q_result = result)
         {
             int code = Native.rm_dynamics_rectangular_pulse_response(q_sys, td, t, q_result, &detail);
-            if (code != 0)
-            {
-                throw DynamicsException.FromCode(code, in detail);
-            }
+            if (code != 0) throw DynamicsException.FromCode(code, in detail);
             return Fit(result, 2);
         }
     }
@@ -901,10 +684,7 @@ public static unsafe partial class Dynamics
         fixed (float* q_result = result)
         {
             int code = Native.rm_dynamics_rectangular_pulse_response_f32(q_sys, td, t, q_result, &detail);
-            if (code != 0)
-            {
-                throw DynamicsException.FromCode(code, in detail);
-            }
+            if (code != 0) throw DynamicsException.FromCode(code, in detail);
             return Fit(result, 2);
         }
     }
@@ -918,10 +698,7 @@ public static unsafe partial class Dynamics
         fixed (double* q_result = result)
         {
             int code = Native.rm_dynamics_ramp_step_response(q_sys, tr, t, q_result, &detail);
-            if (code != 0)
-            {
-                throw DynamicsException.FromCode(code, in detail);
-            }
+            if (code != 0) throw DynamicsException.FromCode(code, in detail);
             return Fit(result, 2);
         }
     }
@@ -935,10 +712,7 @@ public static unsafe partial class Dynamics
         fixed (float* q_result = result)
         {
             int code = Native.rm_dynamics_ramp_step_response_f32(q_sys, tr, t, q_result, &detail);
-            if (code != 0)
-            {
-                throw DynamicsException.FromCode(code, in detail);
-            }
+            if (code != 0) throw DynamicsException.FromCode(code, in detail);
             return Fit(result, 2);
         }
     }
@@ -952,20 +726,13 @@ public static unsafe partial class Dynamics
         double[] result = Buffer<double>(nn);
         ErrorDetail detail = default;
         fixed (double* q_m = Pin(m))
-        {
             fixed (double* q_k = Pin(k))
-            {
                 fixed (double* q_result = result)
                 {
                     int code = Native.rm_dynamics_rayleigh_damping_matrix(a0, a1, q_m, q_k, (nuint)n, q_result, &detail);
-                    if (code != 0)
-                    {
-                        throw DynamicsException.FromCode(code, in detail);
-                    }
+                    if (code != 0) throw DynamicsException.FromCode(code, in detail);
                     return Fit(result, nn);
                 }
-            }
-        }
     }
 
     /// <summary>m,k,c have n n values.</summary>
@@ -977,20 +744,13 @@ public static unsafe partial class Dynamics
         float[] result = Buffer<float>(nn);
         ErrorDetail detail = default;
         fixed (float* q_m = Pin(m))
-        {
             fixed (float* q_k = Pin(k))
-            {
                 fixed (float* q_result = result)
                 {
                     int code = Native.rm_dynamics_rayleigh_damping_matrix_f32(a0, a1, q_m, q_k, (nuint)n, q_result, &detail);
-                    if (code != 0)
-                    {
-                        throw DynamicsException.FromCode(code, in detail);
-                    }
+                    if (code != 0) throw DynamicsException.FromCode(code, in detail);
                     return Fit(result, nn);
                 }
-            }
-        }
     }
 
     /// <summary>m,phi,work,c have n n values; omega2,zeta have n.</summary>
@@ -1005,29 +765,16 @@ public static unsafe partial class Dynamics
         double[] result = Buffer<double>(nn);
         ErrorDetail detail = default;
         fixed (double* q_m = Pin(m))
-        {
             fixed (double* q_phi = Pin(phi))
-            {
                 fixed (double* q_omega2 = Pin(omega2))
-                {
                     fixed (double* q_zeta = Pin(zeta))
-                    {
                         fixed (double* q_work = work)
-                        {
                             fixed (double* q_result = result)
                             {
                                 int code = Native.rm_dynamics_modal_damping_matrix(q_m, q_phi, q_omega2, q_zeta, (nuint)n, q_work, q_result, &detail);
-                                if (code != 0)
-                                {
-                                    throw DynamicsException.FromCode(code, in detail);
-                                }
+                                if (code != 0) throw DynamicsException.FromCode(code, in detail);
                                 return Fit(result, nn);
                             }
-                        }
-                    }
-                }
-            }
-        }
     }
 
     /// <summary>m,phi,work,c have n n values; omega2,zeta have n.</summary>
@@ -1042,29 +789,16 @@ public static unsafe partial class Dynamics
         float[] result = Buffer<float>(nn);
         ErrorDetail detail = default;
         fixed (float* q_m = Pin(m))
-        {
             fixed (float* q_phi = Pin(phi))
-            {
                 fixed (float* q_omega2 = Pin(omega2))
-                {
                     fixed (float* q_zeta = Pin(zeta))
-                    {
                         fixed (float* q_work = work)
-                        {
                             fixed (float* q_result = result)
                             {
                                 int code = Native.rm_dynamics_modal_damping_matrix_f32(q_m, q_phi, q_omega2, q_zeta, (nuint)n, q_work, q_result, &detail);
-                                if (code != 0)
-                                {
-                                    throw DynamicsException.FromCode(code, in detail);
-                                }
+                                if (code != 0) throw DynamicsException.FromCode(code, in detail);
                                 return Fit(result, nn);
                             }
-                        }
-                    }
-                }
-            }
-        }
     }
 
     /// <summary>c,phi have n n values; omega2,zeta have n.</summary>
@@ -1077,23 +811,14 @@ public static unsafe partial class Dynamics
         double[] result = Buffer<double>(n);
         ErrorDetail detail = default;
         fixed (double* q_c = Pin(c))
-        {
             fixed (double* q_phi = Pin(phi))
-            {
                 fixed (double* q_omega2 = Pin(omega2))
-                {
                     fixed (double* q_result = result)
                     {
                         int code = Native.rm_dynamics_modal_damping_ratios(q_c, q_phi, q_omega2, (nuint)n, q_result, &detail);
-                        if (code != 0)
-                        {
-                            throw DynamicsException.FromCode(code, in detail);
-                        }
+                        if (code != 0) throw DynamicsException.FromCode(code, in detail);
                         return Fit(result, n);
                     }
-                }
-            }
-        }
     }
 
     /// <summary>c,phi have n n values; omega2,zeta have n.</summary>
@@ -1106,23 +831,14 @@ public static unsafe partial class Dynamics
         float[] result = Buffer<float>(n);
         ErrorDetail detail = default;
         fixed (float* q_c = Pin(c))
-        {
             fixed (float* q_phi = Pin(phi))
-            {
                 fixed (float* q_omega2 = Pin(omega2))
-                {
                     fixed (float* q_result = result)
                     {
                         int code = Native.rm_dynamics_modal_damping_ratios_f32(q_c, q_phi, q_omega2, (nuint)n, q_result, &detail);
-                        if (code != 0)
-                        {
-                            throw DynamicsException.FromCode(code, in detail);
-                        }
+                        if (code != 0) throw DynamicsException.FromCode(code, in detail);
                         return Fit(result, n);
                     }
-                }
-            }
-        }
     }
 
     /// <summary>p has samples values; out has samples rows `[u,v,a,plastic displacement]`.</summary>
@@ -1132,17 +848,12 @@ public static unsafe partial class Dynamics
         double[] result = Buffer<double>(4L * p.Length);
         ErrorDetail detail = default;
         fixed (double* q_p = Pin(p))
-        {
             fixed (double* q_result = result)
             {
                 int code = Native.rm_dynamics_newmark_bilinear(q_sys, yieldForce, hardening, dt, q_p, (nuint)p.Length, q_result, &detail);
-                if (code != 0)
-                {
-                    throw DynamicsException.FromCode(code, in detail);
-                }
+                if (code != 0) throw DynamicsException.FromCode(code, in detail);
                 return Fit(result, 4L * p.Length);
             }
-        }
     }
 
     /// <summary>p has samples values; out has samples rows `[u,v,a,plastic displacement]`.</summary>
@@ -1152,17 +863,12 @@ public static unsafe partial class Dynamics
         float[] result = Buffer<float>(4L * p.Length);
         ErrorDetail detail = default;
         fixed (float* q_p = Pin(p))
-        {
             fixed (float* q_result = result)
             {
                 int code = Native.rm_dynamics_newmark_bilinear_f32(q_sys, yieldForce, hardening, dt, q_p, (nuint)p.Length, q_result, &detail);
-                if (code != 0)
-                {
-                    throw DynamicsException.FromCode(code, in detail);
-                }
+                if (code != 0) throw DynamicsException.FromCode(code, in detail);
                 return Fit(result, 4L * p.Length);
             }
-        }
     }
 
     /// <summary>m,c,k have n n values; u0,v0 have n; p has `p_len` values (sample-major); out has 3 `p_len` values; work has `newmark_mdof_work_len(n)`. Work may change on error.</summary>
@@ -1178,35 +884,18 @@ public static unsafe partial class Dynamics
         double[] result = Buffer<double>(3L * p.Length);
         ErrorDetail detail = default;
         fixed (double* q_m = Pin(m))
-        {
             fixed (double* q_c = Pin(c))
-            {
                 fixed (double* q_k = Pin(k))
-                {
                     fixed (double* q_p = Pin(p))
-                    {
                         fixed (double* q_u0 = Pin(u0))
-                        {
                             fixed (double* q_v0 = Pin(v0))
-                            {
                                 fixed (double* q_work = work)
-                                {
                                     fixed (double* q_result = result)
                                     {
                                         int code = Native.rm_dynamics_newmark_mdof(q_m, q_c, q_k, (nuint)n, dt, q_p, (nuint)p.Length, q_u0, q_v0, q_work, q_result, &detail);
-                                        if (code != 0)
-                                        {
-                                            throw DynamicsException.FromCode(code, in detail);
-                                        }
+                                        if (code != 0) throw DynamicsException.FromCode(code, in detail);
                                         return Fit(result, 3L * p.Length);
                                     }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
     }
 
     /// <summary>m,c,k have n n values; u0,v0 have n; p has `p_len` values (sample-major); out has 3 `p_len` values; work has `newmark_mdof_work_len(n)`. Work may change on error.</summary>
@@ -1222,35 +911,18 @@ public static unsafe partial class Dynamics
         float[] result = Buffer<float>(3L * p.Length);
         ErrorDetail detail = default;
         fixed (float* q_m = Pin(m))
-        {
             fixed (float* q_c = Pin(c))
-            {
                 fixed (float* q_k = Pin(k))
-                {
                     fixed (float* q_p = Pin(p))
-                    {
                         fixed (float* q_u0 = Pin(u0))
-                        {
                             fixed (float* q_v0 = Pin(v0))
-                            {
                                 fixed (float* q_work = work)
-                                {
                                     fixed (float* q_result = result)
                                     {
                                         int code = Native.rm_dynamics_newmark_mdof_f32(q_m, q_c, q_k, (nuint)n, dt, q_p, (nuint)p.Length, q_u0, q_v0, q_work, q_result, &detail);
-                                        if (code != 0)
-                                        {
-                                            throw DynamicsException.FromCode(code, in detail);
-                                        }
+                                        if (code != 0) throw DynamicsException.FromCode(code, in detail);
                                         return Fit(result, 3L * p.Length);
                                     }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
     }
 
     /// <summary>ag has samples values; out has samples rows `[kinetic,strain,damping,input]`.</summary>
@@ -1260,17 +932,12 @@ public static unsafe partial class Dynamics
         double[] result = Buffer<double>(4L * ag.Length);
         ErrorDetail detail = default;
         fixed (double* q_ag = Pin(ag))
-        {
             fixed (double* q_result = result)
             {
                 int code = Native.rm_dynamics_energy_history(q_sys, dt, q_ag, (nuint)ag.Length, q_result, &detail);
-                if (code != 0)
-                {
-                    throw DynamicsException.FromCode(code, in detail);
-                }
+                if (code != 0) throw DynamicsException.FromCode(code, in detail);
                 return Fit(result, 4L * ag.Length);
             }
-        }
     }
 
     /// <summary>ag has samples values; out has samples rows `[kinetic,strain,damping,input]`.</summary>
@@ -1280,17 +947,12 @@ public static unsafe partial class Dynamics
         float[] result = Buffer<float>(4L * ag.Length);
         ErrorDetail detail = default;
         fixed (float* q_ag = Pin(ag))
-        {
             fixed (float* q_result = result)
             {
                 int code = Native.rm_dynamics_energy_history_f32(q_sys, dt, q_ag, (nuint)ag.Length, q_result, &detail);
-                if (code != 0)
-                {
-                    throw DynamicsException.FromCode(code, in detail);
-                }
+                if (code != 0) throw DynamicsException.FromCode(code, in detail);
                 return Fit(result, 4L * ag.Length);
             }
-        }
     }
 
     /// <summary>ag has samples values; periods has `periods_len` values; out has `periods_len` pairs. Earlier rows may change on error.</summary>
@@ -1299,20 +961,13 @@ public static unsafe partial class Dynamics
         double[] result = Buffer<double>(2L * periods.Length);
         ErrorDetail detail = default;
         fixed (double* q_ag = Pin(ag))
-        {
             fixed (double* q_periods = Pin(periods))
-            {
                 fixed (double* q_result = result)
                 {
                     int code = Native.rm_dynamics_input_energy_spectrum(q_ag, (nuint)ag.Length, dt, zeta, q_periods, (nuint)periods.Length, q_result, &detail);
-                    if (code != 0)
-                    {
-                        throw DynamicsException.FromCode(code, in detail);
-                    }
+                    if (code != 0) throw DynamicsException.FromCode(code, in detail);
                     return Fit(result, 2L * periods.Length);
                 }
-            }
-        }
     }
 
     /// <summary>ag has samples values; periods has `periods_len` values; out has `periods_len` pairs. Earlier rows may change on error.</summary>
@@ -1321,20 +976,13 @@ public static unsafe partial class Dynamics
         float[] result = Buffer<float>(2L * periods.Length);
         ErrorDetail detail = default;
         fixed (float* q_ag = Pin(ag))
-        {
             fixed (float* q_periods = Pin(periods))
-            {
                 fixed (float* q_result = result)
                 {
                     int code = Native.rm_dynamics_input_energy_spectrum_f32(q_ag, (nuint)ag.Length, dt, zeta, q_periods, (nuint)periods.Length, q_result, &detail);
-                    if (code != 0)
-                    {
-                        throw DynamicsException.FromCode(code, in detail);
-                    }
+                    if (code != 0) throw DynamicsException.FromCode(code, in detail);
                     return Fit(result, 2L * periods.Length);
                 }
-            }
-        }
     }
 
     /// <summary>omega2,gamma have n values; phi has n n; ag,out have samples; work has samples triples. Work may change on error.</summary>
@@ -1349,29 +997,16 @@ public static unsafe partial class Dynamics
         double[] result = Buffer<double>(ag.Length);
         ErrorDetail detail = default;
         fixed (double* q_omega2 = Pin(omega2))
-        {
             fixed (double* q_phi = Pin(phi))
-            {
                 fixed (double* q_gamma = Pin(gamma))
-                {
                     fixed (double* q_ag = Pin(ag))
-                    {
                         fixed (double* q_work = work)
-                        {
                             fixed (double* q_result = result)
                             {
                                 int code = Native.rm_dynamics_modal_time_history(q_omega2, q_phi, (nuint)n, q_gamma, zeta, q_ag, (nuint)ag.Length, dt, (nuint)dof, q_work, q_result, &detail);
-                                if (code != 0)
-                                {
-                                    throw DynamicsException.FromCode(code, in detail);
-                                }
+                                if (code != 0) throw DynamicsException.FromCode(code, in detail);
                                 return Fit(result, ag.Length);
                             }
-                        }
-                    }
-                }
-            }
-        }
     }
 
     /// <summary>omega2,gamma have n values; phi has n n; ag,out have samples; work has samples triples. Work may change on error.</summary>
@@ -1386,29 +1021,16 @@ public static unsafe partial class Dynamics
         float[] result = Buffer<float>(ag.Length);
         ErrorDetail detail = default;
         fixed (float* q_omega2 = Pin(omega2))
-        {
             fixed (float* q_phi = Pin(phi))
-            {
                 fixed (float* q_gamma = Pin(gamma))
-                {
                     fixed (float* q_ag = Pin(ag))
-                    {
                         fixed (float* q_work = work)
-                        {
                             fixed (float* q_result = result)
                             {
                                 int code = Native.rm_dynamics_modal_time_history_f32(q_omega2, q_phi, (nuint)n, q_gamma, zeta, q_ag, (nuint)ag.Length, dt, (nuint)dof, q_work, q_result, &detail);
-                                if (code != 0)
-                                {
-                                    throw DynamicsException.FromCode(code, in detail);
-                                }
+                                if (code != 0) throw DynamicsException.FromCode(code, in detail);
                                 return Fit(result, ag.Length);
                             }
-                        }
-                    }
-                }
-            }
-        }
     }
 
     /// <summary>omega2,force have n values; phi has n n; out has n `[real,imaginary]` pairs.</summary>
@@ -1421,23 +1043,14 @@ public static unsafe partial class Dynamics
         double[] result = Buffer<double>(2L * n);
         ErrorDetail detail = default;
         fixed (double* q_omega2 = Pin(omega2))
-        {
             fixed (double* q_phi = Pin(phi))
-            {
                 fixed (double* q_force = Pin(force))
-                {
                     fixed (double* q_result = result)
                     {
                         int code = Native.rm_dynamics_modal_force_frf(q_omega2, q_phi, (nuint)n, zeta, q_force, w, q_result, &detail);
-                        if (code != 0)
-                        {
-                            throw DynamicsException.FromCode(code, in detail);
-                        }
+                        if (code != 0) throw DynamicsException.FromCode(code, in detail);
                         return Fit(result, 2L * n);
                     }
-                }
-            }
-        }
     }
 
     /// <summary>omega2,force have n values; phi has n n; out has n `[real,imaginary]` pairs.</summary>
@@ -1450,23 +1063,14 @@ public static unsafe partial class Dynamics
         float[] result = Buffer<float>(2L * n);
         ErrorDetail detail = default;
         fixed (float* q_omega2 = Pin(omega2))
-        {
             fixed (float* q_phi = Pin(phi))
-            {
                 fixed (float* q_force = Pin(force))
-                {
                     fixed (float* q_result = result)
                     {
                         int code = Native.rm_dynamics_modal_force_frf_f32(q_omega2, q_phi, (nuint)n, zeta, q_force, w, q_result, &detail);
-                        if (code != 0)
-                        {
-                            throw DynamicsException.FromCode(code, in detail);
-                        }
+                        if (code != 0) throw DynamicsException.FromCode(code, in detail);
                         return Fit(result, 2L * n);
                     }
-                }
-            }
-        }
     }
 
     /// <summary>omega2,gamma have n values; phi has n n; out has n `[real,imaginary]` pairs.</summary>
@@ -1479,23 +1083,14 @@ public static unsafe partial class Dynamics
         double[] result = Buffer<double>(2L * n);
         ErrorDetail detail = default;
         fixed (double* q_omega2 = Pin(omega2))
-        {
             fixed (double* q_phi = Pin(phi))
-            {
                 fixed (double* q_gamma = Pin(gamma))
-                {
                     fixed (double* q_result = result)
                     {
                         int code = Native.rm_dynamics_modal_ground_frf(q_omega2, q_phi, (nuint)n, q_gamma, zeta, w, q_result, &detail);
-                        if (code != 0)
-                        {
-                            throw DynamicsException.FromCode(code, in detail);
-                        }
+                        if (code != 0) throw DynamicsException.FromCode(code, in detail);
                         return Fit(result, 2L * n);
                     }
-                }
-            }
-        }
     }
 
     /// <summary>omega2,gamma have n values; phi has n n; out has n `[real,imaginary]` pairs.</summary>
@@ -1508,23 +1103,14 @@ public static unsafe partial class Dynamics
         float[] result = Buffer<float>(2L * n);
         ErrorDetail detail = default;
         fixed (float* q_omega2 = Pin(omega2))
-        {
             fixed (float* q_phi = Pin(phi))
-            {
                 fixed (float* q_gamma = Pin(gamma))
-                {
                     fixed (float* q_result = result)
                     {
                         int code = Native.rm_dynamics_modal_ground_frf_f32(q_omega2, q_phi, (nuint)n, q_gamma, zeta, w, q_result, &detail);
-                        if (code != 0)
-                        {
-                            throw DynamicsException.FromCode(code, in detail);
-                        }
+                        if (code != 0) throw DynamicsException.FromCode(code, in detail);
                         return Fit(result, 2L * n);
                     }
-                }
-            }
-        }
     }
 
     /// <summary>ag has samples values; periods has `periods_len` values; work has samples triples; out has `periods_len` `[SD,total acceleration]` pairs. Work and earlier rows may change on error.</summary>
@@ -1534,23 +1120,14 @@ public static unsafe partial class Dynamics
         double[] result = Buffer<double>(2L * periods.Length);
         ErrorDetail detail = default;
         fixed (double* q_ag = Pin(ag))
-        {
             fixed (double* q_periods = Pin(periods))
-            {
                 fixed (double* q_work = work)
-                {
                     fixed (double* q_result = result)
                     {
                         int code = Native.rm_dynamics_response_spectrum_total(q_ag, (nuint)ag.Length, dt, zeta, q_periods, (nuint)periods.Length, q_work, q_result, &detail);
-                        if (code != 0)
-                        {
-                            throw DynamicsException.FromCode(code, in detail);
-                        }
+                        if (code != 0) throw DynamicsException.FromCode(code, in detail);
                         return Fit(result, 2L * periods.Length);
                     }
-                }
-            }
-        }
     }
 
     /// <summary>ag has samples values; periods has `periods_len` values; work has samples triples; out has `periods_len` `[SD,total acceleration]` pairs. Work and earlier rows may change on error.</summary>
@@ -1560,23 +1137,14 @@ public static unsafe partial class Dynamics
         float[] result = Buffer<float>(2L * periods.Length);
         ErrorDetail detail = default;
         fixed (float* q_ag = Pin(ag))
-        {
             fixed (float* q_periods = Pin(periods))
-            {
                 fixed (float* q_work = work)
-                {
                     fixed (float* q_result = result)
                     {
                         int code = Native.rm_dynamics_response_spectrum_total_f32(q_ag, (nuint)ag.Length, dt, zeta, q_periods, (nuint)periods.Length, q_work, q_result, &detail);
-                        if (code != 0)
-                        {
-                            throw DynamicsException.FromCode(code, in detail);
-                        }
+                        if (code != 0) throw DynamicsException.FromCode(code, in detail);
                         return Fit(result, 2L * periods.Length);
                     }
-                }
-            }
-        }
     }
 
     /// <summary>ag has samples values; work has samples quadruples; out holds one scalar. Work may change on error.</summary>
@@ -1587,20 +1155,13 @@ public static unsafe partial class Dynamics
         double[] result = Buffer<double>(1);
         ErrorDetail detail = default;
         fixed (double* q_ag = Pin(ag))
-        {
             fixed (double* q_work = work)
-            {
                 fixed (double* q_result = result)
                 {
                     int code = Native.rm_dynamics_ductility_demand(q_sys, yieldForce, hardening, dt, q_ag, (nuint)ag.Length, q_work, q_result, &detail);
-                    if (code != 0)
-                    {
-                        throw DynamicsException.FromCode(code, in detail);
-                    }
+                    if (code != 0) throw DynamicsException.FromCode(code, in detail);
                     return result[0];
                 }
-            }
-        }
     }
 
     /// <summary>ag has samples values; work has samples quadruples; out holds one scalar. Work may change on error.</summary>
@@ -1611,20 +1172,13 @@ public static unsafe partial class Dynamics
         float[] result = Buffer<float>(1);
         ErrorDetail detail = default;
         fixed (float* q_ag = Pin(ag))
-        {
             fixed (float* q_work = work)
-            {
                 fixed (float* q_result = result)
                 {
                     int code = Native.rm_dynamics_ductility_demand_f32(q_sys, yieldForce, hardening, dt, q_ag, (nuint)ag.Length, q_work, q_result, &detail);
-                    if (code != 0)
-                    {
-                        throw DynamicsException.FromCode(code, in detail);
-                    }
+                    if (code != 0) throw DynamicsException.FromCode(code, in detail);
                     return result[0];
                 }
-            }
-        }
     }
 
     /// <summary>ag has samples values; work has samples quadruples; out holds one scalar. Work may change on error.</summary>
@@ -1635,20 +1189,13 @@ public static unsafe partial class Dynamics
         double[] result = Buffer<double>(1);
         ErrorDetail detail = default;
         fixed (double* q_ag = Pin(ag))
-        {
             fixed (double* q_work = work)
-            {
                 fixed (double* q_result = result)
                 {
                     int code = Native.rm_dynamics_yield_strength_for_ductility(q_sys, mu, hardening, dt, q_ag, (nuint)ag.Length, q_work, q_result, &detail);
-                    if (code != 0)
-                    {
-                        throw DynamicsException.FromCode(code, in detail);
-                    }
+                    if (code != 0) throw DynamicsException.FromCode(code, in detail);
                     return result[0];
                 }
-            }
-        }
     }
 
     /// <summary>ag has samples values; work has samples quadruples; out holds one scalar. Work may change on error.</summary>
@@ -1659,20 +1206,13 @@ public static unsafe partial class Dynamics
         float[] result = Buffer<float>(1);
         ErrorDetail detail = default;
         fixed (float* q_ag = Pin(ag))
-        {
             fixed (float* q_work = work)
-            {
                 fixed (float* q_result = result)
                 {
                     int code = Native.rm_dynamics_yield_strength_for_ductility_f32(q_sys, mu, hardening, dt, q_ag, (nuint)ag.Length, q_work, q_result, &detail);
-                    if (code != 0)
-                    {
-                        throw DynamicsException.FromCode(code, in detail);
-                    }
+                    if (code != 0) throw DynamicsException.FromCode(code, in detail);
                     return result[0];
                 }
-            }
-        }
     }
 
     /// <summary>ag has samples values; periods has `periods_len`; work has samples quadruples; out has `periods_len` `[yield force,SD,ductility]` triples. Work and earlier rows may change on error.</summary>
@@ -1682,23 +1222,14 @@ public static unsafe partial class Dynamics
         double[] result = Buffer<double>(3L * periods.Length);
         ErrorDetail detail = default;
         fixed (double* q_ag = Pin(ag))
-        {
             fixed (double* q_periods = Pin(periods))
-            {
                 fixed (double* q_work = work)
-                {
                     fixed (double* q_result = result)
                     {
                         int code = Native.rm_dynamics_constant_ductility_spectrum(q_ag, (nuint)ag.Length, dt, zeta, mu, hardening, q_periods, (nuint)periods.Length, q_work, q_result, &detail);
-                        if (code != 0)
-                        {
-                            throw DynamicsException.FromCode(code, in detail);
-                        }
+                        if (code != 0) throw DynamicsException.FromCode(code, in detail);
                         return Fit(result, 3L * periods.Length);
                     }
-                }
-            }
-        }
     }
 
     /// <summary>ag has samples values; periods has `periods_len`; work has samples quadruples; out has `periods_len` `[yield force,SD,ductility]` triples. Work and earlier rows may change on error.</summary>
@@ -1708,23 +1239,14 @@ public static unsafe partial class Dynamics
         float[] result = Buffer<float>(3L * periods.Length);
         ErrorDetail detail = default;
         fixed (float* q_ag = Pin(ag))
-        {
             fixed (float* q_periods = Pin(periods))
-            {
                 fixed (float* q_work = work)
-                {
                     fixed (float* q_result = result)
                     {
                         int code = Native.rm_dynamics_constant_ductility_spectrum_f32(q_ag, (nuint)ag.Length, dt, zeta, mu, hardening, q_periods, (nuint)periods.Length, q_work, q_result, &detail);
-                        if (code != 0)
-                        {
-                            throw DynamicsException.FromCode(code, in detail);
-                        }
+                        if (code != 0) throw DynamicsException.FromCode(code, in detail);
                         return Fit(result, 3L * periods.Length);
                     }
-                }
-            }
-        }
     }
 
     /// <summary>Returns `half_sine_pulse_response` `[u,v]`.</summary>
@@ -1736,10 +1258,7 @@ public static unsafe partial class Dynamics
         fixed (double* q_result = result)
         {
             int code = Native.rm_dynamics_half_sine_pulse_response(q_sys, td, t, q_result, &detail);
-            if (code != 0)
-            {
-                throw DynamicsException.FromCode(code, in detail);
-            }
+            if (code != 0) throw DynamicsException.FromCode(code, in detail);
             return Fit(result, 2);
         }
     }
@@ -1753,10 +1272,7 @@ public static unsafe partial class Dynamics
         fixed (float* q_result = result)
         {
             int code = Native.rm_dynamics_half_sine_pulse_response_f32(q_sys, td, t, q_result, &detail);
-            if (code != 0)
-            {
-                throw DynamicsException.FromCode(code, in detail);
-            }
+            if (code != 0) throw DynamicsException.FromCode(code, in detail);
             return Fit(result, 2);
         }
     }
@@ -1770,10 +1286,7 @@ public static unsafe partial class Dynamics
         fixed (double* q_result = result)
         {
             int code = Native.rm_dynamics_triangular_pulse_response(q_sys, td, t, q_result, &detail);
-            if (code != 0)
-            {
-                throw DynamicsException.FromCode(code, in detail);
-            }
+            if (code != 0) throw DynamicsException.FromCode(code, in detail);
             return Fit(result, 2);
         }
     }
@@ -1787,10 +1300,7 @@ public static unsafe partial class Dynamics
         fixed (float* q_result = result)
         {
             int code = Native.rm_dynamics_triangular_pulse_response_f32(q_sys, td, t, q_result, &detail);
-            if (code != 0)
-            {
-                throw DynamicsException.FromCode(code, in detail);
-            }
+            if (code != 0) throw DynamicsException.FromCode(code, in detail);
             return Fit(result, 2);
         }
     }
