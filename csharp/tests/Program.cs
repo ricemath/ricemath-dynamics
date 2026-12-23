@@ -18,6 +18,7 @@ internal static class Program
         Run("errors", Errors);
         Run("threads", Threads);
         Run("loader", Loader);
+        Run("readme example", ReadmeExample);
         Console.WriteLine(failures == 0 ? "ALL OK" : failures + " test(s) failed");
         return failures == 0 ? 0 : 1;
     }
@@ -84,7 +85,7 @@ internal static class Program
 
     private static bool IsNarrow(MethodInfo m) =>
         m.GetParameters().Any(p => p.ParameterType == typeof(float) || p.ParameterType == typeof(SdofF32)
-            || p.ParameterType.Name.Contains("Single", StringComparison.Ordinal));
+            || p.ParameterType == typeof(ReadOnlySpan<float>));
 
     private static bool IsNeutral(MethodInfo m) =>
         m.GetParameters().All(p => p.ParameterType == typeof(int));
@@ -402,5 +403,27 @@ internal static class Program
         string m = NativeLoader.UnavailableMessage();
         That(m.Contains(NativeLoader.EnvironmentVariable, StringComparison.Ordinal), "message names no variable");
         That(m.Contains(NativeLoader.ExpectedFileName, StringComparison.Ordinal), "message names no file");
+    }
+
+    private static void ReadmeExample()
+    {
+        var o = new System.Text.StringBuilder();
+        Sdof tank = Dynamics.SdofFromPeriod(0.5, 0.05);
+        double[] state = Dynamics.FreeResponse(tank, 1.0, 0.0, 0.25);
+        o.Append(CultureInfo.InvariantCulture, $"omega = {tank.Omega:F4}\n");
+        o.Append(CultureInfo.InvariantCulture, $"u = {state[0]:F4}, v = {state[1]:F4}, a = {state[2]:F4}\n");
+        try
+        {
+            Dynamics.SdofFromPeriod(-1.0, 0.05);
+        }
+        catch (DynamicsException e)
+        {
+            o.Append($"kind = {e.Kind}, field = {e.Field}\n");
+        }
+
+        string readme = File.ReadAllText(Path.Combine(Root(), "csharp", "README.md"));
+        Match m = Regex.Match(readme, "This is what it prints:\\n\\n```text\\n(.*?)```", RegexOptions.Singleline);
+        That(m.Success, "no output block in csharp/README.md");
+        That(m.Groups[1].Value == o.ToString(), "README output differs: " + o);
     }
 }
