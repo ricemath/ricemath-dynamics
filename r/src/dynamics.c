@@ -5,6 +5,7 @@
 #include <R_ext/Rdynload.h>
 #include <string.h>
 #include "ricemath_dynamics.h"
+#include "ricemath_dynamics_uncertain.h"
 
 static SEXP failure(int32_t code, const rm_dynamics_error_detail *d) {
   SEXP out = PROTECT(allocVector(VECSXP, 4));
@@ -180,6 +181,67 @@ SEXP r_response_spectrum(SEXP ag, SEXP dt, SEXP zeta, SEXP periods) {
   return finish(c, &d, out, (R_xlen_t)rows);
 }
 
+
+/* Numbers with an uncertainty: the _propagate functions of the C library, by name. Result: a list
+   of value, std_dev, note (one number each for each output) and grad (row-major, outputs by inputs). */
+typedef void (*any_fn)(void);
+typedef int32_t (*prop_fn)(const double *, const double *, const double *, double *, double *, int32_t *, double *,
+                           rm_dynamics_error_detail *);
+typedef int32_t (*prop_cycles_fn)(const double *, const double *, const double *, double *, double *, int32_t *,
+                                  double *, uint32_t, rm_dynamics_error_detail *);
+#define PROP(f, nin, nout) {#f, (any_fn)&rm_dynamics_##f##_propagate, nin, nout, 0}
+static const struct { const char *name; any_fn fn; int nin, nout, cycles; } props[] = {
+  PROP(sdof_new, 2, 2), PROP(sdof_from_period, 2, 2), PROP(sdof_from_mass_stiffness, 3, 2),
+  PROP(sdof_period, 2, 1), PROP(sdof_damped_omega, 2, 1), PROP(free_response, 5, 3),
+  PROP(step_response, 3, 2), PROP(rectangular_pulse_response, 4, 2), PROP(ramp_step_response, 4, 2),
+  PROP(harmonic_response, 2, 5), PROP(resonance_peak, 1, 2), PROP(rayleigh_coefficients, 4, 2),
+  PROP(rayleigh_ratio, 3, 1), PROP(zeta_from_half_power, 2, 1), PROP(cqc_correlation, 2, 1),
+  {"zeta_from_decay", (any_fn)&rm_dynamics_zeta_from_decay_propagate, 2, 1, 1}, {NULL, NULL, 0, 0, 0}};
+
+SEXP r_propagate(SEXP name, SEXP value, SEXP std_dev, SEXP corr, SEXP cycles) {
+  if (TYPEOF(name) != STRSXP || XLENGTH(name) != 1) error("a function name is needed");
+  const char *nm = CHAR(STRING_ELT(name, 0));
+  int k = 0;
+  while (props[k].name != NULL && strcmp(props[k].name, nm) != 0) k++;
+  if (props[k].name == NULL) error("no uncertain form of %s", nm);
+  int nin = props[k].nin, nout = props[k].nout;
+  if (TYPEOF(value) != REALSXP || XLENGTH(value) != nin || TYPEOF(std_dev) != REALSXP || XLENGTH(std_dev) != nin)
+    error("%d values and %d std_dev are needed", nin, nin);
+  const double *pc = NULL;
+  if (corr != R_NilValue) {
+    if (TYPEOF(corr) != REALSXP || XLENGTH(corr) != (R_xlen_t)nin * nin) error("corr must be an n by n matrix");
+    pc = REAL(corr);
+  }
+  double ov[5] = {0}, os[5] = {0}, og[32] = {0};
+  int32_t on[5] = {0};
+  rm_dynamics_error_detail d;
+  memset(&d, 0, sizeof d);
+  int32_t c;
+  if (props[k].cycles) {
+    c = ((prop_cycles_fn)props[k].fn)(REAL(value), REAL(std_dev), pc, ov, os, on, og, (uint32_t)count(cycles), &d);
+  } else {
+    c = ((prop_fn)props[k].fn)(REAL(value), REAL(std_dev), pc, ov, os, on, og, &d);
+  }
+  if (c != 0) return failure(c, &d);
+  SEXP out = PROTECT(allocVector(VECSXP, 4));
+  SEXP names = PROTECT(allocVector(STRSXP, 4));
+  const char *nms[4] = {"value", "std_dev", "note", "grad"};
+  for (int i = 0; i < 4; i++) SET_STRING_ELT(names, i, mkChar(nms[i]));
+  SEXP v = PROTECT(allocVector(REALSXP, nout)), s = PROTECT(allocVector(REALSXP, nout));
+  SEXP n = PROTECT(allocVector(INTSXP, nout)), g = PROTECT(allocVector(REALSXP, (R_xlen_t)nout * nin));
+  memcpy(REAL(v), ov, (size_t)nout * sizeof(double));
+  memcpy(REAL(s), os, (size_t)nout * sizeof(double));
+  memcpy(INTEGER(n), on, (size_t)nout * sizeof(int32_t));
+  memcpy(REAL(g), og, (size_t)nout * nin * sizeof(double));
+  SET_VECTOR_ELT(out, 0, v);
+  SET_VECTOR_ELT(out, 1, s);
+  SET_VECTOR_ELT(out, 2, n);
+  SET_VECTOR_ELT(out, 3, g);
+  setAttrib(out, R_NamesSymbol, names);
+  UNPROTECT(6);
+  return out;
+}
+
 SEXP r_version(void) { return mkString(rm_dynamics_version()); }
 
 #define E1(f, n) {#f, (DL_FUNC)&r_##f, n}
@@ -190,7 +252,7 @@ static const R_CallMethodDef calls[] = {
   E1(rayleigh_ratio, 1), E1(zeta_from_half_power, 1), E1(cqc_correlation, 1), E1(zeta_from_decay, 3),
   E1(srss, 1), E1(cqc, 3), E1(participation, 4), E1(modes_work_len, 1), E1(modes, 3),
   E1(newmark, 5), E1(central_difference, 5), E1(piecewise_exact, 5), E1(piecewise_peak, 3),
-  E1(response_spectrum, 4), E1(version, 0), {NULL, NULL, 0}};
+  E1(response_spectrum, 4), E1(propagate, 5), E1(version, 0), {NULL, NULL, 0}};
 
 void R_init_ricemathdynamics(DllInfo *dll) {
   R_registerRoutines(dll, NULL, calls, NULL, NULL);
