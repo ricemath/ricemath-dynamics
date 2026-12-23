@@ -5,11 +5,26 @@
 ! not mean that note is 0 (see measured_note_text).
 module ricemath_dynamics_uncertain
   use, intrinsic :: iso_c_binding
-  use ricemath_dynamics
+  use ricemath_dynamics, rm_plain_rayleigh_coefficients => rm_dynamics_rayleigh_coefficients,&
+    rm_plain_rayleigh_ratio => rm_dynamics_rayleigh_ratio,&
+    rm_plain_zeta_from_decay => rm_dynamics_zeta_from_decay,&
+    rm_plain_zeta_from_half_power => rm_dynamics_zeta_from_half_power,&
+    rm_plain_cqc_correlation => rm_dynamics_cqc_correlation,&
+    rm_plain_harmonic_response => rm_dynamics_harmonic_response,&
+    rm_plain_resonance_peak => rm_dynamics_resonance_peak,&
+    rm_plain_free_response => rm_dynamics_free_response,&
+    rm_plain_step_response => rm_dynamics_step_response,&
+    rm_plain_rectangular_pulse_response => rm_dynamics_rectangular_pulse_response,&
+    rm_plain_ramp_step_response => rm_dynamics_ramp_step_response,&
+    rm_plain_half_sine_pulse_response => rm_dynamics_half_sine_pulse_response,&
+    rm_plain_triangular_pulse_response => rm_dynamics_triangular_pulse_response,&
+    rm_plain_sdof_new => rm_dynamics_sdof_new,&
+    rm_plain_sdof_from_period => rm_dynamics_sdof_from_period,&
+    rm_plain_sdof_from_mass_stiffness => rm_dynamics_sdof_from_mass_stiffness,&
+    rm_plain_sdof_period => rm_dynamics_sdof_period,&
+    rm_plain_sdof_damped_omega => rm_dynamics_sdof_damped_omega
   implicit none
-  private
-  public :: measured, measured_out, measured_sdof, measured_note_text
-  public :: RM_DYNAMICS_BAD_STD_DEV, RM_DYNAMICS_BAD_CORRELATION, RM_DYNAMICS_UNAVAILABLE
+  ! Everything of ricemath_dynamics that has no uncertain form is passed on unchanged.
   integer, parameter :: RM_DYNAMICS_BAD_STD_DEV = 8, RM_DYNAMICS_BAD_CORRELATION = 9, &
     RM_DYNAMICS_UNAVAILABLE = 10
   type :: measured
@@ -25,265 +40,266 @@ module ricemath_dynamics_uncertain
     type(measured) :: omega, zeta
   end type measured_sdof
   interface
-    function c_note_text(note) bind(c, name='rm_dynamics_note_text')
+    function rm_dynamics_note_text(note) bind(c, name='rm_dynamics_note_text')
       import
-      type(c_ptr) :: c_note_text
+      type(c_ptr) :: rm_dynamics_note_text
       integer(c_int32_t), value :: note
-    end function c_note_text
-    function c_rayleigh_coefficients_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+    end function rm_dynamics_note_text
+    function rm_dynamics_rayleigh_coefficients_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
         bind(c, name='rm_dynamics_rayleigh_coefficients_propagate')
       import
-      integer(c_int32_t) :: c_rayleigh_coefficients_propagate
+      integer(c_int32_t) :: rm_dynamics_rayleigh_coefficients_propagate
       real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
       real(c_double), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(c_ptr), value :: detail
-    end function c_rayleigh_coefficients_propagate
-    function c_rayleigh_ratio_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+    end function rm_dynamics_rayleigh_coefficients_propagate
+    function rm_dynamics_rayleigh_ratio_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
         bind(c, name='rm_dynamics_rayleigh_ratio_propagate')
       import
-      integer(c_int32_t) :: c_rayleigh_ratio_propagate
+      integer(c_int32_t) :: rm_dynamics_rayleigh_ratio_propagate
       real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
       real(c_double), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(c_ptr), value :: detail
-    end function c_rayleigh_ratio_propagate
-    function c_zeta_from_decay_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, cycles, detail) &
+    end function rm_dynamics_rayleigh_ratio_propagate
+    function rm_dynamics_zeta_from_decay_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, cycles, detail) &
         bind(c, name='rm_dynamics_zeta_from_decay_propagate')
       import
-      integer(c_int32_t) :: c_zeta_from_decay_propagate
+      integer(c_int32_t) :: rm_dynamics_zeta_from_decay_propagate
       real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
       real(c_double), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       integer(c_int32_t), value :: cycles
       type(c_ptr), value :: detail
-    end function c_zeta_from_decay_propagate
-    function c_zeta_from_half_power_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+    end function rm_dynamics_zeta_from_decay_propagate
+    function rm_dynamics_zeta_from_half_power_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
         bind(c, name='rm_dynamics_zeta_from_half_power_propagate')
       import
-      integer(c_int32_t) :: c_zeta_from_half_power_propagate
+      integer(c_int32_t) :: rm_dynamics_zeta_from_half_power_propagate
       real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
       real(c_double), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(c_ptr), value :: detail
-    end function c_zeta_from_half_power_propagate
-    function c_cqc_correlation_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+    end function rm_dynamics_zeta_from_half_power_propagate
+    function rm_dynamics_cqc_correlation_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
         bind(c, name='rm_dynamics_cqc_correlation_propagate')
       import
-      integer(c_int32_t) :: c_cqc_correlation_propagate
+      integer(c_int32_t) :: rm_dynamics_cqc_correlation_propagate
       real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
       real(c_double), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(c_ptr), value :: detail
-    end function c_cqc_correlation_propagate
-    function c_harmonic_response_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+    end function rm_dynamics_cqc_correlation_propagate
+    function rm_dynamics_harmonic_response_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
         bind(c, name='rm_dynamics_harmonic_response_propagate')
       import
-      integer(c_int32_t) :: c_harmonic_response_propagate
+      integer(c_int32_t) :: rm_dynamics_harmonic_response_propagate
       real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
       real(c_double), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(c_ptr), value :: detail
-    end function c_harmonic_response_propagate
-    function c_resonance_peak_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+    end function rm_dynamics_harmonic_response_propagate
+    function rm_dynamics_resonance_peak_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
         bind(c, name='rm_dynamics_resonance_peak_propagate')
       import
-      integer(c_int32_t) :: c_resonance_peak_propagate
+      integer(c_int32_t) :: rm_dynamics_resonance_peak_propagate
       real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
       real(c_double), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(c_ptr), value :: detail
-    end function c_resonance_peak_propagate
-    function c_free_response_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+    end function rm_dynamics_resonance_peak_propagate
+    function rm_dynamics_free_response_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
         bind(c, name='rm_dynamics_free_response_propagate')
       import
-      integer(c_int32_t) :: c_free_response_propagate
+      integer(c_int32_t) :: rm_dynamics_free_response_propagate
       real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
       real(c_double), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(c_ptr), value :: detail
-    end function c_free_response_propagate
-    function c_step_response_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+    end function rm_dynamics_free_response_propagate
+    function rm_dynamics_step_response_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
         bind(c, name='rm_dynamics_step_response_propagate')
       import
-      integer(c_int32_t) :: c_step_response_propagate
+      integer(c_int32_t) :: rm_dynamics_step_response_propagate
       real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
       real(c_double), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(c_ptr), value :: detail
-    end function c_step_response_propagate
-    function c_rectangular_pulse_response_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+    end function rm_dynamics_step_response_propagate
+    function rm_dynamics_rectangular_pulse_response_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
         bind(c, name='rm_dynamics_rectangular_pulse_response_propagate')
       import
-      integer(c_int32_t) :: c_rectangular_pulse_response_propagate
+      integer(c_int32_t) :: rm_dynamics_rectangular_pulse_response_propagate
       real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
       real(c_double), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(c_ptr), value :: detail
-    end function c_rectangular_pulse_response_propagate
-    function c_ramp_step_response_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+    end function rm_dynamics_rectangular_pulse_response_propagate
+    function rm_dynamics_ramp_step_response_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
         bind(c, name='rm_dynamics_ramp_step_response_propagate')
       import
-      integer(c_int32_t) :: c_ramp_step_response_propagate
+      integer(c_int32_t) :: rm_dynamics_ramp_step_response_propagate
       real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
       real(c_double), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(c_ptr), value :: detail
-    end function c_ramp_step_response_propagate
-    function c_half_sine_pulse_response_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+    end function rm_dynamics_ramp_step_response_propagate
+    function rm_dynamics_half_sine_pulse_response_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
         bind(c, name='rm_dynamics_half_sine_pulse_response_propagate')
       import
-      integer(c_int32_t) :: c_half_sine_pulse_response_propagate
+      integer(c_int32_t) :: rm_dynamics_half_sine_pulse_response_propagate
       real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
       real(c_double), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(c_ptr), value :: detail
-    end function c_half_sine_pulse_response_propagate
-    function c_triangular_pulse_response_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+    end function rm_dynamics_half_sine_pulse_response_propagate
+    function rm_dynamics_triangular_pulse_response_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
         bind(c, name='rm_dynamics_triangular_pulse_response_propagate')
       import
-      integer(c_int32_t) :: c_triangular_pulse_response_propagate
+      integer(c_int32_t) :: rm_dynamics_triangular_pulse_response_propagate
       real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
       real(c_double), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(c_ptr), value :: detail
-    end function c_triangular_pulse_response_propagate
-    function c_sdof_new_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+    end function rm_dynamics_triangular_pulse_response_propagate
+    function rm_dynamics_sdof_new_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
         bind(c, name='rm_dynamics_sdof_new_propagate')
       import
-      integer(c_int32_t) :: c_sdof_new_propagate
+      integer(c_int32_t) :: rm_dynamics_sdof_new_propagate
       real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
       real(c_double), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(c_ptr), value :: detail
-    end function c_sdof_new_propagate
-    function c_sdof_from_period_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+    end function rm_dynamics_sdof_new_propagate
+    function rm_dynamics_sdof_from_period_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
         bind(c, name='rm_dynamics_sdof_from_period_propagate')
       import
-      integer(c_int32_t) :: c_sdof_from_period_propagate
+      integer(c_int32_t) :: rm_dynamics_sdof_from_period_propagate
       real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
       real(c_double), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(c_ptr), value :: detail
-    end function c_sdof_from_period_propagate
-    function c_sdof_from_mass_stiffness_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+    end function rm_dynamics_sdof_from_period_propagate
+    function rm_dynamics_sdof_from_mass_stiffness_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
         bind(c, name='rm_dynamics_sdof_from_mass_stiffness_propagate')
       import
-      integer(c_int32_t) :: c_sdof_from_mass_stiffness_propagate
+      integer(c_int32_t) :: rm_dynamics_sdof_from_mass_stiffness_propagate
       real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
       real(c_double), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(c_ptr), value :: detail
-    end function c_sdof_from_mass_stiffness_propagate
-    function c_sdof_period_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+    end function rm_dynamics_sdof_from_mass_stiffness_propagate
+    function rm_dynamics_sdof_period_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
         bind(c, name='rm_dynamics_sdof_period_propagate')
       import
-      integer(c_int32_t) :: c_sdof_period_propagate
+      integer(c_int32_t) :: rm_dynamics_sdof_period_propagate
       real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
       real(c_double), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(c_ptr), value :: detail
-    end function c_sdof_period_propagate
-    function c_sdof_damped_omega_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+    end function rm_dynamics_sdof_period_propagate
+    function rm_dynamics_sdof_damped_omega_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
         bind(c, name='rm_dynamics_sdof_damped_omega_propagate')
       import
-      integer(c_int32_t) :: c_sdof_damped_omega_propagate
+      integer(c_int32_t) :: rm_dynamics_sdof_damped_omega_propagate
       real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
       real(c_double), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(c_ptr), value :: detail
-    end function c_sdof_damped_omega_propagate
+    end function rm_dynamics_sdof_damped_omega_propagate
   end interface
   interface rm_dynamics_rayleigh_coefficients
     module procedure rayleigh_coefficients_measured
+    procedure :: rm_plain_rayleigh_coefficients
   end interface rm_dynamics_rayleigh_coefficients
-  public :: rm_dynamics_rayleigh_coefficients
   interface rm_dynamics_rayleigh_ratio
     module procedure rayleigh_ratio_measured
+    procedure :: rm_plain_rayleigh_ratio
   end interface rm_dynamics_rayleigh_ratio
-  public :: rm_dynamics_rayleigh_ratio
   interface rm_dynamics_zeta_from_decay
     module procedure zeta_from_decay_measured
+    procedure :: rm_plain_zeta_from_decay
   end interface rm_dynamics_zeta_from_decay
-  public :: rm_dynamics_zeta_from_decay
   interface rm_dynamics_zeta_from_half_power
     module procedure zeta_from_half_power_measured
+    procedure :: rm_plain_zeta_from_half_power
   end interface rm_dynamics_zeta_from_half_power
-  public :: rm_dynamics_zeta_from_half_power
   interface rm_dynamics_cqc_correlation
     module procedure cqc_correlation_measured
+    procedure :: rm_plain_cqc_correlation
   end interface rm_dynamics_cqc_correlation
-  public :: rm_dynamics_cqc_correlation
   interface rm_dynamics_harmonic_response
     module procedure harmonic_response_measured
+    procedure :: rm_plain_harmonic_response
   end interface rm_dynamics_harmonic_response
-  public :: rm_dynamics_harmonic_response
   interface rm_dynamics_resonance_peak
     module procedure resonance_peak_measured
+    procedure :: rm_plain_resonance_peak
   end interface rm_dynamics_resonance_peak
-  public :: rm_dynamics_resonance_peak
   interface rm_dynamics_free_response
     module procedure free_response_measured
+    procedure :: rm_plain_free_response
   end interface rm_dynamics_free_response
-  public :: rm_dynamics_free_response
   interface rm_dynamics_step_response
     module procedure step_response_measured
+    procedure :: rm_plain_step_response
   end interface rm_dynamics_step_response
-  public :: rm_dynamics_step_response
   interface rm_dynamics_rectangular_pulse_response
     module procedure rectangular_pulse_response_measured
+    procedure :: rm_plain_rectangular_pulse_response
   end interface rm_dynamics_rectangular_pulse_response
-  public :: rm_dynamics_rectangular_pulse_response
   interface rm_dynamics_ramp_step_response
     module procedure ramp_step_response_measured
+    procedure :: rm_plain_ramp_step_response
   end interface rm_dynamics_ramp_step_response
-  public :: rm_dynamics_ramp_step_response
   interface rm_dynamics_half_sine_pulse_response
     module procedure half_sine_pulse_response_measured
+    procedure :: rm_plain_half_sine_pulse_response
   end interface rm_dynamics_half_sine_pulse_response
-  public :: rm_dynamics_half_sine_pulse_response
   interface rm_dynamics_triangular_pulse_response
     module procedure triangular_pulse_response_measured
+    procedure :: rm_plain_triangular_pulse_response
   end interface rm_dynamics_triangular_pulse_response
-  public :: rm_dynamics_triangular_pulse_response
   interface rm_dynamics_sdof_new
     module procedure sdof_new_measured
+    procedure :: rm_plain_sdof_new
   end interface rm_dynamics_sdof_new
-  public :: rm_dynamics_sdof_new
   interface rm_dynamics_sdof_from_period
     module procedure sdof_from_period_measured
+    procedure :: rm_plain_sdof_from_period
   end interface rm_dynamics_sdof_from_period
-  public :: rm_dynamics_sdof_from_period
   interface rm_dynamics_sdof_from_mass_stiffness
     module procedure sdof_from_mass_stiffness_measured
+    procedure :: rm_plain_sdof_from_mass_stiffness
   end interface rm_dynamics_sdof_from_mass_stiffness
-  public :: rm_dynamics_sdof_from_mass_stiffness
   interface rm_dynamics_sdof_period
     module procedure sdof_period_measured
+    procedure :: rm_plain_sdof_period
   end interface rm_dynamics_sdof_period
-  public :: rm_dynamics_sdof_period
   interface rm_dynamics_sdof_damped_omega
     module procedure sdof_damped_omega_measured
+    procedure :: rm_plain_sdof_damped_omega
   end interface rm_dynamics_sdof_damped_omega
-  public :: rm_dynamics_sdof_damped_omega
+  private :: rm_plain_rayleigh_coefficients, rayleigh_coefficients_measured, rm_plain_rayleigh_ratio, rayleigh_ratio_measured, rm_plain_zeta_from_decay, zeta_from_decay_measured, rm_plain_zeta_from_half_power, zeta_from_half_power_measured, rm_plain_cqc_correlation, cqc_correlation_measured, rm_plain_harmonic_response, harmonic_response_measured, rm_plain_resonance_peak, resonance_peak_measured, rm_plain_free_response, free_response_measured, rm_plain_step_response, step_response_measured, rm_plain_rectangular_pulse_response, rectangular_pulse_response_measured, rm_plain_ramp_step_response, ramp_step_response_measured, rm_plain_half_sine_pulse_response, half_sine_pulse_response_measured, rm_plain_triangular_pulse_response, triangular_pulse_response_measured, rm_plain_sdof_new, sdof_new_measured, rm_plain_sdof_from_period, sdof_from_period_measured, rm_plain_sdof_from_mass_stiffness, sdof_from_mass_stiffness_measured, rm_plain_sdof_period, sdof_period_measured, rm_plain_sdof_damped_omega, sdof_damped_omega_measured
 contains
   function measured_note_text(note) result(text)
     integer(c_int32_t), intent(in) :: note
@@ -291,7 +307,7 @@ contains
     character(kind=c_char), pointer :: p(:)
     type(c_ptr) :: cp
     integer :: i
-    cp = c_note_text(note)
+    cp = rm_dynamics_note_text(note)
     call c_f_pointer(cp, p, [128])
     i = 0
     do while (i < 128)
@@ -327,7 +343,7 @@ contains
     end if
     if (present(detail)) dp = c_loc(detail)
     ov = 0; os = 0; on = 0; g = 0
-    status = c_rayleigh_coefficients_propagate(v, s, cp, ov, os, on, g, dp)
+    status = rm_dynamics_rayleigh_coefficients_propagate(v, s, cp, ov, os, on, g, dp)
     if (status /= 0) return
     out%value = ov; out%std_dev = os; out%note = on
     if (present(grad)) grad = g
@@ -354,7 +370,7 @@ contains
     end if
     if (present(detail)) dp = c_loc(detail)
     ov = 0; os = 0; on = 0; g = 0
-    status = c_rayleigh_ratio_propagate(v, s, cp, ov, os, on, g, dp)
+    status = rm_dynamics_rayleigh_ratio_propagate(v, s, cp, ov, os, on, g, dp)
     if (status /= 0) return
     out%value = ov; out%std_dev = os; out%note = on
     if (present(grad)) grad = g
@@ -380,7 +396,7 @@ contains
     end if
     if (present(detail)) dp = c_loc(detail)
     ov = 0; os = 0; on = 0; g = 0
-    status = c_zeta_from_decay_propagate(v, s, cp, ov, os, on, g, cycles, dp)
+    status = rm_dynamics_zeta_from_decay_propagate(v, s, cp, ov, os, on, g, cycles, dp)
     if (status /= 0) return
     out%value = ov; out%std_dev = os; out%note = on
     if (present(grad)) grad = g
@@ -405,7 +421,7 @@ contains
     end if
     if (present(detail)) dp = c_loc(detail)
     ov = 0; os = 0; on = 0; g = 0
-    status = c_zeta_from_half_power_propagate(v, s, cp, ov, os, on, g, dp)
+    status = rm_dynamics_zeta_from_half_power_propagate(v, s, cp, ov, os, on, g, dp)
     if (status /= 0) return
     out%value = ov; out%std_dev = os; out%note = on
     if (present(grad)) grad = g
@@ -430,7 +446,7 @@ contains
     end if
     if (present(detail)) dp = c_loc(detail)
     ov = 0; os = 0; on = 0; g = 0
-    status = c_cqc_correlation_propagate(v, s, cp, ov, os, on, g, dp)
+    status = rm_dynamics_cqc_correlation_propagate(v, s, cp, ov, os, on, g, dp)
     if (status /= 0) return
     out%value = ov; out%std_dev = os; out%note = on
     if (present(grad)) grad = g
@@ -455,7 +471,7 @@ contains
     end if
     if (present(detail)) dp = c_loc(detail)
     ov = 0; os = 0; on = 0; g = 0
-    status = c_harmonic_response_propagate(v, s, cp, ov, os, on, g, dp)
+    status = rm_dynamics_harmonic_response_propagate(v, s, cp, ov, os, on, g, dp)
     if (status /= 0) return
     out%value = ov; out%std_dev = os; out%note = on
     if (present(grad)) grad = g
@@ -478,7 +494,7 @@ contains
     end if
     if (present(detail)) dp = c_loc(detail)
     ov = 0; os = 0; on = 0; g = 0
-    status = c_resonance_peak_propagate(v, s, cp, ov, os, on, g, dp)
+    status = rm_dynamics_resonance_peak_propagate(v, s, cp, ov, os, on, g, dp)
     if (status /= 0) return
     out%value = ov; out%std_dev = os; out%note = on
     if (present(grad)) grad = g
@@ -508,7 +524,7 @@ contains
     end if
     if (present(detail)) dp = c_loc(detail)
     ov = 0; os = 0; on = 0; g = 0
-    status = c_free_response_propagate(v, s, cp, ov, os, on, g, dp)
+    status = rm_dynamics_free_response_propagate(v, s, cp, ov, os, on, g, dp)
     if (status /= 0) return
     out%value = ov; out%std_dev = os; out%note = on
     if (present(grad)) grad = g
@@ -534,7 +550,7 @@ contains
     end if
     if (present(detail)) dp = c_loc(detail)
     ov = 0; os = 0; on = 0; g = 0
-    status = c_step_response_propagate(v, s, cp, ov, os, on, g, dp)
+    status = rm_dynamics_step_response_propagate(v, s, cp, ov, os, on, g, dp)
     if (status /= 0) return
     out%value = ov; out%std_dev = os; out%note = on
     if (present(grad)) grad = g
@@ -562,7 +578,7 @@ contains
     end if
     if (present(detail)) dp = c_loc(detail)
     ov = 0; os = 0; on = 0; g = 0
-    status = c_rectangular_pulse_response_propagate(v, s, cp, ov, os, on, g, dp)
+    status = rm_dynamics_rectangular_pulse_response_propagate(v, s, cp, ov, os, on, g, dp)
     if (status /= 0) return
     out%value = ov; out%std_dev = os; out%note = on
     if (present(grad)) grad = g
@@ -590,7 +606,7 @@ contains
     end if
     if (present(detail)) dp = c_loc(detail)
     ov = 0; os = 0; on = 0; g = 0
-    status = c_ramp_step_response_propagate(v, s, cp, ov, os, on, g, dp)
+    status = rm_dynamics_ramp_step_response_propagate(v, s, cp, ov, os, on, g, dp)
     if (status /= 0) return
     out%value = ov; out%std_dev = os; out%note = on
     if (present(grad)) grad = g
@@ -618,7 +634,7 @@ contains
     end if
     if (present(detail)) dp = c_loc(detail)
     ov = 0; os = 0; on = 0; g = 0
-    status = c_half_sine_pulse_response_propagate(v, s, cp, ov, os, on, g, dp)
+    status = rm_dynamics_half_sine_pulse_response_propagate(v, s, cp, ov, os, on, g, dp)
     if (status /= 0) return
     out%value = ov; out%std_dev = os; out%note = on
     if (present(grad)) grad = g
@@ -646,7 +662,7 @@ contains
     end if
     if (present(detail)) dp = c_loc(detail)
     ov = 0; os = 0; on = 0; g = 0
-    status = c_triangular_pulse_response_propagate(v, s, cp, ov, os, on, g, dp)
+    status = rm_dynamics_triangular_pulse_response_propagate(v, s, cp, ov, os, on, g, dp)
     if (status /= 0) return
     out%value = ov; out%std_dev = os; out%note = on
     if (present(grad)) grad = g
@@ -671,7 +687,7 @@ contains
     end if
     if (present(detail)) dp = c_loc(detail)
     ov = 0; os = 0; on = 0; g = 0
-    status = c_sdof_new_propagate(v, s, cp, ov, os, on, g, dp)
+    status = rm_dynamics_sdof_new_propagate(v, s, cp, ov, os, on, g, dp)
     if (status /= 0) return
     out%value = ov; out%std_dev = os; out%note = on
     if (present(grad)) grad = g
@@ -696,7 +712,7 @@ contains
     end if
     if (present(detail)) dp = c_loc(detail)
     ov = 0; os = 0; on = 0; g = 0
-    status = c_sdof_from_period_propagate(v, s, cp, ov, os, on, g, dp)
+    status = rm_dynamics_sdof_from_period_propagate(v, s, cp, ov, os, on, g, dp)
     if (status /= 0) return
     out%value = ov; out%std_dev = os; out%note = on
     if (present(grad)) grad = g
@@ -723,7 +739,7 @@ contains
     end if
     if (present(detail)) dp = c_loc(detail)
     ov = 0; os = 0; on = 0; g = 0
-    status = c_sdof_from_mass_stiffness_propagate(v, s, cp, ov, os, on, g, dp)
+    status = rm_dynamics_sdof_from_mass_stiffness_propagate(v, s, cp, ov, os, on, g, dp)
     if (status /= 0) return
     out%value = ov; out%std_dev = os; out%note = on
     if (present(grad)) grad = g
@@ -747,7 +763,7 @@ contains
     end if
     if (present(detail)) dp = c_loc(detail)
     ov = 0; os = 0; on = 0; g = 0
-    status = c_sdof_period_propagate(v, s, cp, ov, os, on, g, dp)
+    status = rm_dynamics_sdof_period_propagate(v, s, cp, ov, os, on, g, dp)
     if (status /= 0) return
     out%value = ov; out%std_dev = os; out%note = on
     if (present(grad)) grad = g
@@ -771,7 +787,7 @@ contains
     end if
     if (present(detail)) dp = c_loc(detail)
     ov = 0; os = 0; on = 0; g = 0
-    status = c_sdof_damped_omega_propagate(v, s, cp, ov, os, on, g, dp)
+    status = rm_dynamics_sdof_damped_omega_propagate(v, s, cp, ov, os, on, g, dp)
     if (status /= 0) return
     out%value = ov; out%std_dev = os; out%note = on
     if (present(grad)) grad = g

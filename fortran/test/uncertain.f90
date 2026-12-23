@@ -2,7 +2,7 @@
 ! ricemath_dynamics_uncertain, and checks plain bits, near_limit, errors and the correlation matrix.
 program uncertain
   use, intrinsic :: iso_c_binding
-  use ricemath_dynamics
+
   use ricemath_dynamics_uncertain
   implicit none
   character(len=*), parameter :: path = "../tests/data/uncertain_reference.tsv"
