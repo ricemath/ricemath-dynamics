@@ -11,6 +11,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 HEADER = ROOT / "capi" / "include" / "ricemath_dynamics.h"
+UHEADER = ROOT / "capi" / "include" / "ricemath_dynamics_uncertain.h"
 LICENSE = ROOT / "LICENSE-MIT"
 GEN = ROOT / "matlab" / "generated"
 WRAP = GEN / "+ricemath" / "+dynamics"
@@ -408,12 +409,74 @@ def version_wrapper(copy: str) -> str:
     )
 
 
+def unc_entries() -> list[dict[str, Any]]:
+    """Describe the functions that take numbers with an uncertainty (double precision)."""
+    text = UHEADER.read_text(encoding="utf-8")
+    structs = {
+        m.group(2): m.group(1).count("rm_measured_out ")
+        for m in re.finditer(r"typedef struct \{([^}]*)\} (\w+);", text)
+    }
+    entries = []
+    for m in re.finditer(r"^int32_t rm_dynamics_(\w+)_u\((.*)\);$", text, re.M):
+        name, params = m.group(1), [p.strip() for p in m.group(2).split(",")]
+        if name.endswith("_f32") or f"rm_dynamics_{name}_propagate(" not in text:
+            continue
+        n_in = sum(
+            2 if "rm_dynamics_sdof_u " in p else 1
+            for p in params
+            if p.startswith(("rm_measured ", "const rm_dynamics_sdof_u "))
+        )
+        out = params[-2]
+        n_out = 1 if out.startswith("rm_measured_out ") else structs[out.split()[0]]
+        entries.append(
+            {"name": name, "n_in": n_in, "n_out": n_out,
+             "cycles": any(p.startswith("uint32_t ") for p in params)}
+        )
+    return entries
+
+
+def unc_table() -> str:
+    """Return the C header that binds the propagate functions."""
+    out = [
+        f"/* {BANNER} */",
+        "#ifndef RICEMATH_DYNAMICS_MEX_UNC_H",
+        "#define RICEMATH_DYNAMICS_MEX_UNC_H",
+        "#include <stddef.h>",
+        "#include <stdint.h>",
+        '#include "ricemath_dynamics_uncertain.h"',
+        "",
+        "typedef int32_t (*rmu_fn)(const double *, const double *, double *, double *, int32_t *,",
+        "                          double *, uint32_t, rm_dynamics_error_detail *);",
+        "",
+    ]
+    entries = unc_entries()
+    for e in entries:
+        n = e["name"]
+        extra = "cycles, " if e["cycles"] else ""
+        out += [
+            f"static int32_t rmu_{n}(const double *v, const double *s, double *ov, double *os,",
+            "                       int32_t *note, double *grad, uint32_t cycles,",
+            "                       rm_dynamics_error_detail *detail)",
+            "{",
+            "" if e["cycles"] else "    (void)cycles;",
+            f"    return {PREFIX}{n}_propagate(v, s, NULL, ov, os, note, grad, {extra}detail);",
+            "}",
+            "",
+        ]
+    out = [line for line in out if line is not None]
+    out.append("static const struct { const char *name; size_t n_in, n_out; rmu_fn f64; } rmu_table[] = {")
+    out += [f'    {{"{e["name"]}", {e["n_in"]}U, {e["n_out"]}U, rmu_{e["name"]}}},' for e in entries]
+    out += ["};", f"#define RMU_COUNT {len(entries)}U", "", "#endif", ""]
+    return "\n".join(out)
+
+
 def build() -> tuple[list[dict[str, Any]], list[tuple[str, str]], dict[Path, str]]:
     """Build every generated file in memory."""
     bound, skipped = parse()
     copy = copyright_line()
     files = {
         GEN / "ricemath_dynamics_mex_table.h": table(bound),
+        GEN / "ricemath_dynamics_mex_unc.h": unc_table(),
         GEN / "miss_hit.cfg": "enable: false\n",
         WRAP / "version.m": version_wrapper(copy),
     }
