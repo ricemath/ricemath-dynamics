@@ -103,6 +103,44 @@ def cqc(b: Num, z: Num) -> Num:
     return 8 * z * z * (1 + b) * b * sqrt(b) / (d * d + 4 * z * z * b * (1 + b) * (1 + b))
 
 
+def sdof_new_omega(w: Num, _z: Num) -> Num:
+    """Angular frequency of `Sdof::new`."""
+    return w
+
+
+def sdof_new_zeta(_w: Num, z: Num) -> Num:
+    """Damping ratio of `Sdof::new`."""
+    return z
+
+
+def sdof_period_omega(p: Num, _z: Num) -> Num:
+    """Angular frequency from the period."""
+    return 2 * pi / p
+
+
+def sdof_mk_omega(m: Num, k: Num, _c: Num) -> Num:
+    """Angular frequency from mass and stiffness."""
+    return sqrt(k / m)
+
+
+def sdof_mk_zeta(m: Num, k: Num, c: Num) -> Num:
+    """Damping ratio from mass, stiffness and damping."""
+    return c / (2 * sqrt(k * m))
+
+
+def sdof_period(w: Num, _z: Num) -> Num:
+    """Natural period."""
+    return 2 * pi / w
+
+
+def sdof_damped_omega(w: Num, z: Num) -> Num:
+    """Damped angular frequency; 0 for zeta at or above 1 (a corner at zeta = 1)."""
+    return mpf(0) if z >= 1 else w * sqrt((1 - z) * (1 + z))
+
+
+# Points whose gradient is the one-sided derivative of the side zeta >= 1 (a corner).
+ONE_SIDED = {("sdof_damped_omega", "2,1"), ("sdof_damped_omega", "2,1.5")}
+
 # (name, [(output name, function)], [input points])
 CASES = [
     (
@@ -120,6 +158,27 @@ CASES = [
     ),
     ("resonance_peak", [("ratio", peak_ratio), ("amp", peak_amp)], ["0.05", "0.3", "0.6"]),
     ("cqc_correlation", [("rho", cqc)], ["1.2,0.05", "0.4,0.1", "3,0.02"]),
+    (
+        "sdof_new",
+        [("omega", sdof_new_omega), ("zeta", sdof_new_zeta)],
+        ["2,0.05", "31.4,0.6", "0.5,1.5"],
+    ),
+    (
+        "sdof_from_period",
+        [("omega", sdof_period_omega), ("zeta", sdof_new_zeta)],
+        ["1,0.05", "0.2,0.5", "7.5,1.2"],
+    ),
+    (
+        "sdof_from_mass_stiffness",
+        [("omega", sdof_mk_omega), ("zeta", sdof_mk_zeta)],
+        ["1.5,6,0.3", "100,4e4,50", "0.2,3,2"],
+    ),
+    ("sdof_period", [("period", sdof_period)], ["2,0.05", "31.4,0.6", "0.5,1.5"]),
+    (
+        "sdof_damped_omega",
+        [("omega_d", sdof_damped_omega)],
+        ["2,0.05", "2,0.4", "31.4,0.9", "2,1", "2,1.5"],
+    ),
 ]
 
 
@@ -136,7 +195,8 @@ def main() -> None:
                     grad = []
                     for i in range(n):
                         orders = tuple(1 if j == i else 0 for j in range(n))
-                        grad.append(mp.diff(f, tuple(xs), orders))
+                        side = {"direction": 1} if (name, point) in ONE_SIDED else {}
+                        grad.append(mp.diff(f, tuple(xs), orders, **side))
                     lines.append(
                         "\t".join(
                             [

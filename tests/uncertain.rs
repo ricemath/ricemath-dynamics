@@ -14,8 +14,8 @@ use ricemath_dynamics::harmonic::{
 use ricemath_dynamics::modal::{cqc_correlation_propagate, cqc_correlation_u};
 use ricemath_dynamics::uncertain::{Measured, UncertainError, WarningKind};
 use ricemath_dynamics::{
-    cqc_correlation, harmonic_response, rayleigh_coefficients, rayleigh_ratio, resonance_peak,
-    zeta_from_decay, zeta_from_half_power,
+    Sdof, cqc_correlation, harmonic_response, rayleigh_coefficients, rayleigh_ratio,
+    resonance_peak, zeta_from_decay, zeta_from_half_power,
 };
 
 const TSV: &str = include_str!("data/uncertain_reference.tsv");
@@ -64,6 +64,32 @@ fn exact_outputs(name: &str, x: &[f64]) -> Vec<(f64, Vec<f64>)> {
         }
         "cqc_correlation" => {
             let p = cqc_correlation_propagate([x[0], x[1]], [0.0; 2], None).unwrap();
+            vec![(p.output.value, p.gradient.to_vec())]
+        }
+        "sdof_new" | "sdof_from_period" => {
+            let f = if name == "sdof_new" {
+                Sdof::new_propagate
+            } else {
+                Sdof::from_period_propagate
+            };
+            let p = f([x[0], x[1]], [0.0; 2], None).unwrap();
+            (0..2)
+                .map(|k| (p.outputs[k].unwrap().value, p.gradients[k].to_vec()))
+                .collect()
+        }
+        "sdof_from_mass_stiffness" => {
+            let p =
+                Sdof::from_mass_stiffness_propagate([x[0], x[1], x[2]], [0.0; 3], None).unwrap();
+            (0..2)
+                .map(|k| (p.outputs[k].unwrap().value, p.gradients[k].to_vec()))
+                .collect()
+        }
+        "sdof_period" => {
+            let p = Sdof::period_propagate([x[0], x[1]], [0.0; 2], None).unwrap();
+            vec![(p.output.value, p.gradient.to_vec())]
+        }
+        "sdof_damped_omega" => {
+            let p = Sdof::damped_omega_propagate([x[0], x[1]], [0.0; 2], None).unwrap();
             vec![(p.output.value, p.gradient.to_vec())]
         }
         _ => panic!("unknown function {name}"),
