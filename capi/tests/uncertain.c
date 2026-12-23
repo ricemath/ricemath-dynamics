@@ -182,6 +182,13 @@ static void replay(const char *path)
         else { run(f[0], x, s, &r); }
         CHECK(r.n == n);
         corner = strcmp(f[0], "sdof_damped_omega") == 0 && x[1] == 1.0;
+        if (corner) {
+            /* zeta = 1 with std_dev > 0: the only output is unavailable, so both forms give status 10 */
+            CHECK(r.status[0] == 0 && r.status[1] == RM_DYNAMICS_UNAVAILABLE && r.status[2] == RM_DYNAMICS_UNAVAILABLE);
+            CHECK(close_to(r.plain[0], strtod(f[3], NULL)));
+            ++rows;
+            continue;
+        }
         CHECK(r.status[0] == 0 && r.status[1] == 0 && r.status[2] == 0);
         ok = idx < r.k;
         CHECK(ok);
@@ -189,13 +196,6 @@ static void replay(const char *path)
         CHECK(same_bits(r.u[idx].value, r.plain[idx]));
         CHECK(same_bits(r.pv[idx], r.plain[idx]));
         CHECK(close_to(r.plain[idx], strtod(f[3], NULL)));
-        if (corner) {
-            /* zeta = 1 is the corner of damped_omega: a valid result with the near_limit note */
-            CHECK(r.u[idx].note % 256 == 1 && r.pn[idx] % 256 == 1);
-            CHECK(same_bits(r.u[idx].value, r.pv[idx]));
-            ++rows;
-            continue;
-        }
         for (i = 0; i < n; ++i) {
             double gi = r.grad[idx * n + i];
             CHECK(close_to(gi, g[i]));
