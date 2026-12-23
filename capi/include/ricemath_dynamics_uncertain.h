@@ -126,6 +126,34 @@ int32_t rm_dynamics_triangular_pulse_response_u(const rm_dynamics_sdof_u *sys, r
 int32_t rm_dynamics_triangular_pulse_response_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dynamics_error_detail *detail);
 int32_t rm_dynamics_triangular_pulse_response_f32_u(const rm_dynamics_sdof_u_f32 *sys, rm_measured_f32 td, rm_measured_f32 t, rm_dynamics_triangular_pulse_response_u_out_f32 *out, rm_dynamics_error_detail *detail);
 int32_t rm_dynamics_triangular_pulse_response_f32_propagate(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_dynamics_error_detail *detail);
+/* Uncertain Sdof constructors: the result system is one struct with an omega and a zeta. */
+typedef struct { rm_measured_out omega; rm_measured_out zeta; } rm_dynamics_sdof_u_out;
+typedef struct { rm_measured_out_f32 omega; rm_measured_out_f32 zeta; } rm_dynamics_sdof_u_out_f32;
+/* Uncertain Sdof::new. */
+int32_t rm_dynamics_sdof_new_u(rm_measured omega, rm_measured zeta, rm_dynamics_sdof_u_out *out, rm_dynamics_error_detail *detail);
+int32_t rm_dynamics_sdof_new_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dynamics_error_detail *detail);
+int32_t rm_dynamics_sdof_new_f32_u(rm_measured_f32 omega, rm_measured_f32 zeta, rm_dynamics_sdof_u_out_f32 *out, rm_dynamics_error_detail *detail);
+int32_t rm_dynamics_sdof_new_f32_propagate(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_dynamics_error_detail *detail);
+/* Uncertain Sdof::from_period. */
+int32_t rm_dynamics_sdof_from_period_u(rm_measured period, rm_measured zeta, rm_dynamics_sdof_u_out *out, rm_dynamics_error_detail *detail);
+int32_t rm_dynamics_sdof_from_period_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dynamics_error_detail *detail);
+int32_t rm_dynamics_sdof_from_period_f32_u(rm_measured_f32 period, rm_measured_f32 zeta, rm_dynamics_sdof_u_out_f32 *out, rm_dynamics_error_detail *detail);
+int32_t rm_dynamics_sdof_from_period_f32_propagate(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_dynamics_error_detail *detail);
+/* Uncertain Sdof::from_mass_stiffness. */
+int32_t rm_dynamics_sdof_from_mass_stiffness_u(rm_measured m, rm_measured k, rm_measured c, rm_dynamics_sdof_u_out *out, rm_dynamics_error_detail *detail);
+int32_t rm_dynamics_sdof_from_mass_stiffness_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dynamics_error_detail *detail);
+int32_t rm_dynamics_sdof_from_mass_stiffness_f32_u(rm_measured_f32 m, rm_measured_f32 k, rm_measured_f32 c, rm_dynamics_sdof_u_out_f32 *out, rm_dynamics_error_detail *detail);
+int32_t rm_dynamics_sdof_from_mass_stiffness_f32_propagate(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_dynamics_error_detail *detail);
+/* Uncertain Sdof::period. */
+int32_t rm_dynamics_sdof_period_u(const rm_dynamics_sdof_u *sys, rm_measured_out *out, rm_dynamics_error_detail *detail);
+int32_t rm_dynamics_sdof_period_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dynamics_error_detail *detail);
+int32_t rm_dynamics_sdof_period_f32_u(const rm_dynamics_sdof_u_f32 *sys, rm_measured_out_f32 *out, rm_dynamics_error_detail *detail);
+int32_t rm_dynamics_sdof_period_f32_propagate(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_dynamics_error_detail *detail);
+/* Uncertain Sdof::damped_omega. */
+int32_t rm_dynamics_sdof_damped_omega_u(const rm_dynamics_sdof_u *sys, rm_measured_out *out, rm_dynamics_error_detail *detail);
+int32_t rm_dynamics_sdof_damped_omega_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dynamics_error_detail *detail);
+int32_t rm_dynamics_sdof_damped_omega_f32_u(const rm_dynamics_sdof_u_f32 *sys, rm_measured_out_f32 *out, rm_dynamics_error_detail *detail);
+int32_t rm_dynamics_sdof_damped_omega_f32_propagate(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_dynamics_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
