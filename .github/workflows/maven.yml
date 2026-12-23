@@ -154,7 +154,7 @@ jobs:
           sep=":"; if [[ "$RUNNER_OS" == Windows ]]; then sep=";"; fi
           javac --release 22 -cp "$jar_file" -d target/mvn/test $(find java/src/test/java -name '*.java' | sort)
           unset RICEMATH_DYNAMICS_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH
-          for t in CoverageTest ReplayTest ErrorTest ThreadTest PlatformTest; do
+          for t in CoverageTest ReplayTest ThreadTest PlatformTest; do
             java --enable-native-access=ALL-UNNAMED -cp "${jar_file}${sep}target/mvn/test" "com.ricemath.dynamics.$t"
           done
 

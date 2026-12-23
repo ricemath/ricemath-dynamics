@@ -521,7 +521,8 @@ bash java/build-jar.sh target/java/ricemath-dynamics.jar target/java/main "$java
 jar --list --file target/java/ricemath-dynamics.jar | grep -q "^native/$java_platform/$(basename "$java_lib")$" || fail "Java jar: library missing"
 mkdir -p target/java/jartest
 javac --release 22 -Xlint:all -Werror -cp target/java/ricemath-dynamics.jar -d target/java/jartest $(find java/src/test/java -name '*.java' | sort)
-for jtest in CoverageTest ReplayTest ErrorTest ThreadTest PlatformTest; do
+# ErrorTest expects a missing library, so the jar run leaves it out.
+for jtest in CoverageTest ReplayTest ThreadTest PlatformTest; do
   env -u RICEMATH_DYNAMICS_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH java --enable-native-access=ALL-UNNAMED -cp target/java/ricemath-dynamics.jar:target/java/jartest "com.ricemath.dynamics.$jtest"
 done
 python3 -I - <<'PY' || fail "java/pom.xml or .github/workflows/maven.yml check"
