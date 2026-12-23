@@ -30,9 +30,9 @@ func lowWarnings(x, s []float64, names []string) *Warning {
 	if len(names) == 3 {
 		bounds = []bool{true, false, false}
 	}
-	var list []*Warning
+	list := make([]*Warning, 0, len(bounds))
 	for i, b := range bounds {
-		list = append(list, low(names[i], x[i], s[i], 0, b))
+		list = append(list, low(names[i], x[i], s[i], b))
 	}
 	return first(list...)
 }
@@ -86,7 +86,7 @@ func pulse4[T Float](kind pulseKind, values, stdDev []T, corr [][]T) (Propagated
 		plain, e = RampStepResponse(sys, values[2], values[3])
 	case kindHalfSine:
 		plain, e = HalfSinePulseResponse(sys, values[2], values[3])
-	default:
+	case kindTriangular:
 		plain, e = TriangularPulseResponse(sys, values[2], values[3])
 	}
 	if e != nil {
@@ -115,7 +115,7 @@ func pulse4[T Float](kind pulseKind, values, stdDev []T, corr [][]T) (Propagated
 			r = rampD(x[0], x[1], x[2], x[3], sd.a)
 		case kindHalfSine:
 			r = halfSineD(x[0], x[1], x[2], x[3], sd)
-		default:
+		case kindTriangular:
 			r = triangularD(x[0], x[1], x[2], x[3], sd)
 		}
 		return r[:]
@@ -207,7 +207,7 @@ func FreeResponsePropagate[T Float](values, stdDev []T, corr [][]T) (Propagated[
 	if b2.v > 0 {
 		s = &seam{q: b2.mul(t).mul(t).sub(cst(0.0625)), thr: 0.25 / math.Sqrt(b2.v), name: "t"}
 	}
-	warn := first(low("omega", x[0], p.u[0], 0, true), low("zeta", x[1], p.u[1], 0, false), low("t", x[4], p.u[4], 0, false))
+	warn := first(low("omega", x[0], p.u[0], true), low("zeta", x[1], p.u[1], false), low("t", x[4], p.u[4], false))
 	return runSeams(xs, plain[:], p, 4, [2]*seam{s, nil}, warn, func(x []dual, sd sides) []dual {
 		r := freeD(x[0], x[1], x[2], x[3], x[4], sd.a)
 		return r[:]

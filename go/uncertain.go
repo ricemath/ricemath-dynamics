@@ -15,7 +15,7 @@ func Exact[T Float](value T) Measured[T] { return Measured[T]{Value: value} }
 // WarningKind is the kind of a Warning.
 type WarningKind int
 
-// NearLimit: nominal +/- 2 standard deviations of an input leaves its range, or a
+// NearLimit means: nominal +/- 2 standard deviations of an input leaves its range, or a
 // corner of the function is within that distance.
 const NearLimit WarningKind = iota
 
@@ -103,10 +103,10 @@ func first(list ...*Warning) *Warning {
 	return nil
 }
 
-// low warns when v-2s leaves the lower bound lo (open: the bound is outside).
-func low(name string, v, s, lo float64, open bool) *Warning {
+// low warns when v-2s leaves the lower bound 0 (open: the bound is outside).
+func low(name string, v, s float64, open bool) *Warning {
 	x := v - 2*s
-	if selectValue(x <= lo, x < lo, open) {
+	if selectValue(x <= 0, x < 0, open) {
 		return near(name)
 	}
 	return nil

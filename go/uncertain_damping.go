@@ -46,8 +46,8 @@ func RayleighCoefficientsPropagate[T Float](values, stdDev []T, corr [][]T) (Pro
 		g1[i] = (n1[i] - v1*dd[i]) / d
 	}
 	warn := first(
-		low("omega_i", wi, p.u[0], 0, true), low("omega_j", wj, p.u[1], 0, true),
-		low("zeta_i", zi, p.u[2], 0, false), low("zeta_j", zj, p.u[3], 0, false))
+		low("omega_i", wi, p.u[0], true), low("omega_j", wj, p.u[1], true),
+		low("zeta_i", zi, p.u[2], false), low("zeta_j", zj, p.u[3], false))
 	rho := 0.0
 	if p.r != nil {
 		rho = p.r[0][1]
@@ -84,7 +84,7 @@ func RayleighRatioPropagate[T Float](values, stdDev []T, corr [][]T) (Propagated
 	x := toF64s(values)
 	a0, a1, w := x[0], x[1], x[2]
 	g := []float64{1 / (2 * w), w / 2, -a0/(2*w*w) + a1/2}
-	return single(value, g, p, low("omega", w, p.u[2], 0, true))
+	return single(value, g, p, low("omega", w, p.u[2], true))
 }
 
 // RayleighRatioU is RayleighRatio with a Measured for each input.
@@ -120,7 +120,7 @@ func ZetaFromDecayPropagate[T Float](values, stdDev []T, cycles uint32, corr [][
 	if ul+2*sl > uf-2*sf && (sf > 0 || sl > 0) {
 		pairWarn = near("u_last")
 	}
-	warn := first(low("u_first", uf, sf, 0, true), low("u_last", ul, sl, 0, true), pairWarn)
+	warn := first(low("u_first", uf, sf, true), low("u_last", ul, sl, true), pairWarn)
 	return single(value, g, p, warn)
 }
 
@@ -155,7 +155,7 @@ func ZetaFromHalfPowerPropagate[T Float](values, stdDev []T, corr [][]T) (Propag
 	if f2-2*p.u[1] <= f1+2*p.u[0] && (p.u[0] > 0 || p.u[1] > 0) {
 		pairWarn = near("f2")
 	}
-	return single(value, g, p, first(low("f1", f1, p.u[0], 0, true), pairWarn))
+	return single(value, g, p, first(low("f1", f1, p.u[0], true), pairWarn))
 }
 
 // ZetaFromHalfPowerU is ZetaFromHalfPower with a Measured for each input.
@@ -200,7 +200,7 @@ func HarmonicResponsePropagate[T Float](values, stdDev []T, corr [][]T) (Propaga
 		{r * r * rdZ, 2*r*rd + r*r*rdR},
 		{ggZ/h - gg*hz/h2, ggR/h - gg*hr/h2},
 	}
-	warn := first(low("zeta", z, sz, 0, false), low("r", r, sr, 0, false))
+	warn := first(low("zeta", z, sz, false), low("r", r, sr, false))
 	pole := ""
 	if (sz > 0 || sr > 0) && z <= 2*sz && math.Abs(r-1) <= 2*sr {
 		pole = "zeta is within 2 std_dev of 0 and r within 2 std_dev of 1: the slope at the resonance has no single value"
@@ -242,7 +242,7 @@ func ResonancePeakPropagate[T Float](values, stdDev []T, corr [][]T) (Propagated
 	seam := math.Sqrt(0.5)
 	x := 1 - 2*(z*z)
 	nearSeam := s > 0 && math.Abs(z-seam) <= 2*s
-	lowWarn := low("zeta", z, s, 0, true)
+	lowWarn := low("zeta", z, s, true)
 	gRatio := 0.0
 	if x > 0 {
 		gRatio = -2 * z / math.Sqrt(x)
@@ -334,7 +334,7 @@ func CqcCorrelationPropagate[T Float](values, stdDev []T, corr [][]T) (Propagate
 	ddenZ := 8 * z * b * ((1 + b) * (1 + b))
 	ddenB := -4*b*w + 4*z*z*(1+b)*(1+3*b)
 	g := []float64{(dnumB - rho*ddenB) / den, (dnumZ - rho*ddenZ) / den}
-	return single(value, g, p, first(low("beta", b, p.u[0], 0, true), low("zeta", z, p.u[1], 0, true)))
+	return single(value, g, p, first(low("beta", b, p.u[0], true), low("zeta", z, p.u[1], true)))
 }
 
 // CqcCorrelationU is CqcCorrelation with a Measured for each input.

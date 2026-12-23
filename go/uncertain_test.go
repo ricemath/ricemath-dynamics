@@ -16,8 +16,9 @@ func closeTo(a, b, tol float64) bool {
 
 func nums(t *testing.T, s string) []float64 {
 	t.Helper()
-	var out []float64
-	for _, x := range strings.Split(s, ",") {
+	parts := strings.Split(s, ",")
+	out := make([]float64, 0, len(parts))
+	for _, x := range parts {
 		v, e := strconv.ParseFloat(x, 64)
 		if e != nil {
 			t.Fatal(e)
