@@ -22,7 +22,8 @@ my $near = sub {
 };
 
 # Given tests/data/uncertain_reference.tsv, when records go to the functions, then value, std_dev and gradient agree.
-plan( skip_all => 'repository checkout required' ) if !-e "$Bin/../../tests/data/uncertain_reference.tsv";
+plan( skip_all => 'repository checkout required' )
+    if !-e "$Bin/../../tests/data/uncertain_reference.tsv";
 open my $fh, '<', "$Bin/../../tests/data/uncertain_reference.tsv" or croak "reference file: $!";
 my @lines = <$fh>;
 close $fh or croak "reference file: $!";
