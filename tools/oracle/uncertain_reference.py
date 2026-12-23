@@ -21,7 +21,7 @@ from mpmath import atan2, hypot, log, mp, mpf, pi, sin, sqrt
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-mp.dps = 50
+mp.prec = 169  # about 50 digits
 
 Num = Any
 
@@ -144,8 +144,8 @@ def main() -> None:
                             name,
                             str(k),
                             point,
-                            mp.nstr(f(*xs), 30),
-                            ",".join(mp.nstr(g, 30) for g in grad),
+                            str(mp.nstr(f(*xs), 30)),
+                            ",".join(str(mp.nstr(g, 30)) for g in grad),
                         ],
                     ),
                 )
