@@ -7,8 +7,8 @@
 use crate::error::{Error, check_nonnegative, check_positive};
 use crate::float::Float;
 use crate::uncertain::{
-    Field, Measured, Propagated, PropagatedMany, Uncertain, UncertainError, Warning, field, first, low,
-    near, prepare, single, split, to64,
+    Field, Measured, Propagated, PropagatedMany, Uncertain, UncertainError, Warning, field, first,
+    low, near, prepare, single, split, to64,
 };
 
 /// A linear SDOF system: the natural circular frequency and the damping ratio.
@@ -284,12 +284,15 @@ fn pair<T: Float, const N: usize>(
     r: Option<&[[f64; N]; N]>,
     warn: [Option<Warning>; 2],
 ) -> Result<PropagatedMany<T, N, 2>, UncertainError<T>> {
-    let make = |i: usize| match field(values[i], &g[i], u, r, warn[i]) {
+    let make = |value: T, gr: &[f64; N], w: Option<Warning>| match field(value, gr, u, r, w) {
         Ok((o, gr)) => (Ok(o), gr),
         Err(e) => (Err(e), [T::ZERO; N]),
     };
-    let (f0, g0) = make(0);
-    let (f1, g1) = make(1);
+    let [v0, v1] = values;
+    let [gr0, gr1] = &g;
+    let [w0, w1] = warn;
+    let (f0, g0) = make(v0, gr0, w0);
+    let (f1, g1) = make(v1, gr1, w1);
     if let (Err(e), Err(_)) = (&f0, &f1) {
         return Err(UncertainError::Unavailable(*e));
     }
@@ -330,11 +333,7 @@ impl<T: Float> Sdof<T> {
     /// # Units and range
     /// Units: as the plain call. Range: as the plain call; `near_limit` when `omega - 2 std_dev`
     /// reaches 0 or `zeta - 2 std_dev` is below 0.
-    pub fn new_propagate(
-        values: [T; 2],
-        std_dev: [T; 2],
-        corr: Option<&[[T; 2]; 2]>,
-    ) -> Pair<T> {
+    pub fn new_propagate(values: [T; 2], std_dev: [T; 2], corr: Option<&[[T; 2]; 2]>) -> Pair<T> {
         let [omega, zeta] = values;
         let sys = Self::new(omega, zeta)?;
         let (u, r) = prepare(&std_dev, &["omega", "zeta"], corr)?;
@@ -345,7 +344,10 @@ impl<T: Float> Sdof<T> {
             [[1.0, 0.0], [0.0, 1.0]],
             &u,
             r.as_ref(),
-            [low("omega", w, sw, 0.0, true), low("zeta", z, sz, 0.0, false)],
+            [
+                low("omega", w, sw, 0.0, true),
+                low("zeta", z, sz, 0.0, false),
+            ],
         )
     }
 
@@ -433,7 +435,10 @@ impl<T: Float> Sdof<T> {
             [[dw, 0.0], [0.0, 1.0]],
             &u,
             r.as_ref(),
-            [low("period", p, sp, 0.0, true), low("zeta", z, sz, 0.0, false)],
+            [
+                low("period", p, sp, 0.0, true),
+                low("zeta", z, sz, 0.0, false),
+            ],
         )
     }
 
@@ -604,7 +609,7 @@ impl<T: Float> Sdof<T> {
     /// - [`Sdof::period`]: the plain call.
     ///
     /// # Units and range
-    /// Units: the std_dev of the result is a time. Range: as [`Sdof::new`]; `near_limit` when
+    /// Units: the `std_dev` of the result is a time. Range: as [`Sdof::new`]; `near_limit` when
     /// `omega - 2 std_dev` reaches 0 or `zeta - 2 std_dev` is below 0.
     pub fn period_propagate(
         values: [T; 2],
@@ -617,7 +622,10 @@ impl<T: Float> Sdof<T> {
         let [w, z] = to64(&values);
         let [sw, sz] = u;
         let g = [-core::f64::consts::TAU / (w * w), 0.0];
-        let warn = first([low("omega", w, sw, 0.0, true), low("zeta", z, sz, 0.0, false)]);
+        let warn = first([
+            low("omega", w, sw, 0.0, true),
+            low("zeta", z, sz, 0.0, false),
+        ]);
         single(value, &g, &u, r.as_ref(), warn)
     }
 
@@ -691,7 +699,7 @@ impl<T: Float> Sdof<T> {
     /// - [`Sdof::damped_omega`]: the plain call.
     ///
     /// # Units and range
-    /// Units: the std_dev of the result is in the unit of `omega`. Range: as [`Sdof::new`].
+    /// Units: the `std_dev` of the result is in the unit of `omega`. Range: as [`Sdof::new`].
     pub fn damped_omega_propagate(
         values: [T; 2],
         std_dev: [T; 2],
