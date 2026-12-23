@@ -7,11 +7,14 @@ import math
 import sys
 import warnings
 from pathlib import Path
+from typing import Any
 
-import pyrmathdynamics as d
+import pyrmathdynamics
 import pytest
 
 from .test_replay import require
+
+d: Any = pyrmathdynamics
 
 REFERENCE = Path(__file__).resolve().parents[2] / "tests" / "data" / "uncertain_reference.tsv"
 

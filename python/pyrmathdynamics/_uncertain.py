@@ -17,6 +17,7 @@ import functools
 import inspect
 import warnings
 from collections.abc import Callable, Iterator
+from typing import Any
 
 from ._native import LIB, Detail, DynamicsError, check
 
@@ -106,7 +107,7 @@ class UncertainResult:
         return f"UncertainResult({items}{reasons})"
 
 
-def _prototype(name: str, precision: int, extra: int) -> object:
+def _prototype(name: str, precision: int, extra: int) -> Any:
     scalar = (ct.c_double, ct.c_float)[precision]
     function = getattr(LIB, f"rm_dynamics_{name}{'_f32' if precision else ''}_propagate")
     pointer = ct.POINTER(scalar)
@@ -195,7 +196,7 @@ def wrap(
             t = type(x)
             if t is float or t is int:
                 continue
-            if is_uncertain(x) or (t is sdof and (is_uncertain(x.omega) or is_uncertain(x.zeta))):
+            if is_uncertain(x) or (t is sdof and (is_uncertain(getattr(x, 'omega')) or is_uncertain(getattr(x, 'zeta')))):
                 break
         else:
             return plain(*args, **kwargs)
