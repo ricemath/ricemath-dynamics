@@ -248,7 +248,7 @@ def left_slope(g: Callable[[mpf], mpf], x: mpf) -> mpf:
 
 
 def series_c_s(b2: mpf, zz: mpf, t: mpf) -> tuple[mpf, mpf]:
-    """The 7-term series form of the free-vibration C and S factors."""
+    """Return the 7-term series form of the free-vibration C and S factors."""
     c_div = [2, 12, 30, 56, 90, 132, 182]
     s_div = [6, 20, 42, 72, 110, 156, 210]
     yy = -b2 * t * t
@@ -261,7 +261,7 @@ def series_c_s(b2: mpf, zz: mpf, t: mpf) -> tuple[mpf, mpf]:
 
 
 def closed_c_s(b2: mpf, zz: mpf, t: mpf) -> tuple[mpf, mpf]:
-    """The closed form of the free-vibration C and S factors."""
+    """Return the closed form of the free-vibration C and S factors."""
     b = mpmath.sqrt(b2)
     ee = mpmath.exp(-zz * W * t)
     return ee * mpmath.cos(b * t), ee * mpmath.sin(b * t) / b
@@ -281,12 +281,12 @@ def free_response_rows() -> list[Row]:
 
 
 def same_p(p: mpf) -> mpf:
-    """The seam is at the shape parameter."""
+    """Return the shape parameter."""
     return p
 
 
 def half_p(p: mpf) -> mpf:
-    """The seam is at half the shape parameter."""
+    """Return half the shape parameter."""
     return p / 2
 
 
@@ -341,11 +341,17 @@ def render() -> str:
         "# Uncertainty scope of the public functions",
         "",
         "This page is written by `tools/oracle/gen_uncertainty_scope.py`. Do not edit it by hand.",
-        "It says which functions of the library can take numbers with an uncertainty, which cannot,",
+        (
+            "It says which functions of the library can take numbers with an uncertainty, which "
+            "cannot,"
+        ),
         "and where the result of an in-scope function changes its formula (a seam).",
         "",
         "In scope: a function that takes real numbers (f64 or f32) and returns a number or a small",
-        "record of numbers. Not in scope: exact and integer functions, functions that take arrays or",
+        (
+            "record of numbers. Not in scope: exact and integer functions, functions that take "
+            "arrays or"
+        ),
         "callbacks, batch and SIMD functions, and helpers.",
         "",
         "## Every public function",
@@ -360,24 +366,50 @@ def render() -> str:
         lines.append(f"| `{name}` | `{path}` | {scope} | {text} |")
     missing = [n for n in TABLE if n not in seen]
     if missing:
-        raise SystemExit(f"table names that are not public functions of src/: {missing}")
+        msg = f"table names that are not public functions of src/: {missing}"
+        raise SystemExit(msg)
     lines += [
         "",
         "## Seams of the in-scope functions",
         "",
-        "A seam is a place where the formula, a table row, a clamp or a regime changes. The functions",
+        (
+            "A seam is a place where the formula, a table row, a clamp or a regime changes. The "
+            "functions"
+        ),
         "not listed here have only input limits (an error outside them) and no seam: `Sdof::new`,",
-        "`Sdof::from_period`, `Sdof::from_mass_stiffness`, `Sdof::period`, `rayleigh_coefficients`,",
+        (
+            "`Sdof::from_period`, `Sdof::from_mass_stiffness`, `Sdof::period`, "
+            "`rayleigh_coefficients`,"
+        ),
         "`rayleigh_ratio`, `zeta_from_decay`, `zeta_from_half_power`, `harmonic_response` and",
-        "`step_response`. `cqc_correlation` switches to a rescaled form of the same formula when an",
+        (
+            "`step_response`. `cqc_correlation` switches to a rescaled "
+            "form of the same formula when "
+            "an"
+        ),
         "intermediate value overflows; that is far outside any physical input and the step is a",
         "rounding error.",
         "",
-        "Step and slopes are calculated with mpmath at 50 digits, with the formula of each side of the",
-        "seam, for omega = 6, zeta = 0.05 and a shape parameter of 1. Rule: corner when the step is at",
-        f"most 1 % of the std_dev that the caller can expect. Here the typical std_dev is {fmt(SIGMA)}",
+        (
+            "Step and slopes are calculated with mpmath at 50 digits, "
+            "with the formula of each side "
+            "of the"
+        ),
+        (
+            "seam, for omega = 6, zeta = 0.05 and a shape parameter of "
+            "1. Rule: corner when the step "
+            "is at"
+        ),
+        (
+            f"most 1 % of the std_dev that the caller can expect. Here the typical std_dev is "
+            f"{fmt(SIGMA)}"
+        ),
         "for an input and for a response value (dimensionless, per unit static deflection), so a",
-        f"step of at most {fmt(LIMIT)} is a corner. Slopes are per unit of the named variable, on the",
+        (
+            f"step of at most {fmt(LIMIT)} is a corner. Slopes are per "
+            f"unit of the named variable, on "
+            f"the"
+        ),
         "side below the seam and the side above it. A slope marked as large grows without bound at",
         "the seam (square-root singularity).",
         "",
@@ -386,12 +418,19 @@ def render() -> str:
     ]
     for name, seam, out, var, st, sl, sr in seams():
         lines.append(
-            f"| `{name}` | {seam} | {out} | {var} | {fmt(st)} | {fmt(sl)} | {fmt(sr)} | {verdict(st)} |"
+            f"| `{name}` | {seam} | {out} | {var} | {fmt(st)} | {fmt(sl)} "
+            f"| {fmt(sr)} | {verdict(st)} |"
         )
     lines += [
         "",
-        "Reading the table: the step is the gap of the value at the seam, so a corner is a continuous",
-        "value with a change of slope. The free-vibration rows are a change of formula for the same",
+        (
+            "Reading the table: the step is the gap of the value at the seam, so a corner is a "
+            "continuous"
+        ),
+        (
+            "value with a change of slope. The free-vibration rows are a change of formula for the "
+            "same"
+        ),
         "function; the step is the truncation of the 7-term series (`C_SERIES`, `S_SERIES` of",
         "`src/free.rs`) and is far below the limit. `harmonic_response` has a pole at zeta = 0 and",
         "r = 1; it is an input error, not a seam.",
