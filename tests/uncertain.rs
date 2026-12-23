@@ -275,9 +275,12 @@ impl Rng {
     fn unit(&mut self) -> f64 {
         self.0 = self
             .0
-            .wrapping_mul(6364136223846793005)
-            .wrapping_add(1442695040888963407);
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        let bits = self.0 >> 11;
+        let high = f64::from(u32::try_from(bits >> 32).unwrap());
+        let low = f64::from(u32::try_from(bits & u64::from(u32::MAX)).unwrap());
+        (high * 4_294_967_296.0 + low + 0.5) / 9_007_199_254_740_992.0
     }
     fn normal(&mut self) -> f64 {
         (-2.0 * self.unit().ln()).sqrt() * (core::f64::consts::TAU * self.unit()).cos()
@@ -305,8 +308,8 @@ fn monte_carlo(x: &[f64], s: &[f64], rho: f64, f: impl Fn(&[f64]) -> f64) -> f64
         sum += y;
         sq += y * y;
     }
-    let mean = sum / n as f64;
-    (sq / n as f64 - mean * mean).sqrt()
+    let mean = sum / f64::from(n);
+    (sq / f64::from(n) - mean * mean).sqrt()
 }
 
 #[test]
