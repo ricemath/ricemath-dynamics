@@ -6,6 +6,8 @@ seam are calculated with the stated formula of each side of the seam, in mpmath 
 """
 
 import re
+from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 
 import mpmath
@@ -83,7 +85,8 @@ for n in (
     TABLE[n] = ("out", ARR)
 
 
-def public_functions():
+def public_functions() -> list[tuple[str, str]]:
+    """Return (path, name) of each public function found in src/."""
     names = []
     for path in sorted((ROOT / "src").rglob("*.rs")):
         for line in path.read_text(encoding="utf-8").splitlines():
@@ -97,13 +100,15 @@ def public_functions():
 # ---- the formulas of each side of each seam (mpmath) -------------------------------------
 
 
-def harm(z, r):
+def harm(z: mpf, r: mpf) -> tuple[mpf, mpf]:
+    """Dynamic amplification and phase of a harmonic response."""
     d = 1 - r * r
     q = 2 * z * r
     return 1 / mpmath.hypot(d, q), mpmath.atan2(q, d)
 
 
-def free(w, z, u0, v0, t):
+def free(w: mpf, z: mpf, u0: mpf, v0: mpf, t: mpf) -> tuple[mpf, mpf]:
+    """Free-vibration displacement and velocity at time t."""
     s = z * w
     b = w * mpmath.sqrt(1 - z * z)
     e = mpmath.exp(-s * t)
@@ -113,23 +118,27 @@ def free(w, z, u0, v0, t):
     return u, v
 
 
-def step(w, z, t):
+def step(w: mpf, z: mpf, t: mpf) -> tuple[mpf, mpf]:
+    """Return the unit step response."""
     u, v = free(w, z, -1, 0, t)
     return 1 + u, v
 
 
-def ramp_left(w, z, tr, t):
+def ramp_left(w: mpf, z: mpf, tr: mpf, t: mpf) -> tuple[mpf, mpf]:
+    """Ramp-step response for t <= tr."""
     u, v = free(w, z, 2 * z / (w * tr), -1 / tr, t)
     return (t - 2 * z / w) / tr + u, 1 / tr + v
 
 
-def ramp_right(w, z, tr, t):
+def ramp_right(w: mpf, z: mpf, tr: mpf, t: mpf) -> tuple[mpf, mpf]:
+    """Ramp-step response for t > tr."""
     u1, v1 = ramp_left(w, z, tr, tr)
     u, v = free(w, z, u1 - 1, v1, t - tr)
     return 1 + u, v
 
 
-def hs_left(w, z, td, t):
+def hs_left(w: mpf, z: mpf, td: mpf, t: mpf) -> tuple[mpf, mpf]:
+    """Half-sine pulse response for t <= td."""
     om, wl = w, mpmath.pi / td
     rd, ph = harm(z, wl / om)
     uf, vf = free(w, z, rd * mpmath.sin(ph), -rd * wl * mpmath.cos(ph), t)
@@ -137,12 +146,14 @@ def hs_left(w, z, td, t):
     return rd * mpmath.sin(arg) + uf, rd * wl * mpmath.cos(arg) + vf
 
 
-def hs_right(w, z, td, t):
+def hs_right(w: mpf, z: mpf, td: mpf, t: mpf) -> tuple[mpf, mpf]:
+    """Half-sine pulse response for t > td."""
     u1, v1 = hs_left(w, z, td, td)
     return free(w, z, u1, v1, t - td)
 
 
-def tri_mid(w, z, td, t):
+def tri_mid(w: mpf, z: mpf, td: mpf, t: mpf) -> tuple[mpf, mpf]:
+    """Triangular pulse response between td / 2 and td."""
     h = td / 2
     b = -1 / h
     k = 2 * z * b / w
@@ -151,124 +162,179 @@ def tri_mid(w, z, td, t):
     return 1 + b * (t - h) - k + uf, b + vf
 
 
-def tri_right(w, z, td, t):
+def tri_right(w: mpf, z: mpf, td: mpf, t: mpf) -> tuple[mpf, mpf]:
+    """Triangular pulse response for t > td."""
     u2, v2 = tri_mid(w, z, td, td)
     return free(w, z, u2, v2, t - td)
 
 
-def slope(f, x0, idx, side):
-    h = mpf("1e-20") * side
+Fn = Callable[[mpf], tuple[mpf, mpf]]
+Pulse = Callable[[mpf, mpf, mpf, mpf], tuple[mpf, mpf]]
+W = mpf(6)
+Z = mpf("0.05")
+EPS = mpf("1e-20")
+Row = tuple[str, str, str, str, mpf, mpf, mpf]
+
+
+def slope(f: Fn, x0: mpf, idx: int, side: int) -> mpf:
+    """One-sided finite-difference slope of component idx of f at x0."""
+    h = EPS * side
     return (f(x0 + h)[idx] - f(x0)[idx]) / h
 
 
-def time_seam(name, label, left, right, seam_of, w=mpf(6), z=mpf("0.05"), p=mpf(1)):
-    """Rows for a seam in t at t = seam, and for a seam in the shape parameter p."""
+def time_seam(
+    name: str, label: str, pair: tuple[Pulse, Pulse], seam_of: Callable[[mpf], mpf]
+) -> list[Row]:
+    """Rows for a seam in t at t = seam (shape parameter 1)."""
+    left, right = pair
+    p = mpf(1)
     rows = []
     t0 = seam_of(p)
     for idx, out in ((0, "u"), (1, "v")):
-        step_t = abs(left(w, z, p, t0)[idx] - right(w, z, p, t0)[idx])
-        sl = slope(lambda t: left(w, z, p, t), t0, idx, -1)
-        sr = slope(lambda t: right(w, z, p, t), t0, idx, 1)
+        step_t = abs(left(W, Z, p, t0)[idx] - right(W, Z, p, t0)[idx])
+        sl = slope(partial(left, W, Z, p), t0, idx, -1)
+        sr = slope(partial(right, W, Z, p), t0, idx, 1)
         rows.append((name, label, out, "t", step_t, sl, sr))
     return rows
 
 
-def shape_seam(name, label, left, right, w=mpf(6), z=mpf("0.05"), t0=mpf(1)):
-    """Seam in td (or tr) at td = t: left is the branch for t <= td."""
+def shape_seam(name: str, label: str, pair: tuple[Pulse, Pulse]) -> list[Row]:
+    """Seam in td (or tr) at td = t: the first of the pair is the branch for t <= td."""
+    left, right = pair
+    t0 = mpf(1)
     rows = []
     for idx, out in ((0, "u"), (1, "v")):
-        step_p = abs(left(w, z, t0, t0)[idx] - right(w, z, t0, t0)[idx])
-        sl = slope(lambda p: left(w, z, p, t0), t0, idx, 1)  # td above t: t <= td branch
-        sr = slope(lambda p: right(w, z, p, t0), t0, idx, -1)  # td below t: t > td branch
+        step_p = abs(left(W, Z, t0, t0)[idx] - right(W, Z, t0, t0)[idx])
+        sl = slope(lambda p, a=left: a(W, Z, p, t0), t0, idx, 1)  # td above t
+        sr = slope(lambda p, a=right: a(W, Z, p, t0), t0, idx, -1)  # td below t
         rows.append((name, label, out, "td" if "ramp" not in name else "tr", step_p, sr, sl))
     return rows
 
 
-def rect_left(w, z, td, t):
-    return step(w, z, t)
+def rect_left(w: mpf, z: mpf, td: mpf, t: mpf) -> tuple[mpf, mpf]:
+    """Rectangular pulse response for t <= td."""
+    return step(w, z, t + 0 * td)
 
 
-def rect_right(w, z, td, t):
+def rect_right(w: mpf, z: mpf, td: mpf, t: mpf) -> tuple[mpf, mpf]:
+    """Rectangular pulse response for t > td."""
     u1, v1 = step(w, z, td)
     return free(w, z, u1, v1, t - td)
 
 
-def tri_left(w, z, td, t):
+def tri_left(w: mpf, z: mpf, td: mpf, t: mpf) -> tuple[mpf, mpf]:
+    """Triangular pulse response for t <= td / 2."""
     return ramp_left(w, z, td / 2, t)
 
 
-def seams():
+def damped_omega(zz: mpf) -> mpf:
+    """Damped frequency for zeta below 1."""
+    return W * mpmath.sqrt(1 - zz * zz)
+
+
+def peak_ratio(zz: mpf) -> mpf:
+    """Frequency ratio of the resonance peak."""
+    return mpmath.sqrt(1 - 2 * zz * zz)
+
+
+def peak_amp(zz: mpf) -> mpf:
+    """Amplification at the resonance peak."""
+    return 1 / (2 * zz * mpmath.sqrt(1 - zz * zz))
+
+
+def left_slope(g: Callable[[mpf], mpf], x: mpf) -> mpf:
+    """Slope of g from the side below x."""
+    return (g(x - EPS) - g(x - 2 * EPS)) / EPS
+
+
+def series_c_s(b2: mpf, zz: mpf, t: mpf) -> tuple[mpf, mpf]:
+    """The 7-term series form of the free-vibration C and S factors."""
+    c_div = [2, 12, 30, 56, 90, 132, 182]
+    s_div = [6, 20, 42, 72, 110, 156, 210]
+    yy = -b2 * t * t
+    c_, s_ = mpf(1), mpf(1)
+    for dc, ds in zip(reversed(c_div), reversed(s_div), strict=True):
+        c_ = 1 + yy / dc * c_
+        s_ = 1 + yy / ds * s_
+    ee = mpmath.exp(-zz * W * t)
+    return ee * c_, ee * t * s_
+
+
+def closed_c_s(b2: mpf, zz: mpf, t: mpf) -> tuple[mpf, mpf]:
+    """The closed form of the free-vibration C and S factors."""
+    b = mpmath.sqrt(b2)
+    ee = mpmath.exp(-zz * W * t)
+    return ee * mpmath.cos(b * t), ee * mpmath.sin(b * t) / b
+
+
+def free_response_rows() -> list[Row]:
+    """Series against closed form at b2 t^2 = 1/16 (same function, series truncation)."""
     rows = []
-    w, z = mpf(6), mpf("0.05")
-    rows += time_seam("rectangular_pulse_response", "t = td", rect_left, rect_right, lambda p: p)
-    rows += shape_seam("rectangular_pulse_response", "td = t", rect_right, rect_left)
-    rows += time_seam("ramp_step_response", "t = tr", ramp_left, ramp_right, lambda p: p)
-    rows += shape_seam("ramp_step_response", "tr = t", ramp_right, ramp_left)
-    rows += time_seam("half_sine_pulse_response", "t = td", hs_left, hs_right, lambda p: p)
-    rows += time_seam("triangular_pulse_response", "t = td / 2", tri_left, tri_mid, lambda p: p / 2)
-    rows += time_seam("triangular_pulse_response", "t = td", tri_mid, tri_right, lambda p: p)
+    b2 = W * W * (1 - Z * Z)
+    t0 = mpmath.sqrt(mpf(1) / 16 / b2)
+    for idx, out in ((0, "C factor"), (1, "S factor")):
+        st = abs(series_c_s(b2, Z, t0)[idx] - closed_c_s(b2, Z, t0)[idx])
+        sl = slope(partial(series_c_s, b2, Z), t0, idx, -1)
+        sr = slope(partial(closed_c_s, b2, Z), t0, idx, 1)
+        rows.append(("free_response", "b2 t^2 = 1/16 (zeta < 1)", out, "t", st, sl, sr))
+    return rows
+
+
+def same_p(p: mpf) -> mpf:
+    """The seam is at the shape parameter."""
+    return p
+
+
+def half_p(p: mpf) -> mpf:
+    """The seam is at half the shape parameter."""
+    return p / 2
+
+
+def seams() -> list[Row]:
+    """All seam rows."""
+    rows: list[Row] = []
+    rows += time_seam("rectangular_pulse_response", "t = td", (rect_left, rect_right), same_p)
+    rows += shape_seam("rectangular_pulse_response", "td = t", (rect_right, rect_left))
+    rows += time_seam("ramp_step_response", "t = tr", (ramp_left, ramp_right), same_p)
+    rows += shape_seam("ramp_step_response", "tr = t", (ramp_right, ramp_left))
+    rows += time_seam("half_sine_pulse_response", "t = td", (hs_left, hs_right), same_p)
+    rows += time_seam("triangular_pulse_response", "t = td / 2", (tri_left, tri_mid), half_p)
+    rows += time_seam("triangular_pulse_response", "t = td", (tri_mid, tri_right), same_p)
     # damped_omega at zeta = 1: omega sqrt(1 - zeta^2) below, 0 at and above (wrt zeta).
-    eps = mpf("1e-20")
-    f = lambda zz: w * mpmath.sqrt(1 - zz * zz)
+    one = mpf(1)
     rows.append(
         (
             "Sdof::damped_omega",
             "zeta = 1",
             "omega_d",
             "zeta",
-            abs(f(mpf(1))),
-            (f(1 - eps) - f(1 - 2 * eps)) / eps,
+            abs(damped_omega(one)),
+            left_slope(damped_omega, one),
             mpf(0),
         )
     )
     # resonance_peak at zeta = 1 / sqrt(2).
     zc = 1 / mpmath.sqrt(2)
-    ratio = lambda zz: mpmath.sqrt(1 - 2 * zz * zz)
-    amp = lambda zz: 1 / (2 * zz * mpmath.sqrt(1 - zz * zz))
-    for name, g, right_v in (("ratio", ratio, mpf(0)), ("amplification", amp, mpf(1))):
-        sl = (g(zc - eps) - g(zc - 2 * eps)) / eps
+    for name, g, right_v in (("ratio", peak_ratio, mpf(0)), ("amplification", peak_amp, mpf(1))):
+        sl = left_slope(g, zc)
         rows.append(
             ("resonance_peak", "zeta = 1/sqrt(2)", name, "zeta", abs(g(zc) - right_v), sl, mpf(0))
         )
-    # free_response: series (b2 t^2 < 1/16) against the closed form, wrt t. Both are the same
-    # function; the step is the truncation of the 7-term series.
-    c_div = [2, 12, 30, 56, 90, 132, 182]
-    s_div = [6, 20, 42, 72, 110, 156, 210]
-    for zz, label in ((mpf("0.05"), "zeta < 1"),):
-        b2 = w * w * (1 - zz * zz)
-        t0 = mpmath.sqrt(mpf(1) / 16 / b2)
-        b = mpmath.sqrt(b2)
-
-        def series(t):
-            yy = -b2 * t * t
-            c_, s_ = mpf(1), mpf(1)
-            for dc, ds in zip(reversed(c_div), reversed(s_div)):
-                c_ = 1 + yy / dc * c_
-                s_ = 1 + yy / ds * s_
-            ee = mpmath.exp(-zz * w * t)
-            return ee * c_, ee * t * s_
-
-        def closed(t):
-            ee = mpmath.exp(-zz * w * t)
-            return ee * mpmath.cos(b * t), ee * mpmath.sin(b * t) / b
-
-        for idx, out in ((0, "C factor"), (1, "S factor")):
-            st = abs(series(t0)[idx] - closed(t0)[idx])
-            sl = slope(series, t0, idx, -1)
-            sr = slope(closed, t0, idx, 1)
-            rows.append(("free_response", f"b2 t^2 = 1/16 ({label})", out, "t", st, sl, sr))
-    return rows
+    return rows + free_response_rows()
 
 
-def fmt(x):
+def fmt(x: mpf) -> str:
+    """Six significant digits."""
     return mpmath.nstr(x, 6)
 
 
-def verdict(step_value):
+def verdict(step_value: mpf) -> str:
+    """Corner or jump by the 1 % rule."""
     return "corner" if step_value <= LIMIT else "jump"
 
 
-def render():
+def render() -> str:
+    """Build the page text."""
     pub = public_functions()
     seen = set()
     lines = [
