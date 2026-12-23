@@ -161,6 +161,11 @@ fn show<T: Bits, E>(v: Result<Vec<T>, E>) -> String {
 type Pulse<T> = fn(&Sdof<T>, T, T) -> Result<[T; 2], Error<T>>;
 
 fn pin<T: Float + Bits>(ty: &str, out: &mut Vec<String>) {
+    pin_static::<T>(ty, out);
+    pin_response::<T>(ty, out);
+}
+
+fn pin_static<T: Float + Bits>(ty: &str, out: &mut Vec<String>) {
     let f = T::from_f64;
     let mut add = |name: &str, args: &[f64], res: String| {
         let a: Vec<String> = args.iter().map(|x| format!("{x:?}")).collect();
@@ -237,6 +242,14 @@ fn pin<T: Float + Bits>(ty: &str, out: &mut Vec<String>) {
             show(resonance_peak(f(z)).map(|r| r.to_vec())),
         );
     }
+}
+
+fn pin_response<T: Float + Bits>(ty: &str, out: &mut Vec<String>) {
+    let f = T::from_f64;
+    let mut add = |name: &str, args: &[f64], res: String| {
+        let a: Vec<String> = args.iter().map(|x| format!("{x:?}")).collect();
+        out.push(format!("val {name} {ty} {} = {res}", a.join(" ")));
+    };
     let Ok(sys) = Sdof::new(f(6.0), f(0.05)) else {
         return;
     };

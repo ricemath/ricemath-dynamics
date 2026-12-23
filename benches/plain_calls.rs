@@ -23,7 +23,10 @@ fn ns_per_call(mut call: impl FnMut(u32)) -> f64 {
             }
             calls += 1024;
         }
-        samples.push(start.elapsed().as_secs_f64() * 1e9 / calls as f64);
+        samples.push(
+            start.elapsed().as_secs_f64() * 1e9
+                / f64::from(u32::try_from(calls).unwrap_or(u32::MAX)),
+        );
     }
     samples.sort_by(f64::total_cmp);
     samples.get(WINDOWS / 2).copied().unwrap_or(f64::NAN)
@@ -48,7 +51,7 @@ fn plain_call_timings() -> Result<(), Box<dyn core::error::Error>> {
     let sys64 = Sdof::new(6.0_f64, 0.05).map_err(|_| "sdof f64")?;
     let sys32 = Sdof::new(6.0_f32, 0.05).map_err(|_| "sdof f32")?;
     let t64 = |i: u32| 0.01 + f64::from(i % 17) * 0.1;
-    let t32 = |i: u32| 0.01 + (i % 17) as f32 * 0.1;
+    let t32 = |i: u32| 0.01 + f32::from(u16::try_from(i % 17).unwrap_or(0)) * 0.1;
     let rows = [
         (
             "free_response",
