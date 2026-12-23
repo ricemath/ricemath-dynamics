@@ -143,39 +143,39 @@ internal static class Program
                 return wide ? Dynamics.RampStepResponse(sys, a[2], a[3])
                     : D(Dynamics.RampStepResponse(sysF, (float)a[2], (float)a[3]));
             case "newmark":
-            {
-                double[] p = rec[..(int)a[7]];
-                return wide ? Dynamics.Newmark(sys, a[2], a[3], a[4], p, new[] { a[5], a[6] })
-                    : D(Dynamics.Newmark(sysF, (float)a[2], (float)a[3], (float)a[4], F(p), new[] { (float)a[5], (float)a[6] }));
-            }
+                {
+                    double[] p = rec[..(int)a[7]];
+                    return wide ? Dynamics.Newmark(sys, a[2], a[3], a[4], p, new[] { a[5], a[6] })
+                        : D(Dynamics.Newmark(sysF, (float)a[2], (float)a[3], (float)a[4], F(p), new[] { (float)a[5], (float)a[6] }));
+                }
 
             case "central_difference":
             case "piecewise_exact":
-            {
-                double[] p = rec[..(int)a[5]];
-                double[] init = { a[3], a[4] };
-                bool c = fn == "central_difference";
-                if (wide)
                 {
-                    return c ? Dynamics.CentralDifference(sys, a[2], p, init) : Dynamics.PiecewiseExact(sys, a[2], p, init);
+                    double[] p = rec[..(int)a[5]];
+                    double[] init = { a[3], a[4] };
+                    bool c = fn == "central_difference";
+                    if (wide)
+                    {
+                        return c ? Dynamics.CentralDifference(sys, a[2], p, init) : Dynamics.PiecewiseExact(sys, a[2], p, init);
+                    }
+
+                    return D(c ? Dynamics.CentralDifference(sysF, (float)a[2], F(p), F(init))
+                        : Dynamics.PiecewiseExact(sysF, (float)a[2], F(p), F(init)));
                 }
 
-                return D(c ? Dynamics.CentralDifference(sysF, (float)a[2], F(p), F(init))
-                    : Dynamics.PiecewiseExact(sysF, (float)a[2], F(p), F(init)));
-            }
-
             case "piecewise_peak":
-            {
-                double[] p = rec[..(int)a[3]];
-                return new[] { wide ? Dynamics.PiecewisePeak(sys, a[2], p) : Dynamics.PiecewisePeak(sysF, (float)a[2], F(p)) };
-            }
+                {
+                    double[] p = rec[..(int)a[3]];
+                    return new[] { wide ? Dynamics.PiecewisePeak(sys, a[2], p) : Dynamics.PiecewisePeak(sysF, (float)a[2], F(p)) };
+                }
 
             case "response_spectrum":
-            {
-                double[] ag = rec[..(int)a[2]];
-                return wide ? Dynamics.ResponseSpectrum(ag, a[0], a[1], new[] { a[3] })
-                    : D(Dynamics.ResponseSpectrum(F(ag), (float)a[0], (float)a[1], new[] { (float)a[3] }));
-            }
+                {
+                    double[] ag = rec[..(int)a[2]];
+                    return wide ? Dynamics.ResponseSpectrum(ag, a[0], a[1], new[] { a[3] })
+                        : D(Dynamics.ResponseSpectrum(F(ag), (float)a[0], (float)a[1], new[] { (float)a[3] }));
+                }
 
             case "rayleigh_coefficients":
                 return wide ? Dynamics.RayleighCoefficients(a[0], a[1], a[2], a[3])
@@ -187,40 +187,40 @@ internal static class Program
             case "zeta_from_half_power":
                 return new[] { wide ? Dynamics.ZetaFromHalfPower(a[0], a[1]) : Dynamics.ZetaFromHalfPower((float)a[0], (float)a[1]) };
             case "modes":
-            {
-                int n = (int)a[0];
-                double[] k = Slice(a, 1, n * n);
-                double[] m = Slice(a, 1 + (n * n), n * n);
-                if (wide)
                 {
-                    Modes r = Dynamics.Modes(k, m, n);
-                    return r.Omega2.Concat(r.Phi).ToArray();
+                    int n = (int)a[0];
+                    double[] k = Slice(a, 1, n * n);
+                    double[] m = Slice(a, 1 + (n * n), n * n);
+                    if (wide)
+                    {
+                        Modes r = Dynamics.Modes(k, m, n);
+                        return r.Omega2.Concat(r.Phi).ToArray();
+                    }
+
+                    ModesF32 rf = Dynamics.Modes(F(k), F(m), n);
+                    return D(rf.Omega2).Concat(D(rf.Phi)).ToArray();
                 }
 
-                ModesF32 rf = Dynamics.Modes(F(k), F(m), n);
-                return D(rf.Omega2).Concat(D(rf.Phi)).ToArray();
-            }
-
             case "participation":
-            {
-                int n = (int)a[0];
-                double[] m = Slice(a, 1, n * n);
-                double[] phi = Slice(a, 1 + (n * n), n);
-                double[] iota = Slice(a, 1 + (n * n) + n, n);
-                return wide ? Dynamics.Participation(m, n, phi, iota) : D(Dynamics.Participation(F(m), n, F(phi), F(iota)));
-            }
+                {
+                    int n = (int)a[0];
+                    double[] m = Slice(a, 1, n * n);
+                    double[] phi = Slice(a, 1 + (n * n), n);
+                    double[] iota = Slice(a, 1 + (n * n) + n, n);
+                    return wide ? Dynamics.Participation(m, n, phi, iota) : D(Dynamics.Participation(F(m), n, F(phi), F(iota)));
+                }
 
             case "srss":
                 return new[] { wide ? Dynamics.Srss(a) : Dynamics.Srss(F(a)) };
             case "cqc_correlation":
                 return new[] { wide ? Dynamics.CqcCorrelation(a[0], a[1]) : Dynamics.CqcCorrelation((float)a[0], (float)a[1]) };
             case "cqc":
-            {
-                int nr = (int)a[1];
-                double[] r = Slice(a, 2, nr);
-                double[] w = Slice(a, 2 + nr, a.Length - 2 - nr);
-                return new[] { wide ? Dynamics.Cqc(r, w, a[0]) : Dynamics.Cqc(F(r), F(w), (float)a[0]) };
-            }
+                {
+                    int nr = (int)a[1];
+                    double[] r = Slice(a, 2, nr);
+                    double[] w = Slice(a, 2 + nr, a.Length - 2 - nr);
+                    return new[] { wide ? Dynamics.Cqc(r, w, a[0]) : Dynamics.Cqc(F(r), F(w), (float)a[0]) };
+                }
 
             default:
                 throw new InvalidOperationException("no C# call for " + fn);
