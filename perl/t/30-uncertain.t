@@ -5,6 +5,7 @@ use strict;
 use warnings;
 
 use Test2::V0;
+use Carp    qw(croak);
 use FindBin qw($Bin);
 use Math::RiceMath::Dynamics qw(rayleigh_ratio resonance_peak harmonic_response zeta_from_decay free_response);
 
@@ -17,9 +18,11 @@ my %keys = (
 my $close = sub { my ( $x, $y, $t ) = @_; abs( $x - $y ) <= $t * ( abs($x) > abs($y) ? abs($x) : abs($y) > 1e-12 ? abs($y) : 1e-12 ) };
 
 # Given tests/data/uncertain_reference.tsv, when records go to the functions, then value, std_dev and gradient agree.
-open my $fh, '<', "$Bin/../../tests/data/uncertain_reference.tsv" or die "reference file: $!";
+open my $fh, '<', "$Bin/../../tests/data/uncertain_reference.tsv" or croak "reference file: $!";
+my @lines = <$fh>;
+close $fh or croak "reference file: $!";
 my $rows = 0;
-while ( my $line = <$fh> ) {
+for my $line (@lines) {
     chomp $line;
     next if $line eq q{} || $line =~ /^\#/xms;
     my ( $name, $index, $in, undef, $grad ) = split /\t/xms, $line;
@@ -49,11 +52,7 @@ for my $bad ( -1, 9**9**9, -sin 9**9**9 ) {
 }
 
 # Given an Uncertain object, when the function runs, then an error names the reason.
-{
-    package Math::RiceMath::Uncertain;
-    sub new { return bless { value => 1 }, shift }
-}
-like( dies { resonance_peak( Math::RiceMath::Uncertain->new ) }, qr/Uncertain/xms, 'Uncertain object refused' );
+like( dies { resonance_peak( bless { value => 1 }, 'Math::RiceMath::Uncertain' ) }, qr/Uncertain/xms, 'Uncertain object refused' );
 
 # Given an input near its limit, when the function runs, then the full result and a warning come back.
 my @warned;
@@ -61,3 +60,5 @@ my $near = do { local $SIG{__WARN__} = sub { push @warned, @_ }; resonance_peak(
 is( $near->{warnings}[0]{input}, 'zeta', 'warning names the input' );
 ok( scalar @warned, 'carp called' );
 done_testing;
+
+1;
