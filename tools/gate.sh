@@ -22,7 +22,7 @@ require_target() {
 }
 
 step "prerequisites: tools, Rust targets, modules"
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint java javac javadoc nm node perl perlcritic perltidy podchecker prove python3 R ruff Rscript rustup staticcheck tsc; do
+for tool in c++ cargo cc clang-tidy cppcheck dotnet g++ gcc go gofumpt goimports golangci-lint java javac javadoc nm node perl perlcritic perltidy podchecker prove python3 R ruff Rscript rustup staticcheck tsc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -555,6 +555,15 @@ for line in wf.splitlines():
 PY
 javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java/doc $(find java/src/main/java -name '*.java' | sort) > target/java/javadoc.log 2>&1 || { cat target/java/javadoc.log; fail "javadoc failed"; }
 if grep -qi 'warning' target/java/javadoc.log; then cat target/java/javadoc.log; fail "javadoc has a warning"; fi
+
+step "C#: dotnet build with no package source, dotnet format, console tests over the release C library"
+command -v dotnet >/dev/null 2>&1 || fail "required tool dotnet is not installed (install the .NET 10 SDK; the gate does not install it)"
+mkdir -p target/csharp
+dotnet build csharp/src/RiceMath.Dynamics.csproj -c Release -o target/csharp/main --nologo -v q -p:RestoreSources=
+dotnet build csharp/tests/RiceMath.Dynamics.Tests.csproj -c Release -o target/csharp/test --nologo -v q -p:RestoreSources=
+dotnet format csharp/src/RiceMath.Dynamics.csproj --verify-no-changes --no-restore
+dotnet format csharp/tests/RiceMath.Dynamics.Tests.csproj --verify-no-changes --no-restore
+RICEMATH_DYNAMICS_LIB="$PWD/target/release/libricemath_dynamics_capi.so" dotnet target/csharp/test/RiceMath.Dynamics.Tests.dll
 
 step "Python package: lint and format"
 ruff check --config tools/lint/ruff.toml --select ALL python
