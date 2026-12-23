@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Writes fortran/src/ricemath_dynamics_uncertain.f90: the module with numbers that have an uncertainty.
 
 Each function of docs/uncertainty-scope.md that is in scope gets a specific procedure that calls the
