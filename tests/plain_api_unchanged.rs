@@ -18,8 +18,8 @@ use ricemath_dynamics::pulse::{
     triangular_pulse_response,
 };
 use ricemath_dynamics::{
-    free_response, harmonic_response, rayleigh_coefficients, rayleigh_ratio, resonance_peak,
-    zeta_from_decay, zeta_from_half_power, Error, Float, Sdof,
+    Error, Float, Sdof, free_response, harmonic_response, rayleigh_coefficients, rayleigh_ratio,
+    resonance_peak, zeta_from_decay, zeta_from_half_power,
 };
 use std::collections::BTreeMap;
 use std::fs;

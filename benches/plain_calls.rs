@@ -3,7 +3,7 @@
 use core::hint::black_box;
 use core::time::Duration;
 use ricemath_dynamics::pulse::step_response;
-use ricemath_dynamics::{free_response, harmonic_response, Sdof};
+use ricemath_dynamics::{Sdof, free_response, harmonic_response};
 use std::io::{self, Write};
 use std::time::Instant;
 
