@@ -39,7 +39,7 @@ for my $line (@lines) {
     next if !Math::RiceMath::Dynamics->can($name);
     my $plain = Math::RiceMath::Dynamics->can($name)->( @x, @extra );
     my $exact = Math::RiceMath::Dynamics->can($name)
-        ->( ( map { { value => $_, std_dev => 0 } } @x ), @extra );
+        ->( ( map { +{ value => $_, std_dev => 0 } } @x ), @extra );
     my $out = $keys{$name} ? $exact->{ $keys{$name}[$index] } : $exact;
     my $pv
         = $keys{$name} ? $plain->{ $keys{$name}[$index] } : ref $plain ? $plain->{value} : $plain;
