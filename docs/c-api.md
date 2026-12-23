@@ -4008,6 +4008,43 @@ Pseudo-velocity and pseudo-acceleration are frequency times displacement peaks.
 They differ from true peak speed and total acceleration.
 The calculations supply no design-code limits or safety factors.
 
+## Numbers with an uncertainty
+
+Include `ricemath_dynamics_uncertain.h` to use measured inputs.
+It includes the plain header, and the plain calls do not change.
+Each input is one `rm_measured` with a value and a `std_dev`, in the order of the plain function.
+A `std_dev` of 0 is an exact input.
+
+```c
+double plain;
+rm_measured_out result;
+rm_dynamics_rayleigh_ratio(0.5, 0.002, 10.0, &plain, NULL);
+rm_dynamics_rayleigh_ratio_u((rm_measured){0.5, 0.01}, (rm_measured){0.002, 0},
+                             (rm_measured){10.0, 0}, &result, NULL);
+```
+
+The `value` of the result has the same bits as `plain`.
+`std_dev` has the unit of the result.
+A function with more outputs writes a struct with one `rm_measured_out` for each output.
+A function that takes a system takes `rm_dynamics_sdof_u` with measured `omega` and `zeta`.
+The suffix `_f32_u` is the single-precision form.
+
+Read `note` of each output.
+The status is 0 also when `note` is not 0.
+A `note` of 0 means nothing to report.
+Otherwise `note` is kind + 256 * (input position + 1).
+Kind 1 is `near_limit`: the result is valid, but the nominal value plus or minus 2 standard deviations of that input leaves its range.
+Kind 2 is `unavailable`: `value` and `std_dev` are NaN.
+`rm_dynamics_note_text(note)` gives a static text.
+A bad `std_dev` (negative, infinite or NaN) gives error kind 8, `bad_std_dev`, and the position of the input.
+An error writes nothing to the outputs.
+
+The lower-level form `rm_dynamics_<name>_propagate` is for linked inputs and other languages.
+It takes arrays `value` and `std_dev`, and a row-major correlation matrix `corr` (NULL for independent inputs).
+It writes `out_value`, `out_std_dev`, `out_note` and, when not NULL, `out_grad` (outputs by inputs, row-major).
+`out_grad` holds the partial derivative for every input, also an exact one.
+Kind 9, `bad_correlation`, is the error for a matrix that is not valid.
+
 ## Release notes
 
 Version 0.1.1 provides matrix damping, coupled histories, yielding springs,
