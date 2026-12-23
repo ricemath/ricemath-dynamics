@@ -70,6 +70,7 @@ mod system;
 
 pub mod uncertain;
 
+mod dual;
 pub mod free;
 
 pub mod batch;
