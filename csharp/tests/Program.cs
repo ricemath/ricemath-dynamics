@@ -237,7 +237,7 @@ internal static class Program
 
     private static int ReplayFile(string dir, string file, bool wide, Dictionary<string, double[]> records)
     {
-        double eps = wide ? Math.BitIncrement(1.0) - 1.0 : Math.BitIncrement(1.0f) - 1.0f;
+        double eps = wide ? Math.BitIncrement(1.0) - 1.0 : MathF.BitIncrement(1.0f) - 1.0f;
         int rows = 0;
         int errors = 0;
         var bad = new System.Text.StringBuilder();

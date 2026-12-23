@@ -20,7 +20,7 @@ _LANGS = [
     ("JavaScript and TypeScript", B + "wasm/js/README.md"), ("C", B + "docs/c-api.md"),
     ("R", B + "r/README.md"), ("Perl", B + "docs/perl.md"), ("Java", B + "java/README.md"),
     ("Ada", B + "docs/ada.md"),
-    *[_uc(n) for n in list(_UCL)[2:]],
+    *[("C# and .NET", B + "csharp/README.md") if n == "C# and .NET" else _uc(n) for n in list(_UCL)[2:]],
 ]
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in _LANGS)
 FOOTER = (
@@ -34,7 +34,7 @@ MARKER = "<!-- user-page -->"
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap"]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
-         "java/README.md"]
+         "java/README.md", "csharp/README.md"]
 PLAIN, NAMES = "**In plain words:**", ("one_fn", "two_fn")
 NO_RELEASE = ("functions.md", "under-construction.md")
 
