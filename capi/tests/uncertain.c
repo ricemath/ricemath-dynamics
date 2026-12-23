@@ -89,6 +89,53 @@ static int run_decay(const double *x, const double *s, Result *r)
     return 1;
 }
 
+/* The five Sdof functions: a system is [omega, zeta] in both the plain and the measured form. */
+static int run_sdof(const char *name, const double *x, const double *s, Result *r)
+{
+    rm_dynamics_sdof sys, plain_sys;
+    rm_dynamics_sdof_u msys;
+    rm_dynamics_sdof_u_out res;
+    memset(r, 0, sizeof *r);
+    memset(&res, 0, sizeof res);
+    sys.omega = x[0]; sys.zeta = x[1];
+    msys.omega = MEAS(0); msys.zeta = MEAS(1);
+#define SYS_P(fn, N, plain_call, u_call, pn_call)                                              \
+    if (strcmp(name, "sdof_" #fn) == 0) {                                                      \
+        r->n = N; r->k = 2;                                                                    \
+        r->status[0] = plain_call;                                                             \
+        r->plain[0] = plain_sys.omega; r->plain[1] = plain_sys.zeta;                           \
+        r->status[1] = u_call;                                                                 \
+        memcpy(r->u, &res, sizeof res);                                                        \
+        r->status[2] = pn_call;                                                                \
+        return 1;                                                                              \
+    }
+    SYS_P(new, 2, rm_dynamics_sdof_new(x[0], x[1], &plain_sys, NULL),
+          rm_dynamics_sdof_new_u(MEAS(0), MEAS(1), &res, NULL),
+          rm_dynamics_sdof_new_propagate(x, s, NULL, r->pv, r->ps, r->pn, r->grad, NULL))
+    SYS_P(from_period, 2, rm_dynamics_sdof_from_period(x[0], x[1], &plain_sys, NULL),
+          rm_dynamics_sdof_from_period_u(MEAS(0), MEAS(1), &res, NULL),
+          rm_dynamics_sdof_from_period_propagate(x, s, NULL, r->pv, r->ps, r->pn, r->grad, NULL))
+    SYS_P(from_mass_stiffness, 3, rm_dynamics_sdof_from_mass_stiffness(x[0], x[1], x[2], &plain_sys, NULL),
+          rm_dynamics_sdof_from_mass_stiffness_u(MEAS(0), MEAS(1), MEAS(2), &res, NULL),
+          rm_dynamics_sdof_from_mass_stiffness_propagate(x, s, NULL, r->pv, r->ps, r->pn, r->grad, NULL))
+#undef SYS_P
+    if (strcmp(name, "sdof_period") == 0) {
+        r->n = 2; r->k = 1;
+        r->status[0] = rm_dynamics_sdof_period(&sys, r->plain, NULL);
+        r->status[1] = rm_dynamics_sdof_period_u(&msys, r->u, NULL);
+        r->status[2] = rm_dynamics_sdof_period_propagate(x, s, NULL, r->pv, r->ps, r->pn, r->grad, NULL);
+        return 1;
+    }
+    if (strcmp(name, "sdof_damped_omega") == 0) {
+        r->n = 2; r->k = 1;
+        r->status[0] = rm_dynamics_sdof_damped_omega(&sys, r->plain, NULL);
+        r->status[1] = rm_dynamics_sdof_damped_omega_u(&msys, r->u, NULL);
+        r->status[2] = rm_dynamics_sdof_damped_omega_propagate(x, s, NULL, r->pv, r->ps, r->pn, r->grad, NULL);
+        return 1;
+    }
+    return 0;
+}
+
 static int split(char *line, char **f, int max)
 {
     int n = 0;
@@ -123,15 +170,18 @@ static void replay(const char *path)
     while (fgets(line, sizeof line, fp)) {
         double x[8], s[8], g[8], u = 0, var = 0;
         Result r;
-        int n, i, idx, ok;
+        int n, i, idx, ok, corner;
         line[strcspn(line, "\r\n")] = '\0';
         if (line[0] == '#' || split(line, f, 6) < 5) { continue; }
         idx = atoi(f[1]);
         n = numbers(f[2], x, 8);
         (void)numbers(f[4], g, 8);
         for (i = 0; i < n; ++i) { s[i] = 1e-7 * (double)(i + 1); }
-        if (strcmp(f[0], "zeta_from_decay_3") == 0) { run_decay(x, s, &r); } else { run(f[0], x, s, &r); }
+        if (strcmp(f[0], "zeta_from_decay_3") == 0) { run_decay(x, s, &r); }
+        else if (strncmp(f[0], "sdof_", 5) == 0) { CHECK(run_sdof(f[0], x, s, &r)); }
+        else { run(f[0], x, s, &r); }
         CHECK(r.n == n);
+        corner = strcmp(f[0], "sdof_damped_omega") == 0 && x[1] == 1.0;
         CHECK(r.status[0] == 0 && r.status[1] == 0 && r.status[2] == 0);
         ok = idx < r.k;
         CHECK(ok);
@@ -139,6 +189,13 @@ static void replay(const char *path)
         CHECK(same_bits(r.u[idx].value, r.plain[idx]));
         CHECK(same_bits(r.pv[idx], r.plain[idx]));
         CHECK(close_to(r.plain[idx], strtod(f[3], NULL)));
+        if (corner) {
+            /* zeta = 1 is the corner of damped_omega: a valid result with the near_limit note */
+            CHECK(r.u[idx].note % 256 == 1 && r.pn[idx] % 256 == 1);
+            CHECK(same_bits(r.u[idx].value, r.pv[idx]));
+            ++rows;
+            continue;
+        }
         for (i = 0; i < n; ++i) {
             double gi = r.grad[idx * n + i];
             CHECK(close_to(gi, g[i]));
