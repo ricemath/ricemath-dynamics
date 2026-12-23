@@ -146,8 +146,7 @@ def main() -> None:
                    f"    procedure :: rm_plain_{name}\n  end interface rm_dynamics_{name}")
         privs.append(f"rm_plain_{name}, {sp}")
     out.append("  private :: " + ", ".join(privs))
-    out.append("contains")
-    out.append("""  function measured_note_text(note) result(text)
+    out.extend(("contains", """  function measured_note_text(note) result(text)
     integer(c_int32_t), intent(in) :: note
     character(len=:), allocatable :: text
     character(kind=c_char), pointer :: p(:)
@@ -164,7 +163,7 @@ def main() -> None:
     do i = 1, len(text)
       text(i:i) = p(i)
     end do
-  end function measured_note_text""")
+  end function measured_note_text"""))
     out += wr
     out.append("end module ricemath_dynamics_uncertain")
     (root / "fortran/src/ricemath_dynamics_uncertain.f90").write_text("\n".join(out) + "\n")
