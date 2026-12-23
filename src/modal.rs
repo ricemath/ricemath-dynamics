@@ -590,3 +590,104 @@ fn run_frf<T: Float>(
     }
     Ok(())
 }
+
+// ---------------------------------------------------------------------------------------------
+// Numbers with an uncertainty: the `_u` and `_propagate` forms (see `crate::uncertain`).
+
+use crate::uncertain::{
+    Measured, Propagated, Uncertain, UncertainError, first, low, prepare, single, split, to64,
+};
+
+/// The CQC correlation with its standard deviation and gradient `[d/d beta, d/d zeta]`.
+///
+/// # Usage
+///
+/// Use it with a correlation matrix of `beta` and `zeta`, or to get the gradient.
+///
+/// # Errors
+///
+/// The plain error as `Plain`; `BadStdDev`; `BadCorrelation`; `Unavailable` when the gradient
+/// is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dynamics::modal::cqc_correlation_propagate;
+/// let p = cqc_correlation_propagate([1.2_f64, 0.05], [0.0; 2], None).unwrap();
+/// assert!(p.gradient[1] > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// Lower-level form of [`cqc_correlation_u`].
+///
+/// # See also
+///
+/// - [`cqc_correlation`]: the plain call.
+///
+/// # Units and range
+/// Units: no unit. Range: as the plain call; `near_limit` when `beta - 2 std_dev <= 0` or
+/// `zeta - 2 std_dev <= 0`.
+pub fn cqc_correlation_propagate<T: Float>(
+    values: [T; 2],
+    std_dev: [T; 2],
+    corr: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError<T>> {
+    let [vb, vz] = values;
+    let value = cqc_correlation(vb, vz)?;
+    let (u, r) = prepare(&std_dev, &["beta", "zeta"], corr)?;
+    let [b, z] = to64(&values);
+    let [sb, sz] = u;
+    let rb = Float::sqrt(b);
+    let k = b * rb;
+    let w = 1.0 - b * b;
+    let num = 8.0 * z * z * (1.0 + b) * k;
+    let den = w * w + 4.0 * z * z * b * ((1.0 + b) * (1.0 + b));
+    let rho = num / den;
+    let dnum_z = 16.0 * z * (1.0 + b) * k;
+    let dnum_b = 8.0 * z * z * (k + 1.5 * (1.0 + b) * rb);
+    let dden_z = 8.0 * z * b * ((1.0 + b) * (1.0 + b));
+    let dden_b = -4.0 * b * w + 4.0 * z * z * (1.0 + b) * (1.0 + 3.0 * b);
+    let g = [(dnum_b - rho * dden_b) / den, (dnum_z - rho * dden_z) / den];
+    let warn = first([low("beta", b, sb, 0.0, true), low("zeta", z, sz, 0.0, true)]);
+    single(value, &g, &u, r.as_ref(), warn)
+}
+
+/// [`cqc_correlation`] for measured numbers.
+///
+/// # Usage
+///
+/// Use it when the frequency ratio or the damping ratio has an uncertainty. For no uncertainty
+/// use [`cqc_correlation`].
+///
+/// # Errors
+///
+/// As [`cqc_correlation_propagate`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dynamics::modal::cqc_correlation_u;
+/// use ricemath_dynamics::uncertain::Measured;
+/// let m = |v, s| Measured::new(v, s).unwrap();
+/// let c = cqc_correlation_u(m(1.2_f64, 0.01), m(0.05, 0.005)).unwrap();
+/// assert!(c.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// Same inputs as [`cqc_correlation`], each with a standard deviation.
+///
+/// # See also
+///
+/// - [`cqc_correlation_propagate`]: the array form.
+///
+/// # Units and range
+/// Units and range: as the plain call.
+pub fn cqc_correlation_u<T: Float>(
+    beta: Measured<T>,
+    zeta: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError<T>> {
+    let (v, s) = split([beta, zeta]);
+    Ok(cqc_correlation_propagate(v, s, None)?.output)
+}
