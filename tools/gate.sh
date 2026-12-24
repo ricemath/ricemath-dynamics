@@ -569,6 +569,31 @@ dotnet format csharp/src/RiceMath.Dynamics.csproj --verify-no-changes --no-resto
 dotnet format csharp/tests/RiceMath.Dynamics.Tests.csproj --verify-no-changes --no-restore
 RICEMATH_DYNAMICS_LIB="$PWD/target/release/libricemath_dynamics_capi.so" dotnet target/csharp/test/RiceMath.Dynamics.Tests.dll
 
+step "nuget.yml: v* tag only publishes, pinned actions, no foreign workflow, environment nuget"
+python3 -I - <<'PY' || fail "nuget.yml check"
+import re
+import sys
+from pathlib import Path
+
+text = Path(".github/workflows/nuget.yml").read_text(encoding="utf-8")
+lines = text.splitlines()
+if "tags: ['v*']" not in text or re.search(r"^\s+branches:", text, re.M) or "pull_request" in text:
+    sys.exit("nuget.yml: trigger must be the v* tag and workflow_dispatch only")
+uses = [line for line in lines if re.match(r"\s*(-\s+)?uses:", line)]
+if not uses:
+    sys.exit("nuget.yml: no uses lines")
+for line in uses:
+    if not re.search(r"uses:\s+[\w.-]+/[\w.-]+(/[\w./-]+)?@[0-9a-f]{40} # \S", line):
+        sys.exit("nuget.yml: unpinned: " + line)
+    if re.search(r"uses:\s+ricemath/", line) or ".github/workflows/" in line:
+        sys.exit("nuget.yml: uses a workflow of another repository: " + line)
+pub = text[text.index("\n  publish:"):]
+if "environment: nuget" not in pub or "startsWith(github.ref, 'refs/tags/v')" not in pub:
+    sys.exit("nuget.yml: publish job needs the environment nuget and the v* tag condition")
+if text.count("nuget push") != 1 or "nuget push" not in pub:
+    sys.exit("nuget.yml: only the publish job may push")
+PY
+
 step "C#: dotnet pack with the C library of this platform, replay against the local package only"
 cs_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
 case "$(uname -s)-$(uname -m)" in
