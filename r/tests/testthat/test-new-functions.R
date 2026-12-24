@@ -40,8 +40,8 @@ records <- function() {
 }
 
 # Replays rows (11 columns: function method case args record index error o scale k x). `call` gives the
-# numeric vector of one row, or raises. Error rows named in `skip_err` are not replayed: the R functions
-# take no buffer, so a short buffer cannot occur.
+# numeric vector of one row, or raises. Cases "short_*" are not replayed as errors: the R functions take
+# no buffer and check the length of each argument themselves (see the invalid-input test below).
 replay_rows <- function(rows, call, skip_err = character(0)) {
   eps <- .Machine$double.eps
   cache <- new.env()
@@ -51,7 +51,7 @@ replay_rows <- function(rows, call, skip_err = character(0)) {
     key <- paste(f[1L], f[3L], f[4L], f[5L])
     if (f[7L] != "-") {
       name <- sub("^[A-Za-z]+:", "", f[7L])
-      if (name %in% skip_err || startsWith(f[3L], "short_out") || startsWith(f[3L], "short_work")) next
+      if (name %in% skip_err || startsWith(f[3L], "short_")) next
       expect_error(call(f), info = paste(f[1L], f[3L], f[7L]))
       bad <- bad + 1L
       next
@@ -128,8 +128,10 @@ test_that("modal_time_history replays tests/data/modal_history.tsv", {
     a <- nums(f[4L])
     m <- (1:15)[(1:15) * ((1:15) + 2) == length(a) - 5L]
     v <- a[-(1:5)]
+    ag <- rec[[f[5L]]][seq_len(a[5L])]
+    if (f[3L] == "nan_ag") ag[2L] <- NaN
     modal_time_history(v[seq_len(m)], v[m + seq_len(m * m)], v[m + m * m + seq_len(m)], a[3L],
-                       rec[[f[5L]]][seq_len(a[5L])], a[4L], a[2L], a[1L])
+                       ag, a[4L], a[2L], a[1L])
   })
   expect_gt(r[["ok"]], 20L)
 })
@@ -162,10 +164,12 @@ test_that("energy_history and input_energy_spectrum replay tests/data/energy.tsv
   rec <- records()
   r <- replay_rows(rows, function(f) {
     a <- nums(f[4L])
+    ag <- rec[[f[5L]]][seq_len(if (f[1L] == "energy_history") a[4L] else a[3L])]
+    if (f[3L] == "nan_ag") ag[2L] <- NaN
     if (f[1L] == "energy_history") {
-      as.vector(t(energy_history(sdof_new(a[1L], a[2L]), a[3L], rec[[f[5L]]][seq_len(a[4L])])))
+      as.vector(t(energy_history(sdof_new(a[1L], a[2L]), a[3L], ag)))
     } else {
-      as.vector(t(input_energy_spectrum(rec[[f[5L]]][seq_len(a[3L])], a[2L], a[1L], a[-(1:3)])))
+      as.vector(t(input_energy_spectrum(ag, a[2L], a[1L], a[-(1:3)])))
     }
   })
   expect_gt(r[["ok"]], 50L)
