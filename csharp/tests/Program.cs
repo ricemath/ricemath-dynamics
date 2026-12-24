@@ -16,6 +16,7 @@ internal static class Program
         Run("coverage", Coverage);
         Run("replay", Replay);
         Run("errors", Errors);
+        Run("uncertain", UncertainTests.All);
         Run("threads", Threads);
         Run("loader", Loader);
         Run("readme example", ReadmeExample);
