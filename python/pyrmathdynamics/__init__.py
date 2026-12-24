@@ -68,7 +68,7 @@ def _positioned(name: str, function: Callable[..., object]) -> Callable[..., obj
 
 
 __version__ = LIB.rm_dynamics_version().decode()
-_functions = dict(EXPORTS)
+_functions = EXPORTS.copy()
 if _pyo3 is None:
     BACKEND = "ctypes"
 else:
