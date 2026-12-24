@@ -28,15 +28,22 @@ Include the public header in your program:
 
 ### Prebuilt archives
 
-The C archive workflow builds libraries for these targets:
+The C archive workflow builds libraries for these targets. The normal archive is first in each row and is the recommended one: it runs on every processor of its target.
 
-| System | Rust target | Archive |
-|---|---|---|
-| Linux x86-64 | `x86_64-unknown-linux-gnu` | `.tar.gz` |
-| Linux ARM64 | `aarch64-unknown-linux-gnu` | `.tar.gz` |
-| macOS x86-64 | `x86_64-apple-darwin` | `.tar.gz` |
-| macOS ARM64 | `aarch64-apple-darwin` | `.tar.gz` |
-| Windows x86-64 MSVC | `x86_64-pc-windows-msvc` | `.zip` |
+| System | Rust target | Archive (normal, recommended) | Archives for a fixed processor level |
+|---|---|---|---|
+| Linux x86-64 | `x86_64-unknown-linux-gnu` | `.tar.gz` | `-x86-64-v3`, `-x86-64-v4` |
+| Linux ARM64 | `aarch64-unknown-linux-gnu` | `.tar.gz` | none |
+| macOS x86-64 | `x86_64-apple-darwin` | `.tar.gz` | none |
+| macOS ARM64 | `aarch64-apple-darwin` | `.tar.gz` | none |
+| Windows x86-64 MSVC | `x86_64-pc-windows-msvc` | `.zip` | `-x86-64-v3`, `-x86-64-v4` |
+| Windows ARM64 MSVC | `aarch64-pc-windows-msvc` | `.zip` | none |
+
+A level archive is named `ricemath-dynamics-capi-<version>-<target>-<level>`, with `<level>` `x86-64-v3` or `x86-64-v4`.
+It is built with `-C target-cpu=<level> -C target-feature=-fma`, so no fused multiply-add changes a result bit.
+A program stops on a processor below the level of its archive. Use the normal archive if you are not sure.
+On Linux, see the level of a processor with `/lib64/ld-linux-x86-64.so.2 --help`: the list at the end shows `x86-64-v3 (supported, searched)` for each level that the processor has.
+A level archive that the release runner could not run is marked `built and not run` in the release text.
 
 When a release is available, get archives from [GitHub Releases](https://github.com/ricemath/ricemath-dynamics/releases).
 
@@ -49,7 +56,7 @@ Windows includes the DLL and its `.dll.lib` import library.
 It also includes the static `.lib` file when the build produces it.
 Use MSVC to link the Windows libraries.
 
-Download the five archives and `SHA256SUMS.txt` from the same release.
+Download the archives and `SHA256SUMS.txt` from the same release.
 Keep them in one directory.
 Verify the files before extraction:
 

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- C: the release has archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 on Linux and Windows. Each is replayed against the baseline results.
 - R: the 16 functions of the C library that the package did not have are added: `half_sine_pulse_response`, `triangular_pulse_response`, `rayleigh_damping_matrix`, `modal_damping_matrix`, `modal_damping_ratios`, `modal_force_frf`, `modal_ground_frf`, `modal_time_history`, `newmark_mdof`, `newmark_bilinear`, `energy_history`, `input_energy_spectrum`, `response_spectrum_total`, `ductility_demand`, `yield_strength_for_ductility` and `constant_ductility_spectrum`. They are tested against `tests/data/`. The two pulse responses also take numbers with an uncertainty.
 
 - New guide page `docs/guide/numbers-with-an-uncertainty.md`: when to use numbers with an uncertainty, what `std_dev` means, warnings, unavailable outputs and correlated inputs. README.md has a later section with the plain and the uncertain call. `docs/pages/functions.md` has a line on the uncertain form of each function. Plain calls do not change.
