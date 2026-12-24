@@ -74,12 +74,12 @@ def free_response(
 ) -> UncertainResult: ...
 def central_difference(sys: Sdof, dt: _F, p: _I, init: _I, out: _O) -> None: ...
 @overload
-def rayleigh_coefficients(
+def rayleigh_coefficients(  # pyright: ignore[reportOverlappingOverload]
     omega_i: _F,
     omega_j: _F,
     zeta_i: _F,
     zeta_j: _F,
-) -> tuple[_F, _F]: ...  # pyright: ignore[reportOverlappingOverload]
+) -> tuple[_F, _F]: ...
 @overload
 def rayleigh_coefficients(
     omega_i: _F | Measured,
