@@ -31,7 +31,10 @@ fn every_function_in_scope_has_a_cobol_entry() {
                 || !calls.contains(&format!("\"rm_dynamics_{n}_propagate\""))
         })
         .collect();
-    assert!(missing.is_empty(), "no uncertain form in COBOL: {missing:?}");
+    assert!(
+        missing.is_empty(),
+        "no uncertain form in COBOL: {missing:?}"
+    );
 }
 
 #[test]
@@ -42,7 +45,10 @@ fn every_function_of_the_reference_file_has_a_cobol_entry() {
             continue;
         };
         let name = name.strip_suffix("_3").unwrap_or(name);
-        assert!(cpy.contains(&format!("VALUE \"{name} ")), "no entry for {name}");
+        assert!(
+            cpy.contains(&format!("VALUE \"{name} ")),
+            "no entry for {name}"
+        );
     }
 }
 
@@ -50,7 +56,10 @@ fn every_function_of_the_reference_file_has_a_cobol_entry() {
 fn the_example_program_and_the_replay_use_the_copybooks() {
     for f in ["cobol/examples/uncertain.cob", "cobol/tests/replay_u.cob"] {
         let text = read(f);
-        assert!(text.contains("COPY RMUNCERT.") && text.contains("COPY RMUNCALL."), "{f}");
+        assert!(
+            text.contains("COPY RMUNCERT.") && text.contains("COPY RMUNCALL."),
+            "{f}"
+        );
     }
     assert!(read("cobol/run_tests.sh").contains("replay_u"));
 }
