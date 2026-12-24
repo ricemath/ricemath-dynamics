@@ -39,6 +39,13 @@ public static class NativeLoader
         }
     }
 
+    private static string PortableRid()
+    {
+        string os = OperatingSystem.IsWindows() ? "win" : OperatingSystem.IsMacOS() ? "osx" : "linux";
+        string arch = RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "arm64" : "x64";
+        return os + "-" + arch;
+    }
+
     private static IntPtr Resolve(string name, Assembly assembly, DllImportSearchPath? path)
     {
         if (name != Native.Lib)
@@ -55,6 +62,7 @@ public static class NativeLoader
         string rid = RuntimeInformation.RuntimeIdentifier;
         string[] places =
         {
+            Path.Combine(AppContext.BaseDirectory, "runtimes", PortableRid(), "native", ExpectedFileName),
             Path.Combine(AppContext.BaseDirectory, "runtimes", rid, "native", ExpectedFileName),
             Path.Combine(AppContext.BaseDirectory, ExpectedFileName),
         };
