@@ -375,8 +375,8 @@ Ok::<(), Error<f64>>(())
 // Given the README, when its examples are counted, then each one has a tested copy above.
 #[test]
 fn readme_examples_are_all_tested() {
-    assert_eq!(readme_examples().len(), 28);
-    assert_eq!(README.matches("```rust\n").count(), 28);
+    assert_eq!(readme_examples().len(), 29);
+    assert_eq!(README.matches("```rust\n").count(), 29);
 }
 
 // Given root re-exports, when the README is read, then each function has an index row and a section.
