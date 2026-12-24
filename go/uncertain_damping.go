@@ -263,8 +263,8 @@ func ResonancePeakPropagate[T Float](values, stdDev []T, corr [][]T) (Propagated
 }
 
 // resonanceAmplification is the amplification output of ResonancePeakPropagate.
-func resonanceAmplification[T Float](amp T, z, s float64, nearSeam bool, lowWarn *Warning, p prepared) (Uncertain[T], []T) {
-	seam := math.Sqrt(0.5)
+func resonanceAmplification[T Float](amp T, z, s float64, nearSeam bool, lowWarn *Warning, p prepared) (out Uncertain[T], gradT []T) {
+	seam :=math.Sqrt(0.5)
 	g := 0.0
 	if 1-2*(z*z) > 0 {
 		g = peakSlope(z)
