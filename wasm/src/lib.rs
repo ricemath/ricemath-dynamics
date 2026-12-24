@@ -8,6 +8,8 @@ use ricemath_dynamics::{Error, Float, Sdof, damping, harmonic, modes, piecewise,
 use ricemath_dynamics::{central_difference, free_response};
 use ricemath_dynamics_capi::{RmDynamicsErrorDetail, fault_of};
 
+pub mod uncertain;
+
 /// Status of a call that the module itself refused.
 pub const RM_DYNAMICS_WASM_BAD_CALL: i32 = 100;
 /// Largest value count of one list.
@@ -416,6 +418,7 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
 struct State {
     args: Vec<f64>,
     result: Vec<f64>,
+    reasons: Vec<Vec<u8>>,
     detail: RmDynamicsErrorDetail,
 }
 fn blank() -> RmDynamicsErrorDetail {
@@ -433,7 +436,7 @@ fn blank() -> RmDynamicsErrorDetail {
 }
 std::thread_local! {
     static STATE: RefCell<State> = const {
-        RefCell::new(State { args: Vec::new(), result: Vec::new(), detail: RmDynamicsErrorDetail {
+        RefCell::new(State { args: Vec::new(), result: Vec::new(), reasons: Vec::new(), detail: RmDynamicsErrorDetail {
             code: 0, set: 0, expected: 0, found: 0, index: 0,
             expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128],
         } })

@@ -1172,6 +1172,18 @@ fprintf('%s\n', y);
 ```
 **Method:** It returns the library version string.
 
+## Numbers with an uncertainty
+Plain calls do not change: same arguments, same results, same speed. A measured number is a scalar struct with the fields `value` and `std_dev`. Give one struct for each input, in the order of the plain function; plain numbers can be mixed in and are exact.
+```matlab
+plain = ricemath.dynamics.resonance_peak(0.05);
+measured = ricemath.dynamics.resonance_peak(struct('value', 0.05, 'std_dev', 0.002));
+```
+The measured call returns, for each output, a struct with `value` (the same bits as the plain value), `std_dev` and `gradient`. The result also has `unavailable`, which maps an output name to the reason; that output is `NaN`.
+
+The inputs count as independent. If they are not, use the gradient with your own correlation matrix: the variance is the sum over i and j of `g(i) * g(j) * u(i) * u(j) * r(i,j)`.
+
+If the nominal value plus or minus 2 standard deviations leaves the range of an input, the call gives the full result and calls `warning` with the identifier `ricemath:dynamics:near_limit`; the message names the input. A `std_dev` that is negative, infinite or NaN gives an error that names `std_dev`. An array of structs is not in scope and gives an error. An `Uncertain` object of the RiceMath uncertain library is a handle in a plain double and cannot be recognized: do not pass it.
+
 ## Errors
 
 With one output, a nonzero C status throws `ricemath:dynamics:<kind_name>`.

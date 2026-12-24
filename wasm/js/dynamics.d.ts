@@ -32,19 +32,42 @@ export type Peak = Readonly<{ r: number; rd: number }>;
 export type Participation = Readonly<{ gamma: number; mEff: number }>;
 export type PulseState = Readonly<{ u: number; v: number }>;
 
+
+/** A measured number: a value and its standard deviation (same unit as the value). */
+export type Measured = Readonly<{ value: number; stdDev: number }>;
+/** An input of an uncertain call: a plain number (exact) or a measured number. */
+export type UArg = number | Measured;
+/** One uncertain output: value, standard deviation and the gradient (one entry for each input). */
+export type UOut = Readonly<{ value: number; stdDev: number; gradient: readonly number[] }>;
+/** A near_limit warning; it names the input. */
+export type Warning = Readonly<{ kind: 'near_limit'; input: string; output: string }>;
+/** The notes of an uncertain result. `unavailable` maps an output name to its reason. */
+export type Notes = Readonly<{ warnings: readonly Warning[]; unavailable: Readonly<Record<string, string>> }>;
+/** An uncertain result with one output. */
+export type UScalar = UOut & Notes;
+/** An uncertain result with several outputs; an unavailable output is null. */
+export type UFields<K extends string> = Readonly<Record<K, UOut | null>> & Notes;
+
 export interface Functions {
   call(name: string, args: ArrayLike<Arg>): Float64Array;
   freeResponse(omega: Arg, zeta: Arg, u0: Arg, v0: Arg, t: Arg): FreeState;
+  freeResponse(omega: UArg, zeta: UArg, u0: UArg, v0: UArg, t: UArg): UFields<"u" | "v" | "a">;
   centralDifference(omega: Arg, zeta: Arg, dt: Arg, u0: Arg, v0: Arg, p: Arg): Float64Array;
   rayleighCoefficients(omegaI: Arg, omegaJ: Arg, zetaI: Arg, zetaJ: Arg): Rayleigh;
+  rayleighCoefficients(omegaI: UArg, omegaJ: UArg, zetaI: UArg, zetaJ: UArg): UFields<"a0" | "a1">;
   rayleighRatio(a0: Arg, a1: Arg, omega: Arg): number;
+  rayleighRatio(a0: UArg, a1: UArg, omega: UArg): UScalar;
   zetaFromDecay(uFirst: Arg, uLast: Arg, cycles: Arg): number;
+  zetaFromDecay(uFirst: UArg, uLast: UArg, cycles: number): UScalar;
   zetaFromHalfPower(f1: Arg, f2: Arg): number;
+  zetaFromHalfPower(f1: UArg, f2: UArg): UScalar;
   rayleighDampingMatrix(a0: Arg, a1: Arg, n: Arg, m: Arg, k: Arg): Float64Array;
   modalDampingMatrix(n: Arg, m: Arg, phi: Arg, omega2: Arg, zeta: Arg): Float64Array;
   modalDampingRatios(n: Arg, c: Arg, phi: Arg, omega2: Arg): Float64Array;
   harmonicResponse(zeta: Arg, r: Arg): Harmonic;
+  harmonicResponse(zeta: UArg, r: UArg): UFields<"rd" | "phase" | "rv" | "ra" | "tr">;
   resonancePeak(zeta: Arg): Peak;
+  resonancePeak(zeta: UArg): UFields<"r" | "rd">;
   modesWorkLen(n: Arg): number;
   modes(n: Arg, k: Arg, m: Arg): Float64Array;
   newmark(omega: Arg, zeta: Arg, gamma: Arg, beta: Arg, dt: Arg, u0: Arg, v0: Arg, p: Arg): Float64Array;
@@ -58,15 +81,21 @@ export interface Functions {
   participation(n: Arg, m: Arg, phi: Arg, iota: Arg): Participation;
   srss(r: Arg): number;
   cqcCorrelation(beta: Arg, zeta: Arg): number;
+  cqcCorrelation(beta: UArg, zeta: UArg): UScalar;
   cqc(zeta: Arg, count: Arg, r: Arg, omega: Arg): number;
   modalTimeHistory(zeta: Arg, dt: Arg, n: Arg, dof: Arg, omega2: Arg, phi: Arg, gamma: Arg, ag: Arg): Float64Array;
   modalForceFrf(zeta: Arg, w: Arg, n: Arg, omega2: Arg, phi: Arg, force: Arg): Float64Array;
   modalGroundFrf(zeta: Arg, w: Arg, n: Arg, omega2: Arg, phi: Arg, gamma: Arg): Float64Array;
   stepResponse(omega: Arg, zeta: Arg, t: Arg): PulseState;
+  stepResponse(omega: UArg, zeta: UArg, t: UArg): UFields<"u" | "v">;
   rectangularPulseResponse(omega: Arg, zeta: Arg, td: Arg, t: Arg): PulseState;
+  rectangularPulseResponse(omega: UArg, zeta: UArg, td: UArg, t: UArg): UFields<"u" | "v">;
   rampStepResponse(omega: Arg, zeta: Arg, tr: Arg, t: Arg): PulseState;
+  rampStepResponse(omega: UArg, zeta: UArg, tr: UArg, t: UArg): UFields<"u" | "v">;
   halfSinePulseResponse(omega: Arg, zeta: Arg, td: Arg, t: Arg): PulseState;
+  halfSinePulseResponse(omega: UArg, zeta: UArg, td: UArg, t: UArg): UFields<"u" | "v">;
   triangularPulseResponse(omega: Arg, zeta: Arg, td: Arg, t: Arg): PulseState;
+  triangularPulseResponse(omega: UArg, zeta: UArg, td: UArg, t: UArg): UFields<"u" | "v">;
   responseSpectrum(dt: Arg, zeta: Arg, count: Arg, periods: Arg, ag: Arg): Float64Array;
   responseSpectrumTotal(dt: Arg, zeta: Arg, count: Arg, periods: Arg, ag: Arg): Float64Array;
   ductilityDemand(omega: Arg, zeta: Arg, yieldForce: Arg, hardening: Arg, dt: Arg, ag: Arg): number;

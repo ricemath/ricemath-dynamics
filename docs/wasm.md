@@ -165,6 +165,18 @@ The named members use the argument order in the wrapper table; counts precede li
 where needed to separate two variable-length inputs. Returned arrays are copies, so
 later calls and memory growth do not change earlier results.
 
+## Numbers with an uncertainty
+Plain calls do not change: same arguments, same results, same speed. A measured number is a record `{ value, stdDev }`. Give one record for each input, in the order of the plain function; plain numbers can be mixed in and are exact.
+```js
+const plain = m.f64.resonancePeak(0.05);
+const measured = m.f64.resonancePeak({ value: 0.05, stdDev: 0.002 });
+```
+The measured call returns, for each output, `{ value, stdDev, gradient }`; `value` has the same bits as the plain value. The result also has `warnings` and `unavailable`.
+
+The inputs count as independent. If they are not, use the gradient with your own correlation matrix: the variance is the sum over i and j of `g[i] * g[j] * u[i] * u[j] * r[i][j]`.
+
+If the nominal value plus or minus 2 standard deviations leaves the range of an input, the call gives the full result, a `near_limit` entry in `warnings` that names the input, and a `console.warn` message. An output that the core cannot give is `null`, and `unavailable` maps its name to the reason. A `stdDev` that is negative, infinite or NaN throws an error that names `std_dev`. An `Uncertain` object of the RiceMath uncertain library throws an error, because its correlations would be lost. Arrays of samples are not in scope.
+
 ## Tests and proof of equal bits
 
 The gate builds the module when Node and `wasm32-unknown-unknown` are installed;
