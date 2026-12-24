@@ -5,6 +5,15 @@ LIB="${RICEMATH_LIB_DIR:-target/release}"
 OUT="${RICEMATH_COBOL_OUT:-target/cobol}"
 cobc --version | head -1
 mkdir -p "$OUT"
+for t in replay_u; do
+  cobc -x -static -free -I cobol/copy -o "$OUT/$t" "cobol/tests/$t.cob" \
+    -L "$LIB" -lricemath_dynamics_capi -lm
+done
+cobc -x -static -free -I cobol/copy -o "$OUT/uncertain" cobol/examples/uncertain.cob \
+  -L "$LIB" -lricemath_dynamics_capi -lm
+export LD_LIBRARY_PATH="$LIB${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+"$OUT/replay_u" tests/data/uncertain_reference.tsv
+"$OUT/uncertain" >/dev/null
 for t in replay smoke; do
   cobc -x -static -free -I cobol/copy -o "$OUT/$t" "cobol/tests/$t.cob" \
     -L "$LIB" -lricemath_dynamics_capi -lm
