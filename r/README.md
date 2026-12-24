@@ -406,6 +406,8 @@ measured <- resonance_peak(u(0.05, 0.002))  # value and std_dev of the input
 
 The result has an uncertain value in each field, with the bits of the plain value. Near a limit of an input, `warning()` is called with the class `ricemath_dynamics_near_limit`, and the message names the input. A field that is unavailable is `NA`; see `attr(result, "unavailable")`.
 
+The [guide page](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/guide/numbers-with-an-uncertainty.md) explains warnings, corners, unavailable outputs and correlated inputs.
+
 ## Help
 If something is wrong or not clear, open an issue on the [issues page](https://github.com/ricemath/ricemath-dynamics/issues).
 

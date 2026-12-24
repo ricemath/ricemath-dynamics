@@ -71,6 +71,7 @@ PAGES = [
     "r/README.md",
     "java/README.md",
     "csharp/README.md",
+    "docs/guide/numbers-with-an-uncertainty.md",
 ]
 PLAIN, NAMES = "**In plain words:**", ("one_fn", "two_fn")
 NO_RELEASE = ("functions.md", "under-construction.md")
@@ -187,6 +188,8 @@ def check_page(
         return []
     body, errors = check_frame(rel, text)
     if Path(rel).name == "under-construction.md":
+        return errors
+    if rel.startswith("docs/guide/"):
         return errors
     secs = sections(body)
     skip = {
