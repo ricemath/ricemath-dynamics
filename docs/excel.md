@@ -944,6 +944,338 @@ All functions are in the namespace `DYNAMICS`, so a cell formula is `=DYNAMICS.<
   ```
 - **Method:** It finds the yield force for each period with the same search as the yield strength function.
 
+## Numbers with an uncertainty
+
+A function of this page that takes numbers can also take measured numbers. Its name has `_U` at the end. The existing formulas do not change: the same name, the same arguments and the same result. A cell holds one number, so the same name cannot also give a value with its standard deviation; this is why a second name is needed.
+
+A plain formula and a formula with uncertainty, side by side:
+
+```text
+=DYNAMICS.RAYLEIGH_RATIO(0.1, 0.02, 3) -> 0.0466666666667
+=DYNAMICS.RAYLEIGH_RATIO_U(0.1, 0.02, 3, 0.005, 0.001, 0.1) -> 0.0466666666667 0.00177256179262
+```
+
+Give the inputs in the same order as the plain function, then one standard deviation for each input in the same order. The standard deviation has the unit of its input. An empty standard deviation cell counts as 0, which means that the input is exact. The result is one row for each output with the cells value, standard deviation and note. The first cell has the same value as the plain formula. When all inputs are exact, the standard deviation is 0.
+
+A value that is within 2 standard deviations of the limit of an input still gives the full result; the note cell says `near_limit` and names the input. A value that is outside the limit is an error, as in the plain formula. If a standard deviation is negative, infinite or not a number, the cell shows `#NUM!`. Where the formula of a function changes close to the input, an output that cannot be given with a correct standard deviation shows `#N/A` in the first two cells and the reason in the note; the other outputs are normal.
+
+These functions are not in the add-in, because the add-in has no plain function for them: `Sdof::new`, `Sdof::from_period`, `Sdof::from_mass_stiffness`, `Sdof::period` and `Sdof::damped_omega`.
+
+### `free_response` with uncertainty (`=DYNAMICS.FREE_U`)
+
+- **In plain words:** Free shake with uncertain inputs with measured inputs. It does the same calculation as `=DYNAMICS.FREE` and also tells you how far the answer can be off. Give the same inputs in the same order, then one standard deviation for each measured input in the same order.
+- **Call:** `=DYNAMICS.FREE_U(omega, zeta, u0, v0, t, sdOmega, sdZeta, sdU0, sdV0, sdT)`. The result has rows u, v, a; each row is value, standard deviation and a note.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `omega` | number | rad/s | Natural circular frequency | above 0 |
+  | `zeta` | number | none | Damping ratio | 0 or more |
+  | `u0` | number | length units | Initial displacement | any finite value |
+  | `v0` | number | length units per second | Initial velocity | any finite value |
+  | `t` | number | seconds | Time | 0 or more |
+  | `sdOmega` | number | rad/s | Standard deviation of `omega`; an empty cell counts as 0 | 0 or more |
+  | `sdZeta` | number | none | Standard deviation of `zeta`; an empty cell counts as 0 | 0 or more |
+  | `sdU0` | number | length units | Standard deviation of `u0`; an empty cell counts as 0 | 0 or more |
+  | `sdV0` | number | length units per second | Standard deviation of `v0`; an empty cell counts as 0 | 0 or more |
+  | `sdT` | number | seconds | Standard deviation of `t`; an empty cell counts as 0 | 0 or more |
+
+- **Result:** One row for each output (rows u, v, a) with three cells: the value, its standard deviation and a note. The value has the same bits as the plain function. The note is empty, or it has the text `near_limit: <input> is within 2 standard deviations of its limit`. An output that cannot be given has `#N/A` in the first two cells and the reason in the note. The result spills into the cells below and to the right of the formula cell.
+- **Errors:** `#NUM!` with the text `invalid input <name>: <reason>`: an argument is outside its limits, or it is not a finite number. A standard deviation that is negative, infinite or not a number gives `#NUM!` with a text that names `std_dev`. Change the argument that the text names.
+- **Example:**
+
+  ```text
+  =DYNAMICS.FREE_U(2, 0.05, 1, 0, 1, 0, 0.002, 0.01, 0, 0.01) -> -0.333248986081 0.0171212755979 ; -1.64947455893 0.0242500592745 ; 1.66289085611 0.0648259912478
+  ```
+- **Method:** It calls the same code as the plain function and adds the standard deviation from the partial derivatives of each output: the square root of the sum of the squares of each derivative times its standard deviation. The inputs count as independent.
+
+### `rayleigh_coefficients` with uncertainty (`=DYNAMICS.RAYLEIGH_COEFFICIENTS_U`)
+
+- **In plain words:** Rayleigh damping coefficients with measured inputs. It does the same calculation as `=DYNAMICS.RAYLEIGH_COEFFICIENTS` and also tells you how far the answer can be off. Give the same inputs in the same order, then one standard deviation for each measured input in the same order.
+- **Call:** `=DYNAMICS.RAYLEIGH_COEFFICIENTS_U(omegaI, omegaJ, zetaI, zetaJ, sdOmegaI, sdOmegaJ, sdZetaI, sdZetaJ)`. The result has rows a0, a1; each row is value, standard deviation and a note.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `omegaI` | number | rad/s | First circular frequency | above 0 |
+  | `omegaJ` | number | rad/s | Second circular frequency | above 0, not equal to omegaI |
+  | `zetaI` | number | none | Damping ratio at the first frequency | 0 or more |
+  | `zetaJ` | number | none | Damping ratio at the second frequency | 0 or more |
+  | `sdOmegaI` | number | rad/s | Standard deviation of `omegaI`; an empty cell counts as 0 | 0 or more |
+  | `sdOmegaJ` | number | rad/s | Standard deviation of `omegaJ`; an empty cell counts as 0 | 0 or more |
+  | `sdZetaI` | number | none | Standard deviation of `zetaI`; an empty cell counts as 0 | 0 or more |
+  | `sdZetaJ` | number | none | Standard deviation of `zetaJ`; an empty cell counts as 0 | 0 or more |
+
+- **Result:** One row for each output (rows a0, a1) with three cells: the value, its standard deviation and a note. The value has the same bits as the plain function. The note is empty, or it has the text `near_limit: <input> is within 2 standard deviations of its limit`. An output that cannot be given has `#N/A` in the first two cells and the reason in the note. The result spills into the cells below and to the right of the formula cell.
+- **Errors:** `#NUM!` with the text `invalid input <name>: <reason>`: an argument is outside its limits, or it is not a finite number. A standard deviation that is negative, infinite or not a number gives `#NUM!` with a text that names `std_dev`. Change the argument that the text names.
+- **Example:**
+
+  ```text
+  =DYNAMICS.RAYLEIGH_COEFFICIENTS_U(6, 20, 0.05, 0.03, 0.1, 0.1, 0.002, 0.002) -> 0.540659340659 0.0289116469209 ; 0.00164835164835 0.000230518968544
+  ```
+- **Method:** It calls the same code as the plain function and adds the standard deviation from the partial derivatives of each output: the square root of the sum of the squares of each derivative times its standard deviation. The inputs count as independent.
+
+### `rayleigh_ratio` with uncertainty (`=DYNAMICS.RAYLEIGH_RATIO_U`)
+
+- **In plain words:** Damping ratio of Rayleigh damping with measured inputs. It does the same calculation as `=DYNAMICS.RAYLEIGH_RATIO` and also tells you how far the answer can be off. Give the same inputs in the same order, then one standard deviation for each measured input in the same order.
+- **Call:** `=DYNAMICS.RAYLEIGH_RATIO_U(a0, a1, omega, sdA0, sdA1, sdOmega)`. The result has one row; each row is value, standard deviation and a note.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `a0` | number | 1/s | Mass-proportional coefficient | any finite value |
+  | `a1` | number | s | Stiffness-proportional coefficient | any finite value |
+  | `omega` | number | rad/s | Circular frequency | above 0 |
+  | `sdA0` | number | 1/s | Standard deviation of `a0`; an empty cell counts as 0 | 0 or more |
+  | `sdA1` | number | s | Standard deviation of `a1`; an empty cell counts as 0 | 0 or more |
+  | `sdOmega` | number | rad/s | Standard deviation of `omega`; an empty cell counts as 0 | 0 or more |
+
+- **Result:** One row for each output (one row) with three cells: the value, its standard deviation and a note. The value has the same bits as the plain function. The note is empty, or it has the text `near_limit: <input> is within 2 standard deviations of its limit`. An output that cannot be given has `#N/A` in the first two cells and the reason in the note. The result spills into the cells below and to the right of the formula cell.
+- **Errors:** `#NUM!` with the text `invalid input <name>: <reason>`: an argument is outside its limits, or it is not a finite number. A standard deviation that is negative, infinite or not a number gives `#NUM!` with a text that names `std_dev`. Change the argument that the text names.
+- **Example:**
+
+  ```text
+  =DYNAMICS.RAYLEIGH_RATIO_U(0.1, 0.02, 3, 0.005, 0.001, 0.1) -> 0.0466666666667 0.00177256179262
+  ```
+- **Method:** It calls the same code as the plain function and adds the standard deviation from the partial derivatives of each output: the square root of the sum of the squares of each derivative times its standard deviation. The inputs count as independent.
+
+### `zeta_from_decay` with uncertainty (`=DYNAMICS.ZETA_FROM_DECAY_U`)
+
+- **In plain words:** Damping ratio from decaying peaks with measured inputs. It does the same calculation as `=DYNAMICS.ZETA_FROM_DECAY` and also tells you how far the answer can be off. Give the same inputs in the same order, then one standard deviation for each measured input in the same order.
+- **Call:** `=DYNAMICS.ZETA_FROM_DECAY_U(uFirst, uLast, cycles, sdUFirst, sdULast)`. The result has one row; each row is value, standard deviation and a note.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `uFirst` | number | length units | First peak amplitude | above 0 |
+  | `uLast` | number | length units | Last peak amplitude | above 0, no greater than uFirst |
+  | `cycles` | number | count | Number of cycles between the peaks; exact, it has no standard deviation | a whole number, 1 or more |
+  | `sdUFirst` | number | length units | Standard deviation of `uFirst`; an empty cell counts as 0 | 0 or more |
+  | `sdULast` | number | length units | Standard deviation of `uLast`; an empty cell counts as 0 | 0 or more |
+
+- **Result:** One row for each output (one row) with three cells: the value, its standard deviation and a note. The value has the same bits as the plain function. The note is empty, or it has the text `near_limit: <input> is within 2 standard deviations of its limit`. An output that cannot be given has `#N/A` in the first two cells and the reason in the note. The result spills into the cells below and to the right of the formula cell.
+- **Errors:** `#NUM!` with the text `invalid input <name>: <reason>`: an argument is outside its limits, or it is not a finite number. A standard deviation that is negative, infinite or not a number gives `#NUM!` with a text that names `std_dev`. Change the argument that the text names.
+- **Example:**
+
+  ```text
+  =DYNAMICS.ZETA_FROM_DECAY_U(1, 0.5, 3, 0.01, 0.01) -> 0.0367477628135 0.00118386881018
+  ```
+- **Method:** It calls the same code as the plain function and adds the standard deviation from the partial derivatives of each output: the square root of the sum of the squares of each derivative times its standard deviation. The inputs count as independent.
+
+### `zeta_from_half_power` with uncertainty (`=DYNAMICS.ZETA_FROM_HALF_POWER_U`)
+
+- **In plain words:** Damping ratio from the half-power bandwidth with measured inputs. It does the same calculation as `=DYNAMICS.ZETA_FROM_HALF_POWER` and also tells you how far the answer can be off. Give the same inputs in the same order, then one standard deviation for each measured input in the same order.
+- **Call:** `=DYNAMICS.ZETA_FROM_HALF_POWER_U(f1, f2, sdF1, sdF2)`. The result has one row; each row is value, standard deviation and a note.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `f1` | number | Hz | Lower half-power frequency | above 0 |
+  | `f2` | number | Hz | Upper half-power frequency | above f1 |
+  | `sdF1` | number | Hz | Standard deviation of `f1`; an empty cell counts as 0 | 0 or more |
+  | `sdF2` | number | Hz | Standard deviation of `f2`; an empty cell counts as 0 | 0 or more |
+
+- **Result:** One row for each output (one row) with three cells: the value, its standard deviation and a note. The value has the same bits as the plain function. The note is empty, or it has the text `near_limit: <input> is within 2 standard deviations of its limit`. An output that cannot be given has `#N/A` in the first two cells and the reason in the note. The result spills into the cells below and to the right of the formula cell.
+- **Errors:** `#NUM!` with the text `invalid input <name>: <reason>`: an argument is outside its limits, or it is not a finite number. A standard deviation that is negative, infinite or not a number gives `#NUM!` with a text that names `std_dev`. Change the argument that the text names.
+- **Example:**
+
+  ```text
+  =DYNAMICS.ZETA_FROM_HALF_POWER_U(9, 11, 0.1, 0.1) -> 0.0975898285425 0.00660474533672
+  ```
+- **Method:** It calls the same code as the plain function and adds the standard deviation from the partial derivatives of each output: the square root of the sum of the squares of each derivative times its standard deviation. The inputs count as independent.
+
+### `harmonic_response` with uncertainty (`=DYNAMICS.HARMONIC_RESPONSE_U`)
+
+- **In plain words:** Harmonic response with measured inputs. It does the same calculation as `=DYNAMICS.HARMONIC_RESPONSE` and also tells you how far the answer can be off. Give the same inputs in the same order, then one standard deviation for each measured input in the same order.
+- **Call:** `=DYNAMICS.HARMONIC_RESPONSE_U(zeta, r, sdZeta, sdR)`. The result has rows rd, phase, rv, ra, tr; each row is value, standard deviation and a note.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `zeta` | number | none | Damping ratio | 0 or more |
+  | `r` | number | none | Frequency ratio | 0 or more; not zeta 0 with r 1 |
+  | `sdZeta` | number | none | Standard deviation of `zeta`; an empty cell counts as 0 | 0 or more |
+  | `sdR` | number | none | Standard deviation of `r`; an empty cell counts as 0 | 0 or more |
+
+- **Result:** One row for each output (rows rd, phase, rv, ra, tr) with three cells: the value, its standard deviation and a note. The value has the same bits as the plain function. The note is empty, or it has the text `near_limit: <input> is within 2 standard deviations of its limit`. An output that cannot be given has `#N/A` in the first two cells and the reason in the note. The result spills into the cells below and to the right of the formula cell.
+- **Errors:** `#NUM!` with the text `invalid input <name>: <reason>`: an argument is outside its limits, or it is not a finite number. A standard deviation that is negative, infinite or not a number gives `#NUM!` with a text that names `std_dev`. Change the argument that the text names.
+- **Example:**
+
+  ```text
+  =DYNAMICS.HARMONIC_RESPONSE_U(0.05, 0.5, 0.002, 0.01) -> 1.33038021048 0.0175437617707 ; 0.0665681637758 0.00345586268845 ; 0.665190105238 0.0220752068247 ; 0.332595052619 0.0176894454360 ; 1.33204214768 0.0176308318044
+  ```
+- **Method:** It calls the same code as the plain function and adds the standard deviation from the partial derivatives of each output: the square root of the sum of the squares of each derivative times its standard deviation. The inputs count as independent.
+
+### `resonance_peak` with uncertainty (`=DYNAMICS.RESONANCE_PEAK_U`)
+
+- **In plain words:** Resonance peak with measured inputs. It does the same calculation as `=DYNAMICS.RESONANCE_PEAK` and also tells you how far the answer can be off. Give the same inputs in the same order, then one standard deviation for each measured input in the same order.
+- **Call:** `=DYNAMICS.RESONANCE_PEAK_U(zeta, sdZeta)`. The result has rows r, rd; each row is value, standard deviation and a note.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `zeta` | number | none | Damping ratio | above 0 |
+  | `sdZeta` | number | none | Standard deviation of `zeta`; an empty cell counts as 0 | 0 or more |
+
+- **Result:** One row for each output (rows r, rd) with three cells: the value, its standard deviation and a note. The value has the same bits as the plain function. The note is empty, or it has the text `near_limit: <input> is within 2 standard deviations of its limit`. An output that cannot be given has `#N/A` in the first two cells and the reason in the note. The result spills into the cells below and to the right of the formula cell.
+- **Errors:** `#NUM!` with the text `invalid input <name>: <reason>`: an argument is outside its limits, or it is not a finite number. A standard deviation that is negative, infinite or not a number gives `#NUM!` with a text that names `std_dev`. Change the argument that the text names.
+- **Example:**
+
+  ```text
+  =DYNAMICS.RESONANCE_PEAK_U(0.05, 0.002) -> 0.997496867163 0.000200501882847 ; 10.0125234864 0.399497177704
+  ```
+- **Method:** It calls the same code as the plain function and adds the standard deviation from the partial derivatives of each output: the square root of the sum of the squares of each derivative times its standard deviation. The inputs count as independent.
+
+### `cqc_correlation` with uncertainty (`=DYNAMICS.CQC_CORRELATION_U`)
+
+- **In plain words:** CQC correlation with measured inputs. It does the same calculation as `=DYNAMICS.CQC_CORRELATION` and also tells you how far the answer can be off. Give the same inputs in the same order, then one standard deviation for each measured input in the same order.
+- **Call:** `=DYNAMICS.CQC_CORRELATION_U(beta, zeta, sdBeta, sdZeta)`. The result has one row; each row is value, standard deviation and a note.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `beta` | number | none | Frequency ratio of two modes | above 0 |
+  | `zeta` | number | none | Damping ratio | above 0 |
+  | `sdBeta` | number | none | Standard deviation of `beta`; an empty cell counts as 0 | 0 or more |
+  | `sdZeta` | number | none | Standard deviation of `zeta`; an empty cell counts as 0 | 0 or more |
+
+- **Result:** One row for each output (one row) with three cells: the value, its standard deviation and a note. The value has the same bits as the plain function. The note is empty, or it has the text `near_limit: <input> is within 2 standard deviations of its limit`. An output that cannot be given has `#N/A` in the first two cells and the reason in the note. The result spills into the cells below and to the right of the formula cell.
+- **Errors:** `#NUM!` with the text `invalid input <name>: <reason>`: an argument is outside its limits, or it is not a finite number. A standard deviation that is negative, infinite or not a number gives `#NUM!` with a text that names `std_dev`. Change the argument that the text names.
+- **Example:**
+
+  ```text
+  =DYNAMICS.CQC_CORRELATION_U(1.2, 0.05, 0.01, 0.002) -> 0.229813660492 0.0215738635809
+  ```
+- **Method:** It calls the same code as the plain function and adds the standard deviation from the partial derivatives of each output: the square root of the sum of the squares of each derivative times its standard deviation. The inputs count as independent.
+
+### `step_response` with uncertainty (`=DYNAMICS.STEP_RESPONSE_U`)
+
+- **In plain words:** Step response with measured inputs. It does the same calculation as `=DYNAMICS.STEP_RESPONSE` and also tells you how far the answer can be off. Give the same inputs in the same order, then one standard deviation for each measured input in the same order.
+- **Call:** `=DYNAMICS.STEP_RESPONSE_U(omega, zeta, t, sdOmega, sdZeta, sdT)`. The result has rows u, v; each row is value, standard deviation and a note.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `omega` | number | rad/s | Natural circular frequency | above 0 |
+  | `zeta` | number | none | Damping ratio | 0 or more |
+  | `t` | number | seconds | Time | 0 or more |
+  | `sdOmega` | number | rad/s | Standard deviation of `omega`; an empty cell counts as 0 | 0 or more |
+  | `sdZeta` | number | none | Standard deviation of `zeta`; an empty cell counts as 0 | 0 or more |
+  | `sdT` | number | seconds | Standard deviation of `t`; an empty cell counts as 0 | 0 or more |
+
+- **Result:** One row for each output (rows u, v) with three cells: the value, its standard deviation and a note. The value has the same bits as the plain function. The note is empty, or it has the text `near_limit: <input> is within 2 standard deviations of its limit`. An output that cannot be given has `#N/A` in the first two cells and the reason in the note. The result spills into the cells below and to the right of the formula cell.
+- **Errors:** `#NUM!` with the text `invalid input <name>: <reason>`: an argument is outside its limits, or it is not a finite number. A standard deviation that is negative, infinite or not a number gives `#NUM!` with a text that names `std_dev`. Change the argument that the text names.
+- **Example:**
+
+  ```text
+  =DYNAMICS.STEP_RESPONSE_U(2, 0.05, 1, 0.05, 0.002, 0.01) -> 1.33324898608 0.0445254033084 ; 1.64947455893 0.0177792362295
+  ```
+- **Method:** It calls the same code as the plain function and adds the standard deviation from the partial derivatives of each output: the square root of the sum of the squares of each derivative times its standard deviation. The inputs count as independent.
+
+### `rectangular_pulse_response` with uncertainty (`=DYNAMICS.RECTANGULAR_PULSE_RESPONSE_U`)
+
+- **In plain words:** Rectangular pulse response with measured inputs. It does the same calculation as `=DYNAMICS.RECTANGULAR_PULSE_RESPONSE` and also tells you how far the answer can be off. Give the same inputs in the same order, then one standard deviation for each measured input in the same order.
+- **Call:** `=DYNAMICS.RECTANGULAR_PULSE_RESPONSE_U(omega, zeta, td, t, sdOmega, sdZeta, sdTd, sdT)`. The result has rows u, v; each row is value, standard deviation and a note.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `omega` | number | rad/s | Natural circular frequency | above 0 |
+  | `zeta` | number | none | Damping ratio | 0 or more |
+  | `td` | number | seconds | Pulse duration | above 0 |
+  | `t` | number | seconds | Time | 0 or more |
+  | `sdOmega` | number | rad/s | Standard deviation of `omega`; an empty cell counts as 0 | 0 or more |
+  | `sdZeta` | number | none | Standard deviation of `zeta`; an empty cell counts as 0 | 0 or more |
+  | `sdTd` | number | seconds | Standard deviation of `td`; an empty cell counts as 0 | 0 or more |
+  | `sdT` | number | seconds | Standard deviation of `t`; an empty cell counts as 0 | 0 or more |
+
+- **Result:** One row for each output (rows u, v) with three cells: the value, its standard deviation and a note. The value has the same bits as the plain function. The note is empty, or it has the text `near_limit: <input> is within 2 standard deviations of its limit`. An output that cannot be given has `#N/A` in the first two cells and the reason in the note. The result spills into the cells below and to the right of the formula cell.
+- **Errors:** `#NUM!` with the text `invalid input <name>: <reason>`: an argument is outside its limits, or it is not a finite number. A standard deviation that is negative, infinite or not a number gives `#NUM!` with a text that names `std_dev`. Change the argument that the text names.
+- **Example:**
+
+  ```text
+  =DYNAMICS.RECTANGULAR_PULSE_RESPONSE_U(2, 0.05, 0.5, 1, 0.05, 0.002, 0.01, 0.01) -> 0.888240706698 0.0267127097372 ; 0.0478943442216 0.0758374585750
+  ```
+- **Method:** It calls the same code as the plain function and adds the standard deviation from the partial derivatives of each output: the square root of the sum of the squares of each derivative times its standard deviation. The inputs count as independent.
+
+### `ramp_step_response` with uncertainty (`=DYNAMICS.RAMP_STEP_RESPONSE_U`)
+
+- **In plain words:** Ramp step response with measured inputs. It does the same calculation as `=DYNAMICS.RAMP_STEP_RESPONSE` and also tells you how far the answer can be off. Give the same inputs in the same order, then one standard deviation for each measured input in the same order.
+- **Call:** `=DYNAMICS.RAMP_STEP_RESPONSE_U(omega, zeta, tr, t, sdOmega, sdZeta, sdTr, sdT)`. The result has rows u, v; each row is value, standard deviation and a note.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `omega` | number | rad/s | Natural circular frequency | above 0 |
+  | `zeta` | number | none | Damping ratio | 0 or more |
+  | `tr` | number | seconds | Rise time | above 0 |
+  | `t` | number | seconds | Time | 0 or more |
+  | `sdOmega` | number | rad/s | Standard deviation of `omega`; an empty cell counts as 0 | 0 or more |
+  | `sdZeta` | number | none | Standard deviation of `zeta`; an empty cell counts as 0 | 0 or more |
+  | `sdTr` | number | seconds | Standard deviation of `tr`; an empty cell counts as 0 | 0 or more |
+  | `sdT` | number | seconds | Standard deviation of `t`; an empty cell counts as 0 | 0 or more |
+
+- **Result:** One row for each output (rows u, v) with three cells: the value, its standard deviation and a note. The value has the same bits as the plain function. The note is empty, or it has the text `near_limit: <input> is within 2 standard deviations of its limit`. An output that cannot be given has `#N/A` in the first two cells and the reason in the note. The result spills into the cells below and to the right of the formula cell.
+- **Errors:** `#NUM!` with the text `invalid input <name>: <reason>`: an argument is outside its limits, or it is not a finite number. A standard deviation that is negative, infinite or not a number gives `#NUM!` with a text that names `std_dev`. Change the argument that the text names.
+- **Example:**
+
+  ```text
+  =DYNAMICS.RAMP_STEP_RESPONSE_U(2, 0.05, 0.5, 1, 0.05, 0.002, 0.01, 0.01) -> 0.887228757219 0.0388516486312 ; 1.77648141340 0.0429009084295
+  ```
+- **Method:** It calls the same code as the plain function and adds the standard deviation from the partial derivatives of each output: the square root of the sum of the squares of each derivative times its standard deviation. The inputs count as independent.
+
+### `half_sine_pulse_response` with uncertainty (`=DYNAMICS.HALF_SINE_PULSE_RESPONSE_U`)
+
+- **In plain words:** Half-sine pulse response with measured inputs. It does the same calculation as `=DYNAMICS.HALF_SINE_PULSE_RESPONSE` and also tells you how far the answer can be off. Give the same inputs in the same order, then one standard deviation for each measured input in the same order.
+- **Call:** `=DYNAMICS.HALF_SINE_PULSE_RESPONSE_U(omega, zeta, td, t, sdOmega, sdZeta, sdTd, sdT)`. The result has rows u, v; each row is value, standard deviation and a note.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `omega` | number | rad/s | Natural circular frequency | above 0 |
+  | `zeta` | number | none | Damping ratio | 0 or more |
+  | `td` | number | seconds | Pulse duration | above 0 |
+  | `t` | number | seconds | Time | 0 or more |
+  | `sdOmega` | number | rad/s | Standard deviation of `omega`; an empty cell counts as 0 | 0 or more |
+  | `sdZeta` | number | none | Standard deviation of `zeta`; an empty cell counts as 0 | 0 or more |
+  | `sdTd` | number | seconds | Standard deviation of `td`; an empty cell counts as 0 | 0 or more |
+  | `sdT` | number | seconds | Standard deviation of `t`; an empty cell counts as 0 | 0 or more |
+
+- **Result:** One row for each output (rows u, v) with three cells: the value, its standard deviation and a note. The value has the same bits as the plain function. The note is empty, or it has the text `near_limit: <input> is within 2 standard deviations of its limit`. An output that cannot be given has `#N/A` in the first two cells and the reason in the note. The result spills into the cells below and to the right of the formula cell.
+- **Errors:** `#NUM!` with the text `invalid input <name>: <reason>`: an argument is outside its limits, or it is not a finite number. A standard deviation that is negative, infinite or not a number gives `#NUM!` with a text that names `std_dev`. Change the argument that the text names.
+- **Example:**
+
+  ```text
+  =DYNAMICS.HALF_SINE_PULSE_RESPONSE_U(2, 0.05, 0.5, 1, 0.05, 0.002, 0.01, 0.01) -> 0.575920887973 0.0179767258085 ; 0.0289109202507 0.0492969261969
+  ```
+- **Method:** It calls the same code as the plain function and adds the standard deviation from the partial derivatives of each output: the square root of the sum of the squares of each derivative times its standard deviation. The inputs count as independent.
+
+### `triangular_pulse_response` with uncertainty (`=DYNAMICS.TRIANGULAR_PULSE_RESPONSE_U`)
+
+- **In plain words:** Triangular pulse response with measured inputs. It does the same calculation as `=DYNAMICS.TRIANGULAR_PULSE_RESPONSE` and also tells you how far the answer can be off. Give the same inputs in the same order, then one standard deviation for each measured input in the same order.
+- **Call:** `=DYNAMICS.TRIANGULAR_PULSE_RESPONSE_U(omega, zeta, td, t, sdOmega, sdZeta, sdTd, sdT)`. The result has rows u, v; each row is value, standard deviation and a note.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `omega` | number | rad/s | Natural circular frequency | above 0 |
+  | `zeta` | number | none | Damping ratio | 0 or more |
+  | `td` | number | seconds | Pulse duration | above 0 |
+  | `t` | number | seconds | Time | 0 or more |
+  | `sdOmega` | number | rad/s | Standard deviation of `omega`; an empty cell counts as 0 | 0 or more |
+  | `sdZeta` | number | none | Standard deviation of `zeta`; an empty cell counts as 0 | 0 or more |
+  | `sdTd` | number | seconds | Standard deviation of `td`; an empty cell counts as 0 | 0 or more |
+  | `sdT` | number | seconds | Standard deviation of `t`; an empty cell counts as 0 | 0 or more |
+
+- **Result:** One row for each output (rows u, v) with three cells: the value, its standard deviation and a note. The value has the same bits as the plain function. The note is empty, or it has the text `near_limit: <input> is within 2 standard deviations of its limit`. An output that cannot be given has `#N/A` in the first two cells and the reason in the note. The result spills into the cells below and to the right of the formula cell.
+- **Errors:** `#NUM!` with the text `invalid input <name>: <reason>`: an argument is outside its limits, or it is not a finite number. A standard deviation that is negative, infinite or not a number gives `#NUM!` with a text that names `std_dev`. Change the argument that the text names.
+- **Example:**
+
+  ```text
+  =DYNAMICS.TRIANGULAR_PULSE_RESPONSE_U(2, 0.05, 0.5, 1, 0.05, 0.002, 0.01, 0.01) -> 0.453633914107 0.0142408523052 ; 0.0225073386716 0.0388451926656
+  ```
+- **Method:** It calls the same code as the plain function and adds the standard deviation from the partial derivatives of each output: the square root of the sum of the squares of each derivative times its standard deviation. The inputs count as independent.
+
 ## Errors
 
 A failed call shows an Excel error in the cell, with a message that Excel shows on hover.
@@ -973,7 +1305,7 @@ These numbers do not guarantee the accuracy for every input.
 
 Newest first. Only changes that an Excel user can see are here.
 
-- Unreleased: the Office.js add-in is in this repository. It has 38 functions. It is in no add-in store and no package registry. You build it from a checkout.
+- Unreleased: the Office.js add-in is in this repository. It has 51 functions. It is in no add-in store and no package registry. You build it from a checkout.
 
 The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-dynamics/blob/main/CHANGELOG.md).
 

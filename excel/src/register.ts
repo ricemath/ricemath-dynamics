@@ -1,6 +1,7 @@
 import { load } from "../../wasm/js/dynamics.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import * as f from "./functions.ts";
+import * as u from "./uncertain.ts";
 
 // The few Office.js names this page uses; no typings package is installed.
 declare const Office: { onReady: (callback?: () => void) => Promise<unknown> };
@@ -52,6 +53,19 @@ export const FUNCTIONS = {
   DUCTILITY_DEMAND: f.ductilityDemand,
   YIELD_STRENGTH_FOR_DUCTILITY: f.yieldStrengthForDuctility,
   CONSTANT_DUCTILITY_SPECTRUM: f.constantDuctilitySpectrum,
+  FREE_U: u.freeU,
+  RAYLEIGH_COEFFICIENTS_U: u.rayleighCoefficientsU,
+  RAYLEIGH_RATIO_U: u.rayleighRatioU,
+  ZETA_FROM_DECAY_U: u.zetaFromDecayU,
+  ZETA_FROM_HALF_POWER_U: u.zetaFromHalfPowerU,
+  HARMONIC_RESPONSE_U: u.harmonicResponseU,
+  RESONANCE_PEAK_U: u.resonancePeakU,
+  CQC_CORRELATION_U: u.cqcCorrelationU,
+  STEP_RESPONSE_U: u.stepResponseU,
+  RECTANGULAR_PULSE_RESPONSE_U: u.rectangularPulseResponseU,
+  RAMP_STEP_RESPONSE_U: u.rampStepResponseU,
+  HALF_SINE_PULSE_RESPONSE_U: u.halfSinePulseResponseU,
+  TRIANGULAR_PULSE_RESPONSE_U: u.triangularPulseResponseU,
 } as const;
 
 const ERROR_KIND = { "#NUM!": "invalidNumber", "#N/A": "notAvailable", "#VALUE!": "invalidValue" };

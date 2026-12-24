@@ -170,6 +170,11 @@ function parseArgs(text: string): Arg[] {
   return args;
 }
 
+/** The text of a cell: 12 significant digits, an error as its message, a note as it is. */
+function show(v: number | string | Error): string {
+  return typeof v === "number" ? v.toPrecision(12) : v instanceof Error ? v.message : v;
+}
+
 function camel(id: string): string {
   return id.toLowerCase().replace(/_([a-z])/g, (_, c: string) => c.toUpperCase());
 }
@@ -180,8 +185,9 @@ await test("every formula line of the page prints the shown text over the wasm m
   const { setEngine } = await import("../src/engine.ts");
   const x = (await import("../src/functions.ts")) as unknown as Record<
     string,
-    ((...a: Arg[]) => number | number[][]) | undefined
+    ((...a: Arg[]) => number | (number | string | Error)[][]) | undefined
   >;
+  const u = (await import("../src/uncertain.ts")) as unknown as typeof x;
   setEngine(await load(readFileSync(wasm)));
   const re = /^\s*=DYNAMICS\.(\w+)\((.*)\) -> (.*)$/;
   const seen = new Set<string>();
@@ -191,13 +197,18 @@ await test("every formula line of the page prints the shown text over the wasm m
       continue;
     }
     const [, id = "", argText = "", shown = ""] = m;
-    const fn = x[camel(id)];
+    const fn = x[camel(id)] ?? u[camel(id)];
     assert.ok(fn !== undefined, `no function ${id}`);
     let actual: string;
     try {
       const r = fn(...parseArgs(argText));
       actual = (typeof r === "number" ? [[r]] : r)
-        .map((row) => row.map((v) => v.toPrecision(12)).join(" "))
+        .map((row) =>
+          row
+            .map(show)
+            .filter((c) => c !== "")
+            .join(" "),
+        )
         .join(" ; ");
     } catch (e) {
       actual = (e instanceof Error ? e.message : String(e)).trim();
