@@ -395,6 +395,17 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 Newest first.
 - 0.1.1: first R release. It has the functions of the Rust library for `double` numbers, with the same names in the style of R. Version 0 makes no promise of a stable API.
 
+## Numbers with an uncertainty
+
+Plain calls do not change. An object of the S3 class `uncertain` is also accepted, under the same name, in place of a number:
+
+```r
+plain <- resonance_peak(0.05)
+measured <- resonance_peak(u(0.05, 0.002))  # value and std_dev of the input
+```
+
+The result has an uncertain value in each field, with the bits of the plain value. Near a limit of an input, `warning()` is called with the class `ricemath_dynamics_near_limit`, and the message names the input. A field that is unavailable is `NA`; see `attr(result, "unavailable")`.
+
 ## Help
 If something is wrong or not clear, open an issue on the [issues page](https://github.com/ricemath/ricemath-dynamics/issues).
 
