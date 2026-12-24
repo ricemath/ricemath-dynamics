@@ -407,7 +407,10 @@ def test_declaration_inventory() -> None:
     """Given every factory twin, when inspecting the stub, then signatures and layouts agree."""
     stub = Path(dynamics.__file__).with_suffix(".pyi")
     tree = ast.parse(stub.read_text(encoding="utf-8"))
-    declarations = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
+    declarations: dict[str, ast.FunctionDef] = {}
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef):
+            declarations.setdefault(node.name, node)  # first overload is the plain signature
     aliases = {
         node.targets[0].id: node.value.id
         for node in tree.body

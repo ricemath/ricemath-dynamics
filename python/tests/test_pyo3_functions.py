@@ -119,7 +119,7 @@ def test_wrong_buffers_raise_ctypes_classes(native: ModuleType) -> None:
     cases: list[tuple[str, tuple[object, ...]]] = [
         ("srss", (array.array("d"),)),
         ("srss_f32", (array.array("f"),)),
-        ("srss", (array.array("u", "ab"),)),
+        ("srss", (["a", "b"],)),
         ("cqc", (array.array("d", [1.0, 2.0]), array.array("d", [1.0]), 0.05)),
         ("participation", (array.array("d", [2.0, 0.0, 0.0]), 2, [0.5, 0.5], [1.0, 1.0])),
         ("participation", ([2.0, 0.0, 0.0, 1.0], 2, array.array("d", [0.5]), [1.0, 1.0])),

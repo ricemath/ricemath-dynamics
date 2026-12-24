@@ -1190,6 +1190,17 @@ These measurements do not guarantee the accuracy for every input.
   - First release of `pyrmathdynamics` on PyPI. It works with f64 and f32 numbers.
 - **Rust 0.1.1 (2026-12-08)** and **Rust 0.1.0 (2026-12-07)**: the Rust crate `ricemath-dynamics` on crates.io. This package calls it.
 The [full change log](https://github.com/ricemath/ricemath-dynamics/blob/main/CHANGELOG.md) has the notes of all languages.
+## Numbers with an uncertainty
+
+Plain calls do not change. A function of the list in [docs/python.md](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/python.md) also takes, under the same name, any object that has the attributes `nominal` and `std_dev`:
+
+```python
+plain = pyrmathdynamics.resonance_peak(0.05)
+measured = pyrmathdynamics.resonance_peak(Measured(0.05, 0.002))  # value and std_dev of the input
+```
+
+The result has an uncertain value in each field, with the bits of the plain value. Near a limit of an input, `NearLimitWarning` names the input.
+
 ## Help
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-dynamics/issues).

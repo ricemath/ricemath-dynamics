@@ -1,7 +1,7 @@
 # Copyright (C) 2026 Kevin J. Rice
 from collections.abc import MutableSequence, Sequence
 from dataclasses import dataclass
-from typing import TypeAlias
+from typing import Protocol, TypeAlias, overload
 
 from ._native import DynamicsError as DynamicsError
 from ._native import ErrorKind as ErrorKind
@@ -13,6 +13,28 @@ _O: TypeAlias = MutableSequence[_F]
 
 BACKEND: str
 
+class Measured(Protocol):
+    @property
+    def nominal(self) -> _F: ...
+    @property
+    def std_dev(self) -> _F: ...
+    def __sub__(self, other: _F, /) -> Measured: ...
+    def __radd__(self, other: _F, /) -> Measured: ...
+    def __rmul__(self, other: _F, /) -> Measured: ...
+
+class MeasuredSdof(Protocol):
+    @property
+    def omega(self) -> _F | Measured: ...
+    @property
+    def zeta(self) -> _F | Measured: ...
+
+class UncertainResult(tuple[Measured | None, ...]):
+    unavailable: dict[str, str]
+
+class NearLimitWarning(UserWarning): ...
+class BadStdDevError(DynamicsError, ValueError): ...
+class BadCorrelationError(DynamicsError, ValueError): ...
+class UnavailableError(DynamicsError, ArithmeticError): ...
 class InvalidInputError(DynamicsError, ValueError): ...
 class UnstableError(DynamicsError, ArithmeticError): ...
 class NotPositiveDefiniteError(DynamicsError, ArithmeticError): ...
@@ -41,12 +63,50 @@ class ModalBasis:
 
 __version__: str
 
-def free_response(sys: Sdof, u0: _F, v0: _F, t: _F) -> tuple[_F, _F, _F]: ...
+@overload
+def free_response(sys: Sdof, u0: _F, v0: _F, t: _F) -> tuple[_F, _F, _F]: ...  # pyright: ignore[reportOverlappingOverload]
+@overload
+def free_response(
+    sys: MeasuredSdof,
+    u0: _F | Measured,
+    v0: _F | Measured,
+    t: _F | Measured,
+) -> UncertainResult: ...
 def central_difference(sys: Sdof, dt: _F, p: _I, init: _I, out: _O) -> None: ...
-def rayleigh_coefficients(omega_i: _F, omega_j: _F, zeta_i: _F, zeta_j: _F) -> tuple[_F, _F]: ...
-def rayleigh_ratio(a0: _F, a1: _F, omega: _F) -> _F: ...
-def zeta_from_decay(u_first: _F, u_last: _F, cycles: int) -> _F: ...
-def zeta_from_half_power(f1: _F, f2: _F) -> _F: ...
+@overload
+def rayleigh_coefficients(  # pyright: ignore[reportOverlappingOverload]
+    omega_i: _F,
+    omega_j: _F,
+    zeta_i: _F,
+    zeta_j: _F,
+) -> tuple[_F, _F]: ...
+@overload
+def rayleigh_coefficients(
+    omega_i: _F | Measured,
+    omega_j: _F | Measured,
+    zeta_i: _F | Measured,
+    zeta_j: _F | Measured,
+) -> UncertainResult: ...
+@overload
+def rayleigh_ratio(a0: _F, a1: _F, omega: _F) -> _F: ...  # pyright: ignore[reportOverlappingOverload]
+@overload
+def rayleigh_ratio(
+    a0: _F | Measured,
+    a1: _F | Measured,
+    omega: _F | Measured,
+) -> Measured: ...
+@overload
+def zeta_from_decay(u_first: _F, u_last: _F, cycles: int) -> _F: ...  # pyright: ignore[reportOverlappingOverload]
+@overload
+def zeta_from_decay(
+    u_first: _F | Measured,
+    u_last: _F | Measured,
+    cycles: int,
+) -> Measured: ...
+@overload
+def zeta_from_half_power(f1: _F, f2: _F) -> _F: ...  # pyright: ignore[reportOverlappingOverload]
+@overload
+def zeta_from_half_power(f1: _F | Measured, f2: _F | Measured) -> Measured: ...
 def rayleigh_damping_matrix(a0: _F, a1: _F, m: _I, k: _I, n: int, c: _O) -> None: ...
 def modal_damping_matrix(
     m: _I,
@@ -58,11 +118,25 @@ def modal_damping_matrix(
     c: _O,
 ) -> None: ...
 def modal_damping_ratios(c: _I, phi: _I, omega2: _I, n: int, zeta: _O) -> None: ...
-def harmonic_response(zeta: _F, r: _F) -> tuple[_F, _F, _F, _F, _F]: ...
-def resonance_peak(zeta: _F) -> tuple[_F, _F]: ...
+@overload
+def harmonic_response(zeta: _F, r: _F) -> tuple[_F, _F, _F, _F, _F]: ...  # pyright: ignore[reportOverlappingOverload]
+@overload
+def harmonic_response(zeta: _F | Measured, r: _F | Measured) -> UncertainResult: ...
+@overload
+def resonance_peak(zeta: _F) -> tuple[_F, _F]: ...  # pyright: ignore[reportOverlappingOverload]
+@overload
+def resonance_peak(zeta: _F | Measured) -> UncertainResult: ...
 def modes_work_len(n: int) -> int: ...
 def modes(k: _I, m: _I, n: int, omega2: _O, phi: _O, work: _O) -> None: ...
-def newmark(sys: Sdof, gamma: _F, beta: _F, dt: _F, p: _I, init: _I, out: _O) -> None: ...
+def newmark(
+    sys: Sdof,
+    gamma: _F,
+    beta: _F,
+    dt: _F,
+    p: _I,
+    init: _I,
+    out: _O,
+) -> None: ...
 def newmark_bilinear(
     sys: Sdof,
     yield_force: _F,
@@ -87,7 +161,10 @@ def energy_history(sys: Sdof, dt: _F, ag: _I, out: _O) -> None: ...
 def input_energy_spectrum(ag: _I, dt: _F, zeta: _F, periods: _I, out: _O) -> None: ...
 def participation(m: _I, n: int, phi: _I, iota: _I) -> tuple[_F, _F]: ...
 def srss(r: _I) -> _F: ...
-def cqc_correlation(beta: _F, zeta: _F) -> _F: ...
+@overload
+def cqc_correlation(beta: _F, zeta: _F) -> _F: ...  # pyright: ignore[reportOverlappingOverload]
+@overload
+def cqc_correlation(beta: _F | Measured, zeta: _F | Measured) -> Measured: ...
 def cqc(r: _I, omega: _I, zeta: _F) -> _F: ...
 def modal_time_history(
     basis: ModalBasis,
@@ -98,10 +175,25 @@ def modal_time_history(
     work: _O,
     out: _O,
 ) -> None: ...
-def modal_force_frf(omega2: _I, phi: _I, n: int, zeta: _F, force: _I, w: _F, out: _O) -> None: ...
+def modal_force_frf(
+    omega2: _I,
+    phi: _I,
+    n: int,
+    zeta: _F,
+    force: _I,
+    w: _F,
+    out: _O,
+) -> None: ...
 def modal_ground_frf(basis: ModalBasis, zeta: _F, w: _F, out: _O) -> None: ...
 def response_spectrum(ag: _I, dt: _F, zeta: _F, periods: _I, out: _O) -> None: ...
-def response_spectrum_total(ag: _I, dt: _F, zeta: _F, periods: _I, work: _O, out: _O) -> None: ...
+def response_spectrum_total(
+    ag: _I,
+    dt: _F,
+    zeta: _F,
+    periods: _I,
+    work: _O,
+    out: _O,
+) -> None: ...
 def constant_ductility_spectrum(
     ag: _I,
     dt: _F,
@@ -112,12 +204,50 @@ def constant_ductility_spectrum(
     work: _O,
     out: _O,
 ) -> None: ...
-def step_response(sys: Sdof, t: _F) -> tuple[_F, _F]: ...
-def rectangular_pulse_response(sys: Sdof, td: _F, t: _F) -> tuple[_F, _F]: ...
-def ramp_step_response(sys: Sdof, tr: _F, t: _F) -> tuple[_F, _F]: ...
-def half_sine_pulse_response(sys: Sdof, td: _F, t: _F) -> tuple[_F, _F]: ...
-def triangular_pulse_response(sys: Sdof, td: _F, t: _F) -> tuple[_F, _F]: ...
-def ductility_demand(sys: Sdof, yield_force: _F, hardening: _F, dt: _F, ag: _I, work: _O) -> _F: ...
+@overload
+def step_response(sys: Sdof, t: _F) -> tuple[_F, _F]: ...  # pyright: ignore[reportOverlappingOverload]
+@overload
+def step_response(sys: MeasuredSdof, t: _F | Measured) -> UncertainResult: ...
+@overload
+def rectangular_pulse_response(sys: Sdof, td: _F, t: _F) -> tuple[_F, _F]: ...  # pyright: ignore[reportOverlappingOverload]
+@overload
+def rectangular_pulse_response(
+    sys: MeasuredSdof,
+    td: _F | Measured,
+    t: _F | Measured,
+) -> UncertainResult: ...
+@overload
+def ramp_step_response(sys: Sdof, tr: _F, t: _F) -> tuple[_F, _F]: ...  # pyright: ignore[reportOverlappingOverload]
+@overload
+def ramp_step_response(
+    sys: MeasuredSdof,
+    tr: _F | Measured,
+    t: _F | Measured,
+) -> UncertainResult: ...
+@overload
+def half_sine_pulse_response(sys: Sdof, td: _F, t: _F) -> tuple[_F, _F]: ...  # pyright: ignore[reportOverlappingOverload]
+@overload
+def half_sine_pulse_response(
+    sys: MeasuredSdof,
+    td: _F | Measured,
+    t: _F | Measured,
+) -> UncertainResult: ...
+@overload
+def triangular_pulse_response(sys: Sdof, td: _F, t: _F) -> tuple[_F, _F]: ...  # pyright: ignore[reportOverlappingOverload]
+@overload
+def triangular_pulse_response(
+    sys: MeasuredSdof,
+    td: _F | Measured,
+    t: _F | Measured,
+) -> UncertainResult: ...
+def ductility_demand(
+    sys: Sdof,
+    yield_force: _F,
+    hardening: _F,
+    dt: _F,
+    ag: _I,
+    work: _O,
+) -> _F: ...
 def yield_strength_for_ductility(
     sys: Sdof,
     mu: _F,
