@@ -590,7 +590,7 @@ fn main() -> Result<(), UncertainError<f64>> {
     let peak = resonance_peak_u(Measured::new(0.05_f64, 0.002)?)?;
     println!("plain: ratio = {:.4}", ratio);
     if let Ok(r) = peak.ratio {
-        println!("uncertain: ratio = {:.4} +/- {:.4}", r.value, r.std_dev);
+        println!("uncertain: {:.4} +/- {:.4}", r.value, r.std_dev);
     }
     Ok(())
 }

@@ -1240,7 +1240,7 @@ fn main() -> Result<(), UncertainError<f64>> {
     let peak = resonance_peak_u(Measured::new(0.05_f64, 0.002)?)?;
     println!("plain: ratio = {:.4}", ratio);
     if let Ok(r) = peak.ratio {
-        println!("uncertain: ratio = {:.4} +/- {:.4}", r.value, r.std_dev);
+        println!("uncertain: {:.4} +/- {:.4}", r.value, r.std_dev);
     }
     Ok(())
 }
@@ -1248,7 +1248,7 @@ fn main() -> Result<(), UncertainError<f64>> {
 
 ```text
 plain: ratio = 0.9975
-uncertain: ratio = 0.9975 +/- 0.0002
+uncertain: 0.9975 +/- 0.0002
 ```
 
 The [guide](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/guide/numbers-with-an-uncertainty.md) has warnings, corners, unavailable outputs and correlated inputs.
