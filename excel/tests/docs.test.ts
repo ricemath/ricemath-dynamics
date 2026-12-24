@@ -187,6 +187,7 @@ await test("every formula line of the page prints the shown text over the wasm m
     string,
     ((...a: Arg[]) => number | (number | string | Error)[][]) | undefined
   >;
+  const u = (await import("../src/uncertain.ts")) as unknown as typeof x;
   setEngine(await load(readFileSync(wasm)));
   const re = /^\s*=DYNAMICS\.(\w+)\((.*)\) -> (.*)$/;
   const seen = new Set<string>();
@@ -196,7 +197,7 @@ await test("every formula line of the page prints the shown text over the wasm m
       continue;
     }
     const [, id = "", argText = "", shown = ""] = m;
-    const fn = x[camel(id)];
+    const fn = x[camel(id)] ?? u[camel(id)];
     assert.ok(fn !== undefined, `no function ${id}`);
     let actual: string;
     try {
