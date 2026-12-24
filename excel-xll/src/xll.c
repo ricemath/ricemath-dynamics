@@ -230,33 +230,42 @@ static XLOPER12 *error_u(int32_t code) {
     if (kind == RM_DYNAMICS_BAD_STD_DEV || kind == RM_DYNAMICS_BAD_CORRELATION) { return error(RM_DYNAMICS_INVALID_INPUT); }
     return error(code);
 }
+/* Make room for n cells; 0 when the buffer is ready. */
+static int reserve_cells(size_t n) {
+    if (n <= capacity) { return 0; }
+    XLOPER12 *next = realloc(cells, n * sizeof *cells);
+    if (next == NULL) { return -1; }
+    cells = next; capacity = n;
+    return 0;
+}
+/* The note text of one measured output. */
+static void note_text(char *text, size_t size, int32_t note, const char *names) {
+    text[0] = 0;
+    if ((note & 255) == 1) {
+        char input[64]; list_name(input, sizeof input, names, (note >> 8) - 1);
+        (void)snprintf(text, size, "near_limit: %s is within 2 standard deviations of its limit", input[0] == 0 ? "an input" : input);
+    } else if ((note & 255) == 2) {
+        (void)snprintf(text, size, "%s", rm_dynamics_note_text(note));
+    }
+}
+/* One row of value, std_dev and note. */
+static void fill_row(XLOPER12 *row, const rm_measured_out *out, XCHAR *note_cell, const char *names) {
+    char text[256];
+    int unavailable = (out->note & 255) == 2;
+    note_text(text, sizeof text, out->note, names);
+    row[0].xltype = unavailable ? xltypeErr : xltypeNum;
+    row[1].xltype = row[0].xltype;
+    if (unavailable) { row[0].val.err = xlerrNA; row[1].val.err = xlerrNA; }
+    else { row[0].val.num = out->value; row[1].val.num = out->std_dev; }
+    if (string(&row[2], note_cell, text) == 0) { row[2].xltype = xltypeStr; note_cell[0] = 0; row[2].val.str = note_cell; }
+}
 /* Rows of value, std_dev, note; an unavailable output has #N/A in two cells and its reason in the note. */
 static XLOPER12 *measured_rows(int32_t code, const rm_measured_out *rows, size_t count, const char *names) {
     static _Thread_local XCHAR notes[5][256];
     if (code != 0) { return error_u(code); }
-    size_t n = count * 3;
     if (count > 5) { return error(RM_DYNAMICS_INVALID_INPUT); }
-    if (n > capacity) {
-        XLOPER12 *next = realloc(cells, n * sizeof *cells);
-        if (next == NULL) { return error(RM_DYNAMICS_UNKNOWN_ERROR); }
-        cells = next; capacity = n;
-    }
-    for (size_t i = 0; i < count; ++i) {
-        XLOPER12 *row = cells + 3 * i;
-        int32_t note = rows[i].note;
-        char text[256] = "";
-        if ((note & 255) == 1) {
-            char input[64]; list_name(input, sizeof input, names, (note >> 8) - 1);
-            (void)snprintf(text, sizeof text, "near_limit: %s is within 2 standard deviations of its limit", input[0] == 0 ? "an input" : input);
-        } else if ((note & 255) == 2) {
-            (void)snprintf(text, sizeof text, "%s", rm_dynamics_note_text(note));
-        }
-        for (size_t j = 0; j < 2; ++j) {
-            if ((note & 255) == 2) { row[j].xltype = xltypeErr; row[j].val.err = xlerrNA; }
-            else { row[j].xltype = xltypeNum; row[j].val.num = j == 0 ? rows[i].value : rows[i].std_dev; }
-        }
-        if (string(&row[2], notes[i], text) == 0) { row[2].xltype = xltypeStr; notes[i][0] = 0; row[2].val.str = notes[i]; }
-    }
+    if (reserve_cells(count * 3) != 0) { return error(RM_DYNAMICS_UNKNOWN_ERROR); }
+    for (size_t i = 0; i < count; ++i) { fill_row(cells + 3 * i, &rows[i], notes[i], names); }
     result.xltype = xltypeMulti; result.val.array.lparray = cells;
     result.val.array.rows = (int32_t)count; result.val.array.columns = 3; return &result;
 }
