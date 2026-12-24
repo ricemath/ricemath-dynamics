@@ -245,7 +245,7 @@ func variance(g, u []float64, r [][]float64) float64 {
 // field makes one output from its value, gradient, deviations and warning. It
 // has a reason (and a zero gradient) when the gradient or the deviation is not
 // finite.
-func field[T Float](value T, grad []float64, p prepared, w *Warning) (Uncertain[T], []T) {
+func field[T Float](value T, grad []float64, p prepared, w *Warning) (out Uncertain[T], gradT []T) {
 	zero := make([]T, len(grad))
 	for _, g := range grad {
 		if notFinite(g) {

@@ -18,9 +18,16 @@ var pulseKinds = []struct {
 	{TriangularPulseResponse[float64], TriangularPulseResponsePropagate[float64]},
 }
 
-func plain4(k int, x []float64) [2]float64 {
-	sys, _ := NewSdof(x[0], x[1])
-	r, _ := pulseKinds[k].plain(sys, x[2], x[3])
+func plain4(t *testing.T, k int, x []float64) [2]float64 {
+	t.Helper()
+	sys, e := NewSdof(x[0], x[1])
+	if e != nil {
+		t.Fatal(e)
+	}
+	r, e := pulseKinds[k].plain(sys, x[2], x[3])
+	if e != nil {
+		t.Fatal(e)
+	}
 	return r
 }
 
@@ -38,14 +45,14 @@ func TestUncertainPulseGradientsMatchDifferencesAndBits(t *testing.T) {
 			if e != nil {
 				t.Fatal(e)
 			}
-			plain := plain4(kind, x)
+			plain := plain4(t, kind, x)
 			for out := range 2 {
 				if math.Float64bits(p.Outputs[out].Value) != math.Float64bits(plain[out]) || p.Outputs[out].StdDev != 0 {
 					t.Errorf("kind %d t %v out %d: bits or std_dev", kind, tt, out)
 				}
 				for i := range 4 {
 					h := 1e-6 * math.Max(x[i], 1)
-					fd := (plain4(kind, shifted(x, i, h))[out] - plain4(kind, shifted(x, i, -h))[out]) / (2 * h)
+					fd := (plain4(t, kind, shifted(x, i, h))[out] - plain4(t, kind, shifted(x, i, -h))[out]) / (2 * h)
 					if g := p.Gradients[out][i]; math.Abs(g-fd) > 1e-6*(1+math.Abs(fd)) {
 						t.Errorf("kind %d t %v out %d input %d: %v vs %v", kind, tt, out, i, g, fd)
 					}
@@ -64,8 +71,14 @@ func TestUncertainFreeAndStepGradientsMatchDifferences(t *testing.T) {
 		}
 		for out := range 3 {
 			f := func(y []float64) float64 {
-				sys, _ := NewSdof(y[0], y[1])
-				r, _ := FreeResponse(sys, y[2], y[3], y[4])
+				sys, e := NewSdof(y[0], y[1])
+				if e != nil {
+					t.Fatal(e)
+				}
+				r, e := FreeResponse(sys, y[2], y[3], y[4])
+				if e != nil {
+					t.Fatal(e)
+				}
 				return r[out]
 			}
 			for i := range 5 {
@@ -82,8 +95,14 @@ func TestUncertainFreeAndStepGradientsMatchDifferences(t *testing.T) {
 		t.Fatal(e)
 	}
 	f := func(y []float64) float64 {
-		sys, _ := NewSdof(y[0], y[1])
-		r, _ := StepResponse(sys, y[2])
+		sys, e := NewSdof(y[0], y[1])
+		if e != nil {
+			t.Fatal(e)
+		}
+		r, e := StepResponse(sys, y[2])
+		if e != nil {
+			t.Fatal(e)
+		}
 		return r[1]
 	}
 	for i := range 3 {
@@ -124,7 +143,7 @@ func TestUncertainCornerIsNotBelowMonteCarlo(t *testing.T) {
 			for i := 2; i < 4; i++ {
 				y[i] += sd[i] * rng.normal()
 			}
-			f := plain4(kind, y)
+			f := plain4(t, kind, y)
 			for k := range 2 {
 				sums[k][0] += f[k]
 				sums[k][1] += f[k] * f[k]

@@ -97,7 +97,7 @@ func runSeams[T Float](x []dual, plain []T, p prepared, tIdx int, seams [2]*seam
 }
 
 // seamOutput applies the corner and jump rules to output j.
-func seamOutput[T Float](plain T, auto dual, step float64, j int, all [][]dual, p prepared, warn *Warning) (Uncertain[T], []T) {
+func seamOutput[T Float](plain T, auto dual, step float64, j int, all [][]dual, p prepared, warn *Warning) (out Uncertain[T], gradT []T) {
 	best, big := dual{}, -1.0
 	for _, combo := range all {
 		if sd := stdOf(combo[j], p); sd > big {

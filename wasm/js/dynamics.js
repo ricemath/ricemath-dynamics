@@ -214,8 +214,11 @@ function precision(ex, callName, names, uncertainNames) {
     if (args.length !== inputs.length) {
       throw new DynamicsError(STATUS.BAD_CALL, 'bad_call', '', `${member} needs ${inputs.length} arguments`);
     }
+    /** @type {number[]} */
     const values = [];
+    /** @type {number[]} */
     const devs = [];
+    /** @type {number[]} */
     const extra = [];
     args.forEach((a, i) => {
       const exactOnly = name === 'zeta_from_decay' && i === 2;
@@ -252,6 +255,7 @@ function precision(ex, callName, names, uncertainNames) {
     const len = ex.rm_dynamics_wasm_result_len();
     const raw = Float64Array.from(new Float64Array(memory.buffer, ex.rm_dynamics_wasm_result_ptr(), len));
     const keys = typeof shape === 'string' ? [shape] : shape;
+    /** @type {Array<{ kind: string, input: string, output: string }>} */
     const warnings = [];
     /** @type {Record<string, string>} */
     const unavailable = {};
