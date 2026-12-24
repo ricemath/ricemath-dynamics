@@ -17,7 +17,6 @@ import functools
 import inspect
 import warnings
 from collections.abc import Callable, Iterator
-from typing import Any
 
 from ._native import LIB, Detail, DynamicsError, check
 
@@ -107,7 +106,7 @@ class UncertainResult:
         return f"UncertainResult({items}{reasons})"
 
 
-def _prototype(name: str, precision: int, extra: int) -> Any:
+def _prototype(name: str, precision: int, extra: int) -> Callable[..., int]:
     scalar = (ct.c_double, ct.c_float)[precision]
     function = getattr(LIB, f"rm_dynamics_{name}{'_f32' if precision else ''}_propagate")
     pointer = ct.POINTER(scalar)
