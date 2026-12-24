@@ -142,7 +142,7 @@ newmark_bilinear <- function(sys, yield_force, hardening, dt, p) {
 }
 energy_history <- function(sys, dt, ag) {
   matrix(.check(.Call(C_energy_history, .sys(sys), .u(dt, 1L), .num(ag))),
-         ncol = 4L, byrow = TRUE, dimnames = list(NULL, c("kinetic", "strain", "damping", "input")))
+         ncol = 4L, byrow = TRUE, dimnames = list(NULL, c("kinetic", "damping", "strain", "input")))
 }
 input_energy_spectrum <- function(ag, dt, zeta, periods) {
   matrix(.check(.Call(C_input_energy_spectrum, .num(ag), .u(dt, 1L), .u(zeta, 1L), .num(periods))),
