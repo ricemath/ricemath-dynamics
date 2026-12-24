@@ -141,7 +141,9 @@ def test_stub_names() -> None:
             names.update(t.id for t in node.targets if isinstance(t, ast.Name))
         elif isinstance(node, ast.ImportFrom):
             names.update(alias.asname or alias.name for alias in node.names if alias.asname)
+    stub_only = {"Measured", "MeasuredSdof"}  # typing protocols: no runtime object
     public = {name for name in names if not name.startswith("_")} | {"__version__"} & names
+    public -= stub_only
     exported = set(vars(dynamics)["__all__"])
     require(public == exported, f"stub differs: {public ^ exported}")
 

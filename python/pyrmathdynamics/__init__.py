@@ -26,6 +26,7 @@ from ._uncertain import (
     BadCorrelationError,
     BadStdDevError,
     NearLimitWarning,
+    UncertainResult,
     UnavailableError,
     wrap,
 )
@@ -97,6 +98,7 @@ __all__ = [
     "NearLimitWarning",
     "Sdof",
     "UnavailableError",
+    "UncertainResult",
     "__version__",
 ]
 __all__ += [name for name in EXPORTS if not name.startswith("_")]
