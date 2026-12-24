@@ -7,7 +7,7 @@ Run: python3 tools/oracle/gen_uncertain_ada.py
 """
 import pathlib
 
-# name, plain inputs ("sys" is a system of omega and zeta), number of outputs, extra integer argument
+# name, plain inputs ("sys" is a system of omega and zeta), number of outputs, extra integer
 FUNCS = [
     ("rayleigh_coefficients", ["omega_i", "omega_j", "zeta_i", "zeta_j"], 2, False),
     ("rayleigh_ratio", ["a0", "a1", "omega"], 1, False),
@@ -193,12 +193,12 @@ BODY_RUN = """
 """
 
 
-def ada_name(name):
+def ada_name(name: str) -> str:
     """Return the Ada name of a function."""
     return "_".join(p.capitalize() for p in name.split("_"))
 
 
-def flat_inputs(ins):
+def flat_inputs(ins: list[str]) -> list[str]:
     """Return the Ada names of the flat input list."""
     flat = []
     for a in ins:
@@ -209,7 +209,7 @@ def flat_inputs(ins):
     return flat
 
 
-def signature(name, ins, extra):
+def signature(ins: list[str], extra: int) -> list[str]:
     """Return the function head of an overload."""
     parts = []
     if "sys" in ins:
@@ -222,16 +222,16 @@ def signature(name, ins, extra):
     return parts
 
 
-def spec_decl(name, ins, extra):
+def spec_decl(name: str, ins: list[str], extra: int) -> str:
     """Return the spec text of one overload."""
-    parts = signature(name, ins, extra) + ["Corr : Matrix := No_Correlation"]
+    parts = [*signature(ins, extra), "Corr : Matrix := No_Correlation"]
     sep = ";\n      "
     return f"   function {ada_name(name)}\n     ({sep.join(parts)}) return Uncertain_Result;"
 
 
-def body_decl(name, ins, k, extra):
+def body_decl(name: str, ins: list[str], k: int, extra: int) -> str:
     """Return the body text of one overload."""
-    parts = signature(name, ins, extra) + ["Corr : Matrix := No_Correlation"]
+    parts = [*signature(ins, extra), "Corr : Matrix := No_Correlation"]
     sep = ";\n      "
     flat = flat_inputs(ins)
     n = len(flat)
@@ -243,21 +243,22 @@ def body_decl(name, ins, k, extra):
     cyc = "Cycles" if extra else "0"
     fn = ada_name(name)
     return (f"   function {fn}\n     ({sep.join(parts)}) return Uncertain_Result is\n   begin\n"
-            f"      return\n        Run (F_{fn}, {k}, {n}, [{vals}],\n             [{stds}], Corr, {cyc});\n"
+            f"      return\n        Run (F_{fn}, {k}, {n}, [{vals}],\n"
+            f"             [{stds}], Corr, {cyc});\n"
             f"   end {fn};")
 
 
-def c_import(name, extra):
+def c_import(name: str, extra: int) -> str:
     """Return the import of one propagate function."""
     fn = ada_name(name)
     ex = "\n      Cycles : Interfaces.Unsigned_32;" if extra else ""
     return (f"\n   function C_{fn}\n     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note,"
             f" Out_Grad : System.Address;{ex}\n      Detail : System.Address)"
             f" return Interfaces.Integer_32;\n"
-            f"   pragma Import (C, C_{fn}, \"rm_dynamics_{name}_propagate\");")
+            f'   pragma Import (C, C_{fn}, "rm_dynamics_{name}_propagate");')
 
 
-def main():
+def main() -> None:
     """Write the Ada package."""
     root = pathlib.Path(__file__).resolve().parents[2]
     spec = [SPEC_HEAD]
