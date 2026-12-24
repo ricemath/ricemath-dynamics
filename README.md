@@ -1226,6 +1226,33 @@ These books and papers name the methods. The authors did not read their text for
 The programs mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 gave reference values only. Their source was not read.
 [PROVENANCE.md](https://github.com/ricemath/ricemath-dynamics/blob/main/PROVENANCE.md) has the full citation table with its Read column. [NOTICE](https://github.com/ricemath/ricemath-dynamics/blob/main/NOTICE) has the roles and licences.
 
+## Numbers with an uncertainty
+
+You can skip this section. Every call above works without it. If an input is a measured number with a standard deviation, a `_u` function takes one `Measured` (value, `std_dev`) for each input and gives each result with a `std_dev`. The value has the same bits as the plain value.
+
+```rust
+use ricemath_dynamics::harmonic::resonance_peak_u;
+use ricemath_dynamics::uncertain::{Measured, UncertainError};
+use ricemath_dynamics::resonance_peak;
+
+fn main() -> Result<(), UncertainError<f64>> {
+    let [ratio, _] = resonance_peak(0.05_f64)?;
+    let peak = resonance_peak_u(Measured::new(0.05_f64, 0.002)?)?;
+    println!("plain: ratio = {:.4}", ratio);
+    if let Ok(r) = peak.ratio {
+        println!("uncertain: {:.4} +/- {:.4}", r.value, r.std_dev);
+    }
+    Ok(())
+}
+```
+
+```text
+plain: ratio = 0.9975
+uncertain: 0.9975 +/- 0.0002
+```
+
+The [guide](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/guide/numbers-with-an-uncertainty.md) has warnings, corners, unavailable outputs and correlated inputs.
+
 ## Release notes
 
 Newest first. [CHANGELOG.md](https://github.com/ricemath/ricemath-dynamics/blob/main/CHANGELOG.md) has the full list for all languages.

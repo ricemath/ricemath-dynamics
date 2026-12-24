@@ -1201,6 +1201,8 @@ measured = pyrmathdynamics.resonance_peak(Measured(0.05, 0.002))  # value and st
 
 The result has an uncertain value in each field, with the bits of the plain value. Near a limit of an input, `NearLimitWarning` names the input.
 
+The [guide page](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/guide/numbers-with-an-uncertainty.md) explains warnings, corners, unavailable outputs and correlated inputs.
+
 ## Help
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-dynamics/issues).

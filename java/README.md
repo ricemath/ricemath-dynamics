@@ -758,6 +758,8 @@ The value of an uncertain result has the same bits as the plain result. A result
 - When a seam makes an output unavailable, `isAvailable()` is false and `value()` throws `DynamicsException` of kind `UNAVAILABLE`. A method with one output throws it at once.
 - The overloads use `double` only. The `float` methods keep their plain form.
 
+The [guide page](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/guide/numbers-with-an-uncertainty.md) explains warnings, corners, unavailable outputs and correlated inputs.
+
 ## Release notes
 Newest first. Only changes that a Java user can see are here.
 - 0.1.2: first Java release. It has the functions of the C library, for `double` and `float`, with the loader, the error class and the records.
