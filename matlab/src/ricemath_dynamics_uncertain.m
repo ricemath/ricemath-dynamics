@@ -42,6 +42,16 @@ function [result, err] = ricemath_dynamics_uncertain(name, args)
     if isstruct(status)
         error(['ricemath:dynamics:' status.kind_name], '%s', status.message);
     end
+    [entries, unavailable] = read_outputs(raw, inputs, outputs);
+    if numel(outputs) == 1 && isstruct(entries.(outputs{1}))
+        result = entries.(outputs{1});
+    else
+        result = entries;
+    end
+    result.unavailable = unavailable;
+end
+
+function [entries, unavailable] = read_outputs(raw, inputs, outputs)
     n = numel(inputs);
     unavailable = struct();
     entries = struct();
@@ -61,12 +71,6 @@ function [result, err] = ricemath_dynamics_uncertain(name, args)
         entries.(outputs{k}) = struct('value', raw(k, 1), 'std_dev', raw(k, 2), ...
                                       'gradient', raw(k, 4:3 + n));
     end
-    if numel(outputs) == 1 && isstruct(entries.(outputs{1}))
-        result = entries.(outputs{1});
-    else
-        result = entries;
-    end
-    result.unavailable = unavailable;
 end
 
 function [values, devs] = add_measured(values, devs, a)
