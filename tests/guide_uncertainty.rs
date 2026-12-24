@@ -6,8 +6,8 @@
 //! is in the page of that language.
 
 use core::cell::RefCell;
-use ricemath_dynamics::uncertain::UncertainError;
 use ricemath_dynamics::Error;
+use ricemath_dynamics::uncertain::UncertainError;
 
 const GUIDE: &str = include_str!("../docs/guide/numbers-with-an-uncertainty.md");
 
@@ -54,7 +54,11 @@ fn check(index: usize, copy: &str, run: impl FnOnce()) {
     let all = examples();
     assert_eq!(all.len(), 4, "the page has 4 runnable examples");
     let (code, output) = all.get(index).expect("page example");
-    assert_eq!(squeeze(code), squeeze(copy), "example {index}: copy differs");
+    assert_eq!(
+        squeeze(code),
+        squeeze(copy),
+        "example {index}: copy differs"
+    );
     let printed = PRINTED.with(|printed| printed.borrow().clone());
     assert_eq!(&printed, output, "example {index}: output differs");
 }
