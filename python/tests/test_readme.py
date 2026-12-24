@@ -59,6 +59,7 @@ def test_sections_are_in_order() -> None:
         "Number types",
         "Accuracy",
         "Release notes",
+        "Numbers with an uncertainty",
         "Help",
     ]
     require(headings == wanted, f"Sections differ: {headings}")

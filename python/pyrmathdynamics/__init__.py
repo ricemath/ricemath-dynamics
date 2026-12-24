@@ -21,6 +21,15 @@ from ._native import (
     ErrorKind,
     LibraryNotFoundError,
 )
+from ._uncertain import (
+    SPEC,
+    BadCorrelationError,
+    BadStdDevError,
+    NearLimitWarning,
+    UnavailableError,
+    UncertainResult,
+    wrap,
+)
 
 _pyo3: ModuleType | None
 try:
@@ -60,7 +69,7 @@ def _positioned(name: str, function: Callable[..., object]) -> Callable[..., obj
 
 
 __version__ = LIB.rm_dynamics_version().decode()
-_functions = dict(EXPORTS)
+_functions = EXPORTS.copy()
 if _pyo3 is None:
     BACKEND = "ctypes"
 else:
@@ -72,16 +81,24 @@ else:
     for _name in EXPORTS:
         if callable(getattr(_pyo3, _name, None)):
             _functions[_name] = _positioned(_name, getattr(_pyo3, _name))
+for _name, _function in list(_functions.items()):
+    if _name.removesuffix("_f32") in SPEC:
+        _functions[_name] = wrap(_name, _function, int(_name.endswith("_f32")), Sdof)
 globals().update(_functions)
 globals().update({error.__name__: error for error in ERRORS.values()})
 __all__ = [
     "BACKEND",
+    "BadCorrelationError",
+    "BadStdDevError",
     "DynamicsError",
     "ErrorKind",
     "LibraryNotFoundError",
     "MdofMatrices",
     "ModalBasis",
+    "NearLimitWarning",
     "Sdof",
+    "UnavailableError",
+    "UncertainResult",
     "__version__",
 ]
 __all__ += [name for name in EXPORTS if not name.startswith("_")]

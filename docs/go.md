@@ -293,6 +293,8 @@ form. They follow `src/uncertain.rs` of the Rust library. The `Sdof` constructor
 methods have no uncertain form in the Rust library, so they have none here.
 Values and gradients are checked against `go/testdata/uncertain_reference.tsv`.
 
+The [guide page](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/guide/numbers-with-an-uncertainty.md) explains warnings, corners, unavailable outputs and correlated inputs.
+
 ## cgo package
 
 Import `ricemath.com/dynamics/cgo` as `dynamicscgo` to

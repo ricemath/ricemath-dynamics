@@ -30,6 +30,10 @@ These pages show how to compute SDOF vibration, time histories, earthquake respo
 
 - [Compute natural modes and combine modal peaks](natural-modes-and-modal-combination.md): natural frequencies, mode shapes, participation factors, SRSS and CQC.
 
+## Use numbers with an uncertainty
+
+- [Numbers with an uncertainty](numbers-with-an-uncertainty.md): give a measured value with its standard deviation and get the result with its own standard deviation. Plain calls do not change.
+
 ## Which function do I need?
 
 | Question or synonym | Function | Page |

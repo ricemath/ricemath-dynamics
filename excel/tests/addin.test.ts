@@ -28,13 +28,13 @@ function edit(file: string, from: string, to: string): void {
   writeFileSync(file, text.replace(from, to));
 }
 
-await test("functions.json is current and holds 38 functions", () => {
+await test("functions.json is current and holds 51 functions", () => {
   const r = run(scratch(), "functions-json", "--check");
   assert.ok(r.ok, r.out);
   const json = JSON.parse(readFileSync(join(repo, "excel/generated/functions.json"), "utf8")) as {
     functions: unknown[];
   };
-  assert.equal(json.functions.length, 38);
+  assert.equal(json.functions.length, 51);
 });
 
 await test("one changed @param text fails --check and names the function", () => {
@@ -76,7 +76,7 @@ await test("the map of register.ts holds every id of functions.json and no other
   };
   const source = readFileSync(join(repo, "excel/src/register.ts"), "utf8");
   const map = /FUNCTIONS = \{([\s\S]*?)\} as const/.exec(source)?.[1] ?? "";
-  const ids = [...map.matchAll(/^\s+(\w+): f\.\w+,$/gm)].map((m) => m[1]);
+  const ids = [...map.matchAll(/^\s+(\w+): [fu]\.\w+,$/gm)].map((m) => m[1]);
   assert.deepEqual(ids.sort(), json.functions.map((f) => f.id).sort());
 });
 

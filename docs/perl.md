@@ -520,6 +520,8 @@ The inputs count as independent. If they are not, use the gradient with your own
 
 If the nominal value plus or minus 2 standard deviations leaves the range of an input, the call gives the full result, a `near_limit` entry in `warnings` that names the input, and a `carp` message. An output that the core cannot give is `undef`, and `unavailable` maps its name to the reason. A `std_dev` that is negative, infinite or NaN gives an error that names `std_dev`. An `Uncertain` object of the RiceMath uncertain library gives an error, because its correlations would be lost. Arrays of samples are not in scope.
 
+The [guide page](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/guide/numbers-with-an-uncertainty.md) explains warnings, corners, unavailable outputs and correlated inputs.
+
 ## Errors
 A call that fails throws an object. Its class is under `Math::RiceMath::Dynamics::Error`. Save `$@` at once, then test it with `->isa`. Quick start program 2 shows the code.
 - Classes: `InvalidInput`, `Unstable`, `NotPositiveDefinite`, `NotConverged`, `NullPointer`, `Panic`, `UnknownError`, and `LibraryNotFound` (the C library is not found).
@@ -545,7 +547,7 @@ These numbers do not guarantee the accuracy for every input.
 See the [validation report](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/validation-report.json).
 ## Release notes
 Newest first. Only changes that a Perl user can see are here.
-- Unreleased: a Perl module is in this repository, in no package registry. You build it from a checkout. It calls the C library, in f64 and f32.
+- Version 0.1.2: the Perl module is on CPAN. Install it with `cpanm Math::RiceMath::Dynamics`. You can also build it from a checkout. It calls the C library, in f64 and f32.
 The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-dynamics/blob/main/CHANGELOG.md).
 ## Help
 If something is wrong or not clear, open an issue on the [issues page](https://github.com/ricemath/ricemath-dynamics/issues).

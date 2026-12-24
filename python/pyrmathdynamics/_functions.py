@@ -9,7 +9,11 @@ from dataclasses import make_dataclass
 from ._native import DECLARATIONS, LIB, SYSTEMS, Detail, check
 
 Sdof = make_dataclass("Sdof", [("omega", float), ("zeta", float)], frozen=True)
-MdofMatrices = make_dataclass("MdofMatrices", [(p, object) for p in ("m", "c", "k")], frozen=True)
+MdofMatrices = make_dataclass(
+    "MdofMatrices",
+    [(p, object) for p in ("m", "c", "k")],
+    frozen=True,
+)
 ModalBasis = make_dataclass(
     "ModalBasis",
     [(p, object) for p in ("omega2", "phi", "n", "gamma")],
@@ -122,13 +126,20 @@ def buffers(name: str, values: dict) -> dict[str, int]:
         "yield_strength_for_ductility",
     ):
         sizes["out"] = 1
-    if name.endswith("pulse_response") or name in ("step_response", "ramp_step_response"):
+    if name.endswith("pulse_response") or name in (
+        "step_response",
+        "ramp_step_response",
+    ):
         sizes["out"] = 2
     if name in ("modal_force_frf", "modal_ground_frf"):
         sizes["out"] = 2 * n
     if name in ("modal_time_history", "response_spectrum_total"):
         sizes["work"] = 3 * history
-    if name in ("ductility_demand", "yield_strength_for_ductility", "constant_ductility_spectrum"):
+    if name in (
+        "ductility_demand",
+        "yield_strength_for_ductility",
+        "constant_ductility_spectrum",
+    ):
         sizes["work"] = 4 * history
     return sizes
 
@@ -192,7 +203,11 @@ def invoke(name: str, precision: int, values: dict) -> object:
     return None
 
 
-def factory(name: str, parameters: Sequence[str], precision: int) -> Callable[..., object]:
+def factory(
+    name: str,
+    parameters: Sequence[str],
+    precision: int,
+) -> Callable[..., object]:
     """Create one wrapper with an inspectable core signature."""
     signature = inspect.Signature(
         [inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD) for p in parameters],

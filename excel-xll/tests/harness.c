@@ -13,7 +13,7 @@
 #include <winnls.h>
 #include "ricemath_dynamics.h"
 #include "harness.h"
-static unsigned registrations[38];
+static unsigned registrations[51];
 static int failures;
 static unsigned frees;
 static unsigned unregisters;
@@ -34,10 +34,10 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *resu
     if (function == xlCoerce && coerce_fails != 0) { return 1; }
     if (function == xlCoerce && count == 2 && args[0]->xltype == xltypeMulti) { *result = *args[0]; return xlretSuccess; }
     if (function == xlfRegister && count == 10) {
-        static const char *const names[] = {"FREE","CENTRAL","RAYLEIGH_COEFFICIENTS","RAYLEIGH_RATIO","ZETA_FROM_DECAY","ZETA_FROM_HALF_POWER","RAYLEIGH_DAMPING_MATRIX","MODAL_DAMPING_MATRIX","MODAL_DAMPING_RATIOS","HARMONIC_RESPONSE","RESONANCE_PEAK","MODES_WORK_LEN","MODES","NEWMARK","NEWMARK_BILINEAR","NEWMARK_MDOF_WORK_LEN","NEWMARK_MDOF","PIECEWISE_EXACT","PIECEWISE_PEAK","ENERGY_HISTORY","INPUT_ENERGY_SPECTRUM","PARTICIPATION","SRSS","CQC_CORRELATION","CQC","MODAL_TIME_HISTORY","MODAL_FORCE_FRF","MODAL_GROUND_FRF","STEP_RESPONSE","RECTANGULAR_PULSE_RESPONSE","RAMP_STEP_RESPONSE","HALF_SINE_PULSE_RESPONSE","TRIANGULAR_PULSE_RESPONSE","RESPONSE_SPECTRUM","RESPONSE_SPECTRUM_TOTAL","DUCTILITY_DEMAND","YIELD_STRENGTH_FOR_DUCTILITY","CONSTANT_DUCTILITY_SPECTRUM"};
-        static const char *const types[] = {"QBBBBB$","QBBBBBQ$","QBBBB$","QBBB$","QBBB$","QBB$","QBBBQQ$","QBQQQQ$","QBQQQ$","QBB$","QB$","QB$","QBQQ$","QBBBBBBBQ$","QBBBBBQ$","QB$","QBBQQQQQQ$","QBBBBBQ$","QBBBQ$","QBBBQ$","QBBBQQ$","QBQQQ$","QQ$","QBB$","QBBQQ$","QBBBBQQQQ$","QBBBQQQ$","QBBBQQQ$","QBBB$","QBBBB$","QBBBB$","QBBBB$","QBBBB$","QBBBQQ$","QBBBQQ$","QBBBBBQ$","QBBBBBQ$","QBBBBBQQ$"};
+        static const char *const names[] = {"FREE","CENTRAL","RAYLEIGH_COEFFICIENTS","RAYLEIGH_RATIO","ZETA_FROM_DECAY","ZETA_FROM_HALF_POWER","RAYLEIGH_DAMPING_MATRIX","MODAL_DAMPING_MATRIX","MODAL_DAMPING_RATIOS","HARMONIC_RESPONSE","RESONANCE_PEAK","MODES_WORK_LEN","MODES","NEWMARK","NEWMARK_BILINEAR","NEWMARK_MDOF_WORK_LEN","NEWMARK_MDOF","PIECEWISE_EXACT","PIECEWISE_PEAK","ENERGY_HISTORY","INPUT_ENERGY_SPECTRUM","PARTICIPATION","SRSS","CQC_CORRELATION","CQC","MODAL_TIME_HISTORY","MODAL_FORCE_FRF","MODAL_GROUND_FRF","STEP_RESPONSE","RECTANGULAR_PULSE_RESPONSE","RAMP_STEP_RESPONSE","HALF_SINE_PULSE_RESPONSE","TRIANGULAR_PULSE_RESPONSE","RESPONSE_SPECTRUM","RESPONSE_SPECTRUM_TOTAL","DUCTILITY_DEMAND","YIELD_STRENGTH_FOR_DUCTILITY","CONSTANT_DUCTILITY_SPECTRUM","FREE_U","RAYLEIGH_COEFFICIENTS_U","RAYLEIGH_RATIO_U","ZETA_FROM_DECAY_U","ZETA_FROM_HALF_POWER_U","HARMONIC_RESPONSE_U","RESONANCE_PEAK_U","CQC_CORRELATION_U","STEP_RESPONSE_U","RECTANGULAR_PULSE_RESPONSE_U","RAMP_STEP_RESPONSE_U","HALF_SINE_PULSE_RESPONSE_U","TRIANGULAR_PULSE_RESPONSE_U"};
+        static const char *const types[] = {"QBBBBB$","QBBBBBQ$","QBBBB$","QBBB$","QBBB$","QBB$","QBBBQQ$","QBQQQQ$","QBQQQ$","QBB$","QB$","QB$","QBQQ$","QBBBBBBBQ$","QBBBBBQ$","QB$","QBBQQQQQQ$","QBBBBBQ$","QBBBQ$","QBBBQ$","QBBBQQ$","QBQQQ$","QQ$","QBB$","QBBQQ$","QBBBBQQQQ$","QBBBQQQ$","QBBBQQQ$","QBBB$","QBBBB$","QBBBB$","QBBBB$","QBBBB$","QBBBQQ$","QBBBQQ$","QBBBBBQ$","QBBBBBQ$","QBBBBBQQ$","QBBBBBBBBBB$","QBBBBBBBB$","QBBBBBB$","QBBBBB$","QBBBB$","QBBBB$","QBB$","QBBBB$","QBBBBBB$","QBBBBBBBB$","QBBBBBBBB$","QBBBBBBBB$","QBBBBBBBB$"};
         char name[80];
-        for (size_t i = 0; i < 38; ++i) {
+        for (size_t i = 0; i < 51; ++i) {
             int written = snprintf(name, sizeof name, "DYNAMICS.%s", names[i]);
             if (written > 0 && (size_t)written < sizeof name && text_is(args[3], name)) {
                 ++registrations[i]; check(text_is(args[2], types[i])); check(text_is(args[6], "ricemath dynamics"));
@@ -113,7 +113,7 @@ int main(int argc, char **argv) {
     RatioUdf ratio = ratio_entry.call;
     if (open == NULL || close == NULL || free_udf == NULL || central_udf == NULL || coefficients == NULL || ratio == NULL) { return 1; }
     check(open() == 1);
-    for (size_t i = 0; i < 38; ++i) { check(registrations[i] == 1); }
+    for (size_t i = 0; i < 51; ++i) { check(registrations[i] == 1); }
     rm_dynamics_sdof sys = {2, 0.05}; double expected[12] = {0};
     check(rm_dynamics_free_response(&sys, 1, 0.2, 0.3, expected, NULL) == 0);
     equal(free_udf(2, 0.05, 1, 0.2, 0.3), expected, 3, 1, 3); invalid(free_udf(0, 0, 1, 0, 1));
@@ -134,7 +134,7 @@ int main(int argc, char **argv) {
     check(bad_range->xltype == xltypeErr && bad_range->val.err == xlerrValue); coerce_fails = 0;
     range.val.array.rows = INT32_MAX; range.val.array.columns = INT32_MAX; invalid(central_udf(2, 0, 0.1, 1, 0, &range));
     range.val.array.rows = 0; invalid(central_udf(2, 0, 0.1, 1, 0.2, &range));
-    check(frees == 7); integer_checks(module); range_checks(module); check(argc >= 3 && replay(module, argv[2]) == 0); check(docs_check(module) == 0); check(close() == 1); check(unregisters == 38); check(FreeLibrary(module) != 0);
-    (void)printf("XLL harness: 38 registrations, native C bit comparisons; %d failures\n", failures);
+    check(frees == 7); integer_checks(module); range_checks(module); check(argc >= 3 && replay(module, argv[2]) == 0); check(docs_check(module) == 0); check(uncertain_check(module) == 0); check(close() == 1); check(unregisters == 51); check(FreeLibrary(module) != 0);
+    (void)printf("XLL harness: 51 registrations, native C bit comparisons; %d failures\n", failures);
     return failures != 0;
 }
