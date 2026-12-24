@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "ricemath_dynamics.h"
 #include "xll_abi.h"
 #include <minwindef.h>
 #include <libloaderapi.h>
@@ -97,8 +98,8 @@ static int extra_checks(HMODULE module) {
     bad |= !is_error(run(module, "xll_zeta_from_half_power_u", infinite, 4), xlerrNum);
     const double refused[] = {11, 9, 0.1, 0.1};
     bad |= !is_error(run(module, "xll_zeta_from_half_power_u", refused, 4), xlerrNum);
-    const double near[] = {1, 0.01, 0, 0.006};
-    r = run(module, "xll_cqc_correlation_u", near, 4);
+    const double close_pair[] = {1, 0.01, 0, 0.006};
+    r = run(module, "xll_cqc_correlation_u", close_pair, 4);
     bad |= r == NULL || r->xltype != xltypeMulti || r->val.array.lparray[2].val.str[0] == 0;
     if (bad != 0) { (void)printf("uncertain: an extra check failed\n"); }
     return bad;
