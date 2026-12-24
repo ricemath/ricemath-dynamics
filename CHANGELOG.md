@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- COBOL has calls for numbers with an uncertainty: the copybooks `RMUNCERT` and `RMUNCALL` (entries that end in `-U`, over the C `_propagate` functions), the example `cobol/examples/uncertain.cob`, the replay `cobol/tests/replay_u.cob` of `tests/data/uncertain_reference.tsv` and the page `cobol/README.md`. Plain calls do not change.
 - JavaScript, Perl and MATLAB functions accept numbers with an uncertainty under the same name: a record `{ value, stdDev }` (JavaScript), `{ value => ..., std_dev => ... }` (Perl) or a struct with the fields `value` and `std_dev` (MATLAB). The result has `value`, the standard deviation and the gradient, with `near_limit` warnings and `unavailable` outputs. Plain calls do not change. See `docs/wasm.md`, `docs/perl.md` and `docs/matlab.md`.
 - The C library has an optional header `ricemath_dynamics_uncertain.h` with `_u` functions (measured inputs `rm_measured`, outputs `rm_measured_out` with a `note`) and `_propagate` functions (arrays, correlation matrix, gradient) for the response, damping, harmonic and pulse functions. The plain header and plain calls do not change. The five `Sdof` functions follow in a later row.
 - Batch functions `rayleigh_ratio_batch` and `cqc_correlation_batch` are in the Rust library only (module `batch`). Each lane has the bits of the scalar function. The optional `simd` feature uses NEON on ARM64 and AVX2 on supported x86-64 processors. `batch_kernel()` names the active kernel. The default kernel is scalar.
