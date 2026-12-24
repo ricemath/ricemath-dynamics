@@ -12,6 +12,8 @@ public static class NativeLoader
     private static readonly object Gate = new();
     private static bool installed;
 
+    internal static IntPtr Handle { get; private set; }
+
     /// <summary>Gets the file name that the C library has on this system.</summary>
     public static string ExpectedFileName =>
         OperatingSystem.IsWindows() ? "ricemath_dynamics_capi.dll"
@@ -56,6 +58,7 @@ public static class NativeLoader
         string? file = Environment.GetEnvironmentVariable(EnvironmentVariable);
         if (!string.IsNullOrEmpty(file) && NativeLibrary.TryLoad(file, out IntPtr handle))
         {
+            Handle = handle;
             return handle;
         }
 
@@ -70,12 +73,14 @@ public static class NativeLoader
         {
             if (File.Exists(place) && NativeLibrary.TryLoad(place, out handle))
             {
+                Handle = handle;
                 return handle;
             }
         }
 
         if (NativeLibrary.TryLoad(name, assembly, path, out handle))
         {
+            Handle = handle;
             return handle;
         }
 

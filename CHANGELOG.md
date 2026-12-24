@@ -11,6 +11,7 @@
 - A C library is in this repository, in no package registry. You build it from a checkout. It has static and shared libraries, a header file, and the functions of `docs/c-api.md` in f64 and f32.
 - A Go package and a Perl module are in this repository, in no package registry. You build them from a checkout. See `docs/go.md` and `docs/perl.md`.
 
+- C#: methods accept numbers with an uncertainty under the same name (`Measured`, `Uncertain`, `MeasuredSdof`, and `...Propagate` with spans and a correlation matrix). New error kinds `BadStdDev`, `BadCorrelation`, `Unavailable`. Plain calls do not change. See `csharp/README.md`.
 - Go: functions with the suffix `U` and `Propagate` take and return numbers with an uncertainty (`Measured`, `Uncertain`). They are a native port of `src/uncertain.rs`. The plain Go functions do not change. See `docs/go.md`.
 
 - Java: methods with the same names take `Measured` inputs and give `Uncertain` results, and `...Propagate` methods take arrays and a correlation matrix. They call the `_propagate` C functions. The plain Java methods do not change. See `java/README.md`.
