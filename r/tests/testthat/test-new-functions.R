@@ -34,7 +34,7 @@ read_rows <- function(name, cols = 11L) {
 }
 records <- function() {
   lines <- readLines(file.path(nf_fixture_dir(), "records.tsv"))
-  lines <- lines[!startsWith(lines, "#")]
+  lines <- lines[!startsWith(lines, "#")][-1L]
   f <- strsplit(lines, "\t", fixed = TRUE)
   stats::setNames(lapply(f, function(x) nums(x[2L])), vapply(f, `[`, "", 1L))
 }

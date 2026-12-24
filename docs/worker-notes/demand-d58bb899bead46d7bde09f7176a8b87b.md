@@ -2,3 +2,4 @@ Plan: add the 16 missing C functions to r/ (.Call wrappers, R functions, NAMESPA
 - 2026-12-24T19:30:05Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-d58bb899bead46d7bde09f7176a8b87b.md.
 turn ~12: wrote C wrappers, R functions, NAMESPACE; next: build (cargo release capi) and write tests
 - 2026-12-24T19:31:38Z launcher: no commit for 60 s; 184 s elapsed. Files changed so far: docs/worker-notes/demand-d58bb899bead46d7bde09f7176a8b87b.md, r/NAMESPACE, r/R/dynamics.R, r/R/uncertain.R, r/src/dynamics.c.
+tests pass except records header; docs next
