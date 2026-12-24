@@ -107,8 +107,9 @@ class UncertainResult:
 
 
 def _prototype(name: str, precision: int, extra: int) -> Callable[..., int]:
-    scalar = (ct.c_double, ct.c_float)[precision]
-    function = getattr(LIB, f"rm_dynamics_{name}{'_f32' if precision else ''}_propagate")
+    scalar = ct.c_float if precision else ct.c_double
+    suffix = "_f32" if precision else ""
+    function = getattr(LIB, f"rm_dynamics_{name}{suffix}_propagate")
     pointer = ct.POINTER(scalar)
     function.__setattr__("restype", ct.c_int32)
     function.__setattr__(
