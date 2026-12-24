@@ -498,7 +498,7 @@ java_major=$(java -version 2>&1 | sed -n 's/^[a-z]* version "\([0-9]*\).*/\1/p' 
 mkdir -p target/java/main target/java/test target/java/doc
 javac --release 22 -Xlint:all -Werror -d target/java/main $(find java/src/main/java -name '*.java' | sort)
 javac --release 22 -Xlint:all -Werror -cp target/java/main -d target/java/test $(find java/src/test/java -name '*.java' | sort)
-for jtest in CoverageTest ReplayTest ErrorTest ThreadTest PlatformTest; do
+for jtest in CoverageTest ReplayTest ErrorTest ThreadTest PlatformTest UncertainTest; do
   java --enable-native-access=ALL-UNNAMED -Dricemath.dynamics.lib="$PWD/target/release/libricemath_dynamics_capi.so" -cp target/java/main:target/java/test "com.ricemath.dynamics.$jtest"
 done
 java --enable-native-access=ALL-UNNAMED -Dricemath.dynamics.lib="$PWD/target/release/libricemath_dynamics_capi.so" -cp target/java/main:target/java/test com.ricemath.dynamics.ReadmeExample > target/java/example.actual

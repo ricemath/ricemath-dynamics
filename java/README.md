@@ -739,6 +739,25 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 - `static String version()`
 
+## Numbers with an uncertainty
+
+Plain calls do not change: same method names, same arguments, same results, same errors. This section is only for a program that has measured inputs.
+
+Each in-scope method has an overload with the same name. Each input becomes one `Measured(value, stdDev)`, in the order of the plain method. `Measured.exact(x)` is an input with no uncertainty. The system of a method such as `stepResponse` becomes a `MeasuredSdof(omega, zeta)`.
+
+```java
+double[] plain = Dynamics.harmonicResponse(0.05, 0.5);
+Uncertain[] measured = Dynamics.harmonicResponse(new Measured(0.05, 0.005), new Measured(0.5, 0.01));
+System.out.println(plain[0] + " " + measured[0].value() + " +/- " + measured[0].stdDev());
+```
+
+The value of an uncertain result has the same bits as the plain result. A result of type `Uncertain` has `value()`, `stdDev()`, `gradient()` (the partial derivatives, one for each input), `warnings()` and `isAvailable()`. The standard deviation uses the full gradient: the variance is the sum over i and j of g[i] g[j] u[i] u[j] r[i][j]. The overload takes independent inputs. The method with the ending `Propagate` (for example `harmonicResponsePropagate(double[] value, double[] stdDev, double[][] corr)`) takes arrays and a correlation matrix; `corr` is `null` for independent inputs.
+
+- A `stdDev` that is negative, infinite or NaN throws `DynamicsException` of kind `BAD_STD_DEV`. A matrix that is not valid gives `BAD_CORRELATION`.
+- When an input, plus or minus 2 standard deviations, leaves its range, or the result is near a corner of the function, you get the full result and `warnings()` holds `near_limit: <input>`. `toString()` shows it, and the library writes one `System.Logger` message of level WARNING.
+- When a seam makes an output unavailable, `isAvailable()` is false and `value()` throws `DynamicsException` of kind `UNAVAILABLE`. A method with one output throws it at once.
+- The overloads use `double` only. The `float` methods keep their plain form.
+
 ## Release notes
 Newest first. Only changes that a Java user can see are here.
 - 0.1.2: first Java release. It has the functions of the C library, for `double` and `float`, with the loader, the error class and the records.

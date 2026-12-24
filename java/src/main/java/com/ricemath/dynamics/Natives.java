@@ -54,6 +54,11 @@ final class Natives {
         return o + "-" + a;
     }
 
+    /** Text of a C string that the library owns (a static text). */
+    static String text(MemorySegment p) {
+        return p.reinterpret(512).getString(0);
+    }
+
     static DynamicsException unsupported(String platform) {
         return new DynamicsException(ErrorKind.LIBRARY_UNAVAILABLE, "", "this jar holds no library for the platform "
                 + platform + ". Set the system property " + PROPERTY + " to the path of a library built for it");
@@ -246,7 +251,12 @@ final class Natives {
             return;
         }
         int k = code & 0xFF;
-        ErrorKind kind = k >= 1 && k <= 7 ? ErrorKind.values()[k - 1] : ErrorKind.UNKNOWN_ERROR;
+        ErrorKind kind = k >= 1 && k <= 7 ? ErrorKind.values()[k - 1] : switch (k) {
+            case 8 -> ErrorKind.BAD_STD_DEV;
+            case 9 -> ErrorKind.BAD_CORRELATION;
+            case 10 -> ErrorKind.UNAVAILABLE;
+            default -> ErrorKind.UNKNOWN_ERROR;
+        };
         int position = (code >>> 8) - 1;
         throw new DynamicsException(kind, position, d.get(ValueLayout.JAVA_INT, 0), d.get(ValueLayout.JAVA_INT, 4),
                 d.get(ValueLayout.JAVA_LONG, 8), d.get(ValueLayout.JAVA_LONG, 16), d.get(ValueLayout.JAVA_LONG, 24),

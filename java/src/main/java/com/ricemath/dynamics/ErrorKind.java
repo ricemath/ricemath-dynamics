@@ -19,5 +19,11 @@ public enum ErrorKind {
     /** A Java argument has the wrong length or size, so the library was not called. */
     INVALID_ARGUMENT,
     /** The native library could not be loaded. */
-    LIBRARY_UNAVAILABLE
+    LIBRARY_UNAVAILABLE,
+    /** A standard deviation is negative, infinite or NaN. */
+    BAD_STD_DEV,
+    /** A correlation matrix is not valid. */
+    BAD_CORRELATION,
+    /** An output has no correct standard deviation, or no output is left. */
+    UNAVAILABLE
 }
