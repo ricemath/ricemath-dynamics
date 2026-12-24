@@ -2,7 +2,7 @@
 
 ## Status
 
-The XLL is for 64-bit Excel for Windows only. It is not signed and it is not published. It has 38 user defined functions (UDFs) over the C library (see [the C API](c-api.md)); the XLL has no numerical formulas of its own.
+The XLL is for 64-bit Excel for Windows only. It is not signed and it is not published. It has 51 user defined functions (UDFs) over the C library (see [the C API](c-api.md)); the XLL has no numerical formulas of its own.
 
 ## Which route
 
@@ -58,6 +58,30 @@ Each function returns a number, or a column or row block of numbers. A range arg
 Outputs spill as a row, except CENTRAL, which spills as a column. Histories flatten each sample in time order: [u,v,a], or [u,v,a,fs] for NEWMARK_BILINEAR. NEWMARK_MDOF returns all n displacements, then all n velocities, then all n accelerations within each sample. MODES returns omega2 followed by phi in mode order; complex results use [real,imaginary] per DOF. The C API document describes the other output layouts.
 
 Enum numbers used by the XLL: the result types are `xltypeNum` 1, `xltypeStr` 2, `xltypeBool` 4, `xltypeErr` 16, `xltypeMulti` 64 and `xltypeInt` 2048. The error codes are `xlerrValue` 15 and `xlerrNum` 36. An integer argument must be a whole number; a value above 2^53 gives `#NUM!`.
+
+## Numbers with an uncertainty
+
+The functions below end in `_U`. They take the inputs of the plain function in the same order, then one standard deviation for each measured input in the same order. The existing formulas do not change: the same name, the same arguments and the same result. A cell holds one number, so the same name cannot give a value with its standard deviation. An empty standard deviation cell counts as 0.
+
+| Excel name | Arguments | Result | C function |
+|---|---|---|---|
+| `DYNAMICS.FREE_U` | `omega,zeta,u0,v0,t,sd_omega,sd_zeta,sd_u0,sd_v0,sd_t` | The inputs, then one std_dev each; returns rows of value, std_dev, note (rows u, v, a). | `rm_dynamics_free_response_u` |
+| `DYNAMICS.RAYLEIGH_COEFFICIENTS_U` | `omegaI,omegaJ,zetaI,zetaJ,sd_omegaI,sd_omegaJ,sd_zetaI,sd_zetaJ` | The inputs, then one std_dev each; returns rows of value, std_dev, note (rows a0, a1). | `rm_dynamics_rayleigh_coefficients_u` |
+| `DYNAMICS.RAYLEIGH_RATIO_U` | `a0,a1,omega,sd_a0,sd_a1,sd_omega` | The inputs, then one std_dev each; returns rows of value, std_dev, note (one row). | `rm_dynamics_rayleigh_ratio_u` |
+| `DYNAMICS.ZETA_FROM_DECAY_U` | `uFirst,uLast,cycles,sd_uFirst,sd_uLast` | The inputs, then one std_dev each; returns rows of value, std_dev, note (one row). | `rm_dynamics_zeta_from_decay_u` |
+| `DYNAMICS.ZETA_FROM_HALF_POWER_U` | `f1,f2,sd_f1,sd_f2` | The inputs, then one std_dev each; returns rows of value, std_dev, note (one row). | `rm_dynamics_zeta_from_half_power_u` |
+| `DYNAMICS.HARMONIC_RESPONSE_U` | `zeta,r,sd_zeta,sd_r` | The inputs, then one std_dev each; returns rows of value, std_dev, note (rows rd, phase, rv, ra, tr). | `rm_dynamics_harmonic_response_u` |
+| `DYNAMICS.RESONANCE_PEAK_U` | `zeta,sd_zeta` | The inputs, then one std_dev each; returns rows of value, std_dev, note (rows r, rd). | `rm_dynamics_resonance_peak_u` |
+| `DYNAMICS.CQC_CORRELATION_U` | `beta,zeta,sd_beta,sd_zeta` | The inputs, then one std_dev each; returns rows of value, std_dev, note (one row). | `rm_dynamics_cqc_correlation_u` |
+| `DYNAMICS.STEP_RESPONSE_U` | `omega,zeta,t,sd_omega,sd_zeta,sd_t` | The inputs, then one std_dev each; returns rows of value, std_dev, note (rows u, v). | `rm_dynamics_step_response_u` |
+| `DYNAMICS.RECTANGULAR_PULSE_RESPONSE_U` | `omega,zeta,td,t,sd_omega,sd_zeta,sd_td,sd_t` | The inputs, then one std_dev each; returns rows of value, std_dev, note (rows u, v). | `rm_dynamics_rectangular_pulse_response_u` |
+| `DYNAMICS.RAMP_STEP_RESPONSE_U` | `omega,zeta,tr,t,sd_omega,sd_zeta,sd_tr,sd_t` | The inputs, then one std_dev each; returns rows of value, std_dev, note (rows u, v). | `rm_dynamics_ramp_step_response_u` |
+| `DYNAMICS.HALF_SINE_PULSE_RESPONSE_U` | `omega,zeta,td,t,sd_omega,sd_zeta,sd_td,sd_t` | The inputs, then one std_dev each; returns rows of value, std_dev, note (rows u, v). | `rm_dynamics_half_sine_pulse_response_u` |
+| `DYNAMICS.TRIANGULAR_PULSE_RESPONSE_U` | `omega,zeta,td,t,sd_omega,sd_zeta,sd_td,sd_t` | The inputs, then one std_dev each; returns rows of value, std_dev, note (rows u, v). | `rm_dynamics_triangular_pulse_response_u` |
+
+The result has one row for each output with three cells: value, std_dev and note. The note is an empty text, or the `near_limit` warning that names the input. An output that is not available has `#N/A` in the first two cells and its reason in the note. A refused call shows `#NUM!` (a bad input, or a std_dev that is negative, infinite or not a number); the XLL cannot show a text in an error cell, so use the Office.js add-in when you need the text. `cycles` of `ZETA_FROM_DECAY_U` is exact and has no standard deviation. The error code `xlerrNA` is 42.
+
+A plain formula and a formula with uncertainty: `DYNAMICS.ZETA_FROM_HALF_POWER(9, 11)` and `DYNAMICS.ZETA_FROM_HALF_POWER_U(9, 11, 0.1, 0.1)`. The existing formulas do not change.
 
 ## Errors
 
