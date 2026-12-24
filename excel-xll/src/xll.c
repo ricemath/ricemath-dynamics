@@ -1,4 +1,5 @@
 /* Native Excel entry points over the C library; no numerical formulas here. */
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stddef.h>
@@ -7,6 +8,7 @@
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include "ricemath_dynamics.h"
+#include "ricemath_dynamics_uncertain.h"
 static ExcelCallback callback;
 static _Thread_local XLOPER12 result;
 static _Thread_local XLOPER12 *cells;
@@ -210,6 +212,80 @@ XLOPER12 *WINAPI xll_##name params { struct Frame frame = {0}; __VA_ARGS__ }
 #define SH_constant_ductility_spectrum(name) UDF(name, (double dt, double z, double mu, double h, double dim, XLOPER12 *qperiods, XLOPER12 *qp), \
     size_t n = integer(dim,16777216,&frame); size_t np = 0; double *periods = range_copy(&frame,qperiods,n,&np); double *p = range_copy(&frame,qp,SIZE_MAX,&np); size_t count = 3*n; double *out = allocate(&frame,count); double *work = allocate(&frame,4*np); int32_t code = frame.code == 0 ? rm_dynamics_constant_ductility_spectrum(p,np,dt,z,mu,h,periods,n,work,out,NULL) : frame.code; return complete(&frame,code,out,count);)
 #define TYPE_SH_constant_ductility_spectrum "QBBBBBQQ$"
+static int string(XLOPER12 *out, XCHAR *storage, const char *text);
+/* Name number `at` of a comma list, or an empty text. */
+static void list_name(char *buffer, size_t size, const char *list, int32_t at) {
+    buffer[0] = 0;
+    for (; at > 0 && *list != 0; --at) {
+        const char *comma = strchr(list, ',');
+        list = comma == NULL ? list + strlen(list) : comma + 1;
+    }
+    size_t n = strcspn(list, ",");
+    if (n >= size) { n = size - 1; }
+    memcpy(buffer, list, n); buffer[n] = 0;
+}
+/* A refused uncertain call: bad input, bad std_dev and bad correlation are #NUM!. */
+static XLOPER12 *error_u(int32_t code) {
+    int kind = rm_dynamics_error_kind(code);
+    if (kind == RM_DYNAMICS_BAD_STD_DEV || kind == RM_DYNAMICS_BAD_CORRELATION) { return error(RM_DYNAMICS_INVALID_INPUT); }
+    return error(code);
+}
+/* Rows of value, std_dev, note; an unavailable output has #N/A in two cells and its reason in the note. */
+static XLOPER12 *measured_rows(int32_t code, const rm_measured_out *rows, size_t count, const char *names) {
+    static _Thread_local XCHAR notes[5][256];
+    if (code != 0) { return error_u(code); }
+    size_t n = count * 3;
+    if (count > 5) { return error(RM_DYNAMICS_INVALID_INPUT); }
+    if (n > capacity) {
+        XLOPER12 *next = realloc(cells, n * sizeof *cells);
+        if (next == NULL) { return error(RM_DYNAMICS_UNKNOWN_ERROR); }
+        cells = next; capacity = n;
+    }
+    for (size_t i = 0; i < count; ++i) {
+        XLOPER12 *row = cells + 3 * i;
+        int32_t note = rows[i].note;
+        char text[256] = "";
+        if ((note & 255) == 1) {
+            char input[64]; list_name(input, sizeof input, names, (note >> 8) - 1);
+            (void)snprintf(text, sizeof text, "near_limit: %s is within 2 standard deviations of its limit", input[0] == 0 ? "an input" : input);
+        } else if ((note & 255) == 2) {
+            (void)snprintf(text, sizeof text, "%s", rm_dynamics_note_text(note));
+        }
+        for (size_t j = 0; j < 2; ++j) {
+            if ((note & 255) == 2) { row[j].xltype = xltypeErr; row[j].val.err = xlerrNA; }
+            else { row[j].xltype = xltypeNum; row[j].val.num = j == 0 ? rows[i].value : rows[i].std_dev; }
+        }
+        if (string(&row[2], notes[i], text) == 0) { row[2].xltype = xltypeStr; notes[i][0] = 0; row[2].val.str = notes[i]; }
+    }
+    result.xltype = xltypeMulti; result.val.array.lparray = cells;
+    result.val.array.rows = (int32_t)count; result.val.array.columns = 3; return &result;
+}
+#define SU_free_response(name) UDF(name, (double p0, double p1, double p2, double p3, double p4, double q0, double q1, double q2, double q3, double q4), rm_dynamics_sdof_u sys = {{p0,q0},{p1,q1}}; union { rm_dynamics_free_response_u_out s; rm_measured_out o[3]; } u = {0}; int32_t code = frame.code == 0 ? rm_dynamics_free_response_u(&sys,(rm_measured){p2,q2},(rm_measured){p3,q3},(rm_measured){p4,q4},&u.s,NULL) : frame.code; return measured_rows(code, u.o, 3, "omega,zeta,u0,v0,t");)
+#define TYPE_SU_free_response "QBBBBBBBBBB$"
+#define SU_rayleigh_coefficients(name) UDF(name, (double p0, double p1, double p2, double p3, double q0, double q1, double q2, double q3), union { rm_dynamics_rayleigh_coefficients_u_out s; rm_measured_out o[2]; } u = {0}; int32_t code = frame.code == 0 ? rm_dynamics_rayleigh_coefficients_u((rm_measured){p0,q0},(rm_measured){p1,q1},(rm_measured){p2,q2},(rm_measured){p3,q3},&u.s,NULL) : frame.code; return measured_rows(code, u.o, 2, "omegaI,omegaJ,zetaI,zetaJ");)
+#define TYPE_SU_rayleigh_coefficients "QBBBBBBBB$"
+#define SU_rayleigh_ratio(name) UDF(name, (double p0, double p1, double p2, double q0, double q1, double q2), union { rm_measured_out s; rm_measured_out o[1]; } u = {0}; int32_t code = frame.code == 0 ? rm_dynamics_rayleigh_ratio_u((rm_measured){p0,q0},(rm_measured){p1,q1},(rm_measured){p2,q2},&u.s,NULL) : frame.code; return measured_rows(code, u.o, 1, "a0,a1,omega");)
+#define TYPE_SU_rayleigh_ratio "QBBBBBB$"
+#define SU_zeta_from_decay(name) UDF(name, (double p0, double p1, double p2, double q0, double q1), size_t nc = integer(p2,UINT32_MAX,&frame); union { rm_measured_out s; rm_measured_out o[1]; } u = {0}; int32_t code = frame.code == 0 ? rm_dynamics_zeta_from_decay_u((rm_measured){p0,q0},(rm_measured){p1,q1},(uint32_t)nc,&u.s,NULL) : frame.code; return measured_rows(code, u.o, 1, "u_first,u_last");)
+#define TYPE_SU_zeta_from_decay "QBBBBB$"
+#define SU_zeta_from_half_power(name) UDF(name, (double p0, double p1, double q0, double q1), union { rm_measured_out s; rm_measured_out o[1]; } u = {0}; int32_t code = frame.code == 0 ? rm_dynamics_zeta_from_half_power_u((rm_measured){p0,q0},(rm_measured){p1,q1},&u.s,NULL) : frame.code; return measured_rows(code, u.o, 1, "f1,f2");)
+#define TYPE_SU_zeta_from_half_power "QBBBB$"
+#define SU_harmonic_response(name) UDF(name, (double p0, double p1, double q0, double q1), union { rm_dynamics_harmonic_response_u_out s; rm_measured_out o[5]; } u = {0}; int32_t code = frame.code == 0 ? rm_dynamics_harmonic_response_u((rm_measured){p0,q0},(rm_measured){p1,q1},&u.s,NULL) : frame.code; return measured_rows(code, u.o, 5, "zeta,r");)
+#define TYPE_SU_harmonic_response "QBBBB$"
+#define SU_resonance_peak(name) UDF(name, (double p0, double q0), union { rm_dynamics_resonance_peak_u_out s; rm_measured_out o[2]; } u = {0}; int32_t code = frame.code == 0 ? rm_dynamics_resonance_peak_u((rm_measured){p0,q0},&u.s,NULL) : frame.code; return measured_rows(code, u.o, 2, "zeta");)
+#define TYPE_SU_resonance_peak "QBB$"
+#define SU_cqc_correlation(name) UDF(name, (double p0, double p1, double q0, double q1), union { rm_measured_out s; rm_measured_out o[1]; } u = {0}; int32_t code = frame.code == 0 ? rm_dynamics_cqc_correlation_u((rm_measured){p0,q0},(rm_measured){p1,q1},&u.s,NULL) : frame.code; return measured_rows(code, u.o, 1, "beta,zeta");)
+#define TYPE_SU_cqc_correlation "QBBBB$"
+#define SU_step_response(name) UDF(name, (double p0, double p1, double p2, double q0, double q1, double q2), rm_dynamics_sdof_u sys = {{p0,q0},{p1,q1}}; union { rm_dynamics_step_response_u_out s; rm_measured_out o[2]; } u = {0}; int32_t code = frame.code == 0 ? rm_dynamics_step_response_u(&sys,(rm_measured){p2,q2},&u.s,NULL) : frame.code; return measured_rows(code, u.o, 2, "omega,zeta,t");)
+#define TYPE_SU_step_response "QBBBBBB$"
+#define SU_rectangular_pulse_response(name) UDF(name, (double p0, double p1, double p2, double p3, double q0, double q1, double q2, double q3), rm_dynamics_sdof_u sys = {{p0,q0},{p1,q1}}; union { rm_dynamics_rectangular_pulse_response_u_out s; rm_measured_out o[2]; } u = {0}; int32_t code = frame.code == 0 ? rm_dynamics_rectangular_pulse_response_u(&sys,(rm_measured){p2,q2},(rm_measured){p3,q3},&u.s,NULL) : frame.code; return measured_rows(code, u.o, 2, "omega,zeta,td,t");)
+#define TYPE_SU_rectangular_pulse_response "QBBBBBBBB$"
+#define SU_ramp_step_response(name) UDF(name, (double p0, double p1, double p2, double p3, double q0, double q1, double q2, double q3), rm_dynamics_sdof_u sys = {{p0,q0},{p1,q1}}; union { rm_dynamics_ramp_step_response_u_out s; rm_measured_out o[2]; } u = {0}; int32_t code = frame.code == 0 ? rm_dynamics_ramp_step_response_u(&sys,(rm_measured){p2,q2},(rm_measured){p3,q3},&u.s,NULL) : frame.code; return measured_rows(code, u.o, 2, "omega,zeta,tr,t");)
+#define TYPE_SU_ramp_step_response "QBBBBBBBB$"
+#define SU_half_sine_pulse_response(name) UDF(name, (double p0, double p1, double p2, double p3, double q0, double q1, double q2, double q3), rm_dynamics_sdof_u sys = {{p0,q0},{p1,q1}}; union { rm_dynamics_half_sine_pulse_response_u_out s; rm_measured_out o[2]; } u = {0}; int32_t code = frame.code == 0 ? rm_dynamics_half_sine_pulse_response_u(&sys,(rm_measured){p2,q2},(rm_measured){p3,q3},&u.s,NULL) : frame.code; return measured_rows(code, u.o, 2, "omega,zeta,td,t");)
+#define TYPE_SU_half_sine_pulse_response "QBBBBBBBB$"
+#define SU_triangular_pulse_response(name) UDF(name, (double p0, double p1, double p2, double p3, double q0, double q1, double q2, double q3), rm_dynamics_sdof_u sys = {{p0,q0},{p1,q1}}; union { rm_dynamics_triangular_pulse_response_u_out s; rm_measured_out o[2]; } u = {0}; int32_t code = frame.code == 0 ? rm_dynamics_triangular_pulse_response_u(&sys,(rm_measured){p2,q2},(rm_measured){p3,q3},&u.s,NULL) : frame.code; return measured_rows(code, u.o, 2, "omega,zeta,td,t");)
+#define TYPE_SU_triangular_pulse_response "QBBBBBBBB$"
 #define X(name, id, shape, args, help) shape(name)
 #include "udf_list.h"
 #undef X
