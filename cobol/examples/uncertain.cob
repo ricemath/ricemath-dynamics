@@ -56,8 +56,11 @@
       *> 4. A negative std_dev is an error that names std_dev.
            MOVE -0.1 TO RM-U-STD(1)
            PERFORM RM-CALL-U
-           DISPLAY "bad std_dev status " RM-U-STATUS
-           IF RM-U-STATUS NOT = RM-DYNAMICS-BAD-STD-DEV
+           CALL "rm_dynamics_error_kind" USING BY VALUE RM-U-STATUS
+               RETURNING RM-U-NOTE-KIND
+           DISPLAY "bad std_dev status " RM-U-STATUS " kind "
+               RM-U-NOTE-KIND
+           IF RM-U-NOTE-KIND NOT = RM-DYNAMICS-BAD-STD-DEV
                MOVE 1 TO N-FAIL
            END-IF
            IF N-FAIL = 1
