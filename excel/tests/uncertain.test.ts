@@ -57,8 +57,10 @@ await test("the value of a _U result has the bits of the plain result; exact inp
     assert.equal(r[2], "");
   });
   const empty = u.rayleighRatioU(0.5, 0.002, 10, null as never, "" as never, undefined as never);
-  assert.equal(empty[0]?.[0], plain.rayleighRatio(0.5, 0.002, 10));
-  assert.equal(empty[0]?.[1], 0);
+  const first = empty[0];
+  assert.ok(first !== undefined);
+  assert.equal(first[0], plain.rayleighRatio(0.5, 0.002, 10));
+  assert.equal(first[1], 0);
 });
 
 await test("a result has one row for each output and a near_limit note names the input", () => {
