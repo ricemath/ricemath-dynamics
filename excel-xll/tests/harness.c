@@ -134,7 +134,7 @@ int main(int argc, char **argv) {
     check(bad_range->xltype == xltypeErr && bad_range->val.err == xlerrValue); coerce_fails = 0;
     range.val.array.rows = INT32_MAX; range.val.array.columns = INT32_MAX; invalid(central_udf(2, 0, 0.1, 1, 0, &range));
     range.val.array.rows = 0; invalid(central_udf(2, 0, 0.1, 1, 0.2, &range));
-    check(frees == 7); integer_checks(module); range_checks(module); check(argc >= 3 && replay(module, argv[2]) == 0); check(docs_check(module) == 0); check(close() == 1); check(unregisters == 51); check(FreeLibrary(module) != 0);
+    check(frees == 7); integer_checks(module); range_checks(module); check(argc >= 3 && replay(module, argv[2]) == 0); check(docs_check(module) == 0); check(uncertain_check(module) == 0); check(close() == 1); check(unregisters == 51); check(FreeLibrary(module) != 0);
     (void)printf("XLL harness: 51 registrations, native C bit comparisons; %d failures\n", failures);
     return failures != 0;
 }
