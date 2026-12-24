@@ -98,3 +98,68 @@ srss <- function(r) .check(.Call(C_srss, .num(r)))
 cqc_correlation <- function(beta, zeta) .check(.Call(C_cqc_correlation, .num(c(beta, zeta))))
 cqc <- function(r, omega, zeta) .check(.Call(C_cqc, .num(r), .num(omega), .u(zeta, 1L)))
 library_version <- function() .Call(C_version)
+
+# Functions added in 2026-12. A matrix is passed in the order of the library, as modes() does; the
+# results are matrices in the same order. A history has one row per sample.
+half_sine_pulse_response <- function(sys, td, t) {
+  .named(.check(.Call(C_half_sine_pulse_response, c(.sys(sys), .u(td, 1L), .u(t, 1L)))), c("u", "v"))
+}
+triangular_pulse_response <- function(sys, td, t) {
+  .named(.check(.Call(C_triangular_pulse_response, c(.sys(sys), .u(td, 1L), .u(t, 1L)))), c("u", "v"))
+}
+rayleigh_damping_matrix <- function(a0, a1, m, k, n = nrow(m)) {
+  matrix(.check(.Call(C_rayleigh_damping_matrix, .u(a0, 1L), .u(a1, 1L), .num(m), .num(k), .u(n, 1L))), n, n)
+}
+modal_damping_matrix <- function(m, phi, omega2, zeta, n = length(omega2)) {
+  matrix(.check(.Call(C_modal_damping_matrix, .num(m), .num(phi), .num(omega2), .num(zeta), .u(n, 1L))), n, n)
+}
+modal_damping_ratios <- function(c, phi, omega2, n = length(omega2)) {
+  .check(.Call(C_modal_damping_ratios, .num(c), .num(phi), .num(omega2), .u(n, 1L)))
+}
+.pairs <- function(v) {
+  z <- complex(real = v[c(TRUE, FALSE)], imaginary = v[c(FALSE, TRUE)])
+  z
+}
+modal_force_frf <- function(omega2, phi, zeta, force, w, n = length(omega2)) {
+  .pairs(.check(.Call(C_modal_force_frf, .num(omega2), .num(phi), .u(n, 1L), .u(zeta, 1L), .num(force), .u(w, 1L))))
+}
+modal_ground_frf <- function(omega2, phi, gamma, zeta, w, n = length(omega2)) {
+  .pairs(.check(.Call(C_modal_ground_frf, .num(omega2), .num(phi), .u(n, 1L), .num(gamma), .u(zeta, 1L), .u(w, 1L))))
+}
+modal_time_history <- function(omega2, phi, gamma, zeta, ag, dt, dof, n = length(omega2)) {
+  .check(.Call(C_modal_time_history, .num(omega2), .num(phi), .u(n, 1L), .num(gamma), .u(zeta, 1L), .num(ag),
+               .u(dt, 1L), .u(dof, 1L)))
+}
+newmark_mdof <- function(m, c, k, dt, p, u0, v0, n = length(u0)) {
+  v <- .check(.Call(C_newmark_mdof, .num(m), .num(c), .num(k), .u(n, 1L), .u(dt, 1L), .num(p), .num(u0), .num(v0)))
+  a <- array(v, c(n, 3L, length(v) %/% (3L * n)))
+  rows <- function(i) t(a[, i, ])
+  list(u = matrix(rows(1L), ncol = n), v = matrix(rows(2L), ncol = n), a = matrix(rows(3L), ncol = n))
+}
+newmark_bilinear <- function(sys, yield_force, hardening, dt, p) {
+  matrix(.check(.Call(C_newmark_bilinear, .sys(sys), .u(yield_force, 1L), .u(hardening, 1L), .u(dt, 1L), .num(p))),
+         ncol = 4L, byrow = TRUE, dimnames = list(NULL, c("u", "v", "a", "plastic")))
+}
+energy_history <- function(sys, dt, ag) {
+  matrix(.check(.Call(C_energy_history, .sys(sys), .u(dt, 1L), .num(ag))),
+         ncol = 4L, byrow = TRUE, dimnames = list(NULL, c("kinetic", "strain", "damping", "input")))
+}
+input_energy_spectrum <- function(ag, dt, zeta, periods) {
+  matrix(.check(.Call(C_input_energy_spectrum, .num(ag), .u(dt, 1L), .u(zeta, 1L), .num(periods))),
+         ncol = 2L, byrow = TRUE, dimnames = list(NULL, c("max_input", "equivalent_velocity")))
+}
+response_spectrum_total <- function(ag, dt, zeta, periods) {
+  matrix(.check(.Call(C_response_spectrum_total, .num(ag), .u(dt, 1L), .u(zeta, 1L), .num(periods))),
+         ncol = 2L, byrow = TRUE, dimnames = list(NULL, c("sd", "sa_total")))
+}
+ductility_demand <- function(sys, yield_force, hardening, dt, ag) {
+  .check(.Call(C_ductility_demand, .sys(sys), .u(yield_force, 1L), .u(hardening, 1L), .u(dt, 1L), .num(ag)))
+}
+yield_strength_for_ductility <- function(sys, mu, hardening, dt, ag) {
+  .check(.Call(C_yield_strength_for_ductility, .sys(sys), .u(mu, 1L), .u(hardening, 1L), .u(dt, 1L), .num(ag)))
+}
+constant_ductility_spectrum <- function(ag, dt, zeta, mu, hardening, periods) {
+  matrix(.check(.Call(C_constant_ductility_spectrum, .num(ag), .u(dt, 1L), .u(zeta, 1L), .u(mu, 1L),
+                      .u(hardening, 1L), .num(periods))),
+         ncol = 3L, byrow = TRUE, dimnames = list(NULL, c("yield_force", "sd", "ductility")))
+}
