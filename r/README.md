@@ -578,7 +578,7 @@ Output:
 
 **In plain words:** Newmark method for a system with a bilinear (elastic, then yielding) spring.
 
-**Inputs:** `sys`; `yield_force`: force at yield, per unit of mass, greater than 0; `hardening`: slope after yield as a share of the elastic slope, in [0, 1]; `dt`: step, greater than 0; `p`: load for each sample.
+**Inputs:** `sys`; `yield_force`: force at yield, in the unit of the load, greater than 0; `hardening`: slope after yield as a share of the elastic slope, in [0, 1]; `dt`: step, greater than 0; `p`: load for each sample.
 
 **Result:** matrix with one row for each sample and the columns `u`, `v`, `a`, `plastic` (plastic displacement).
 
@@ -603,7 +603,7 @@ Output:
 
 **Inputs:** `sys`; `dt`: step, greater than 0; `ag`: ground acceleration, not empty.
 
-**Result:** matrix with one row for each sample and the columns `kinetic`, `damping`, `strain`, `input`, in the unit of `ag` squared times length squared per time squared per unit of mass.
+**Result:** matrix with one row for each sample and the columns `kinetic`, `damping`, `strain`, `input`.
 
 **It fails when:** `dt` is 0 or less, `ag` is empty or a value is not finite.
 
@@ -667,7 +667,7 @@ Output:
 
 **Inputs:** `sys`; `yield_force`: greater than 0; `hardening`: in [0, 1]; `dt`; `ag`.
 
-**Result:** one number, the ductility (no unit; 1 or more).
+**Result:** one number, the ductility (no unit).
 
 **It fails when:** a value is not finite, `yield_force` is 0 or less, `hardening` is outside [0, 1], `dt` is 0 or less, or `ag` is empty.
 
@@ -686,7 +686,7 @@ Output:
 
 **Inputs:** `sys`; `mu`: wanted ductility, 1 or more; `hardening`: in [0, 1]; `dt`; `ag`.
 
-**Result:** one number, the yield force per unit of mass.
+**Result:** one number, the yield force, in the unit of the load.
 
 **It fails when:** a value is not finite, `mu` is less than 1, `hardening` is outside [0, 1], or the search does not converge (`not_converged`).
 

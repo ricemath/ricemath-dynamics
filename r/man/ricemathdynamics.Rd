@@ -96,7 +96,7 @@ library_version()
 }
 \arguments{
 \item{sys}{a system made by \code{sdof_new}, \code{sdof_from_period} or \code{sdof_from_mass_stiffness}.}
-\item{omega, zeta, period, m, k, c, u0, v0, t, td, tr, r, dt, p, init, gamma, beta, ag, periods, a0, a1, omega_i, omega_j, zeta_i, zeta_j, u_first, u_last, cycles, f1, f2, n, phi, iota, w, force, dof, yield_force, hardening, mu}{numbers or vectors, as described on the user page of this package.}
+\item{omega, omega2, zeta, period, m, k, c, u0, v0, t, td, tr, r, dt, p, init, gamma, beta, ag, periods, a0, a1, omega_i, omega_j, zeta_i, zeta_j, u_first, u_last, cycles, f1, f2, n, phi, iota, w, force, dof, yield_force, hardening, mu}{numbers or vectors, as described on the user page of this package.}
 }
 \value{
 A number, a named vector, a matrix of history rows, or a list, as described on the user page.
