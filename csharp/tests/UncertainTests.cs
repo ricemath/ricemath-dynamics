@@ -11,6 +11,7 @@ internal static class UncertainTests
         Reference();
         Errors();
         WarningsAndCorrelation();
+        Console.Write(UncertainExample.Run());
     }
 
     private static void That(bool ok, string message)
@@ -169,5 +170,20 @@ internal static class UncertainTests
         double[] r = { 1, 0.6, 0, 0.6, 1, 0, 0, 0, 1 };
         double linked = Dynamics.RayleighRatioPropagate(v, s, r)[0].StdDev;
         That(Close(linked, Math.Sqrt(sum + (2 * 0.6 * g[0] * g[1] * s[0] * s[1]))), "linked " + linked);
+    }
+}
+
+internal static class UncertainExample
+{
+    public static string Run()
+    {
+        var o = new System.Text.StringBuilder();
+        double plain = Dynamics.RayleighRatio(0.5, 0.002, 10.0);
+        Uncertain measured = Dynamics.RayleighRatio(new Measured(0.5, 0.01), Measured.Exact(0.002), Measured.Exact(10.0));
+        o.Append(CultureInfo.InvariantCulture, $"plain = {plain:F4}\n");
+        o.Append(CultureInfo.InvariantCulture, $"measured = {measured.Value:F4} +/- {measured.StdDev:F4}\n");
+        Uncertain near = Dynamics.RayleighRatio(Measured.Exact(0.5), Measured.Exact(0.002), new Measured(1.0, 0.6));
+        o.Append(CultureInfo.InvariantCulture, $"warning = {near.Warnings[0]}\n");
+        return o.ToString();
     }
 }
