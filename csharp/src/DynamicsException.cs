@@ -65,6 +65,19 @@ public sealed class DynamicsException : Exception
         };
     }
 
+    internal static DynamicsException FromUncertainCode(int code, in ErrorDetail d)
+    {
+        int rawKind = code & 255;
+        ErrorKind kind = rawKind switch
+        {
+            8 => ErrorKind.BadStdDev,
+            9 => ErrorKind.BadCorrelation,
+            10 => ErrorKind.Unavailable,
+            _ => (ErrorKind)0,
+        };
+        return kind == 0 ? FromCode(code, in d) : new DynamicsException(kind, Text(d.Field), (code >> 8) - 1, Text(d.Reason));
+    }
+
     private static string Text(ReadOnlySpan<byte> bytes)
     {
         int end = bytes.IndexOf((byte)0);

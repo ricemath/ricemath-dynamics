@@ -54,6 +54,15 @@ public enum ErrorKind
 
     /// <summary>The library could not be loaded.</summary>
     LibraryUnavailable = 9,
+
+    /// <summary>A standard deviation is negative, infinite or NaN.</summary>
+    BadStdDev = 10,
+
+    /// <summary>A correlation matrix is not symmetric, or has a value outside [-1, 1], or has a diagonal that is not 1.</summary>
+    BadCorrelation = 11,
+
+    /// <summary>An output of an uncertain call is unavailable: read it only after IsAvailable.</summary>
+    Unavailable = 12,
 }
 
 [InlineArray(32)]
