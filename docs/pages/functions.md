@@ -114,6 +114,8 @@ All the time functions need a system. You make it with one of these functions. E
 
 **Method:** It checks the two numbers and keeps them.
 
+**Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`omega`, `zeta`); in Rust the name ends in `_u`. Warning `near_limit` when `omega` is within 2 `std_dev` of 0, or `zeta` is within 2 `std_dev` of 0. No corner. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 ### Sdof::from_period
 
 **In plain words:** Makes a one-mass system when you know the time of one full shake. Use it when you have a measured or planned period instead of a frequency.
@@ -131,6 +133,8 @@ All the time functions need a system. You make it with one of these functions. E
 **It fails when:** `period` is not finite or not greater than 0. Or `zeta` is not finite or is less than 0. Or 2 pi divided by `period` is too large for the number type (the error names `omega`).
 
 **Method:** It divides 2 pi by the period and then checks the result as `Sdof::new` does.
+
+**Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`period`, `zeta`); in Rust the name ends in `_u`. Warning `near_limit` when `period` or `zeta` is within 2 `std_dev` of its limit (0). No corner. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 ### Sdof::from_mass_stiffness
 
@@ -152,6 +156,8 @@ All the time functions need a system. You make it with one of these functions. E
 
 **Method:** It sets `omega` to the square root of `k` over `m`, and `zeta` to `c` over twice the square root of `k` times `m`.
 
+**Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`m`, `k`, `c`); in Rust the name ends in `_u`. Warning `near_limit` when `m`, `k` or `c` is within 2 `std_dev` of its limit (0). No corner. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 ### Sdof::period
 
 **In plain words:** Tells you the time of one full shake of the system with no damping. Use it when you have an `Sdof` and need its period.
@@ -168,6 +174,8 @@ All the time functions need a system. You make it with one of these functions. E
 
 **Method:** It divides 2 pi by `omega`.
 
+**Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`omega`); in Rust the name ends in `_u`. Warning `near_limit` when `omega` is within 2 `std_dev` of 0. No corner. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 ### Sdof::damped_omega
 
 **In plain words:** Tells you how fast the system really shakes when it has damping. Use it when you want the frequency that you would measure on a free shake. The answer is 0 when the damping is 1 or more, because then nothing swings.
@@ -183,6 +191,8 @@ All the time functions need a system. You make it with one of these functions. E
 **It fails when:** it never fails.
 
 **Method:** It multiplies `omega` by the square root of 1 minus `zeta` squared, or gives 0 if `zeta` is 1 or more.
+
+**Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`omega`, `zeta`); in Rust the name ends in `_u`. Warning `near_limit` when `omega` is within 2 `std_dev` of 0, or `zeta` is within 2 `std_dev` of 0. Corner at `zeta` = 1: you get the result with a `near_limit` warning when `zeta` is within 2 `std_dev` of 1. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 ## Free shaking and simple loads
 
@@ -208,6 +218,8 @@ These functions give the exact answer in closed form. They work for a load that 
 
 **Method:** It uses the closed-form solution for under, critical and over damping, in a form that stays exact near critical damping.
 
+**Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`omega`, `zeta`, `u0`, `v0`, `t`); in Rust the name ends in `_u`. Warning `near_limit` when `t` or `zeta` is within 2 `std_dev` of 0. Corner where the formula changes its series (`zeta` below 1): you get the result with a `near_limit` warning. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 ### step_response
 
 **In plain words:** Tells you how a system moves from rest when a load starts at once and then stays, for example a weight put on a spring. Use it for sudden loads that do not end.
@@ -225,6 +237,8 @@ These functions give the exact answer in closed form. They work for a load that 
 **It fails when:** `t` is not finite or is less than 0, or the answer is too large for the number type.
 
 **Method:** It adds 1 to the free response that starts at minus 1.
+
+**Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`omega`, `zeta`, `t`); in Rust the name ends in `_u`. Warning `near_limit` when `t` or `zeta` is within 2 `std_dev` of 0. No corner. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 ### rectangular_pulse_response
 
@@ -245,6 +259,8 @@ These functions give the exact answer in closed form. They work for a load that 
 
 **Method:** Before `td` it uses the step response. After `td` it uses the free response from the state at `td`.
 
+**Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`omega`, `zeta`, `td`, `t`); in Rust the name ends in `_u`. Warning `near_limit` when `td` or `t` is within 2 `std_dev` of 0. Corner at `t` = `td`: you get the result with a `near_limit` warning. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 ### ramp_step_response
 
 **In plain words:** Tells you how a system moves when a load grows in a straight line for a time and then stays. Use it when a load arrives slowly and not at once.
@@ -263,6 +279,8 @@ These functions give the exact answer in closed form. They work for a load that 
 **It fails when:** `tr` is not finite or not greater than 0. Or `t` is not finite or is less than 0. Or a state is too large for the number type.
 
 **Method:** It adds the straight-line load to a free response during the rise, and then uses a free response from the state at `tr`.
+
+**Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`omega`, `zeta`, `tr`, `t`); in Rust the name ends in `_u`. Warning `near_limit` when `tr` or `t` is within 2 `std_dev` of 0. Corner at `t` = `tr`: you get the result with a `near_limit` warning. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 ## Loads that go up and down
 
@@ -288,6 +306,8 @@ The picture shows how much a steady push makes the displacement larger (`rd`) wh
 
 **Method:** It uses the closed-form steady-state formulas for a one-mass system.
 
+**Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`zeta`, `r`); in Rust the name ends in `_u`. Warning `near_limit` when `zeta` or `r` is within 2 `std_dev` of 0. No corner. The point `zeta` = 0 with `r` = 1 is an input error. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 ### resonance_peak
 
 **In plain words:** Tells you the worst case of a steady up and down push: at which frequency ratio the shaking is largest, and how large it is. Use it for a quick check of the worst case.
@@ -304,6 +324,8 @@ The picture shows how much a steady push makes the displacement larger (`rd`) wh
 **It fails when:** `zeta` is not finite or not greater than 0.
 
 **Method:** It uses the closed-form place of the maximum of the displacement factor.
+
+**Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`zeta`); in Rust the name ends in `_u`. Warning `near_limit` when `zeta` is within 2 `std_dev` of 0. Corner at `zeta` = 1/sqrt(2): you get the result with a `near_limit` warning. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 ## Loads from a list of numbers
 
@@ -330,6 +352,8 @@ Use these functions when the load is a list of values at equal time steps.
 
 **Method:** It solves each step exactly, for a load that is a straight line between two samples.
 
+**Uncertain form:** Not in scope: this function takes plain numbers only.
+
 ### piecewise_peak
 
 **In plain words:** Tells you the largest movement of a system that starts at rest, under a load that you give as a list. Use it when you do not need the whole history.
@@ -348,6 +372,8 @@ Use these functions when the load is a list of values at equal time steps.
 **It fails when:** `dt` is not finite or not greater than 0, or `p` is empty or has a value that is not finite.
 
 **Method:** It runs the steps of `piecewise_exact` from rest and keeps the largest absolute displacement.
+
+**Uncertain form:** Not in scope: this function takes plain numbers only.
 
 ### newmark
 
@@ -371,6 +397,8 @@ Use these functions when the load is a list of values at equal time steps.
 
 **Method:** It uses the Newmark-beta update with the balance of forces at each sample.
 
+**Uncertain form:** Not in scope: this function takes plain numbers only.
+
 ### central_difference
 
 **In plain words:** Tells you the movement of a system at every time step, with a fast step-by-step method. Use it when the time step is small. The method gives wrong answers when the step is too large, so the function stops you.
@@ -391,6 +419,8 @@ Use these functions when the load is a list of values at equal time steps.
 **It fails when:** `dt` is not finite or not greater than 0. Or `p` is empty or has a value that is not finite. Or `u0` or `v0` is not finite. Or `out` has fewer rows than `p`. Or `omega` times `dt` is 2 or more (the error is "unstable").
 
 **Method:** It uses the explicit central difference formulas.
+
+**Uncertain form:** Not in scope: this function takes plain numbers only.
 
 ## Earthquake response spectrum
 
@@ -414,6 +444,8 @@ Use these functions when the load is a list of values at equal time steps.
 **It fails when:** `ag` is empty or has a value that is not finite. Or `dt` is not finite or not greater than 0. Or `zeta` is not finite or is less than 0. Or `periods` is empty or has a period that is not finite or not greater than 0. Or `out` has fewer rows than `periods`. Or a period makes `omega` too large for the number type.
 
 **Method:** For each period it makes a system and takes the largest displacement from `piecewise_peak` under the load `-ag`.
+
+**Uncertain form:** Not in scope: this function takes plain numbers only.
 
 ## Damping
 
@@ -439,6 +471,8 @@ One way to find the damping ratio is to let the system shake freely and compare 
 
 **Method:** It solves two equations of the Rayleigh damping formula for the two numbers.
 
+**Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`omega_i`, `omega_j`, `zeta_i`, `zeta_j`); in Rust the name ends in `_u`. Warning `near_limit` when a frequency is within 2 `std_dev` of 0 or of the other frequency, or a damping ratio is within 2 `std_dev` of 0. No corner. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 ### rayleigh_ratio
 
 **In plain words:** Tells you the damping ratio that Rayleigh damping gives at one frequency. Use it to check how the damping changes with frequency.
@@ -457,6 +491,8 @@ One way to find the damping ratio is to let the system shake freely and compare 
 **It fails when:** `a0` or `a1` is not finite, or `omega` is not finite or not greater than 0.
 
 **Method:** It computes `a0` over twice `omega`, plus `a1` times `omega` over 2.
+
+**Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`a0`, `a1`, `omega`); in Rust the name ends in `_u`. Warning `near_limit` when `omega` is within 2 `std_dev` of 0. No corner. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 ### zeta_from_decay
 
@@ -477,6 +513,8 @@ One way to find the damping ratio is to let the system shake freely and compare 
 
 **Method:** It takes the logarithmic decrement of the two peaks and converts it to the exact damping ratio.
 
+**Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`u_first`, `u_last`; `cycles` stays an exact whole number); in Rust the name ends in `_u`. Warning `near_limit` when a peak is within 2 `std_dev` of 0 or of the other peak. No corner. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 ### zeta_from_half_power
 
 **In plain words:** Tells you the damping ratio of a system from a measured resonance curve. Use it when you shake a structure at many frequencies and read two frequencies from the peak.
@@ -494,6 +532,8 @@ One way to find the damping ratio is to let the system shake freely and compare 
 **It fails when:** a frequency is not finite or not greater than 0, or `f2` is not greater than `f1`.
 
 **Method:** It uses the exact relation between the half-power frequencies and the damping ratio.
+
+**Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`f1`, `f2`); in Rust the name ends in `_u`. Warning `near_limit` when `f1` or `f2` is within 2 `std_dev` of 0 or of the other frequency. No corner. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 ## Modes of a many-mass system
 
@@ -513,6 +553,8 @@ One way to find the damping ratio is to let the system shake freely and compare 
 **It fails when:** it never fails. For a very large `n` the answer is not valid, and `modes` rejects it.
 
 **Method:** It multiplies 3 by `n` by `n`.
+
+**Uncertain form:** Not in scope: this function takes plain numbers only.
 
 ### modes
 
@@ -536,6 +578,8 @@ One way to find the damping ratio is to let the system shake freely and compare 
 
 **Method:** It splits `m` with a Cholesky split and then finds the modes with the cyclic Jacobi method.
 
+**Uncertain form:** Not in scope: this function takes plain numbers only.
+
 ### participation
 
 **In plain words:** Tells you how strongly one mode takes part in a ground movement, and how much mass that mode moves. Use it to see which modes matter for an earthquake.
@@ -556,6 +600,8 @@ One way to find the damping ratio is to let the system shake freely and compare 
 
 **Method:** It divides `phi` times `m` times `iota` by `phi` times `m` times `phi`.
 
+**Uncertain form:** Not in scope: this function takes plain numbers only.
+
 ### srss
 
 **In plain words:** Adds the largest values of several modes into one value, when the mode frequencies are far from each other. Use it for a quick combination of peak modal results.
@@ -572,6 +618,8 @@ One way to find the damping ratio is to let the system shake freely and compare 
 **It fails when:** `r` is empty or has a value that is not finite.
 
 **Method:** It takes the square root of the sum of the squares, and it scales first so that large and small values do not overflow.
+
+**Uncertain form:** Not in scope: this function takes plain numbers only.
 
 ### cqc_correlation
 
@@ -591,6 +639,8 @@ One way to find the damping ratio is to let the system shake freely and compare 
 
 **Method:** It uses the closed-form CQC formula for equal damping.
 
+**Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`beta`, `zeta`); in Rust the name ends in `_u`. Warning `near_limit` when `beta` or `zeta` is within 2 `std_dev` of 0. No corner. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 ### cqc
 
 **In plain words:** Adds the largest values of several modes into one value, also when some mode frequencies are close. Use it when SRSS can be wrong because modes are near each other.
@@ -609,6 +659,12 @@ One way to find the damping ratio is to let the system shake freely and compare 
 **It fails when:** `r` is empty or has a value that is not finite. Or `omega` has another length than `r`, or a value that is not finite or not greater than 0. Or `zeta` is not finite or not greater than 0.
 
 **Method:** It sums the products of the peaks and the correlations of all pairs of modes, and then takes the square root.
+
+**Uncertain form:** Not in scope: this function takes plain numbers only.
+
+## More functions with an uncertain form
+
+`half_sine_pulse_response` and `triangular_pulse_response` (module `pulse`) also take measured numbers. Each takes the system, the pulse duration `td` and the time `t`. Both give a `near_limit` warning when `td` or `t` is within 2 `std_dev` of 0. `half_sine_pulse_response` has a corner at `t` = `td`. `triangular_pulse_response` has corners at `t` = `td` / 2 and `t` = `td`. At a corner you get the result with a `near_limit` warning. No output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
