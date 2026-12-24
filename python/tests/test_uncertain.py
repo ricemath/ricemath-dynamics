@@ -24,7 +24,7 @@ class U:
 
     def __init__(self, nominal: float, terms: dict[str, float]) -> None:
         """Keep the nominal value and the noise terms."""
-        self.nominal, self.terms = float(nominal), dict(terms)
+        self.nominal, self.terms = nominal, terms.copy()
 
     @classmethod
     def new(cls, nominal: float, std_dev: float, tag: str) -> U:

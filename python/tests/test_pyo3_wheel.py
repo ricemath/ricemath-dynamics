@@ -103,7 +103,7 @@ def test_switch_keeps_names_signatures_and_errors(tmp_path: Path) -> None:
     package = tmp_path / "pyrmathdynamics"
     shutil.copytree(ROOT / "python" / "pyrmathdynamics", package)
     shutil.copy(built, package / "_native_pyo3.abi3.so")
-    environment = dict(os.environ, PYTHONPATH=str(tmp_path))
+    environment = os.environ | {"PYTHONPATH": str(tmp_path)}
     (tmp_path / "probe.py").write_text(PROBE, "utf-8")
     output = subprocess.run(
         [sys.executable, "probe.py"],
