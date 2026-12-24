@@ -34,6 +34,11 @@ export function setErrorFactory(factory: ErrorFactory): void {
   makeError = factory;
 }
 
+/** An Excel error value for a cell of a result matrix. */
+export function cellError(code: ExcelErrorCode, message: string): Error {
+  return makeError(code, message);
+}
+
 function isDynamicsError(e: unknown): e is DynamicsErrorLike {
   return e instanceof Error && e.name === "DynamicsError" && "status" in e;
 }
