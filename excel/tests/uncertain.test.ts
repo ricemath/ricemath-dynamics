@@ -49,7 +49,8 @@ await test("Given the reference table, when the _U functions run, then value and
 
 await test("the value of a _U result has the bits of the plain result; exact inputs give 0", () => {
   const exact = u.harmonicResponseU(0.05, 0.5, 0, 0);
-  const p = plain.harmonicResponse(0.05, 0.5)[0]!;
+  const p = plain.harmonicResponse(0.05, 0.5)[0];
+  assert.ok(p !== undefined);
   exact.forEach((r, i) => {
     assert.equal(r[0], p[i]);
     assert.equal(r[1], 0);
@@ -57,7 +58,7 @@ await test("the value of a _U result has the bits of the plain result; exact inp
   });
   const empty = u.rayleighRatioU(0.5, 0.002, 10, null as never, "" as never, undefined as never);
   assert.equal(empty[0]?.[0], plain.rayleighRatio(0.5, 0.002, 10));
-  assert.equal(empty[0]![1], 0);
+  assert.equal(empty[0]?.[1], 0);
 });
 
 await test("a result has one row for each output and a near_limit note names the input", () => {
