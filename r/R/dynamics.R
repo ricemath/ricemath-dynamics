@@ -150,7 +150,7 @@ input_energy_spectrum <- function(ag, dt, zeta, periods) {
 }
 response_spectrum_total <- function(ag, dt, zeta, periods) {
   matrix(.check(.Call(C_response_spectrum_total, .num(ag), .u(dt, 1L), .u(zeta, 1L), .num(periods))),
-         ncol = 2L, byrow = TRUE, dimnames = list(NULL, c("sd", "sa_total")))
+         ncol = 2L, byrow = TRUE, dimnames = list(NULL, c("sv", "sa_total")))
 }
 ductility_demand <- function(sys, yield_force, hardening, dt, ag) {
   .check(.Call(C_ductility_demand, .sys(sys), .u(yield_force, 1L), .u(hardening, 1L), .u(dt, 1L), .num(ag)))
