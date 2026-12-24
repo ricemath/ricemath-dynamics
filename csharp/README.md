@@ -78,6 +78,31 @@ Module Example
 End Module
 ```
 
+## Numbers with an uncertainty
+
+You can skip this section. Plain calls do not change: the same signatures, the same errors, the same result bits. If you measured an input, give each input as `new Measured(value, stdDev)` in the order of the plain method (`Measured.Exact(x)` for an exact input). The method has the same name and returns an `Uncertain` (or an array of them, one for each output) with `Value`, `StdDev` and `Gradient`. The inputs count as independent. `StdDev` has the unit of the input.
+
+```csharp
+using RiceMath.Dynamics;
+
+double plain = Dynamics.RayleighRatio(0.5, 0.002, 10.0);
+Uncertain measured = Dynamics.RayleighRatio(new Measured(0.5, 0.01), Measured.Exact(0.002), Measured.Exact(10.0));
+Console.WriteLine($"plain = {plain:F4}");
+Console.WriteLine($"measured = {measured.Value:F4} +/- {measured.StdDev:F4}");
+Uncertain near = Dynamics.RayleighRatio(Measured.Exact(0.5), Measured.Exact(0.002), new Measured(1.0, 0.6));
+Console.WriteLine($"warning = {near.Warnings[0]}");
+```
+
+This is what the uncertain call prints:
+
+```text
+plain = 0.0350
+measured = 0.0350 +/- 0.0005
+warning = near_limit: omega
+```
+
+A warning `near_limit: omega` means that the nominal value plus or minus 2 standard deviations of the input `omega` leaves its range. The result is complete; `ToString()` shows the warnings. An output that is unavailable (a jump in the formula) has `IsAvailable` false, and reading `Value`, `StdDev` or `Gradient` throws a `DynamicsException` of kind `Unavailable` with the reason. A negative, infinite or NaN `StdDev` throws kind `BadStdDev`. For linked inputs use the `Propagate` form, for example `RayleighRatioPropagate(values, stdDevs, corr)`, where `corr` is a row-major correlation matrix (or `default` for independent inputs). The plain calls do not change, and the package needs no new dependency.
+
 ## Number types
 
 Each function has two forms. The `double` form takes `double`, `ReadOnlySpan<double>` and the record `Sdof`. The `float` form takes `float`, `ReadOnlySpan<float>` and the record `SdofF32`. Use one form for the whole calculation.

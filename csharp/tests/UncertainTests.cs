@@ -11,7 +11,7 @@ internal static class UncertainTests
         Reference();
         Errors();
         WarningsAndCorrelation();
-        Console.Write(UncertainExample.Run());
+        ReadmeExample();
     }
 
     private static void That(bool ok, string message)
@@ -20,6 +20,21 @@ internal static class UncertainTests
         {
             throw new InvalidOperationException(message);
         }
+    }
+
+    private static void ReadmeExample()
+    {
+        string? dir = AppContext.BaseDirectory;
+        while (dir != null && !File.Exists(Path.Combine(dir, "csharp", "README.md")))
+        {
+            dir = Path.GetDirectoryName(dir);
+        }
+
+        string readme = File.ReadAllText(Path.Combine(dir ?? throw new InvalidOperationException("repository root not found"), "csharp", "README.md"));
+        System.Text.RegularExpressions.Match m = System.Text.RegularExpressions.Regex.Match(
+            readme, "This is what the uncertain call prints:\\n\\n```text\\n(.*?)```", System.Text.RegularExpressions.RegexOptions.Singleline);
+        That(m.Success, "README has no output block for the uncertain call");
+        That(m.Groups[1].Value == UncertainExample.Run(), "README output differs: " + UncertainExample.Run());
     }
 
     private static bool Same(double a, double b) => BitConverter.DoubleToInt64Bits(a) == BitConverter.DoubleToInt64Bits(b);
