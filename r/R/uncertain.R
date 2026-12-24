@@ -16,6 +16,8 @@
   step_response = list(c("sys", "t"), c("u", "v")),
   rectangular_pulse_response = list(c("sys", "td", "t"), c("u", "v")),
   ramp_step_response = list(c("sys", "tr", "t"), c("u", "v")),
+  half_sine_pulse_response = list(c("sys", "td", "t"), c("u", "v")),
+  triangular_pulse_response = list(c("sys", "td", "t"), c("u", "v")),
   harmonic_response = list(c("zeta", "r"), c("rd", "phase", "rv", "ra", "tr")),
   resonance_peak = list("zeta", c("ratio", "amplification")),
   rayleigh_coefficients = list(c("omega_i", "omega_j", "zeta_i", "zeta_j"), c("a0", "a1")),
