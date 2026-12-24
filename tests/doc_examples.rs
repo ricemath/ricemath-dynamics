@@ -579,6 +579,23 @@ fn natural_modes_and_modal_combination_block_2() -> Result<(), Error<f64>> {
     Ok::<(), Error<f64>>(())
 }
 
+#[rustfmt::skip]
+program_example!(28, readme_uncertainty,
+use ricemath_dynamics::harmonic::resonance_peak_u;
+use ricemath_dynamics::uncertain::{Measured, UncertainError};
+use ricemath_dynamics::resonance_peak;
+
+fn main() -> Result<(), UncertainError<f64>> {
+    let [ratio, _] = resonance_peak(0.05_f64)?;
+    let peak = resonance_peak_u(Measured::new(0.05_f64, 0.002)?)?;
+    println!("plain: ratio = {:.4}", ratio);
+    if let Ok(r) = peak.ratio {
+        println!("uncertain: ratio = {:.4} +/- {:.4}", r.value, r.std_dev);
+    }
+    Ok(())
+}
+);
+
 fn period<T: Float>(c: &Case) -> Result<Vec<T>, Error<T>> {
     Ok(vec![Sdof::from_period(c.arg(0), c.arg(1))?.omega])
 }
