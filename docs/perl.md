@@ -545,7 +545,7 @@ These numbers do not guarantee the accuracy for every input.
 See the [validation report](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/validation-report.json).
 ## Release notes
 Newest first. Only changes that a Perl user can see are here.
-- Unreleased: a Perl module is in this repository, in no package registry. You build it from a checkout. It calls the C library, in f64 and f32.
+- Version 0.1.2: the Perl module is on CPAN. Install it with `cpanm Math::RiceMath::Dynamics`. You can also build it from a checkout. It calls the C library, in f64 and f32.
 The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-dynamics/blob/main/CHANGELOG.md).
 ## Help
 If something is wrong or not clear, open an issue on the [issues page](https://github.com/ricemath/ricemath-dynamics/issues).
