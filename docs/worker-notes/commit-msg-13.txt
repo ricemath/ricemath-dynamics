@@ -1,5 +1,0 @@
-Document UncertainResult in the docs/python.md API table
-
-The public API test compares __all__ with the table names.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
