@@ -66,6 +66,12 @@
   if (all(m == diag(n))) NULL else m
 }
 
+# The operators of the caller's class are found from the calling environment, as the class may be
+# defined there and not in a package: the sum is evaluated with that environment as its parent.
+.lin_term <- function(res, g, x, v, env) {
+  eval(quote(res + g * (x - v)), list(res = res, g = g, x = x, v = v), env)
+}
+
 .u_call <- function(name, args, env) {
   spec <- .unc_spec[[name]]
   flat <- if (identical(spec[[1L]], "sys")) c("omega", "zeta") else unlist(lapply(spec[[1L]], function(n) {
@@ -93,7 +99,7 @@
     }
     if (kind == 1L) warned <- union(warned, flat[bitwShiftR(r$note[k], 8L)])
     res <- r$value[k]
-    for (i in seq_along(xs)) if (.is_u(xs[[i]])) res <- res + grad[k, i] * (xs[[i]] - val[i])
+    for (i in seq_along(xs)) if (.is_u(xs[[i]])) res <- .lin_term(res, grad[k, i], xs[[i]], val[i], env)
     out[[k]] <- res
   }
   for (w in warned) {
