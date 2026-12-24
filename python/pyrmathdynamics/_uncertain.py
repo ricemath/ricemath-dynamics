@@ -110,11 +110,14 @@ def _prototype(name: str, precision: int, extra: int) -> Callable[..., int]:
     scalar = (ct.c_double, ct.c_float)[precision]
     function = getattr(LIB, f"rm_dynamics_{name}{'_f32' if precision else ''}_propagate")
     pointer = ct.POINTER(scalar)
-    function.restype = ct.c_int32
-    function.argtypes = [
-        pointer, pointer, pointer, pointer, pointer, ct.POINTER(ct.c_int32), pointer,
-        *([ct.c_uint32] * extra), ct.POINTER(Detail),
-    ]  # fmt: skip
+    function.__setattr__("restype", ct.c_int32)
+    function.__setattr__(
+        "argtypes",
+        [
+            pointer, pointer, pointer, pointer, pointer, ct.POINTER(ct.c_int32), pointer,
+            *([ct.c_uint32] * extra), ct.POINTER(Detail),
+        ],
+    )  # fmt: skip
     return function
 
 
@@ -195,7 +198,7 @@ def wrap(
             t = type(x)
             if t is float or t is int:
                 continue
-            if is_uncertain(x) or (t is sdof and (is_uncertain(x.omega) or is_uncertain(x.zeta))):
+            if is_uncertain(x) or (t is sdof and (is_uncertain(getattr(x, "omega", None)) or is_uncertain(getattr(x, "zeta", None)))):
                 break
         else:
             return plain(*args, **kwargs)
