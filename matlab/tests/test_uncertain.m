@@ -13,7 +13,7 @@ end
 %!endfunction
 
 %!test
-%! % Given the reference file, when records with std_dev 0 are used, then value bits and gradient agree.
+%! % Given the reference file, when std_dev is 0, then value bits and gradient agree.
 %! here = fileparts(which('test_uncertain'));
 %! text = fileread(fullfile(here, '..', '..', 'tests', 'data', 'uncertain_reference.tsv'));
 %! lines = strsplit(text, "\n");
@@ -65,7 +65,7 @@ end
 %! end
 
 %!test
-%! % Given an input near its limit, when the function runs, then the result has the near_limit warning.
+%! % Given an input near its limit, when the function runs, then near_limit warns.
 %! lastwarn('');
 %! r = ricemath.dynamics.resonance_peak(struct('value', 0.05, 'std_dev', 0.03));
 %! [~, id] = lastwarn();
