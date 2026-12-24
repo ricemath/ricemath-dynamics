@@ -229,4 +229,6 @@ def wrap(
             [bound[n] for n in extra_names],
         )
 
+    # Keep the public function one step from the pyo3 function, as before this wrapper.
+    call.__wrapped__ = getattr(plain, "__wrapped__", plain)  # type: ignore[attr-defined]
     return call
