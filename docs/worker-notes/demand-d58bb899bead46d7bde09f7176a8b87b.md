@@ -1,1 +1,2 @@
 Plan: add the 16 missing C functions to r/ (.Call wrappers, R functions, NAMESPACE, man, tests), docs, CHANGELOG. Reuse the fixture replay in r/tests/testthat/test-fixtures.R.
+- 2026-12-24T19:30:05Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-d58bb899bead46d7bde09f7176a8b87b.md.
