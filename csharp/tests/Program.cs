@@ -426,5 +426,16 @@ internal static class Program
         Match m = Regex.Match(readme, "This is what it prints:\\n\\n```text\\n(.*?)```", RegexOptions.Singleline);
         That(m.Success, "no output block in csharp/README.md");
         That(m.Groups[1].Value == o.ToString(), "README output differs: " + o);
+
+        var u = new System.Text.StringBuilder();
+        double plain = Dynamics.RayleighRatio(0.5, 0.002, 10.0);
+        Uncertain measured = Dynamics.RayleighRatio(new Measured(0.5, 0.01), Measured.Exact(0.002), Measured.Exact(10.0));
+        u.Append(CultureInfo.InvariantCulture, $"plain = {plain:F4}\n");
+        u.Append(CultureInfo.InvariantCulture, $"measured = {measured.Value:F4} +/- {measured.StdDev:F4}\n");
+        Uncertain near = Dynamics.RayleighRatio(Measured.Exact(0.5), Measured.Exact(0.002), new Measured(1.0, 0.6));
+        u.Append(CultureInfo.InvariantCulture, $"warning = {near.Warnings[0]}\n");
+        Match mu = Regex.Match(readme, "This is what the uncertain call prints:\\n\\n```text\\n(.*?)```", RegexOptions.Singleline);
+        That(mu.Success, "no uncertain output block in csharp/README.md");
+        That(mu.Groups[1].Value == u.ToString(), "README uncertain output differs: " + u);
     }
 }
