@@ -168,6 +168,7 @@ The remaining public names describe data, errors and the library version:
 | `BadCorrelationError` | kind 9 | Also a `ValueError`; the correlation matrix is not valid. |
 | `UnavailableError` | kind 10 | Also an `ArithmeticError`; no output has a correct `std_dev` here. |
 | `NearLimitWarning` | note kind 1 | A `UserWarning`; the result is valid and an input is within 2 standard deviations of its limit. |
+| `UncertainResult` | `_propagate` result | Result of a call with uncertain inputs; iterates like the plain tuple, and `unavailable` maps a field name to its reason. |
 | `LibraryNotFoundError` | Shared-library loader failure | Subclass of `OSError`; raised during import. |
 
 Every native exception has `status` (the complete C code), `kind` (low byte),
