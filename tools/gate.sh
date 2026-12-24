@@ -601,7 +601,7 @@ need = [
     r"<license type=\"expression\">MIT OR Apache-2\.0</license>",
     r"<readme>README\.md</readme>",
     r"<repository [^>]*url=\"https://github\.com/ricemath/ricemath-dynamics\"",
-    r"<projectUrl>https://ricemath\.com</projectUrl>",
+    r"<projectUrl>https://ricemath\.com/?</projectUrl>",
 ]
 for pattern in need:
     if not re.search(pattern, nuspec):
