@@ -1,11 +1,9 @@
 import { DynamicsError } from "../../wasm/js/dynamics.js";
-import type { Notes, UOut } from "../../wasm/js/dynamics.d.ts";
+import type { Notes, UFields, UOut } from "../../wasm/js/dynamics.d.ts";
 import { call, cellError, engine } from "./engine.ts";
 
-/** A cell of a result row: a number, a note text or an Excel error. */
+// A cell of a result row: a number, a note text or an Excel error.
 export type Cell = number | string | Error;
-
-type Fields = Readonly<Record<string, UOut | null | undefined>> & Notes;
 
 // An empty or missing standard deviation cell counts as 0 (an exact input).
 function sd(x: unknown): number {
@@ -29,7 +27,7 @@ function row(out: UOut | null | undefined, input: string | undefined, why: strin
   return [out.value, out.stdDev, note(input)];
 }
 
-function rows(r: Fields, keys: readonly string[]): Cell[][] {
+function rows<K extends string>(r: UFields<K>, keys: readonly K[]): Cell[][] {
   return keys.map((key) =>
     row(r[key], r.warnings.find((w) => w.output === key)?.input, r.unavailable[key] ?? "unavailable"),
   );

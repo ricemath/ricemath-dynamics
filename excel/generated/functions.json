@@ -1381,7 +1381,7 @@
     {
       "id": "FREE_U",
       "name": "FREE_U",
-      "description": "A cell of a result row: a number, a note text or an Excel error. */ export type Cell = number | string | Error;  type Fields = Readonly<Record<string, UOut | null | undefined>> & Notes;  // An empty or missing standard deviation cell counts as 0 (an exact input). function sd(x: unknown): number { return x === null || x === undefined || x === \"\" ? 0 : Number(x); }  function measured(value: number, dev: unknown): { value: number; stdDev: number } { return { value, stdDev: sd(dev) }; }  function note(input: string | undefined): string { return input === undefined ? \"\" : `near_limit: ${input} is within 2 standard deviations of its limit`; }  function row(out: UOut | null | undefined, input: string | undefined, why: string): Cell[] { if (out === null || out === undefined) { return [cellError(\"#N/A\", why), cellError(\"#N/A\", why), why]; } return [out.value, out.stdDev, note(input)]; }  function rows(r: Fields, keys: readonly string[]): Cell[][] { return keys.map((key) => row(r[key], r.warnings.find((w) => w.output === key)?.input, r.unavailable[key] ?? \"unavailable\"), ); }  function scalar(r: UOut & Notes): Cell[][] { return [row(r, r.warnings[0]?.input, \"unavailable\")]; }  function whole(x: number, name: string): number { if (!Number.isInteger(x) || x < 0 || x > 16777216) { throw new DynamicsError(1, \"invalid_input\", name, \"must be a whole number from 0 to 16777216\"); } return x; }  /** Free vibration of an oscillator with the standard deviation of each input.",
+      "description": "Free vibration of an oscillator with the standard deviation of each input.",
       "parameters": [
         {
           "name": "omega",
