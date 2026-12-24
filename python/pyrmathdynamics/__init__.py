@@ -26,8 +26,8 @@ from ._uncertain import (
     BadCorrelationError,
     BadStdDevError,
     NearLimitWarning,
-    UncertainResult,
     UnavailableError,
+    UncertainResult,
     wrap,
 )
 

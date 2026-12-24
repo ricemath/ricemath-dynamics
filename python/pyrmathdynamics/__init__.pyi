@@ -74,7 +74,12 @@ def free_response(
 ) -> UncertainResult: ...
 def central_difference(sys: Sdof, dt: _F, p: _I, init: _I, out: _O) -> None: ...
 @overload
-def rayleigh_coefficients(omega_i: _F, omega_j: _F, zeta_i: _F, zeta_j: _F) -> tuple[_F, _F]: ...  # pyright: ignore[reportOverlappingOverload]
+def rayleigh_coefficients(
+    omega_i: _F,
+    omega_j: _F,
+    zeta_i: _F,
+    zeta_j: _F,
+) -> tuple[_F, _F]: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def rayleigh_coefficients(
     omega_i: _F | Measured,
@@ -85,11 +90,19 @@ def rayleigh_coefficients(
 @overload
 def rayleigh_ratio(a0: _F, a1: _F, omega: _F) -> _F: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def rayleigh_ratio(a0: _F | Measured, a1: _F | Measured, omega: _F | Measured) -> Measured: ...
+def rayleigh_ratio(
+    a0: _F | Measured,
+    a1: _F | Measured,
+    omega: _F | Measured,
+) -> Measured: ...
 @overload
 def zeta_from_decay(u_first: _F, u_last: _F, cycles: int) -> _F: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def zeta_from_decay(u_first: _F | Measured, u_last: _F | Measured, cycles: int) -> Measured: ...
+def zeta_from_decay(
+    u_first: _F | Measured,
+    u_last: _F | Measured,
+    cycles: int,
+) -> Measured: ...
 @overload
 def zeta_from_half_power(f1: _F, f2: _F) -> _F: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
@@ -115,7 +128,15 @@ def resonance_peak(zeta: _F) -> tuple[_F, _F]: ...  # pyright: ignore[reportOver
 def resonance_peak(zeta: _F | Measured) -> UncertainResult: ...
 def modes_work_len(n: int) -> int: ...
 def modes(k: _I, m: _I, n: int, omega2: _O, phi: _O, work: _O) -> None: ...
-def newmark(sys: Sdof, gamma: _F, beta: _F, dt: _F, p: _I, init: _I, out: _O) -> None: ...
+def newmark(
+    sys: Sdof,
+    gamma: _F,
+    beta: _F,
+    dt: _F,
+    p: _I,
+    init: _I,
+    out: _O,
+) -> None: ...
 def newmark_bilinear(
     sys: Sdof,
     yield_force: _F,
@@ -154,10 +175,25 @@ def modal_time_history(
     work: _O,
     out: _O,
 ) -> None: ...
-def modal_force_frf(omega2: _I, phi: _I, n: int, zeta: _F, force: _I, w: _F, out: _O) -> None: ...
+def modal_force_frf(
+    omega2: _I,
+    phi: _I,
+    n: int,
+    zeta: _F,
+    force: _I,
+    w: _F,
+    out: _O,
+) -> None: ...
 def modal_ground_frf(basis: ModalBasis, zeta: _F, w: _F, out: _O) -> None: ...
 def response_spectrum(ag: _I, dt: _F, zeta: _F, periods: _I, out: _O) -> None: ...
-def response_spectrum_total(ag: _I, dt: _F, zeta: _F, periods: _I, work: _O, out: _O) -> None: ...
+def response_spectrum_total(
+    ag: _I,
+    dt: _F,
+    zeta: _F,
+    periods: _I,
+    work: _O,
+    out: _O,
+) -> None: ...
 def constant_ductility_spectrum(
     ag: _I,
     dt: _F,
@@ -204,7 +240,14 @@ def triangular_pulse_response(
     td: _F | Measured,
     t: _F | Measured,
 ) -> UncertainResult: ...
-def ductility_demand(sys: Sdof, yield_force: _F, hardening: _F, dt: _F, ag: _I, work: _O) -> _F: ...
+def ductility_demand(
+    sys: Sdof,
+    yield_force: _F,
+    hardening: _F,
+    dt: _F,
+    ag: _I,
+    work: _O,
+) -> _F: ...
 def yield_strength_for_ductility(
     sys: Sdof,
     mu: _F,

@@ -23,7 +23,11 @@ from ._native import LIB, Detail, DynamicsError, check
 # name: (inputs in C order, outputs, number of exact integer arguments after the inputs).
 # A name "sys" in the inputs stands for the two fields omega and zeta of an Sdof.
 SPEC: dict[str, tuple[tuple[str, ...], tuple[str, ...] | None, tuple[str, ...]]] = {
-    "rayleigh_coefficients": (("omega_i", "omega_j", "zeta_i", "zeta_j"), ("a0", "a1"), ()),
+    "rayleigh_coefficients": (
+        ("omega_i", "omega_j", "zeta_i", "zeta_j"),
+        ("a0", "a1"),
+        (),
+    ),
     "rayleigh_ratio": (("a0", "a1", "omega"), None, ()),
     "zeta_from_decay": (("u_first", "u_last"), None, ("cycles",)),
     "zeta_from_half_power": (("f1", "f2"), None, ()),
@@ -83,7 +87,11 @@ class UncertainResult:
         unavailable: dict[str, str],
     ) -> None:
         """Keep one value (or None) for each field."""
-        self._fields, self._values, self.unavailable = fields, tuple(values), unavailable
+        self._fields, self._values, self.unavailable = (
+            fields,
+            tuple(values),
+            unavailable,
+        )
         for name, value in zip(fields, values, strict=True):
             setattr(self, name, value)
 
