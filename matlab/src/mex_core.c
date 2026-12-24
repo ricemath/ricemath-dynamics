@@ -60,6 +60,7 @@ static void *rmx_vector(const mxArray *a, size_t length, int single)
     return buffer;
 }
 #include "ricemath_dynamics_mex_table.h"
+#include "ricemath_dynamics_mex_unc.h"
 typedef struct rmx_args {
     const mxArray *slot[RMX_MAX_SLOTS];
     size_t n_slots;
@@ -411,6 +412,62 @@ static void rmx_list(mxArray *plhs[])
     plhs[0] = cells;
 }
 
+/* Numbers with an uncertainty: ("uncertain", name, values, std_devs [, cycles]). The result has one
+ * row for each output: value, std_dev, note, then the gradient. Independent inputs. */
+static void rmx_uncertain(int nrhs, const mxArray *prhs[], mxArray *plhs[], int nlhs)
+{
+    char fname[64];
+    if (nrhs < 3 || !mxIsChar(prhs[0]) || mxGetString(prhs[0], fname, sizeof fname) != 0) {
+        mexErrMsgIdAndTxt(RMX_ID_ARG, "uncertain: a function name, values and std_dev are needed");
+        return;
+    }
+    size_t at = RMU_COUNT;
+    for (size_t i = 0; i < RMU_COUNT; i++) {
+        if (strcmp(rmu_table[i].name, fname) == 0) {
+            at = i;
+        }
+    }
+    if (at == RMU_COUNT) {
+        mexErrMsgIdAndTxt(RMX_ID_ARG, "%s does not take numbers with an uncertainty", fname);
+        return;
+    }
+    const size_t n_in = rmu_table[at].n_in;
+    const size_t n_out = rmu_table[at].n_out;
+    double *values = rmx_vector(prhs[1], n_in, 0);
+    double *devs = rmx_vector(prhs[2], n_in, 0);
+    double cycles = 0.0;
+    if (nrhs > 3) {
+        cycles = rmx_scalar(prhs[3]);
+        if (!(cycles >= 0.0 && cycles <= RMX_U32_MAX)) {
+            mexErrMsgIdAndTxt(RMX_ID_ARG, "cycles is out of range");
+            return;
+        }
+    }
+    double *ov = mxCalloc(n_out + 1U, sizeof(double));
+    double *os = mxCalloc(n_out + 1U, sizeof(double));
+    int32_t *note = mxCalloc(n_out + 1U, sizeof(int32_t));
+    double *grad = mxCalloc(rmx_product(n_out, n_in) + 1U, sizeof(double));
+    rm_dynamics_error_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status =
+        rmu_table[at].f64(values, devs, ov, os, note, grad, (uint32_t)cycles, &detail);
+    if (status != 0) {
+        rmx_status_error(status, &detail, plhs, nlhs);
+        return;
+    }
+    mxArray *result = mxCreateDoubleMatrix((mwSize)n_out, (mwSize)(n_in + 3U), mxREAL);
+    double *data = mxGetPr(result);
+    for (size_t k = 0; k < n_out; k++) {
+        data[k] = ov[k];
+        data[n_out + k] = os[k];
+        data[(2U * n_out) + k] = (double)note[k];
+        for (size_t j = 0; j < n_in; j++) {
+            data[((3U + j) * n_out) + k] = grad[(k * n_in) + j];
+        }
+    }
+    plhs[0] = result;
+}
+
 static void rmx_dispatch(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[64];
@@ -424,6 +481,23 @@ static void rmx_dispatch(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prh
     }
     if (strcmp(name, "functions") == 0) {
         rmx_list(plhs);
+        return;
+    }
+    if (strcmp(name, "uncertain_labels") == 0 && nrhs == 2 && mxIsChar(prhs[1])) {
+        char fname[64];
+        plhs[0] = mxCreateString("");
+        if (mxGetString(prhs[1], fname, sizeof fname) == 0) {
+            for (size_t i = 0; i < RMU_COUNT; i++) {
+                if (strcmp(rmu_table[i].name, fname) == 0) {
+                    mxDestroyArray(plhs[0]);
+                    plhs[0] = mxCreateString(rmu_table[i].labels);
+                }
+            }
+        }
+        return;
+    }
+    if (strcmp(name, "uncertain") == 0) {
+        rmx_uncertain(nrhs - 1, &prhs[1], plhs, nlhs);
         return;
     }
     if (rmx_buffer_call(name, nrhs - 1, &prhs[1], plhs, nlhs)) {

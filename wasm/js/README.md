@@ -670,6 +670,18 @@ console.log(JSON.stringify(m.f64.cqc(0.05, 2, [3, 4], [10, 10.5])));
 
 - **Method:** It sums the products of the peaks and the correlations of all pairs of modes, and then takes the square root.
 
+## Numbers with an uncertainty
+Plain calls do not change: same arguments, same results, same speed. A measured number is a record `{ value, stdDev }`. Give one record for each input, in the order of the plain function; plain numbers can be mixed in and are exact.
+```js
+const plain = m.f64.resonancePeak(0.05);
+const measured = m.f64.resonancePeak({ value: 0.05, stdDev: 0.002 });
+```
+The measured call returns, for each output, `{ value, stdDev, gradient }`; `value` has the same bits as the plain value. The result also has `warnings` and `unavailable`.
+
+The inputs count as independent. If they are not, use the gradient with your own correlation matrix: the variance is the sum over i and j of `g[i] * g[j] * u[i] * u[j] * r[i][j]`.
+
+If the nominal value plus or minus 2 standard deviations leaves the range of an input, the call gives the full result, a `near_limit` entry in `warnings` that names the input, and a `console.warn` message. An output that the core cannot give is `null`, and `unavailable` maps its name to the reason. A `stdDev` that is negative, infinite or NaN throws an error that names `std_dev`. An `Uncertain` object of the RiceMath uncertain library throws an error, because its correlations would be lost. Arrays of samples are not in scope.
+
 ## Errors
 
 A failed check throws `DynamicsError`. It extends `Error`.

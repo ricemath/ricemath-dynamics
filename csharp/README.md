@@ -10,7 +10,13 @@ The assembly is `RiceMath.Dynamics`. It calls the C library of this project with
 
 ## Install
 
-You need .NET 10 or newer, and the C library `ricemath_dynamics_capi`. Add a reference to the assembly `RiceMath.Dynamics.dll`.
+You need .NET 10 or newer. Add the package. It holds the C library, so you install nothing else:
+
+```
+dotnet add package RiceMath.Dynamics
+```
+
+The package has the C library in `runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The platform win-arm64 is not built (no release workflow of this project builds it), so the package has no library for it. On that platform, set the variable below.
 
 The assembly looks for the C library in this order:
 1. The file named by the environment variable `RICEMATH_DYNAMICS_LIB`.

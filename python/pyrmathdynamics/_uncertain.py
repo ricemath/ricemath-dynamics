@@ -199,7 +199,11 @@ def wrap(
             t = type(x)
             if t is float or t is int:
                 continue
-            if is_uncertain(x) or (t is sdof and (is_uncertain(getattr(x, "omega", None)) or is_uncertain(getattr(x, "zeta", None)))):
+            if is_uncertain(x):
+                break
+            if t is sdof and (
+                is_uncertain(getattr(x, "omega", None)) or is_uncertain(getattr(x, "zeta", None))
+            ):
                 break
         else:
             return plain(*args, **kwargs)

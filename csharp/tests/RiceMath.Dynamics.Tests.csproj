@@ -10,8 +10,12 @@
     <BaseIntermediateOutputPath>obj/</BaseIntermediateOutputPath>
   </PropertyGroup>
 
-  <ItemGroup>
+  <ItemGroup Condition="'$(PackageVersionUnderTest)' == ''">
     <ProjectReference Include="../src/RiceMath.Dynamics.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(PackageVersionUnderTest)' != ''">
+    <PackageReference Include="RiceMath.Dynamics" Version="$(PackageVersionUnderTest)" />
   </ItemGroup>
 
 </Project>
