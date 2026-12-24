@@ -1377,6 +1377,635 @@
         "type": "number",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "FREE_U",
+      "name": "FREE_U",
+      "description": "A cell of a result row: a number, a note text or an Excel error. */ export type Cell = number | string | Error;  type Fields = Readonly<Record<string, UOut | null | undefined>> & Notes;  // An empty or missing standard deviation cell counts as 0 (an exact input). function sd(x: unknown): number { return x === null || x === undefined || x === \"\" ? 0 : Number(x); }  function measured(value: number, dev: unknown): { value: number; stdDev: number } { return { value, stdDev: sd(dev) }; }  function note(input: string | undefined): string { return input === undefined ? \"\" : `near_limit: ${input} is within 2 standard deviations of its limit`; }  function row(out: UOut | null | undefined, input: string | undefined, why: string): Cell[] { if (out === null || out === undefined) { return [cellError(\"#N/A\", why), cellError(\"#N/A\", why), why]; } return [out.value, out.stdDev, note(input)]; }  function rows(r: Fields, keys: readonly string[]): Cell[][] { return keys.map((key) => row(r[key], r.warnings.find((w) => w.output === key)?.input, r.unavailable[key] ?? \"unavailable\"), ); }  function scalar(r: UOut & Notes): Cell[][] { return [row(r, r.warnings[0]?.input, \"unavailable\")]; }  function whole(x: number, name: string): number { if (!Number.isInteger(x) || x < 0 || x > 16777216) { throw new DynamicsError(1, \"invalid_input\", name, \"must be a whole number from 0 to 16777216\"); } return x; }  /** Free vibration of an oscillator with the standard deviation of each input.",
+      "parameters": [
+        {
+          "name": "omega",
+          "description": "Natural circular frequency in rad/s, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "u0",
+          "description": "Initial displacement in length units.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "v0",
+          "description": "Initial velocity in length units per second.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "t",
+          "description": "Time in seconds, 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdOmega",
+          "description": "Standard deviation of omega in rad/s; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdZeta",
+          "description": "Standard deviation of zeta; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdU0",
+          "description": "Standard deviation of u0 in length units; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdV0",
+          "description": "Standard deviation of v0 in length units per second; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdT",
+          "description": "Standard deviation of t in seconds; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RAYLEIGH_COEFFICIENTS_U",
+      "name": "RAYLEIGH_COEFFICIENTS_U",
+      "description": "Rayleigh damping coefficients a0 and a1 with the standard deviation of each input.",
+      "parameters": [
+        {
+          "name": "omegaI",
+          "description": "First circular frequency in rad/s, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "omegaJ",
+          "description": "Second circular frequency in rad/s, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "zetaI",
+          "description": "Damping ratio at the first frequency, dimensionless.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "zetaJ",
+          "description": "Damping ratio at the second frequency, dimensionless.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdOmegaI",
+          "description": "Standard deviation of omegaI in rad/s; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdOmegaJ",
+          "description": "Standard deviation of omegaJ in rad/s; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdZetaI",
+          "description": "Standard deviation of zetaI; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdZetaJ",
+          "description": "Standard deviation of zetaJ; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RAYLEIGH_RATIO_U",
+      "name": "RAYLEIGH_RATIO_U",
+      "description": "Damping ratio that Rayleigh damping gives at one frequency, with the standard deviation of each input.",
+      "parameters": [
+        {
+          "name": "a0",
+          "description": "Mass-proportional coefficient in 1/s.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "a1",
+          "description": "Stiffness-proportional coefficient in s.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "omega",
+          "description": "Circular frequency in rad/s, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdA0",
+          "description": "Standard deviation of a0 in 1/s; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdA1",
+          "description": "Standard deviation of a1 in s; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdOmega",
+          "description": "Standard deviation of omega in rad/s; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ZETA_FROM_DECAY_U",
+      "name": "ZETA_FROM_DECAY_U",
+      "description": "Damping ratio from the decay of free vibration peaks, with the standard deviation of each measured input.",
+      "parameters": [
+        {
+          "name": "uFirst",
+          "description": "First peak amplitude in length units, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "uLast",
+          "description": "Last peak amplitude in length units, above 0 and no greater than uFirst.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "cycles",
+          "description": "Number of cycles between the peaks, a whole number from 1 to 16777216; an exact input with no standard deviation.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdUFirst",
+          "description": "Standard deviation of uFirst in length units; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdULast",
+          "description": "Standard deviation of uLast in length units; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ZETA_FROM_HALF_POWER_U",
+      "name": "ZETA_FROM_HALF_POWER_U",
+      "description": "Damping ratio from the half-power bandwidth, with the standard deviation of each input.",
+      "parameters": [
+        {
+          "name": "f1",
+          "description": "Lower half-power frequency in Hz, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "f2",
+          "description": "Upper half-power frequency in Hz, above f1.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdF1",
+          "description": "Standard deviation of f1 in Hz; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdF2",
+          "description": "Standard deviation of f2 in Hz; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HARMONIC_RESPONSE_U",
+      "name": "HARMONIC_RESPONSE_U",
+      "description": "Steady-state harmonic response with the standard deviation of each input.",
+      "parameters": [
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "r",
+          "description": "Frequency ratio, dimensionless, 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdZeta",
+          "description": "Standard deviation of zeta; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdR",
+          "description": "Standard deviation of r; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RESONANCE_PEAK_U",
+      "name": "RESONANCE_PEAK_U",
+      "description": "Resonance peak of the displacement amplification with the standard deviation of the input.",
+      "parameters": [
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdZeta",
+          "description": "Standard deviation of zeta; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CQC_CORRELATION_U",
+      "name": "CQC_CORRELATION_U",
+      "description": "CQC correlation coefficient with the standard deviation of each input.",
+      "parameters": [
+        {
+          "name": "beta",
+          "description": "Frequency ratio of two modes, dimensionless, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdBeta",
+          "description": "Standard deviation of beta; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdZeta",
+          "description": "Standard deviation of zeta; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STEP_RESPONSE_U",
+      "name": "STEP_RESPONSE_U",
+      "description": "Step load response with the standard deviation of each input.",
+      "parameters": [
+        {
+          "name": "omega",
+          "description": "Natural circular frequency in rad/s, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "t",
+          "description": "Time in seconds, 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdOmega",
+          "description": "Standard deviation of omega in rad/s; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdZeta",
+          "description": "Standard deviation of zeta; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdT",
+          "description": "Standard deviation of t in seconds; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RECTANGULAR_PULSE_RESPONSE_U",
+      "name": "RECTANGULAR_PULSE_RESPONSE_U",
+      "description": "Rectangular pulse response with the standard deviation of each input.",
+      "parameters": [
+        {
+          "name": "omega",
+          "description": "Natural circular frequency in rad/s, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "td",
+          "description": "Pulse duration in seconds, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "t",
+          "description": "Time in seconds, 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdOmega",
+          "description": "Standard deviation of omega in rad/s; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdZeta",
+          "description": "Standard deviation of zeta; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdTd",
+          "description": "Standard deviation of td in seconds; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdT",
+          "description": "Standard deviation of t in seconds; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RAMP_STEP_RESPONSE_U",
+      "name": "RAMP_STEP_RESPONSE_U",
+      "description": "Ramp step response with the standard deviation of each input.",
+      "parameters": [
+        {
+          "name": "omega",
+          "description": "Natural circular frequency in rad/s, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "tr",
+          "description": "Rise time in seconds, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "t",
+          "description": "Time in seconds, 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdOmega",
+          "description": "Standard deviation of omega in rad/s; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdZeta",
+          "description": "Standard deviation of zeta; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdTr",
+          "description": "Standard deviation of tr in seconds; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdT",
+          "description": "Standard deviation of t in seconds; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HALF_SINE_PULSE_RESPONSE_U",
+      "name": "HALF_SINE_PULSE_RESPONSE_U",
+      "description": "Half-sine pulse response with the standard deviation of each input.",
+      "parameters": [
+        {
+          "name": "omega",
+          "description": "Natural circular frequency in rad/s, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "td",
+          "description": "Pulse duration in seconds, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "t",
+          "description": "Time in seconds, 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdOmega",
+          "description": "Standard deviation of omega in rad/s; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdZeta",
+          "description": "Standard deviation of zeta; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdTd",
+          "description": "Standard deviation of td in seconds; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdT",
+          "description": "Standard deviation of t in seconds; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TRIANGULAR_PULSE_RESPONSE_U",
+      "name": "TRIANGULAR_PULSE_RESPONSE_U",
+      "description": "Triangular pulse response with the standard deviation of each input.",
+      "parameters": [
+        {
+          "name": "omega",
+          "description": "Natural circular frequency in rad/s, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "td",
+          "description": "Pulse duration in seconds, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "t",
+          "description": "Time in seconds, 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdOmega",
+          "description": "Standard deviation of omega in rad/s; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdZeta",
+          "description": "Standard deviation of zeta; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdTd",
+          "description": "Standard deviation of td in seconds; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdT",
+          "description": "Standard deviation of t in seconds; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }

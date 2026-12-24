@@ -69,7 +69,7 @@ function parseBlocks(dir) {
         });
       }
       if (parameters.length !== types.size) fail(`${id}: @param count differs from the arguments`);
-      const result = { type: "number", dimensionality: m[4] === "number" ? "scalar" : "matrix" };
+      const result = { type: m[4].includes("Cell") ? "any" : "number", dimensionality: m[4] === "number" ? "scalar" : "matrix" };
       out.push({ id, name, description, parameters, result });
     }
   }
