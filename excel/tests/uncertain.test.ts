@@ -15,13 +15,13 @@ const table = await readFile(new URL("../../tests/data/uncertain_reference.tsv",
 type Call = (...a: number[]) => u.Cell[][];
 // Reference name to the _U function; cycles is an exact input that sits after the measured ones.
 const CALLS: Record<string, [Call, number[]]> = {
-  rayleigh_coefficients: [u.rayleighCoefficientsU as Call, []],
-  rayleigh_ratio: [u.rayleighRatioU as Call, []],
-  zeta_from_decay_3: [u.zetaFromDecayU as Call, [3]],
-  zeta_from_half_power: [u.zetaFromHalfPowerU as Call, []],
-  harmonic_response: [u.harmonicResponseU as Call, []],
-  resonance_peak: [u.resonancePeakU as Call, []],
-  cqc_correlation: [u.cqcCorrelationU as Call, []],
+  rayleigh_coefficients: [u.rayleighCoefficientsU, []],
+  rayleigh_ratio: [u.rayleighRatioU, []],
+  zeta_from_decay_3: [u.zetaFromDecayU, [3]],
+  zeta_from_half_power: [u.zetaFromHalfPowerU, []],
+  harmonic_response: [u.harmonicResponseU, []],
+  resonance_peak: [u.resonancePeakU, []],
+  cqc_correlation: [u.cqcCorrelationU, []],
 };
 const close = (a: number, b: number, tol: number): boolean =>
   Math.abs(a - b) <= tol * Math.max(1, Math.abs(a), Math.abs(b));
@@ -41,7 +41,7 @@ await test("Given the reference table, when the _U functions run, then value and
     assert.ok(cells !== undefined, line);
     const want = Math.sqrt(grad.reduce((s, g, i) => s + (g * (dev[i] ?? 0)) ** 2, 0));
     assert.ok(close(cells[0] as number, Number(f[3]), 1e-9), `${line}: value ${String(cells[0])}`);
-    assert.ok(close(cells[1] as number, want, 1e-8), `${line}: std_dev ${String(cells[1])} ${want}`);
+    assert.ok(close(cells[1] as number, want, 1e-8), `${line}: std_dev ${String(cells[1])} ${String(want)}`);
     rows++;
   }
   assert.ok(rows > 30);
@@ -49,7 +49,7 @@ await test("Given the reference table, when the _U functions run, then value and
 
 await test("the value of a _U result has the bits of the plain result; exact inputs give 0", () => {
   const exact = u.harmonicResponseU(0.05, 0.5, 0, 0);
-  const p = plain.harmonicResponse(0.05, 0.5)[0] as number[];
+  const p = plain.harmonicResponse(0.05, 0.5)[0]!;
   exact.forEach((r, i) => {
     assert.equal(r[0], p[i]);
     assert.equal(r[1], 0);
@@ -57,14 +57,14 @@ await test("the value of a _U result has the bits of the plain result; exact inp
   });
   const empty = u.rayleighRatioU(0.5, 0.002, 10, null as never, "" as never, undefined as never);
   assert.equal(empty[0]?.[0], plain.rayleighRatio(0.5, 0.002, 10));
-  assert.equal(empty[0]?.[1], 0);
+  assert.equal(empty[0]![1], 0);
 });
 
 await test("a result has one row for each output and a near_limit note names the input", () => {
   assert.equal(u.freeU(6, 0.05, 1, 0, 1, 0, 0, 0, 0, 0).length, 3);
   const near = u.cqcCorrelationU(1, 0.01, 0, 0.006);
   assert.match(String(near[0]?.[2]), /^near_limit: zeta /);
-  assert.ok(Number.isFinite(near[0]?.[0] as number));
+  assert.ok(Number.isFinite(near[0]?.[0]));
 });
 
 await test("a bad std_dev is refused with a text that names std_dev", () => {
