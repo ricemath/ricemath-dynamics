@@ -6,14 +6,15 @@
 --  Note: near_limit (the result is valid) or unavailable (Value raises Unavailable_Output).
 with Interfaces;
 
-package Ricemath_Dynamics_Uncertain with
-    SPARK_Mode => Off  --  calls the C library
+package Ricemath_Dynamics_Uncertain
+  with SPARK_Mode => Off  --  calls the C library
 is
    subtype Real is Long_Float;
    type Real_Array is array (Positive range <>) of Real;
    --  Row-major correlation matrix of the inputs.
    type Matrix is array (Positive range <>, Positive range <>) of Real;
-   No_Correlation : constant Matrix (1 .. 0, 1 .. 0) := (others => (others => 0.0));
+   No_Correlation : constant Matrix (1 .. 0, 1 .. 0) :=
+     [others => [others => 0.0]];
 
    --  std_dev 0 is an exact input.
    type Measured is record
@@ -46,13 +47,11 @@ is
    type Uncertain_Result (Count, Inputs : Natural) is record
       Status   : Interfaces.Integer_32 := 0;
       Outputs  : Output_Array (1 .. Count);
-      Gradient : Real_Array (1 .. Count * Inputs);
+      Gradient : Matrix (1 .. Count, 1 .. Inputs);
    end record;
 
    function Ok (R : Uncertain_Result) return Boolean
-   is (R.Status = 0);
-   function Gradient_At (R : Uncertain_Result; K, I : Positive) return Real
-   is (R.Gradient ((K - 1) * R.Inputs + I));
+   is (Interfaces."=" (R.Status, 0));
    function Kind (O : Output) return Note_Kind;
    --  Position (1 ...) of the input that the note names, or 0.
    function Input_Position (O : Output) return Natural;
@@ -65,63 +64,59 @@ is
 
    function Rayleigh_Coefficients
      (Omega_i, Omega_j, Zeta_i, Zeta_j : Measured;
-      Corr : Matrix := No_Correlation) return Uncertain_Result;
+      Corr                             : Matrix := No_Correlation)
+      return Uncertain_Result;
    function Rayleigh_Ratio
-     (A0, A1, Omega : Measured;
-      Corr : Matrix := No_Correlation) return Uncertain_Result;
+     (A0, A1, Omega : Measured; Corr : Matrix := No_Correlation)
+      return Uncertain_Result;
    function Zeta_From_Decay
      (U_first, U_last : Measured;
-      Cycles : Interfaces.Unsigned_32;
-      Corr : Matrix := No_Correlation) return Uncertain_Result;
+      Cycles          : Interfaces.Unsigned_32;
+      Corr            : Matrix := No_Correlation) return Uncertain_Result;
    function Zeta_From_Half_Power
-     (F1, F2 : Measured;
-      Corr : Matrix := No_Correlation) return Uncertain_Result;
+     (F1, F2 : Measured; Corr : Matrix := No_Correlation)
+      return Uncertain_Result;
    function Cqc_Correlation
-     (Beta, Zeta : Measured;
-      Corr : Matrix := No_Correlation) return Uncertain_Result;
+     (Beta, Zeta : Measured; Corr : Matrix := No_Correlation)
+      return Uncertain_Result;
    function Harmonic_Response
-     (Zeta, R : Measured;
-      Corr : Matrix := No_Correlation) return Uncertain_Result;
+     (Zeta, R : Measured; Corr : Matrix := No_Correlation)
+      return Uncertain_Result;
    function Resonance_Peak
-     (Zeta : Measured;
-      Corr : Matrix := No_Correlation) return Uncertain_Result;
+     (Zeta : Measured; Corr : Matrix := No_Correlation)
+      return Uncertain_Result;
    function Free_Response
-     (Sys : Measured_Sdof;
+     (Sys       : Measured_Sdof;
       U0, V0, T : Measured;
-      Corr : Matrix := No_Correlation) return Uncertain_Result;
+      Corr      : Matrix := No_Correlation) return Uncertain_Result;
    function Step_Response
-     (Sys : Measured_Sdof;
-      T : Measured;
-      Corr : Matrix := No_Correlation) return Uncertain_Result;
+     (Sys : Measured_Sdof; T : Measured; Corr : Matrix := No_Correlation)
+      return Uncertain_Result;
    function Rectangular_Pulse_Response
-     (Sys : Measured_Sdof;
-      Td, T : Measured;
-      Corr : Matrix := No_Correlation) return Uncertain_Result;
+     (Sys : Measured_Sdof; Td, T : Measured; Corr : Matrix := No_Correlation)
+      return Uncertain_Result;
    function Ramp_Step_Response
-     (Sys : Measured_Sdof;
-      Tr, T : Measured;
-      Corr : Matrix := No_Correlation) return Uncertain_Result;
+     (Sys : Measured_Sdof; Tr, T : Measured; Corr : Matrix := No_Correlation)
+      return Uncertain_Result;
    function Half_Sine_Pulse_Response
-     (Sys : Measured_Sdof;
-      Td, T : Measured;
-      Corr : Matrix := No_Correlation) return Uncertain_Result;
+     (Sys : Measured_Sdof; Td, T : Measured; Corr : Matrix := No_Correlation)
+      return Uncertain_Result;
    function Triangular_Pulse_Response
-     (Sys : Measured_Sdof;
-      Td, T : Measured;
-      Corr : Matrix := No_Correlation) return Uncertain_Result;
+     (Sys : Measured_Sdof; Td, T : Measured; Corr : Matrix := No_Correlation)
+      return Uncertain_Result;
    function Sdof_New
-     (Omega, Zeta : Measured;
-      Corr : Matrix := No_Correlation) return Uncertain_Result;
+     (Omega, Zeta : Measured; Corr : Matrix := No_Correlation)
+      return Uncertain_Result;
    function Sdof_From_Period
-     (Period, Zeta : Measured;
-      Corr : Matrix := No_Correlation) return Uncertain_Result;
+     (Period, Zeta : Measured; Corr : Matrix := No_Correlation)
+      return Uncertain_Result;
    function Sdof_From_Mass_Stiffness
-     (M, K, C : Measured;
-      Corr : Matrix := No_Correlation) return Uncertain_Result;
+     (M, K, C : Measured; Corr : Matrix := No_Correlation)
+      return Uncertain_Result;
    function Sdof_Period
-     (Sys : Measured_Sdof;
-      Corr : Matrix := No_Correlation) return Uncertain_Result;
+     (Sys : Measured_Sdof; Corr : Matrix := No_Correlation)
+      return Uncertain_Result;
    function Sdof_Damped_Omega
-     (Sys : Measured_Sdof;
-      Corr : Matrix := No_Correlation) return Uncertain_Result;
+     (Sys : Measured_Sdof; Corr : Matrix := No_Correlation)
+      return Uncertain_Result;
 end Ricemath_Dynamics_Uncertain;

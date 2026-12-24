@@ -44,7 +44,7 @@ is
    type Real_Array is array (Positive range <>) of Real;
    --  Row-major correlation matrix of the inputs.
    type Matrix is array (Positive range <>, Positive range <>) of Real;
-   No_Correlation : constant Matrix (1 .. 0, 1 .. 0) := (others => (others => 0.0));
+   No_Correlation : constant Matrix (1 .. 0, 1 .. 0) := [others => [others => 0.0]];
 
    --  std_dev 0 is an exact input.
    type Measured is record
@@ -77,13 +77,11 @@ is
    type Uncertain_Result (Count, Inputs : Natural) is record
       Status   : Interfaces.Integer_32 := 0;
       Outputs  : Output_Array (1 .. Count);
-      Gradient : Real_Array (1 .. Count * Inputs);
+      Gradient : Matrix (1 .. Count, 1 .. Inputs);
    end record;
 
    function Ok (R : Uncertain_Result) return Boolean
-   is (R.Status = 0);
-   function Gradient_At (R : Uncertain_Result; K, I : Positive) return Real
-   is (R.Gradient ((K - 1) * R.Inputs + I));
+   is (Interfaces."=" (R.Status, 0));
    function Kind (O : Output) return Note_Kind;
    --  Position (1 ...) of the input that the note names, or 0.
    function Input_Position (O : Output) return Natural;
@@ -103,7 +101,6 @@ package body Ricemath_Dynamics_Uncertain with
     SPARK_Mode => Off
 is
    use type Interfaces.Integer_32;
-   use type System.Address;
 
    type Function_Id is (@IDS@);
 
@@ -126,10 +123,10 @@ BODY_RUN = """
       type Note_Array is array (1 .. Count) of aliased Interfaces.Integer_32;
       V            : aliased Real_Array := Values;
       S            : aliased Real_Array := Stds;
-      Ov           : aliased Real_Array (1 .. Count) := (others => 0.0);
-      Os           : aliased Real_Array (1 .. Count) := (others => 0.0);
-      On           : aliased Note_Array := (others => 0);
-      G            : aliased Real_Array (1 .. Count * Inputs) := (others => 0.0);
+      Ov           : aliased Real_Array (1 .. Count) := [others => 0.0];
+      Os           : aliased Real_Array (1 .. Count) := [others => 0.0];
+      On           : aliased Note_Array := [others => 0];
+      G            : aliased Matrix (1 .. Count, 1 .. Inputs) := [others => [others => 0.0]];
       Corr_Address : constant System.Address :=
         (if Corr'Length (1) = 0 then System.Null_Address else Corr'Address);
 
@@ -148,8 +145,8 @@ BODY_RUN = """
            (Count    => Count,
             Inputs   => Inputs,
             Status   => Status,
-            Outputs  => (others => <>),
-            Gradient => (others => 0.0));
+            Outputs  => [others => <>],
+            Gradient => [others => [others => 0.0]]);
       end if;
       for K in Outs'Range loop
          Outs (K) := (Value => Ov (K), Std_Dev => Os (K), Note => On (K));
@@ -234,19 +231,19 @@ def spec_decl(name, ins, extra):
 
 def body_decl(name, ins, k, extra):
     """Return the body text of one overload."""
-    parts = signature(name, ins, extra) + ["Corr : Matrix"]
+    parts = signature(name, ins, extra) + ["Corr : Matrix := No_Correlation"]
     sep = ";\n      "
     flat = flat_inputs(ins)
     n = len(flat)
     if n == 1:
-        vals, stds = f"1 => {flat[0]}.Value", f"1 => {flat[0]}.Std_Dev"
+        vals, stds = f"{flat[0]}.Value", f"{flat[0]}.Std_Dev"
     else:
         vals = ", ".join(f"{f}.Value" for f in flat)
         stds = ", ".join(f"{f}.Std_Dev" for f in flat)
     cyc = "Cycles" if extra else "0"
     fn = ada_name(name)
     return (f"   function {fn}\n     ({sep.join(parts)}) return Uncertain_Result is\n   begin\n"
-            f"      return\n        Run (F_{fn}, {k}, {n}, ({vals}),\n             ({stds}), Corr, {cyc});\n"
+            f"      return\n        Run (F_{fn}, {k}, {n}, [{vals}],\n             [{stds}], Corr, {cyc});\n"
             f"   end {fn};")
 
 
