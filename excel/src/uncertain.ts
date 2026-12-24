@@ -29,7 +29,11 @@ function row(out: UOut | null | undefined, input: string | undefined, why: strin
 
 function rows<K extends string>(r: UFields<K>, keys: readonly K[]): Cell[][] {
   return keys.map((key) =>
-    row(r[key], r.warnings.find((w) => w.output === key)?.input, r.unavailable[key] ?? "unavailable"),
+    row(
+      r[key],
+      r.warnings.find((w) => w.output === key)?.input,
+      r.unavailable[key] ?? "unavailable",
+    ),
   );
 }
 
@@ -137,11 +141,7 @@ export function rayleighRatioU(
   sdOmega: number,
 ): Cell[][] {
   const r = call(() =>
-    engine().f64.rayleighRatio(
-      measured(a0, sdA0),
-      measured(a1, sdA1),
-      measured(omega, sdOmega),
-    ),
+    engine().f64.rayleighRatio(measured(a0, sdA0), measured(a1, sdA1), measured(omega, sdOmega)),
   );
   return scalar(r);
 }
@@ -183,9 +183,7 @@ export function zetaFromDecayU(
  * @returns One row: value, standard deviation, note. The note is empty or has the near_limit warning.
  */
 export function zetaFromHalfPowerU(f1: number, f2: number, sdF1: number, sdF2: number): Cell[][] {
-  const r = call(() =>
-    engine().f64.zetaFromHalfPower(measured(f1, sdF1), measured(f2, sdF2)),
-  );
+  const r = call(() => engine().f64.zetaFromHalfPower(measured(f1, sdF1), measured(f2, sdF2)));
   return scalar(r);
 }
 
@@ -199,9 +197,7 @@ export function zetaFromHalfPowerU(f1: number, f2: number, sdF1: number, sdF2: n
  * @returns Five rows (rd, phase, rv, ra, tr): value, standard deviation, note. The note is empty or has the near_limit warning; an unavailable output has #N/A and the reason.
  */
 export function harmonicResponseU(zeta: number, r: number, sdZeta: number, sdR: number): Cell[][] {
-  const h = call(() =>
-    engine().f64.harmonicResponse(measured(zeta, sdZeta), measured(r, sdR)),
-  );
+  const h = call(() => engine().f64.harmonicResponse(measured(zeta, sdZeta), measured(r, sdR)));
   return rows(h, ["rd", "phase", "rv", "ra", "tr"]);
 }
 
@@ -226,10 +222,13 @@ export function resonancePeakU(zeta: number, sdZeta: number): Cell[][] {
  * @param sdZeta Standard deviation of zeta; an empty cell counts as 0.
  * @returns One row: value, standard deviation, note. The note is empty or has the near_limit warning.
  */
-export function cqcCorrelationU(beta: number, zeta: number, sdBeta: number, sdZeta: number): Cell[][] {
-  const r = call(() =>
-    engine().f64.cqcCorrelation(measured(beta, sdBeta), measured(zeta, sdZeta)),
-  );
+export function cqcCorrelationU(
+  beta: number,
+  zeta: number,
+  sdBeta: number,
+  sdZeta: number,
+): Cell[][] {
+  const r = call(() => engine().f64.cqcCorrelation(measured(beta, sdBeta), measured(zeta, sdZeta)));
   return scalar(r);
 }
 
@@ -253,11 +252,7 @@ export function stepResponseU(
   sdT: number,
 ): Cell[][] {
   const r = call(() =>
-    engine().f64.stepResponse(
-      measured(omega, sdOmega),
-      measured(zeta, sdZeta),
-      measured(t, sdT),
-    ),
+    engine().f64.stepResponse(measured(omega, sdOmega), measured(zeta, sdZeta), measured(t, sdT)),
   );
   return rows(r, ["u", "v"]);
 }

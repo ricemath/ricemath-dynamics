@@ -202,7 +202,12 @@ await test("every formula line of the page prints the shown text over the wasm m
     try {
       const r = fn(...parseArgs(argText));
       actual = (typeof r === "number" ? [[r]] : r)
-        .map((row) => row.map(show).filter((c) => c !== "").join(" "))
+        .map((row) =>
+          row
+            .map(show)
+            .filter((c) => c !== "")
+            .join(" "),
+        )
         .join(" ; ");
     } catch (e) {
       actual = (e instanceof Error ? e.message : String(e)).trim();

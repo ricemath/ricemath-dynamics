@@ -7,10 +7,15 @@ import { setEngine } from "../src/engine.ts";
 import * as plain from "../src/functions.ts";
 import * as u from "../src/uncertain.ts";
 
-const path = process.env.RICEMATH_DYNAMICS_WASM ?? new URL("../../target/wasm/ricemath_dynamics_wasm.wasm", import.meta.url).pathname;
+const path =
+  process.env.RICEMATH_DYNAMICS_WASM ??
+  new URL("../../target/wasm/ricemath_dynamics_wasm.wasm", import.meta.url).pathname;
 assert.ok(path, "RICEMATH_DYNAMICS_WASM is not set");
 setEngine(await load(await readFile(path)));
-const table = await readFile(new URL("../../tests/data/uncertain_reference.tsv", import.meta.url), "utf8");
+const table = await readFile(
+  new URL("../../tests/data/uncertain_reference.tsv", import.meta.url),
+  "utf8",
+);
 
 type Call = (...a: number[]) => u.Cell[][];
 // Reference name to the _U function; cycles is an exact input that sits after the measured ones.
@@ -41,7 +46,10 @@ await test("Given the reference table, when the _U functions run, then value and
     assert.ok(cells !== undefined, line);
     const want = Math.sqrt(grad.reduce((s, g, i) => s + (g * (dev[i] ?? 0)) ** 2, 0));
     assert.ok(close(cells[0] as number, Number(f[3]), 1e-9), `${line}: value ${String(cells[0])}`);
-    assert.ok(close(cells[1] as number, want, 1e-8), `${line}: std_dev ${String(cells[1])} ${String(want)}`);
+    assert.ok(
+      close(cells[1] as number, want, 1e-8),
+      `${line}: std_dev ${String(cells[1])} ${String(want)}`,
+    );
     rows++;
   }
   assert.ok(rows > 30);
