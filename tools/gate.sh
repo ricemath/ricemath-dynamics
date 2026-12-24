@@ -569,6 +569,54 @@ dotnet format csharp/src/RiceMath.Dynamics.csproj --verify-no-changes --no-resto
 dotnet format csharp/tests/RiceMath.Dynamics.Tests.csproj --verify-no-changes --no-restore
 RICEMATH_DYNAMICS_LIB="$PWD/target/release/libricemath_dynamics_capi.so" dotnet target/csharp/test/RiceMath.Dynamics.Tests.dll
 
+step "C#: dotnet pack with the C library of this platform, replay against the local package only"
+cs_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) cs_rid=linux-x64 ;;
+  Linux-aarch64 | Linux-arm64) cs_rid=linux-arm64 ;;
+  Darwin-x86_64) cs_rid=osx-x64 ;;
+  Darwin-arm64) cs_rid=osx-arm64 ;;
+  *) fail "C# package: no runtime identifier for this platform" ;;
+esac
+rm -rf target/nupkg target/nuget-stage target/csharp-pkg
+mkdir -p "target/nuget-stage/$cs_rid/native" target/nupkg
+cp target/release/libricemath_dynamics_capi.so "target/nuget-stage/$cs_rid/native/" 2>/dev/null \
+  || cp target/release/libricemath_dynamics_capi.dylib "target/nuget-stage/$cs_rid/native/" \
+  || fail "C# package: the release C library is missing"
+dotnet pack csharp/src/RiceMath.Dynamics.csproj -c Release -o target/nupkg --nologo -v q -p:RestoreSources= \
+  -p:NativeRuntimesDir="$PWD/target/nuget-stage"
+test -f "target/nupkg/RiceMath.Dynamics.$cs_version.nupkg" || fail "C# package: version is not the version of Cargo.toml ($cs_version)"
+python3 -I - "target/nupkg/RiceMath.Dynamics.$cs_version.nupkg" "$cs_version" "$cs_rid" <<'PY' || fail "C# package metadata"
+import re
+import sys
+import zipfile
+
+path, version, rid = sys.argv[1:4]
+with zipfile.ZipFile(path) as z:
+    names = z.namelist()
+    nuspec = z.read("RiceMath.Dynamics.nuspec").decode("utf-8")
+need = [
+    r"<id>RiceMath\.Dynamics</id>",
+    "<version>" + re.escape(version) + "</version>",
+    r"<license type=\"expression\">MIT OR Apache-2\.0</license>",
+    r"<readme>README\.md</readme>",
+    r"<repository [^>]*url=\"https://github\.com/ricemath/ricemath-dynamics\"",
+    r"<projectUrl>https://ricemath\.com</projectUrl>",
+]
+for pattern in need:
+    if not re.search(pattern, nuspec):
+        sys.exit("nuspec lacks " + pattern)
+if "<dependency " in nuspec:
+    sys.exit("nuspec has a package dependency")
+if "README.md" not in names or not any(n.startswith("runtimes/" + rid + "/native/") for n in names):
+    sys.exit("package lacks the readme or the C library of " + rid)
+if not any(n.endswith("RiceMath.Dynamics.xml") for n in names):
+    sys.exit("package lacks the XML documentation")
+PY
+dotnet build csharp/tests/RiceMath.Dynamics.Tests.csproj -c Release -o target/csharp-pkg --nologo -v q \
+  -p:PackageVersionUnderTest="$cs_version" -p:RestoreSources="$PWD/target/nupkg" -p:RestorePackagesPath="$PWD/target/nuget-cache"
+env -u RICEMATH_DYNAMICS_LIB dotnet target/csharp-pkg/RiceMath.Dynamics.Tests.dll
+
 step "Python package: lint and format"
 ruff check --config tools/lint/ruff.toml --select ALL python
 ruff format --config tools/lint/ruff.toml --check python
