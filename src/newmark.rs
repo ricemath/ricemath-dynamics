@@ -105,6 +105,12 @@ use crate::{Error, Float, Sdof};
 /// length/time².
 /// Range: `gamma`, `beta`, `dt` finite and > 0; `p` nonempty and finite; `u0`, `v0` finite;
 /// `out.len() >= p.len()`.
+///
+/// # References
+///
+/// - Method: `docs/methods/newmark.md#newmark`
+/// - Newmark (1959), A Method of Computation for Structural Dynamics, Journal of the Engineering Mechanics Division 85(3), 67-94, doi:10.1061/jmcea3.0000098; algorithm; locator: missing; not read.
+/// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
 pub fn newmark<T: Float>(
     sys: &Sdof<T>,
     gamma: T,
@@ -203,6 +209,12 @@ pub fn newmark<T: Float>(
 /// and force per unit mass (length/time²).
 /// Range: `yield_force`, `dt` finite and > 0; `hardening` finite in `[0, 1]`; `p` nonempty and
 /// finite; `out.len() >= p.len()`.
+///
+/// # References
+///
+/// - Method: `docs/methods/newmark.md#newmark_bilinear`
+/// - Chopra (unknown), Dynamics of Structures; algorithm; locator: missing; not read.
+/// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
 pub fn newmark_bilinear<T: Float>(
     sys: &Sdof<T>,
     yield_force: T,
@@ -294,6 +306,11 @@ pub struct MdofMatrices<'a, T> {
 /// # Units and range
 /// Units: `n` and the result are element counts. Range: any `usize`; [`newmark_mdof`] accepts
 /// `n >= 1` only when the result is below `usize::MAX`.
+///
+/// # References
+///
+/// - Method: `docs/methods/newmark.md#newmark_mdof_work_len`
+/// - Status: complete (definition; see the method section).
 #[must_use]
 pub const fn newmark_mdof_work_len(n: usize) -> usize {
     n.saturating_mul(n.saturating_add(1)).saturating_mul(2)
@@ -318,6 +335,12 @@ pub const fn newmark_mdof_work_len(n: usize) -> usize {
 /// Range: `n >= 1` with `newmark_mdof_work_len(n) < usize::MAX`; matrices `n*n`, finite and
 /// symmetric; `dt` finite and > 0; `p` nonempty, finite, a multiple of `n` long; `u0`, `v0`
 /// `n` finite values; `work.len() >= newmark_mdof_work_len(n)`; `out.len() >= 3 * p.len()`.
+///
+/// # References
+///
+/// - Method: `docs/methods/newmark.md#newmark_mdof`
+/// - Newmark (1959), A Method of Computation for Structural Dynamics, Journal of the Engineering Mechanics Division 85(3), 67-94, doi:10.1061/jmcea3.0000098; algorithm; locator: missing; not read.
+/// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
 pub fn newmark_mdof<T: Float>(
     matrices: MdofMatrices<'_, T>,
     n: usize,

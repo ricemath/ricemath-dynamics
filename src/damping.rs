@@ -93,6 +93,12 @@ use crate::{Error, Float};
 /// Units: `omega_i`, `omega_j` radians/time; `zeta_i`, `zeta_j` dimensionless; the result
 /// `[a0, a1]` is 1/time and time.
 /// Range: `omega_i`, `omega_j` finite, > 0 and different; `zeta_i`, `zeta_j` finite and >= 0.
+///
+/// # References
+///
+/// - Method: `docs/methods/damping.md#rayleigh_coefficients`
+/// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
+/// - Status: complete (derived; see the method section).
 pub fn rayleigh_coefficients<T: Float>(
     omega_i: T,
     omega_j: T,
@@ -144,6 +150,12 @@ pub fn rayleigh_coefficients<T: Float>(
 /// # Units and range
 /// Units: `a0` 1/time, `a1` time, `omega` radians/time; the result is dimensionless.
 /// Range: `a0`, `a1` finite; `omega` finite and > 0.
+///
+/// # References
+///
+/// - Method: `docs/methods/damping.md#rayleigh_ratio`
+/// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
+/// - Status: complete (derived; see the method section).
 pub fn rayleigh_ratio<T: Float>(a0: T, a1: T, omega: T) -> Result<T, Error<T>> {
     check_finite("a0", a0)?;
     check_finite("a1", a1)?;
@@ -191,6 +203,12 @@ pub fn rayleigh_ratio<T: Float>(a0: T, a1: T, omega: T) -> Result<T, Error<T>> {
 /// Units: `u_first`, `u_last` in one unit (only their ratio is used); `cycles` a count; the
 /// result is dimensionless.
 /// Range: `u_first`, `u_last` finite and > 0 with `u_last <= u_first`; `cycles >= 1`.
+///
+/// # References
+///
+/// - Method: `docs/methods/damping.md#zeta_from_decay`
+/// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
+/// - Status: complete (derived; see the method section).
 pub fn zeta_from_decay<T: Float>(u_first: T, u_last: T, cycles: u32) -> Result<T, Error<T>> {
     check_positive("u_first", u_first)?;
     check_positive("u_last", u_last)?;
@@ -243,6 +261,12 @@ pub fn zeta_from_decay<T: Float>(u_first: T, u_last: T, cycles: u32) -> Result<T
 /// # Units and range
 /// Units: `f1`, `f2` in one frequency unit (only their ratio is used); the result is
 /// dimensionless. Range: `f1`, `f2` finite and > 0 with `f2 > f1`.
+///
+/// # References
+///
+/// - Method: `docs/methods/damping.md#zeta_from_half_power`
+/// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
+/// - Status: complete (derived; see the method section).
 pub fn zeta_from_half_power<T: Float>(f1: T, f2: T) -> Result<T, Error<T>> {
     check_positive("f1", f1)?;
     check_positive("f2", f2)?;
@@ -267,6 +291,12 @@ pub fn zeta_from_half_power<T: Float>(f1: T, f2: T) -> Result<T, Error<T>> {
 /// force·time/length (per unit mass inputs give 1/time).
 /// Range: `n >= 1` with `n*n` representable in `usize`; `a0`, `a1` and every used entry finite;
 /// `m`, `k` and `c` hold at least `n*n` entries.
+///
+/// # References
+///
+/// - Method: `docs/methods/damping.md#rayleigh_damping_matrix`
+/// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
+/// - Status: complete (definition; see the method section).
 pub fn rayleigh_damping_matrix<T: Float>(
     a0: T,
     a1: T,
@@ -303,6 +333,12 @@ pub fn rayleigh_damping_matrix<T: Float>(
 /// dimensionless; `work` sqrt(mass); `c` mass/time (force·time/length).
 /// Range: `n >= 1` with `n*n` representable in `usize`; `m`, `phi` finite with `n*n` entries;
 /// `omega2` finite and > 0, `zeta` finite and >= 0, `n` values each; `work`, `c` `n*n` slots.
+///
+/// # References
+///
+/// - Method: `docs/methods/damping.md#modal_damping_matrix`
+/// - Chopra (unknown), Dynamics of Structures; formula; locator: missing; not read.
+/// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
 pub fn modal_damping_matrix<T: Float>(
     m: &[T],
     phi: &[T],
@@ -363,6 +399,12 @@ pub fn modal_damping_matrix<T: Float>(
 /// 1/time²; each written `zeta` is dimensionless.
 /// Range: `n >= 1` with `n*n` representable in `usize`; `c`, `phi` finite with `n*n` entries;
 /// `omega2` finite and > 0 with `n` values; `zeta` has at least `n` slots.
+///
+/// # References
+///
+/// - Method: `docs/methods/damping.md#modal_damping_ratios`
+/// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
+/// - Status: complete (definition; see the method section).
 pub fn modal_damping_ratios<T: Float>(
     c: &[T],
     phi: &[T],
@@ -457,6 +499,10 @@ const RC_NAMES: [&str; 4] = ["omega_i", "omega_j", "zeta_i", "zeta_j"];
 /// Units: as the plain call; the standard deviation has the unit of its input.
 /// Range: as the plain call; `near_limit` when `omega +/- 2 std_dev` or `zeta - 2 std_dev`
 /// leaves its range.
+///
+/// # References
+///
+/// - Same as `rayleigh_coefficients`; its sources and method apply.
 pub fn rayleigh_coefficients_propagate<T: Float>(
     values: [T; 4],
     std_dev: [T; 4],
@@ -560,6 +606,10 @@ pub fn rayleigh_coefficients_propagate<T: Float>(
 ///
 /// # Units and range
 /// Units: as the plain call. Range: as the plain call.
+///
+/// # References
+///
+/// - Same as `rayleigh_coefficients`; its sources and method apply.
 pub fn rayleigh_coefficients_u<T: Float>(
     omega_i: Measured<T>,
     omega_j: Measured<T>,
@@ -601,6 +651,10 @@ pub fn rayleigh_coefficients_u<T: Float>(
 ///
 /// # Units and range
 /// Units: as the plain call. Range: as the plain call; `near_limit` when `omega - 2 std_dev <= 0`.
+///
+/// # References
+///
+/// - Same as `rayleigh_ratio`; its sources and method apply.
 pub fn rayleigh_ratio_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -646,6 +700,10 @@ pub fn rayleigh_ratio_propagate<T: Float>(
 ///
 /// # Units and range
 /// Units: as the plain call. Range: as the plain call.
+///
+/// # References
+///
+/// - Same as `rayleigh_ratio`; its sources and method apply.
 pub fn rayleigh_ratio_u<T: Float>(
     a0: Measured<T>,
     a1: Measured<T>,
@@ -685,6 +743,10 @@ pub fn rayleigh_ratio_u<T: Float>(
 /// # Units and range
 /// Units: the amplitudes in one unit. Range: as the plain call; `near_limit` when
 /// `u_last + 2 std_dev` passes `u_first` or an amplitude minus 2 `std_dev` reaches 0.
+///
+/// # References
+///
+/// - Same as `zeta_from_decay`; its sources and method apply.
 pub fn zeta_from_decay_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -739,6 +801,10 @@ pub fn zeta_from_decay_propagate<T: Float>(
 ///
 /// # Units and range
 /// Units: as the plain call. Range: as the plain call.
+///
+/// # References
+///
+/// - Same as `zeta_from_decay`; its sources and method apply.
 pub fn zeta_from_decay_u<T: Float>(
     u_first: Measured<T>,
     u_last: Measured<T>,
@@ -778,6 +844,10 @@ pub fn zeta_from_decay_u<T: Float>(
 /// # Units and range
 /// Units: any frequency unit. Range: as the plain call; `near_limit` when `f1 - 2 std_dev`
 /// reaches 0 or `f2 - 2 std_dev` reaches `f1 + 2 std_dev`.
+///
+/// # References
+///
+/// - Same as `zeta_from_half_power`; its sources and method apply.
 pub fn zeta_from_half_power_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -829,6 +899,10 @@ pub fn zeta_from_half_power_propagate<T: Float>(
 ///
 /// # Units and range
 /// Units: as the plain call. Range: as the plain call.
+///
+/// # References
+///
+/// - Same as `zeta_from_half_power`; its sources and method apply.
 pub fn zeta_from_half_power_u<T: Float>(
     f1: Measured<T>,
     f2: Measured<T>,

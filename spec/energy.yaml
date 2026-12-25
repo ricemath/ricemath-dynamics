@@ -13,6 +13,7 @@ formula: "E_K = v^2 / 2, E_S = omega^2 u^2 / 2, E_D(i) = E_D(i-1) + dt (d_(i-1) 
 range_note: "dt finite and > 0; ag not empty and finite; zeta finite and >= 0; periods finite and > 0; response from rest to the load -ag by the piecewise exact step"
 citations:
   - source: "Chopra, A. K., Dynamics of Structures (book; not on this machine)"
+    work: chopra_dynamics
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"

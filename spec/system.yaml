@@ -17,6 +17,7 @@ formula: "omega = sqrt(k / m); zeta = c / (2 sqrt(k) sqrt(m)); period = 2 pi / o
 range_note: "m, k, period, omega finite, not subnormal (>= the smallest normal number) and > 0; c, zeta finite and >= 0"
 citations:
   - source: "Chopra, A. K., Dynamics of Structures (book; not read)"
+    work: chopra_dynamics
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
