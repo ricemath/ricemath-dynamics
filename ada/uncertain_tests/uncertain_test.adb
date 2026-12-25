@@ -17,7 +17,10 @@ procedure Uncertain_Test is
    use Plain_Damping;
    use type Interfaces.Integer_32;
 
-   Table_Path : constant String := "../tests/data/uncertain_reference.tsv";
+   Table_Path : constant String :=
+     (if Ada.Command_Line.Argument_Count >= 1
+      then Ada.Command_Line.Argument (1)
+      else "../tests/data/uncertain_reference.tsv");
    Max_Fields : constant := 8;
    type Numbers is array (1 .. Max_Fields) of Long_Float;
 
