@@ -52,7 +52,7 @@ static int check_row(HMODULE module, const char *line) {
     if (n == 0 || n >= sizeof name) { return 1; }
     memcpy(name, line, n); name[n] = 0;
     int decay = strcmp(name, "zeta_from_decay_3") == 0;
-    if (strncmp(name, "sdof_", 5) == 0) { return 0; } /* not in the XLL */
+    if (strcmp(name, "sdof_new") == 0) { return 0; } /* no function: omega and zeta are the system */
     if (decay) { memcpy(name, "zeta_from_decay", sizeof "zeta_from_decay"); }
     char symbol[96];
     (void)snprintf(symbol, sizeof symbol, "xll_%s_u", name);
