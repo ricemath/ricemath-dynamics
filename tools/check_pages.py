@@ -21,6 +21,13 @@ _UCL = {
 }
 
 
+_OWN = {
+    "MATLAB and Octave": ("MATLAB and Octave", B + "docs/matlab.md"),
+    "C# and .NET": ("C# and .NET", B + "csharp/README.md"),
+    "Excel": ("Excel", B + "docs/excel.md"),
+}
+
+
 def _uc(n: str) -> tuple[str, str]:
     return f"{n} (under construction)", UC + _UCL[n]
 
@@ -36,9 +43,10 @@ _LANGS = [
     ("Java", B + "java/README.md"),
     ("Ada", B + "docs/ada.md"),
     *[
-        ("C# and .NET", B + "csharp/README.md") if n == "C# and .NET" else _uc(n)
+        _OWN[n] if n in _OWN else _uc(n)
         for n in list(_UCL)[2:]
     ],
+    ("COBOL", B + "cobol/README.md"),
 ]
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in _LANGS)
 FOOTER = (
@@ -153,15 +161,6 @@ def check_frame(rel: str, text: str) -> tuple[str, list[str]]:
     """Check the Languages line, footer, release notes and banned text."""
     name, errors = Path(rel).name, []
     languages = LANGUAGES
-    if rel in ("docs/matlab.md", "docs/pages/under-construction.md"):
-        languages = languages.replace(
-            f"[MATLAB and Octave (under construction)]({UC}matlab)",
-            f"[MATLAB and Octave]({B}docs/matlab.md)",
-        )
-    if rel in ("docs/excel.md", "docs/pages/under-construction.md"):
-        languages = languages.replace(
-            f"[Excel (under construction)]({UC}excel)", f"[Excel]({B}docs/excel.md)"
-        )
     if languages not in text:
         errors.append(f"{rel}: the Languages line is missing or changed")
     if FOOTER not in text:
