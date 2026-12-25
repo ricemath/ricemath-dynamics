@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 # Build and run the COBOL tests against the release C library. Run from the repository root.
 set -euo pipefail
+# A conda C compiler in $HOME/.local/rlang/bin links without gmp, xml2 and json-c: keep that folder out of PATH.
+PATH="$(printf %s "$PATH" | tr : '\n' | grep -vxF "$HOME/.local/rlang/bin" | paste -sd:)"
+export PATH
+if [ -z "${COB_CC:-}" ] && [ -x /usr/bin/cc ]; then
+  export COB_CC=/usr/bin/cc
+fi
 LIB="${RICEMATH_LIB_DIR:-target/release}"
 OUT="${RICEMATH_COBOL_OUT:-target/cobol}"
 # cobc includes gmp.h; some hosts keep it in the multiarch include folder that the C compiler does not search.
