@@ -14,7 +14,7 @@ fixture: cases.tsv free_response
 formula: "u = E C u0 + E S (v0 + sigma u0); v = E C v0 - E S (sigma v0 + omega^2 u0); a = -(2 sigma v) - omega^2 u; E = exp(-sigma t), C = cos(b t), S = sin(b t) / b, b^2 = omega^2 (1 - zeta^2) (hyperbolic forms for zeta > 1, series near zeta = 1)"
 range_note: "u0, v0 finite; t finite and >= 0; zeta from 0 to 1e4 tested, also 1 - 2^-40, 1 and 1 + 1e-9"
 citations:
-  - source: "Chopra, A. K., Dynamics of Structures (book; the plan row STRUCT-6 names it; not on this machine)"
+  - source: "Chopra, A. K., Dynamics of Structures (book; not read)"
     locator: "missing"
     read: none
   - source: "Clough, R. W. and Penzien, J., Dynamics of Structures (book; not on this machine)"

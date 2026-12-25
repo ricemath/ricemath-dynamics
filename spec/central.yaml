@@ -11,7 +11,7 @@ fixture: cases.tsv central_difference
 formula: "u(i+1) = (p_i - (1/dt^2 - sigma/dt) u(i-1) - (omega^2 - 2/dt^2) u_i) / (1/dt^2 + sigma/dt); v_i, a_i by central differences; u(-1) = u0 - dt v0 + dt^2 a0 / 2"
 range_note: "dt finite and > 0, omega dt < 2 (else Unstable); p not empty and finite"
 citations:
-  - source: "Chopra, A. K., Dynamics of Structures (book; the plan row STRUCT-6 names it; not on this machine)"
+  - source: "Chopra, A. K., Dynamics of Structures (book; not read)"
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
