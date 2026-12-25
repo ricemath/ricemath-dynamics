@@ -3,6 +3,10 @@
 ## Unreleased
 
 - Ada: package `Ricemath_Dynamics_Uncertain` has an overload with the same name for each function in scope, with `Measured` inputs, a result with `Output` (value, std_dev, note) and the gradient. It calls the `_propagate` functions of the C library. `tools/ada_uncertain_check.sh` replays `tests/data/uncertain_reference.tsv`. The plain Ada functions do not change.
+- Python: `wheels.yml` builds a source package (`extra-sdist`, no built C library inside) and wheels for free-threaded Python 3.14t (`extra-freethreaded-*`). `publish` still takes only `wheels-*`.
+- C: the release has archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 on Linux and Windows. Each is replayed against the baseline results.
+- R: the 16 functions of the C library that the package did not have are added: `half_sine_pulse_response`, `triangular_pulse_response`, `rayleigh_damping_matrix`, `modal_damping_matrix`, `modal_damping_ratios`, `modal_force_frf`, `modal_ground_frf`, `modal_time_history`, `newmark_mdof`, `newmark_bilinear`, `energy_history`, `input_energy_spectrum`, `response_spectrum_total`, `ductility_demand`, `yield_strength_for_ductility` and `constant_ductility_spectrum`. They are tested against `tests/data/`. The two pulse responses also take numbers with an uncertainty.
+
 - New guide page `docs/guide/numbers-with-an-uncertainty.md`: when to use numbers with an uncertainty, what `std_dev` means, warnings, unavailable outputs and correlated inputs. README.md has a later section with the plain and the uncertain call. `docs/pages/functions.md` has a line on the uncertain form of each function. Plain calls do not change.
 - Python and R: the functions that `docs/uncertainty-scope.md` marks as in scope take numbers with an uncertainty under the same name (Python: any object with `nominal` and `std_dev`; R: the S3 class `uncertain`). Plain calls do not change, and no new dependency. `NearLimitWarning` (Python) and the condition class `ricemath_dynamics_near_limit` (R) report a near limit; `unavailable` names a field with no correct std_dev. Arrays of the batch functions take no uncertain numbers.
 - COBOL has calls for numbers with an uncertainty: the copybooks `RMUNCERT` and `RMUNCALL` (entries that end in `-U`, over the C `_propagate` functions), the example `cobol/examples/uncertain.cob`, the replay `cobol/tests/replay_u.cob` of `tests/data/uncertain_reference.tsv` and the page `cobol/README.md`. Plain calls do not change.
@@ -12,6 +16,7 @@
 - A C library is in this repository, in no package registry. You build it from a checkout. It has static and shared libraries, a header file, and the functions of `docs/c-api.md` in f64 and f32.
 - A Go package and a Perl module are in this repository, in no package registry. You build them from a checkout. See `docs/go.md` and `docs/perl.md`.
 
+- C#: methods accept numbers with an uncertainty under the same name (`Measured`, `Uncertain`, `MeasuredSdof`, and `...Propagate` with spans and a correlation matrix). New error kinds `BadStdDev`, `BadCorrelation`, `Unavailable`. Plain calls do not change. See `csharp/README.md`.
 - Go: functions with the suffix `U` and `Propagate` take and return numbers with an uncertainty (`Measured`, `Uncertain`). They are a native port of `src/uncertain.rs`. The plain Go functions do not change. See `docs/go.md`.
 
 - Java: methods with the same names take `Measured` inputs and give `Uncertain` results, and `...Propagate` methods take arrays and a correlation matrix. They call the `_propagate` C functions. The plain Java methods do not change. See `java/README.md`.

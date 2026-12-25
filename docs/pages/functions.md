@@ -1,6 +1,6 @@
 # ricemath-dynamics
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-dynamics/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-dynamics/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-dynamics/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-dynamics/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-dynamics/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-dynamics/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET](https://github.com/ricemath/ricemath-dynamics/blob/main/csharp/README.md) | [Excel (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-dynamics/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-dynamics/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-dynamics/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-dynamics/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-dynamics/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-dynamics/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-dynamics/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-dynamics/blob/main/cobol/README.md)
 
 ## In plain words
 
@@ -661,6 +661,335 @@ One way to find the damping ratio is to let the system shake freely and compare 
 **Method:** It sums the products of the peaks and the correlations of all pairs of modes, and then takes the square root.
 
 **Uncertain form:** Not in scope: this function takes plain numbers only.
+
+## Functions of the R package added later
+
+These functions of the C library are in the R package. A matrix is given in the order of the library, as for `modes`. An error of the library is an R error of class `ricemath_dynamics_error`. Examples use `sys <- sdof_new(3, 0.05); ag <- sin(0.07 * (0:99)); ph <- diag(2); o2 <- c(4, 9)`. Every example output below was printed by the package.
+
+The R package has these functions; the other languages list them on their own pages. `half_sine_pulse_response` and `triangular_pulse_response` also take numbers with an uncertainty in R. No function of this list is left out in R.
+
+### half_sine_pulse_response
+
+**In plain words:** Response of a system to a load shaped like half a sine wave, then no load.
+
+**Inputs:** `sys`; `td`: duration of the half sine, in time units, finite and greater than 0; `t`: time after the load starts, in time units, finite and 0 or more.
+
+**Result:** named vector `c(u, v)`: displacement and speed per unit of static deflection.
+
+**It fails when:** `td` or `t` is not finite, `td` is 0 or less, or `t` is less than 0.
+
+**Example:**
+```r
+half_sine_pulse_response(sys, 0.2, 0.1)
+```
+Output:
+```
+         u          v 
+0.02055956 0.56195074
+```
+
+### triangular_pulse_response
+
+**In plain words:** Response of a system to a load shaped like a triangle (up to the middle of `td`, then down), then no load.
+
+**Inputs:** `sys`; `td`: duration, in time units, finite and greater than 0; `t`: time after the load starts, in time units, finite and 0 or more.
+
+**Result:** named vector `c(u, v)`: displacement and speed per unit of static deflection.
+
+**It fails when:** `td` or `t` is not finite, `td` is 0 or less, or `t` is less than 0.
+
+**Example:**
+```r
+triangular_pulse_response(sys, 0.2, 0.1)
+```
+Output:
+```
+         u          v 
+0.01482149 0.44220873
+```
+
+### rayleigh_damping_matrix
+
+**In plain words:** Damping matrix `C = a0 M + a1 K` of a many-mass system.
+
+**Inputs:** `a0` (1/time) and `a1` (time): finite coefficients, for example from `rayleigh_coefficients`; `m` and `k`: n by n mass and stiffness matrices; `n`: size, default `nrow(m)`.
+
+**Result:** n by n matrix `C`.
+
+**It fails when:** `n` is 0, a value is not finite, or a matrix does not have n by n values.
+
+**Example:**
+```r
+rayleigh_damping_matrix(0.1, 0.01, diag(2), diag(c(4, 9)))
+```
+Output:
+```
+     [,1] [,2]
+[1,] 0.14 0.00
+[2,] 0.00 0.19
+```
+
+### modal_damping_matrix
+
+**In plain words:** Damping matrix of a many-mass system from a damping ratio for each mode: `C = M Phi diag(2 zeta omega) Phi' M`.
+
+**Inputs:** `m`: n by n mass matrix; `phi`: n by n mode shapes (from `modes`, same order); `omega2`: squared natural frequencies, n values, each greater than 0; `zeta`: damping ratio of each mode, n values, no unit, finite and 0 or more; `n`: size, default `length(omega2)`.
+
+**Result:** n by n matrix `C`.
+
+**It fails when:** `n` is 0, a value is not finite, `omega2` is not greater than 0, `zeta` is negative, or a length does not match.
+
+**Example:**
+```r
+modal_damping_matrix(diag(2), ph, o2, c(0.02, 0.05))
+```
+Output:
+```
+     [,1] [,2]
+[1,] 0.08  0.0
+[2,] 0.00  0.3
+```
+
+### modal_damping_ratios
+
+**In plain words:** The damping ratio of each mode of a damping matrix (the diagonal of `Phi' C Phi` in modal terms).
+
+**Inputs:** `c`: n by n damping matrix; `phi`: n by n mode shapes; `omega2`: squared natural frequencies, n values; `n`: size, default `length(omega2)`.
+
+**Result:** vector of n damping ratios, no unit.
+
+**It fails when:** `n` is 0, a value is not finite, `omega2` is not greater than 0, or a length does not match.
+
+**Example:**
+```r
+modal_damping_ratios(modal_damping_matrix(diag(2), ph, o2, c(0.02, 0.05)), ph, o2)
+```
+Output:
+```
+[1] 0.02 0.05
+```
+
+### modal_force_frf
+
+**In plain words:** Frequency response of each mode to a force pattern that goes up and down at the frequency `w`.
+
+**Inputs:** `omega2`: squared natural frequencies, n values; `phi`: n by n mode shapes; `zeta`: one damping ratio for all modes, no unit, finite and 0 or more; `force`: force pattern, n values; `w`: frequency of the push, in rad per time unit, finite and 0 or more; `n`: default `length(omega2)`.
+
+**Result:** complex vector of n values (displacement per unit of force).
+
+**It fails when:** a value is not finite, `omega2` is not greater than 0, `zeta` or `w` is negative, a length does not match, or the response has no end (`zeta` is 0 and `w` is a natural frequency).
+
+**Example:**
+```r
+modal_force_frf(o2, ph, 0.02, c(1, 0), 1)
+```
+Output:
+```
+[1] 0.3330965-0.008882572i 0.0000000+0.000000000i
+```
+
+### modal_ground_frf
+
+**In plain words:** Frequency response of each mode to a ground acceleration at the frequency `w`.
+
+**Inputs:** `omega2`, `phi`, `zeta`, `w`, `n` as in `modal_force_frf`; `gamma`: participation factor of each mode, n values.
+
+**Result:** complex vector of n values (relative displacement per unit of ground acceleration).
+
+**It fails when:** the same cases as `modal_force_frf`, or a length of `gamma` that does not match.
+
+**Example:**
+```r
+modal_ground_frf(o2, ph, c(1, 0), 0.02, 1)
+```
+Output:
+```
+[1] -0.3330965+0.008882572i  0.0000000+0.000000000i
+```
+
+### modal_time_history
+
+**In plain words:** Displacement of one degree of freedom of a many-mass system under a ground acceleration record, by the sum of the modes.
+
+**Inputs:** `omega2`, `phi`, `gamma`: as above (n values, n by n, n values); `zeta`: one damping ratio, no unit; `ag`: ground acceleration at equal steps, not empty; `dt`: step, in time units, greater than 0; `dof`: the degree of freedom, counted from 0, less than n.
+
+**Result:** vector with one displacement for each sample of `ag`, in the unit of `ag` times time squared.
+
+**It fails when:** a value or `ag` is not finite, `dt` is 0 or less, `omega2` is not greater than 0, `dof` is n or more, or a length does not match.
+
+**Example:**
+```r
+head(modal_time_history(o2, ph, c(1, 0.5), 0.02, ag, 0.01, 0), 3)
+```
+Output:
+```
+[1]  0.000000e+00 -1.165458e-06 -9.315530e-06
+```
+
+### newmark_mdof
+
+**In plain words:** Newmark method (average acceleration) for a many-mass system `M a + C v + K u = p`.
+
+**Inputs:** `m`, `c`, `k`: n by n matrices; `dt`: step, greater than 0; `p`: load, sample by sample (n values for each sample); `u0`, `v0`: start state, n values each; `n`: default `length(u0)`.
+
+**Result:** list `u`, `v`, `a`: matrices with one row for each sample and one column for each degree of freedom.
+
+**It fails when:** `n` is 0, `dt` is 0 or less, a value is not finite, `m` is not positive definite, or a length does not match.
+
+**Example:**
+```r
+h <- newmark_mdof(diag(2), 0.02 * diag(2), diag(c(4, 9)), 0.01, rep(c(1, 0), 5), c(0, 0), c(0, 0)); h$u[5, ]
+```
+Output:
+```
+[1] 0.0007993004 0.0000000000
+```
+
+### newmark_bilinear
+
+**In plain words:** Newmark method for a system with a bilinear (elastic, then yielding) spring.
+
+**Inputs:** `sys`; `yield_force`: force at yield, in the unit of the load, greater than 0; `hardening`: slope after yield as a share of the elastic slope, in [0, 1]; `dt`: step, greater than 0; `p`: load for each sample.
+
+**Result:** matrix with one row for each sample and the columns `u`, `v`, `a`, `plastic` (plastic displacement).
+
+**It fails when:** a value is not finite, `yield_force` is 0 or less, `hardening` is outside [0, 1], or `dt` is 0 or less.
+
+**Example:**
+```r
+newmark_bilinear(sys, 0.5, 0.1, 0.01, rep(1, 4))
+```
+Output:
+```
+                u          v         a      plastic
+[1,] 0.0000000000 0.00000000 1.0000000 0.0000000000
+[2,] 0.0000499139 0.00998278 0.9965559 0.0004492251
+[3,] 0.0001994613 0.01992669 0.9922268 0.0017951514
+[4,] 0.0004482094 0.02982292 0.9870192 0.0040338842
+```
+
+### energy_history
+
+**In plain words:** The energies of a system under a ground acceleration record, at each sample.
+
+**Inputs:** `sys`; `dt`: step, greater than 0; `ag`: ground acceleration, not empty.
+
+**Result:** matrix with one row for each sample and the columns `kinetic`, `damping`, `strain`, `input`.
+
+**It fails when:** `dt` is 0 or less, `ag` is empty or a value is not finite.
+
+**Example:**
+```r
+energy_history(sys, 0.01, ag[1:3])
+```
+Output:
+```
+          kinetic      damping       strain        input
+[1,] 0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00
+[2,] 6.101872e-08 6.105289e-12 1.830562e-10 1.221687e-07
+[3,] 9.715257e-07 3.895701e-10 3.280689e-09 1.216907e-06
+```
+
+### input_energy_spectrum
+
+**In plain words:** Largest input energy and its equivalent velocity for a list of periods.
+
+**Inputs:** `ag`; `dt`; `zeta`: damping ratio, no unit, finite and 0 or more; `periods`: in time units, each greater than 0.
+
+**Result:** matrix with one row for each period and the columns `max_input`, `equivalent_velocity`.
+
+**It fails when:** `ag` is empty, a value is not finite, `dt` is 0 or less, `zeta` is negative, or a period is 0 or less.
+
+**Example:**
+```r
+input_energy_spectrum(ag, 0.01, 0.05, c(0.5, 1))
+```
+Output:
+```
+      max_input equivalent_velocity
+[1,] 0.01483392           0.1722435
+[2,] 0.09958296           0.4462801
+```
+
+### response_spectrum_total
+
+**In plain words:** Largest relative velocity and largest total acceleration for a list of periods.
+
+**Inputs:** `ag`; `dt`; `zeta`; `periods`: as for `input_energy_spectrum`.
+
+**Result:** matrix with one row for each period and the columns `sv` (relative velocity) and `sa_total` (total acceleration, in the unit of `ag`).
+
+**It fails when:** the same cases as `input_energy_spectrum`.
+
+**Example:**
+```r
+response_spectrum_total(ag, 0.01, 0.05, c(0.5, 1))
+```
+Output:
+```
+            sv sa_total
+[1,] 0.1085630 1.939209
+[2,] 0.3334673 2.517102
+```
+
+### ductility_demand
+
+**In plain words:** The largest displacement over the yield displacement for a system with a bilinear spring.
+
+**Inputs:** `sys`; `yield_force`: greater than 0; `hardening`: in [0, 1]; `dt`; `ag`.
+
+**Result:** one number, the ductility (no unit).
+
+**It fails when:** a value is not finite, `yield_force` is 0 or less, `hardening` is outside [0, 1], `dt` is 0 or less, or `ag` is empty.
+
+**Example:**
+```r
+ductility_demand(sys, 0.5, 0.1, 0.01, ag)
+```
+Output:
+```
+[1] 1.356236
+```
+
+### yield_strength_for_ductility
+
+**In plain words:** The yield force at which a system reaches a given ductility.
+
+**Inputs:** `sys`; `mu`: wanted ductility, 1 or more; `hardening`: in [0, 1]; `dt`; `ag`.
+
+**Result:** one number, the yield force, in the unit of the load.
+
+**It fails when:** a value is not finite, `mu` is less than 1, `hardening` is outside [0, 1], or the search does not converge (`not_converged`).
+
+**Example:**
+```r
+yield_strength_for_ductility(sys, 2, 0.1, 0.01, ag)
+```
+Output:
+```
+[1] 0.353907
+```
+
+### constant_ductility_spectrum
+
+**In plain words:** The yield force and the displacement that give one ductility, for a list of periods.
+
+**Inputs:** `ag`; `dt`; `zeta`; `mu`: wanted ductility; `hardening`; `periods`: each greater than 0.
+
+**Result:** matrix with one row for each period and the columns `yield_force`, `sd`, `ductility`.
+
+**It fails when:** the cases of `yield_strength_for_ductility`, or a period that is 0 or less.
+
+**Example:**
+```r
+constant_ductility_spectrum(ag, 0.01, 0.05, 2, 0.1, c(0.5, 1))
+```
+Output:
+```
+     yield_force          sd ductility
+[1,]    1.181992 0.007485052  1.639563
+[2,]    1.404138 0.035567219  1.782729
+```
 
 ## More functions with an uncertain form
 

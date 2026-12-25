@@ -1,6 +1,10 @@
 //! Builds the C99 test `uncertain.c`, the C++ test `uncertain_cpp.cpp` and runs them against the
 //! static library: replay of `tests/data/uncertain_reference.tsv`, errors, notes and 4 threads.
 
+#![cfg(all(unix, not(target_env = "musl")))]
+
+mod tool_present;
+
 use std::{
     path::{Path, PathBuf},
     process::Command,
@@ -30,6 +34,9 @@ fn compile_and_run(
 ) -> std::io::Result<()> {
     let lib = build_library()?;
     let exe = lib.with_file_name(name);
+    if !tool_present::tool_present(compiler, "--version") {
+        return Ok(());
+    }
     let status = Command::new(compiler)
         .args([standard, "-Wall", "-Wextra", "-Werror", "-pedantic"])
         .args([

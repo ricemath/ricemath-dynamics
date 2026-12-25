@@ -1,6 +1,6 @@
 # dynamics, for C# and .NET (RiceMath.Dynamics)
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-dynamics/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-dynamics/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-dynamics/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-dynamics/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-dynamics/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-dynamics/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET](https://github.com/ricemath/ricemath-dynamics/blob/main/csharp/README.md) | [Excel (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-dynamics/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-dynamics/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-dynamics/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-dynamics/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-dynamics/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-dynamics/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-dynamics/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-dynamics/blob/main/cobol/README.md)
 
 Some things shake: a building in an earthquake, a bridge under a truck, a machine on a floor. This library tells you how they shake.
 You describe the thing with a few numbers. You give the push, for example a sudden load or a ground movement. The library gives you how far it moves, how fast it moves and how hard it speeds up.
@@ -10,13 +10,22 @@ The assembly is `RiceMath.Dynamics`. It calls the C library of this project with
 
 ## Install
 
-You need .NET 10 or newer. Add the package. It holds the C library, so you install nothing else:
+You need .NET 10 or newer and a Rust toolchain.
+
+The package is not on NuGet yet. Build it from the source of this repository:
+
+1. Build the C library: `cargo build --release -p ricemath-dynamics-capi`.
+2. Build the project: `dotnet build csharp/src/RiceMath.Dynamics.csproj`.
+3. In your project, add a reference to it: `dotnet add reference csharp/src/RiceMath.Dynamics.csproj`.
+4. Set the environment variable `RICEMATH_DYNAMICS_LIB` to the full path of the C library, for example `target/release/libricemath_dynamics_capi.so` on Linux.
+
+When the package is on NuGet, this command installs it:
 
 ```
 dotnet add package RiceMath.Dynamics
 ```
 
-The package has the C library in `runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The platform win-arm64 is not built (no release workflow of this project builds it), so the package has no library for it. On that platform, set the variable below.
+The NuGet package will have the C library in `runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The platform win-arm64 is not built (no release workflow of this project builds it), so the package has no library for it. On that platform, set the variable below.
 
 The assembly looks for the C library in this order:
 1. The file named by the environment variable `RICEMATH_DYNAMICS_LIB`.
@@ -77,6 +86,31 @@ Module Example
     End Sub
 End Module
 ```
+
+## Numbers with an uncertainty
+
+You can skip this section. Plain calls do not change: the same signatures, the same errors, the same result bits. If you measured an input, give each input as `new Measured(value, stdDev)` in the order of the plain method (`Measured.Exact(x)` for an exact input). The method has the same name and returns an `Uncertain` (or an array of them, one for each output) with `Value`, `StdDev` and `Gradient`. The inputs count as independent. `StdDev` has the unit of the input.
+
+```csharp
+using RiceMath.Dynamics;
+
+double plain = Dynamics.RayleighRatio(0.5, 0.002, 10.0);
+Uncertain measured = Dynamics.RayleighRatio(new Measured(0.5, 0.01), Measured.Exact(0.002), Measured.Exact(10.0));
+Console.WriteLine($"plain = {plain:F4}");
+Console.WriteLine($"measured = {measured.Value:F4} +/- {measured.StdDev:F4}");
+Uncertain near = Dynamics.RayleighRatio(Measured.Exact(0.5), Measured.Exact(0.002), new Measured(1.0, 0.6));
+Console.WriteLine($"warning = {near.Warnings[0]}");
+```
+
+This is what the uncertain call prints:
+
+```text
+plain = 0.0350
+measured = 0.0350 +/- 0.0005
+warning = near_limit: omega
+```
+
+A warning `near_limit: omega` means that the nominal value plus or minus 2 standard deviations of the input `omega` leaves its range. The result is complete; `ToString()` shows the warnings. An output that is unavailable (a jump in the formula) has `IsAvailable` false, and reading `Value`, `StdDev` or `Gradient` throws a `DynamicsException` of kind `Unavailable` with the reason. A negative, infinite or NaN `StdDev` throws kind `BadStdDev`. For linked inputs use the `Propagate` form, for example `RayleighRatioPropagate(values, stdDevs, corr)`, where `corr` is a row-major correlation matrix (or `default` for independent inputs). The plain calls do not change, and the package needs no new dependency.
 
 ## Number types
 

@@ -4,4 +4,8 @@ export(free_response, step_response, rectangular_pulse_response, ramp_step_respo
 export(harmonic_response, resonance_peak, piecewise_exact, piecewise_peak, newmark, central_difference)
 export(response_spectrum, rayleigh_coefficients, rayleigh_ratio, zeta_from_decay, zeta_from_half_power)
 export(modes_work_len, modes, participation, srss, cqc_correlation, cqc, library_version)
+export(half_sine_pulse_response, triangular_pulse_response, rayleigh_damping_matrix, modal_damping_matrix)
+export(modal_damping_ratios, modal_force_frf, modal_ground_frf, modal_time_history, newmark_mdof, newmark_bilinear)
+export(energy_history, input_energy_spectrum, response_spectrum_total, ductility_demand)
+export(yield_strength_for_ductility, constant_ductility_spectrum)
 S3method(print, ricemath_sdof)

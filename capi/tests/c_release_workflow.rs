@@ -132,3 +132,48 @@ fn documents_archive_names_targets_and_checksum_verification() -> std::io::Resul
     }
     Ok(())
 }
+
+#[test]
+fn workflow_has_ten_entries_level_flags_and_count() -> std::io::Result<()> {
+    // Given the workflow, when read, then it has 10 matrix entries, the level flags and the count 10.
+    let workflow = read(".github/workflows/c-release.yml")?;
+    assert_eq!(workflow.matches("            level: ").count(), 10);
+    assert_eq!(workflow.matches("            level: baseline\n").count(), 6);
+    for level in ["x86-64-v3", "x86-64-v4"] {
+        assert_eq!(
+            workflow
+                .matches(&format!("            level: {level}\n"))
+                .count(),
+            2
+        );
+    }
+    assert!(workflow.contains("target: aarch64-pc-windows-msvc\n            os: windows-11-arm\n"));
+    assert!(workflow.contains("-C target-cpu=$LEVEL -C target-feature=-fma"));
+    assert!(!workflow.contains("target-cpu=native"));
+    assert!(workflow.contains("-arch=$arch -host_arch=$arch"));
+    assert!(workflow.contains("Microsoft.VisualStudio.Component.VC.Tools.ARM64"));
+    assert!(workflow.contains("test \"${#archives[@]}\" -eq 10"));
+    assert!(!workflow.contains("-eq 5"));
+    assert!(workflow.contains("RICEMATH_DYNAMICS_LIB"));
+    assert!(workflow.contains("python/tests/test_replay.py"));
+    assert!(workflow.contains("built and not run"));
+    Ok(())
+}
+
+#[test]
+fn guide_lists_archives_with_normal_first() -> std::io::Result<()> {
+    // Given the C guide, when read, then the table puts the normal archive first.
+    let docs = read("docs/c-api.md")?;
+    let normal = docs.find("Archive (normal, recommended)");
+    let level = docs.find("Archives for a fixed processor level");
+    assert!(normal.is_some() && normal < level);
+    for required in [
+        "aarch64-pc-windows-msvc",
+        "x86-64-v3",
+        "x86-64-v4",
+        "/lib64/ld-linux-x86-64.so.2 --help",
+    ] {
+        assert!(docs.contains(required), "missing {required}");
+    }
+    Ok(())
+}

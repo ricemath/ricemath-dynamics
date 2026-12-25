@@ -1,8 +1,13 @@
 //! Public-function documentation lint behavior, exercised through its command line.
 
+#[cfg(unix)]
+mod tool_present;
+
 use std::fs;
 use std::process::{Command, Output};
 
+/// Runs the repository checker `tools/lint/check_fn_docs.py`; Unix only.
+#[cfg(unix)]
 fn check(root: &std::path::Path) -> Output {
     Command::new("python3")
         .args(["-I", "tools/lint/check_fn_docs.py"])
@@ -11,18 +16,10 @@ fn check(root: &std::path::Path) -> Output {
         .unwrap()
 }
 
-/// True when python3 starts; otherwise print the SKIP reason.
-fn python_starts() -> bool {
-    let started = Command::new("python3").arg("-V").output().is_ok();
-    if !started {
-        println!("SKIP: python3 cannot start");
-    }
-    started
-}
-
+#[cfg(unix)]
 #[test]
 fn public_function_sections_are_required() {
-    if !python_starts() {
+    if !tool_present::tool_present("python3", "--version") {
         return;
     }
     let root = std::env::temp_dir().join(format!("fn-docs-{}", std::process::id()));

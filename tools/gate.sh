@@ -80,7 +80,24 @@ for ln in lines:
         jobs[current] = []
     elif current is not None:
         jobs[current].append(ln)
-build_jobs = [name for name in jobs if name != "publish"]
+# A job whose uploaded artifacts are all named extra-* is not published: publish need not wait for it.
+def only_extra(body):
+    uploads = []
+    for i, ln in enumerate(body):
+        if "actions/upload-artifact@" in ln:
+            for nxt in body[i + 1:i + 6]:
+                m = re.match(r'^\s+name:\s*(.+?)\s*$', nxt)
+                if m:
+                    uploads.append(m.group(1))
+                    break
+    return bool(uploads) and all(u.startswith("extra-") for u in uploads)
+
+for required in ("sdist", "freethreaded"):
+    if required not in jobs:
+        problems.append(f"job {required} is missing")
+    elif not only_extra(jobs[required]):
+        problems.append(f"job {required} must upload only artifacts named extra-*")
+build_jobs = [name for name in jobs if name != "publish" and not only_extra(jobs[name])]
 if "publish" not in jobs:
     problems.append("job publish is missing")
 else:
@@ -158,6 +175,10 @@ python3 -I tools/check_action_pins.py || fail "workflows: action pins"
 step "npm workflow: tag-only publish, manual run is a dry run"
 python3 -I tools/check_npm_workflow.py --self-test || fail "npm workflow: self-test"
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml || fail "npm workflow: .github/workflows/npm.yml"
+
+step "user text: no plan row, no task name, no task prefix on user pages and spec citations"
+python3 -I tools/check_user_text.py --self-test || fail "user text: self-test"
+python3 -I tools/check_user_text.py || fail "user text: work-planning words in user text"
 
 step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
@@ -353,6 +374,7 @@ ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
+export RICEMATH_REPO_TESTS=1
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
@@ -412,7 +434,6 @@ cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c t
 target/capi/smoke
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
-export RICEMATH_REPO_TESTS=1
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod
@@ -696,6 +717,36 @@ mkdir -p target/wheel-run
     "$venv_python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir . \
     "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py::test_backend"
 )
+
+step "Python source package: contents, install without a built C library, replay, free-threaded check"
+# The source package holds no built library: the ctypes layer loads the pyo3 module file.
+python3 tools/gen_keep.py --check || fail "python/pyo3/src/keep.rs is out of date (run tools/gen_keep.py)"
+rm -rf target/sdist-out
+mkdir -p target/sdist-out
+(cd python && maturin sdist --out ../target/sdist-out)
+python3 -I - target/sdist-out <<'PY' || fail "source package contents"
+import sys
+import tarfile
+from pathlib import Path
+
+archives = list(Path(sys.argv[1]).glob("*.tar.gz"))
+if len(archives) != 1:
+    sys.exit(f"expected one source package, found {len(archives)}")
+with tarfile.open(archives[0]) as tar:
+    names = tar.getnames()
+root = names[0].split("/")[0]
+problems = []
+for needed in ("src/lib.rs", "capi/src/lib.rs", "capi/Cargo.toml", "python/pyo3/src/lib.rs",
+               "python/pyo3/src/keep.rs", "python/pyo3/Cargo.toml", "Cargo.toml", "Cargo.lock",
+               "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
+    if f"{root}/{needed}" not in names:
+        problems.append(f"missing {needed}")
+problems += [f"built file {n}" for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+if problems:
+    sys.exit("; ".join(problems))
+PY
+RICEMATH_DYNAMICS_RESULTS="$PWD/target/python/fixture_results.tsv" bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
+cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 --no-default-features --features free-threaded
 
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort)
 step "Perl: perl -c and podchecker (perl/)"

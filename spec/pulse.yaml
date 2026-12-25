@@ -20,7 +20,7 @@ fixture: cases.tsv step_response
 formula: "step: 1 + free(-1, 0, t); pulse after td: free vibration from the state at td; ramp: (t - 2 zeta / omega) / tr + free(2 zeta / (omega tr), -1 / tr, t), after tr: 1 + free(u(tr) - 1, v(tr), t - tr)"
 range_note: "td, tr finite and > 0; t finite and >= 0; zeta 0, 0.05, 1 and 2 tested"
 citations:
-  - source: "Chopra, A. K., Dynamics of Structures (book; the plan row STRUCT-6 names it; not on this machine)"
+  - source: "Chopra, A. K., Dynamics of Structures (book; not read)"
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"

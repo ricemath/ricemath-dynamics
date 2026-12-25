@@ -1,6 +1,6 @@
 # pyrmathdynamics
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-dynamics/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-dynamics/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-dynamics/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-dynamics/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-dynamics/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-dynamics/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET](https://github.com/ricemath/ricemath-dynamics/blob/main/csharp/README.md) | [Excel (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-dynamics/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-dynamics/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-dynamics/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-dynamics/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-dynamics/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-dynamics/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-dynamics/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-dynamics/blob/main/cobol/README.md)
 
 `pyrmathdynamics` is a Python package for the movement of things that shake: a building in an earthquake, a bridge under a truck, a machine on a floor.
 You describe the thing with a few numbers. You give the push, for example a sudden load or a ground movement.
@@ -18,6 +18,13 @@ import pyrmathdynamics as dynamics
 - The package needs Python 3.11 or later.
 - Wheels exist for Linux x86_64 and aarch64, macOS x86_64 and arm64 (macOS 11.0 or later), and Windows x86_64.
 - A wheel has no other package to install. Release 0.1.1 is on PyPI.
+
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux x86_64 and aarch64, macOS x86_64 and arm64, Windows x86_64 | Wheel | On PyPI |
+| Any other system with Rust (for example FreeBSD, riscv64, ppc64le) | Source package | Not on PyPI yet |
+| Free-threaded Python 3.14t (Linux, macOS, Windows) | Wheel, built with the feature `free-threaded` | Built by the release workflow, not on PyPI yet |
+
 The [Python document](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/python.md) has the build from source and the technical notes.
 ## Quick start
 This program gets three results. The system has `omega = 20` rad/s and a damping ratio of 0.05.
@@ -1173,11 +1180,11 @@ reason: must be finite
 - The `_f32` functions round the inputs to f32 and calculate in f32. They return Python floats that hold the f32 values exactly.
 ## Accuracy
 
-The Rust crate is checked against 3,870 reference rows in f32 and f64.
-These rows include 120 error rows and 3,321 comparisons with scipy and numpy.
+The Rust crate is checked against reference rows in f32 and f64.
+These rows include error rows and comparisons with scipy and numpy.
 Reference values come from mpmath at 60 digits.
 The Python tests compare the results of the package with the Rust results, bit for bit.
-The [validation report](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/validation-report.json) lists the largest measured error of each function.
+The [validation report](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/validation-report.json) lists the largest measured error of each function that has reference values.
 These measurements do not guarantee the accuracy for every input.
 ## Release notes
 

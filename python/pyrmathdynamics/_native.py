@@ -2,6 +2,7 @@
 """Private ctypes ABI declarations; no shared mutable call storage."""
 
 import ctypes as ct
+import importlib.util
 import os
 import sys
 from enum import IntEnum
@@ -107,7 +108,10 @@ PROTOTYPES.update(
 
 
 def load() -> ct.CDLL:
-    """Load the environment path, else the wheel's `_lib/` library, else the repository one.
+    """Load the environment path, else `_lib/`, else the repository library, else the module file.
+
+    The last place is the file of the pyo3 module (found without an import): the source package
+    builds it with the exported C functions inside, and has no `_lib/`.
 
     An explicit `RICEMATH_DYNAMICS_LIB` is the only candidate when it is set.
     """
@@ -117,12 +121,15 @@ def load() -> ct.CDLL:
     bundled = here / "_lib" / filename
     fallback = here.parent.parent / "target" / "release" / filename
     requested = os.environ.get("RICEMATH_DYNAMICS_LIB")
+    spec = importlib.util.find_spec(f"{__package__}._native_pyo3") if __package__ else None
+    module_file = Path(spec.origin).resolve() if spec and spec.origin else None
     if requested:
         candidates = [Path(requested).resolve()]
     else:
-        candidates = [path for path in (bundled, fallback) if path.is_file()] or [
-            fallback,
-        ]
+        candidates = [path for path in (bundled, fallback) if path.is_file()]
+        if not candidates and module_file is not None:
+            candidates = [module_file]
+        candidates = candidates or [fallback]
     errors = []
     for candidate in candidates:
         try:
@@ -133,7 +140,7 @@ def load() -> ct.CDLL:
     else:
         message = (
             f"RICEMATH_DYNAMICS_LIB={requested!r}; wheel library: {bundled}; "
-            f"repository library: {fallback}: {'; '.join(errors)}"
+            f"repository library: {fallback}; pyo3 module file: {module_file}: {'; '.join(errors)}"
         )
         raise LibraryNotFoundError(message)
     for name, (result, arguments) in PROTOTYPES.items():

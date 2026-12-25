@@ -90,8 +90,14 @@ func TestUncertainAgreesWithReferenceTable(t *testing.T) {
 			continue
 		}
 		f := strings.Split(line, "\t")
-		k, _ := strconv.Atoi(f[1])
-		value, _ := strconv.ParseFloat(f[3], 64)
+		k, e := strconv.Atoi(f[1])
+		if e != nil {
+			t.Fatal(e)
+		}
+		value, e := strconv.ParseFloat(f[3], 64)
+		if e != nil {
+			t.Fatal(e)
+		}
 		grad := nums(t, f[4])
 		p := exactOutputs(t, f[0], nums(t, f[2]))
 		if !closeTo(p.Outputs[k].Value, value, 1e-9) {
@@ -112,17 +118,26 @@ func TestUncertainAgreesWithReferenceTable(t *testing.T) {
 func TestUncertainValueHasPlainBitsAndExactGivesZero(t *testing.T) {
 	m := Exact[float64]
 	z, e := RayleighRatioU(m(0.5), m(0.002), m(10))
-	plain, _ := RayleighRatio(0.5, 0.002, 10)
+	plain, pe := RayleighRatio(0.5, 0.002, 10)
+	if pe != nil {
+		t.Fatal(pe)
+	}
 	if e != nil || math.Float64bits(z.Value) != math.Float64bits(plain) || z.StdDev != 0 {
 		t.Fatalf("%v %v", z, e)
 	}
 	q, e := CqcCorrelationU(Exact(float32(1.2)), Measured[float32]{0.05, 0.001})
-	pq, _ := CqcCorrelation(float32(1.2), 0.05)
+	pq, pe := CqcCorrelation(float32(1.2), 0.05)
+	if pe != nil {
+		t.Fatal(pe)
+	}
 	if e != nil || math.Float32bits(q.Value) != math.Float32bits(pq) || q.StdDev <= 0 {
 		t.Fatalf("%v %v", q, e)
 	}
 	h, e := HarmonicResponseU(m(0.05), m(0.5))
-	hp, _ := HarmonicResponse(0.05, 0.5)
+	hp, pe := HarmonicResponse(0.05, 0.5)
+	if pe != nil {
+		t.Fatal(pe)
+	}
 	if e != nil || math.Float64bits(h.Tr.Value) != math.Float64bits(hp[4]) || h.Phase.StdDev != 0 {
 		t.Fatalf("%v %v", h, e)
 	}
@@ -130,17 +145,26 @@ func TestUncertainValueHasPlainBitsAndExactGivesZero(t *testing.T) {
 
 func TestUncertainVarianceWithCorrelation(t *testing.T) {
 	v, s := []float64{0.5, 0.002, 10}, []float64{0.01, 0.0001, 0.2}
-	g, _ := RayleighRatioPropagate(v, []float64{0, 0, 0}, nil)
+	g, ge := RayleighRatioPropagate(v, []float64{0, 0, 0}, nil)
+	if ge != nil {
+		t.Fatal(ge)
+	}
 	sum := 0.0
 	for i := range s {
 		sum += (g.Gradients[0][i] * s[i]) * (g.Gradients[0][i] * s[i])
 	}
-	indep, _ := RayleighRatioPropagate(v, s, nil)
+	indep, ie := RayleighRatioPropagate(v, s, nil)
+	if ie != nil {
+		t.Fatal(ie)
+	}
 	if !closeTo(float64(indep.Outputs[0].StdDev), math.Sqrt(sum), 1e-12) {
 		t.Fatal("independent")
 	}
 	r := [][]float64{{1, 0.6, 0}, {0.6, 1, 0}, {0, 0, 1}}
-	linked, _ := RayleighRatioPropagate(v, s, r)
+	linked, le := RayleighRatioPropagate(v, s, r)
+	if le != nil {
+		t.Fatal(le)
+	}
 	want := sum + 2*0.6*g.Gradients[0][0]*g.Gradients[0][1]*s[0]*s[1]
 	if !closeTo(linked.Outputs[0].StdDev, math.Sqrt(want), 1e-12) {
 		t.Fatal("linked")
