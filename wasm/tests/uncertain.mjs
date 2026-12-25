@@ -38,8 +38,8 @@ for (const line of tsv.split('\n')) {
   // Independent inputs: std_dev = sqrt(sum (g u)^2).
   const sd = x.map((a) => Math.abs(a) * 1e-4);
   const uncertain = () => m.f64[member](...args.map((a, i) => (i < n ? { value: a, stdDev: sd[i] } : a)));
-  if (name === 'sdof_damped_omega' && x[1] >= 1) {
-    // At critical or over damping the kink has no slope: the call with a std_dev says unavailable.
+  if (name === 'sdof_damped_omega' && x[1] === 1) {
+    // At critical damping the kink has no slope: the call with a std_dev says unavailable.
     assert.throws(uncertain, (e) => e instanceof DynamicsError && e.code === 'unavailable', `${line}: kink`);
     rows += 1;
     continue;
