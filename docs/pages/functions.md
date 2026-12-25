@@ -116,7 +116,7 @@ All the time functions need a system. You make it with one of these functions. E
 
 **Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`omega`, `zeta`); in Rust the name ends in `_u`. Warning `near_limit` when `omega` is within 2 `std_dev` of 0, or `zeta` is within 2 `std_dev` of 0. No corner. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
-**Sources:** see the method section (complete). Method: docs/methods/system.md#sdofnew. [Bibliography](bibliography.md).
+**Sources:** defined or derived in its method section (complete). Method: docs/methods/system.md#sdofnew. [Bibliography](bibliography.md).
 
 ### Sdof::from_period
 
@@ -138,7 +138,7 @@ All the time functions need a system. You make it with one of these functions. E
 
 **Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`period`, `zeta`); in Rust the name ends in `_u`. Warning `near_limit` when `period` or `zeta` is within 2 `std_dev` of its limit (0). No corner. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
-**Sources:** see the method section (complete). Method: docs/methods/system.md#sdoffrom_period. [Bibliography](bibliography.md).
+**Sources:** defined or derived in its method section (complete). Method: docs/methods/system.md#sdoffrom_period. [Bibliography](bibliography.md).
 
 ### Sdof::from_mass_stiffness
 
@@ -162,7 +162,7 @@ All the time functions need a system. You make it with one of these functions. E
 
 **Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`m`, `k`, `c`); in Rust the name ends in `_u`. Warning `near_limit` when `m`, `k` or `c` is within 2 `std_dev` of its limit (0). No corner. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
-**Sources:** see the method section (complete). Method: docs/methods/system.md#sdoffrom_mass_stiffness. [Bibliography](bibliography.md).
+**Sources:** defined or derived in its method section (complete). Method: docs/methods/system.md#sdoffrom_mass_stiffness. [Bibliography](bibliography.md).
 
 ### Sdof::period
 
@@ -182,7 +182,7 @@ All the time functions need a system. You make it with one of these functions. E
 
 **Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`omega`); in Rust the name ends in `_u`. Warning `near_limit` when `omega` is within 2 `std_dev` of 0. No corner. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
-**Sources:** see the method section (complete). Method: docs/methods/system.md#sdofperiod. [Bibliography](bibliography.md).
+**Sources:** defined or derived in its method section (complete). Method: docs/methods/system.md#sdofperiod. [Bibliography](bibliography.md).
 
 ### Sdof::damped_omega
 
@@ -202,7 +202,7 @@ All the time functions need a system. You make it with one of these functions. E
 
 **Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`omega`, `zeta`); in Rust the name ends in `_u`. Warning `near_limit` when `omega` is within 2 `std_dev` of 0, or `zeta` is within 2 `std_dev` of 0. Corner at `zeta` = 1: you get the result with a `near_limit` warning when `zeta` is within 2 `std_dev` of 1. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
-**Sources:** see the method section (complete). Method: docs/methods/system.md#sdofdamped_omega. [Bibliography](bibliography.md).
+**Sources:** defined or derived in its method section (complete). Method: docs/methods/system.md#sdofdamped_omega. [Bibliography](bibliography.md).
 
 ## Free shaking and simple loads
 
@@ -596,7 +596,7 @@ One way to find the damping ratio is to let the system shake freely and compare 
 
 **Uncertain form:** Not in scope: this function takes plain numbers only.
 
-**Sources:** see the method section (complete). Method: docs/methods/modes.md#modes_work_len. [Bibliography](bibliography.md).
+**Sources:** defined or derived in its method section (complete). Method: docs/methods/modes.md#modes_work_len. [Bibliography](bibliography.md).
 
 ### modes
 

@@ -420,7 +420,10 @@ def sources_page(text: str, works: Table, funcs: Table, gaps: dict[str, str]) ->
         method = e.get("method", "the method section of " + e.get("of", ""))
         body += [
             "",
-            f"**Sources:** {sentence} ({state}). Method: {method}. [Bibliography](bibliography.md).",
+            (
+                f"**Sources:** {sentence} ({state}). Method: {method}. "
+                "[Bibliography](bibliography.md)."
+            ),
             "",
         ]
         lines[i:end] = body
