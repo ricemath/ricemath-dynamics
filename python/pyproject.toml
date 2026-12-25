@@ -53,6 +53,5 @@ module-name = "pyrmathdynamics._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
 python-packages = ["pyrmathdynamics"]
-features = ["pyo3/abi3-py311"]
 include = [{ path = "pyrmathdynamics/_lib/*", format = "wheel" }]
 exclude = ["pyrmathdynamics/__pycache__/**"]
