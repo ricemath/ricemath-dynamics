@@ -114,7 +114,15 @@ contains
     select case (fn)
     case ("sdof")
       st = rm_dynamics_sdof_from_mass_stiffness(a(1), a(2), a(3), sys, c_null_ptr)
-      if (st == 0) y = merge(sys%omega, sys%zeta, idx == 0)
+      if (st /= 0) return
+      select case (idx)
+      case (0); y = sys%omega
+      case (1); y = sys%zeta
+      case (2)
+        st = rm_dynamics_sdof_period(sys, r1, c_null_ptr); y = r1(1)
+      case default
+        st = rm_dynamics_sdof_damped_omega(sys, r1, c_null_ptr); y = r1(1)
+      end select
     case ("free_response")
       st = rm_dynamics_sdof_new(a(1), a(2), sys, c_null_ptr)
       if (st /= 0) return
