@@ -972,6 +972,9 @@ XLL_LIB="target/$XLL_TARGET/release/libricemath_dynamics_capi.a"
 $XLL_CC $XLL_FLAGS -shared -static-libgcc excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_dynamics.xll
 $XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c excel-xll/tests/docs.c excel-xll/tests/replay.c excel-xll/tests/uncertain.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
 
+step "Ada: uncertain forms (replay of tests/data/uncertain_reference.tsv)"
+"$BASH" tools/ada_uncertain_check.sh
+
 step "XLL: clang-tidy and cppcheck"
 xll_require
 require_tool clang-tidy

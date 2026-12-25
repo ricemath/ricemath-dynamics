@@ -450,6 +450,22 @@ step u = 1.845392
 error: invalid input t: must be finite and not negative
 ```
 
+## Numbers with an uncertainty
+
+This section is optional. The calls above do not change when you do not use it. The package `Ricemath_Dynamics_Uncertain` calls the C library of this repository (`ricemath_dynamics_uncertain.h`), so link the static library of the `capi` crate when you use it.
+
+For each function that can take numbers with an uncertainty, the package has a function with the same name. It takes one `Measured` (`Value`, `Std_Dev`) for each input, in the order of the plain function, and an optional correlation matrix `Corr` (row-major; independent inputs when you give none). `Std_Dev` 0 is an exact input. The functions are `Rayleigh_Coefficients`, `Rayleigh_Ratio`, `Zeta_From_Decay`, `Zeta_From_Half_Power`, `Cqc_Correlation`, `Harmonic_Response`, `Resonance_Peak`, `Free_Response`, `Step_Response`, `Rectangular_Pulse_Response`, `Ramp_Step_Response`, `Half_Sine_Pulse_Response`, `Triangular_Pulse_Response`, `Sdof_New`, `Sdof_From_Period`, `Sdof_From_Mass_Stiffness`, `Sdof_Period` and `Sdof_Damped_Omega`. Plain and uncertain call, side by side:
+
+```ada
+Plain : constant Real_Result := Rayleigh_Ratio (0.5, 0.002, 3.0);
+Unc   : constant Uncertain_Result :=
+  Rayleigh_Ratio (Measure (0.5, 0.01), Measure (0.002, 0.0001), Measure (3.0, 0.05));
+```
+
+The result has one `Output` for each output (`Value`, `Std_Dev`, `Note`) and the full gradient `Gradient (K, I)`. The value has the same bits as the plain result. Read the `Note` of every output: `Status` 0 does not mean that `Note` is 0. `Kind (O)` is `Near_Limit` when an input, plus or minus 2 standard deviations, leaves its range (the result is valid; `Input_Position (O)` names the input) or `Unavailable` when the output has no valid +/- (`Value (O)` then raises `Unavailable_Output`). `Image (O)` gives the text of the note. A negative, infinite or NaN `Std_Dev` gives a `Status` of 8. Plain calls do not change.
+
+The helper `Measure` (`Value`, `Std_Dev`) makes a `Measured` from plain numbers. `Kind` gives the kind of the note, `Input_Position` gives the position (1 ...) of the input that the note names, or 0, and `Image` gives the text of the note.
+
 ## Release notes
 
 - 0.1.1: the first Ada release. It has every public function of the Rust crate, and the pulse, damping and modal functions that the Go library has.
