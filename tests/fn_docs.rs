@@ -6,7 +6,7 @@ mod tool_present;
 use std::fs;
 use std::process::{Command, Output};
 
-/// Runs the repository checker tools/lint/check_fn_docs.py; Unix only.
+/// Runs the repository checker `tools/lint/check_fn_docs.py`; Unix only.
 #[cfg(unix)]
 fn check(root: &std::path::Path) -> Output {
     Command::new("python3")
