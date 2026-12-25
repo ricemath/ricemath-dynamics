@@ -955,9 +955,6 @@ if command -v gprbuild >/dev/null 2>&1 && gprbuild -P ada/ricemath_dynamics.gpr 
   (cd ada && gprbuild -P ricemath_dynamics.gpr -XRICEMATH_ADA_MODE=tests --implicit-with=aunit -j2 -q && "$RICEMATH_ADA_OBJ/tests/test_main")
 else echo "SKIPPED: gprbuild or AUnit"; fi
 
-step "Ada: uncertain forms (replay of tests/data/uncertain_reference.tsv)"
-"$BASH" tools/ada_uncertain_check.sh
-
 step "XLL: capi static library (windows-gnu)"
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu
@@ -974,6 +971,9 @@ NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
 XLL_LIB="target/$XLL_TARGET/release/libricemath_dynamics_capi.a"
 $XLL_CC $XLL_FLAGS -shared -static-libgcc excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_dynamics.xll
 $XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c excel-xll/tests/docs.c excel-xll/tests/replay.c excel-xll/tests/uncertain.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+
+step "Ada: uncertain forms (replay of tests/data/uncertain_reference.tsv)"
+"$BASH" tools/ada_uncertain_check.sh
 
 step "XLL: clang-tidy and cppcheck"
 xll_require
