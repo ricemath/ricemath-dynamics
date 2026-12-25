@@ -176,6 +176,10 @@ step "npm workflow: tag-only publish, manual run is a dry run"
 python3 -I tools/check_npm_workflow.py --self-test || fail "npm workflow: self-test"
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml || fail "npm workflow: .github/workflows/npm.yml"
 
+step "user text: no plan row, no task name, no task prefix on user pages and spec citations"
+python3 -I tools/check_user_text.py --self-test || fail "user text: self-test"
+python3 -I tools/check_user_text.py || fail "user text: work-planning words in user text"
+
 step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
