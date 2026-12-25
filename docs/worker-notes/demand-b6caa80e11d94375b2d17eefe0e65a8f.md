@@ -3,3 +3,4 @@ start: review fails: gate cobol step needs gmp.h/libcob.h include paths; check r
 fixed run_tests.sh libcob include path; now run it (needs target/release lib)
 verified: run_tests.sh, fpm test, check_pages, node tests pass. done.
 - 2026-12-25T21:06:10Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: cobol/run_tests.sh, docs/worker-notes/demand-b6caa80e11d94375b2d17eefe0e65a8f.md.
+- 2026-12-25T21:07:10Z launcher: no commit for 60 s; 333 s elapsed. Files changed so far: cobol/run_tests.sh, docs/worker-notes/demand-b6caa80e11d94375b2d17eefe0e65a8f.md.
