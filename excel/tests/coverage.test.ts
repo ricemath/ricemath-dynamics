@@ -1,0 +1,28 @@
+/* Given the C header, when each function is looked up among the custom functions, then the test fails and names the missing one. */
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+
+// Names of the C header that have no custom function, each with its reason.
+const EXCEPTIONS: Record<string, string> = {
+  sdof_new: "each custom function takes omega and zeta as the system, so there is no constructor",
+  error_kind: "a helper of the C error record: a cell shows the error text instead",
+};
+const ALIASES: Record<string, string> = { free_response: "FREE", central_difference: "CENTRAL" };
+
+await test("every function of the C header is a custom function or has a reason", async () => {
+  const header = await readFile(
+    new URL("../../capi/include/ricemath_dynamics.h", import.meta.url),
+    "utf8",
+  );
+  const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
+  const ids = new Set([...source.matchAll(/@customfunction (\w+)/gu)].map((m) => m[1]));
+  const wanted = [...header.matchAll(/^(?:int32_t|size_t)\s+rm_dynamics_(\w+)\(/gmu)]
+    .map((m) => m[1] ?? "")
+    .filter((name) => !name.endsWith("_f32"));
+  assert.ok(wanted.length > 40);
+  const missing = wanted.filter(
+    (name) => !ids.has(ALIASES[name] ?? name.toUpperCase()) && EXCEPTIONS[name] === undefined,
+  );
+  assert.deepEqual(missing, [], `functions of the C header that are not in excel/: ${missing.join(", ")}`);
+});
