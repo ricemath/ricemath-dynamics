@@ -118,12 +118,15 @@ static int extra_checks(HMODULE module) {
     bad |= rm_dynamics_sdof_period(&sys, &period, NULL) != 0;
     r = run(module, "xll_sdof_period", sys_pair, 2);
     bad |= r == NULL || r->xltype != xltypeNum || !same_bits(r->val.num, period);
+    double damped = 0; bad |= rm_dynamics_sdof_damped_omega(&sys, &damped, NULL) != 0;
     r = run(module, "xll_sdof_damped_omega", sys_pair, 2);
-    bad |= r == NULL || r->xltype != xltypeNum || !close_to(r->val.num, 1.99749843554381789, 1e-12);
+    bad |= r == NULL || r->xltype != xltypeNum || !same_bits(r->val.num, damped);
+    rm_dynamics_sdof made = {0}; bad |= rm_dynamics_sdof_from_period(period_in[0], period_in[1], &made, NULL) != 0;
     r = run(module, "xll_sdof_from_period", period_in, 2);
-    bad |= r == NULL || r->xltype != xltypeMulti || r->val.array.columns != 2 || !close_to(r->val.array.lparray[0].val.num, 6.283185307179586, 1e-12);
+    bad |= r == NULL || r->xltype != xltypeMulti || r->val.array.columns != 2 || !same_bits(r->val.array.lparray[0].val.num, made.omega) || !same_bits(r->val.array.lparray[1].val.num, made.zeta);
+    bad |= rm_dynamics_sdof_from_mass_stiffness(mks_in[0], mks_in[1], mks_in[2], &made, NULL) != 0;
     r = run(module, "xll_sdof_from_mass_stiffness", mks_in, 3);
-    bad |= r == NULL || r->xltype != xltypeMulti || r->val.array.columns != 2 || !close_to(r->val.array.lparray[0].val.num, 2, 1e-12) || !close_to(r->val.array.lparray[1].val.num, 0.05, 1e-12);
+    bad |= r == NULL || r->xltype != xltypeMulti || r->val.array.columns != 2 || !same_bits(r->val.array.lparray[0].val.num, made.omega) || !same_bits(r->val.array.lparray[1].val.num, made.zeta);
     const double bad_omega[] = {-1, 0.05}; const double bad_period[] = {0, 0.05}; const double bad_k[] = {1, 0, 0};
     bad |= !is_error(run(module, "xll_sdof_period", bad_omega, 2), xlerrNum);
     bad |= !is_error(run(module, "xll_sdof_damped_omega", bad_omega, 2), xlerrNum);
