@@ -956,7 +956,7 @@ if command -v gprbuild >/dev/null 2>&1 && gprbuild -P ada/ricemath_dynamics.gpr 
 else echo "SKIPPED: gprbuild or AUnit"; fi
 
 step "Ada: uncertain forms (replay of tests/data/uncertain_reference.tsv)"
-bash tools/ada_uncertain_check.sh
+"$BASH" tools/ada_uncertain_check.sh
 
 step "XLL: capi static library (windows-gnu)"
 XLL_CC=x86_64-w64-mingw32-gcc
