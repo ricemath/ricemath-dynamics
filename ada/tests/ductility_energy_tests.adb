@@ -18,6 +18,10 @@ procedure Ductility_Energy_Tests is
    package N is new Core.Newmark;
    package S is new Core.Spectrum;
    use Core;
+   use type Row4;
+   use type Row4_Array;
+   use type W.Row2_Array;
+   use type S.Row3_Array;
    subtype Numbers is S.Load_Array;
    Max_Count : constant := 20_000;
    Records   : constant Table := Read ("../tests/fixtures/records.tsv");
@@ -96,9 +100,9 @@ procedure Ductility_Energy_Tests is
    --  tests/data/energy.tsv: energy_history and input_energy_spectrum.
    procedure Energy_Row (R : Row) is
       Name  : constant String := To_String (R (1));
-      Case_ : constant String := To_String (R (2));
+      Kind : constant String := To_String (R (2));
       A     : constant Numbers := Split (To_String (R (3)));
-      Short : constant Natural := (if Case_ = "short_out" then 1 else 0);
+      Short : constant Natural := (if Kind = "short_out" then 1 else 0);
       Index : constant Natural := Index_Of (R, 5);
    begin
       if Name = "energy_history" then
@@ -106,10 +110,10 @@ procedure Ductility_Energy_Tests is
             Count : constant Natural := Natural (A (4));
             Ag    : Numbers := Record_Values (To_String (R (4)), Count);
             Sys   : constant Sdof := (A (1), A (2));
-            Rows  : S.Row4_Array (1 .. Count - Short) := [others => [others => 0.0]];
+            Rows  : Row4_Array (1 .. Count - Short) := [others => [others => 0.0]];
             St    : Status;
          begin
-            if Case_ = "nan_ag" then
+            if Kind = "nan_ag" then
                Ag (Ag'First + 1) := Real (Number ("nan"));
             end if;
             St := W.Energy_History (Sys, A (3), W.Load_Array (Ag), Rows);
@@ -130,7 +134,7 @@ procedure Ductility_Energy_Tests is
               [others => [0.0, 0.0]];
             St      : Status;
          begin
-            if Case_ = "nan_ag" then
+            if Kind = "nan_ag" then
                Ag (Ag'First + 1) := Real (Number ("nan"));
             end if;
             St :=
@@ -153,7 +157,7 @@ procedure Ductility_Energy_Tests is
       Len   : constant Natural :=
         (if To_String (R (3)) = "short_out" then P'Length - 1
          else P'Length + 1);
-      Rows  : N.Row4_Array (1 .. Len) := [others => [others => 123.0]];
+      Rows  : Row4_Array (1 .. Len) := [others => [others => 123.0]];
       Index : constant Natural := Index_Of (R, 6);
       St    : constant Status :=
         N.Newmark_Bilinear
@@ -175,7 +179,7 @@ procedure Ductility_Energy_Tests is
       Name   : constant String := To_String (R (1));
       A      : constant Numbers := Split (To_String (R (4)));
       Ag     : constant Numbers := A (6 .. A'Last - 1);
-      Work   : S.Row4_Array (1 .. Ag'Length + 1) := [others => [others => 0.0]];
+      Work   : Row4_Array (1 .. Ag'Length + 1) := [others => [others => 0.0]];
       Sys    : constant Sdof := (A (1), A (2));
       Index  : constant Natural := Index_Of (R, 6);
       Value  : S.Real_Result;
@@ -228,8 +232,8 @@ procedure Ductility_Energy_Tests is
    procedure Input_Errors is
       Sys  : constant Sdof := (3.0, 0.05);
       Ag   : constant Numbers := [0.0, 1.0];
-      Work : S.Row4_Array (1 .. 3) := [others => [others => 123.0]];
-      Out4 : W.Row4_Array (1 .. 2) := [others => [others => 7.0]];
+      Work : Row4_Array (1 .. 3) := [others => [others => 123.0]];
+      Out4 : Row4_Array (1 .. 2) := [others => [others => 7.0]];
       Out2 : W.Row2_Array (1 .. 1) := [others => [7.0, 7.0]];
       Out3 : S.Row3_Array (1 .. 1) := [others => [7.0, 7.0, 7.0]];
       Nan  : constant Real := Real (Number ("nan"));
@@ -269,9 +273,9 @@ procedure Ductility_Energy_Tests is
    procedure Properties is
       Ag    : constant Numbers := Record_Values ("quake", 200);
       Sys   : constant Sdof := (12.0, 0.05);
-      Rows  : W.Row4_Array (1 .. 200);
+      Rows  : Row4_Array (1 .. 200);
       Out2  : W.Row2_Array (1 .. 1);
-      Work  : S.Row4_Array (1 .. 200);
+      Work  : Row4_Array (1 .. 200);
       Out3  : S.Row3_Array (1 .. 1);
       Peak  : Real := Zero;
       System : constant Sdof_Result := (Ok => True, Value => (Tau / 0.5, 0.05));
