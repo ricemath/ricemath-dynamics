@@ -73,32 +73,27 @@ def source_comment_lines(lines):
     """Yield (number, text) for doc comments of Rust source."""
     for n, text in enumerate(lines, 1):
         s = text.strip()
-        if s.startswith("///") or s.startswith("//!"):
+        if s.startswith(("///", "//!")):
             yield n, s[3:]
+
+
+def _md_files(root):
+    """Return the Markdown files the check reads, in a fixed order."""
+    out = [root / name for name in ("README.md", "CHANGELOG.md") if (root / name).is_file()]
+    out += [p for p in sorted(root.glob("*/README.md")) if p.parent.name not in ("cobol", "docs")]
+    out += sorted(root.glob("docs/*.md"))
+    for sub in ("docs/pages", "docs/guide", "docs/validation"):
+        d = root / sub
+        if d.is_dir():
+            out += sorted(d.rglob("*.md"))
+    return out
 
 
 def user_files(root):
     """Return (path, kind) pairs for every file the check reads."""
-    out = []
-    for name in ("README.md", "CHANGELOG.md"):
-        p = root / name
-        if p.is_file():
-            out.append((p, "md"))
-    for p in sorted(root.glob("*/README.md")):
-        if p.parent.name in ("cobol", "docs"):
-            continue
-        out.append((p, "md"))
-    for p in sorted(root.glob("docs/*.md")):
-        out.append((p, "md"))
-    for sub in ("docs/pages", "docs/guide", "docs/validation"):
-        d = root / sub
-        if d.is_dir():
-            for p in sorted(d.rglob("*.md")):
-                out.append((p, "md"))
-    for p in sorted(root.glob("spec/*.yaml")):
-        out.append((p, "spec"))
-    for p in sorted(root.glob("src/**/*.rs")):
-        out.append((p, "rust"))
+    out = [(p, "md") for p in _md_files(root)]
+    out += [(p, "spec") for p in sorted(root.glob("spec/*.yaml"))]
+    out += [(p, "rust") for p in sorted(root.glob("src/**/*.rs"))]
     return out
 
 

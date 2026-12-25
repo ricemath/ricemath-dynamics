@@ -1,0 +1,2 @@
+- start: fix lint on tools/check_user_text.py (exec bit, startswith tuple, split user_files complexity). Then verify gate step + self-test.
+- lint fixed, self-test ok, repo check ok; committing
