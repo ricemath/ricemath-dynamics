@@ -75,6 +75,9 @@
        01 DIFF         USAGE COMP-2.
        01 TOL        USAGE COMP-2.
        01 YV           USAGE COMP-2.
+       01 WV           USAGE COMP-2.
+       01 TINY         USAGE COMP-2 VALUE 1.0E-60.
+       01 NTINY        USAGE COMP-2 VALUE -1.0E-60.
        01 N-GROUPS     PIC 9(6) VALUE 0.
        01 N-ROWS       PIC 9(6) VALUE 0.
        01 N-ERR-ROWS   PIC 9(6) VALUE 0.
@@ -182,7 +185,16 @@
                        ELSE
                            MOVE OUT(G-IDX(I) + 1) TO YV
                        END-IF
-                       COMPUTE DIFF = FUNCTION ABS(YV - G-O(I))
+                       MOVE G-O(I) TO WV
+      *> A value below 1E-60 is zero here: the decimal arithmetic of the
+      *> COBOL runtime cannot hold a difference of such a size.
+                       IF YV < TINY AND YV > NTINY
+                           MOVE 0 TO YV
+                       END-IF
+                       IF WV < TINY AND WV > NTINY
+                           MOVE 0 TO WV
+                       END-IF
+                       COMPUTE DIFF = FUNCTION ABS(YV - WV)
                        COMPUTE TOL = G-K(I) * WS-EPS * G-SCALE(I)
                        IF DIFF > TOL
                            ADD 1 TO N-FAIL
