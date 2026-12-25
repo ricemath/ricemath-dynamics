@@ -18,8 +18,6 @@ procedure Ductility_Energy_Tests is
    package N is new Core.Newmark;
    package S is new Core.Spectrum;
    use Core;
-   use type Row4;
-   use type Row4_Array;
    use type W.Row2_Array;
    use type S.Row3_Array;
    subtype Numbers is S.Load_Array;
@@ -167,7 +165,7 @@ procedure Ductility_Energy_Tests is
          Judge
            (True, Invalid ("", ""),
             Rows (Rows'First + Index / 4) (Index mod 4 + 1), R, 7);
-         Assert (Rows (Len) = [others => 123.0], "extra row stays");
+         Assert (Rows (Len) = Row4'(others => 123.0), "extra row stays");
       else
          Judge (False, St.Failure, Zero, R, 7);
          Assert (Rows = [1 .. Len => [others => 123.0]], "rows unchanged");
@@ -203,7 +201,7 @@ procedure Ductility_Energy_Tests is
            S.Yield_Strength_For_Ductility (Sys, A (3), A (4), A (5), Ag, Work);
       end if;
       if Value.Ok then
-         Assert (Work (Work'Last) = [others => 0.0], "extra work row stays");
+         Assert (Work (Work'Last) = Row4'(others => 0.0), "extra work row stays");
          Judge (True, Invalid ("", ""), Value.Value, R, 7);
       else
          Judge (False, Value.Failure, Zero, R, 7);
