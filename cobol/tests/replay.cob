@@ -58,6 +58,8 @@
        01 F-O          PIC X(40).
        01 F-SCALE      PIC X(40).
        01 F-K          PIC X(40).
+       01 F-X          PIC X(40).
+       01 NF           PIC 9(4).
        01 G-KEY        PIC X(5200) VALUE SPACES.
        01 G-KEY-NEW    PIC X(5200).
        01 G-FUNC       PIC X(40).
@@ -180,9 +182,17 @@
            IF CASE-LINE(1:1) = "#" OR CASE-LINE(1:8) = "function"
                EXIT PARAGRAPH
            END-IF
+           MOVE 0 TO NF
            UNSTRING CASE-LINE DELIMITED BY X"09" INTO F-FUNC F-METHOD
-               F-CASE F-ARGS F-REC F-IDX F-ERR F-O F-SCALE F-K
+               F-CASE F-ARGS F-REC F-IDX F-ERR F-O F-SCALE F-K F-X
+               TALLYING IN NF
            END-UNSTRING
+      *> The files of tests/data have no method column.
+           IF NF = 10
+               UNSTRING CASE-LINE DELIMITED BY X"09" INTO F-FUNC
+                   F-CASE F-ARGS F-REC F-IDX F-ERR F-O F-SCALE F-K
+               END-UNSTRING
+           END-IF
            MOVE SPACES TO G-KEY-NEW
            STRING F-FUNC DELIMITED BY SPACE "|" F-CASE DELIMITED BY SPACE
                "|" F-ARGS DELIMITED BY SIZE INTO G-KEY-NEW
@@ -216,6 +226,15 @@
            PERFORM PICK-RECORD
            MOVE 0 TO WS-SKIPPED
            MOVE 0 TO ST
+      *> The C functions have no length for out and work: the rows of
+      *> a short out or work buffer cannot be made through the C call.
+           IF G-ERR(1:16) = "InvalidInput:out"
+              OR G-ERR(1:17) = "InvalidInput:work"
+               MOVE 1 TO WS-SKIPPED
+               ADD G-COUNT TO N-SKIP
+               MOVE 0 TO G-COUNT
+               EXIT PARAGRAPH
+           END-IF
            IF WS-MODE = "32"
                PERFORM CALL-F32
            ELSE
@@ -238,7 +257,7 @@
                    RETURNING KIND
                IF KIND NOT = WANT-KIND
                    ADD 1 TO N-FAIL
-                   DISPLAY "FAIL " FUNCTION TRIM(G-FUNC) " status " ST
+                   DISPLAY "FAIL " FUNCTION TRIM(G-KEY(1:90)) " status " ST
                        " want kind " WANT-KIND
                END-IF
            ELSE
