@@ -464,6 +464,8 @@ Unc   : constant Uncertain_Result :=
 
 The result has one `Output` for each output (`Value`, `Std_Dev`, `Note`) and the full gradient `Gradient (K, I)`. The value has the same bits as the plain result. Read the `Note` of every output: `Status` 0 does not mean that `Note` is 0. `Kind (O)` is `Near_Limit` when an input, plus or minus 2 standard deviations, leaves its range (the result is valid; `Input_Position (O)` names the input) or `Unavailable` when the output has no valid +/- (`Value (O)` then raises `Unavailable_Output`). `Image (O)` gives the text of the note. A negative, infinite or NaN `Std_Dev` gives a `Status` of 8. Plain calls do not change.
 
+The helper `Measure` (`Value`, `Std_Dev`) makes a `Measured` from plain numbers. `Kind` gives the kind of the note, `Input_Position` gives the position (1 ...) of the input that the note names, or 0, and `Image` gives the text of the note.
+
 ## Release notes
 
 - 0.1.1: the first Ada release. It has every public function of the Rust crate, and the pulse, damping and modal functions that the Go library has.
