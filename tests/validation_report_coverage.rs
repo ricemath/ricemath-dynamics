@@ -56,7 +56,7 @@ fn check(documented: &[String], reported: &[String], skipped: &[(&str, &str)]) -
         let listed = skipped.iter().find(|(n, _)| n == name);
         match (reported.contains(name), listed) {
             (false, None) => {
-                problems.push(format!("{name}: not in the report, not in NOT_IN_REPORT"))
+                problems.push(format!("{name}: not in the report, not in NOT_IN_REPORT"));
             }
             (true, Some(_)) => problems.push(format!("{name}: in the report and in NOT_IN_REPORT")),
             (false, Some((_, reason))) if reason.trim().is_empty() => {
