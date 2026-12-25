@@ -17,11 +17,11 @@ cobc -x -static -free -I cobol/copy -o "$OUT/functions" cobol/examples/functions
 "$OUT/functions" | cmp - cobol/examples/functions.out
 "$OUT/replay_u" tests/data/uncertain_reference.tsv
 "$OUT/uncertain" >/dev/null
-for t in replay smoke; do
+for t in replay probe; do
   cobc -x -static -free -I cobol/copy -o "$OUT/$t" "cobol/tests/$t.cob" \
     -L "$LIB" -lricemath_dynamics_capi -lm
 done
 export LD_LIBRARY_PATH="$LIB${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 "$OUT/replay" tests/fixtures/cases.tsv 64
 "$OUT/replay" tests/fixtures/cases_f32.tsv 32
-"$OUT/smoke"
+"$OUT/probe"
