@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Source register: `docs/bibliography/` (works and functions), `docs/methods/` (a method section for each function) and `docs/missing-citations.txt` (the functions whose source is not complete). `tools/bibliography.py --check` is in the gate. The rustdoc of each function has a `# References` part. No result changes.
 - Ada: the six functions of the C library that the package did not have are added: `Energy_History`, `Input_Energy_Spectrum`, `Newmark_Bilinear`, `Ductility_Demand`, `Yield_Strength_For_Ductility` and `Constant_Ductility_Spectrum`. They are tested against `tests/data/`. They have no uncertain form, as the Rust library has none.
 - Ada: package `Ricemath_Dynamics_Uncertain` has an overload with the same name for each function in scope, with `Measured` inputs, a result with `Output` (value, std_dev, note) and the gradient. It calls the `_propagate` functions of the C library. `tools/ada_uncertain_check.sh` replays `tests/data/uncertain_reference.tsv`. The plain Ada functions do not change.
 - Python: `wheels.yml` builds a source package (`extra-sdist`, no built C library inside) and wheels for free-threaded Python 3.14t (`extra-freethreaded-*`). `publish` still takes only `wheels-*`.
