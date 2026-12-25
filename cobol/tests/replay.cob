@@ -11,16 +11,42 @@
        FILE-CONTROL.
            SELECT CASES ASSIGN TO DYNAMIC WS-PATH
                ORGANIZATION IS LINE SEQUENTIAL.
+           SELECT RECS ASSIGN TO "tests/fixtures/records.tsv"
+               ORGANIZATION IS LINE SEQUENTIAL.
        DATA DIVISION.
        FILE SECTION.
        FD CASES.
        01 CASE-LINE PIC X(6000).
+       FD RECS.
+       01 REC-LINE PIC X(12000).
        WORKING-STORAGE SECTION.
        COPY RMDETAIL.
        COPY RMSDOF.
        01 WS-PATH      PIC X(512).
        01 WS-MODE      PIC X(8).
        01 WS-EOF       PIC 9 VALUE 0.
+      *> Records of tests/fixtures/records.tsv (read in place): name and
+      *> up to 700 samples; PT-T holds the record of the group.
+       01 REC-TAB.
+          05 REC-ENTRY OCCURS 8.
+             10 REC-NAME PIC X(12) VALUE SPACES.
+             10 REC-V    USAGE COMP-2 OCCURS 700.
+       01 PT-T.
+          05 PT    USAGE COMP-2 OCCURS 700.
+       01 INIT-T.
+          05 INIT-V USAGE COMP-2 OCCURS 2.
+       01 N-REC        PIC 9 VALUE 0.
+       01 R-NAME       PIC X(12).
+       01 R-VALS       PIC X(12000).
+       01 R-EOF        PIC 9 VALUE 0.
+       01 RI           PIC 9(4).
+       01 RJ           PIC 9(4).
+       01 RP           PIC 9(5).
+       01 G-REC        PIC X(40).
+       01 N9           USAGE BINARY-DOUBLE UNSIGNED.
+       01 N10          USAGE BINARY-DOUBLE UNSIGNED.
+       01 N11          USAGE BINARY-DOUBLE UNSIGNED.
+       01 NPER         USAGE BINARY-DOUBLE UNSIGNED.
        01 WS-EPS       USAGE COMP-2.
        01 F-FUNC       PIC X(40).
        01 F-METHOD     PIC X(40).
@@ -39,7 +65,7 @@
        01 G-ERR        PIC X(60).
        01 G-COUNT      PIC 9(4) VALUE 0.
        01 G-ROWS.
-          05 G-ROW OCCURS 16.
+          05 G-ROW OCCURS 64.
              10 G-IDX    PIC 9(4).
              10 G-O      USAGE COMP-2.
              10 G-SCALE  USAGE COMP-2.
@@ -55,7 +81,7 @@
        01 ARR32.
           05 FARR USAGE COMP-1 OCCURS 128.
        01 OUT-T.
-          05 OUT   USAGE COMP-2 OCCURS 8.
+          05 OUT   USAGE COMP-2 OCCURS 4096.
        01 OUT32-T.
           05 OUT32 USAGE COMP-1 OCCURS 8.
        01 NARGS        PIC 9(4).
@@ -93,6 +119,7 @@
            ELSE
                MOVE 2.220446049250313E-16 TO WS-EPS
            END-IF
+           PERFORM LOAD-RECORDS
            OPEN INPUT CASES
            PERFORM UNTIL WS-EOF = 1
                READ CASES
@@ -109,6 +136,46 @@
                MOVE 1 TO RETURN-CODE
            END-IF
            STOP RUN.
+       LOAD-RECORDS.
+           OPEN INPUT RECS
+           PERFORM UNTIL R-EOF = 1
+               READ RECS
+                   AT END MOVE 1 TO R-EOF
+                   NOT AT END
+                       IF REC-LINE(1:1) NOT = "#"
+                          AND REC-LINE(1:6) NOT = "record"
+                           PERFORM LOAD-ONE-RECORD
+                       END-IF
+               END-READ
+           END-PERFORM
+           CLOSE RECS
+           .
+       LOAD-ONE-RECORD.
+           ADD 1 TO N-REC
+           UNSTRING REC-LINE DELIMITED BY X"09" INTO R-NAME R-VALS
+           END-UNSTRING
+           MOVE R-NAME TO REC-NAME(N-REC)
+           MOVE 1 TO RP
+           MOVE 0 TO RJ
+           PERFORM UNTIL RP > 12000 OR R-VALS(RP:1) = SPACE OR RJ >= 700
+               MOVE SPACES TO TOK
+               UNSTRING R-VALS DELIMITED BY "," INTO TOK
+                   WITH POINTER RP
+               END-UNSTRING
+               ADD 1 TO RJ
+               PERFORM PARSE-ONE
+               MOVE PV TO REC-V(N-REC, RJ)
+           END-PERFORM
+           .
+       PICK-RECORD.
+           PERFORM VARYING RI FROM 1 BY 1 UNTIL RI > N-REC
+               IF FUNCTION TRIM(REC-NAME(RI)) = FUNCTION TRIM(G-REC)
+                   PERFORM VARYING RJ FROM 1 BY 1 UNTIL RJ > 700
+                       MOVE REC-V(RI, RJ) TO PT(RJ)
+                   END-PERFORM
+               END-IF
+           END-PERFORM
+           .
        TAKE-LINE.
            IF CASE-LINE(1:1) = "#" OR CASE-LINE(1:8) = "function"
                EXIT PARAGRAPH
@@ -126,6 +193,7 @@
                MOVE F-FUNC TO G-FUNC
                MOVE F-ARGS TO G-ARGS
                MOVE F-ERR TO G-ERR
+               MOVE F-REC TO G-REC
                MOVE 0 TO G-COUNT
            END-IF
            ADD 1 TO G-COUNT
@@ -145,6 +213,7 @@
                EXIT PARAGRAPH
            END-IF
            PERFORM PARSE-ARGS
+           PERFORM PICK-RECORD
            MOVE 0 TO WS-SKIPPED
            MOVE 0 TO ST
            IF WS-MODE = "32"
@@ -308,6 +377,84 @@
                CALL "rm_dynamics_participation" USING BY REFERENCE
                    ARG(2) BY VALUE N8 BY REFERENCE ARG(IX1) ARG(IX2)
                    OUT-T RM-DETAIL RETURNING ST
+           WHEN "newmark"
+               PERFORM MAKE-SDOF-64
+               IF ST = 0
+                   MOVE ARG(8) TO N8
+                   MOVE ARG(6) TO INIT-V(1)
+                   MOVE ARG(7) TO INIT-V(2)
+                   CALL "rm_dynamics_newmark" USING BY REFERENCE
+                       RM-SDOF BY VALUE ARG(3) ARG(4) ARG(5)
+                       BY REFERENCE PT(1) BY VALUE N8
+                       BY REFERENCE INIT-T OUT-T RM-DETAIL
+                       RETURNING ST
+               END-IF
+           WHEN "central_difference"
+               PERFORM MAKE-SDOF-64
+               IF ST = 0
+                   MOVE ARG(6) TO N8
+                   MOVE ARG(4) TO INIT-V(1)
+                   MOVE ARG(5) TO INIT-V(2)
+                   CALL "rm_dynamics_central_difference" USING
+                       BY REFERENCE RM-SDOF BY VALUE ARG(3)
+                       BY REFERENCE PT(1) BY VALUE N8
+                       BY REFERENCE INIT-T OUT-T RM-DETAIL
+                       RETURNING ST
+               END-IF
+           WHEN "piecewise_exact"
+               PERFORM MAKE-SDOF-64
+               IF ST = 0
+                   MOVE ARG(6) TO N8
+                   MOVE ARG(4) TO INIT-V(1)
+                   MOVE ARG(5) TO INIT-V(2)
+                   CALL "rm_dynamics_piecewise_exact" USING
+                       BY REFERENCE RM-SDOF BY VALUE ARG(3)
+                       BY REFERENCE PT(1) BY VALUE N8
+                       BY REFERENCE INIT-T OUT-T RM-DETAIL
+                       RETURNING ST
+               END-IF
+           WHEN "piecewise_peak"
+               PERFORM MAKE-SDOF-64
+               IF ST = 0
+                   MOVE ARG(4) TO N8
+                   CALL "rm_dynamics_piecewise_peak" USING
+                       BY REFERENCE RM-SDOF BY VALUE ARG(3)
+                       BY REFERENCE PT(1) BY VALUE N8
+                       BY REFERENCE OUT-T RM-DETAIL
+                       RETURNING ST
+               END-IF
+           WHEN "response_spectrum"
+               MOVE ARG(3) TO N8
+               COMPUTE NPER = NARGS - 3
+               CALL "rm_dynamics_response_spectrum" USING
+                   BY REFERENCE PT(1) BY VALUE N8 ARG(1) ARG(2)
+                   BY REFERENCE ARG(4) BY VALUE NPER
+                   BY REFERENCE OUT-T RM-DETAIL RETURNING ST
+           WHEN "modes"
+               MOVE ARG(1) TO N8
+               COMPUTE IX1 = 2 + N8 * N8
+               COMPUTE IX2 = 2
+               CALL "rm_dynamics_modes" USING BY REFERENCE ARG(IX2)
+                   ARG(IX1) BY VALUE N8 BY REFERENCE OUT(1)
+                   OUT(N8 + 1) OUT(N8 * N8 + N8 + 1) RM-DETAIL
+                   RETURNING ST
+           WHEN "energy_history"
+               PERFORM MAKE-SDOF-64
+               IF ST = 0
+                   MOVE ARG(4) TO N8
+                   CALL "rm_dynamics_energy_history" USING
+                       BY REFERENCE RM-SDOF BY VALUE ARG(3)
+                       BY REFERENCE PT(1) BY VALUE N8
+                       BY REFERENCE OUT-T RM-DETAIL
+                       RETURNING ST
+               END-IF
+           WHEN "input_energy_spectrum"
+               MOVE ARG(3) TO N8
+               COMPUTE NPER = NARGS - 3
+               CALL "rm_dynamics_input_energy_spectrum" USING
+                   BY REFERENCE PT(1) BY VALUE N8 ARG(2) ARG(1)
+                   BY REFERENCE ARG(4) BY VALUE NPER
+                   BY REFERENCE OUT-T RM-DETAIL RETURNING ST
            WHEN OTHER
                MOVE 1 TO WS-SKIPPED
            END-EVALUATE
