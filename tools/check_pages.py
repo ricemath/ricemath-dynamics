@@ -42,10 +42,7 @@ _LANGS = [
     ("Perl", B + "docs/perl.md"),
     ("Java", B + "java/README.md"),
     ("Ada", B + "docs/ada.md"),
-    *[
-        _OWN[n] if n in _OWN else _uc(n)
-        for n in list(_UCL)[2:]
-    ],
+    *[_OWN[n] if n in _OWN else _uc(n) for n in list(_UCL)[2:]],
     ("COBOL", B + "cobol/README.md"),
 ]
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in _LANGS)
@@ -223,12 +220,14 @@ def check_page(
     return errors
 
 
-def run(root: Path) -> list[str]:
+def run(root: Path, strict: frozenset[str] | set[str] = STRICT) -> list[str]:
     """Run all checks on the repository at root; return the faults."""
     funcs = public_functions(root)
-    all_funcs = funcs + [
-        f for f in listed_functions(root) if f not in funcs
-    ] if (root / "docs/pages/functions.md").is_file() else funcs
+    all_funcs = (
+        funcs + [f for f in listed_functions(root) if f not in funcs]
+        if (root / "docs/pages/functions.md").is_file()
+        else funcs
+    )
     plain, errors = check_functions_md(root, all_funcs)
     rels = PAGES + sorted(
         str(p.relative_to(root))
@@ -238,14 +237,13 @@ def run(root: Path) -> list[str]:
     for rel in dict.fromkeys(rels):
         if (root / rel).is_file():
             errors += check_page(
-                root, rel, all_funcs if rel in STRICT else funcs, plain
+                root, rel, all_funcs if rel in strict else funcs, plain
             )
     return errors
 
 
 def strict_self_test() -> int:
     """A strict page needs a section or a Not in this language line for a function that lib.rs lacks."""
-    global STRICT
     names = (*NAMES, "three_fn")
     fmd = "# x\n" + "".join(f"## G\n### {f}\n{PLAIN} Says {f}.\n\n" for f in names)
     page = "# P\n## Release notes\n- ok\n" + "".join(
@@ -255,10 +253,12 @@ def strict_self_test() -> int:
     cases = {
         "strict missing": (page + tail, "three_fn"),
         "strict listed": (page + "Not in this language: `three_fn`.\n" + tail, None),
-        "strict section": (page + f"### three_fn\n{PLAIN} Says three_fn.\n" + tail, None),
+        "strict section": (
+            page + f"### three_fn\n{PLAIN} Says three_fn.\n" + tail,
+            None,
+        ),
     }
-    bad, old = 0, STRICT
-    STRICT = {"README.md"}
+    bad = 0
     for label, (body, want) in cases.items():
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -269,11 +269,10 @@ def strict_self_test() -> int:
                 fmd + f"\n{LANGUAGES}\n\n{FOOTER}\n{MARKER}\n"
             )
             (root / "README.md").write_text(body)
-            errs = run(root)
+            errs = run(root, {"README.md"})
             if not ((not errs) if want is None else any(want in e for e in errs)):
                 bad += 1
                 print(f"self-test FAILED: {label}: {errs}")
-    STRICT = old
     return bad
 
 
