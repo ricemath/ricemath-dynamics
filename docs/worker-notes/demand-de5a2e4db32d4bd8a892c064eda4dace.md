@@ -7,3 +7,4 @@ fortran test replay.f90 had rank mismatches (never compiled in gate); fixing; fp
 fortran tests green (fpm). now example + README + check_pages
 languages line updated everywhere; under-construction fortran removed; generating fortran/README.md
 readme committed; changelog next; COBOL 20 fns remain PARTIAL (README documents direct C calls, tests only cover replay subset)
+final: Fortran done; COBOL per-function reference tests for the 20 functions not written (PARTIAL)
