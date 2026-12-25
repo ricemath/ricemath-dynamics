@@ -536,12 +536,12 @@ omega=6.283185 zeta=0.050000
 ```perl
 use Math::RiceMath::Dynamics qw(sdof_from_mass_stiffness);
 
-my $sys = sdof_from_mass_stiffness( 1.5, 6, 0.3 );
+my $sys = sdof_from_mass_stiffness( 2.0, 800.0, 8.0 );
 printf "omega=%.6f zeta=%.6f\n", @{$sys}{qw(omega zeta)};
 ```
 Prints:
 ```text
-omega=2.000000 zeta=0.050000
+omega=20.000000 zeta=0.100000
 ```
 - **Method:** It computes `omega` as the square root of `k` over `m`, and `zeta` as `c` over 2 times the square root of `k` times `m`.
 ### `sdof_period`

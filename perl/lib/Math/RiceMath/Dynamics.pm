@@ -603,7 +603,7 @@ Example: C<sdof_from_period_f32( ... )>. Uses f32. See L</sdof_from_period> for 
 
 C<sdof_from_mass_stiffness(m, k, c)>. Calculate the natural circular frequency and the damping ratio from mass C<m>, stiffness C<k> and viscous damping C<c>. C<m> and C<k> are positive and C<c> is not negative. Returns a hash reference with C<omega> and C<zeta>. Throws C<InvalidInput> for invalid inputs.
 
-    my $sys = sdof_from_mass_stiffness( 1.5, 6, 0.3 );
+    my $sys = sdof_from_mass_stiffness( 2.0, 800.0, 8.0 );
 
 =head2 sdof_from_mass_stiffness_f32
 
