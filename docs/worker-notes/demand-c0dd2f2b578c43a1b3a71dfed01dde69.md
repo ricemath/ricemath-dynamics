@@ -6,3 +6,4 @@
 - gate.sh export moved before first cargo test. Next: run no-program proof (bg, log in /tmp).
 - unreachable_pub lint -> pub(crate) fn in helper
 - 2026-12-25T16:26:59Z launcher: no commit for 60 s; 285 s elapsed. Files changed so far: capi/tests/tool_present/mod.rs, capi/tests/uncertain_c.rs, capi/tests/user_page.rs, docs/worker-notes/demand-c0dd2f2b578c43a1b3a71dfed01dde69.md, tests/fn_docs.rs, tests/lint_standard.rs, tests/tool_present/mod.rs, tools/gate.sh.
+- 2026-12-25T16:28:00Z launcher: no commit for 61 s; 347 s elapsed. Files changed so far: capi/tests/tool_present/mod.rs, capi/tests/uncertain_c.rs, capi/tests/user_page.rs, docs/worker-notes/demand-c0dd2f2b578c43a1b3a71dfed01dde69.md, tests/fn_docs.rs, tests/lint_standard.rs, tests/tool_present/mod.rs, tools/gate.sh.
