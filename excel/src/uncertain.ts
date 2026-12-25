@@ -434,11 +434,7 @@ export function sdofFromMassStiffnessU(
   sdC: number,
 ): Cell[][] {
   const r = call(() =>
-    engine().f64.sdofFromMassStiffness(
-      measured(m, sdM),
-      measured(k, sdK),
-      measured(c, sdC),
-    ),
+    engine().f64.sdofFromMassStiffness(measured(m, sdM), measured(k, sdK), measured(c, sdC)),
   );
   return rows(r, ["omega", "zeta"]);
 }
@@ -458,9 +454,7 @@ export function sdofPeriodU(
   sdOmega: number,
   sdZeta: number,
 ): Cell[][] {
-  const r = call(() =>
-    engine().f64.sdofPeriod(measured(omega, sdOmega), measured(zeta, sdZeta)),
-  );
+  const r = call(() => engine().f64.sdofPeriod(measured(omega, sdOmega), measured(zeta, sdZeta)));
   return scalar(r);
 }
 

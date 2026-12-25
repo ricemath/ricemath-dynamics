@@ -24,5 +24,9 @@ await test("every function of the C header is a custom function or has a reason"
   const missing = wanted.filter(
     (name) => !ids.has(ALIASES[name] ?? name.toUpperCase()) && EXCEPTIONS[name] === undefined,
   );
-  assert.deepEqual(missing, [], `functions of the C header that are not in excel/: ${missing.join(", ")}`);
+  assert.deepEqual(
+    missing,
+    [],
+    `functions of the C header that are not in excel/: ${missing.join(", ")}`,
+  );
 });
