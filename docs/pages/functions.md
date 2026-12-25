@@ -117,6 +117,8 @@ All the time functions need a system. You make it with one of these functions. E
 
 **Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`omega`, `zeta`); in Rust the name ends in `_u`. Warning `near_limit` when `omega` is within 2 `std_dev` of 0, or `zeta` is within 2 `std_dev` of 0. No corner. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
+**Sources:** defined or derived in its method section (complete). Method: docs/methods/system.md#sdofnew. [Bibliography](bibliography.md).
+
 ### Sdof::from_period
 
 **In plain words:** Makes a one-mass system when you know the time of one full shake. Use it when you have a measured or planned period instead of a frequency.
@@ -136,6 +138,8 @@ All the time functions need a system. You make it with one of these functions. E
 **Method:** It divides 2 pi by the period and then checks the result as `Sdof::new` does.
 
 **Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`period`, `zeta`); in Rust the name ends in `_u`. Warning `near_limit` when `period` or `zeta` is within 2 `std_dev` of its limit (0). No corner. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Sources:** defined or derived in its method section (complete). Method: docs/methods/system.md#sdoffrom_period. [Bibliography](bibliography.md).
 
 ### Sdof::from_mass_stiffness
 
@@ -159,6 +163,8 @@ All the time functions need a system. You make it with one of these functions. E
 
 **Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`m`, `k`, `c`); in Rust the name ends in `_u`. Warning `near_limit` when `m`, `k` or `c` is within 2 `std_dev` of its limit (0). No corner. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
+**Sources:** defined or derived in its method section (complete). Method: docs/methods/system.md#sdoffrom_mass_stiffness. [Bibliography](bibliography.md).
+
 ### Sdof::period
 
 **In plain words:** Tells you the time of one full shake of the system with no damping. Use it when you have an `Sdof` and need its period.
@@ -177,6 +183,8 @@ All the time functions need a system. You make it with one of these functions. E
 
 **Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`omega`); in Rust the name ends in `_u`. Warning `near_limit` when `omega` is within 2 `std_dev` of 0. No corner. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
+**Sources:** defined or derived in its method section (complete). Method: docs/methods/system.md#sdofperiod. [Bibliography](bibliography.md).
+
 ### Sdof::damped_omega
 
 **In plain words:** Tells you how fast the system really shakes when it has damping. Use it when you want the frequency that you would measure on a free shake. The answer is 0 when the damping is 1 or more, because then nothing swings.
@@ -194,6 +202,8 @@ All the time functions need a system. You make it with one of these functions. E
 **Method:** It multiplies `omega` by the square root of 1 minus `zeta` squared, or gives 0 if `zeta` is 1 or more.
 
 **Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`omega`, `zeta`); in Rust the name ends in `_u`. Warning `near_limit` when `omega` is within 2 `std_dev` of 0, or `zeta` is within 2 `std_dev` of 0. Corner at `zeta` = 1: you get the result with a `near_limit` warning when `zeta` is within 2 `std_dev` of 1. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Sources:** defined or derived in its method section (complete). Method: docs/methods/system.md#sdofdamped_omega. [Bibliography](bibliography.md).
 
 ## Free shaking and simple loads
 
@@ -221,6 +231,8 @@ These functions give the exact answer in closed form. They work for a load that 
 
 **Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`omega`, `zeta`, `u0`, `v0`, `t`); in Rust the name ends in `_u`. Warning `near_limit` when `t` or `zeta` is within 2 `std_dev` of 0. Corner where the formula changes its series (`zeta` below 1): you get the result with a `near_limit` warning. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
+**Sources:** Dynamics of Structures (gap). Method: docs/methods/free.md#free_response. [Bibliography](bibliography.md).
+
 ### step_response
 
 **In plain words:** Tells you how a system moves from rest when a load starts at once and then stays, for example a weight put on a spring. Use it for sudden loads that do not end.
@@ -240,6 +252,8 @@ These functions give the exact answer in closed form. They work for a load that 
 **Method:** It adds 1 to the free response that starts at minus 1.
 
 **Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`omega`, `zeta`, `t`); in Rust the name ends in `_u`. Warning `near_limit` when `t` or `zeta` is within 2 `std_dev` of 0. No corner. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Sources:** Dynamics of Structures (gap). Method: docs/methods/pulse.md#step_response. [Bibliography](bibliography.md).
 
 ### rectangular_pulse_response
 
@@ -262,6 +276,8 @@ These functions give the exact answer in closed form. They work for a load that 
 
 **Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`omega`, `zeta`, `td`, `t`); in Rust the name ends in `_u`. Warning `near_limit` when `td` or `t` is within 2 `std_dev` of 0. Corner at `t` = `td`: you get the result with a `near_limit` warning. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
+**Sources:** Dynamics of Structures (gap). Method: docs/methods/pulse.md#rectangular_pulse_response. [Bibliography](bibliography.md).
+
 ### ramp_step_response
 
 **In plain words:** Tells you how a system moves when a load grows in a straight line for a time and then stays. Use it when a load arrives slowly and not at once.
@@ -282,6 +298,8 @@ These functions give the exact answer in closed form. They work for a load that 
 **Method:** It adds the straight-line load to a free response during the rise, and then uses a free response from the state at `tr`.
 
 **Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`omega`, `zeta`, `tr`, `t`); in Rust the name ends in `_u`. Warning `near_limit` when `tr` or `t` is within 2 `std_dev` of 0. Corner at `t` = `tr`: you get the result with a `near_limit` warning. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Sources:** Dynamics of Structures (gap). Method: docs/methods/pulse.md#ramp_step_response. [Bibliography](bibliography.md).
 
 ## Loads that go up and down
 
@@ -309,6 +327,8 @@ The picture shows how much a steady push makes the displacement larger (`rd`) wh
 
 **Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`zeta`, `r`); in Rust the name ends in `_u`. Warning `near_limit` when `zeta` or `r` is within 2 `std_dev` of 0. No corner. The point `zeta` = 0 with `r` = 1 is an input error. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
+**Sources:** Dynamics of Structures (complete). Method: docs/methods/harmonic.md#harmonic_response. [Bibliography](bibliography.md).
+
 ### resonance_peak
 
 **In plain words:** Tells you the worst case of a steady up and down push: at which frequency ratio the shaking is largest, and how large it is. Use it for a quick check of the worst case.
@@ -327,6 +347,8 @@ The picture shows how much a steady push makes the displacement larger (`rd`) wh
 **Method:** It uses the closed-form place of the maximum of the displacement factor.
 
 **Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`zeta`); in Rust the name ends in `_u`. Warning `near_limit` when `zeta` is within 2 `std_dev` of 0. Corner at `zeta` = 1/sqrt(2): you get the result with a `near_limit` warning. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Sources:** Dynamics of Structures (complete). Method: docs/methods/harmonic.md#resonance_peak. [Bibliography](bibliography.md).
 
 ## Loads from a list of numbers
 
@@ -355,6 +377,8 @@ Use these functions when the load is a list of values at equal time steps.
 
 **Uncertain form:** Not in scope: this function takes plain numbers only.
 
+**Sources:** Calculation of response spectra from strong-motion earthquake records (gap). Method: docs/methods/piecewise.md#piecewise_exact. [Bibliography](bibliography.md).
+
 ### piecewise_peak
 
 **In plain words:** Tells you the largest movement of a system that starts at rest, under a load that you give as a list. Use it when you do not need the whole history.
@@ -375,6 +399,8 @@ Use these functions when the load is a list of values at equal time steps.
 **Method:** It runs the steps of `piecewise_exact` from rest and keeps the largest absolute displacement.
 
 **Uncertain form:** Not in scope: this function takes plain numbers only.
+
+**Sources:** Calculation of response spectra from strong-motion earthquake records (gap). Method: docs/methods/piecewise.md#piecewise_peak. [Bibliography](bibliography.md).
 
 ### newmark
 
@@ -400,6 +426,8 @@ Use these functions when the load is a list of values at equal time steps.
 
 **Uncertain form:** Not in scope: this function takes plain numbers only.
 
+**Sources:** A Method of Computation for Structural Dynamics (gap). Method: docs/methods/newmark.md#newmark. [Bibliography](bibliography.md).
+
 ### central_difference
 
 **In plain words:** Tells you the movement of a system at every time step, with a fast step-by-step method. Use it when the time step is small. The method gives wrong answers when the step is too large, so the function stops you.
@@ -422,6 +450,8 @@ Use these functions when the load is a list of values at equal time steps.
 **Method:** It uses the explicit central difference formulas.
 
 **Uncertain form:** Not in scope: this function takes plain numbers only.
+
+**Sources:** Dynamics of Structures (gap). Method: docs/methods/central.md#central_difference. [Bibliography](bibliography.md).
 
 ## Earthquake response spectrum
 
@@ -447,6 +477,8 @@ Use these functions when the load is a list of values at equal time steps.
 **Method:** For each period it makes a system and takes the largest displacement from `piecewise_peak` under the load `-ag`.
 
 **Uncertain form:** Not in scope: this function takes plain numbers only.
+
+**Sources:** Calculation of response spectra from strong-motion earthquake records (complete). Method: docs/methods/spectrum.md#response_spectrum. [Bibliography](bibliography.md).
 
 ## Damping
 
@@ -474,6 +506,8 @@ One way to find the damping ratio is to let the system shake freely and compare 
 
 **Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`omega_i`, `omega_j`, `zeta_i`, `zeta_j`); in Rust the name ends in `_u`. Warning `near_limit` when a frequency is within 2 `std_dev` of 0 or of the other frequency, or a damping ratio is within 2 `std_dev` of 0. No corner. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
+**Sources:** Dynamics of Structures (complete). Method: docs/methods/damping.md#rayleigh_coefficients. [Bibliography](bibliography.md).
+
 ### rayleigh_ratio
 
 **In plain words:** Tells you the damping ratio that Rayleigh damping gives at one frequency. Use it to check how the damping changes with frequency.
@@ -494,6 +528,8 @@ One way to find the damping ratio is to let the system shake freely and compare 
 **Method:** It computes `a0` over twice `omega`, plus `a1` times `omega` over 2.
 
 **Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`a0`, `a1`, `omega`); in Rust the name ends in `_u`. Warning `near_limit` when `omega` is within 2 `std_dev` of 0. No corner. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Sources:** Dynamics of Structures (complete). Method: docs/methods/damping.md#rayleigh_ratio. [Bibliography](bibliography.md).
 
 ### zeta_from_decay
 
@@ -516,6 +552,8 @@ One way to find the damping ratio is to let the system shake freely and compare 
 
 **Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`u_first`, `u_last`; `cycles` stays an exact whole number); in Rust the name ends in `_u`. Warning `near_limit` when a peak is within 2 `std_dev` of 0 or of the other peak. No corner. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
+**Sources:** Dynamics of Structures (complete). Method: docs/methods/damping.md#zeta_from_decay. [Bibliography](bibliography.md).
+
 ### zeta_from_half_power
 
 **In plain words:** Tells you the damping ratio of a system from a measured resonance curve. Use it when you shake a structure at many frequencies and read two frequencies from the peak.
@@ -535,6 +573,8 @@ One way to find the damping ratio is to let the system shake freely and compare 
 **Method:** It uses the exact relation between the half-power frequencies and the damping ratio.
 
 **Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`f1`, `f2`); in Rust the name ends in `_u`. Warning `near_limit` when `f1` or `f2` is within 2 `std_dev` of 0 or of the other frequency. No corner. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Sources:** Dynamics of Structures (complete). Method: docs/methods/damping.md#zeta_from_half_power. [Bibliography](bibliography.md).
 
 ## Modes of a many-mass system
 
@@ -556,6 +596,8 @@ One way to find the damping ratio is to let the system shake freely and compare 
 **Method:** It multiplies 3 by `n` by `n`.
 
 **Uncertain form:** Not in scope: this function takes plain numbers only.
+
+**Sources:** defined or derived in its method section (complete). Method: docs/methods/modes.md#modes_work_len. [Bibliography](bibliography.md).
 
 ### modes
 
@@ -581,6 +623,8 @@ One way to find the damping ratio is to let the system shake freely and compare 
 
 **Uncertain form:** Not in scope: this function takes plain numbers only.
 
+**Sources:** Matrix Computations (gap). Method: docs/methods/modes.md#modes. [Bibliography](bibliography.md).
+
 ### participation
 
 **In plain words:** Tells you how strongly one mode takes part in a ground movement, and how much mass that mode moves. Use it to see which modes matter for an earthquake.
@@ -603,6 +647,8 @@ One way to find the damping ratio is to let the system shake freely and compare 
 
 **Uncertain form:** Not in scope: this function takes plain numbers only.
 
+**Sources:** Dynamics of Structures (complete). Method: docs/methods/modal.md#participation. [Bibliography](bibliography.md).
+
 ### srss
 
 **In plain words:** Adds the largest values of several modes into one value, when the mode frequencies are far from each other. Use it for a quick combination of peak modal results.
@@ -621,6 +667,8 @@ One way to find the damping ratio is to let the system shake freely and compare 
 **Method:** It takes the square root of the sum of the squares, and it scales first so that large and small values do not overflow.
 
 **Uncertain form:** Not in scope: this function takes plain numbers only.
+
+**Sources:** Dynamics of Structures (complete). Method: docs/methods/modal.md#srss. [Bibliography](bibliography.md).
 
 ### cqc_correlation
 
@@ -642,6 +690,8 @@ One way to find the damping ratio is to let the system shake freely and compare 
 
 **Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`beta`, `zeta`); in Rust the name ends in `_u`. Warning `near_limit` when `beta` or `zeta` is within 2 `std_dev` of 0. No corner. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
+**Sources:** A response spectrum method for random vibration analysis of MDF systems (gap). Method: docs/methods/modal.md#cqc_correlation. [Bibliography](bibliography.md).
+
 ### cqc
 
 **In plain words:** Adds the largest values of several modes into one value, also when some mode frequencies are close. Use it when SRSS can be wrong because modes are near each other.
@@ -662,6 +712,8 @@ One way to find the damping ratio is to let the system shake freely and compare 
 **Method:** It sums the products of the peaks and the correlations of all pairs of modes, and then takes the square root.
 
 **Uncertain form:** Not in scope: this function takes plain numbers only.
+
+**Sources:** A response spectrum method for random vibration analysis of MDF systems (gap). Method: docs/methods/modal.md#cqc. [Bibliography](bibliography.md).
 
 ## Functions of the R package added later
 
@@ -689,6 +741,8 @@ Output:
 0.02055956 0.56195074
 ```
 
+**Sources:** Dynamics of Structures (gap). Method: docs/methods/pulse.md#half_sine_pulse_response. [Bibliography](bibliography.md).
+
 ### triangular_pulse_response
 
 **In plain words:** Response of a system to a load shaped like a triangle (up to the middle of `td`, then down), then no load.
@@ -708,6 +762,8 @@ Output:
          u          v 
 0.01482149 0.44220873
 ```
+
+**Sources:** Dynamics of Structures (gap). Method: docs/methods/pulse.md#triangular_pulse_response. [Bibliography](bibliography.md).
 
 ### rayleigh_damping_matrix
 
@@ -730,6 +786,8 @@ Output:
 [2,] 0.00 0.19
 ```
 
+**Sources:** Dynamics of Structures (complete). Method: docs/methods/damping.md#rayleigh_damping_matrix. [Bibliography](bibliography.md).
+
 ### modal_damping_matrix
 
 **In plain words:** Damping matrix of a many-mass system from a damping ratio for each mode: `C = M Phi diag(2 zeta omega) Phi' M`.
@@ -751,6 +809,8 @@ Output:
 [2,] 0.00  0.3
 ```
 
+**Sources:** Dynamics of Structures (gap). Method: docs/methods/damping.md#modal_damping_matrix. [Bibliography](bibliography.md).
+
 ### modal_damping_ratios
 
 **In plain words:** The damping ratio of each mode of a damping matrix (the diagonal of `Phi' C Phi` in modal terms).
@@ -769,6 +829,8 @@ Output:
 ```
 [1] 0.02 0.05
 ```
+
+**Sources:** Dynamics of Structures (complete). Method: docs/methods/damping.md#modal_damping_ratios. [Bibliography](bibliography.md).
 
 ### modal_force_frf
 
@@ -789,6 +851,8 @@ Output:
 [1] 0.3330965-0.008882572i 0.0000000+0.000000000i
 ```
 
+**Sources:** Dynamics of Structures (gap). Method: docs/methods/modal.md#modal_force_frf. [Bibliography](bibliography.md).
+
 ### modal_ground_frf
 
 **In plain words:** Frequency response of each mode to a ground acceleration at the frequency `w`.
@@ -807,6 +871,8 @@ Output:
 ```
 [1] -0.3330965+0.008882572i  0.0000000+0.000000000i
 ```
+
+**Sources:** Dynamics of Structures (gap). Method: docs/methods/modal.md#modal_ground_frf. [Bibliography](bibliography.md).
 
 ### modal_time_history
 
@@ -827,6 +893,8 @@ Output:
 [1]  0.000000e+00 -1.165458e-06 -9.315530e-06
 ```
 
+**Sources:** Dynamics of Structures (gap). Method: docs/methods/modal.md#modal_time_history. [Bibliography](bibliography.md).
+
 ### newmark_mdof
 
 **In plain words:** Newmark method (average acceleration) for a many-mass system `M a + C v + K u = p`.
@@ -845,6 +913,8 @@ Output:
 ```
 [1] 0.0007993004 0.0000000000
 ```
+
+**Sources:** A Method of Computation for Structural Dynamics (gap). Method: docs/methods/newmark.md#newmark_mdof. [Bibliography](bibliography.md).
 
 ### newmark_bilinear
 
@@ -871,6 +941,8 @@ Output:
 [4,] 0.0004482094 0.02982292 0.9870192 0.0040338842
 ```
 
+**Sources:** Dynamics of Structures (gap). Method: docs/methods/newmark.md#newmark_bilinear. [Bibliography](bibliography.md).
+
 ### energy_history
 
 **In plain words:** The energies of a system under a ground acceleration record, at each sample.
@@ -895,6 +967,8 @@ Output:
 [3,] 9.715257e-07 3.895701e-10 3.280689e-09 1.216907e-06
 ```
 
+**Sources:** Dynamics of Structures (gap). Method: docs/methods/piecewise.md#energy_history. [Bibliography](bibliography.md).
+
 ### input_energy_spectrum
 
 **In plain words:** Largest input energy and its equivalent velocity for a list of periods.
@@ -918,6 +992,8 @@ Output:
 [2,] 0.09958296           0.4462801
 ```
 
+**Sources:** Dynamics of Structures (gap). Method: docs/methods/piecewise.md#input_energy_spectrum. [Bibliography](bibliography.md).
+
 ### response_spectrum_total
 
 **In plain words:** Largest relative velocity and largest total acceleration for a list of periods.
@@ -938,6 +1014,8 @@ Output:
 [1,] 0.1085630 1.939209
 [2,] 0.3334673 2.517102
 ```
+
+**Sources:** Dynamics of Structures (gap). Method: docs/methods/spectrum.md#response_spectrum_total. [Bibliography](bibliography.md).
 
 ### ductility_demand
 
@@ -960,6 +1038,8 @@ Output:
 [1] 1.356236
 ```
 
+**Sources:** Dynamics of Structures (gap). Method: docs/methods/spectrum.md#ductility_demand. [Bibliography](bibliography.md).
+
 ### yield_strength_for_ductility
 
 **In plain words:** The yield force at which a system reaches a given ductility.
@@ -980,6 +1060,8 @@ Output:
 ```
 [1] 0.353907
 ```
+
+**Sources:** Dynamics of Structures (gap). Method: docs/methods/spectrum.md#yield_strength_for_ductility. [Bibliography](bibliography.md).
 
 ### constant_ductility_spectrum
 
@@ -1003,6 +1085,8 @@ Output:
 [1,]    1.181992 0.007485052  1.639563
 [2,]    1.404138 0.035567219  1.782729
 ```
+
+**Sources:** Dynamics of Structures (gap). Method: docs/methods/spectrum.md#constant_ductility_spectrum. [Bibliography](bibliography.md).
 
 ## More functions with an uncertain form
 

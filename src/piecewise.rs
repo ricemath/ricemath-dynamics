@@ -119,6 +119,12 @@ use crate::system::Sdof;
 /// `out` rows `[u, v, a]` in length, length/time, length/time².
 /// Range: `dt` finite and > 0; `p` nonempty and finite; `u0`, `v0` finite;
 /// `out.len() >= p.len()`.
+///
+/// # References
+///
+/// - Method: `docs/methods/piecewise.md#piecewise_exact`
+/// - Nigam and Jennings (1969), Calculation of response spectra from strong-motion earthquake records; algorithm; locator: missing; not read.
+/// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
 pub fn piecewise_exact<T: Float>(
     sys: &Sdof<T>,
     dt: T,
@@ -202,6 +208,12 @@ pub fn piecewise_exact<T: Float>(
 /// # Units and range
 /// Units: `dt` time; `p` force per unit mass (length/time²); the result is length.
 /// Range: `dt` finite and > 0; `p` nonempty and finite; the result is >= 0.
+///
+/// # References
+///
+/// - Method: `docs/methods/piecewise.md#piecewise_peak`
+/// - Nigam and Jennings (1969), Calculation of response spectra from strong-motion earthquake records; algorithm; locator: missing; not read.
+/// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
 pub fn piecewise_peak<T: Float>(sys: &Sdof<T>, dt: T, p: &[T]) -> Result<T, Error<T>> {
     check_positive("dt", dt)?;
     check_load(p)?;
@@ -266,6 +278,12 @@ pub fn piecewise_peak<T: Float>(sys: &Sdof<T>, dt: T, p: &[T]) -> Result<T, Erro
 /// Units: `dt` time; the load or `ag` length/time²; each energy per unit mass is
 /// length²/time².
 /// Range: `dt` finite and > 0; the record nonempty and finite; `out` one row per sample.
+///
+/// # References
+///
+/// - Method: `docs/methods/piecewise.md#energy_history`
+/// - Chopra (unknown), Dynamics of Structures; formula; locator: missing; not read.
+/// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
 pub fn energy_history<T: Float>(
     sys: &Sdof<T>,
     dt: T,
@@ -326,6 +344,12 @@ pub fn energy_history<T: Float>(
 /// unit mass length²/time², its equivalent velocity length/time.
 /// Range: `dt` finite and > 0; `zeta` finite and >= 0; `periods` nonempty, each finite and
 /// > 0; `ag` nonempty and finite; `out.len() >= periods.len()`.
+///
+/// # References
+///
+/// - Method: `docs/methods/piecewise.md#input_energy_spectrum`
+/// - Chopra (unknown), Dynamics of Structures; formula; locator: missing; not read.
+/// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
 pub fn input_energy_spectrum<T: Float>(
     ag: &[T],
     dt: T,

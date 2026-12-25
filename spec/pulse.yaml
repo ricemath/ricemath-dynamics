@@ -21,6 +21,7 @@ formula: "step: 1 + free(-1, 0, t); pulse after td: free vibration from the stat
 range_note: "td, tr finite and > 0; t finite and >= 0; zeta 0, 0.05, 1 and 2 tested"
 citations:
   - source: "Chopra, A. K., Dynamics of Structures (book; not read)"
+    work: chopra_dynamics
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"

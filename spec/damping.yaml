@@ -24,6 +24,7 @@ formula: "zeta(omega) = a0 / (2 omega) + a1 omega / 2; delta = ln(u1 / u2) / cyc
 range_note: "omegas finite, > 0 and different; zetas >= 0; 0 < u_last <= u_first; cycles >= 1; 0 < f1 < f2"
 citations:
   - source: "Chopra, A. K., Dynamics of Structures (book; not read)"
+    work: chopra_dynamics
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"

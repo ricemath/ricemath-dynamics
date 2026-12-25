@@ -15,9 +15,11 @@ formula: "u = E C u0 + E S (v0 + sigma u0); v = E C v0 - E S (sigma v0 + omega^2
 range_note: "u0, v0 finite; t finite and >= 0; zeta from 0 to 1e4 tested, also 1 - 2^-40, 1 and 1 + 1e-9"
 citations:
   - source: "Chopra, A. K., Dynamics of Structures (book; not read)"
+    work: chopra_dynamics
     locator: "missing"
     read: none
   - source: "Clough, R. W. and Penzien, J., Dynamics of Structures (book; not on this machine)"
+    work: clough_penzien
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
