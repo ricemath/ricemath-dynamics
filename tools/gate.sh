@@ -80,7 +80,24 @@ for ln in lines:
         jobs[current] = []
     elif current is not None:
         jobs[current].append(ln)
-build_jobs = [name for name in jobs if name != "publish"]
+# A job whose uploaded artifacts are all named extra-* is not published: publish need not wait for it.
+def only_extra(body):
+    uploads = []
+    for i, ln in enumerate(body):
+        if "actions/upload-artifact@" in ln:
+            for nxt in body[i + 1:i + 6]:
+                m = re.match(r'^\s+name:\s*(\S+)\s*$', nxt)
+                if m:
+                    uploads.append(m.group(1))
+                    break
+    return bool(uploads) and all(u.startswith("extra-") for u in uploads)
+
+for required in ("sdist", "freethreaded"):
+    if required not in jobs:
+        problems.append(f"job {required} is missing")
+    elif not only_extra(jobs[required]):
+        problems.append(f"job {required} must upload only artifacts named extra-*")
+build_jobs = [name for name in jobs if name != "publish" and not only_extra(jobs[name])]
 if "publish" not in jobs:
     problems.append("job publish is missing")
 else:
@@ -696,6 +713,36 @@ mkdir -p target/wheel-run
     "$venv_python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir . \
     "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py::test_backend"
 )
+
+step "Python source package: contents, install without a built C library, replay, free-threaded check"
+# The source package holds no built library: the ctypes layer loads the pyo3 module file.
+python3 tools/gen_keep.py --check || fail "python/pyo3/src/keep.rs is out of date (run tools/gen_keep.py)"
+rm -rf target/sdist-out
+mkdir -p target/sdist-out
+(cd python && maturin sdist --quiet --out ../target/sdist-out)
+python3 -I - target/sdist-out <<'PY' || fail "source package contents"
+import sys
+import tarfile
+from pathlib import Path
+
+archives = list(Path(sys.argv[1]).glob("*.tar.gz"))
+if len(archives) != 1:
+    sys.exit(f"expected one source package, found {len(archives)}")
+with tarfile.open(archives[0]) as tar:
+    names = tar.getnames()
+root = names[0].split("/")[0]
+problems = []
+for needed in ("src/lib.rs", "capi/src/lib.rs", "capi/Cargo.toml", "python/pyo3/src/lib.rs",
+               "python/pyo3/src/keep.rs", "python/pyo3/Cargo.toml", "Cargo.toml", "Cargo.lock",
+               "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
+    if f"{root}/{needed}" not in names:
+        problems.append(f"missing {needed}")
+problems += [f"built file {n}" for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+if problems:
+    sys.exit("; ".join(problems))
+PY
+RICEMATH_DYNAMICS_RESULTS="$PWD/target/python/fixture_results.tsv" bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
+cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 --no-default-features --features free-threaded
 
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort)
 step "Perl: perl -c and podchecker (perl/)"
