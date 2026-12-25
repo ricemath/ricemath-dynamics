@@ -94,7 +94,7 @@ kind=invalid_input field=t
 ```
 ## Functions
 Each function has a twin with the suffix `_f32` for single precision. Arrays are array references. Buffer functions change the arrays that you give them and return `undef`.
-Not in this language: `Sdof::new`, `Sdof::from_period`, `Sdof::from_mass_stiffness`, `Sdof::period`, `Sdof::damped_omega`. A system is a hash `{ omega => ..., zeta => ... }`, and each call checks it.
+Not a separate function: `Sdof::new` (`sdof_new`). A system is a hash `{ omega => ..., zeta => ... }`, and each call checks it. The functions `sdof_from_period`, `sdof_from_mass_stiffness`, `sdof_period` and `sdof_damped_omega` are in this language.
 [`free_response`](#free_response) · [`step_response`](#step_response) · [`rectangular_pulse_response`](#rectangular_pulse_response) · [`ramp_step_response`](#ramp_step_response) · [`harmonic_response`](#harmonic_response) · [`resonance_peak`](#resonance_peak) · [`piecewise_exact`](#piecewise_exact) · [`piecewise_peak`](#piecewise_peak) · [`newmark`](#newmark) · [`central_difference`](#central_difference) · [`response_spectrum`](#response_spectrum) · [`rayleigh_coefficients`](#rayleigh_coefficients) · [`rayleigh_ratio`](#rayleigh_ratio) · [`zeta_from_decay`](#zeta_from_decay) · [`zeta_from_half_power`](#zeta_from_half_power) · [`modes_work_len`](#modes_work_len) · [`modes`](#modes) · [`participation`](#participation) · [`srss`](#srss) · [`cqc_correlation`](#cqc_correlation) · [`cqc`](#cqc)
 ### `free_response`
 - **In plain words:** Tells you where a system is, how fast it moves and how hard it accelerates at one time, when you pull it away or hit it at the start and then let it go. Use it for a shake with no outside load.
@@ -508,6 +508,76 @@ These Perl functions have no section of their own yet. Their calls are in the mo
 | `modal_time_history` | Displacement history at one degree of freedom, from modes. Single precision: `modal_time_history_f32`. | fills `out` |
 | `modal_force_frf` | Displacement frequency response to a force vector. Single precision: `modal_force_frf_f32`. | `[real, imag]` per degree of freedom |
 | `modal_ground_frf` | Relative displacement frequency response per ground acceleration. Single precision: `modal_ground_frf_f32`. | `[real, imag]` per degree of freedom |
+### `sdof_from_period`
+- **In plain words:** Gives the natural circular frequency of an oscillator from its period.
+- **Call:** `sdof_from_period(period, zeta)`. Single precision: `sdof_from_period_f32`. Import it with `use Math::RiceMath::Dynamics qw(sdof_from_period);`.
+- **Inputs:** `period` (number; time): the natural period. It must be finite and greater than 0; `zeta` (number; no unit): the damping ratio. It must be finite and not negative.
+- **Result:** A hash reference with `omega` (radians per unit time) and `zeta`. `sdof_from_period_f32` rounds the inputs to single precision and computes in single precision. It still gives Perl numbers.
+- **Errors:** The call throws an exception object. Catch it with `eval`. Test it with `$@->isa('Math::RiceMath::Dynamics::Error::InvalidInput')`. Cause: `period` is not finite or not greater than 0, or `zeta` is not finite or is negative. Correct the named input.
+- **Example:**
+```perl
+use Math::RiceMath::Dynamics qw(sdof_from_period);
+
+my $sys = sdof_from_period( 1, 0.05 );
+printf "omega=%.6f zeta=%.6f\n", @{$sys}{qw(omega zeta)};
+```
+Prints:
+```text
+omega=6.283185 zeta=0.050000
+```
+- **Method:** It computes `omega` as 2 pi divided by `period`.
+### `sdof_from_mass_stiffness`
+- **In plain words:** Gives the natural circular frequency and the damping ratio from the mass, the stiffness and the viscous damping coefficient.
+- **Call:** `sdof_from_mass_stiffness(m, k, c)`. Single precision: `sdof_from_mass_stiffness_f32`. Import it with `use Math::RiceMath::Dynamics qw(sdof_from_mass_stiffness);`.
+- **Inputs:** `m` (number; mass): it must be finite and greater than 0; `k` (number; force per length): it must be finite and greater than 0; `c` (number; force time per length): it must be finite and not negative.
+- **Result:** A hash reference with `omega` (radians per unit time) and `zeta`. `sdof_from_mass_stiffness_f32` rounds the inputs to single precision and computes in single precision. It still gives Perl numbers.
+- **Errors:** The call throws an exception object. Catch it with `eval`. Test it with `$@->isa('Math::RiceMath::Dynamics::Error::InvalidInput')`. Cause: `m` or `k` is not finite or not greater than 0, or `c` is not finite or is negative. Correct the named input.
+- **Example:**
+```perl
+use Math::RiceMath::Dynamics qw(sdof_from_mass_stiffness);
+
+my $sys = sdof_from_mass_stiffness( 1.5, 6, 0.3 );
+printf "omega=%.6f zeta=%.6f\n", @{$sys}{qw(omega zeta)};
+```
+Prints:
+```text
+omega=2.000000 zeta=0.050000
+```
+- **Method:** It computes `omega` as the square root of `k` over `m`, and `zeta` as `c` over 2 times the square root of `k` times `m`.
+### `sdof_period`
+- **In plain words:** Gives the natural period of an oscillator.
+- **Call:** `sdof_period($sys)`. Single precision: `sdof_period_f32`. Import it with `use Math::RiceMath::Dynamics qw(sdof_period);`.
+- **Inputs:** `$sys` (hash reference): `omega` (radians per unit time, finite and greater than 0) and `zeta` (finite and not negative).
+- **Result:** The natural period, a number. `sdof_period_f32` rounds the inputs to single precision and computes in single precision. It still gives Perl numbers.
+- **Errors:** The call throws an exception object. Catch it with `eval`. Test it with `$@->isa('Math::RiceMath::Dynamics::Error::InvalidInput')`. Cause: `omega` is not finite or not greater than 0, or `zeta` is not finite or is negative. Correct the named input.
+- **Example:**
+```perl
+use Math::RiceMath::Dynamics qw(sdof_period);
+
+printf "period=%.6f\n", sdof_period( { omega => 2, zeta => 0.05 } );
+```
+Prints:
+```text
+period=3.141593
+```
+- **Method:** It computes 2 pi divided by `omega`.
+### `sdof_damped_omega`
+- **In plain words:** Gives the damped circular frequency of an oscillator. The result is 0 for critical damping and for overdamping.
+- **Call:** `sdof_damped_omega($sys)`. Single precision: `sdof_damped_omega_f32`. Import it with `use Math::RiceMath::Dynamics qw(sdof_damped_omega);`.
+- **Inputs:** `$sys` (hash reference): `omega` (radians per unit time, finite and greater than 0) and `zeta` (finite and not negative).
+- **Result:** The damped circular frequency, a number. `sdof_damped_omega_f32` rounds the inputs to single precision and computes in single precision. It still gives Perl numbers.
+- **Errors:** The call throws an exception object. Catch it with `eval`. Test it with `$@->isa('Math::RiceMath::Dynamics::Error::InvalidInput')`. Cause: `omega` is not finite or not greater than 0, or `zeta` is not finite or is negative. Correct the named input.
+- **Example:**
+```perl
+use Math::RiceMath::Dynamics qw(sdof_damped_omega);
+
+printf "omega_d=%.6f\n", sdof_damped_omega( { omega => 2, zeta => 0.4 } );
+```
+Prints:
+```text
+omega_d=1.833030
+```
+- **Method:** It computes `omega` times the square root of 1 minus `zeta` squared, or 0 when `zeta` is 1 or more.
 ## Numbers with an uncertainty
 Plain calls do not change: same arguments, same results, same speed. A measured number is a record `{ value => ..., std_dev => ... }`. Give one record for each input, in the order of the plain function. A plain number and a record can be mixed; a plain number is an exact input.
 ```perl
