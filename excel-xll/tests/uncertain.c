@@ -13,6 +13,7 @@
 #define MAX_VALUES 8
 #define UNCERTAIN_PATH "tests/data/uncertain_reference.tsv"
 typedef XLOPER12 *(WINAPI *Call2)(double, double);
+typedef XLOPER12 *(WINAPI *Call3)(double, double, double);
 typedef XLOPER12 *(WINAPI *Call4)(double, double, double, double);
 typedef XLOPER12 *(WINAPI *Call5)(double, double, double, double, double);
 typedef XLOPER12 *(WINAPI *Call6)(double, double, double, double, double, double);
@@ -35,10 +36,11 @@ static size_t numbers(const char *text, double *out) {
 }
 /* Call the UDF with the values (and the exact count), then the std_dev of each value. */
 static XLOPER12 *run(HMODULE module, const char *symbol, const double *a, size_t arity) {
-    union { FARPROC address; Call2 two; Call4 four; Call5 five; Call6 six; Call8 eight; } entry = {.address = GetProcAddress(module, symbol)};
+    union { FARPROC address; Call2 two; Call3 three; Call4 four; Call5 five; Call6 six; Call8 eight; } entry = {.address = GetProcAddress(module, symbol)};
     if (entry.address == NULL) { return NULL; }
     switch (arity) {
     case 2: return entry.two(a[0], a[1]);
+    case 3: return entry.three(a[0], a[1], a[2]);
     case 4: return entry.four(a[0], a[1], a[2], a[3]);
     case 5: return entry.five(a[0], a[1], a[2], a[3], a[4]);
     case 6: return entry.six(a[0], a[1], a[2], a[3], a[4], a[5]);
