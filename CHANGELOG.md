@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- JavaScript, Excel (Office.js), Perl and Excel XLL: the functions `sdof_from_period`, `sdof_from_mass_stiffness`, `sdof_period` and `sdof_damped_omega` are added, each with its form with an uncertainty. `sdof_new` has no function there (the system is `omega` and `zeta`). Each folder has a coverage test against the C header.
 - Source register: `docs/bibliography/` (works and functions), `docs/methods/` (a method section for each function) and `docs/missing-citations.txt` (the functions whose source is not complete). `tools/bibliography.py --check` is in the gate. The rustdoc of each function has a `# References` part. No result changes.
 - Ada: the six functions of the C library that the package did not have are added: `Energy_History`, `Input_Energy_Spectrum`, `Newmark_Bilinear`, `Ductility_Demand`, `Yield_Strength_For_Ductility` and `Constant_Ductility_Spectrum`. They are tested against `tests/data/`. They have no uncertain form, as the Rust library has none.
 - Ada: package `Ricemath_Dynamics_Uncertain` has an overload with the same name for each function in scope, with `Measured` inputs, a result with `Output` (value, std_dev, note) and the gradient. It calls the `_propagate` functions of the C library. `tools/ada_uncertain_check.sh` replays `tests/data/uncertain_reference.tsv`. The plain Ada functions do not change.

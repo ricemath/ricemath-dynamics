@@ -392,3 +392,89 @@ export function triangularPulseResponseU(
   );
   return rows(r, ["u", "v"]);
 }
+
+/**
+ * Natural frequency and damping ratio from the period, with the standard deviation of each input.
+ * @customfunction SDOF_FROM_PERIOD_U
+ * @param period Natural period in seconds, above 0.
+ * @param zeta Damping ratio, dimensionless, 0 or more.
+ * @param sdPeriod Standard deviation of period in seconds; an empty cell counts as 0.
+ * @param sdZeta Standard deviation of zeta; an empty cell counts as 0.
+ * @returns Two rows (omega, zeta): value, standard deviation, note. The note is empty or has the near_limit warning; an unavailable output has #N/A and the reason.
+ */
+export function sdofFromPeriodU(
+  period: number,
+  zeta: number,
+  sdPeriod: number,
+  sdZeta: number,
+): Cell[][] {
+  const r = call(() =>
+    engine().f64.sdofFromPeriod(measured(period, sdPeriod), measured(zeta, sdZeta)),
+  );
+  return rows(r, ["omega", "zeta"]);
+}
+
+/**
+ * Natural frequency and damping ratio from mass, stiffness and damping, with the standard deviation of each input.
+ * @customfunction SDOF_FROM_MASS_STIFFNESS_U
+ * @param m Mass, above 0.
+ * @param k Stiffness, above 0.
+ * @param c Viscous damping coefficient, 0 or more.
+ * @param sdM Standard deviation of m; an empty cell counts as 0.
+ * @param sdK Standard deviation of k; an empty cell counts as 0.
+ * @param sdC Standard deviation of c; an empty cell counts as 0.
+ * @returns Two rows (omega, zeta): value, standard deviation, note. The note is empty or has the near_limit warning; an unavailable output has #N/A and the reason.
+ */
+export function sdofFromMassStiffnessU(
+  m: number,
+  k: number,
+  c: number,
+  sdM: number,
+  sdK: number,
+  sdC: number,
+): Cell[][] {
+  const r = call(() =>
+    engine().f64.sdofFromMassStiffness(measured(m, sdM), measured(k, sdK), measured(c, sdC)),
+  );
+  return rows(r, ["omega", "zeta"]);
+}
+
+/**
+ * Natural period with the standard deviation of each input.
+ * @customfunction SDOF_PERIOD_U
+ * @param omega Natural circular frequency in rad/s, above 0.
+ * @param zeta Damping ratio, dimensionless, 0 or more.
+ * @param sdOmega Standard deviation of omega in rad/s; an empty cell counts as 0.
+ * @param sdZeta Standard deviation of zeta; an empty cell counts as 0.
+ * @returns One row: value, standard deviation, note. The note is empty or has the near_limit warning.
+ */
+export function sdofPeriodU(
+  omega: number,
+  zeta: number,
+  sdOmega: number,
+  sdZeta: number,
+): Cell[][] {
+  const r = call(() => engine().f64.sdofPeriod(measured(omega, sdOmega), measured(zeta, sdZeta)));
+  return scalar(r);
+}
+
+/**
+ * Damped circular frequency with the standard deviation of each input; the value is 0 for overdamping.
+ * @customfunction SDOF_DAMPED_OMEGA_U
+ * @param omega Natural circular frequency in rad/s, above 0.
+ * @param zeta Damping ratio, dimensionless, 0 or more.
+ * @param sdOmega Standard deviation of omega in rad/s; an empty cell counts as 0.
+ * @param sdZeta Standard deviation of zeta; an empty cell counts as 0.
+ * @returns One row: value, standard deviation, note. The note is empty or has the near_limit warning.
+ */
+export function sdofDampedOmegaU(
+  omega: number,
+  zeta: number,
+  sdOmega: number,
+  sdZeta: number,
+): Cell[][] {
+  const r = call(() =>
+    engine().f64.sdofDampedOmega(measured(omega, sdOmega), measured(zeta, sdZeta)),
+  );
+  return scalar(r);
+}

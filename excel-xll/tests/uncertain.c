@@ -13,6 +13,7 @@
 #define MAX_VALUES 8
 #define UNCERTAIN_PATH "tests/data/uncertain_reference.tsv"
 typedef XLOPER12 *(WINAPI *Call2)(double, double);
+typedef XLOPER12 *(WINAPI *Call3)(double, double, double);
 typedef XLOPER12 *(WINAPI *Call4)(double, double, double, double);
 typedef XLOPER12 *(WINAPI *Call5)(double, double, double, double, double);
 typedef XLOPER12 *(WINAPI *Call6)(double, double, double, double, double, double);
@@ -35,10 +36,11 @@ static size_t numbers(const char *text, double *out) {
 }
 /* Call the UDF with the values (and the exact count), then the std_dev of each value. */
 static XLOPER12 *run(HMODULE module, const char *symbol, const double *a, size_t arity) {
-    union { FARPROC address; Call2 two; Call4 four; Call5 five; Call6 six; Call8 eight; } entry = {.address = GetProcAddress(module, symbol)};
+    union { FARPROC address; Call2 two; Call3 three; Call4 four; Call5 five; Call6 six; Call8 eight; } entry = {.address = GetProcAddress(module, symbol)};
     if (entry.address == NULL) { return NULL; }
     switch (arity) {
     case 2: return entry.two(a[0], a[1]);
+    case 3: return entry.three(a[0], a[1], a[2]);
     case 4: return entry.four(a[0], a[1], a[2], a[3]);
     case 5: return entry.five(a[0], a[1], a[2], a[3], a[4]);
     case 6: return entry.six(a[0], a[1], a[2], a[3], a[4], a[5]);
@@ -46,13 +48,32 @@ static XLOPER12 *run(HMODULE module, const char *symbol, const double *a, size_t
     default: return NULL;
     }
 }
+struct expected { const char *name; const char *line; size_t output; double value; double std_dev; double second; };
+static int judge_critical(const XLOPER12 *result, const char *line) {
+    int refused = result != NULL && result->xltype == xltypeErr;
+    if (refused == 0) { (void)printf("uncertain: no error: %s\n", line); }
+    return refused == 0;
+}
+static int row_differs(const XLOPER12 *row, struct expected e) {
+    if (row[0].xltype != xltypeNum || row[1].xltype != xltypeNum || row[2].xltype != xltypeStr) { return 1; }
+    return !close_to(row[0].val.num, e.value, 1e-9) || !close_to(row[1].val.num, e.std_dev, 1e-8);
+}
+static int judge(const XLOPER12 *result, struct expected e) {
+    if (strcmp(e.name, "sdof_damped_omega") == 0 && e.second == 1) { return judge_critical(result, e.line); } /* critical damping: no slope */
+    if (result == NULL || result->xltype != xltypeMulti || result->val.array.columns != 3 || (size_t)result->val.array.rows <= e.output) {
+        (void)printf("uncertain: no result rows: %s\n", e.line); return 1;
+    }
+    int bad = row_differs(result->val.array.lparray + 3 * e.output, e);
+    if (bad != 0) { (void)printf("uncertain: differs: %s\n", e.line); }
+    return bad;
+}
 static int check_row(HMODULE module, const char *line) {
     char name[64] = "";
     size_t n = strcspn(line, "\t");
     if (n == 0 || n >= sizeof name) { return 1; }
     memcpy(name, line, n); name[n] = 0;
     int decay = strcmp(name, "zeta_from_decay_3") == 0;
-    if (strncmp(name, "sdof_", 5) == 0) { return 0; } /* not in the XLL */
+    if (strcmp(name, "sdof_new") == 0) { return 0; } /* no function: omega and zeta are the system */
     if (decay) { memcpy(name, "zeta_from_decay", sizeof "zeta_from_decay"); }
     char symbol[96];
     (void)snprintf(symbol, sizeof symbol, "xll_%s_u", name);
@@ -72,15 +93,7 @@ static int check_row(HMODULE module, const char *line) {
         double deviation = 1e-7 * (fabs(x[i]) + 1);
         args[k++] = deviation; variance += (grad[i] * deviation) * (grad[i] * deviation);
     }
-    const XLOPER12 *result = run(module, symbol, args, k);
-    if (result == NULL || result->xltype != xltypeMulti || result->val.array.columns != 3 || (size_t)result->val.array.rows <= output) {
-        (void)printf("uncertain: no result rows: %s\n", line); return 1;
-    }
-    const XLOPER12 *row = result->val.array.lparray + 3 * output;
-    int bad = row[0].xltype != xltypeNum || row[1].xltype != xltypeNum || row[2].xltype != xltypeStr;
-    if (bad == 0) { bad = !close_to(row[0].val.num, value, 1e-9) || !close_to(row[1].val.num, sqrt(variance), 1e-8); }
-    if (bad != 0) { (void)printf("uncertain: differs: %s\n", line); }
-    return bad;
+    return judge(run(module, symbol, args, k), (struct expected){name, line, output, value, sqrt(variance), x[1]});
 }
 static int is_error(const XLOPER12 *result, int32_t code) { return result != NULL && result->xltype == xltypeErr && result->val.err == code; }
 /* Exact inputs give std_dev 0 and the plain bits; a bad std_dev is #NUM!; a near limit is a note. */
@@ -101,6 +114,26 @@ static int extra_checks(HMODULE module) {
     const double close_pair[] = {1, 0.01, 0, 0.006};
     r = run(module, "xll_cqc_correlation_u", close_pair, 4);
     bad |= r == NULL || r->xltype != xltypeMulti || r->val.array.lparray[2].val.str[0] == 0;
+    /* The plain SDOF functions: the value of the C library, and #NUM! for an invalid input. */
+    const double sys_pair[] = {2, 0.05}; const double period_in[] = {1, 0.05}; const double mks_in[] = {1.5, 6, 0.3};
+    double period = 0; rm_dynamics_sdof sys = {2, 0.05};
+    bad |= rm_dynamics_sdof_period(&sys, &period, NULL) != 0;
+    r = run(module, "xll_sdof_period", sys_pair, 2);
+    bad |= r == NULL || r->xltype != xltypeNum || !same_bits(r->val.num, period);
+    double damped = 0; bad |= rm_dynamics_sdof_damped_omega(&sys, &damped, NULL) != 0;
+    r = run(module, "xll_sdof_damped_omega", sys_pair, 2);
+    bad |= r == NULL || r->xltype != xltypeNum || !same_bits(r->val.num, damped);
+    rm_dynamics_sdof made = {0}; bad |= rm_dynamics_sdof_from_period(period_in[0], period_in[1], &made, NULL) != 0;
+    r = run(module, "xll_sdof_from_period", period_in, 2);
+    bad |= r == NULL || r->xltype != xltypeMulti || r->val.array.columns != 2 || !same_bits(r->val.array.lparray[0].val.num, made.omega) || !same_bits(r->val.array.lparray[1].val.num, made.zeta);
+    bad |= rm_dynamics_sdof_from_mass_stiffness(mks_in[0], mks_in[1], mks_in[2], &made, NULL) != 0;
+    r = run(module, "xll_sdof_from_mass_stiffness", mks_in, 3);
+    bad |= r == NULL || r->xltype != xltypeMulti || r->val.array.columns != 2 || !same_bits(r->val.array.lparray[0].val.num, made.omega) || !same_bits(r->val.array.lparray[1].val.num, made.zeta);
+    const double bad_omega[] = {-1, 0.05}; const double bad_period[] = {0, 0.05}; const double bad_k[] = {1, 0, 0};
+    bad |= !is_error(run(module, "xll_sdof_period", bad_omega, 2), xlerrNum);
+    bad |= !is_error(run(module, "xll_sdof_damped_omega", bad_omega, 2), xlerrNum);
+    bad |= !is_error(run(module, "xll_sdof_from_period", bad_period, 2), xlerrNum);
+    bad |= !is_error(run(module, "xll_sdof_from_mass_stiffness", bad_k, 3), xlerrNum);
     if (bad != 0) { (void)printf("uncertain: an extra check failed\n"); }
     return bad;
 }

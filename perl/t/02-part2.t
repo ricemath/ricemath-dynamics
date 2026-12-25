@@ -20,7 +20,8 @@ is([sort @Math::RiceMath::Dynamics::EXPORT_OK],
         modal_time_history modal_force_frf modal_ground_frf step_response
         rectangular_pulse_response ramp_step_response half_sine_pulse_response
         triangular_pulse_response response_spectrum response_spectrum_total
-        ductility_demand yield_strength_for_ductility constant_ductility_spectrum))], 'complete export table');
+        ductility_demand yield_strength_for_ductility constant_ductility_spectrum
+        sdof_from_period sdof_from_mass_stiffness sdof_period sdof_damped_omega))], 'complete export table');
 is(length ${Math::RiceMath::Dynamics::FFI::System->new}, 16, 'double system ABI');
 is(length ${Math::RiceMath::Dynamics::FFI::System32->new}, 8, 'float system ABI');
 is(length ${Math::RiceMath::Dynamics::FFI::Detail->new}, 208, 'detail ABI');

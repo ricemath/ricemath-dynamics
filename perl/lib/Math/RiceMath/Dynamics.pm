@@ -45,6 +45,10 @@ response_spectrum_total;ag dt zeta periods work out;ag:ag #ag dt zeta periods:pe
 ductility_demand;sys yield_force hardening dt ag work;sys yield_force hardening dt ag:ag #ag +work:ag4 +result:result;value
 yield_strength_for_ductility;sys mu hardening dt ag work;sys mu hardening dt ag:ag #ag +work:ag4 +result:result;value
 constant_ductility_spectrum;ag dt zeta mu hardening periods work out;ag:ag #ag dt zeta mu hardening periods:periods #periods +work:ag4 +out:periods3;
+sdof_from_period;period zeta;period zeta +result:result;omega zeta
+sdof_from_mass_stiffness;m k c;m k c +result:result;omega zeta
+sdof_period;sys;sys +result:result;value
+sdof_damped_omega;sys;sys +result:result;value
 FUNCTIONS
 
 for my $row (@functions) {
@@ -583,6 +587,47 @@ for invalid inputs or short arrays, or C<NotConverged> as in C<yield_strength_fo
 =head2 constant_ductility_spectrum_f32
 
 Example: C<constant_ductility_spectrum_f32( [0,1,0], 0.1, 0.05, 1, 0, [1], \@work, \@out )>. Uses f32. See L</constant_ductility_spectrum> for the inputs, result, errors and example setup.
+
+
+=head2 sdof_from_period
+
+C<sdof_from_period(period, zeta)>. Calculate the natural circular frequency from the natural period. C<period> is positive and C<zeta> is not negative. Returns a hash reference with C<omega> and C<zeta>. Throws C<InvalidInput> for invalid inputs. Give a hash reference C<{ value =E<gt> x, std_dev =E<gt> s }> for an input to get values with a standard deviation.
+
+    my $sys = sdof_from_period( 1, 0.05 );
+
+=head2 sdof_from_period_f32
+
+Example: C<sdof_from_period_f32( ... )>. Uses f32. See L</sdof_from_period> for the inputs, result, errors and example setup.
+
+=head2 sdof_from_mass_stiffness
+
+C<sdof_from_mass_stiffness(m, k, c)>. Calculate the natural circular frequency and the damping ratio from mass C<m>, stiffness C<k> and viscous damping C<c>. C<m> and C<k> are positive and C<c> is not negative. Returns a hash reference with C<omega> and C<zeta>. Throws C<InvalidInput> for invalid inputs.
+
+    my $sys = sdof_from_mass_stiffness( 2.0, 800.0, 8.0 );
+
+=head2 sdof_from_mass_stiffness_f32
+
+Example: C<sdof_from_mass_stiffness_f32( ... )>. Uses f32. See L</sdof_from_mass_stiffness> for the inputs, result, errors and example setup.
+
+=head2 sdof_period
+
+C<sdof_period(sys)>. Calculate the natural period of the system C<sys>, a hash reference with C<omega> and C<zeta>. Returns the number C<2*pi/omega>. Throws C<InvalidInput> for an invalid system.
+
+    my $period = sdof_period( { omega => 2, zeta => 0.05 } );
+
+=head2 sdof_period_f32
+
+Example: C<sdof_period_f32( ... )>. Uses f32. See L</sdof_period> for the inputs, result, errors and example setup.
+
+=head2 sdof_damped_omega
+
+C<sdof_damped_omega(sys)>. Calculate the damped circular frequency of the system C<sys>. Returns 0 for critical damping and for overdamping. Throws C<InvalidInput> for an invalid system.
+
+    my $wd = sdof_damped_omega( { omega => 2, zeta => 0.4 } );
+
+=head2 sdof_damped_omega_f32
+
+Example: C<sdof_damped_omega_f32( ... )>. Uses f32. See L</sdof_damped_omega> for the inputs, result, errors and example setup.
 
 =head1 ERRORS
 

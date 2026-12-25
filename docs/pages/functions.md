@@ -12,6 +12,7 @@ You describe the thing with a few numbers. You give the push, for example a sudd
 
 **What you can do with it:**
 - Describe a one-mass system with its frequency and damping, its period, or its mass, stiffness and damper: [Sdof::new](#sdofnew), [Sdof::from_period](#sdoffrom_period), [Sdof::from_mass_stiffness](#sdoffrom_mass_stiffness).
+- In JavaScript, Excel (Office.js), Perl and Excel XLL, the functions `Sdof::from_period`, `Sdof::from_mass_stiffness`, `Sdof::period` and `Sdof::damped_omega` are `sdof_from_period`, `sdof_from_mass_stiffness`, `sdof_period` and `sdof_damped_omega`, each with a form with an uncertainty. `Sdof::new` has no function there: the other functions take `omega` and `zeta` as the system.
 - Find how it moves after you pull it away and let go: [free_response](#free_response).
 - Find how it moves when a load starts at once, acts for a short time or grows slowly: [step_response](#step_response), [rectangular_pulse_response](#rectangular_pulse_response), [ramp_step_response](#ramp_step_response).
 - Find how much a steady up and down push is made larger, and at which frequency the shaking is worst: [harmonic_response](#harmonic_response), [resonance_peak](#resonance_peak).

@@ -21,7 +21,7 @@ for (const line of tsv.split('\n')) {
   let fn = name;
   let args = x;
   if (name.startsWith('zeta_from_decay_')) { fn = 'zeta_from_decay'; args = [...x, Number(name.split('_').pop())]; }
-  if (name.startsWith('sdof_')) continue;
+  if (name === 'sdof_new') continue; // the module takes omega and zeta as the system itself
   const member = memberOf(fn);
   if (typeof m.f64[member] !== 'function') continue;
   const n = x.length;
@@ -37,7 +37,14 @@ for (const line of tsv.split('\n')) {
   out.gradient.forEach((g, i) => assert.ok(close(g, grad[i], 1e-9) || Math.abs(g - grad[i]) < 1e-12, `${line}: gradient ${i}`));
   // Independent inputs: std_dev = sqrt(sum (g u)^2).
   const sd = x.map((a) => Math.abs(a) * 1e-4);
-  const u = m.f64[member](...args.map((a, i) => (i < n ? { value: a, stdDev: sd[i] } : a)));
+  const uncertain = () => m.f64[member](...args.map((a, i) => (i < n ? { value: a, stdDev: sd[i] } : a)));
+  if (name === 'sdof_damped_omega' && x[1] === 1) {
+    // At critical damping the kink has no slope: the call with a std_dev says unavailable.
+    assert.throws(uncertain, (e) => e instanceof DynamicsError && e.code === 'unavailable', `${line}: kink`);
+    rows += 1;
+    continue;
+  }
+  const u = uncertain();
   const o = keys[fn] || typeof plain === 'object' ? u[keys[fn] ? keys[fn][Number(index)] : Object.keys(plain)[Number(index)]] : u;
   if (o !== null) {
     const want = Math.sqrt(grad.reduce((s, g, i) => s + (g * sd[i]) ** 2, 0));

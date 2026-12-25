@@ -54,10 +54,16 @@ Each function returns a number, or a column or row block of numbers. A range arg
 | `DYNAMICS.DUCTILITY_DEMAND` | `omega,zeta,yield_force,hardening,dt,ag` | omega rad/time; zeta and hardening dimensionless; yield_force force/mass; dt time; ag length/time^2; returns dimensionless ductility. | `rm_dynamics_ductility_demand` |
 | `DYNAMICS.YIELD_STRENGTH_FOR_DUCTILITY` | `omega,zeta,mu,hardening,dt,ag` | omega rad/time; zeta, mu and hardening dimensionless; dt time; ag length/time^2; returns yield force per mass. | `rm_dynamics_yield_strength_for_ductility` |
 | `DYNAMICS.CONSTANT_DUCTILITY_SPECTRUM` | `dt,zeta,mu,hardening,periods_len,periods,ag` | dt and periods time; zeta, mu and hardening dimensionless; periods_len integer count; ag length/time^2; returns yield force/mass, yield displacement and strength reduction ratio. | `rm_dynamics_constant_ductility_spectrum` |
+| `DYNAMICS.SDOF_FROM_PERIOD` | `period,zeta` | period s, zeta dimensionless; returns omega rad/s and zeta. | `rm_dynamics_sdof_from_period` |
+| `DYNAMICS.SDOF_FROM_MASS_STIFFNESS` | `m,k,c` | m mass, k force/length, c force*time/length; returns omega rad/s and zeta. | `rm_dynamics_sdof_from_mass_stiffness` |
+| `DYNAMICS.SDOF_PERIOD` | `omega,zeta` | omega rad/s, zeta dimensionless; returns the natural period in s. | `rm_dynamics_sdof_period` |
+| `DYNAMICS.SDOF_DAMPED_OMEGA` | `omega,zeta` | omega rad/s, zeta dimensionless; returns the damped frequency in rad/s, 0 at zeta 1 or more. | `rm_dynamics_sdof_damped_omega` |
 
 Outputs spill as a row, except CENTRAL, which spills as a column. Histories flatten each sample in time order: [u,v,a], or [u,v,a,fs] for NEWMARK_BILINEAR. NEWMARK_MDOF returns all n displacements, then all n velocities, then all n accelerations within each sample. MODES returns omega2 followed by phi in mode order; complex results use [real,imaginary] per DOF. The C API document describes the other output layouts.
 
 Enum numbers used by the XLL: the result types are `xltypeNum` 1, `xltypeStr` 2, `xltypeBool` 4, `xltypeErr` 16, `xltypeMulti` 64 and `xltypeInt` 2048. The error codes are `xlerrValue` 15 and `xlerrNum` 36. An integer argument must be a whole number; a value above 2^53 gives `#NUM!`.
+
+The function `Sdof::new` (`sdof_new`) has no formula: each formula takes `omega` and `zeta` as two arguments, so the pair is the system.
 
 ## Numbers with an uncertainty
 
@@ -78,6 +84,10 @@ The functions below end in `_U`. They take the inputs of the plain function in t
 | `DYNAMICS.RAMP_STEP_RESPONSE_U` | `omega,zeta,tr,t,sd_omega,sd_zeta,sd_tr,sd_t` | The inputs, then one std_dev each; returns rows of value, std_dev, note (rows u, v). | `rm_dynamics_ramp_step_response_u` |
 | `DYNAMICS.HALF_SINE_PULSE_RESPONSE_U` | `omega,zeta,td,t,sd_omega,sd_zeta,sd_td,sd_t` | The inputs, then one std_dev each; returns rows of value, std_dev, note (rows u, v). | `rm_dynamics_half_sine_pulse_response_u` |
 | `DYNAMICS.TRIANGULAR_PULSE_RESPONSE_U` | `omega,zeta,td,t,sd_omega,sd_zeta,sd_td,sd_t` | The inputs, then one std_dev each; returns rows of value, std_dev, note (rows u, v). | `rm_dynamics_triangular_pulse_response_u` |
+| `DYNAMICS.SDOF_FROM_PERIOD_U` | `period,zeta,sd_period,sd_zeta` | The inputs, then one std_dev each; returns rows of value, std_dev, note (rows omega, zeta). | `rm_dynamics_sdof_from_period_u` |
+| `DYNAMICS.SDOF_FROM_MASS_STIFFNESS_U` | `m,k,c,sd_m,sd_k,sd_c` | The inputs, then one std_dev each; returns rows of value, std_dev, note (rows omega, zeta). | `rm_dynamics_sdof_from_mass_stiffness_u` |
+| `DYNAMICS.SDOF_PERIOD_U` | `omega,zeta,sd_omega,sd_zeta` | The inputs, then one std_dev each; returns rows of value, std_dev, note (one row). | `rm_dynamics_sdof_period_u` |
+| `DYNAMICS.SDOF_DAMPED_OMEGA_U` | `omega,zeta,sd_omega,sd_zeta` | The inputs, then one std_dev each; returns rows of value, std_dev, note (one row). | `rm_dynamics_sdof_damped_omega_u` |
 
 The result has one row for each output with three cells: value, std_dev and note. The note is an empty text, or the `near_limit` warning that names the input. An output that is not available has `#N/A` in the first two cells and its reason in the note. A refused call shows `#NUM!` (a bad input, or a std_dev that is negative, infinite or not a number); the XLL cannot show a text in an error cell, so use the Office.js add-in when you need the text. `cycles` of `ZETA_FROM_DECAY_U` is exact and has no standard deviation. The error code `xlerrNA` is 42.
 

@@ -27,6 +27,10 @@ const CALLS: Record<string, [Call, number[]]> = {
   harmonic_response: [u.harmonicResponseU, []],
   resonance_peak: [u.resonancePeakU, []],
   cqc_correlation: [u.cqcCorrelationU, []],
+  sdof_from_period: [u.sdofFromPeriodU, []],
+  sdof_from_mass_stiffness: [u.sdofFromMassStiffnessU, []],
+  sdof_period: [u.sdofPeriodU, []],
+  sdof_damped_omega: [u.sdofDampedOmegaU, []],
 };
 const close = (a: number, b: number, tol: number): boolean =>
   Math.abs(a - b) <= tol * Math.max(1, Math.abs(a), Math.abs(b));
@@ -36,12 +40,18 @@ await test("Given the reference table, when the _U functions run, then value and
   for (const line of table.split("\n").filter((l) => l !== "" && !l.startsWith("#"))) {
     const f = line.split("\t");
     const entry = CALLS[f[0] ?? ""];
-    if (entry === undefined) continue; // Sdof functions are not in the add-in
+    if (entry === undefined) continue; // sdof_new has no function: omega and zeta are the system
     const [fn, exact] = entry;
     const x = (f[2] ?? "").split(",").map(Number);
     const grad = (f[4] ?? "").split(",").map(Number);
     const dev = x.map((v) => 1e-7 * (Math.abs(v) + 1));
     const args = exact.length === 0 ? [...x, ...dev] : [...x, ...exact, ...dev];
+    if (f[0] === "sdof_damped_omega" && x[1] === 1) {
+      // At critical damping the kink has no slope: a standard deviation gives an error.
+      assert.throws(() => fn(...args), /slope/u);
+      rows++;
+      continue;
+    }
     const cells = fn(...args)[Number(f[1])];
     assert.ok(cells !== undefined, line);
     const want = Math.sqrt(grad.reduce((s, g, i) => s + (g * (dev[i] ?? 0)) ** 2, 0));
