@@ -52,14 +52,16 @@ static int judge_critical(const XLOPER12 *result, const char *line) {
     if (refused == 0) { (void)printf("uncertain: no error: %s\n", line); }
     return refused == 0;
 }
+static int row_differs(const XLOPER12 *row, struct expected e) {
+    if (row[0].xltype != xltypeNum || row[1].xltype != xltypeNum || row[2].xltype != xltypeStr) { return 1; }
+    return !close_to(row[0].val.num, e.value, 1e-9) || !close_to(row[1].val.num, e.std_dev, 1e-8);
+}
 static int judge(const XLOPER12 *result, struct expected e) {
     if (strcmp(e.name, "sdof_damped_omega") == 0 && e.second == 1) { return judge_critical(result, e.line); } /* critical damping: no slope */
     if (result == NULL || result->xltype != xltypeMulti || result->val.array.columns != 3 || (size_t)result->val.array.rows <= e.output) {
         (void)printf("uncertain: no result rows: %s\n", e.line); return 1;
     }
-    const XLOPER12 *row = result->val.array.lparray + 3 * e.output;
-    int bad = row[0].xltype != xltypeNum || row[1].xltype != xltypeNum || row[2].xltype != xltypeStr;
-    if (bad == 0) { bad = !close_to(row[0].val.num, e.value, 1e-9) || !close_to(row[1].val.num, e.std_dev, 1e-8); }
+    int bad = row_differs(result->val.array.lparray + 3 * e.output, e);
     if (bad != 0) { (void)printf("uncertain: differs: %s\n", e.line); }
     return bad;
 }
