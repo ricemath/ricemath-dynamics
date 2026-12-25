@@ -166,3 +166,9 @@ except dynamics.InvalidInputError as error:
 
 The Rust code does all the numerical calculations.
 The tests compare the fixture results of the package with the Rust results, bit for bit.
+
+## Source package and free-threaded Python
+
+The source package is made by `maturin sdist`; it holds the Rust sources of the library, of `capi/` and of `python/pyo3/`, and no built C library.
+The pyo3 module links the `capi/` crate and keeps every exported C function (`python/pyo3/src/keep.rs`, made by `tools/gen_keep.py`), so the ctypes layer loads the module file as its last place.
+The free-threaded wheel for Python 3.14t is built with `--no-default-features --features free-threaded`, which turns off `abi3` and declares the module as safe without the GIL.

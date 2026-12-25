@@ -18,6 +18,13 @@ import pyrmathdynamics as dynamics
 - The package needs Python 3.11 or later.
 - Wheels exist for Linux x86_64 and aarch64, macOS x86_64 and arm64 (macOS 11.0 or later), and Windows x86_64.
 - A wheel has no other package to install. Release 0.1.1 is on PyPI.
+
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux x86_64 and aarch64, macOS x86_64 and arm64, Windows x86_64 | Wheel | On PyPI |
+| Any other system with Rust (for example FreeBSD, riscv64, ppc64le) | Source package | Not on PyPI yet |
+| Free-threaded Python 3.14t (Linux, macOS, Windows) | Wheel, built with the feature `free-threaded` | Built by the release workflow, not on PyPI yet |
+
 The [Python document](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/python.md) has the build from source and the technical notes.
 ## Quick start
 This program gets three results. The system has `omega = 20` rad/s and a damping ratio of 0.05.
