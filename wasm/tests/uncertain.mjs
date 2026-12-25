@@ -21,7 +21,7 @@ for (const line of tsv.split('\n')) {
   let fn = name;
   let args = x;
   if (name.startsWith('zeta_from_decay_')) { fn = 'zeta_from_decay'; args = [...x, Number(name.split('_').pop())]; }
-  if (name.startsWith('sdof_')) continue;
+  if (name === 'sdof_new') continue; // the module takes omega and zeta as the system itself
   const member = memberOf(fn);
   if (typeof m.f64[member] !== 'function') continue;
   const n = x.length;

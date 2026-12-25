@@ -82,6 +82,10 @@ const TABLE = /** @type {Array<[string, string, string, (string | string[] | nul
   ['ductilityDemand', 'ductility_demand', 'omega zeta yieldForce hardening dt ag', 'mu'],
   ['yieldStrengthForDuctility', 'yield_strength_for_ductility', 'omega zeta mu hardening dt ag', 'yieldForce'],
   ['constantDuctilitySpectrum', 'constant_ductility_spectrum', 'dt zeta mu hardening count periods ag', null],
+  ['sdofFromPeriod', 'sdof_from_period', 'period zeta', ['omega', 'zeta']],
+  ['sdofFromMassStiffness', 'sdof_from_mass_stiffness', 'm k c', ['omega', 'zeta']],
+  ['sdofPeriod', 'sdof_period', 'omega zeta', 'period'],
+  ['sdofDampedOmega', 'sdof_damped_omega', 'omega zeta', 'dampedOmega'],
 ]).map(([member, name, args, result]) => Object.freeze(/** @type {const} */ ([member, name, args, result])));
 
 /**

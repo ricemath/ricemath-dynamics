@@ -31,6 +31,7 @@ export type Harmonic = Readonly<{ rd: number; phase: number; rv: number; ra: num
 export type Peak = Readonly<{ r: number; rd: number }>;
 export type Participation = Readonly<{ gamma: number; mEff: number }>;
 export type PulseState = Readonly<{ u: number; v: number }>;
+export type SdofSystem = Readonly<{ omega: number; zeta: number }>;
 
 
 /** A measured number: a value and its standard deviation (same unit as the value). */
@@ -101,6 +102,14 @@ export interface Functions {
   ductilityDemand(omega: Arg, zeta: Arg, yieldForce: Arg, hardening: Arg, dt: Arg, ag: Arg): number;
   yieldStrengthForDuctility(omega: Arg, zeta: Arg, mu: Arg, hardening: Arg, dt: Arg, ag: Arg): number;
   constantDuctilitySpectrum(dt: Arg, zeta: Arg, mu: Arg, hardening: Arg, count: Arg, periods: Arg, ag: Arg): Float64Array;
+  sdofFromPeriod(period: Arg, zeta: Arg): SdofSystem;
+  sdofFromPeriod(period: UArg, zeta: UArg): UFields<"omega" | "zeta">;
+  sdofFromMassStiffness(m: Arg, k: Arg, c: Arg): SdofSystem;
+  sdofFromMassStiffness(m: UArg, k: UArg, c: UArg): UFields<"omega" | "zeta">;
+  sdofPeriod(omega: Arg, zeta: Arg): number;
+  sdofPeriod(omega: UArg, zeta: UArg): UScalar;
+  sdofDampedOmega(omega: Arg, zeta: Arg): number;
+  sdofDampedOmega(omega: UArg, zeta: UArg): UScalar;
 }
 
 export type Precision = Functions;
