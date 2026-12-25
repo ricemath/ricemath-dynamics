@@ -94,4 +94,82 @@ is
       March (Sys, Gamma, Beta, Dt, P, Init, Out_Rows);
       return (Ok => True);
    end Newmark;
+
+   function Newmark_Bilinear
+     (Sys                      : Sdof;
+      Yield_Force, Hardening, Dt : Real;
+      P                        : Load_Array;
+      Out_Rows                 : in out Row4_Array) return Status
+   is
+      S : Status := Positive_Check ("yield_force", Yield_Force);
+   begin
+      if S.Ok and then not Is_Finite (Hardening) then
+         S := (Ok      => False,
+               Failure => Invalid ("hardening", "must be finite"));
+      end if;
+      if S.Ok and then (Hardening < Zero or else Hardening > One) then
+         S := (Ok      => False,
+               Failure => Invalid ("hardening", "must be in [0, 1]"));
+      end if;
+      if S.Ok then
+         S := Positive_Check ("dt", Dt);
+      end if;
+      if not S.Ok then
+         return S;
+      elsif P'Length = 0 then
+         return (Ok => False, Failure => Invalid ("p", "must not be empty"));
+      end if;
+      for Sample of P loop
+         if not Is_Finite (Sample) then
+            return (Ok => False, Failure => Invalid ("p", "must be finite"));
+         end if;
+      end loop;
+      if Out_Rows'Length < P'Length then
+         return
+           (Ok      => False,
+            Failure => Invalid ("out", "must have at least p.len() rows"));
+      end if;
+      declare
+         K        : constant Real := Sys.Omega * Sys.Omega;
+         C        : constant Real := Two * Sys.Zeta * Sys.Omega;
+         C1       : constant Real := From_F64 (4.0) / (Dt * Dt);
+         C2       : constant Real := From_F64 (4.0) / Dt;
+         C4       : constant Real := Two / Dt;
+         Dynamic  : constant Real := C1 + C * C4;
+         U, V     : Real := Zero;
+         A        : Real := P (P'First);
+         Plastic  : Real := Zero;
+         Slot     : Integer := Out_Rows'First;
+         PH, Off  : Real;
+         UN, AN, VN, FS, Trial, Limit : Real;
+      begin
+         Out_Rows (Slot) := [U, V, A, Zero];
+         for I in P'Range loop
+            if I /= P'First then
+               PH := P (I) + (C1 * U + C2 * V + A) + C * (C4 * U + V);
+               Off := (One - Hardening) * K * Plastic;
+               UN := (PH + Off) / (Dynamic + K);
+               Trial := K * (UN - Plastic);
+               if Abs_Value (Trial) > Yield_Force then
+                  Limit := (if Trial > Zero then Yield_Force else -Yield_Force);
+                  UN :=
+                    (PH - (One - Hardening) * Limit)
+                    / (Dynamic + Hardening * K);
+                  Plastic := UN - Limit / K;
+                  FS := Hardening * K * UN + (One - Hardening) * Limit;
+               else
+                  FS := K * UN - Off;
+               end if;
+               AN := C1 * (UN - U) - C2 * V - A;
+               VN := V + Dt * Half * (A + AN);
+               U := UN;
+               V := VN;
+               A := AN;
+               Slot := Slot + 1;
+               Out_Rows (Slot) := [U, V, A, FS];
+            end if;
+         end loop;
+      end;
+      return (Ok => True);
+   end Newmark_Bilinear;
 end Ricemath_Dynamics.Newmark;
