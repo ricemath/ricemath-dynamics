@@ -16,7 +16,7 @@
        DATA DIVISION.
        FILE SECTION.
        FD CASES.
-       01 CASE-LINE PIC X(6000).
+       01 CASE-LINE PIC X(24000).
        FD RECS.
        01 REC-LINE PIC X(12000).
        WORKING-STORAGE SECTION.
@@ -51,7 +51,7 @@
        01 F-FUNC       PIC X(40).
        01 F-METHOD     PIC X(40).
        01 F-CASE       PIC X(60).
-       01 F-ARGS       PIC X(5000).
+       01 F-ARGS       PIC X(21000).
        01 F-REC        PIC X(40).
        01 F-IDX        PIC X(20).
        01 F-ERR        PIC X(60).
@@ -60,11 +60,14 @@
        01 F-K          PIC X(40).
        01 F-X          PIC X(40).
        01 NF           PIC 9(4).
+       01 WK-T.
+          05 WK USAGE COMP-2 OCCURS 4096.
+       01 FY           USAGE COMP-2.
        01 NNAN         PIC 9(4).
        01 G-KEY        PIC X(5200) VALUE SPACES.
        01 G-KEY-NEW    PIC X(5200).
        01 G-FUNC       PIC X(40).
-       01 G-ARGS       PIC X(5000).
+       01 G-ARGS       PIC X(21000).
        01 G-ERR        PIC X(60).
        01 G-COUNT      PIC 9(4) VALUE 0.
        01 G-ROWS.
@@ -74,7 +77,7 @@
              10 G-SCALE  USAGE COMP-2.
              10 G-K      USAGE COMP-2.
        01 ARGS-T.
-          05 ARG   USAGE COMP-2 OCCURS 128.
+          05 ARG   USAGE COMP-2 OCCURS 2200.
        01 ARGS32.
           05 ARGF OCCURS 128.
              10 ARG-F32  USAGE COMP-1.
@@ -188,7 +191,8 @@
                F-CASE F-ARGS F-REC F-IDX F-ERR F-O F-SCALE F-K F-X
                TALLYING IN NF
            END-UNSTRING
-      *> The files of tests/data have no method column.
+      *> The files of tests/data have no method column. The ductility
+      *> rows carry one last value after the loads, which the loads leave out.
            IF NF = 10
                UNSTRING CASE-LINE DELIMITED BY X"09" INTO F-FUNC
                    F-CASE F-ARGS F-REC F-IDX F-ERR F-O F-SCALE F-K
@@ -315,8 +319,8 @@
        PARSE-ARGS.
            MOVE 0 TO NARGS
            MOVE 1 TO PTR
-           PERFORM UNTIL PTR > 5000 OR G-ARGS(PTR:1) = SPACE
-               OR NARGS >= 128
+           PERFORM UNTIL PTR > 21000 OR G-ARGS(PTR:1) = SPACE
+               OR NARGS >= 2200
                MOVE SPACES TO TOK
                UNSTRING G-ARGS DELIMITED BY "," INTO TOK
                    WITH POINTER PTR
@@ -324,8 +328,10 @@
                ADD 1 TO NARGS
                PERFORM PARSE-ONE
                MOVE PV TO ARG(NARGS)
-               MOVE ARG(NARGS) TO ARG-F32(NARGS)
-               MOVE ARG(NARGS) TO FARR(NARGS)
+               IF NARGS <= 128
+                   MOVE ARG(NARGS) TO ARG-F32(NARGS)
+                   MOVE ARG(NARGS) TO FARR(NARGS)
+               END-IF
            END-PERFORM
            .
        CALL-F64.
@@ -483,6 +489,50 @@
                    BY REFERENCE PT(1) BY VALUE N8 ARG(2) ARG(1)
                    BY REFERENCE ARG(4) BY VALUE NPER
                    BY REFERENCE OUT-T RM-DETAIL RETURNING ST
+           WHEN "newmark_bilinear"
+               PERFORM MAKE-SDOF-64
+               IF ST = 0
+                   COMPUTE N8 = NARGS - 5
+                   CALL "rm_dynamics_newmark_bilinear" USING
+                       BY REFERENCE RM-SDOF BY VALUE ARG(3) ARG(4)
+                       ARG(5) BY REFERENCE ARG(6) BY VALUE N8
+                       BY REFERENCE OUT-T RM-DETAIL RETURNING ST
+               END-IF
+           WHEN "ductility_demand"
+               PERFORM MAKE-SDOF-64
+               IF ST = 0
+                   COMPUTE N8 = NARGS - 6
+                   MOVE ARG(NARGS) TO FY
+                   CALL "rm_dynamics_ductility_demand" USING
+                       BY REFERENCE RM-SDOF BY VALUE FY ARG(4) ARG(5)
+                       BY REFERENCE ARG(6) BY VALUE N8
+                       BY REFERENCE WK-T OUT-T RM-DETAIL
+                       RETURNING ST
+               END-IF
+           WHEN "yield_strength_for_ductility"
+               PERFORM MAKE-SDOF-64
+               IF ST = 0
+                   COMPUTE N8 = NARGS - 6
+                   CALL "rm_dynamics_yield_strength_for_ductility"
+                       USING BY REFERENCE RM-SDOF BY VALUE ARG(3)
+                       ARG(4) ARG(5) BY REFERENCE ARG(6) BY VALUE N8
+                       BY REFERENCE WK-T OUT-T RM-DETAIL
+                       RETURNING ST
+               END-IF
+           WHEN "constant_ductility_spectrum"
+               COMPUTE N8 = NARGS - 6
+               MOVE 1 TO NPER
+               CALL "rm_dynamics_constant_ductility_spectrum" USING
+                   BY REFERENCE ARG(6) BY VALUE N8 ARG(5) ARG(2)
+                   ARG(3) ARG(4) BY REFERENCE ARG(1) BY VALUE NPER
+                   BY REFERENCE WK-T OUT-T RM-DETAIL RETURNING ST
+           WHEN "response_spectrum_total"
+               MOVE ARG(3) TO N8
+               COMPUTE NPER = NARGS - 3
+               CALL "rm_dynamics_response_spectrum_total" USING
+                   BY REFERENCE PT(1) BY VALUE N8 ARG(1) ARG(2)
+                   BY REFERENCE ARG(4) BY VALUE NPER
+                   BY REFERENCE WK-T OUT-T RM-DETAIL RETURNING ST
            WHEN OTHER
                MOVE 1 TO WS-SKIPPED
            END-EVALUATE
