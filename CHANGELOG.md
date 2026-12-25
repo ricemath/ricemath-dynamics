@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fortran has a user page (`fortran/README.md`). The gate builds and runs the Fortran tests (`fpm test`) and the COBOL tests (`cobol/run_tests.sh`); a missing tool is an error. Faults found by this: `fortran/fpm.toml` had keys that fpm rejects, the Fortran replay did not compile, and the COBOL replay counted values below 1E-60 as differences. COBOL calls the C exports by their C names, so its functions have no other names.
 - Ada: package `Ricemath_Dynamics_Uncertain` has an overload with the same name for each function in scope, with `Measured` inputs, a result with `Output` (value, std_dev, note) and the gradient. It calls the `_propagate` functions of the C library. `tools/ada_uncertain_check.sh` replays `tests/data/uncertain_reference.tsv`. The plain Ada functions do not change.
 - Python: `wheels.yml` builds a source package (`extra-sdist`, no built C library inside) and wheels for free-threaded Python 3.14t (`extra-freethreaded-*`). `publish` still takes only `wheels-*`.
 - C: the release has archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 on Linux and Windows. Each is replayed against the baseline results.
