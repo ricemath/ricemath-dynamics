@@ -635,3 +635,50 @@ export function constantDuctilitySpectrum(
     call(() => f.constantDuctilitySpectrum(dt, zeta, mu, hardening, t.length, t, ag.flat())),
   );
 }
+
+/**
+ * Natural circular frequency and damping ratio of an oscillator from its period.
+ * @customfunction SDOF_FROM_PERIOD
+ * @param period Natural period in seconds, above 0.
+ * @param zeta Damping ratio, dimensionless, 0 or more.
+ * @returns One row: omega in rad/s and zeta, dimensionless.
+ */
+export function sdofFromPeriod(period: number, zeta: number): number[][] {
+  const s = call(() => engine().f64.sdofFromPeriod(period, zeta));
+  return [[s.omega, s.zeta]];
+}
+
+/**
+ * Natural circular frequency and damping ratio of an oscillator from mass, stiffness and damping.
+ * @customfunction SDOF_FROM_MASS_STIFFNESS
+ * @param m Mass, above 0.
+ * @param k Stiffness, above 0.
+ * @param c Viscous damping coefficient, 0 or more.
+ * @returns One row: omega in rad/s and zeta, dimensionless.
+ */
+export function sdofFromMassStiffness(m: number, k: number, c: number): number[][] {
+  const s = call(() => engine().f64.sdofFromMassStiffness(m, k, c));
+  return [[s.omega, s.zeta]];
+}
+
+/**
+ * Natural period of an oscillator.
+ * @customfunction SDOF_PERIOD
+ * @param omega Natural circular frequency in rad/s, above 0.
+ * @param zeta Damping ratio, dimensionless, 0 or more.
+ * @returns Natural period in seconds.
+ */
+export function sdofPeriod(omega: number, zeta: number): number {
+  return call(() => engine().f64.sdofPeriod(omega, zeta));
+}
+
+/**
+ * Damped circular frequency of an oscillator; 0 for critical damping or overdamping.
+ * @customfunction SDOF_DAMPED_OMEGA
+ * @param omega Natural circular frequency in rad/s, above 0.
+ * @param zeta Damping ratio, dimensionless, 0 or more.
+ * @returns Damped circular frequency in rad/s.
+ */
+export function sdofDampedOmega(omega: number, zeta: number): number {
+  return call(() => engine().f64.sdofDampedOmega(omega, zeta));
+}

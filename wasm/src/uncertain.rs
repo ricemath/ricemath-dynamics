@@ -5,11 +5,11 @@
 use super::{Fault, LIMIT, RM_DYNAMICS_WASM_BAD_CALL, STATE, address, blank};
 use core::ffi::CStr;
 use ricemath_dynamics::uncertain::{Propagated, PropagatedMany, UncertainError};
-use ricemath_dynamics::{Float, damping, free, harmonic, modal, pulse};
+use ricemath_dynamics::{Float, Sdof, damping, free, harmonic, modal, pulse};
 use ricemath_dynamics_capi::{fault_of_uncertain, near_limit_note};
 
 /// Names of the uncertain functions: the index is the function number.
-pub const UNCERTAIN_NAMES: [&CStr; 13] = [
+pub const UNCERTAIN_NAMES: [&CStr; 17] = [
     c"free_response",
     c"rayleigh_coefficients",
     c"rayleigh_ratio",
@@ -23,8 +23,12 @@ pub const UNCERTAIN_NAMES: [&CStr; 13] = [
     c"ramp_step_response",
     c"half_sine_pulse_response",
     c"triangular_pulse_response",
+    c"sdof_from_period",
+    c"sdof_from_mass_stiffness",
+    c"sdof_period",
+    c"sdof_damped_omega",
 ];
-const INPUTS: [&str; 13] = [
+const INPUTS: [&str; 17] = [
     "omega,zeta,u0,v0,t",
     "omega_i,omega_j,zeta_i,zeta_j",
     "a0,a1,omega",
@@ -38,6 +42,10 @@ const INPUTS: [&str; 13] = [
     "omega,zeta,tr,t",
     "omega,zeta,td,t",
     "omega,zeta,td,t",
+    "period,zeta",
+    "m,k,c",
+    "omega,zeta",
+    "omega,zeta",
 ];
 
 fn arr<T: Float, const N: usize>(a: &[f64], from: usize) -> [T; N] {
@@ -141,9 +149,13 @@ fn call_u<T: Float>(
         11 => go!(4, |v, s| pulse::half_sine_pulse_response_propagate(
             v, s, None
         )),
-        _ => go!(4, |v, s| pulse::triangular_pulse_response_propagate(
+        12 => go!(4, |v, s| pulse::triangular_pulse_response_propagate(
             v, s, None
         )),
+        13 => go!(2, |v, s| Sdof::from_period_propagate(v, s, None)),
+        14 => go!(3, |v, s| Sdof::from_mass_stiffness_propagate(v, s, None)),
+        15 => go!(2, |v, s| single(Sdof::period_propagate(v, s, None))),
+        _ => go!(2, |v, s| single(Sdof::damped_omega_propagate(v, s, None))),
     }
 }
 fn run_u<T: Float>(function: u32) -> i32 {

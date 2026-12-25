@@ -28,13 +28,13 @@ function edit(file: string, from: string, to: string): void {
   writeFileSync(file, text.replace(from, to));
 }
 
-await test("functions.json is current and holds 51 functions", () => {
+await test("functions.json is current and holds 59 functions", () => {
   const r = run(scratch(), "functions-json", "--check");
   assert.ok(r.ok, r.out);
   const json = JSON.parse(readFileSync(join(repo, "excel/generated/functions.json"), "utf8")) as {
     functions: unknown[];
   };
-  assert.equal(json.functions.length, 51);
+  assert.equal(json.functions.length, 59);
 });
 
 await test("one changed @param text fails --check and names the function", () => {

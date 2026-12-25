@@ -512,6 +512,7 @@ mkdir -p target/wasm
 cp target/wasm32-unknown-unknown/release/ricemath_dynamics_wasm.wasm target/wasm/
 node wasm/tests/check-types.mjs target/wasm/ricemath_dynamics_wasm.wasm
 node wasm/tests/uncertain.mjs target/wasm/ricemath_dynamics_wasm.wasm
+node wasm/tests/coverage.mjs target/wasm/ricemath_dynamics_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-dynamics-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_dynamics_wasm.wasm target/wasm/fixture_results.tsv
 
@@ -1008,6 +1009,7 @@ step "XLL: UDF harness under wine"
 xll_require
 require_tool wine
 node --test excel-xll/tests/runtime.mjs
+node --test excel-xll/tests/coverage.mjs
 cargo run --offline --locked $J --quiet -p ricemath-dynamics-wasm --example fixture_results > target/xll/fixture_results.tsv
 mkdir -p target/xll/runtime target/xll/tmp
 chmod 700 target/xll/runtime

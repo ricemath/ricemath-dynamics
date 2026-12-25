@@ -53,6 +53,10 @@ export const FUNCTIONS = {
   DUCTILITY_DEMAND: f.ductilityDemand,
   YIELD_STRENGTH_FOR_DUCTILITY: f.yieldStrengthForDuctility,
   CONSTANT_DUCTILITY_SPECTRUM: f.constantDuctilitySpectrum,
+  SDOF_FROM_PERIOD: f.sdofFromPeriod,
+  SDOF_FROM_MASS_STIFFNESS: f.sdofFromMassStiffness,
+  SDOF_PERIOD: f.sdofPeriod,
+  SDOF_DAMPED_OMEGA: f.sdofDampedOmega,
   FREE_U: u.freeU,
   RAYLEIGH_COEFFICIENTS_U: u.rayleighCoefficientsU,
   RAYLEIGH_RATIO_U: u.rayleighRatioU,
@@ -66,6 +70,10 @@ export const FUNCTIONS = {
   RAMP_STEP_RESPONSE_U: u.rampStepResponseU,
   HALF_SINE_PULSE_RESPONSE_U: u.halfSinePulseResponseU,
   TRIANGULAR_PULSE_RESPONSE_U: u.triangularPulseResponseU,
+  SDOF_FROM_PERIOD_U: u.sdofFromPeriodU,
+  SDOF_FROM_MASS_STIFFNESS_U: u.sdofFromMassStiffnessU,
+  SDOF_PERIOD_U: u.sdofPeriodU,
+  SDOF_DAMPED_OMEGA_U: u.sdofDampedOmegaU,
 } as const;
 
 const ERROR_KIND = { "#NUM!": "invalidNumber", "#N/A": "notAvailable", "#VALUE!": "invalidValue" };

@@ -295,6 +295,22 @@ static XLOPER12 *measured_rows(int32_t code, const rm_measured_out *rows, size_t
 #define TYPE_SU_half_sine_pulse_response "QBBBBBBBB$"
 #define SU_triangular_pulse_response(name) UDF(name, (double p0, double p1, double p2, double p3, double q0, double q1, double q2, double q3), rm_dynamics_sdof_u sys = {{p0,q0},{p1,q1}}; union { rm_dynamics_triangular_pulse_response_u_out s; rm_measured_out o[2]; } u = {0}; int32_t code = frame.code == 0 ? rm_dynamics_triangular_pulse_response_u(&sys,(rm_measured){p2,q2},(rm_measured){p3,q3},&u.s,NULL) : frame.code; return measured_rows(code, u.o, 2, "omega,zeta,td,t");)
 #define TYPE_SU_triangular_pulse_response "QBBBBBBBB$"
+#define SH_sdof_from_period(name) UDF(name, (double period, double zeta), rm_dynamics_sdof sys = {0}; int32_t code = rm_dynamics_sdof_from_period(period,zeta,&sys,NULL); const double out[2] = {sys.omega, sys.zeta}; return complete(&frame,code,out,2);)
+#define TYPE_SH_sdof_from_period "QBB$"
+#define SH_sdof_from_mass_stiffness(name) UDF(name, (double m, double k, double c), rm_dynamics_sdof sys = {0}; int32_t code = rm_dynamics_sdof_from_mass_stiffness(m,k,c,&sys,NULL); const double out[2] = {sys.omega, sys.zeta}; return complete(&frame,code,out,2);)
+#define TYPE_SH_sdof_from_mass_stiffness "QBBB$"
+#define SH_sdof_period(name) UDF(name, (double w, double z), rm_dynamics_sdof sys = {w,z}; double out = 0; int32_t code = rm_dynamics_sdof_period(&sys,&out,NULL); return complete(&frame,code,&out,1);)
+#define TYPE_SH_sdof_period "QBB$"
+#define SH_sdof_damped_omega(name) UDF(name, (double w, double z), rm_dynamics_sdof sys = {w,z}; double out = 0; int32_t code = rm_dynamics_sdof_damped_omega(&sys,&out,NULL); return complete(&frame,code,&out,1);)
+#define TYPE_SH_sdof_damped_omega "QBB$"
+#define SU_sdof_from_period(name) UDF(name, (double p0, double p1, double q0, double q1), union { rm_dynamics_sdof_u_out s; rm_measured_out o[2]; } u = {0}; int32_t code = frame.code == 0 ? rm_dynamics_sdof_from_period_u((rm_measured){p0,q0},(rm_measured){p1,q1},&u.s,NULL) : frame.code; return measured_rows(code, u.o, 2, "period,zeta");)
+#define TYPE_SU_sdof_from_period "QBBBB$"
+#define SU_sdof_from_mass_stiffness(name) UDF(name, (double p0, double p1, double p2, double q0, double q1, double q2), union { rm_dynamics_sdof_u_out s; rm_measured_out o[2]; } u = {0}; int32_t code = frame.code == 0 ? rm_dynamics_sdof_from_mass_stiffness_u((rm_measured){p0,q0},(rm_measured){p1,q1},(rm_measured){p2,q2},&u.s,NULL) : frame.code; return measured_rows(code, u.o, 2, "m,k,c");)
+#define TYPE_SU_sdof_from_mass_stiffness "QBBBBBB$"
+#define SU_sdof_period(name) UDF(name, (double p0, double p1, double q0, double q1), rm_dynamics_sdof_u sys = {{p0,q0},{p1,q1}}; union { rm_measured_out s; rm_measured_out o[1]; } u = {0}; int32_t code = frame.code == 0 ? rm_dynamics_sdof_period_u(&sys,&u.s,NULL) : frame.code; return measured_rows(code, u.o, 1, "omega,zeta");)
+#define TYPE_SU_sdof_period "QBBBB$"
+#define SU_sdof_damped_omega(name) UDF(name, (double p0, double p1, double q0, double q1), rm_dynamics_sdof_u sys = {{p0,q0},{p1,q1}}; union { rm_measured_out s; rm_measured_out o[1]; } u = {0}; int32_t code = frame.code == 0 ? rm_dynamics_sdof_damped_omega_u(&sys,&u.s,NULL) : frame.code; return measured_rows(code, u.o, 1, "omega,zeta");)
+#define TYPE_SU_sdof_damped_omega "QBBBB$"
 #define X(name, id, shape, args, help) shape(name)
 #include "udf_list.h"
 #undef X

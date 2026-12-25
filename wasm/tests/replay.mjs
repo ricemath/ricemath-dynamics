@@ -27,6 +27,13 @@ const objects = {
 const scalars = new Set(['rayleigh_ratio', 'zeta_from_decay', 'zeta_from_half_power',
   'modes_work_len', 'newmark_mdof_work_len', 'piecewise_peak', 'srss', 'cqc_correlation',
   'cqc', 'ductility_demand', 'yield_strength_for_ductility']);
+// The four SDOF constructors and readers have no native fixture row (the fixture rows of `sdof` use a
+// constructor): they are proved against tests/data/uncertain_reference.tsv and by the checks below.
+const noRow = new Set(['sdof_from_period', 'sdof_from_mass_stiffness', 'sdof_period', 'sdof_damped_omega']);
+objects.sdof_from_period = ['omega', 'zeta'];
+objects.sdof_from_mass_stiffness = ['omega', 'zeta'];
+scalars.add('sdof_period');
+scalars.add('sdof_damped_omega');
 const memberOf = name => name.replace(/_([a-z])/gu, (_, c) => c.toUpperCase());
 const resultValues = (name, result) => {
   if (objects[name]) {
@@ -75,9 +82,19 @@ for await (const line of createInterface({ input: createReadStream(process.argv[
 }
 assert.equal(count, end, 'row count must equal END');
 for (const type of ['f64', 'f32']) {
-  for (let i = 0; i < m.functionNames.length; i += 1) assert(seen.has(`${type}:${i}`), `${type}: no row for function ${i}`);
-  for (const name of m.functionNames) assert(members.has(`${type}:${name}`), `no successful member: ${type}:${name}`);
+  for (let i = 0; i < m.functionNames.length; i += 1) assert(seen.has(`${type}:${i}`) || noRow.has(m.functionNames[i]), `${type}: no row for function ${i}`);
+  for (const name of m.functionNames) assert(members.has(`${type}:${name}`) || noRow.has(name), `no successful member: ${type}:${name}`);
   const f = m[type];
+  // Given the four SDOF functions, when they run, then they agree with the generic call and the maths.
+  assert.deepEqual(Object.values(f.sdofFromPeriod(1, 0.05)), [...f.call('sdof_from_period', [1, 0.05])]);
+  assert.deepEqual(Object.values(f.sdofFromMassStiffness(1.5, 6, 0.3)), [...f.call('sdof_from_mass_stiffness', [1.5, 6, 0.3])]);
+  assert.equal(f.sdofPeriod(2, 0.05), f.call('sdof_period', [2, 0.05])[0]);
+  assert.equal(f.sdofDampedOmega(2, 1), 0);
+  assert(Math.abs(f.sdofPeriod(2, 0.05) - Math.PI) < 1e-6);
+  assert(Math.abs(f.sdofFromMassStiffness(1.5, 6, 0.3).omega - 2) < 1e-6);
+  for (const bad of [() => f.sdofFromPeriod(0, 0.05), () => f.sdofFromMassStiffness(1, 0, 0), () => f.sdofPeriod(-1, 0.05),
+    () => f.sdofDampedOmega(2, -0.1)])
+    assert.throws(bad, e => e instanceof DynamicsError && e.code === 'invalid_input');
   assert.deepEqual(Object.values(f.freeResponse(2, 0.05, 1, 0, 0)), [...f.call('free_response', [2, 0.05, 1, 0, 0])]);
   assert.equal(f.srss([3, 4]), f.call('srss', [3, 4])[0]);
   assert.deepEqual(Object.values(f.resonancePeak(0.05)), [...f.call('resonance_peak', [0.05])]);
@@ -98,7 +115,7 @@ for (const type of ['f64', 'f32']) {
   bad(() => f.modes(4097), 'a size is above 16777216');
   const ex = m.exports;
   ex.rm_dynamics_wasm_args(0);
-  assert.equal(ex[type === 'f64' ? 'rm_dynamics_wasm_call' : 'rm_dynamics_wasm_call_f32'](38), 100);
+  assert.equal(ex[type === 'f64' ? 'rm_dynamics_wasm_call' : 'rm_dynamics_wasm_call_f32'](42), 100);
   assert.equal(ex.rm_dynamics_wasm_result_len(), 0);
   assert.equal(ex.rm_dynamics_wasm_args(16777217), 0);
   for (const [ag, mu, sweeps] of [[[0, 0, 0], 2, 0], [[0, 1, -0.5, 0.25], 1000000, 199]]) {
@@ -114,7 +131,7 @@ for (const type of ['f64', 'f32']) {
     assert.equal(ex.rm_dynamics_wasm_result_len(), 0);
   }
 }
-assert.equal(m.functionNames.length, 38);
+assert.equal(m.functionNames.length, 42);
 assert.match(m.version, /^0\.1\.2/u);
 
 // Given fresh independent O rows (f32-exact inputs), compare five points for each
@@ -143,4 +160,4 @@ for (const line of fresh.split('\n').filter(l => l && !l.startsWith('#'))) {
 }
 assert.equal(freshCounts.size, 3);
 for (const [name, n] of freshCounts) assert(n >= 5, `${name}: only ${n} fresh points`);
-console.log('wasm: all 38 members in both precisions, reachable bad calls, NotConverged and fresh O bounds');
+console.log('wasm: all 42 members in both precisions, reachable bad calls, NotConverged and fresh O bounds');

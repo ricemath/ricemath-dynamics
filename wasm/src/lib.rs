@@ -15,7 +15,7 @@ pub const RM_DYNAMICS_WASM_BAD_CALL: i32 = 100;
 /// Largest value count of one list.
 pub const LIMIT: usize = 16_777_216;
 /// Names of the functions: the index is the function number.
-pub const FUNCTION_NAMES: [&CStr; 38] = [
+pub const FUNCTION_NAMES: [&CStr; 42] = [
     c"free_response",
     c"central_difference",
     c"rayleigh_coefficients",
@@ -54,9 +54,13 @@ pub const FUNCTION_NAMES: [&CStr; 38] = [
     c"ductility_demand",
     c"yield_strength_for_ductility",
     c"constant_ductility_spectrum",
+    c"sdof_from_period",
+    c"sdof_from_mass_stiffness",
+    c"sdof_period",
+    c"sdof_damped_omega",
 ];
 /// C ABI parameter names, including slice lengths and expanded structures, for error positions.
-const PARAMS: [&str; 38] = [
+const PARAMS: [&str; 42] = [
     "sys,u0,v0,t",
     "sys,dt,p,n,init,out",
     "omega_i,omega_j,zeta_i,zeta_j",
@@ -95,6 +99,10 @@ const PARAMS: [&str; 38] = [
     "sys,yield_force,hardening,dt,ag,samples,work,out",
     "sys,mu,hardening,dt,ag,samples,work,out",
     "ag,samples,dt,zeta,mu,hardening,periods,periods_len,work,out",
+    "period,zeta",
+    "m,k,c",
+    "sys",
+    "sys",
 ];
 
 /// A refused call.
@@ -184,7 +192,7 @@ fn dispatch<T: Float>(f: u32, r: &mut Rd<'_, T>) -> Res<T> {
     let out = match f {
         0..=11 => dispatch_a(f, r)?,
         12..=24 => dispatch_b(f, r)?,
-        25..=37 => dispatch_c(f, r)?,
+        25..=41 => dispatch_c(f, r)?,
         _ => return Err(Fail::Bad("unknown function number")),
     };
     r.done()?;
@@ -377,6 +385,16 @@ fn dispatch_c<T: Float>(f: u32, r: &mut Rd<'_, T>) -> Res<T> {
                 spectrum::yield_strength_for_ductility(&sys, x, h, dt, ag, &mut work)?
             }]
         }
+        38 => {
+            let sys = Sdof::from_period(r.s()?, r.s()?)?;
+            vec![sys.omega, sys.zeta]
+        }
+        39 => {
+            let sys = Sdof::from_mass_stiffness(r.s()?, r.s()?, r.s()?)?;
+            vec![sys.omega, sys.zeta]
+        }
+        40 => vec![r.sys()?.period()],
+        41 => vec![r.sys()?.damped_omega()],
         _ => {
             let (dt, zeta, mu, h, np) = (r.s()?, r.s()?, r.s()?, r.s()?, r.n()?);
             let periods = r.take(np)?;
@@ -585,6 +603,9 @@ mod tests {
             28 => cat(&[s, &[1.0]]),
             29..=32 => cat(&[s, &[1.0, 0.7]]),
             35 | 36 | 14 => cat(&[s, &[2.0, 0.1, 0.1], p]),
+            38 => vec![1.5, 0.05],
+            39 => vec![1.5, 6.0, 0.3],
+            40 | 41 => s.to_vec(),
             _ => cat(&[&[0.1, 0.05, 2.0, 0.1, 2.0], per, p]),
         }
     }
@@ -754,6 +775,16 @@ mod tests {
                 spectrum::yield_strength_for_ductility(&sys(), t(2.0), t(0.1), t(0.1), &p, &mut w4)
                     .unwrap(),
             ],
+            38 => {
+                let x = Sdof::from_period(t(1.5), t(0.05)).unwrap();
+                vec![x.omega, x.zeta]
+            }
+            39 => {
+                let x = Sdof::from_mass_stiffness(t(1.5), t(6.0), t(0.3)).unwrap();
+                vec![x.omega, x.zeta]
+            }
+            40 => vec![sys().period()],
+            41 => vec![sys().damped_omega()],
             _ => {
                 spectrum::constant_ductility_spectrum(
                     &p,
@@ -782,7 +813,7 @@ mod tests {
     }
     #[test]
     fn every_function_gives_the_core_bits() {
-        for i in 0..38 {
+        for i in 0..42 {
             let (mut out, mut out32) = (Vec::new(), Vec::new());
             assert!(
                 call::<f64>(i, &args(i), &mut out).is_ok(),
@@ -870,7 +901,7 @@ mod tests {
     #[test]
     fn the_names_are_the_functions() {
         assert_eq!(FUNCTION_NAMES.len(), PARAMS.len());
-        assert_eq!(rm_dynamics_wasm_function_count(), 38);
+        assert_eq!(rm_dynamics_wasm_function_count(), 42);
         assert_eq!(
             FUNCTION_NAMES.first().map(|n| n.to_bytes()),
             Some(&b"free_response"[..])

@@ -99,6 +99,10 @@ All functions are in the namespace `DYNAMICS`, so a cell formula is `=DYNAMICS.<
 | [`ductility_demand`](#ductility_demand-dynamicsductility_demand) | `DYNAMICS.DUCTILITY_DEMAND` | Peak displacement divided by yield displacement. |
 | [`yield_strength_for_ductility`](#yield_strength_for_ductility-dynamicsyield_strength_for_ductility) | `DYNAMICS.YIELD_STRENGTH_FOR_DUCTILITY` | Yield strength for a target ductility. |
 | [`constant_ductility_spectrum`](#constant_ductility_spectrum-dynamicsconstant_ductility_spectrum) | `DYNAMICS.CONSTANT_DUCTILITY_SPECTRUM` | Yield strength spectrum for constant ductility. |
+| [`sdof_from_period`](#sdof_from_period-dynamicssdof_from_period) | `DYNAMICS.SDOF_FROM_PERIOD` | Natural frequency and damping ratio from the period. |
+| [`sdof_from_mass_stiffness`](#sdof_from_mass_stiffness-dynamicssdof_from_mass_stiffness) | `DYNAMICS.SDOF_FROM_MASS_STIFFNESS` | Natural frequency and damping ratio from mass, stiffness and damping. |
+| [`sdof_period`](#sdof_period-dynamicssdof_period) | `DYNAMICS.SDOF_PERIOD` | Natural period of an oscillator. |
+| [`sdof_damped_omega`](#sdof_damped_omega-dynamicssdof_damped_omega) | `DYNAMICS.SDOF_DAMPED_OMEGA` | Damped circular frequency of an oscillator. |
 
 ### `free_response` (`=DYNAMICS.FREE`)
 
@@ -944,6 +948,87 @@ All functions are in the namespace `DYNAMICS`, so a cell formula is `=DYNAMICS.<
   ```
 - **Method:** It finds the yield force for each period with the same search as the yield strength function.
 
+### `sdof_from_period` (`=DYNAMICS.SDOF_FROM_PERIOD`)
+
+- **In plain words:** Gives the natural circular frequency of an oscillator from its period. Use it when you know the period and not the frequency.
+- **Call:** `=DYNAMICS.SDOF_FROM_PERIOD(period, zeta)`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `period` | number | seconds | Natural period | above 0 |
+  | `zeta` | number | none | Damping ratio | 0 or more |
+
+- **Result:** One row with two cells: `omega` in rad/s and `zeta`, dimensionless.
+- **Errors:** `#NUM!` with the text `invalid input <name>: <reason>`: an argument is outside its limits (see the Limits column), or it is not a finite number. Change the argument that the text names. Example: `=DYNAMICS.SDOF_FROM_PERIOD(0, 0.05)` shows `#NUM! invalid input period: must be finite and greater than 0`.
+- **Example:**
+
+  ```text
+  =DYNAMICS.SDOF_FROM_PERIOD(1, 0.05) -> 6.28318530718 0.0500000000000
+  ```
+- **Method:** It computes `omega` as 2 pi divided by the period. The damping ratio does not change.
+
+### `sdof_from_mass_stiffness` (`=DYNAMICS.SDOF_FROM_MASS_STIFFNESS`)
+
+- **In plain words:** Gives the natural circular frequency and the damping ratio from the mass, the stiffness and the viscous damping coefficient.
+- **Call:** `=DYNAMICS.SDOF_FROM_MASS_STIFFNESS(m, k, c)`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `m` | number | mass unit | Mass | above 0 |
+  | `k` | number | force per length | Stiffness | above 0 |
+  | `c` | number | force time per length | Viscous damping coefficient | 0 or more |
+
+- **Result:** One row with two cells: `omega` in rad/s and `zeta`, dimensionless.
+- **Errors:** `#NUM!` with the text `invalid input <name>: <reason>`: an argument is outside its limits (see the Limits column), or it is not a finite number. Change the argument that the text names. Example: `=DYNAMICS.SDOF_FROM_MASS_STIFFNESS(0, 6, 0.3)` shows `#NUM! invalid input m: must be finite and greater than 0`.
+- **Example:**
+
+  ```text
+  =DYNAMICS.SDOF_FROM_MASS_STIFFNESS(1.5, 6, 0.3) -> 2.00000000000 0.0500000000000
+  ```
+- **Method:** It computes `omega` as the square root of `k` over `m`, and `zeta` as `c` over 2 times the square root of `k` times `m`.
+
+### `sdof_period` (`=DYNAMICS.SDOF_PERIOD`)
+
+- **In plain words:** Gives the natural period of an oscillator.
+- **Call:** `=DYNAMICS.SDOF_PERIOD(omega, zeta)`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `omega` | number | rad/s | Natural circular frequency | above 0 |
+  | `zeta` | number | none | Damping ratio | 0 or more |
+
+- **Result:** Natural period in seconds. The result is one cell.
+- **Errors:** `#NUM!` with the text `invalid input <name>: <reason>`: an argument is outside its limits (see the Limits column), or it is not a finite number. Change the argument that the text names. Example: `=DYNAMICS.SDOF_PERIOD(-1, 0.05)` shows `#NUM! invalid input omega: must be finite and greater than 0`.
+- **Example:**
+
+  ```text
+  =DYNAMICS.SDOF_PERIOD(2, 0.05) -> 3.14159265359
+  ```
+- **Method:** It computes 2 pi divided by `omega`.
+
+### `sdof_damped_omega` (`=DYNAMICS.SDOF_DAMPED_OMEGA`)
+
+- **In plain words:** Gives the damped circular frequency of an oscillator. The result is 0 for critical damping and for overdamping.
+- **Call:** `=DYNAMICS.SDOF_DAMPED_OMEGA(omega, zeta)`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `omega` | number | rad/s | Natural circular frequency | above 0 |
+  | `zeta` | number | none | Damping ratio | 0 or more |
+
+- **Result:** Damped circular frequency in rad/s. The result is one cell.
+- **Errors:** `#NUM!` with the text `invalid input <name>: <reason>`: an argument is outside its limits (see the Limits column), or it is not a finite number. Change the argument that the text names. Example: `=DYNAMICS.SDOF_DAMPED_OMEGA(2, -0.1)` shows `#NUM! invalid input zeta: must be finite and not negative`.
+- **Example:**
+
+  ```text
+  =DYNAMICS.SDOF_DAMPED_OMEGA(2, 0.4) -> 1.83303027798
+  ```
+- **Method:** It computes `omega` times the square root of 1 minus `zeta` squared, or 0 when `zeta` is 1 or more.
+
 ## Numbers with an uncertainty
 
 A function of this page that takes numbers can also take measured numbers. Its name has `_U` at the end. The existing formulas do not change: the same name, the same arguments and the same result. A cell holds one number, so the same name cannot also give a value with its standard deviation; this is why a second name is needed.
@@ -959,7 +1044,7 @@ Give the inputs in the same order as the plain function, then one standard devia
 
 A value that is within 2 standard deviations of the limit of an input still gives the full result; the note cell says `near_limit` and names the input. A value that is outside the limit is an error, as in the plain formula. If a standard deviation is negative, infinite or not a number, the cell shows `#NUM!`. Where the formula of a function changes close to the input, an output that cannot be given with a correct standard deviation shows `#N/A` in the first two cells and the reason in the note; the other outputs are normal.
 
-These functions are not in the add-in, because the add-in has no plain function for them: `Sdof::new`, `Sdof::from_period`, `Sdof::from_mass_stiffness`, `Sdof::period` and `Sdof::damped_omega`.
+The function `Sdof::new` (C name `sdof_new`) is not a separate formula: each formula of this page takes `omega` and `zeta` as two arguments, so the pair is the system. The functions `sdof_from_period`, `sdof_from_mass_stiffness`, `sdof_period` and `sdof_damped_omega` each have a formula, with a `_U` form.
 
 ### `free_response` with uncertainty (`=DYNAMICS.FREE_U`)
 
@@ -1273,6 +1358,96 @@ These functions are not in the add-in, because the add-in has no plain function 
 
   ```text
   =DYNAMICS.TRIANGULAR_PULSE_RESPONSE_U(2, 0.05, 0.5, 1, 0.05, 0.002, 0.01, 0.01) -> 0.453633914107 0.0142408523052 ; 0.0225073386716 0.0388451926656
+  ```
+- **Method:** It calls the same code as the plain function and adds the standard deviation from the partial derivatives of each output: the square root of the sum of the squares of each derivative times its standard deviation. The inputs count as independent.
+
+### `sdof_from_period` with uncertainty (`=DYNAMICS.SDOF_FROM_PERIOD_U`)
+
+- **In plain words:** Natural frequency and damping ratio from the period, with measured inputs. It does the same calculation as `=DYNAMICS.SDOF_FROM_PERIOD` and also tells you how far the answer can be off. Give the same inputs in the same order, then one standard deviation for each measured input in the same order.
+- **Call:** `=DYNAMICS.SDOF_FROM_PERIOD_U(period, zeta, sdPeriod, sdZeta)`. The result has rows omega, zeta; each row is value, standard deviation and a note.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `period` | number | seconds | Natural period | above 0 |
+  | `zeta` | number | none | Damping ratio | 0 or more |
+  | `sdPeriod` | number | seconds | Standard deviation of `period`; an empty cell counts as 0 | 0 or more |
+  | `sdZeta` | number | none | Standard deviation of `zeta`; an empty cell counts as 0 | 0 or more |
+
+- **Result:** One row for each output (rows omega, zeta) with three cells: the value, its standard deviation and a note. The note is empty, or it has the text `near_limit: <input> is within 2 standard deviations of its limit`. An output that cannot be given has `#N/A` in the first two cells and the reason in the note. The result spills into the cells below.
+- **Errors:** `#NUM!` with the text `invalid input <name>: <reason>`: an argument is outside its limits, or it is not a finite number. A standard deviation that is negative, infinite or not a number gives `#NUM!` with a text that names `std_dev`. Change the argument that the text names.
+- **Example:**
+
+  ```text
+  =DYNAMICS.SDOF_FROM_PERIOD_U(1, 0.05, 0.02, 0.005) -> 6.28318530718 0.125663706144 ; 0.0500000000000 0.00500000000000
+  ```
+- **Method:** It calls the same code as the plain function and adds the standard deviation from the partial derivatives of each output: the square root of the sum of the squares of each derivative times its standard deviation. The inputs count as independent.
+
+### `sdof_from_mass_stiffness` with uncertainty (`=DYNAMICS.SDOF_FROM_MASS_STIFFNESS_U`)
+
+- **In plain words:** Natural frequency and damping ratio from mass, stiffness and damping, with measured inputs. It does the same calculation as `=DYNAMICS.SDOF_FROM_MASS_STIFFNESS` and also tells you how far the answer can be off. Give the same inputs in the same order, then one standard deviation for each measured input in the same order.
+- **Call:** `=DYNAMICS.SDOF_FROM_MASS_STIFFNESS_U(m, k, c, sdM, sdK, sdC)`. The result has rows omega, zeta; each row is value, standard deviation and a note.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `m` | number | mass unit | Mass | above 0 |
+  | `k` | number | force per length | Stiffness | above 0 |
+  | `c` | number | force time per length | Viscous damping coefficient | 0 or more |
+  | `sdM` | number | mass unit | Standard deviation of `m`; an empty cell counts as 0 | 0 or more |
+  | `sdK` | number | force per length | Standard deviation of `k`; an empty cell counts as 0 | 0 or more |
+  | `sdC` | number | force time per length | Standard deviation of `c`; an empty cell counts as 0 | 0 or more |
+
+- **Result:** One row for each output (rows omega, zeta) with three cells: the value, its standard deviation and a note. The note is empty, or it has the text `near_limit: <input> is within 2 standard deviations of its limit`. An output that cannot be given has `#N/A` in the first two cells and the reason in the note. The result spills into the cells below.
+- **Errors:** `#NUM!` with the text `invalid input <name>: <reason>`: an argument is outside its limits, or it is not a finite number. A standard deviation that is negative, infinite or not a number gives `#NUM!` with a text that names `std_dev`. Change the argument that the text names.
+- **Example:**
+
+  ```text
+  =DYNAMICS.SDOF_FROM_MASS_STIFFNESS_U(1.5, 6, 0.3, 0.05, 0.2, 0.01) -> 2.00000000000 0.0471404520791 ; 0.0500000000000 0.00204124145232
+  ```
+- **Method:** It calls the same code as the plain function and adds the standard deviation from the partial derivatives of each output: the square root of the sum of the squares of each derivative times its standard deviation. The inputs count as independent.
+
+### `sdof_period` with uncertainty (`=DYNAMICS.SDOF_PERIOD_U`)
+
+- **In plain words:** Natural period with measured inputs. It does the same calculation as `=DYNAMICS.SDOF_PERIOD` and also tells you how far the answer can be off. Give the same inputs in the same order, then one standard deviation for each measured input in the same order.
+- **Call:** `=DYNAMICS.SDOF_PERIOD_U(omega, zeta, sdOmega, sdZeta)`. The result has one row; each row is value, standard deviation and a note.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `omega` | number | rad/s | Natural circular frequency | above 0 |
+  | `zeta` | number | none | Damping ratio | 0 or more |
+  | `sdOmega` | number | rad/s | Standard deviation of `omega`; an empty cell counts as 0 | 0 or more |
+  | `sdZeta` | number | none | Standard deviation of `zeta`; an empty cell counts as 0 | 0 or more |
+
+- **Result:** One row for each output (one row) with three cells: the value, its standard deviation and a note. The note is empty, or it has the text `near_limit: <input> is within 2 standard deviations of its limit`. An output that cannot be given has `#N/A` in the first two cells and the reason in the note. The result spills into the cells below.
+- **Errors:** `#NUM!` with the text `invalid input <name>: <reason>`: an argument is outside its limits, or it is not a finite number. A standard deviation that is negative, infinite or not a number gives `#NUM!` with a text that names `std_dev`. Change the argument that the text names.
+- **Example:**
+
+  ```text
+  =DYNAMICS.SDOF_PERIOD_U(2, 0.05, 0.1, 0.005) -> 3.14159265359 0.157079632679
+  ```
+- **Method:** It calls the same code as the plain function and adds the standard deviation from the partial derivatives of each output: the square root of the sum of the squares of each derivative times its standard deviation. The inputs count as independent.
+
+### `sdof_damped_omega` with uncertainty (`=DYNAMICS.SDOF_DAMPED_OMEGA_U`)
+
+- **In plain words:** Damped circular frequency with measured inputs. At critical damping (`zeta` equal to 1) the slope is not defined, so a standard deviation above 0 gives an error. It does the same calculation as `=DYNAMICS.SDOF_DAMPED_OMEGA` and also tells you how far the answer can be off. Give the same inputs in the same order, then one standard deviation for each measured input in the same order.
+- **Call:** `=DYNAMICS.SDOF_DAMPED_OMEGA_U(omega, zeta, sdOmega, sdZeta)`. The result has one row; each row is value, standard deviation and a note.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `omega` | number | rad/s | Natural circular frequency | above 0 |
+  | `zeta` | number | none | Damping ratio | 0 or more |
+  | `sdOmega` | number | rad/s | Standard deviation of `omega`; an empty cell counts as 0 | 0 or more |
+  | `sdZeta` | number | none | Standard deviation of `zeta`; an empty cell counts as 0 | 0 or more |
+
+- **Result:** One row for each output (one row) with three cells: the value, its standard deviation and a note. The note is empty, or it has the text `near_limit: <input> is within 2 standard deviations of its limit`. An output that cannot be given has `#N/A` in the first two cells and the reason in the note. The result spills into the cells below.
+- **Errors:** `#NUM!` with the text `invalid input <name>: <reason>`: an argument is outside its limits, or it is not a finite number. A standard deviation that is negative, infinite or not a number gives `#NUM!` with a text that names `std_dev`. Change the argument that the text names.
+- **Example:**
+
+  ```text
+  =DYNAMICS.SDOF_DAMPED_OMEGA_U(2, 0.4, 0.1, 0.02) -> 1.83303027798 0.0932993135278
   ```
 - **Method:** It calls the same code as the plain function and adds the standard deviation from the partial derivatives of each output: the square root of the sum of the squares of each derivative times its standard deviation. The inputs count as independent.
 
