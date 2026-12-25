@@ -73,6 +73,9 @@ static int check_row(HMODULE module, const char *line) {
         args[k++] = deviation; variance += (grad[i] * deviation) * (grad[i] * deviation);
     }
     const XLOPER12 *result = run(module, symbol, args, k);
+    if (strcmp(name, "sdof_damped_omega") == 0 && x[1] == 1) { /* critical damping: no slope */
+        int refused = result != NULL && result->xltype == xltypeErr; if (refused == 0) { (void)printf("uncertain: no error: %s\n", line); } return refused == 0;
+    }
     if (result == NULL || result->xltype != xltypeMulti || result->val.array.columns != 3 || (size_t)result->val.array.rows <= output) {
         (void)printf("uncertain: no result rows: %s\n", line); return 1;
     }
@@ -101,6 +104,23 @@ static int extra_checks(HMODULE module) {
     const double close_pair[] = {1, 0.01, 0, 0.006};
     r = run(module, "xll_cqc_correlation_u", close_pair, 4);
     bad |= r == NULL || r->xltype != xltypeMulti || r->val.array.lparray[2].val.str[0] == 0;
+    /* The plain SDOF functions: the value of the C library, and #NUM! for an invalid input. */
+    const double sys_pair[] = {2, 0.05}; const double period_in[] = {1, 0.05}; const double mks_in[] = {1.5, 6, 0.3};
+    double period = 0; rm_dynamics_sdof sys = {2, 0.05};
+    bad |= rm_dynamics_sdof_period(&sys, &period, NULL) != 0;
+    r = run(module, "xll_sdof_period", sys_pair, 2);
+    bad |= r == NULL || r->xltype != xltypeNum || !same_bits(r->val.num, period);
+    r = run(module, "xll_sdof_damped_omega", sys_pair, 2);
+    bad |= r == NULL || r->xltype != xltypeNum || !close_to(r->val.num, 1.99749843554381789, 1e-12);
+    r = run(module, "xll_sdof_from_period", period_in, 2);
+    bad |= r == NULL || r->xltype != xltypeMulti || r->val.array.columns != 2 || !close_to(r->val.array.lparray[0].val.num, 6.283185307179586, 1e-12);
+    r = run(module, "xll_sdof_from_mass_stiffness", mks_in, 3);
+    bad |= r == NULL || r->xltype != xltypeMulti || r->val.array.columns != 2 || !close_to(r->val.array.lparray[0].val.num, 2, 1e-12) || !close_to(r->val.array.lparray[1].val.num, 0.05, 1e-12);
+    const double bad_omega[] = {-1, 0.05}; const double bad_period[] = {0, 0.05}; const double bad_k[] = {1, 0, 0};
+    bad |= !is_error(run(module, "xll_sdof_period", bad_omega, 2), xlerrNum);
+    bad |= !is_error(run(module, "xll_sdof_damped_omega", bad_omega, 2), xlerrNum);
+    bad |= !is_error(run(module, "xll_sdof_from_period", bad_period, 2), xlerrNum);
+    bad |= !is_error(run(module, "xll_sdof_from_mass_stiffness", bad_k, 3), xlerrNum);
     if (bad != 0) { (void)printf("uncertain: an extra check failed\n"); }
     return bad;
 }
