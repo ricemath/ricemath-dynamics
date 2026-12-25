@@ -1,0 +1,1 @@
+- Plan: find Command::new in tests/ and capi/tests/, add tests/tool_present helper, skip-if-missing per test, gate.sh already exports RICEMATH_REPO_TESTS=1. Verify with minimal PATH run.
