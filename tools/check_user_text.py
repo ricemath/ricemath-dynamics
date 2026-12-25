@@ -16,6 +16,7 @@ Usage:
 """
 import re
 import sys
+from collections.abc import Iterable, Iterator
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -39,16 +40,16 @@ RULES = (
 )
 
 
-def problems_in_line(text):
+def problems_in_line(text: str) -> list[tuple[str, str]]:
     """Return a list of (message, matched text) for one line of user-facing text."""
-    found = []
-    for rx, label in RULES:
-        for m in rx.finditer(text):
-            found.append((label, m.group(0)))
-    return found
+    return [
+        (label, m.group(0))
+        for rx, label in RULES
+        for m in rx.finditer(text)
+    ]
 
 
-def markdown_lines(lines):
+def markdown_lines(lines: list[str]) -> Iterator[tuple[int, str]]:
     """Yield (number, text) for lines outside fenced code blocks."""
     fenced = False
     for n, text in enumerate(lines, 1):
@@ -59,7 +60,7 @@ def markdown_lines(lines):
             yield n, text
 
 
-def spec_lines(lines):
+def spec_lines(lines: list[str]) -> Iterator[tuple[int, str]]:
     """Yield (number, text) for the citation fields of a spec file."""
     field_rx = re.compile(r"^\s*(?:-\s+)?(" + "|".join(SPEC_FIELDS) + r"):\s*(.*)$")
     for n, text in enumerate(lines, 1):
@@ -68,7 +69,7 @@ def spec_lines(lines):
             yield n, m.group(2)
 
 
-def source_comment_lines(lines):
+def source_comment_lines(lines: list[str]) -> Iterator[tuple[int, str]]:
     """Yield (number, text) for doc comments of Rust source."""
     for n, text in enumerate(lines, 1):
         s = text.strip()
@@ -76,7 +77,7 @@ def source_comment_lines(lines):
             yield n, s[3:]
 
 
-def _md_files(root):
+def _md_files(root: Path) -> list[Path]:
     """Return the Markdown files the check reads, in a fixed order."""
     out = [root / name for name in ("README.md", "CHANGELOG.md") if (root / name).is_file()]
     out += [p for p in sorted(root.glob("*/README.md")) if p.parent.name not in ("cobol", "docs")]
@@ -88,7 +89,7 @@ def _md_files(root):
     return out
 
 
-def user_files(root):
+def user_files(root: Path) -> list[tuple[Path, str]]:
     """Return (path, kind) pairs for every file the check reads."""
     out = [(p, "md") for p in _md_files(root)]
     out += [(p, "spec") for p in sorted(root.glob("spec/*.yaml"))]
@@ -96,7 +97,7 @@ def user_files(root):
     return out
 
 
-def check_files(root):
+def check_files(root: Path) -> list[str]:
     """Return a list of problem strings, one per finding, with file and line."""
     problems = []
     for path, kind in user_files(root):
@@ -116,7 +117,7 @@ def check_files(root):
     return problems
 
 
-def self_test():
+def self_test() -> int:
     """Check that the rules fail on bad text and pass on a COBOL name."""
     cases = [
         ("see the plan row for this", True),
@@ -141,7 +142,8 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: Iterable[str]) -> int:
+    """Run the self-test or the check and return the exit code."""
     if "--self-test" in argv:
         return self_test()
     problems = check_files(ROOT)
