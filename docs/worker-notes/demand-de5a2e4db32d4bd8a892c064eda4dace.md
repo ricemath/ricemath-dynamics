@@ -5,3 +5,4 @@ cobol run_tests rc=95 after replay_u; fpm 0.8 rejects implicit-typing key; inves
 committed gate+cobol fix; testing fpm 0.14
 fortran test replay.f90 had rank mismatches (never compiled in gate); fixing; fpm.toml moved implicit-* to [fortran]
 fortran tests green (fpm). now example + README + check_pages
+languages line updated everywhere; under-construction fortran removed; generating fortran/README.md
