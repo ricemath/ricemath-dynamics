@@ -44,10 +44,8 @@ is
    --  (empty or not finite), "out" (fewer rows than samples). Out_Rows is
    --  unchanged on an error; extra rows stay. Sys must be valid. No allocation.
    function Energy_History
-     (Sys      : Sdof;
-      Dt       : Real;
-      Ag       : Load_Array;
-      Out_Rows : in out Row4_Array) return Status;
+     (Sys : Sdof; Dt : Real; Ag : Load_Array; Out_Rows : in out Row4_Array)
+      return Status;
 
    --  Row j of Out_Rows is [max E_I, sqrt (2 max E_I)] of Energy_History for
    --  Periods (j) and Zeta; the peak starts at 0. Units: ag length/time**2,

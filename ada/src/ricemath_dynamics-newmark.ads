@@ -35,8 +35,8 @@ is
    --  "out" (fewer rows than p). Errors precede writes. Extra rows stay.
    --  Sys must be valid. No allocation.
    function Newmark_Bilinear
-     (Sys                      : Sdof;
+     (Sys                        : Sdof;
       Yield_Force, Hardening, Dt : Real;
-      P                        : Load_Array;
-      Out_Rows                 : in out Row4_Array) return Status;
+      P                          : Load_Array;
+      Out_Rows                   : in out Row4_Array) return Status;
 end Ricemath_Dynamics.Newmark;

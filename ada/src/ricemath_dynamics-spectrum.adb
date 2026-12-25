@@ -272,14 +272,15 @@ is
       for I in Work'First .. Work'First + Ag'Length - 1 loop
          Peak := Max (Peak, Abs_Value (Work (I) (1)));
       end loop;
-      return (Ok => True, Value => Peak / (Yield_Force / (Sys.Omega * Sys.Omega)));
+      return
+        (Ok => True, Value => Peak / (Yield_Force / (Sys.Omega * Sys.Omega)));
    end Ductility_Demand;
 
    function Yield_Strength_For_Ductility
-     (Sys                : Sdof;
-      Mu, Hardening, Dt  : Real;
-      Ag                 : Load_Array;
-      Work               : in out Row4_Array) return Real_Result
+     (Sys               : Sdof;
+      Mu, Hardening, Dt : Real;
+      Ag                : Load_Array;
+      Work              : in out Row4_Array) return Real_Result
    is
       S : Status := Check_Mu (Mu);
    begin
@@ -310,7 +311,9 @@ is
          High := F0;
          for J in 1 .. 199 loop
             Low :=
-              F0 * (One - From_U32 (Interfaces.Unsigned_32 (J)) / From_F64 (200.0));
+              F0
+              * (One
+                 - From_U32 (Interfaces.Unsigned_32 (J)) / From_F64 (200.0));
             D := Ductility_Demand (Sys, Low, Hardening, Dt, Ag, Work);
             if not D.Ok then
                return D;
@@ -336,12 +339,12 @@ is
    end Yield_Strength_For_Ductility;
 
    function Constant_Ductility_Spectrum
-     (Ag                : Load_Array;
-      Dt, Zeta, Mu      : Real;
-      Hardening         : Real;
-      Periods           : Load_Array;
-      Work              : in out Row4_Array;
-      Out_Rows          : in out Row3_Array) return Status
+     (Ag           : Load_Array;
+      Dt, Zeta, Mu : Real;
+      Hardening    : Real;
+      Periods      : Load_Array;
+      Work         : in out Row4_Array;
+      Out_Rows     : in out Row3_Array) return Status
    is
       S : Status := Check_Ag (Ag);
       J : Integer := Out_Rows'First;

@@ -62,10 +62,10 @@ is
    --  Ductility_Demand. Not_Converged (0) for a zero or nonfinite elastic
    --  peak, Not_Converged (199) when no grid point reaches Mu.
    function Yield_Strength_For_Ductility
-     (Sys                : Sdof;
-      Mu, Hardening, Dt  : Real;
-      Ag                 : Load_Array;
-      Work               : in out Row4_Array) return Real_Result;
+     (Sys               : Sdof;
+      Mu, Hardening, Dt : Real;
+      Ag                : Load_Array;
+      Work              : in out Row4_Array) return Real_Result;
 
    --  Row j of Out_Rows is [fy, fy/omega**2, f0/fy] for Periods (j), where fy
    --  is Yield_Strength_For_Ductility and f0 the elastic strength. Units: fy
@@ -73,10 +73,10 @@ is
    --  order: "ag", "dt", "zeta", "mu", "hardening", "periods", "work", "out",
    --  then the inner errors. Completed rows stay when a period fails.
    function Constant_Ductility_Spectrum
-     (Ag                : Load_Array;
-      Dt, Zeta, Mu      : Real;
-      Hardening         : Real;
-      Periods           : Load_Array;
-      Work              : in out Row4_Array;
-      Out_Rows          : in out Row3_Array) return Status;
+     (Ag           : Load_Array;
+      Dt, Zeta, Mu : Real;
+      Hardening    : Real;
+      Periods      : Load_Array;
+      Work         : in out Row4_Array;
+      Out_Rows     : in out Row3_Array) return Status;
 end Ricemath_Dynamics.Spectrum;

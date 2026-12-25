@@ -136,14 +136,14 @@ is
       Out_Rows : in out Row4_Array;
       Peak     : out Real)
    is
-      C        : constant Step := Make_Step (Sys, Dt);
-      Damping  : constant Real := Two * C.S;
-      U, V     : Real := Zero;
-      ED, EI   : Real := Zero;
-      PG, PV   : Real := Zero;
-      Slot     : Integer := Out_Rows'First;
-      First    : Boolean := True;
-      EK, ES   : Real;
+      C       : constant Step := Make_Step (Sys, Dt);
+      Damping : constant Real := Two * C.S;
+      U, V    : Real := Zero;
+      ED, EI  : Real := Zero;
+      PG, PV  : Real := Zero;
+      Slot    : Integer := Out_Rows'First;
+      First   : Boolean := True;
+      EK, ES  : Real;
    begin
       Peak := Zero;
       for G of Ag loop
@@ -166,10 +166,8 @@ is
    end Energy_Walk;
 
    function Energy_History
-     (Sys      : Sdof;
-      Dt       : Real;
-      Ag       : Load_Array;
-      Out_Rows : in out Row4_Array) return Status
+     (Sys : Sdof; Dt : Real; Ag : Load_Array; Out_Rows : in out Row4_Array)
+      return Status
    is
       S    : Status := Check_Dt (Dt);
       Peak : Real;
@@ -202,8 +200,7 @@ is
       elsif not (Is_Finite (Omega) and then Omega > Zero) then
          return
            (Ok      => False,
-            Failure =>
-              Invalid ("omega", "must be finite and greater than 0"));
+            Failure => Invalid ("omega", "must be finite and greater than 0"));
       elsif Omega < Min_Positive then
          return
            (Ok      => False,

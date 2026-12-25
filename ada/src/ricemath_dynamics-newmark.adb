@@ -96,20 +96,21 @@ is
    end Newmark;
 
    function Newmark_Bilinear
-     (Sys                      : Sdof;
+     (Sys                        : Sdof;
       Yield_Force, Hardening, Dt : Real;
-      P                        : Load_Array;
-      Out_Rows                 : in out Row4_Array) return Status
+      P                          : Load_Array;
+      Out_Rows                   : in out Row4_Array) return Status
    is
       S : Status := Positive_Check ("yield_force", Yield_Force);
    begin
       if S.Ok and then not Is_Finite (Hardening) then
-         S := (Ok      => False,
-               Failure => Invalid ("hardening", "must be finite"));
+         S :=
+           (Ok => False, Failure => Invalid ("hardening", "must be finite"));
       end if;
       if S.Ok and then (Hardening < Zero or else Hardening > One) then
-         S := (Ok      => False,
-               Failure => Invalid ("hardening", "must be in [0, 1]"));
+         S :=
+           (Ok      => False,
+            Failure => Invalid ("hardening", "must be in [0, 1]"));
       end if;
       if S.Ok then
          S := Positive_Check ("dt", Dt);
@@ -130,17 +131,19 @@ is
             Failure => Invalid ("out", "must have at least p.len() rows"));
       end if;
       declare
-         K        : constant Real := Sys.Omega * Sys.Omega;
-         C        : constant Real := Two * Sys.Zeta * Sys.Omega;
-         C1       : constant Real := From_F64 (4.0) / (Dt * Dt);
-         C2       : constant Real := From_F64 (4.0) / Dt;
-         C4       : constant Real := Two / Dt;
-         Dynamic  : constant Real := C1 + C * C4;
-         U, V     : Real := Zero;
-         A        : Real := P (P'First);
-         Plastic  : Real := Zero;
-         Slot     : Integer := Out_Rows'First;
-         PH, Off  : Real;
+         K                            : constant Real := Sys.Omega * Sys.Omega;
+         C                            : constant Real :=
+           Two * Sys.Zeta * Sys.Omega;
+         C1                           : constant Real :=
+           From_F64 (4.0) / (Dt * Dt);
+         C2                           : constant Real := From_F64 (4.0) / Dt;
+         C4                           : constant Real := Two / Dt;
+         Dynamic                      : constant Real := C1 + C * C4;
+         U, V                         : Real := Zero;
+         A                            : Real := P (P'First);
+         Plastic                      : Real := Zero;
+         Slot                         : Integer := Out_Rows'First;
+         PH, Off                      : Real;
          UN, AN, VN, FS, Trial, Limit : Real;
       begin
          Out_Rows (Slot) := [U, V, A, Zero];
@@ -151,7 +154,8 @@ is
                UN := (PH + Off) / (Dynamic + K);
                Trial := K * (UN - Plastic);
                if Abs_Value (Trial) > Yield_Force then
-                  Limit := (if Trial > Zero then Yield_Force else -Yield_Force);
+                  Limit :=
+                    (if Trial > Zero then Yield_Force else -Yield_Force);
                   UN :=
                     (PH - (One - Hardening) * Limit)
                     / (Dynamic + Hardening * K);
