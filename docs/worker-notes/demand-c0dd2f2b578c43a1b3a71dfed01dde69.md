@@ -1,1 +1,2 @@
 - Plan: find Command::new in tests/ and capi/tests/, add tests/tool_present helper, skip-if-missing per test, gate.sh already exports RICEMATH_REPO_TESTS=1. Verify with minimal PATH run.
+- Wrote tool_present helper (tests/ and capi/tests/). Next: edit lint_standard, fn_docs, user_page, uncertain_c, gate.sh export move.
