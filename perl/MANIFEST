@@ -13,6 +13,7 @@ t/00-dist.t
 t/01-smoke.t
 t/02-part2.t
 t/30-uncertain.t
+t/31-coverage.t
 t/03-part3.t
 t/10-replay.t
 t/20-docs.t
