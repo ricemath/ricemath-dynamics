@@ -81,7 +81,7 @@ impl<T: Float> Sdof<T> {
     ///
     /// # References
     ///
-    /// - Method: docs/methods/system.md#sdofnew
+    /// - Method: `docs/methods/system.md#sdofnew`
     /// - Status: complete (definition; see the method section).
     pub fn new(omega: T, zeta: T) -> Result<Self, Error<T>> {
         check_positive("omega", omega)?;
@@ -139,7 +139,7 @@ impl<T: Float> Sdof<T> {
     ///
     /// # References
     ///
-    /// - Method: docs/methods/system.md#sdoffrom_period
+    /// - Method: `docs/methods/system.md#sdoffrom_period`
     /// - Status: complete (definition; see the method section).
     pub fn from_period(period: T, zeta: T) -> Result<Self, Error<T>> {
         check_positive("period", period)?;
@@ -194,7 +194,7 @@ impl<T: Float> Sdof<T> {
     ///
     /// # References
     ///
-    /// - Method: docs/methods/system.md#sdoffrom_mass_stiffness
+    /// - Method: `docs/methods/system.md#sdoffrom_mass_stiffness`
     /// - Status: complete (derived; see the method section).
     pub fn from_mass_stiffness(m: T, k: T, c: T) -> Result<Self, Error<T>> {
         check_positive("m", m)?;
@@ -241,7 +241,7 @@ impl<T: Float> Sdof<T> {
     ///
     /// # References
     ///
-    /// - Method: docs/methods/system.md#sdofperiod
+    /// - Method: `docs/methods/system.md#sdofperiod`
     /// - Status: complete (definition; see the method section).
     #[must_use]
     pub fn period(&self) -> T {
@@ -286,7 +286,7 @@ impl<T: Float> Sdof<T> {
     ///
     /// # References
     ///
-    /// - Method: docs/methods/system.md#sdofdamped_omega
+    /// - Method: `docs/methods/system.md#sdofdamped_omega`
     /// - Status: complete (definition; see the method section).
     #[must_use]
     pub fn damped_omega(&self) -> T {

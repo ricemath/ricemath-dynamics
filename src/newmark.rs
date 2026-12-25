@@ -108,7 +108,7 @@ use crate::{Error, Float, Sdof};
 ///
 /// # References
 ///
-/// - Method: docs/methods/newmark.md#newmark
+/// - Method: `docs/methods/newmark.md#newmark`
 /// - Newmark (1959), A Method of Computation for Structural Dynamics, Journal of the Engineering Mechanics Division 85(3), 67-94, doi:10.1061/jmcea3.0000098; algorithm; locator: missing; not read.
 /// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
 pub fn newmark<T: Float>(
@@ -212,7 +212,7 @@ pub fn newmark<T: Float>(
 ///
 /// # References
 ///
-/// - Method: docs/methods/newmark.md#newmark_bilinear
+/// - Method: `docs/methods/newmark.md#newmark_bilinear`
 /// - Chopra (unknown), Dynamics of Structures; algorithm; locator: missing; not read.
 /// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
 pub fn newmark_bilinear<T: Float>(
@@ -309,7 +309,7 @@ pub struct MdofMatrices<'a, T> {
 ///
 /// # References
 ///
-/// - Method: docs/methods/newmark.md#newmark_mdof_work_len
+/// - Method: `docs/methods/newmark.md#newmark_mdof_work_len`
 /// - Status: complete (definition; see the method section).
 #[must_use]
 pub const fn newmark_mdof_work_len(n: usize) -> usize {
@@ -338,7 +338,7 @@ pub const fn newmark_mdof_work_len(n: usize) -> usize {
 ///
 /// # References
 ///
-/// - Method: docs/methods/newmark.md#newmark_mdof
+/// - Method: `docs/methods/newmark.md#newmark_mdof`
 /// - Newmark (1959), A Method of Computation for Structural Dynamics, Journal of the Engineering Mechanics Division 85(3), 67-94, doi:10.1061/jmcea3.0000098; algorithm; locator: missing; not read.
 /// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
 pub fn newmark_mdof<T: Float>(

@@ -81,7 +81,7 @@ use crate::float::Float;
 ///
 /// # References
 ///
-/// - Method: docs/methods/harmonic.md#harmonic_response
+/// - Method: `docs/methods/harmonic.md#harmonic_response`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
 pub fn harmonic_response<T: Float>(zeta: T, r: T) -> Result<[T; 5], Error<T>> {
@@ -165,7 +165,7 @@ pub fn harmonic_response<T: Float>(zeta: T, r: T) -> Result<[T; 5], Error<T>> {
 ///
 /// # References
 ///
-/// - Method: docs/methods/harmonic.md#resonance_peak
+/// - Method: `docs/methods/harmonic.md#resonance_peak`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
 pub fn resonance_peak<T: Float>(zeta: T) -> Result<[T; 2], Error<T>> {

@@ -96,7 +96,7 @@ use crate::{Error, Float};
 ///
 /// # References
 ///
-/// - Method: docs/methods/damping.md#rayleigh_coefficients
+/// - Method: `docs/methods/damping.md#rayleigh_coefficients`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
 pub fn rayleigh_coefficients<T: Float>(
@@ -153,7 +153,7 @@ pub fn rayleigh_coefficients<T: Float>(
 ///
 /// # References
 ///
-/// - Method: docs/methods/damping.md#rayleigh_ratio
+/// - Method: `docs/methods/damping.md#rayleigh_ratio`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
 pub fn rayleigh_ratio<T: Float>(a0: T, a1: T, omega: T) -> Result<T, Error<T>> {
@@ -206,7 +206,7 @@ pub fn rayleigh_ratio<T: Float>(a0: T, a1: T, omega: T) -> Result<T, Error<T>> {
 ///
 /// # References
 ///
-/// - Method: docs/methods/damping.md#zeta_from_decay
+/// - Method: `docs/methods/damping.md#zeta_from_decay`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
 pub fn zeta_from_decay<T: Float>(u_first: T, u_last: T, cycles: u32) -> Result<T, Error<T>> {
@@ -264,7 +264,7 @@ pub fn zeta_from_decay<T: Float>(u_first: T, u_last: T, cycles: u32) -> Result<T
 ///
 /// # References
 ///
-/// - Method: docs/methods/damping.md#zeta_from_half_power
+/// - Method: `docs/methods/damping.md#zeta_from_half_power`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
 pub fn zeta_from_half_power<T: Float>(f1: T, f2: T) -> Result<T, Error<T>> {
@@ -294,7 +294,7 @@ pub fn zeta_from_half_power<T: Float>(f1: T, f2: T) -> Result<T, Error<T>> {
 ///
 /// # References
 ///
-/// - Method: docs/methods/damping.md#rayleigh_damping_matrix
+/// - Method: `docs/methods/damping.md#rayleigh_damping_matrix`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (definition; see the method section).
 pub fn rayleigh_damping_matrix<T: Float>(
@@ -336,7 +336,7 @@ pub fn rayleigh_damping_matrix<T: Float>(
 ///
 /// # References
 ///
-/// - Method: docs/methods/damping.md#modal_damping_matrix
+/// - Method: `docs/methods/damping.md#modal_damping_matrix`
 /// - Chopra (unknown), Dynamics of Structures; formula; locator: missing; not read.
 /// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
 pub fn modal_damping_matrix<T: Float>(
@@ -402,7 +402,7 @@ pub fn modal_damping_matrix<T: Float>(
 ///
 /// # References
 ///
-/// - Method: docs/methods/damping.md#modal_damping_ratios
+/// - Method: `docs/methods/damping.md#modal_damping_ratios`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (definition; see the method section).
 pub fn modal_damping_ratios<T: Float>(

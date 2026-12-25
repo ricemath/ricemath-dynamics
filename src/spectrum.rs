@@ -103,7 +103,7 @@ use crate::system::Sdof;
 ///
 /// # References
 ///
-/// - Method: docs/methods/spectrum.md#response_spectrum
+/// - Method: `docs/methods/spectrum.md#response_spectrum`
 /// - Nigam and Jennings (1969), Calculation of response spectra from strong-motion earthquake records; see-also; locator: missing; not read.
 /// - Status: complete (definition; see the method section).
 pub fn response_spectrum<T: Float>(
@@ -204,7 +204,7 @@ fn check_periods<T: Float>(periods: &[T]) -> Result<(), Error<T>> {
 ///
 /// # References
 ///
-/// - Method: docs/methods/spectrum.md#response_spectrum_total
+/// - Method: `docs/methods/spectrum.md#response_spectrum_total`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
 pub fn response_spectrum_total<T: Float>(
@@ -282,7 +282,7 @@ pub fn response_spectrum_total<T: Float>(
 ///
 /// # References
 ///
-/// - Method: docs/methods/spectrum.md#ductility_demand
+/// - Method: `docs/methods/spectrum.md#ductility_demand`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
 pub fn ductility_demand<T: Float>(
@@ -327,7 +327,7 @@ pub fn ductility_demand<T: Float>(
 ///
 /// # References
 ///
-/// - Method: docs/methods/spectrum.md#yield_strength_for_ductility
+/// - Method: `docs/methods/spectrum.md#yield_strength_for_ductility`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
 pub fn yield_strength_for_ductility<T: Float>(
@@ -398,7 +398,7 @@ pub fn yield_strength_for_ductility<T: Float>(
 ///
 /// # References
 ///
-/// - Method: docs/methods/spectrum.md#constant_ductility_spectrum
+/// - Method: `docs/methods/spectrum.md#constant_ductility_spectrum`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
 pub fn constant_ductility_spectrum<T: Float>(

@@ -90,10 +90,17 @@ def entry_of(funcs: Table, name: str) -> Table | None:
     return None
 
 
+def need_entry(funcs: Table, name: str) -> Table:
+    """Return the entry of a function that is known to have one."""
+    e = entry_of(funcs, name)
+    if e is None:
+        raise KeyError(name)
+    return e
+
+
 def slug(heading: str) -> str:
     """Return the anchor of a heading."""
-    s = re.sub(r"[^a-z0-9 _-]", "", heading.lower())
-    return s.replace(" ", "-")
+    return re.sub(r"[^a-z0-9 _-]", "", heading.lower()).replace(" ", "-")
 
 
 def section(root: Path, method: str) -> str | None:
@@ -296,17 +303,17 @@ def read_words(r: Table, works: Table) -> str:
     if r["read"] == "direct":
         return "read directly"
     if r["read"] == "via":
-        v = works.get(r.get("via"), {})
+        v = works.get(str(r.get("via")), {})
         return f"read via {short(v)} ({v.get('year', 'n.d.')})"
     return "not read"
 
 
 def source_lines(name: str, works: Table, funcs: Table, gaps: dict[str, str]) -> list[str]:
     """Return the lines of the References part of one function."""
-    e = entry_of(funcs, name)
+    e = need_entry(funcs, name)
     if e["kind"] == "same-as":
         return [f"Same as `{e['of']}`; its sources and method apply."]
-    lines = [f"Method: {e['method']}"]
+    lines = [f"Method: `{e['method']}`"]
     for r in e.get("refs", []):
         w = works.get(r["work"], {})
         loc = r.get("locator", "missing")
@@ -326,8 +333,7 @@ def bib_text(works: Table) -> str:
     for key in sorted(works):
         w = works[key]
         typ = {"paper": "article", "book": "book", "report": "techreport"}.get(w["kind"], "misc")
-        out.append(f"@{typ}{{{key},")
-        out.append("  author = {" + " and ".join(w.get("authors", [])) + "},")
+        out.extend((f"@{typ}{{{key},", "  author = {" + " and ".join(w.get("authors", [])) + "},"))
         for f in BIB_FIELDS:
             if w.get(f):
                 tag = "journal" if f == "container" else ("number" if f == "issue" else f)
@@ -349,8 +355,7 @@ def pages_text(works: Table, funcs: Table, gaps: dict[str, str]) -> str:
         w = works[key]
         out += [f"## {key}", "", cite(w) + ".", ""]
         checked = w.get("checked", "no")
-        out.append(f"Publication data checked: {checked}.")
-        out.append("")
+        out.extend((f"Publication data checked: {checked}.", ""))
         for name in sorted(funcs):
             for r in funcs[name].get("refs", []):
                 if r["work"] == key:
@@ -377,7 +382,7 @@ def doc_edits(
         if entry_of(funcs, name) is None:
             continue
         lines = texts.setdefault(path, path.read_text(encoding="utf-8").split("\n"))
-        ind = re.match(r"\s*", lines[idx]).group(0)
+        ind = lines[idx][: len(lines[idx]) - len(lines[idx].lstrip())]
         top = idx
         while top > 0 and lines[top - 1].strip().startswith("#["):
             top -= 1
@@ -413,7 +418,7 @@ def sources_page(text: str, works: Table, funcs: Table, gaps: dict[str, str]) ->
         body = [ln for ln in lines[i:end] if not ln.startswith("**Sources:**")]
         while body and body[-1].strip() == "":
             body.pop()
-        e = entry_of(funcs, m.group(1))
+        e = need_entry(funcs, m.group(1))
         names = sorted({works[r["work"]].get("title", r["work"]) for r in e.get("refs", [])})
         state = "gap" if m.group(1) in gaps else "complete"
         sentence = ", ".join(names) if names else "defined or derived in its method section"
