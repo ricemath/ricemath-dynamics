@@ -1,5 +1,6 @@
 //! Regression checks for lint-standard enforcement, run through the standard-library checker.
 
+#[cfg(unix)]
 mod tool_present;
 
 use std::process::Command;
@@ -23,6 +24,7 @@ fn python(script: &str) {
     );
 }
 
+#[cfg(unix)]
 #[cfg(unix)]
 #[test]
 fn conditional_exceptions_require_reasons_and_are_counted() {
@@ -52,6 +54,7 @@ fn sample() {}
     );
 }
 
+#[cfg(unix)]
 #[cfg(unix)]
 #[test]
 fn kept_baseline_exceptions_have_specific_reasons() {
@@ -89,6 +92,7 @@ for rel in ('excel-xll/tests/harness.c', 'excel-xll/tests/docs.c', 'excel-xll/te
     );
 }
 
+#[cfg(unix)]
 #[cfg(unix)]
 #[test]
 fn failed_ruff_is_never_a_clean_baseline() {
