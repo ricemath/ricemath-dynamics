@@ -64,6 +64,9 @@ is
             Failure : Error;
       end case;
    end record;
+   --  A row of four values and an array of rows (shared by the child packages).
+   type Row4 is array (Positive range 1 .. 4) of Real;
+   type Row4_Array is array (Integer range <>) of Row4;
    type Pair is array (Positive range 1 .. 2) of Real;
    type Pair_Result (Ok : Boolean := False) is record
       case Ok is

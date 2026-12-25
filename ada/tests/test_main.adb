@@ -20,6 +20,7 @@ with Modal_Replay_Tests;
 with Newmark_Tests;
 with Piecewise_Tests;
 with Pulse_Spectrum_Tests;
+with Ductility_Energy_Tests;
 with Newmark_Support_Tests;
 with Doc_Tests;
 
@@ -296,6 +297,8 @@ procedure Test_Main is
       procedure Piecewise_Long is new Piecewise_Tests (Long_Float);
       procedure Pulse_Float is new Pulse_Spectrum_Tests (Float);
       procedure Pulse_Long is new Pulse_Spectrum_Tests (Long_Float);
+      procedure Duct_Float is new Ductility_Energy_Tests (Float);
+      procedure Duct_Long is new Ductility_Energy_Tests (Long_Float);
       procedure Newmark_Float is new Newmark_Tests (Float);
       procedure Newmark_Long is new Newmark_Tests (Long_Float);
       procedure Support_Float is new Newmark_Support_Tests (Float);
@@ -311,6 +314,8 @@ procedure Test_Main is
       Piecewise_Long;
       Pulse_Float;
       Pulse_Long;
+      Duct_Float;
+      Duct_Long;
       Newmark_Float;
       Newmark_Long;
       Support_Float;
