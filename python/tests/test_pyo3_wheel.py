@@ -155,9 +155,10 @@ def test_pyproject_maturin() -> None:
     maturin = data["tool"]["maturin"]
     require(maturin["bindings"] == "pyo3", "bindings")
     require(maturin["module-name"] == "pyrmathdynamics._native_pyo3", "module-name")
-    require("pyo3/abi3-py311" in maturin["features"], "abi3 feature")
+    require("features" not in maturin, "features come from the default feature abi3")
     manifest = (ROOT / "python" / "pyo3" / "Cargo.toml").read_text("utf-8")
-    require('"abi3-py311"' in manifest, "abi3 in the pyo3 manifest")
+    require('abi3 = ["pyo3/abi3-py311"]' in manifest, "abi3 in the pyo3 manifest")
+    require('default = ["abi3"]' in manifest, "abi3 is the default feature")
 
 
 def test_wheels_workflow() -> None:

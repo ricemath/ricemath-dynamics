@@ -66,8 +66,9 @@ def test_pyo3_manifest() -> None:
     """Scenario 'pyo3 manifest'.
 
     Given python/pyo3/Cargo.toml, when it is parsed, then crate-type is ["cdylib"], pyo3 is
-    pinned to one exact version with features abi3-py311 and extension-module, and the lint
-    tables equal the root lint tables.
+    pinned to one exact version with the feature extension-module (abi3-py311 comes from the
+    default feature abi3; free-threaded turns it off), and the lint tables equal the root lint
+    tables.
     """
     root = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
     package = tomllib.loads((ROOT / "python/pyo3/Cargo.toml").read_text(encoding="utf-8"))
@@ -81,8 +82,15 @@ def test_pyo3_manifest() -> None:
         're.fullmatch(r"=\\d+\\.\\d+\\.\\d+", pyo3["version"])',
     )
     require(
-        sorted(pyo3["features"]) == ["abi3-py311", "extension-module"],
-        'sorted(pyo3["features"]) == ["abi3-py311", "extension-module"]',
+        pyo3["features"] == ["extension-module"]
+        and package["features"]["default"] == ["abi3"]
+        and package["features"]["abi3"] == ["pyo3/abi3-py311"]
+        and package["features"]["free-threaded"] == [],
+        "pyo3 features: extension-module; default abi3; free-threaded",
+    )
+    require(
+        package["dependencies"]["ricemath-dynamics-capi"] == {"path": "../../capi"},
+        'package["dependencies"]["ricemath-dynamics-capi"] == {"path": "../../capi"}',
     )
     require(
         package["dependencies"]["ricemath-dynamics"] == {"path": "../.."},
