@@ -77,10 +77,12 @@ PAGES = [
     "wasm/js/README.md",
     "go/README.md",
     "r/README.md",
+    "cobol/README.md",
     "java/README.md",
     "csharp/README.md",
     "docs/guide/numbers-with-an-uncertainty.md",
 ]
+STRICT = {"cobol/README.md"}  # pages that need every function of functions.md
 PLAIN, NAMES = "**In plain words:**", ("one_fn", "two_fn")
 NO_RELEASE = ("functions.md", "under-construction.md")
 
@@ -132,6 +134,12 @@ def plain_words(section: str) -> str | None:
         re.escape(PLAIN) + r"\s*(.*?)(?:\n\s*\n|\n\*\*|\Z)", section, re.DOTALL
     )
     return ws(m.group(1)) if m else None
+
+
+def listed_functions(root: Path) -> list[str]:
+    """Return the function names that have a header in functions.md (all, not only re-exports)."""
+    text = (root / "docs/pages/functions.md").read_text(encoding="utf-8")
+    return re.findall(r"^### `?([a-z][a-z0-9_]*)`?\s*$", text, re.MULTILINE)
 
 
 def check_functions_md(
@@ -194,7 +202,7 @@ def check_page(
     skip = {
         norm(n)
         for line in re.findall(r"^Not in this language:(.*)$", body, re.MULTILINE)
-        for n in re.split(r"[,\s]+", line.replace("`", ""))
+        for n in re.split(r"[,\s]+", line.replace("`", "").strip().rstrip("."))
         if n
     }
     for f in funcs:
@@ -218,7 +226,10 @@ def check_page(
 def run(root: Path) -> list[str]:
     """Run all checks on the repository at root; return the faults."""
     funcs = public_functions(root)
-    plain, errors = check_functions_md(root, funcs)
+    all_funcs = funcs + [
+        f for f in listed_functions(root) if f not in funcs
+    ] if (root / "docs/pages/functions.md").is_file() else funcs
+    plain, errors = check_functions_md(root, all_funcs)
     rels = PAGES + sorted(
         str(p.relative_to(root))
         for pat in ("docs/*.md", "docs/pages/*.md")
@@ -226,8 +237,44 @@ def run(root: Path) -> list[str]:
     )
     for rel in dict.fromkeys(rels):
         if (root / rel).is_file():
-            errors += check_page(root, rel, funcs, plain)
+            errors += check_page(
+                root, rel, all_funcs if rel in STRICT else funcs, plain
+            )
     return errors
+
+
+def strict_self_test() -> int:
+    """A strict page needs a section or a Not in this language line for a function that lib.rs lacks."""
+    global STRICT
+    names = (*NAMES, "three_fn")
+    fmd = "# x\n" + "".join(f"## G\n### {f}\n{PLAIN} Says {f}.\n\n" for f in names)
+    page = "# P\n## Release notes\n- ok\n" + "".join(
+        f"### {f}\n{PLAIN} Says {f}.\n\n" for f in NAMES
+    )
+    tail = f"\n{LANGUAGES}\n\n{FOOTER}\n\n{MARKER}\n"
+    cases = {
+        "strict missing": (page + tail, "three_fn"),
+        "strict listed": (page + "Not in this language: `three_fn`.\n" + tail, None),
+        "strict section": (page + f"### three_fn\n{PLAIN} Says three_fn.\n" + tail, None),
+    }
+    bad, old = 0, STRICT
+    STRICT = {"README.md"}
+    for label, (body, want) in cases.items():
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs/pages").mkdir(parents=True)
+            (root / "src").mkdir()
+            (root / "src/lib.rs").write_text("pub use a::{one_fn, two_fn};\n")
+            (root / "docs/pages/functions.md").write_text(
+                fmd + f"\n{LANGUAGES}\n\n{FOOTER}\n{MARKER}\n"
+            )
+            (root / "README.md").write_text(body)
+            errs = run(root)
+            if not ((not errs) if want is None else any(want in e for e in errs)):
+                bad += 1
+                print(f"self-test FAILED: {label}: {errs}")
+    STRICT = old
+    return bad
 
 
 def self_test() -> int:
@@ -290,6 +337,7 @@ def self_test() -> int:
             if not ok:
                 bad += 1
                 print(f"self-test FAILED: {label}: {errs}")
+    bad += strict_self_test()
     print("self-test failed" if bad else "self-test ok")
     return 1 if bad else 0
 
