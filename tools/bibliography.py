@@ -12,6 +12,9 @@ import re
 import sys
 import tomllib
 from pathlib import Path
+from typing import Any
+
+Table = dict[str, Any]
 
 KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constants", "same-as"}
 WORK_KINDS = {"paper", "book", "standard", "report", "dataset", "web", "code"}
@@ -22,7 +25,7 @@ IMPL_RE = re.compile(r"^impl(?:<[^{]*?>)?\s+([A-Z]\w*)(?:<[^{]*?>)?\s*\{")
 BEGIN, END = "<!-- bibliography:start -->", "<!-- bibliography:end -->"
 
 
-def load(root: Path):
+def load(root: Path) -> tuple[Table, Table, dict[str, str], set[str]]:
     """Read the register; return works, functions, gaps (name -> reason), first gaps."""
     bib = root / "docs/bibliography"
     works = tomllib.loads((bib / "works.toml").read_text(encoding="utf-8")) if (bib / "works.toml").exists() else {}
@@ -39,7 +42,7 @@ def load(root: Path):
     return works, funcs, gaps, first
 
 
-def scan(root: Path):
+def scan(root: Path) -> dict[str, tuple[Path, int, str]]:
     """Public functions of src/*.rs: name -> (file, line index, module)."""
     found = {}
     for path in sorted((root / "src").glob("*.rs")):
@@ -59,7 +62,8 @@ def scan(root: Path):
     return found
 
 
-def entry_of(funcs, name):
+def entry_of(funcs: Table, name: str) -> Table | None:
+    """Return the entry of a function, or of its `Type::*` table."""
     if name in funcs:
         return funcs[name]
     if "::" in name:
@@ -72,7 +76,7 @@ def slug(heading: str) -> str:
     return s.replace(" ", "-")
 
 
-def section(root: Path, method: str):
+def section(root: Path, method: str) -> str | None:
     """Return the text of the method section, or None."""
     path, _, anchor = method.partition("#")
     if not path.startswith("docs/methods/") or not (root / path).exists():
@@ -84,7 +88,7 @@ def section(root: Path, method: str):
     return None
 
 
-def complete(root, funcs, name, seen=()):
+def complete(root: Path, funcs: Table, name: str, seen: tuple[str, ...] = ()) -> bool:
     """True when the function is complete by the rule of the README."""
     e = entry_of(funcs, name)
     if e is None or name in seen:
@@ -102,7 +106,7 @@ def complete(root, funcs, name, seen=()):
     )
 
 
-def work_read(funcs):
+def work_read(funcs: Table) -> dict[str, int]:
     """Best read state of each work over all refs of the register."""
     best = {}
     for e in funcs.values():
@@ -112,7 +116,7 @@ def work_read(funcs):
     return best
 
 
-def spec_faults(root, works, funcs):
+def spec_faults(root: Path, works: Table, funcs: Table) -> list[str]:
     out = []
     best = work_read(funcs)
     for spec in sorted((root / "spec").glob("*.yaml")) if (root / "spec").exists() else []:
@@ -134,7 +138,7 @@ def spec_faults(root, works, funcs):
     return out
 
 
-def faults(root: Path):
+def faults(root: Path) -> list[str]:
     works, funcs, gaps, first = load(root)
     found = scan(root)
     out = []
@@ -195,13 +199,15 @@ def faults(root: Path):
     return out
 
 
-def short(w):
+def short(w: Table) -> str:
+    """Return the short author text of a work."""
     names = w.get("authors", [])
     first_name = names[0].split(",")[0] if names else "?"
     return first_name + (" et al." if len(names) > 2 else (" and " + names[1].split(",")[0] if len(names) == 2 else ""))
 
 
-def cite(w):
+def cite(w: Table) -> str:
+    """Return one line of text for a work."""
     s = f"{short(w)} ({w.get('year', 'n.d.')}), {w.get('title', '')}"
     if w.get("container"):
         s += f", {w['container']}"
@@ -216,7 +222,8 @@ def cite(w):
     return s
 
 
-def read_words(r, works):
+def read_words(r: Table, works: Table) -> str:
+    """Return the read state of a ref in plain words."""
     if r["read"] == "direct":
         return "read directly"
     if r["read"] == "via":
@@ -225,7 +232,8 @@ def read_words(r, works):
     return "not read"
 
 
-def source_lines(root, name, works, funcs, gaps):
+def source_lines(name: str, works: Table, funcs: Table, gaps: dict[str, str]) -> list[str]:
+    """Return the lines of the References part of one function."""
     e = entry_of(funcs, name)
     if e["kind"] == "same-as":
         return [f"Same as `{e['of']}`; its sources and method apply."]
@@ -243,7 +251,8 @@ def source_lines(root, name, works, funcs, gaps):
     return lines
 
 
-def bib_text(works):
+def bib_text(works: Table) -> str:
+    """Return works.bib."""
     out = []
     for key in sorted(works):
         w = works[key]
@@ -258,7 +267,8 @@ def bib_text(works):
     return "\n".join(out)
 
 
-def pages_text(root, works, funcs, gaps):
+def pages_text(works: Table, funcs: Table, gaps: dict[str, str]) -> str:
+    """Return docs/pages/bibliography.md."""
     out = ["# Bibliography", "",
            "Each work of the register, the functions that use it and what was read. Written by",
            "`tools/bibliography.py --write`; do not edit.", ""]
@@ -278,7 +288,10 @@ def pages_text(root, works, funcs, gaps):
     return "\n".join(out) + "\n"
 
 
-def doc_edits(root, found, works, funcs, gaps):
+def doc_edits(
+    root: Path, found: dict[str, tuple[Path, int, str]], works: Table, funcs: Table,
+    gaps: dict[str, str],
+) -> dict[str, str]:
     """Rewrite the `# References` part of the rustdoc of each function that has an entry."""
     texts = {}
     for name, (path, idx, _) in sorted(found.items(), key=lambda kv: -kv[1][1]):
@@ -301,14 +314,15 @@ def doc_edits(root, found, works, funcs, gaps):
                     del lines[top]
                 break
         block = [f"{ind}/// # References", f"{ind}///"]
-        block += [f"{ind}/// - {t}" for t in source_lines(root, name, works, funcs, gaps)]
+        block += [f"{ind}/// - {t}" for t in source_lines(name, works, funcs, gaps)]
         if top > doc:
             block.insert(0, f"{ind}///")
         lines[top:top] = block
     return {str(p.relative_to(root)): "\n".join(v) for p, v in texts.items()}
 
 
-def sources_page(root, text, works, funcs, gaps):
+def sources_page(text: str, works: Table, funcs: Table, gaps: dict[str, str]) -> str:
+    """Write the Sources line of each function section of functions.md."""
     lines = text.split("\n")
     heads = [i for i, ln in enumerate(lines) if ln.startswith("#")]
     for k in range(len(heads) - 1, -1, -1):
@@ -329,18 +343,18 @@ def sources_page(root, text, works, funcs, gaps):
     return "\n".join(lines)
 
 
-def generate(root: Path):
+def generate(root: Path) -> dict[str, str]:
     """Return the generated text of each written file: relative path -> text."""
     works, funcs, gaps, _ = load(root)
     found = scan(root)
     out = {}
     if works:
         out["docs/bibliography/works.bib"] = bib_text(works)
-        out["docs/pages/bibliography.md"] = pages_text(root, works, funcs, gaps)
+        out["docs/pages/bibliography.md"] = pages_text(works, funcs, gaps)
     out.update(doc_edits(root, found, works, funcs, gaps))
     fp = root / "docs/pages/functions.md"
     if fp.exists():
-        out["docs/pages/functions.md"] = sources_page(root, fp.read_text(encoding="utf-8"), works, funcs, gaps)
+        out["docs/pages/functions.md"] = sources_page(fp.read_text(encoding="utf-8"), works, funcs, gaps)
     rp = root / "README.md"
     if rp.exists():
         done = sum(1 for n in found if complete(root, funcs, n))
@@ -356,7 +370,8 @@ def generate(root: Path):
     return out
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the tool; return the exit code."""
     root = Path(__file__).resolve().parent.parent
     if "--root" in argv:
         root = Path(argv[argv.index("--root") + 1])
