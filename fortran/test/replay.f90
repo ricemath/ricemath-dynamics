@@ -108,7 +108,7 @@ contains
     integer, intent(in) :: idx
     real(c_double), intent(out) :: y
     type(rm_dynamics_sdof), intent(inout) :: sys
-    real(c_double) :: r5(5), r3(3), r2(2), r1
+    real(c_double) :: r5(5), r3(3), r2(2), r1(1)
     integer(c_int32_t) :: s2
     y = 0
     select case (fn)
@@ -146,16 +146,16 @@ contains
       if (st == 0) y = r2(idx + 1)
     case ("zeta_from_decay")
       st = rm_dynamics_zeta_from_decay(a(1), a(2), int(a(3), c_int32_t), r1, c_null_ptr)
-      if (st == 0) y = r1
+      if (st == 0) y = r1(1)
     case ("zeta_from_half_power")
       st = rm_dynamics_zeta_from_half_power(a(1), a(2), r1, c_null_ptr)
-      if (st == 0) y = r1
+      if (st == 0) y = r1(1)
     case ("rayleigh_ratio")
       st = rm_dynamics_rayleigh_ratio(a(1), a(2), a(3), r1, c_null_ptr)
-      if (st == 0) y = r1
+      if (st == 0) y = r1(1)
     case ("cqc_correlation")
       st = rm_dynamics_cqc_correlation(a(1), a(2), r1, c_null_ptr)
-      if (st == 0) y = r1
+      if (st == 0) y = r1(1)
     case default
       st = -1
     end select
@@ -166,7 +166,7 @@ contains
     ! Given bad input, when called with detail, then status and detail name the argument and the process goes on.
     type(rm_dynamics_error_detail), target :: d
     type(rm_dynamics_sdof) :: sys
-    real(c_double) :: srss_out, r(3)
+    real(c_double) :: srss_out(1), r(3)
     integer(c_int32_t) :: st
     st = rm_dynamics_sdof_new(-1.0_c_double, 0.1_c_double, sys, c_loc(d))
     if (rm_dynamics_error_kind(st) /= RM_DYNAMICS_INVALID_INPUT .or. rm_dynamics_error_position(st) /= 0 &
@@ -176,8 +176,8 @@ contains
     ! Given a list with one value, when srss runs, then the answer is the magnitude.
     r = [3.0_c_double, 4.0_c_double, 0.0_c_double]
     st = rm_dynamics_srss(r, 2_c_size_t, srss_out, c_null_ptr)
-    if (st /= 0 .or. abs(srss_out - 5.0_c_double) > 1.0e-14_c_double) then
-      nbad = nbad + 1; print *, "srss check failed ", st, srss_out
+    if (st /= 0 .or. abs(srss_out(1) - 5.0_c_double) > 1.0e-14_c_double) then
+      nbad = nbad + 1; print *, "srss check failed ", st, srss_out(1)
     end if
     ! Given an empty list, when srss runs, then an error comes back and the program continues.
     st = rm_dynamics_srss(r, 0_c_size_t, srss_out, c_null_ptr)
