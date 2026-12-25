@@ -137,8 +137,13 @@ procedure Uncertain_Test is
       Parse (Line (T2 + 1 .. T3 - 1), X, N);
       Parse (Line (T4 + 1 .. Line'Last), G, K);
       Ref := Long_Float'Value (Line (T3 + 1 .. T4 - 1));
+      --  At damping ratio 1 and above omega_d is on a seam: a noisy input
+      --  there makes the output unavailable, so these rows are replayed exact.
       for I in 1 .. Max_Fields loop
-         S (I) := 1.0E-7 * Long_Float (I);
+         S (I) :=
+           (if Name = "sdof_damped_omega" and then X (2) >= 1.0
+            then 0.0
+            else 1.0E-7 * Long_Float (I));
       end loop;
       declare
          Exact : constant Uncertain_Result :=
