@@ -1,0 +1,1 @@
+- resolved CHANGELOG.md conflict: kept both bullets (SDOF languages + Ada).

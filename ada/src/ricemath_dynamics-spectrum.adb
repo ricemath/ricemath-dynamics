@@ -1,4 +1,6 @@
+with Interfaces;
 with Ricemath_Dynamics.Free;
+with Ricemath_Dynamics.Newmark;
 with Ricemath_Dynamics.Piecewise;
 
 package body Ricemath_Dynamics.Spectrum
@@ -6,6 +8,7 @@ package body Ricemath_Dynamics.Spectrum
 is
    package Motion is new Ricemath_Dynamics.Free;
    package Steps is new Ricemath_Dynamics.Piecewise;
+   package Plastic is new Ricemath_Dynamics.Newmark;
 
    function Bad (Name, Reason : String) return Status
    is (Ok => False, Failure => Invalid (Name, Reason));
@@ -207,4 +210,200 @@ is
       end loop;
       return (Ok => True);
    end Response_Spectrum_Total;
+
+   function Failed (E : Error) return Real_Result
+   is (Ok => False, Failure => E);
+
+   function Check_Hardening (H : Real) return Status
+   is (if not Is_Finite (H)
+       then Bad ("hardening", "must be finite")
+       elsif H < Zero or else H > One
+       then Bad ("hardening", "must be in [0, 1]")
+       else (Ok => True));
+
+   function Check_Mu (Mu : Real) return Status
+   is (if not Is_Finite (Mu)
+       then Bad ("mu", "must be finite")
+       elsif Mu < One
+       then Bad ("mu", "must be at least 1")
+       else (Ok => True));
+
+   --  check_ductility of the Rust crate: hardening, dt, ag, work.
+   function Check_Ductility
+     (H, Dt : Real; Ag : Load_Array; Work : Row4_Array) return Status
+   is
+      S : Status := Check_Hardening (H);
+   begin
+      if S.Ok then
+         S := Check_Dt (Dt);
+      end if;
+      if S.Ok then
+         S := Check_Ag (Ag);
+      end if;
+      if S.Ok and then Work'Length < Ag'Length then
+         S := Bad ("work", "must have one row per sample");
+      end if;
+      return S;
+   end Check_Ductility;
+
+   function Ductility_Demand
+     (Sys                        : Sdof;
+      Yield_Force, Hardening, Dt : Real;
+      Ag                         : Load_Array;
+      Work                       : in out Row4_Array) return Real_Result
+   is
+      S    : Status :=
+        (if Is_Finite (Yield_Force) and then Yield_Force > Zero
+         then (Ok => True)
+         else Bad ("yield_force", "must be finite and greater than 0"));
+      Peak : Real := Zero;
+   begin
+      if S.Ok then
+         S := Check_Ductility (Hardening, Dt, Ag, Work);
+      end if;
+      if S.Ok then
+         S :=
+           Plastic.Newmark_Bilinear
+             (Sys, Yield_Force, Hardening, Dt, Plastic.Load_Array (Ag), Work);
+      end if;
+      if not S.Ok then
+         return Failed (S.Failure);
+      end if;
+      for I in Work'First .. Work'First + Ag'Length - 1 loop
+         Peak := Max (Peak, Abs_Value (Work (I) (1)));
+      end loop;
+      return
+        (Ok => True, Value => Peak / (Yield_Force / (Sys.Omega * Sys.Omega)));
+   end Ductility_Demand;
+
+   function Yield_Strength_For_Ductility
+     (Sys               : Sdof;
+      Mu, Hardening, Dt : Real;
+      Ag                : Load_Array;
+      Work              : in out Row4_Array) return Real_Result
+   is
+      S : Status := Check_Mu (Mu);
+   begin
+      if S.Ok then
+         S := Check_Ductility (Hardening, Dt, Ag, Work);
+      end if;
+      if not S.Ok then
+         return Failed (S.Failure);
+      end if;
+      declare
+         F0_R : constant Real_Result :=
+           Ductility_Demand (Sys, One, One, Dt, Ag, Work);
+         F0   : Real;
+         High : Real;
+         Low  : Real;
+         Mid  : Real;
+         D    : Real_Result;
+      begin
+         if not F0_R.Ok then
+            return F0_R;
+         end if;
+         F0 := F0_R.Value;
+         if F0 <= Zero or else not Is_Finite (F0) then
+            return Failed ((Kind => Not_Converged, Sweeps => 0));
+         elsif Mu = One then
+            return (Ok => True, Value => F0);
+         end if;
+         High := F0;
+         for J in 1 .. 199 loop
+            Low :=
+              F0
+              * (One
+                 - From_U32 (Interfaces.Unsigned_32 (J)) / From_F64 (200.0));
+            D := Ductility_Demand (Sys, Low, Hardening, Dt, Ag, Work);
+            if not D.Ok then
+               return D;
+            elsif D.Value >= Mu then
+               for K in 1 .. 60 loop
+                  exit when High - Low <= From_F64 (4.0) * Epsilon * F0;
+                  Mid := Low + (High - Low) * Half;
+                  D := Ductility_Demand (Sys, Mid, Hardening, Dt, Ag, Work);
+                  if not D.Ok then
+                     return D;
+                  elsif D.Value >= Mu then
+                     Low := Mid;
+                  else
+                     High := Mid;
+                  end if;
+               end loop;
+               return (Ok => True, Value => Low + (High - Low) * Half);
+            end if;
+            High := Low;
+         end loop;
+         return Failed ((Kind => Not_Converged, Sweeps => 199));
+      end;
+   end Yield_Strength_For_Ductility;
+
+   function Constant_Ductility_Spectrum
+     (Ag           : Load_Array;
+      Dt, Zeta, Mu : Real;
+      Hardening    : Real;
+      Periods      : Load_Array;
+      Work         : in out Row4_Array;
+      Out_Rows     : in out Row3_Array) return Status
+   is
+      S : Status := Check_Ag (Ag);
+      J : Integer := Out_Rows'First;
+   begin
+      if S.Ok then
+         S := Check_Dt (Dt);
+      end if;
+      if S.Ok then
+         S := Check_Zeta ("zeta", Zeta);
+      end if;
+      if S.Ok then
+         S := Check_Mu (Mu);
+      end if;
+      if S.Ok then
+         S := Check_Hardening (Hardening);
+      end if;
+      if S.Ok then
+         S := Check_Periods (Periods);
+      end if;
+      if S.Ok and then Work'Length < Ag'Length then
+         S := Bad ("work", "must have one row per sample");
+      end if;
+      if S.Ok and then Out_Rows'Length < Periods'Length then
+         S := Bad ("out", "must have one row per period");
+      end if;
+      if not S.Ok then
+         return S;
+      end if;
+      for Period of Periods loop
+         declare
+            Sys : constant Sdof_Result := From_Period (Period, Zeta);
+         begin
+            if not Sys.Ok then
+               return (Ok => False, Failure => Sys.Failure);
+            end if;
+            declare
+               FY : constant Real_Result :=
+                 Yield_Strength_For_Ductility
+                   (Sys.Value, Mu, Hardening, Dt, Ag, Work);
+            begin
+               if not FY.Ok then
+                  return (Ok => False, Failure => FY.Failure);
+               end if;
+               declare
+                  F0 : constant Real_Result :=
+                    Ductility_Demand (Sys.Value, One, One, Dt, Ag, Work);
+               begin
+                  if not F0.Ok then
+                     return (Ok => False, Failure => F0.Failure);
+                  end if;
+                  Out_Rows (J) :=
+                    [FY.Value,
+                     FY.Value / (Sys.Value.Omega * Sys.Value.Omega),
+                     F0.Value / FY.Value];
+               end;
+            end;
+            J := J + 1;
+         end;
+      end loop;
+      return (Ok => True);
+   end Constant_Ductility_Spectrum;
 end Ricemath_Dynamics.Spectrum;
