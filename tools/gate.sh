@@ -334,6 +334,10 @@ python3 -I tools/check_fixtures.py
 step "each public item is in a spec, each spec names a module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "source register: every public function has its sources and method (standard-library check)"
+python3 -I tests/bibliography/test_bibliography.py
+python3 -I tools/bibliography.py --check
+
 step "user pages: plain words, Languages line, footer (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py

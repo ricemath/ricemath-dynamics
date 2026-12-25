@@ -93,6 +93,12 @@ use crate::system::Sdof;
 /// `out` rows `[u, v, a]` in length, length/time, length/time².
 /// Range: `dt` finite, > 0 and below the stability limit of `Error::Unstable`; `p` nonempty
 /// and finite; `u0`, `v0` finite; `out.len() >= p.len()`.
+///
+/// # References
+///
+/// - Method: `docs/methods/central.md#central_difference`
+/// - Chopra (unknown), Dynamics of Structures; algorithm; locator: missing; not read.
+/// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
 pub fn central_difference<T: Float>(
     sys: &Sdof<T>,
     dt: T,

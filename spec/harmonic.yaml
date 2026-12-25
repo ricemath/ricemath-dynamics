@@ -19,6 +19,7 @@ formula: "rd = 1 / hypot((1 - r)(1 + r), 2 zeta r); phase = atan2(2 zeta r, (1 -
 range_note: "zeta, r finite and >= 0; zeta = 0 with r = 1 is an error; resonance_peak: zeta > 0"
 citations:
   - source: "Chopra, A. K., Dynamics of Structures (book; not read)"
+    work: chopra_dynamics
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"

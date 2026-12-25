@@ -12,6 +12,7 @@ formula: "u(i+1) = (p_i - (1/dt^2 - sigma/dt) u(i-1) - (omega^2 - 2/dt^2) u_i) /
 range_note: "dt finite and > 0, omega dt < 2 (else Unstable); p not empty and finite"
 citations:
   - source: "Chopra, A. K., Dynamics of Structures (book; not read)"
+    work: chopra_dynamics
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"

@@ -124,6 +124,12 @@ pub(crate) fn transition<T: Float>(sys: &Sdof<T>, t: T) -> (T, T) {
 /// Units: `u0` length, `v0` length/time, `t` time; the result `[u, v, a]` is length,
 /// length/time, length/time².
 /// Range: `u0`, `v0` finite; `t` finite and >= 0; the response must be finite in the type.
+///
+/// # References
+///
+/// - Method: `docs/methods/free.md#free_response`
+/// - Clough and Penzien (unknown), Dynamics of Structures; formula; locator: missing; not read.
+/// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
 pub fn free_response<T: Float>(sys: &Sdof<T>, u0: T, v0: T, t: T) -> Result<[T; 3], Error<T>> {
     check_finite("u0", u0)?;
     check_finite("v0", v0)?;
@@ -188,6 +194,10 @@ pub struct FreeResponseU<T> {
 /// # Units and range
 /// Units: as the plain call. Range: as the plain call; `near_limit` when `omega - 2 std_dev`
 /// reaches 0 or `zeta - 2 std_dev` or `t - 2 std_dev` is below 0.
+///
+/// # References
+///
+/// - Same as `free_response`; its sources and method apply.
 pub fn free_response_propagate<T: Float>(
     values: [T; 5],
     std_dev: [T; 5],
@@ -254,6 +264,10 @@ pub fn free_response_propagate<T: Float>(
 ///
 /// # Units and range
 /// Units: as the plain call. Range: as the plain call.
+///
+/// # References
+///
+/// - Same as `free_response`; its sources and method apply.
 pub fn free_response_u<T: Float>(
     omega: Measured<T>,
     zeta: Measured<T>,

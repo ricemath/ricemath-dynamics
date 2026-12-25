@@ -12,9 +12,11 @@ formula: "u1 = u0 + dt v0 + dt^2 ((1/2 - beta) a0 + beta a1); v1 = v0 + dt ((1 -
 range_note: "gamma, beta, dt finite and > 0; p not empty and finite; out at least p.len() rows"
 citations:
   - source: "Newmark, N. M., A method of computation for structural dynamics (1959 paper; not on this machine)"
+    work: newmark1959
     locator: "missing"
     read: none
   - source: "Chopra, A. K., Dynamics of Structures (book; not read)"
+    work: chopra_dynamics
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"

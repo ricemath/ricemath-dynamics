@@ -13,6 +13,7 @@ formula: "D_j = piecewise_exact of Sdof(sqrt(omega2_j), zeta) under ag from rest
 range_note: "n >= 1; omega2 > 0; dof < n; zeta >= 0; dt > 0; ag not empty and finite; work and out at least ag.len()"
 citations:
   - source: "Chopra, A. K., Dynamics of Structures (book; modal superposition; not on this machine)"
+    work: chopra_dynamics
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
