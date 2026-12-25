@@ -80,6 +80,11 @@ use crate::{Error, Float};
 /// # Units and range
 /// Units: `n` and the result are element counts. Range: `n >= 1` with `3 n n` representable
 /// in `usize`.
+///
+/// # References
+///
+/// - Method: docs/methods/modes.md#modes_work_len
+/// - Status: complete (definition; see the method section).
 #[must_use]
 pub const fn modes_work_len(n: usize) -> usize {
     3 * n * n
@@ -300,6 +305,12 @@ fn finish<T: Float>(l: &[T], v: &[T], n: usize, omega2: &mut [T], phi: &mut [T])
 /// (1/sqrt(mass)).
 /// Range: `n >= 1` with `n*n` representable; `k` and `m` `n*n` finite symmetric values, `m`
 /// positive definite; buffers as listed under # Errors.
+///
+/// # References
+///
+/// - Method: docs/methods/modes.md#modes
+/// - Golub and Van Loan (unknown), Matrix Computations; algorithm; locator: missing; not read.
+/// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
 pub fn modes<T: Float>(
     k: &[T],
     m: &[T],

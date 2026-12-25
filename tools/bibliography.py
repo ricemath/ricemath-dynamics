@@ -296,6 +296,9 @@ def doc_edits(root, found, works, funcs, gaps):
             if lines[j].strip() == "/// # References":
                 del lines[j:top]
                 top = j
+                while top > doc and lines[top - 1].strip() == "///":
+                    top -= 1
+                    del lines[top]
                 break
         block = [f"{ind}/// # References", f"{ind}///"]
         block += [f"{ind}/// - {t}" for t in source_lines(root, name, works, funcs, gaps)]

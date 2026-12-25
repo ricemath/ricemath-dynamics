@@ -1,0 +1,48 @@
+# The works of the register. Form: docs/bibliography/README.md.
+
+[chopra_dynamics]
+kind = "book"
+authors = ["Chopra, A. K."]
+title = "Dynamics of Structures"
+year = "unknown"
+checked = "no"
+
+[clough_penzien]
+kind = "book"
+authors = ["Clough, R. W.", "Penzien, J."]
+title = "Dynamics of Structures"
+year = "unknown"
+checked = "no"
+
+[golubvanloan_matrix]
+kind = "book"
+authors = ["Golub, G. H.", "Van Loan, C. F."]
+title = "Matrix Computations"
+year = "unknown"
+checked = "no"
+
+[nigam1969]
+kind = "paper"
+authors = ["Nigam, N. C.", "Jennings, P. C."]
+title = "Calculation of response spectra from strong-motion earthquake records"
+year = "1969"
+checked = "no"
+
+[derkiureghian1981]
+kind = "paper"
+authors = ["Der Kiureghian, A."]
+title = "A response spectrum method for random vibration analysis of MDF systems"
+year = "1981"
+checked = "no"
+
+[newmark1959]
+kind = "paper"
+authors = ["Newmark, N. M."]
+title = "A Method of Computation for Structural Dynamics"
+year = "1959"
+container = "Journal of the Engineering Mechanics Division"
+volume = "85"
+issue = "3"
+pages = "67-94"
+doi = "10.1061/jmcea3.0000098"
+checked = "Crossref register, 2026-12-25 (publication data only; the work was not read)"

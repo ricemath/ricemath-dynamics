@@ -1,0 +1,441 @@
+# One table for each public function. Form: docs/bibliography/README.md.
+
+["Measured::*"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measured"
+
+["Sdof::damped_omega"]
+kind = "definition"
+method = "docs/methods/system.md#sdofdamped_omega"
+
+["Sdof::damped_omega_propagate"]
+kind = "same-as"
+of = "Sdof::damped_omega"
+
+["Sdof::damped_omega_u"]
+kind = "same-as"
+of = "Sdof::damped_omega"
+
+["Sdof::from_mass_stiffness"]
+kind = "derived"
+method = "docs/methods/system.md#sdoffrom_mass_stiffness"
+
+["Sdof::from_mass_stiffness_propagate"]
+kind = "same-as"
+of = "Sdof::from_mass_stiffness"
+
+["Sdof::from_mass_stiffness_u"]
+kind = "same-as"
+of = "Sdof::from_mass_stiffness"
+
+["Sdof::from_period"]
+kind = "definition"
+method = "docs/methods/system.md#sdoffrom_period"
+
+["Sdof::from_period_propagate"]
+kind = "same-as"
+of = "Sdof::from_period"
+
+["Sdof::from_period_u"]
+kind = "same-as"
+of = "Sdof::from_period"
+
+["Sdof::new"]
+kind = "definition"
+method = "docs/methods/system.md#sdofnew"
+
+["Sdof::new_propagate"]
+kind = "same-as"
+of = "Sdof::new"
+
+["Sdof::new_u"]
+kind = "same-as"
+of = "Sdof::new"
+
+["Sdof::period"]
+kind = "definition"
+method = "docs/methods/system.md#sdofperiod"
+
+["Sdof::period_propagate"]
+kind = "same-as"
+of = "Sdof::period"
+
+["Sdof::period_u"]
+kind = "same-as"
+of = "Sdof::period"
+
+["batch_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#batch_kernel"
+
+["central_difference"]
+kind = "textbook"
+method = "docs/methods/central.md#central_difference"
+refs = [
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["constant_ductility_spectrum"]
+kind = "textbook"
+method = "docs/methods/spectrum.md#constant_ductility_spectrum"
+refs = [
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "see-also" },
+]
+
+["cqc"]
+kind = "published"
+method = "docs/methods/modal.md#cqc"
+refs = [
+  { work = "derkiureghian1981", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["cqc_correlation"]
+kind = "published"
+method = "docs/methods/modal.md#cqc_correlation"
+refs = [
+  { work = "derkiureghian1981", locator = "missing", read = "none", role = "formula" },
+]
+
+["cqc_correlation_batch"]
+kind = "same-as"
+of = "cqc_correlation"
+
+["cqc_correlation_propagate"]
+kind = "same-as"
+of = "cqc_correlation"
+
+["cqc_correlation_u"]
+kind = "same-as"
+of = "cqc_correlation"
+
+["ductility_demand"]
+kind = "textbook"
+method = "docs/methods/spectrum.md#ductility_demand"
+refs = [
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "see-also" },
+]
+
+["energy_history"]
+kind = "textbook"
+method = "docs/methods/piecewise.md#energy_history"
+refs = [
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "formula" },
+]
+
+["free_response"]
+kind = "textbook"
+method = "docs/methods/free.md#free_response"
+refs = [
+  { work = "clough_penzien", locator = "missing", read = "none", role = "formula" },
+]
+
+["free_response_propagate"]
+kind = "same-as"
+of = "free_response"
+
+["free_response_u"]
+kind = "same-as"
+of = "free_response"
+
+["half_sine_pulse_response"]
+kind = "textbook"
+method = "docs/methods/pulse.md#half_sine_pulse_response"
+refs = [
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "formula" },
+]
+
+["half_sine_pulse_response_propagate"]
+kind = "same-as"
+of = "half_sine_pulse_response"
+
+["half_sine_pulse_response_u"]
+kind = "same-as"
+of = "half_sine_pulse_response"
+
+["harmonic_response"]
+kind = "derived"
+method = "docs/methods/harmonic.md#harmonic_response"
+refs = [
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "see-also" },
+]
+
+["harmonic_response_propagate"]
+kind = "same-as"
+of = "harmonic_response"
+
+["harmonic_response_u"]
+kind = "same-as"
+of = "harmonic_response"
+
+["input_energy_spectrum"]
+kind = "textbook"
+method = "docs/methods/piecewise.md#input_energy_spectrum"
+refs = [
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "formula" },
+]
+
+["modal_damping_matrix"]
+kind = "textbook"
+method = "docs/methods/damping.md#modal_damping_matrix"
+refs = [
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "formula" },
+]
+
+["modal_damping_ratios"]
+kind = "definition"
+method = "docs/methods/damping.md#modal_damping_ratios"
+refs = [
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "see-also" },
+]
+
+["modal_force_frf"]
+kind = "textbook"
+method = "docs/methods/modal.md#modal_force_frf"
+refs = [
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "formula" },
+]
+
+["modal_ground_frf"]
+kind = "textbook"
+method = "docs/methods/modal.md#modal_ground_frf"
+refs = [
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "formula" },
+]
+
+["modal_time_history"]
+kind = "textbook"
+method = "docs/methods/modal.md#modal_time_history"
+refs = [
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["modes"]
+kind = "textbook"
+method = "docs/methods/modes.md#modes"
+refs = [
+  { work = "golubvanloan_matrix", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["modes_work_len"]
+kind = "definition"
+method = "docs/methods/modes.md#modes_work_len"
+
+["newmark"]
+kind = "published"
+method = "docs/methods/newmark.md#newmark"
+refs = [
+  { work = "newmark1959", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["newmark_bilinear"]
+kind = "textbook"
+method = "docs/methods/newmark.md#newmark_bilinear"
+refs = [
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["newmark_mdof"]
+kind = "textbook"
+method = "docs/methods/newmark.md#newmark_mdof"
+refs = [
+  { work = "newmark1959", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["newmark_mdof_work_len"]
+kind = "definition"
+method = "docs/methods/newmark.md#newmark_mdof_work_len"
+
+["participation"]
+kind = "definition"
+method = "docs/methods/modal.md#participation"
+refs = [
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "see-also" },
+]
+
+["piecewise_exact"]
+kind = "textbook"
+method = "docs/methods/piecewise.md#piecewise_exact"
+refs = [
+  { work = "nigam1969", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["piecewise_peak"]
+kind = "textbook"
+method = "docs/methods/piecewise.md#piecewise_peak"
+refs = [
+  { work = "nigam1969", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["ramp_step_response"]
+kind = "textbook"
+method = "docs/methods/pulse.md#ramp_step_response"
+refs = [
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "formula" },
+]
+
+["ramp_step_response_propagate"]
+kind = "same-as"
+of = "ramp_step_response"
+
+["ramp_step_response_u"]
+kind = "same-as"
+of = "ramp_step_response"
+
+["rayleigh_coefficients"]
+kind = "derived"
+method = "docs/methods/damping.md#rayleigh_coefficients"
+refs = [
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "see-also" },
+]
+
+["rayleigh_coefficients_propagate"]
+kind = "same-as"
+of = "rayleigh_coefficients"
+
+["rayleigh_coefficients_u"]
+kind = "same-as"
+of = "rayleigh_coefficients"
+
+["rayleigh_damping_matrix"]
+kind = "definition"
+method = "docs/methods/damping.md#rayleigh_damping_matrix"
+refs = [
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "see-also" },
+]
+
+["rayleigh_ratio"]
+kind = "derived"
+method = "docs/methods/damping.md#rayleigh_ratio"
+refs = [
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "see-also" },
+]
+
+["rayleigh_ratio_batch"]
+kind = "same-as"
+of = "rayleigh_ratio"
+
+["rayleigh_ratio_propagate"]
+kind = "same-as"
+of = "rayleigh_ratio"
+
+["rayleigh_ratio_u"]
+kind = "same-as"
+of = "rayleigh_ratio"
+
+["rectangular_pulse_response"]
+kind = "textbook"
+method = "docs/methods/pulse.md#rectangular_pulse_response"
+refs = [
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "formula" },
+]
+
+["rectangular_pulse_response_propagate"]
+kind = "same-as"
+of = "rectangular_pulse_response"
+
+["rectangular_pulse_response_u"]
+kind = "same-as"
+of = "rectangular_pulse_response"
+
+["resonance_peak"]
+kind = "derived"
+method = "docs/methods/harmonic.md#resonance_peak"
+refs = [
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "see-also" },
+]
+
+["resonance_peak_propagate"]
+kind = "same-as"
+of = "resonance_peak"
+
+["resonance_peak_u"]
+kind = "same-as"
+of = "resonance_peak"
+
+["response_spectrum"]
+kind = "definition"
+method = "docs/methods/spectrum.md#response_spectrum"
+refs = [
+  { work = "nigam1969", locator = "missing", read = "none", role = "see-also" },
+]
+
+["response_spectrum_total"]
+kind = "textbook"
+method = "docs/methods/spectrum.md#response_spectrum_total"
+refs = [
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "see-also" },
+]
+
+["srss"]
+kind = "definition"
+method = "docs/methods/modal.md#srss"
+refs = [
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "see-also" },
+]
+
+["step_response"]
+kind = "textbook"
+method = "docs/methods/pulse.md#step_response"
+refs = [
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "formula" },
+]
+
+["step_response_propagate"]
+kind = "same-as"
+of = "step_response"
+
+["step_response_u"]
+kind = "same-as"
+of = "step_response"
+
+["triangular_pulse_response"]
+kind = "textbook"
+method = "docs/methods/pulse.md#triangular_pulse_response"
+refs = [
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "formula" },
+]
+
+["triangular_pulse_response_propagate"]
+kind = "same-as"
+of = "triangular_pulse_response"
+
+["triangular_pulse_response_u"]
+kind = "same-as"
+of = "triangular_pulse_response"
+
+["yield_strength_for_ductility"]
+kind = "textbook"
+method = "docs/methods/spectrum.md#yield_strength_for_ductility"
+refs = [
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "see-also" },
+]
+
+["zeta_from_decay"]
+kind = "derived"
+method = "docs/methods/damping.md#zeta_from_decay"
+refs = [
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "see-also" },
+]
+
+["zeta_from_decay_propagate"]
+kind = "same-as"
+of = "zeta_from_decay"
+
+["zeta_from_decay_u"]
+kind = "same-as"
+of = "zeta_from_decay"
+
+["zeta_from_half_power"]
+kind = "derived"
+method = "docs/methods/damping.md#zeta_from_half_power"
+refs = [
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "see-also" },
+]
+
+["zeta_from_half_power_propagate"]
+kind = "same-as"
+of = "zeta_from_half_power"
+
+["zeta_from_half_power_u"]
+kind = "same-as"
+of = "zeta_from_half_power"

@@ -32,6 +32,11 @@ use kernel::{LANES, cqc_correlation_chunk, rayleigh_ratio_chunk};
 ///
 /// # Units and range
 /// Units: none. Range: no input; the result is a fixed name.
+///
+/// # References
+///
+/// - Method: docs/methods/batch.md#batch_kernel
+/// - Status: complete (definition; see the method section).
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     kernel::name()
@@ -110,6 +115,10 @@ fn same_len<T>(name: &'static str, expected: usize, actual: usize) -> Result<(),
 ///
 /// # Units and range
 /// Units: as the scalar function. Range: as the scalar function, for each lane.
+///
+/// # References
+///
+/// - Same as `rayleigh_ratio`; its sources and method apply.
 pub fn rayleigh_ratio_batch<T: Float>(
     a0: &[T],
     a1: &[T],
@@ -157,6 +166,10 @@ pub fn rayleigh_ratio_batch<T: Float>(
 ///
 /// # Units and range
 /// Units: as the scalar function. Range: as the scalar function, for each lane.
+///
+/// # References
+///
+/// - Same as `cqc_correlation`; its sources and method apply.
 pub fn cqc_correlation_batch<T: Float>(
     beta: &[T],
     zeta: &[T],

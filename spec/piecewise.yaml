@@ -13,9 +13,11 @@ formula: "u(t) = u_p(t) + free(u_i - u_p(0), v_i - u_p'(0), t), u_p = (p_i + dp 
 range_note: "dt finite and > 0; p not empty and finite; every zeta (the transition of src/free.rs)"
 citations:
   - source: "Nigam, N. C. and Jennings, P. C., Calculation of response spectra from strong-motion earthquake records (1969 paper; not on this machine)"
+    work: nigam1969
     locator: "missing"
     read: none
   - source: "Chopra, A. K., Dynamics of Structures (book; not read)"
+    work: chopra_dynamics
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"

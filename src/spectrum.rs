@@ -100,6 +100,12 @@ use crate::system::Sdof;
 /// `[SD, PSV, PSA]` is length, length/time, length/time².
 /// Range: `ag` nonempty and finite; `dt` finite and > 0; `zeta` finite and >= 0; `periods`
 /// nonempty, each finite and > 0; `out.len() >= periods.len()`.
+///
+/// # References
+///
+/// - Method: docs/methods/spectrum.md#response_spectrum
+/// - Nigam and Jennings (1969), Calculation of response spectra from strong-motion earthquake records; see-also; locator: missing; not read.
+/// - Status: complete (definition; see the method section).
 pub fn response_spectrum<T: Float>(
     ag: &[T],
     dt: T,
@@ -195,6 +201,12 @@ fn check_periods<T: Float>(periods: &[T]) -> Result<(), Error<T>> {
 /// `SA` length/time²; `work` rows `[length, length/time, length/time²]`.
 /// Range: `ag` nonempty and finite; `dt` finite and > 0; `zeta` finite and >= 0; `periods`
 /// nonempty, each finite and > 0; `work.len() >= ag.len()`; `out.len() >= periods.len()`.
+///
+/// # References
+///
+/// - Method: docs/methods/spectrum.md#response_spectrum_total
+/// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
+/// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
 pub fn response_spectrum_total<T: Float>(
     ag: &[T],
     dt: T,
@@ -267,6 +279,12 @@ pub fn response_spectrum_total<T: Float>(
 /// the time unit of `sys.omega`, `hardening` dimensionless; the result is dimensionless.
 /// Range: `yield_force` finite and > 0; `hardening` finite in `[0, 1]`; `dt` finite and > 0;
 /// `ag` nonempty and finite; `work.len() >= ag.len()`.
+///
+/// # References
+///
+/// - Method: docs/methods/spectrum.md#ductility_demand
+/// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
+/// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
 pub fn ductility_demand<T: Float>(
     sys: &Sdof<T>,
     yield_force: T,
@@ -306,6 +324,12 @@ pub fn ductility_demand<T: Float>(
 /// unit of `sys.omega`; `mu` and `hardening` dimensionless.
 /// Range: `mu` finite and >= 1; `hardening` finite in `[0, 1]`; `dt` finite and > 0; `ag`
 /// nonempty and finite; `work.len() >= ag.len()`.
+///
+/// # References
+///
+/// - Method: docs/methods/spectrum.md#yield_strength_for_ductility
+/// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
+/// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
 pub fn yield_strength_for_ductility<T: Float>(
     sys: &Sdof<T>,
     mu: T,
@@ -371,6 +395,12 @@ pub fn yield_strength_for_ductility<T: Float>(
 /// Range: `ag` nonempty and finite; `dt` finite and > 0; `zeta` finite and >= 0; `mu` finite
 /// and >= 1; `hardening` finite in `[0, 1]`; `periods` nonempty, each finite and > 0;
 /// `work.len() >= ag.len()`; `out.len() >= periods.len()`.
+///
+/// # References
+///
+/// - Method: docs/methods/spectrum.md#constant_ductility_spectrum
+/// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
+/// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
 pub fn constant_ductility_spectrum<T: Float>(
     ag: &[T],
     dt: T,

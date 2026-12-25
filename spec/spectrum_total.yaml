@@ -12,6 +12,7 @@ formula: "SV = max |v|; SA = max |a + ag| = max |2 zeta omega v + omega^2 u| fro
 range_note: "ag finite and not empty; dt > 0; zeta >= 0; periods finite and > 0; work has at least ag.len() rows"
 citations:
   - source: "Chopra, A. K., Dynamics of Structures (book; not read)"
+    work: chopra_dynamics
     locator: "missing"
     read: none
 validation:

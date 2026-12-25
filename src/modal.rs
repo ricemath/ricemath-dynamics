@@ -102,6 +102,12 @@ use crate::{Error, Float, Sdof, piecewise_exact};
 /// With mass-normalized `phi` (1/sqrt(mass)), `gamma` is sqrt(mass).
 /// Range: `n >= 1` with `n*n` representable; `m` `n*n` finite values; `phi`, `iota` `n` finite
 /// values; `phi^T M phi > 0`.
+///
+/// # References
+///
+/// - Method: docs/methods/modal.md#participation
+/// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
+/// - Status: complete (definition; see the method section).
 pub fn participation<T: Float>(
     m: &[T],
     n: usize,
@@ -195,6 +201,12 @@ fn response_scale<T: Float>(r: &[T]) -> Result<T, Error<T>> {
 /// Units: the result has the unit of `r` (one quantity in one unit).
 /// Range: `r` nonempty, each value finite and of either sign; the result is finite and >= 0
 /// unless the true sum overflows the type.
+///
+/// # References
+///
+/// - Method: docs/methods/modal.md#srss
+/// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
+/// - Status: complete (definition; see the method section).
 pub fn srss<T: Float>(r: &[T]) -> Result<T, Error<T>> {
     let big = response_scale(r)?;
     if big == T::ZERO {
@@ -242,6 +254,12 @@ pub fn srss<T: Float>(r: &[T]) -> Result<T, Error<T>> {
 /// Units: `beta`, `zeta` and the returned coefficient are dimensionless.
 /// Range: `beta` and `zeta` finite and > 0; the coefficient is finite, > 0 and equals 1 at
 /// `beta = 1`.
+///
+/// # References
+///
+/// - Method: docs/methods/modal.md#cqc_correlation
+/// - Der Kiureghian (1981), A response spectrum method for random vibration analysis of MDF systems; formula; locator: missing; not read.
+/// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
 pub fn cqc_correlation<T: Float>(beta: T, zeta: T) -> Result<T, Error<T>> {
     check_positive("beta", beta)?;
     check_positive("zeta", zeta)?;
@@ -308,6 +326,12 @@ fn correlation<T: Float>(beta: T, zeta: T) -> T {
 /// `zeta` dimensionless.
 /// Range: `r` nonempty and finite; `omega` the length of `r`, each finite and > 0; `zeta`
 /// finite and > 0; the result is >= 0.
+///
+/// # References
+///
+/// - Method: docs/methods/modal.md#cqc
+/// - Der Kiureghian (1981), A response spectrum method for random vibration analysis of MDF systems; algorithm; locator: missing; not read.
+/// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
 pub fn cqc<T: Float>(r: &[T], omega: &[T], zeta: T) -> Result<T, Error<T>> {
     let big = response_scale(r)?;
     if omega.len() != r.len() {
@@ -404,6 +428,12 @@ pub struct ModalBasis<'a, T> {
 /// displacement); `work` rows `[length, length/time, length/time²]` of one mode.
 /// Range: see [`ModalBasis`]; `zeta` finite and >= 0; `ag` nonempty and finite; `dt` finite and
 /// > 0; `dof < n`; `work` and `out` at least `ag.len()` long.
+///
+/// # References
+///
+/// - Method: docs/methods/modal.md#modal_time_history
+/// - Chopra (unknown), Dynamics of Structures; algorithm; locator: missing; not read.
+/// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
 pub fn modal_time_history<T: Float>(
     basis: ModalBasis<'_, T>,
     zeta: T,
@@ -492,6 +522,12 @@ fn prefix<'a, T: Float>(
 /// `zeta` dimensionless; each `out` pair `[re, im]` is displacement (length).
 /// Range: `n >= 1`; `omega2` `n` finite values > 0; `phi` `n*n` finite values; `force` `n`
 /// finite values; `zeta`, `w` finite and >= 0, not at an undamped resonance; `out` `n` pairs.
+///
+/// # References
+///
+/// - Method: docs/methods/modal.md#modal_force_frf
+/// - Chopra (unknown), Dynamics of Structures; formula; locator: missing; not read.
+/// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
 pub fn modal_force_frf<T: Float>(
     omega2: &[T],
     phi: &[T],
@@ -529,6 +565,12 @@ pub fn modal_force_frf<T: Float>(
 /// displacement per unit ground acceleration (time²). Basis units: see [`ModalBasis`].
 /// Range: `basis.n >= 1`; `omega2` finite and > 0; `phi`, `gamma` finite; `zeta`, `w` finite
 /// and >= 0, not at an undamped resonance; `out` has `basis.n` pairs.
+///
+/// # References
+///
+/// - Method: docs/methods/modal.md#modal_ground_frf
+/// - Chopra (unknown), Dynamics of Structures; formula; locator: missing; not read.
+/// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
 pub fn modal_ground_frf<T: Float>(
     basis: ModalBasis<'_, T>,
     zeta: T,
@@ -628,6 +670,10 @@ use crate::uncertain::{
 /// # Units and range
 /// Units: no unit. Range: as the plain call; `near_limit` when `beta - 2 std_dev <= 0` or
 /// `zeta - 2 std_dev <= 0`.
+///
+/// # References
+///
+/// - Same as `cqc_correlation`; its sources and method apply.
 pub fn cqc_correlation_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -684,6 +730,10 @@ pub fn cqc_correlation_propagate<T: Float>(
 ///
 /// # Units and range
 /// Units: as the plain call. Range: as the plain call.
+///
+/// # References
+///
+/// - Same as `cqc_correlation`; its sources and method apply.
 pub fn cqc_correlation_u<T: Float>(
     beta: Measured<T>,
     zeta: Measured<T>,

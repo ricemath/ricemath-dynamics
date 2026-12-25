@@ -78,6 +78,11 @@ impl<T: Float> Sdof<T> {
     /// # Units and range
     /// Units: `omega` radians/time; `zeta` dimensionless.
     /// Range: `omega` finite, normal and > 0; `zeta` finite and >= 0.
+    ///
+    /// # References
+    ///
+    /// - Method: docs/methods/system.md#sdofnew
+    /// - Status: complete (definition; see the method section).
     pub fn new(omega: T, zeta: T) -> Result<Self, Error<T>> {
         check_positive("omega", omega)?;
         if omega < T::MIN_POSITIVE {
@@ -131,6 +136,11 @@ impl<T: Float> Sdof<T> {
     /// Units: `period` time; `zeta` dimensionless; the result's `omega` is radians/time.
     /// Range: `period` finite and > 0 with `2 pi / period` a normal value of the type; `zeta`
     /// finite and >= 0.
+    ///
+    /// # References
+    ///
+    /// - Method: docs/methods/system.md#sdoffrom_period
+    /// - Status: complete (definition; see the method section).
     pub fn from_period(period: T, zeta: T) -> Result<Self, Error<T>> {
         check_positive("period", period)?;
         check_nonnegative("zeta", zeta)?;
@@ -181,6 +191,11 @@ impl<T: Float> Sdof<T> {
     /// # Units and range
     /// Units: `m` mass, `k` force/length, `c` force·time/length, in one consistent system.
     /// Range: `m`, `k` finite and > 0; `c` finite and >= 0; `sqrt(k/m)` a normal value.
+    ///
+    /// # References
+    ///
+    /// - Method: docs/methods/system.md#sdoffrom_mass_stiffness
+    /// - Status: complete (derived; see the method section).
     pub fn from_mass_stiffness(m: T, k: T, c: T) -> Result<Self, Error<T>> {
         check_positive("m", m)?;
         check_positive("k", k)?;
@@ -223,6 +238,11 @@ impl<T: Float> Sdof<T> {
     ///
     /// # Units and range
     /// Units: the result is time (`2 pi / omega`). Range: any `Sdof`; the result is > 0.
+    ///
+    /// # References
+    ///
+    /// - Method: docs/methods/system.md#sdofperiod
+    /// - Status: complete (definition; see the method section).
     #[must_use]
     pub fn period(&self) -> T {
         T::TAU / self.omega
@@ -263,6 +283,11 @@ impl<T: Float> Sdof<T> {
     ///
     /// # Units and range
     /// Units: the result is radians/time. Range: any `Sdof`; the result is in `[0, omega]`.
+    ///
+    /// # References
+    ///
+    /// - Method: docs/methods/system.md#sdofdamped_omega
+    /// - Status: complete (definition; see the method section).
     #[must_use]
     pub fn damped_omega(&self) -> T {
         if self.zeta < T::ONE {
@@ -333,6 +358,10 @@ impl<T: Float> Sdof<T> {
     /// # Units and range
     /// Units: as the plain call. Range: as the plain call; `near_limit` when `omega - 2 std_dev`
     /// reaches 0 or `zeta - 2 std_dev` is below 0.
+    ///
+    /// # References
+    ///
+    /// - Same as `Sdof::new`; its sources and method apply.
     pub fn new_propagate(values: [T; 2], std_dev: [T; 2], corr: Option<&[[T; 2]; 2]>) -> Pair<T> {
         let [omega, zeta] = values;
         let sys = Self::new(omega, zeta)?;
@@ -381,6 +410,10 @@ impl<T: Float> Sdof<T> {
     ///
     /// # Units and range
     /// Units: as the plain call. Range: as the plain call.
+    ///
+    /// # References
+    ///
+    /// - Same as `Sdof::new`; its sources and method apply.
     pub fn new_u(
         omega: Measured<T>,
         zeta: Measured<T>,
@@ -419,6 +452,10 @@ impl<T: Float> Sdof<T> {
     /// # Units and range
     /// Units: as the plain call. Range: as the plain call; `near_limit` when `period - 2 std_dev`
     /// reaches 0 or `zeta - 2 std_dev` is below 0.
+    ///
+    /// # References
+    ///
+    /// - Same as `Sdof::from_period`; its sources and method apply.
     pub fn from_period_propagate(
         values: [T; 2],
         std_dev: [T; 2],
@@ -472,6 +509,10 @@ impl<T: Float> Sdof<T> {
     ///
     /// # Units and range
     /// Units: as the plain call. Range: as the plain call.
+    ///
+    /// # References
+    ///
+    /// - Same as `Sdof::from_period`; its sources and method apply.
     pub fn from_period_u(
         period: Measured<T>,
         zeta: Measured<T>,
@@ -510,6 +551,10 @@ impl<T: Float> Sdof<T> {
     /// # Units and range
     /// Units: as the plain call. Range: as the plain call; `near_limit` when `m`, `k` or `c`
     /// minus 2 standard deviations reaches 0 (`c`: is below 0).
+    ///
+    /// # References
+    ///
+    /// - Same as `Sdof::from_mass_stiffness`; its sources and method apply.
     pub fn from_mass_stiffness_propagate(
         values: [T; 3],
         std_dev: [T; 3],
@@ -572,6 +617,10 @@ impl<T: Float> Sdof<T> {
     ///
     /// # Units and range
     /// Units: as the plain call. Range: as the plain call.
+    ///
+    /// # References
+    ///
+    /// - Same as `Sdof::from_mass_stiffness`; its sources and method apply.
     pub fn from_mass_stiffness_u(
         m: Measured<T>,
         k: Measured<T>,
@@ -611,6 +660,10 @@ impl<T: Float> Sdof<T> {
     /// # Units and range
     /// Units: the `std_dev` of the result is a time. Range: as [`Sdof::new`]; `near_limit` when
     /// `omega - 2 std_dev` reaches 0 or `zeta - 2 std_dev` is below 0.
+    ///
+    /// # References
+    ///
+    /// - Same as `Sdof::period`; its sources and method apply.
     pub fn period_propagate(
         values: [T; 2],
         std_dev: [T; 2],
@@ -659,6 +712,10 @@ impl<T: Float> Sdof<T> {
     ///
     /// # Units and range
     /// Units: as the plain call. Range: as the plain call.
+    ///
+    /// # References
+    ///
+    /// - Same as `Sdof::period`; its sources and method apply.
     pub fn period_u(
         omega: Measured<T>,
         zeta: Measured<T>,
@@ -700,6 +757,10 @@ impl<T: Float> Sdof<T> {
     ///
     /// # Units and range
     /// Units: the `std_dev` of the result is in the unit of `omega`. Range: as [`Sdof::new`].
+    ///
+    /// # References
+    ///
+    /// - Same as `Sdof::damped_omega`; its sources and method apply.
     pub fn damped_omega_propagate(
         values: [T; 2],
         std_dev: [T; 2],
@@ -759,6 +820,10 @@ impl<T: Float> Sdof<T> {
     ///
     /// # Units and range
     /// Units: as the plain call. Range: as the plain call.
+    ///
+    /// # References
+    ///
+    /// - Same as `Sdof::damped_omega`; its sources and method apply.
     pub fn damped_omega_u(
         omega: Measured<T>,
         zeta: Measured<T>,

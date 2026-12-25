@@ -65,6 +65,11 @@ impl<T: Float> Measured<T> {
     /// # Units and range
     ///
     /// Units: the unit of the measured quantity. Range: any value; the receiving function checks it.
+    ///
+    /// # References
+    ///
+    /// - Method: docs/methods/uncertain.md#measured
+    /// - Status: complete (definition; see the method section).
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError<T>> {
         if std_dev.is_finite() && std_dev >= T::ZERO {
             Ok(Self { value, std_dev })
@@ -96,6 +101,11 @@ impl<T: Float> Measured<T> {
     /// # Units and range
     ///
     /// Units: the unit of the measured quantity. Range: any value; the receiving function checks it.
+    ///
+    /// # References
+    ///
+    /// - Method: docs/methods/uncertain.md#measured
+    /// - Status: complete (definition; see the method section).
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -126,6 +136,11 @@ impl<T: Float> Measured<T> {
     /// # Units and range
     ///
     /// Units: the unit of the measured quantity. Range: any value; the receiving function checks it.
+    ///
+    /// # References
+    ///
+    /// - Method: docs/methods/uncertain.md#measured
+    /// - Status: complete (definition; see the method section).
     #[must_use]
     pub fn value(&self) -> T {
         self.value
@@ -154,6 +169,11 @@ impl<T: Float> Measured<T> {
     /// # Units and range
     ///
     /// Units: the unit of the measured quantity. Range: zero or more, finite.
+    ///
+    /// # References
+    ///
+    /// - Method: docs/methods/uncertain.md#measured
+    /// - Status: complete (definition; see the method section).
     #[must_use]
     pub fn std_dev(&self) -> T {
         self.std_dev

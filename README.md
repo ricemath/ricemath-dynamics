@@ -101,6 +101,10 @@ fn main() {
 Error: invalid input omega: must be finite and greater than 0
 ```
 
+<!-- bibliography:start -->
+Sources: 46 of 86 public functions have a complete source and method section; 40 are in the gap list. See [the bibliography](docs/pages/bibliography.md).
+<!-- bibliography:end -->
+
 ## Functions
 
 Use one consistent unit system. The examples use metres (m), seconds (s) and kilograms (kg).
