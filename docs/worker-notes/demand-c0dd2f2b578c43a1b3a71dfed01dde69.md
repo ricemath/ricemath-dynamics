@@ -4,3 +4,4 @@
 - user_page.rs done
 - uncertain_c.rs done
 - gate.sh export moved before first cargo test. Next: run no-program proof (bg, log in /tmp).
+- unreachable_pub lint -> pub(crate) fn in helper
