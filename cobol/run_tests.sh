@@ -3,6 +3,11 @@
 set -euo pipefail
 LIB="${RICEMATH_LIB_DIR:-target/release}"
 OUT="${RICEMATH_COBOL_OUT:-target/cobol}"
+# cobc includes gmp.h; some hosts keep it in the multiarch include folder that the C compiler does not search.
+ma="$(gcc -print-multiarch 2>/dev/null || true)"
+if [ -n "$ma" ] && [ -f "/usr/include/$ma/gmp.h" ]; then
+  export C_INCLUDE_PATH="/usr/include/$ma${C_INCLUDE_PATH:+:$C_INCLUDE_PATH}"
+fi
 cobc --version | head -1
 mkdir -p "$OUT"
 for t in replay_u; do
