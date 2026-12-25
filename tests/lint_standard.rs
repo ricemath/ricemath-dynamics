@@ -1,16 +1,21 @@
 //! Regression checks for lint-standard enforcement, run through the standard-library checker.
 
+#[cfg(unix)]
+mod tool_present;
+
 use std::process::Command;
 
+/// Runs a repository checker with python3; the test is Unix only and needs python3.
+#[cfg(unix)]
 fn python(script: &str) {
-    let Ok(output) = Command::new("python3")
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
+    let output = Command::new("python3")
         .args(["-I", "-c", script])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
-    else {
-        println!("SKIP: python3 cannot start");
-        return;
-    };
+        .expect("python3 starts");
     assert!(
         output.status.success(),
         "{}{}",
@@ -19,6 +24,8 @@ fn python(script: &str) {
     );
 }
 
+#[cfg(unix)]
+#[cfg(unix)]
 #[test]
 fn conditional_exceptions_require_reasons_and_are_counted() {
     // Given conditional lint attributes, when counted, then every lint needs a reason and baseline.
@@ -47,6 +54,8 @@ fn sample() {}
     );
 }
 
+#[cfg(unix)]
+#[cfg(unix)]
 #[test]
 fn kept_baseline_exceptions_have_specific_reasons() {
     // Given the repository baseline, when the lint standard runs, then it passes and every
@@ -83,6 +92,8 @@ for rel in ('excel-xll/tests/harness.c', 'excel-xll/tests/docs.c', 'excel-xll/te
     );
 }
 
+#[cfg(unix)]
+#[cfg(unix)]
 #[test]
 fn failed_ruff_is_never_a_clean_baseline() {
     // Given failed Ruff execution, when baseline pairs are checked, then the checker rejects it.
