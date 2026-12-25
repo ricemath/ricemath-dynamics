@@ -28,6 +28,10 @@ const BOUND: Record<string, (a: readonly number[]) => Value> = {
   rayleigh_ratio: (a) => x.rayleighRatio(at(a, 0), at(a, 1), at(a, 2)),
   zeta_from_decay: (a) => x.zetaFromDecay(at(a, 0), at(a, 1), at(a, 2)),
   zeta_from_half_power: (a) => x.zetaFromHalfPower(at(a, 0), at(a, 1)),
+  sdof_from_period: (a) => x.sdofFromPeriod(at(a, 0), at(a, 1)),
+  sdof_from_mass_stiffness: (a) => x.sdofFromMassStiffness(at(a, 0), at(a, 1), at(a, 2)),
+  sdof_period: (a) => x.sdofPeriod(at(a, 0), at(a, 1)),
+  sdof_damped_omega: (a) => x.sdofDampedOmega(at(a, 0), at(a, 1)),
   rayleigh_damping_matrix: (a) => {
     const n = at(a, 2);
     return x.rayleighDampingMatrix(

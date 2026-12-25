@@ -27,6 +27,10 @@ const CALLS: Record<string, [Call, number[]]> = {
   harmonic_response: [u.harmonicResponseU, []],
   resonance_peak: [u.resonancePeakU, []],
   cqc_correlation: [u.cqcCorrelationU, []],
+  sdof_from_period: [u.sdofFromPeriodU, []],
+  sdof_from_mass_stiffness: [u.sdofFromMassStiffnessU, []],
+  sdof_period: [u.sdofPeriodU, []],
+  sdof_damped_omega: [u.sdofDampedOmegaU, []],
 };
 const close = (a: number, b: number, tol: number): boolean =>
   Math.abs(a - b) <= tol * Math.max(1, Math.abs(a), Math.abs(b));
@@ -36,7 +40,7 @@ await test("Given the reference table, when the _U functions run, then value and
   for (const line of table.split("\n").filter((l) => l !== "" && !l.startsWith("#"))) {
     const f = line.split("\t");
     const entry = CALLS[f[0] ?? ""];
-    if (entry === undefined) continue; // Sdof functions are not in the add-in
+    if (entry === undefined) continue; // sdof_new has no function: omega and zeta are the system
     const [fn, exact] = entry;
     const x = (f[2] ?? "").split(",").map(Number);
     const grad = (f[4] ?? "").split(",").map(Number);

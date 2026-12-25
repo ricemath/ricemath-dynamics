@@ -1379,6 +1379,104 @@
       }
     },
     {
+      "id": "SDOF_FROM_PERIOD",
+      "name": "SDOF_FROM_PERIOD",
+      "description": "Natural circular frequency and damping ratio of an oscillator from its period.",
+      "parameters": [
+        {
+          "name": "period",
+          "description": "Natural period in seconds, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SDOF_FROM_MASS_STIFFNESS",
+      "name": "SDOF_FROM_MASS_STIFFNESS",
+      "description": "Natural circular frequency and damping ratio of an oscillator from mass, stiffness and damping.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Mass, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "k",
+          "description": "Stiffness, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "c",
+          "description": "Viscous damping coefficient, 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SDOF_PERIOD",
+      "name": "SDOF_PERIOD",
+      "description": "Natural period of an oscillator.",
+      "parameters": [
+        {
+          "name": "omega",
+          "description": "Natural circular frequency in rad/s, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SDOF_DAMPED_OMEGA",
+      "name": "SDOF_DAMPED_OMEGA",
+      "description": "Damped circular frequency of an oscillator; 0 for critical damping or overdamping.",
+      "parameters": [
+        {
+          "name": "omega",
+          "description": "Natural circular frequency in rad/s, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "FREE_U",
       "name": "FREE_U",
       "description": "Free vibration of an oscillator with the standard deviation of each input.",
@@ -1998,6 +2096,158 @@
         {
           "name": "sdT",
           "description": "Standard deviation of t in seconds; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SDOF_FROM_PERIOD_U",
+      "name": "SDOF_FROM_PERIOD_U",
+      "description": "Natural frequency and damping ratio from the period, with the standard deviation of each input.",
+      "parameters": [
+        {
+          "name": "period",
+          "description": "Natural period in seconds, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdPeriod",
+          "description": "Standard deviation of period in seconds; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdZeta",
+          "description": "Standard deviation of zeta; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SDOF_FROM_MASS_STIFFNESS_U",
+      "name": "SDOF_FROM_MASS_STIFFNESS_U",
+      "description": "Natural frequency and damping ratio from mass, stiffness and damping, with the standard deviation of each input.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Mass, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "k",
+          "description": "Stiffness, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "c",
+          "description": "Viscous damping coefficient, 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdM",
+          "description": "Standard deviation of m; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdK",
+          "description": "Standard deviation of k; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdC",
+          "description": "Standard deviation of c; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SDOF_PERIOD_U",
+      "name": "SDOF_PERIOD_U",
+      "description": "Natural period with the standard deviation of each input.",
+      "parameters": [
+        {
+          "name": "omega",
+          "description": "Natural circular frequency in rad/s, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdOmega",
+          "description": "Standard deviation of omega in rad/s; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdZeta",
+          "description": "Standard deviation of zeta; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SDOF_DAMPED_OMEGA_U",
+      "name": "SDOF_DAMPED_OMEGA_U",
+      "description": "Damped circular frequency with the standard deviation of each input; the value is 0 for overdamping.",
+      "parameters": [
+        {
+          "name": "omega",
+          "description": "Natural circular frequency in rad/s, above 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "zeta",
+          "description": "Damping ratio, dimensionless, 0 or more.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdOmega",
+          "description": "Standard deviation of omega in rad/s; an empty cell counts as 0.",
+          "dimensionality": "scalar",
+          "type": "number"
+        },
+        {
+          "name": "sdZeta",
+          "description": "Standard deviation of zeta; an empty cell counts as 0.",
           "dimensionality": "scalar",
           "type": "number"
         }
