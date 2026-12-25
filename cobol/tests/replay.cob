@@ -69,6 +69,19 @@
        01 G-FUNC       PIC X(40).
        01 G-ARGS       PIC X(21000).
        01 G-ERR        PIC X(60).
+       01 G-CASE       PIC X(60).
+       01 IA           PIC 9(5).
+       01 IB           PIC 9(5).
+       01 IC           PIC 9(5).
+       01 ID           PIC 9(5).
+       01 IE           PIC 9(5).
+       01 IFF          PIC 9(5).
+       01 LM           PIC 9(5).
+       01 LC           PIC 9(5).
+       01 LK           PIC 9(5).
+       01 LU           PIC 9(5).
+       01 LV           PIC 9(5).
+       01 NMODE        USAGE BINARY-DOUBLE UNSIGNED.
        01 G-COUNT      PIC 9(4) VALUE 0.
        01 G-ROWS.
           05 G-ROW OCCURS 64.
@@ -210,6 +223,7 @@
                MOVE F-FUNC TO G-FUNC
                MOVE F-ARGS TO G-ARGS
                MOVE F-ERR TO G-ERR
+               MOVE F-CASE TO G-CASE
                MOVE F-REC TO G-REC
                MOVE 0 TO G-COUNT
            END-IF
@@ -243,8 +257,10 @@
            MOVE 0 TO ST
       *> The C functions have no length for out and work: the rows of
       *> a short out or work buffer cannot be made through the C call.
+      *> The same holds for a case that passes one slice one value short.
            IF G-ERR(1:16) = "InvalidInput:out"
               OR G-ERR(1:17) = "InvalidInput:work"
+              OR G-CASE(1:6) = "short_"
                MOVE 1 TO WS-SKIPPED
                ADD G-COUNT TO N-SKIP
                MOVE 0 TO G-COUNT
@@ -324,7 +340,7 @@
            PERFORM UNTIL PTR > 21000 OR G-ARGS(PTR:1) = SPACE
                OR NARGS >= 2200
                MOVE SPACES TO TOK
-               UNSTRING G-ARGS DELIMITED BY "," INTO TOK
+               UNSTRING G-ARGS DELIMITED BY "," OR ";" INTO TOK
                    WITH POINTER PTR
                END-UNSTRING
                ADD 1 TO NARGS
@@ -535,6 +551,91 @@
                    BY REFERENCE PT(1) BY VALUE N8 ARG(1) ARG(2)
                    BY REFERENCE ARG(4) BY VALUE NPER
                    BY REFERENCE WK-T OUT-T RM-DETAIL RETURNING ST
+           WHEN "rayleigh_damping_matrix"
+               COMPUTE N8 = FUNCTION NUMVAL(G-CASE)
+               COMPUTE IA = 3
+               COMPUTE IB = 3 + N8 * N8
+               CALL "rm_dynamics_rayleigh_damping_matrix" USING BY VALUE
+                   ARG(1) ARG(2) BY REFERENCE ARG(IA) ARG(IB)
+                   BY VALUE N8 BY REFERENCE OUT-T RM-DETAIL
+                   RETURNING ST
+           WHEN "modal_damping_matrix"
+               COMPUTE N8 = FUNCTION NUMVAL(G-CASE)
+               COMPUTE IA = 3
+               COMPUTE IB = 3 + 2 * N8 * N8
+               COMPUTE IC = 3 + 3 * N8 * N8
+               COMPUTE ID = IC + N8
+               CALL "rm_dynamics_modal_damping_matrix" USING BY REFERENCE
+                   ARG(IA) ARG(IB) ARG(IC) ARG(ID) BY VALUE N8
+                   BY REFERENCE WK-T OUT-T RM-DETAIL RETURNING ST
+           WHEN "modal_damping_ratios"
+               COMPUTE N8 = FUNCTION NUMVAL(G-CASE)
+               COMPUTE IA = 3 + 2 * N8 * N8
+               COMPUTE IB = 3 + 3 * N8 * N8
+               COMPUTE IC = IB + 2 * N8
+               CALL "rm_dynamics_modal_damping_ratios" USING BY REFERENCE
+                   ARG(IC) ARG(IA) ARG(IB) BY VALUE N8
+                   BY REFERENCE OUT-T RM-DETAIL RETURNING ST
+           WHEN "modal_force_frf"
+               MOVE ARG(1) TO N8
+               COMPUTE IA = 4
+               COMPUTE IB = 4 + N8
+               COMPUTE IC = 4 + N8 + N8 * N8
+               COMPUTE ID = IC + N8
+               CALL "rm_dynamics_modal_force_frf" USING BY REFERENCE
+                   ARG(IA) ARG(IB) BY VALUE N8 ARG(2)
+                   BY REFERENCE ARG(ID) BY VALUE ARG(3)
+                   BY REFERENCE OUT-T RM-DETAIL RETURNING ST
+           WHEN "modal_ground_frf"
+               MOVE ARG(1) TO N8
+               COMPUTE IA = 4
+               COMPUTE IB = 4 + N8
+               COMPUTE IC = 4 + N8 + N8 * N8
+               CALL "rm_dynamics_modal_ground_frf" USING BY REFERENCE
+                   ARG(IA) ARG(IB) BY VALUE N8 BY REFERENCE ARG(IC)
+                   BY VALUE ARG(2) ARG(3)
+                   BY REFERENCE OUT-T RM-DETAIL RETURNING ST
+           WHEN "modal_time_history"
+      *> The stored mode count m has m (m + 2) values after the 5 heads.
+               MOVE ARG(1) TO N8
+               COMPUTE NMODE = FUNCTION INTEGER(
+                   FUNCTION SQRT(NARGS - 4) + 0.5) - 1
+               MOVE ARG(5) TO N9
+               MOVE ARG(2) TO N10
+               COMPUTE IA = 6
+               COMPUTE IB = 6 + NMODE
+               COMPUTE IC = IB + NMODE * NMODE
+               CALL "rm_dynamics_modal_time_history" USING BY REFERENCE
+                   ARG(IA) ARG(IB) BY VALUE N8 BY REFERENCE ARG(IC)
+                   BY VALUE ARG(3) BY REFERENCE PT-T
+                   BY VALUE N9 ARG(4) N10
+                   BY REFERENCE WK-T OUT-T RM-DETAIL RETURNING ST
+           WHEN "newmark_mdof"
+               MOVE ARG(1) TO N8
+               MOVE ARG(5) TO LM
+               MOVE ARG(6) TO LC
+               MOVE ARG(7) TO LK
+               MOVE ARG(8) TO LU
+               MOVE ARG(9) TO LV
+               MOVE ARG(10) TO N9
+      *> The C call has no length for m, c, k, u0 and v0: a short one
+      *> cannot be made through it.
+               IF LM NOT = N8 * N8 OR LC NOT = N8 * N8
+                  OR LK NOT = N8 * N8 OR LU NOT = N8 OR LV NOT = N8
+                   MOVE 1 TO WS-SKIPPED
+               ELSE
+                   COMPUTE IA = 11
+                   COMPUTE IB = IA + LM
+                   COMPUTE IC = IB + LC
+                   COMPUTE ID = IC + LK
+                   COMPUTE IE = ID + LU
+                   COMPUTE IFF = IE + LV
+                   CALL "rm_dynamics_newmark_mdof" USING BY REFERENCE
+                       ARG(IA) ARG(IB) ARG(IC) BY VALUE N8 ARG(2)
+                       BY REFERENCE ARG(IFF) BY VALUE N9
+                       BY REFERENCE ARG(ID) ARG(IE) WK-T OUT-T
+                       RM-DETAIL RETURNING ST
+               END-IF
            WHEN OTHER
                MOVE 1 TO WS-SKIPPED
            END-EVALUATE

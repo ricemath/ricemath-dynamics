@@ -24,7 +24,7 @@ done
 export LD_LIBRARY_PATH="$LIB${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 "$OUT/replay" tests/fixtures/cases.tsv 64
 "$OUT/replay" tests/fixtures/cases_f32.tsv 32
-for d in energy ductility spectrum_total elastoplastic; do
+for d in energy ductility spectrum_total elastoplastic damping_matrix modal_frf modal_history newmark_mdof; do
   "$OUT/replay" "tests/data/$d.tsv" 64
 done
 "$OUT/probe"
