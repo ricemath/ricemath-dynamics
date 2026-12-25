@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check that the text a user reads has no work-planning words.
 
 Reads the user-facing text (README, CHANGELOG, docs pages, the citation fields of
