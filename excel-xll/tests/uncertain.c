@@ -46,6 +46,23 @@ static XLOPER12 *run(HMODULE module, const char *symbol, const double *a, size_t
     default: return NULL;
     }
 }
+struct expected { const char *name; const char *line; size_t output; double value; double std_dev; double second; };
+static int judge_critical(const XLOPER12 *result, const char *line) {
+    int refused = result != NULL && result->xltype == xltypeErr;
+    if (refused == 0) { (void)printf("uncertain: no error: %s\n", line); }
+    return refused == 0;
+}
+static int judge(const XLOPER12 *result, struct expected e) {
+    if (strcmp(e.name, "sdof_damped_omega") == 0 && e.second == 1) { return judge_critical(result, e.line); } /* critical damping: no slope */
+    if (result == NULL || result->xltype != xltypeMulti || result->val.array.columns != 3 || (size_t)result->val.array.rows <= e.output) {
+        (void)printf("uncertain: no result rows: %s\n", e.line); return 1;
+    }
+    const XLOPER12 *row = result->val.array.lparray + 3 * e.output;
+    int bad = row[0].xltype != xltypeNum || row[1].xltype != xltypeNum || row[2].xltype != xltypeStr;
+    if (bad == 0) { bad = !close_to(row[0].val.num, e.value, 1e-9) || !close_to(row[1].val.num, e.std_dev, 1e-8); }
+    if (bad != 0) { (void)printf("uncertain: differs: %s\n", e.line); }
+    return bad;
+}
 static int check_row(HMODULE module, const char *line) {
     char name[64] = "";
     size_t n = strcspn(line, "\t");
@@ -72,18 +89,7 @@ static int check_row(HMODULE module, const char *line) {
         double deviation = 1e-7 * (fabs(x[i]) + 1);
         args[k++] = deviation; variance += (grad[i] * deviation) * (grad[i] * deviation);
     }
-    const XLOPER12 *result = run(module, symbol, args, k);
-    if (strcmp(name, "sdof_damped_omega") == 0 && x[1] == 1) { /* critical damping: no slope */
-        int refused = result != NULL && result->xltype == xltypeErr; if (refused == 0) { (void)printf("uncertain: no error: %s\n", line); } return refused == 0;
-    }
-    if (result == NULL || result->xltype != xltypeMulti || result->val.array.columns != 3 || (size_t)result->val.array.rows <= output) {
-        (void)printf("uncertain: no result rows: %s\n", line); return 1;
-    }
-    const XLOPER12 *row = result->val.array.lparray + 3 * output;
-    int bad = row[0].xltype != xltypeNum || row[1].xltype != xltypeNum || row[2].xltype != xltypeStr;
-    if (bad == 0) { bad = !close_to(row[0].val.num, value, 1e-9) || !close_to(row[1].val.num, sqrt(variance), 1e-8); }
-    if (bad != 0) { (void)printf("uncertain: differs: %s\n", line); }
-    return bad;
+    return judge(run(module, symbol, args, k), (struct expected){name, line, output, value, sqrt(variance), x[1]});
 }
 static int is_error(const XLOPER12 *result, int32_t code) { return result != NULL && result->xltype == xltypeErr && result->val.err == code; }
 /* Exact inputs give std_dev 0 and the plain bits; a bad std_dev is #NUM!; a near limit is a note. */
