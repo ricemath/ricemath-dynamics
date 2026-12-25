@@ -11,7 +11,7 @@ fixture: cases.tsv response_spectrum
 formula: "SD(T) = max_i |u_i| (piecewise exact from rest, load -ag); PSV = omega SD; PSA = omega^2 SD; omega = 2 pi / T"
 range_note: "ag not empty and finite; dt > 0; zeta >= 0; periods finite and > 0; 0.02 to 10 s tested with dt = 0.01"
 citations:
-  - source: "Chopra, A. K., Dynamics of Structures (book; the plan row STRUCT-6 names it; not on this machine)"
+  - source: "Chopra, A. K., Dynamics of Structures (book; not read)"
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"

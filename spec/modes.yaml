@@ -15,7 +15,7 @@ citations:
   - source: "Golub, G. H. and Van Loan, C. F., Matrix Computations (book; Cholesky and the cyclic Jacobi method; not on this machine)"
     locator: "missing"
     read: none
-  - source: "Chopra, A. K., Dynamics of Structures (book; the plan row STRUCT-6 names it; not on this machine)"
+  - source: "Chopra, A. K., Dynamics of Structures (book; not read)"
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"

@@ -18,7 +18,7 @@ fixture: cases.tsv harmonic_response
 formula: "rd = 1 / hypot((1 - r)(1 + r), 2 zeta r); phase = atan2(2 zeta r, (1 - r)(1 + r)); rv = r rd; ra = r^2 rd; tr = rd hypot(1, 2 zeta r); peak: r = sqrt(1 - 2 zeta^2), rd = 1 / (2 zeta sqrt(1 - zeta^2)) for 2 zeta^2 < 1, else (0, 1)"
 range_note: "zeta, r finite and >= 0; zeta = 0 with r = 1 is an error; resonance_peak: zeta > 0"
 citations:
-  - source: "Chopra, A. K., Dynamics of Structures (book; the plan row STRUCT-6 names it; not on this machine)"
+  - source: "Chopra, A. K., Dynamics of Structures (book; not read)"
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"

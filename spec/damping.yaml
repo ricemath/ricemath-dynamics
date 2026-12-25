@@ -23,7 +23,7 @@ fixture: cases.tsv rayleigh_coefficients
 formula: "zeta(omega) = a0 / (2 omega) + a1 omega / 2; delta = ln(u1 / u2) / cycles, zeta = delta / hypot(2 pi, delta); zeta = sin(atan2(f2^2 - f1^2, f1^2 + f2^2) / 2)"
 range_note: "omegas finite, > 0 and different; zetas >= 0; 0 < u_last <= u_first; cycles >= 1; 0 < f1 < f2"
 citations:
-  - source: "Chopra, A. K., Dynamics of Structures (book; the plan row STRUCT-6 names it; not on this machine)"
+  - source: "Chopra, A. K., Dynamics of Structures (book; not read)"
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
