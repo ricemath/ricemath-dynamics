@@ -134,7 +134,7 @@ def plain_words(section: str) -> str | None:
 
 
 def listed_functions(root: Path) -> list[str]:
-    """Return the function names that have a header in functions.md (all, not only re-exports)."""
+    """Return the function names that have a header in functions.md."""
     text = (root / "docs/pages/functions.md").read_text(encoding="utf-8")
     return re.findall(r"^### `?([a-z][a-z0-9_]*)`?\s*$", text, re.MULTILINE)
 
@@ -243,7 +243,7 @@ def run(root: Path, strict: frozenset[str] | set[str] = STRICT) -> list[str]:
 
 
 def strict_self_test() -> int:
-    """A strict page needs a section or a Not in this language line for a function that lib.rs lacks."""
+    """Check that a strict page needs every function of functions.md."""
     names = (*NAMES, "three_fn")
     fmd = "# x\n" + "".join(f"## G\n### {f}\n{PLAIN} Says {f}.\n\n" for f in names)
     page = "# P\n## Release notes\n- ok\n" + "".join(
