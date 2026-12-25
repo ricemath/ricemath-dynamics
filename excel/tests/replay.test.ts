@@ -229,7 +229,21 @@ await test("every result line of a bound function replays with equal bits", asyn
     replayed += 1;
   }
   console.log(`replayed ${String(replayed)} f64 lines`);
-  assert.deepEqual([...seen].sort(), Object.keys(BOUND).sort(), "every binding must replay");
+  // The four SDOF functions have no fixture row (the fixture rows of sdof use a constructor): they are
+  // checked against tests/data/uncertain_reference.tsv and by the test below.
+  const noRow = new Set([
+    "sdof_from_period",
+    "sdof_from_mass_stiffness",
+    "sdof_period",
+    "sdof_damped_omega",
+  ]);
+  assert.deepEqual(
+    [...seen].sort(),
+    Object.keys(BOUND)
+      .filter((name) => !noRow.has(name))
+      .sort(),
+    "every binding must replay",
+  );
   assert.equal(replayed, 3743, "bound f64 result line count");
 });
 
@@ -296,4 +310,16 @@ await test("matrix lists spill as columns with row-major range inputs", async ()
     modal.map((row) => row.length),
     [1, 1, 1, 1],
   );
+});
+
+await test("Given the SDOF functions, when they run, then they match the formulas and refuse bad input", async () => {
+  await engineLoaded();
+  assert.ok(Math.abs(x.sdofPeriod(2, 0.05) - Math.PI) < 1e-12);
+  assert.equal(x.sdofDampedOmega(2, 1), 0);
+  assert.ok(Math.abs((x.sdofFromPeriod(1, 0.05)[0]?.[0] ?? 0) - 2 * Math.PI) < 1e-12);
+  assert.ok(Math.abs((x.sdofFromMassStiffness(1.5, 6, 0.3)[0]?.[0] ?? 0) - 2) < 1e-12);
+  assert.throws(() => x.sdofPeriod(-1, 0.05));
+  assert.throws(() => x.sdofDampedOmega(2, -0.1));
+  assert.throws(() => x.sdofFromPeriod(0, 0.05));
+  assert.throws(() => x.sdofFromMassStiffness(1, 0, 0));
 });

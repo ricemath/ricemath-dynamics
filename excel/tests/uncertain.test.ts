@@ -46,6 +46,12 @@ await test("Given the reference table, when the _U functions run, then value and
     const grad = (f[4] ?? "").split(",").map(Number);
     const dev = x.map((v) => 1e-7 * (Math.abs(v) + 1));
     const args = exact.length === 0 ? [...x, ...dev] : [...x, ...exact, ...dev];
+    if (f[0] === "sdof_damped_omega" && x[1] === 1) {
+      // At critical damping the kink has no slope: a standard deviation gives an error.
+      assert.throws(() => fn(...args), /slope/u);
+      rows++;
+      continue;
+    }
     const cells = fn(...args)[Number(f[1])];
     assert.ok(cells !== undefined, line);
     const want = Math.sqrt(grad.reduce((s, g, i) => s + (g * (dev[i] ?? 0)) ** 2, 0));
