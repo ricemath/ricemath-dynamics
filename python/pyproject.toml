@@ -14,7 +14,7 @@ description = "Calculate how buildings, bridges and machines shake: vibration, e
 readme = "README.md"
 keywords = ["structural dynamics", "vibration", "earthquake", "response spectrum", "newmark", "modal analysis", "damping", "engineering"]
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+license-files = []
 requires-python = ">=3.11"
 dependencies = []
 classifiers = [
