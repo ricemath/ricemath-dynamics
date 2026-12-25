@@ -14,6 +14,9 @@ cobc -x -static -free -I cobol/copy -o "$OUT/uncertain" cobol/examples/uncertain
 export LD_LIBRARY_PATH="$LIB${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 "$OUT/replay_u" tests/data/uncertain_reference.tsv
 "$OUT/uncertain" >/dev/null
+cobc -x -static -free -I cobol/copy -o "$OUT/functions" cobol/examples/functions.cob \
+  -L "$LIB" -lricemath_dynamics_capi -lm
+"$OUT/functions" | cmp - cobol/examples/functions.out
 for t in replay smoke; do
   cobc -x -static -free -I cobol/copy -o "$OUT/$t" "cobol/tests/$t.cob" \
     -L "$LIB" -lricemath_dynamics_capi -lm

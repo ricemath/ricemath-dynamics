@@ -1,0 +1,3 @@
+free_response u = -1 status +0000000000
+harmonic_response rd = 1.333333333333333 status +0000000000
+srss = 13 status +0000000000
