@@ -73,8 +73,8 @@
        01 IA           PIC 9(5).
        01 IB           PIC 9(5).
        01 IC           PIC 9(5).
-       01 ID           PIC 9(5).
-       01 IE           PIC 9(5).
+       01 IDD           PIC 9(5).
+       01 IEE           PIC 9(5).
        01 IFF          PIC 9(5).
        01 LM           PIC 9(5).
        01 LC           PIC 9(5).
@@ -564,9 +564,9 @@
                COMPUTE IA = 3
                COMPUTE IB = 3 + 2 * N8 * N8
                COMPUTE IC = 3 + 3 * N8 * N8
-               COMPUTE ID = IC + N8
+               COMPUTE IDD = IC + N8
                CALL "rm_dynamics_modal_damping_matrix" USING BY REFERENCE
-                   ARG(IA) ARG(IB) ARG(IC) ARG(ID) BY VALUE N8
+                   ARG(IA) ARG(IB) ARG(IC) ARG(IDD) BY VALUE N8
                    BY REFERENCE WK-T OUT-T RM-DETAIL RETURNING ST
            WHEN "modal_damping_ratios"
                COMPUTE N8 = FUNCTION NUMVAL(G-CASE)
@@ -581,10 +581,10 @@
                COMPUTE IA = 4
                COMPUTE IB = 4 + N8
                COMPUTE IC = 4 + N8 + N8 * N8
-               COMPUTE ID = IC + N8
+               COMPUTE IDD = IC + N8
                CALL "rm_dynamics_modal_force_frf" USING BY REFERENCE
                    ARG(IA) ARG(IB) BY VALUE N8 ARG(2)
-                   BY REFERENCE ARG(ID) BY VALUE ARG(3)
+                   BY REFERENCE ARG(IDD) BY VALUE ARG(3)
                    BY REFERENCE OUT-T RM-DETAIL RETURNING ST
            WHEN "modal_ground_frf"
                MOVE ARG(1) TO N8
@@ -627,13 +627,13 @@
                    COMPUTE IA = 11
                    COMPUTE IB = IA + LM
                    COMPUTE IC = IB + LC
-                   COMPUTE ID = IC + LK
-                   COMPUTE IE = ID + LU
-                   COMPUTE IFF = IE + LV
+                   COMPUTE IDD = IC + LK
+                   COMPUTE IEE = IDD + LU
+                   COMPUTE IFF = IEE + LV
                    CALL "rm_dynamics_newmark_mdof" USING BY REFERENCE
                        ARG(IA) ARG(IB) ARG(IC) BY VALUE N8 ARG(2)
                        BY REFERENCE ARG(IFF) BY VALUE N9
-                       BY REFERENCE ARG(ID) ARG(IE) WK-T OUT-T
+                       BY REFERENCE ARG(IDD) ARG(IEE) WK-T OUT-T
                        RM-DETAIL RETURNING ST
                END-IF
            WHEN OTHER
