@@ -60,6 +60,7 @@
        01 F-K          PIC X(40).
        01 F-X          PIC X(40).
        01 NF           PIC 9(4).
+       01 NNAN         PIC 9(4).
        01 G-KEY        PIC X(5200) VALUE SPACES.
        01 G-KEY-NEW    PIC X(5200).
        01 G-FUNC       PIC X(40).
@@ -224,6 +225,14 @@
            END-IF
            PERFORM PARSE-ARGS
            PERFORM PICK-RECORD
+      *> The Rust test of the case nan_ag sets sample 2 of the record to NaN.
+           MOVE 0 TO NNAN
+           INSPECT G-KEY(1:80) TALLYING NNAN FOR ALL "|nan_ag|"
+           IF NNAN > 0
+               MOVE "nan" TO TOK
+               PERFORM PARSE-ONE
+               MOVE PV TO PT(2)
+           END-IF
            MOVE 0 TO WS-SKIPPED
            MOVE 0 TO ST
       *> The C functions have no length for out and work: the rows of
