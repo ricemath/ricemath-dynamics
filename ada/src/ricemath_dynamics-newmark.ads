@@ -23,4 +23,20 @@ is
       P               : Load_Array;
       Init            : Initial_State;
       Out_Rows        : in out History) return Status;
+
+   --  Average-acceleration Newmark from rest for a bilinear kinematic spring:
+   --  initial stiffness omega**2, yield force per unit mass Yield_Force,
+   --  post-yield stiffness Hardening*omega**2; elastic unloading. Row i of
+   --  Out_Rows is [u, v, a, fs]; row 1 is [0, 0, p(1), 0]. Units: Yield_Force
+   --  and p length/time**2, Hardening dimensionless in [0, 1], dt time, rows
+   --  length, length/time, length/time**2, length/time**2.
+   --  Invalid_Input in order: "yield_force" (finite, > 0), "hardening"
+   --  (finite, in [0, 1]), "dt" (finite, > 0), "p" (empty or not finite),
+   --  "out" (fewer rows than p). Errors precede writes. Extra rows stay.
+   --  Sys must be valid. No allocation.
+   function Newmark_Bilinear
+     (Sys                        : Sdof;
+      Yield_Force, Hardening, Dt : Real;
+      P                          : Load_Array;
+      Out_Rows                   : in out Row4_Array) return Status;
 end Ricemath_Dynamics.Newmark;
