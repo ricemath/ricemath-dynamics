@@ -12,7 +12,16 @@ The Java package is `com.ricemath.dynamics`. It calls the C library of this proj
 
 You need Java 22 or newer. Java 22 is the first Java with the final Foreign Function and Memory API.
 
-The jar holds the C library for each platform, so you install no C library. Add one dependency.
+The package is not on Maven Central yet. Until then, build it from the source. You need Rust and a copy of this repository.
+
+1. Build the C library: `cargo build --release -p ricemath-dynamics-capi`.
+2. Compile the classes: `javac --release 22 -d out $(find java/src/main/java -name '*.java')`.
+3. Make the jar: `jar --create --file ricemath-dynamics.jar -C out .`.
+4. Run your program with `-cp ricemath-dynamics.jar`, with `--enable-native-access=ALL-UNNAMED`, and with `-Dricemath.dynamics.lib=target/release/libricemath_dynamics_capi.so` (the system property that names the C library).
+
+The published jar will hold the C library for each platform, so you will install no C library.
+
+When the package is on Maven Central, this command installs it:
 
 Maven:
 
@@ -34,8 +43,6 @@ Run your program with `--enable-native-access=ALL-UNNAMED`.
 
 Platforms in the jar (`native/<os>-<arch>/<file>`): linux-x86_64, linux-aarch64, macos-x86_64, macos-aarch64, windows-x86_64.
 The loader copies the file of your platform to a private temporary folder, loads it and removes it when the process ends. On another platform the error names the platform and the property `ricemath.dynamics.lib`.
-
-To build from source: build the C library with `cargo build --release -p ricemath-dynamics-capi`, build the package with `javac --release 22 -d out $(find java/src/main/java -name '*.java')`, and run with `-Dricemath.dynamics.lib=target/release/libricemath_dynamics_capi.so -cp out`.
 
 The package finds the library in this order:
 1. The file named by the system property `ricemath.dynamics.lib`.
