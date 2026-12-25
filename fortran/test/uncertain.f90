@@ -181,7 +181,7 @@ contains
     st = rm_dynamics_rayleigh_ratio(measured(0.5_c_double, -1.0_c_double), measured(0.002_c_double, 0.0_c_double), &
       measured(10.0_c_double, 0.0_c_double), o, detail=d)
     call check(rm_dynamics_error_kind(st) == RM_DYNAMICS_BAD_STD_DEV, "bad std_dev status")
-    call check(d%field(1) == "s", "bad std_dev field")
+    call check(d%field(1) == "a" .and. d%field(2) == "0" .and. d%field(3) == c_null_char, "bad std_dev field")
     ! nominal outside range is an error as in the plain call
     st = rm_dynamics_rayleigh_ratio(measured(0.5_c_double, 0.0_c_double), measured(0.002_c_double, 0.0_c_double), &
       measured(-1.0_c_double, 0.0_c_double), o)
