@@ -1180,11 +1180,11 @@ reason: must be finite
 - The `_f32` functions round the inputs to f32 and calculate in f32. They return Python floats that hold the f32 values exactly.
 ## Accuracy
 
-The Rust crate is checked against 3,870 reference rows in f32 and f64.
-These rows include 120 error rows and 3,321 comparisons with scipy and numpy.
+The Rust crate is checked against reference rows in f32 and f64.
+These rows include error rows and comparisons with scipy and numpy.
 Reference values come from mpmath at 60 digits.
 The Python tests compare the results of the package with the Rust results, bit for bit.
-The [validation report](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/validation-report.json) lists the largest measured error of each function.
+The [validation report](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/validation-report.json) lists the largest measured error of each function that has reference values.
 These measurements do not guarantee the accuracy for every input.
 ## Release notes
 

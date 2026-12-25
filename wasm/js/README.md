@@ -718,9 +718,9 @@ Use one instance for each thread. Do not share an instance between calls in prog
 The library is checked with reference values that were computed in high precision with mpmath, and with scipy and numpy.
 The check covers 1935 rows in f64 and 1935 rows in f32.
 Each result must stay inside a bound. The bound is a small multiple of the machine epsilon of the number type, times a scale of the result.
-The largest error that was measured is 789 of that unit in f64 and 992 in f32. The bound itself is larger.
+The report gives the largest error that was measured for each function. The bound itself is larger.
 These measurements do not guarantee the accuracy for every input.
-The [validation report](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/validation-report.json) lists the largest error of each function.
+The [validation report](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/validation-report.json) lists the largest error of each function that has reference values.
 The results are the same bits as the native Rust build.
 
 ## Release notes

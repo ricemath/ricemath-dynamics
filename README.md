@@ -1201,12 +1201,13 @@ Matrices use row-major storage. Modes satisfy `phiᵀ M phi = 1`, and `participa
 ## Accuracy
 
 The [validation report](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/validation-report.json) lists what was compared.
-It has 3,870 test cases for `f32` and `f64`. 120 of them check that the right error is reported.
+It has test cases for `f32` and `f64`. Some of them check that the right error is reported.
+The report has each function that has reference values. A function with no reference values is not in it: it is checked by other tests.
 
 - Each result was compared with a reference value that mpmath computed at 60 digits. The input was first rounded to the tested type.
-- For 3,321 cases, the result was also compared with scipy and numpy in `f64`. This is a coarse check.
+- For many cases, the result was also compared with scipy and numpy in `f64`. This is a coarse check.
 - The report gives `worst` for each function: the error divided by (machine epsilon times the scale of the result). It is not a relative error.
-- The largest `worst` is 992.1. It is for `newmark` with linear acceleration in `f32`. The largest in `f64` is 789.3.
+- The largest `worst` for each function is in the report. It is the number to compare with the bound of the test case.
 - Each test case has its own bound, `|y - o| <= k * eps * scale`, and the tests require every result to stay within it.
 
 These are measurements of the tested cases. They are not accuracy guarantees for every input.

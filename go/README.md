@@ -593,7 +593,7 @@ Declare a pointer variable and pass its address to `errors.As`. For a stability 
 - Matrices are stored row by row. Entry `phi[j*n+i]` is part `i` of mode `j`.
 ## Accuracy
 The Rust code was compared with reference values. The Go code follows its steps.
-The validation report holds 3,870 rows, in f64 and f32. 120 rows test error cases.
+The validation report holds the rows of each function that has reference values, in f64 and f32. Some rows test error cases.
 The reference values come from mpmath at 60 digits. Some rows also compare with scipy and numpy.
 The largest error is in units of `eps * scale`. `eps` is the smallest step of the number type. `scale` is the size of the values in the row.
 Each number in the table is the largest over all rows of that function.
