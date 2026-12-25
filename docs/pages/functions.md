@@ -855,6 +855,8 @@ Output:
 
 **It fails when:** a value is not finite, `yield_force` is 0 or less, `hardening` is outside [0, 1], or `dt` is 0 or less.
 
+**In Ada:** `Newmark.Newmark_Bilinear` (rows `[u, v, a, fs]`); see [the Ada page](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/ada.md).
+
 **Example:**
 ```r
 newmark_bilinear(sys, 0.5, 0.1, 0.01, rep(1, 4))
@@ -878,6 +880,8 @@ Output:
 
 **It fails when:** `dt` is 0 or less, `ag` is empty or a value is not finite.
 
+**In Ada:** `Piecewise.Energy_History`; see [the Ada page](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/ada.md).
+
 **Example:**
 ```r
 energy_history(sys, 0.01, ag[1:3])
@@ -899,6 +903,8 @@ Output:
 **Result:** matrix with one row for each period and the columns `max_input`, `equivalent_velocity`.
 
 **It fails when:** `ag` is empty, a value is not finite, `dt` is 0 or less, `zeta` is negative, or a period is 0 or less.
+
+**In Ada:** `Piecewise.Input_Energy_Spectrum`; see [the Ada page](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/ada.md).
 
 **Example:**
 ```r
@@ -942,6 +948,8 @@ Output:
 
 **It fails when:** a value is not finite, `yield_force` is 0 or less, `hardening` is outside [0, 1], `dt` is 0 or less, or `ag` is empty.
 
+**In Ada:** `Spectrum.Ductility_Demand`; see [the Ada page](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/ada.md).
+
 **Example:**
 ```r
 ductility_demand(sys, 0.5, 0.1, 0.01, ag)
@@ -961,6 +969,8 @@ Output:
 
 **It fails when:** a value is not finite, `mu` is less than 1, `hardening` is outside [0, 1], or the search does not converge (`not_converged`).
 
+**In Ada:** `Spectrum.Yield_Strength_For_Ductility`; see [the Ada page](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/ada.md).
+
 **Example:**
 ```r
 yield_strength_for_ductility(sys, 2, 0.1, 0.01, ag)
@@ -979,6 +989,8 @@ Output:
 **Result:** matrix with one row for each period and the columns `yield_force`, `sd`, `ductility`.
 
 **It fails when:** the cases of `yield_strength_for_ductility`, or a period that is 0 or less.
+
+**In Ada:** `Spectrum.Constant_Ductility_Spectrum`; see [the Ada page](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/ada.md).
 
 **Example:**
 ```r

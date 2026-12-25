@@ -209,6 +209,78 @@ Ada call: `Spectrum.Response_Spectrum_Total (Ag, Dt, Zeta, Periods, Work, Out_Ro
 S := Spectrum.Response_Spectrum_Total (Ag, 0.01, 0.05, Periods, Work, Rows);
 ```
 
+### `Energy_History`
+
+**In plain words:** Tells you how the energy of a system changes during a ground record: moving, spent in damping, stored in the spring, and put in by the ground. Use it to see where the energy of a quake goes.
+
+Ada call: `Piecewise.Energy_History (Sys, Dt, Ag, Out_Rows)` returns `Status`. `Out_Rows` is a `Row4_Array` with one row per sample. Units: `Dt` time, `Ag` ground acceleration (not its negative), energies per unit mass (length²/time²). Limits: `Dt` finite and positive; `Ag` not empty and finite. Result: row `I` is `[E_K, E_D, E_S, E_I]` (kinetic, damping, strain, input); row 1 is all zero. The balance `E_I - (E_K + E_D + E_S)` closes to the trapezoid error only. Errors: `Invalid_Input` with name `dt`, `ag` or `out`; `Out_Rows` does not change on an error.
+
+```ada
+S := Piecewise.Energy_History ((Omega => 2.0, Zeta => 0.0), 0.1, [1.0, 1.0, 1.0], Rows);
+```
+
+Output (`Rows (3)`): `[1.89558306658022E-02, 0.0, 7.78920833476568E-04, 1.96689250974693E-02]`.
+
+### `Input_Energy_Spectrum`
+
+**In plain words:** Tells you the largest input energy, and the speed that has the same energy, for systems of many periods under a ground record. Use it to compare how much energy a record puts into structures.
+
+Ada call: `Piecewise.Input_Energy_Spectrum (Ag, Dt, Zeta, Periods, Out_Rows)` returns `Status`. `Out_Rows` is a `Row2_Array` with one row per period. Units: `Ag` acceleration, `Dt` and `Periods` time, result per unit mass: energy length²/time², equivalent velocity length/time. Limits: `Ag` not empty and finite; `Dt` finite and positive; `Zeta` finite and not negative; every period finite and positive. Result: row `J` is `[max E_I, sqrt (2 max E_I)]`. Errors: `Invalid_Input` with name `ag`, `dt`, `zeta`, `periods`, `out` or `omega`; earlier rows can change on a later error.
+
+```ada
+S := Piecewise.Input_Energy_Spectrum ([0.0, 1.0, 0.0, -1.0, 0.0], 0.1, 0.05, [0.5], Rows);
+```
+
+Output: `Rows (1) = [1.48102850392064E-02, 1.72106275534661E-01]`.
+
+### `Newmark_Bilinear`
+
+**In plain words:** Tells you how a system moves when its spring is elastic up to a yield force and softer after that. Use it for a structure that yields in a strong shake.
+
+Ada call: `Newmark.Newmark_Bilinear (Sys, Yield_Force, Hardening, Dt, P, Out_Rows)` returns `Status`. `Out_Rows` is a `Row4_Array` with one row per sample; the system starts at rest. Units: `Yield_Force` and `P` force per unit mass (length/time²), `Hardening` the share of the elastic stiffness after yield (no unit), `Dt` time. Limits: `Yield_Force` finite and positive; `Hardening` finite and in [0, 1]; `Dt` finite and positive; `P` not empty and finite. Result: row `I` is `[u, v, a, fs]`; row 1 is `[0, 0, P(1), 0]`. Errors: `Invalid_Input` with name `yield_force`, `hardening`, `dt`, `p` or `out`, before any write.
+
+```ada
+S := Newmark.Newmark_Bilinear ((Omega => 2.0, Zeta => 0.05), 0.1, 0.05, 0.01, [0.0, 1.0, 0.0], Rows);
+```
+
+Output (`Rows (2)`): `[2.49725302167616E-05, 4.99450604335231E-03, 9.98901208670463E-01, 9.98901208670463E-05]`.
+
+### `Ductility_Demand`
+
+**In plain words:** Tells you how far a yielding system moves compared with the move at which it starts to yield. Use it to see how much a system uses its ability to bend without breaking.
+
+Ada call: `Spectrum.Ductility_Demand (Sys, Yield_Force, Hardening, Dt, Ag, Work)` returns `Spectrum.Real_Result`. `Work` is a `Row4_Array` with one row per sample. Units: `Yield_Force` and `Ag` acceleration, `Dt` time, result no unit (peak `|u|` over `Yield_Force / omega²`). Limits: as `Newmark_Bilinear`. Errors: `Invalid_Input` with name `yield_force`, `hardening`, `dt`, `ag` or `work`.
+
+```ada
+V := Spectrum.Ductility_Demand ((Omega => 2.0, Zeta => 0.05), 1.0, 0.0, 0.01, [0.0, 0.0], Work);
+```
+
+Output: `V.Value = 0.0`.
+
+### `Yield_Strength_For_Ductility`
+
+**In plain words:** Tells you the yield force that a system needs to keep its ductility at a chosen value. Use it to size the strength for a given allowed damage.
+
+Ada call: `Spectrum.Yield_Strength_For_Ductility (Sys, Mu, Hardening, Dt, Ag, Work)` returns `Spectrum.Real_Result`. Units: result force per unit mass (acceleration), `Mu` and `Hardening` no unit. Limits: `Mu` finite and at least 1; others as `Ductility_Demand`. `Mu = 1` gives the elastic strength. Errors: `Invalid_Input` with name `mu`, `hardening`, `dt`, `ag` or `work`; `Not_Converged` when the record gives no response or no strength reaches `Mu`.
+
+```ada
+V := Spectrum.Yield_Strength_For_Ductility ((Omega => 2.0, Zeta => 0.05), 1.0, 0.0, 0.01, [1.0, 1.0, 1.0], Work);
+```
+
+Output: `V.Value = 7.98642021196522E-04`.
+
+### `Constant_Ductility_Spectrum`
+
+**In plain words:** Tells you, for systems of many periods, the yield force that keeps the ductility at one chosen value. Use it to draw a strength spectrum for a given allowed damage.
+
+Ada call: `Spectrum.Constant_Ductility_Spectrum (Ag, Dt, Zeta, Mu, Hardening, Periods, Work, Out_Rows)` returns `Status`. `Work` has one row per sample and `Out_Rows` (a `Row3_Array`) one row per period. Units: `Ag` acceleration, `Dt` and `Periods` time. Result: row `J` is `[fy, fy/omega², f0/fy]`: yield force per unit mass, yield displacement and the ratio of the elastic strength to `fy` (1 for `Mu = 1`). Errors: `Invalid_Input` with name `ag`, `dt`, `zeta`, `mu`, `hardening`, `periods`, `work` or `out`; `Not_Converged` as `Yield_Strength_For_Ductility`; finished rows stay when a later period fails.
+
+```ada
+S := Spectrum.Constant_Ductility_Spectrum ([1.0, 1.0, 1.0], 0.01, 0.05, 1.0, 0.0, [1.0], Work, Rows);
+```
+
+Output: `Rows (1) = [7.84319028968233E-03, 1.98670330920676E-04, 1.0]`.
+
 ### `Rayleigh_Coefficients`
 
 **In plain words:** Tells you the two numbers that make damping from the mass and the stiffness, so that two chosen frequencies get the damping that you want. Use it to set up a damping model for a many-mass system.
