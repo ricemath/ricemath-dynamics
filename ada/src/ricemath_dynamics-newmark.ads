@@ -6,8 +6,6 @@ is
    type Initial_State is array (Positive range 1 .. 2) of Real;
    type State is array (Positive range 1 .. 3) of Real;
    type History is array (Integer range <>) of State;
-   type Row4 is array (Positive range 1 .. 4) of Real;
-   type Row4_Array is array (Integer range <>) of Row4;
    --  2*n*(n+1) scalar slots for MDOF Newmark; units are element counts.
    --  Saturates at Natural'Last on overflow. No error result.
    function Newmark_Mdof_Work_Len (N : Natural) return Natural;

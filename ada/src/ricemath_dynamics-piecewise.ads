@@ -6,8 +6,6 @@ is
    type Initial_State is array (Positive range 1 .. 2) of Real;
    type State is array (Positive range 1 .. 3) of Real;
    type History is array (Integer range <>) of State;
-   type Row4 is array (Positive range 1 .. 4) of Real;
-   type Row4_Array is array (Integer range <>) of Row4;
    type Row2 is array (Positive range 1 .. 2) of Real;
    type Row2_Array is array (Integer range <>) of Row2;
    type Peak_Result (Ok : Boolean := False) is record
