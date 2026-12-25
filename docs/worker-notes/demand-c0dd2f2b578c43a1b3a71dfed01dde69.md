@@ -9,3 +9,5 @@
 - 2026-12-25T16:28:00Z launcher: no commit for 61 s; 347 s elapsed. Files changed so far: capi/tests/tool_present/mod.rs, capi/tests/uncertain_c.rs, capi/tests/user_page.rs, docs/worker-notes/demand-c0dd2f2b578c43a1b3a71dfed01dde69.md, tests/fn_docs.rs, tests/lint_standard.rs, tests/tool_present/mod.rs, tools/gate.sh.
 - 2026-12-25T16:29:01Z launcher: no commit for 60 s; 408 s elapsed. Files changed so far: capi/tests/tool_present/mod.rs, capi/tests/uncertain_c.rs, capi/tests/user_page.rs, docs/worker-notes/demand-c0dd2f2b578c43a1b3a71dfed01dde69.md, tests/fn_docs.rs, tests/lint_standard.rs, tests/tool_present/mod.rs, tools/gate.sh.
 - 2026-12-25T16:30:01Z launcher: no commit for 60 s; 468 s elapsed. Files changed so far: capi/tests/tool_present/mod.rs, capi/tests/uncertain_c.rs, capi/tests/user_page.rs, docs/worker-notes/demand-c0dd2f2b578c43a1b3a71dfed01dde69.md, tests/fn_docs.rs, tests/lint_standard.rs, tests/tool_present/mod.rs, tools/gate.sh.
+- proof: restricted PATH workspace EXIT=0, 427 passed, 0 failed, 7 SKIP lines. Next: normal-PATH check of changed files, amend commit, finish.
+- final: committing with counts. Done after this.
