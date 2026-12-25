@@ -6,7 +6,7 @@ cd "${BASH_SOURCE[0]%/*}/../.."
 export DEBIAN_FRONTEND=noninteractive
 
 sudo apt-get update
-sudo apt-get install -y binutils build-essential clang-tidy cppcheck dotnet-sdk-10.0 openjdk-22-jdk-headless libffi-platypus-perl libperl-critic-perl libtest2-suite-perl perltidy python3-venv python3-pip r-base r-cran-testthat
+sudo apt-get install -y binutils build-essential clang-tidy gnucobol gfortran cppcheck dotnet-sdk-10.0 openjdk-22-jdk-headless libffi-platypus-perl libperl-critic-perl libtest2-suite-perl perltidy python3-venv python3-pip r-base r-cran-testthat
 
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown
 
