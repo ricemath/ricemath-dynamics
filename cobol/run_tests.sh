@@ -8,6 +8,14 @@ ma="$(gcc -print-multiarch 2>/dev/null || true)"
 if [ -n "$ma" ] && [ -f "/usr/include/$ma/gmp.h" ]; then
   export C_INCLUDE_PATH="/usr/include/$ma${C_INCLUDE_PATH:+:$C_INCLUDE_PATH}"
 fi
+# libcob.h sits next to the cobc install (<prefix>/include); a bare C compiler does not search there.
+cobc_bin="$(command -v cobc)"
+cobc_inc="$(cd "$(dirname "$(readlink -f "$cobc_bin")")/.." && pwd)/include"
+if [ -f "$cobc_inc/libcob.h" ]; then
+  export C_INCLUDE_PATH="$cobc_inc${C_INCLUDE_PATH:+:$C_INCLUDE_PATH}"
+  export LIBRARY_PATH="$(dirname "$cobc_inc")/lib${LIBRARY_PATH:+:$LIBRARY_PATH}"
+  export LD_LIBRARY_PATH="$(dirname "$cobc_inc")/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+fi
 cobc --version | head -1
 mkdir -p "$OUT"
 for t in replay_u; do
