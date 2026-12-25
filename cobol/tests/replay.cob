@@ -138,6 +138,8 @@
            DISPLAY "replay f" WS-MODE ": " N-GROUPS " cases, " N-ROWS
                " rows checked, " N-ERR-ROWS " error rows, " N-SKIP
                " rows of other functions skipped, " N-FAIL " failed"
+      *> A CALL sets RETURN-CODE to the value of the C function.
+           MOVE 0 TO RETURN-CODE
            IF N-FAIL > 0
                MOVE 1 TO RETURN-CODE
            END-IF
