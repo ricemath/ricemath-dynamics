@@ -244,7 +244,11 @@ struct Layout {
     o: usize,
 }
 
-const WIDE: Layout = Layout { idx: 5, err: 6, o: 7 };
+const WIDE: Layout = Layout {
+    idx: 5,
+    err: 6,
+    o: 7,
+};
 
 /// True when the error is the one that the column `error` names.
 fn error_is<T>(want: &str, got: &Error<T>) -> bool {
@@ -335,7 +339,12 @@ fn frf_row<T: Float>(f: &[&str]) -> Values<T> {
     if f[0] == "modal_force_frf" {
         modal_force_frf(e, phi, n, a[1], force, a[2], &mut out)?;
     } else {
-        let basis = ModalBasis { omega2: e, phi, n, gamma };
+        let basis = ModalBasis {
+            omega2: e,
+            phi,
+            n,
+            gamma,
+        };
         modal_ground_frf(basis, a[1], a[2], &mut out)?;
     }
     Ok(out.into_iter().flatten().collect())
@@ -370,7 +379,11 @@ fn bilinear_row<T: Float>(f: &[&str]) -> Values<T> {
     let a: Vec<T> = list(f[3]);
     let s = Sdof::new(a[0], a[1])?;
     let p = &a[5..];
-    let len = if f[2] == "short_out" { p.len() - 1 } else { p.len() + 1 };
+    let len = if f[2] == "short_out" {
+        p.len() - 1
+    } else {
+        p.len() + 1
+    };
     let mut out = vec![[T::from_f64(123.0); 4]; len];
     newmark_bilinear(&s, a[2], a[3], a[4], p, &mut out)?;
     Ok(out.into_iter().flatten().collect())
@@ -385,7 +398,15 @@ fn mdof_row<T: Float>(f: &[&str]) -> Values<T> {
         head
     });
     let (mut work, mut out) = (vec![T::ONE; count(a[2])], vec![T::ONE; count(a[3])]);
-    newmark_mdof(MdofMatrices { m, c, k }, count(a[0]), a[1], p, [u, v], &mut work, &mut out)?;
+    newmark_mdof(
+        MdofMatrices { m, c, k },
+        count(a[0]),
+        a[1],
+        p,
+        [u, v],
+        &mut work,
+        &mut out,
+    )?;
     Ok(out)
 }
 
@@ -474,7 +495,10 @@ fn run_extra<T: Float>(function: &str) -> Report {
         include_str!("data/damping_matrix.tsv"),
         include_str!("data/damping_matrix_f32.tsv"),
     );
-    let frf = tsv(include_str!("data/modal_frf.tsv"), include_str!("data/modal_frf_f32.tsv"));
+    let frf = tsv(
+        include_str!("data/modal_frf.tsv"),
+        include_str!("data/modal_frf_f32.tsv"),
+    );
     let hist = tsv(
         include_str!("data/modal_history.tsv"),
         include_str!("data/modal_history_f32.tsv"),
@@ -487,13 +511,23 @@ fn run_extra<T: Float>(function: &str) -> Report {
         include_str!("data/newmark_mdof.tsv"),
         include_str!("data/newmark_mdof_f32.tsv"),
     );
-    let energy = tsv(include_str!("data/energy.tsv"), include_str!("data/energy_f32.tsv"));
+    let energy = tsv(
+        include_str!("data/energy.tsv"),
+        include_str!("data/energy_f32.tsv"),
+    );
     let shapes = tsv(
         include_str!("data/pulse_shapes.tsv"),
         include_str!("data/pulse_shapes_f32.tsv"),
     );
-    let duct = tsv(include_str!("data/ductility.tsv"), include_str!("data/ductility_f32.tsv"));
-    let narrow = Layout { idx: 4, err: 5, o: 6 };
+    let duct = tsv(
+        include_str!("data/ductility.tsv"),
+        include_str!("data/ductility_f32.tsv"),
+    );
+    let narrow = Layout {
+        idx: 4,
+        err: 5,
+        o: 6,
+    };
     match function {
         "modal_damping_matrix" | "modal_damping_ratios" | "rayleigh_damping_matrix" => {
             scan::<T>(damping, function, WIDE, None, damping_row)

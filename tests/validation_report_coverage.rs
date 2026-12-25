@@ -55,7 +55,9 @@ fn check(documented: &[String], reported: &[String], skipped: &[(&str, &str)]) -
     for name in documented {
         let listed = skipped.iter().find(|(n, _)| n == name);
         match (reported.contains(name), listed) {
-            (false, None) => problems.push(format!("{name}: not in the report, not in NOT_IN_REPORT")),
+            (false, None) => {
+                problems.push(format!("{name}: not in the report, not in NOT_IN_REPORT"))
+            }
             (true, Some(_)) => problems.push(format!("{name}: in the report and in NOT_IN_REPORT")),
             (false, Some((_, reason))) if reason.trim().is_empty() => {
                 problems.push(format!("{name}: NOT_IN_REPORT with no reason"));
@@ -83,6 +85,9 @@ fn the_check_finds_a_missing_function_and_a_double_entry() {
     let report = vec!["a".to_string()];
     assert_eq!(check(&docs, &report, &[("b", "why")]).len(), 0);
     assert_eq!(check(&docs, &report, &[]).len(), 1);
-    assert_eq!(check(&docs, &report, &[("a", "why"), ("b", "why")]).len(), 1);
+    assert_eq!(
+        check(&docs, &report, &[("a", "why"), ("b", "why")]).len(),
+        1
+    );
     assert_eq!(check(&docs, &report, &[("b", " ")]).len(), 1);
 }
