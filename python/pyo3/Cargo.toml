@@ -14,7 +14,7 @@ crate-type = ["cdylib"]
 [dependencies]
 ricemath-dynamics = { path = "../.." }
 pyo3 = { version = "=0.30.1", features = ["extension-module"] }
-ricemath-dynamics-capi = { path = "../../capi", default-features = false }
+ricemath-dynamics-capi = { path = "../../capi" }
 
 [features]
 default = ["abi3"]

@@ -7,6 +7,7 @@
 //! raises for the same C status.
 
 mod functions;
+mod keep;
 
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyNone};
