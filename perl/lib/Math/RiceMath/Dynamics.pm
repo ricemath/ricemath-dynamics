@@ -56,7 +56,8 @@ for my $row (@functions) {
     for my $single ( 0, 1 ) {
         my $public = $name . ( $single                              ? '_f32' : q{} );
         my $cname  = $name . ( $single && $name !~ /_work_len\z/xms ? '_f32' : q{} );
-        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the public function table.
+        no strict 'refs'
+            ; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the public function table.
         *{$public}
             = Math::RiceMath::Dynamics::FFI::binding( $cname, $args, $wire, $fields, $single );
         push @EXPORT_OK, $public;

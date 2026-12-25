@@ -12,10 +12,10 @@ use Math::RiceMath::Dynamics
     sdof_from_period sdof_from_mass_stiffness sdof_period sdof_damped_omega);
 
 my %keys = (
-    rayleigh_coefficients => [qw(a0 a1)],
-    harmonic_response     => [qw(rd phase rv ra tr)],
-    resonance_peak        => [qw(r_peak rd_peak)],
-    free_response         => [qw(u v a)],
+    rayleigh_coefficients    => [qw(a0 a1)],
+    harmonic_response        => [qw(rd phase rv ra tr)],
+    resonance_peak           => [qw(r_peak rd_peak)],
+    free_response            => [qw(u v a)],
     sdof_from_period         => [qw(omega zeta)],
     sdof_from_mass_stiffness => [qw(omega zeta)],
 );
@@ -43,7 +43,8 @@ for my $line (@lines) {
         if $name =~ /^zeta_from_decay_/xms;
     next if !Math::RiceMath::Dynamics->can($name);
     my $sys   = $name =~ /^sdof_(?:period|damped_omega)\z/xms;    # these take the system as a hash
-    my $plain = Math::RiceMath::Dynamics->can($name)->( $sys ? { omega => $x[0], zeta => $x[1] } : @x, @extra );
+    my $plain = Math::RiceMath::Dynamics->can($name)
+        ->( $sys ? { omega => $x[0], zeta => $x[1] } : @x, @extra );
     my $exact = Math::RiceMath::Dynamics->can($name)->(
         $sys
         ? { omega => { value => $x[0], std_dev => 0 }, zeta => { value => $x[1], std_dev => 0 } }
@@ -70,9 +71,10 @@ is( ref \rayleigh_ratio( 0.1, 0.01, 4 ), 'SCALAR', 'plain result' );
 ok( abs( sdof_period( { omega => 2, zeta => 0.05 } ) - 3.14159265358979 ) < 1e-12, 'sdof_period' );
 is( sdof_damped_omega( { omega => 2, zeta => 1 } ), 0, 'sdof_damped_omega at critical damping' );
 ok( abs( sdof_from_period( 1, 0.05 )->{omega} - 6.28318530717959 ) < 1e-12, 'sdof_from_period' );
-ok( abs( sdof_from_mass_stiffness( 1.5, 6, 0.3 )->{omega} - 2 ) < 1e-12, 'sdof_from_mass_stiffness' );
-like( dies { sdof_from_period( 0, 0.05 ) },                 qr/period/xms, 'bad period named' );
-like( dies { sdof_from_mass_stiffness( 1, 0, 0 ) },         qr/k/xms,      'bad stiffness named' );
+ok( abs( sdof_from_mass_stiffness( 1.5, 6, 0.3 )->{omega} - 2 ) < 1e-12,
+    'sdof_from_mass_stiffness' );
+like( dies { sdof_from_period( 0, 0.05 ) },                  qr/period/xms, 'bad period named' );
+like( dies { sdof_from_mass_stiffness( 1, 0, 0 ) },          qr/k/xms,      'bad stiffness named' );
 like( dies { sdof_period( { omega => -1, zeta => 0.05 } ) }, qr/omega/xms,  'bad omega named' );
 like( dies { sdof_damped_omega( { omega => 2, zeta => -1 } ) }, qr/zeta/xms, 'bad zeta named' );
 

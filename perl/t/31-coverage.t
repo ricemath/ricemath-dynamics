@@ -23,7 +23,7 @@ my $text = do { local $/ = undef; <$fh> };
 close $fh or croak "header: $!";
 my @wanted = grep { !/_f32\z/xms } $text =~ /^(?:int32_t|size_t)\s+rm_dynamics_(\w+)\(/gxms;
 ok( @wanted > 40, 'the header lists the functions' );
-my %have = map { $_ => 1 } @Math::RiceMath::Dynamics::EXPORT_OK;
+my %have    = map  { $_ => 1 } @Math::RiceMath::Dynamics::EXPORT_OK;
 my @missing = grep { !$have{$_} && !$exception{$_} } @wanted;
 is( \@missing, [], 'every function of the C header is in the module or has a reason' );
 
