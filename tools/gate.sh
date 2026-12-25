@@ -719,7 +719,7 @@ step "Python source package: contents, install without a built C library, replay
 python3 tools/gen_keep.py --check || fail "python/pyo3/src/keep.rs is out of date (run tools/gen_keep.py)"
 rm -rf target/sdist-out
 mkdir -p target/sdist-out
-(cd python && maturin sdist --quiet --out ../target/sdist-out)
+(cd python && maturin sdist --out ../target/sdist-out)
 python3 -I - target/sdist-out <<'PY' || fail "source package contents"
 import sys
 import tarfile
