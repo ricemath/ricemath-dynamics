@@ -86,7 +86,7 @@ def only_extra(body):
     for i, ln in enumerate(body):
         if "actions/upload-artifact@" in ln:
             for nxt in body[i + 1:i + 6]:
-                m = re.match(r'^\s+name:\s*(\S+)\s*$', nxt)
+                m = re.match(r'^\s+name:\s*(.+?)\s*$', nxt)
                 if m:
                     uploads.append(m.group(1))
                     break
