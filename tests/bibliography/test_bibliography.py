@@ -55,7 +55,9 @@ METHODS = "# m\n\n## alpha\n\nWhat alpha does.\n\n## beta\n\nWhat beta does.\n"
 def run(root, flag):
     return subprocess.run(
         [sys.executable, "-I", str(TOOL), "--root", str(root), flag],
-        capture_output=True, text=True, check=False,
+        capture_output=True,
+        text=True,
+        check=False,
     )
 
 
@@ -120,7 +122,11 @@ class Sample(unittest.TestCase):
         self.fails("epsilon")
 
     def test_ref_names_unknown_work_fails(self):
-        self.edit("docs/bibliography/functions.toml", 'work = "book1", locator = "chapter 2"', 'work = "nobody", locator = "chapter 2"')
+        self.edit(
+            "docs/bibliography/functions.toml",
+            'work = "book1", locator = "chapter 2"',
+            'work = "nobody", locator = "chapter 2"',
+        )
         self.fails("nobody")
 
     def test_via_without_work_fails(self):
@@ -132,7 +138,9 @@ class Sample(unittest.TestCase):
         self.fails("beta", "method heading missing")
 
     def test_direct_ref_without_locator_fails(self):
-        self.edit("docs/bibliography/functions.toml", 'locator = "chapter 2"', 'locator = "missing"')
+        self.edit(
+            "docs/bibliography/functions.toml", 'locator = "chapter 2"', 'locator = "missing"'
+        )
         self.fails("alpha", "locator")
 
     def test_generated_file_differs_fails(self):
@@ -140,7 +148,9 @@ class Sample(unittest.TestCase):
         self.fails("src/a.rs", "--write")
 
     def test_spec_read_stronger_than_register_fails(self):
-        self.put("spec/a.yaml", 'citations:\n  - source: "Jones"\n    work: paper2\n    read: direct\n')
+        self.put(
+            "spec/a.yaml", 'citations:\n  - source: "Jones"\n    work: paper2\n    read: direct\n'
+        )
         self.fails("paper2")
 
 
