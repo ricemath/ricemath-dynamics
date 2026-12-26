@@ -22,7 +22,8 @@ is
    --  dt time; p length/time**2; init [length,length/time].
    --  Out_Rows [u,v,a] in length, length/time, length/time**2.
    --  Invalid_Input in order: positive finite dt, nonempty finite p,
-   --  finite u0, finite v0, then out with one row per sample.
+   --  finite u0, finite v0, out with one row per sample, then "omega" when
+   --  omega**2 overflows.
    --  Sys must be valid. Checks preserve output; extra rows stay. No allocation.
    function Piecewise_Exact
      (Sys      : Sdof;
@@ -32,7 +33,8 @@ is
       Out_Rows : in out History) return Status;
    --  max abs(u_i) of Piecewise_Exact from rest, including only supplied samples.
    --  Units: dt time, p length/time**2, result length. Sys must be valid.
-   --  Invalid_Input: positive finite dt, then nonempty finite p, in order.
+   --  Invalid_Input: positive finite dt, nonempty finite p, then "omega" when
+   --  omega**2 overflows, in order.
    function Piecewise_Peak
      (Sys : Sdof; Dt : Real; P : Load_Array) return Peak_Result;
 

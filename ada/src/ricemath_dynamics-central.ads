@@ -14,7 +14,8 @@ is
    --  Units: dt time, p length/time**2, init [length,length/time].
    --  Out_Rows holds [u,v,a] in length, length/time and length/time**2.
    --  Errors in order: positive finite dt, nonempty finite p, finite u0,
-   --  finite v0, sufficient output length, then Unstable (limit = 2/omega).
+   --  finite v0, sufficient output length, Unstable (limit = 2/omega),
+   --  then Invalid_Input "omega" when omega**2 overflows.
    --  Sys must be valid. Extra output rows stay unchanged. No allocation.
    function Central_Difference
      (Sys      : Sdof;

@@ -62,6 +62,10 @@ is
            (Ok      => False,
             Failure =>
               Invalid ("out", "must have at least one row per sample"));
+      elsif not Is_Finite (Sys.Omega * Sys.Omega) then
+         return
+           (Ok      => False,
+            Failure => Invalid ("omega", "omega squared must be finite"));
       end if;
       declare
          C    : constant Step := Make_Step (Sys, Dt);
@@ -88,6 +92,10 @@ is
    begin
       if not Checked.Ok then
          return (Ok => False, Failure => Checked.Failure);
+      elsif not Is_Finite (Sys.Omega * Sys.Omega) then
+         return
+           (Ok      => False,
+            Failure => Invalid ("omega", "omega squared must be finite"));
       end if;
       declare
          C          : constant Step := Make_Step (Sys, Dt);
