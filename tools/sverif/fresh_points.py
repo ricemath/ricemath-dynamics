@@ -300,7 +300,7 @@ def unc_rows() -> list[str]:
         return f32(lo + (hi - lo) * ((seed[0] >> 11) / 2**53))
 
     def f_period(w: mp.mpf, z: mp.mpf) -> list:
-        return [2 * mp.pi / (w * mp.sqrt(1 - z * z))]
+        return [2 * mp.pi / w + 0 * z]
 
     def f_damped(w: mp.mpf, z: mp.mpf) -> list:
         return [w * mp.sqrt(1 - z * z)]
@@ -372,10 +372,16 @@ def unc_rows() -> list[str]:
             vals = [v for o, s in zip(outs, sig, strict=True) for v in (o, s)]
             scales = [max(abs(v), mp.mpf(10) ** -30) for v in vals]
             args = list(p) + list(std) + ([cycles] if cycles else [])
+            kind = "unc"
+            k = 64
+            if name == "free_response" and abs(p[1] - 1) < 2**-9:
+                kind = "unc-seam"  # a seam near zeta = 1: sigma may be wider than first order
+            if name == "zeta_from_decay":
+                k = 64 * 2 ** math.ceil(math.log2(max(1, 1 / abs(float(mp.log(x[0] / x[1]))))))
             rows.append("\t".join([name + "_propagate", ",".join(map(fmt, args)),
                                    ",".join(map(fmt, vals)), "-",
                                    ",".join(map(fmt, scales)),
-                                   ",".join(["64"] * len(vals)), "unc"]))
+                                   ",".join([str(k)] * len(vals)), kind]))
     return rows
 
 

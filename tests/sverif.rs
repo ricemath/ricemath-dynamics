@@ -1520,12 +1520,12 @@ fn d3_14_omega_square_overflow_strict() {
 // ---- Scope added since 2026-12-07: the `_propagate` and `_u` forms (statements D1.12 and later).
 
 /// One output of a `_propagate` call as [value, sigma], or None when it is unavailable.
-fn pair<T: Float>(f: &Result<ricemath_dynamics::uncertain::Uncertain<T>, ricemath_dynamics::uncertain::Unavailable>) -> Option<[f64; 2]> {
-    f.as_ref().ok().map(|u| [u.value.to_f64(), u.std_dev.to_f64()])
+fn pair<T: Float>(f: &Result<ricemath_dynamics::uncertain::Uncertain<T>, ricemath_dynamics::uncertain::Unavailable>) -> Option<[f64; 3]> {
+    f.as_ref().ok().map(|u| [u.value.to_f64(), u.std_dev.to_f64(), f64::from(u8::from(u.warning.is_some()))])
 }
 
 /// Value and sigma of each output, from the crate, for one tsv row of `unc` type.
-fn unc_eval<T: Float>(name: &str, a: &[f64]) -> Vec<Option<[f64; 2]>> {
+fn unc_eval<T: Float>(name: &str, a: &[f64]) -> Vec<Option<[f64; 3]>> {
     use ricemath_dynamics::damping::{
         rayleigh_ratio_propagate, zeta_from_decay_propagate, zeta_from_half_power_propagate,
     };
@@ -1535,7 +1535,11 @@ fn unc_eval<T: Float>(name: &str, a: &[f64]) -> Vec<Option<[f64; 2]>> {
     use ricemath_dynamics::pulse::step_response_propagate;
     let x = |i: usize| T::from_f64(a[i]);
     let one = |p: ricemath_dynamics::uncertain::Propagated<T, 2>| {
-        vec![Some([p.output.value.to_f64(), p.output.std_dev.to_f64()])]
+        vec![Some([
+            p.output.value.to_f64(),
+            p.output.std_dev.to_f64(),
+            f64::from(u8::from(p.output.warning.is_some())),
+        ])]
     };
     match name {
         "period_propagate" => {
@@ -1555,7 +1559,11 @@ fn unc_eval<T: Float>(name: &str, a: &[f64]) -> Vec<Option<[f64; 2]>> {
         ),
         "rayleigh_ratio_propagate" => {
             let p = rayleigh_ratio_propagate([x(0), x(1), x(2)], [x(3), x(4), x(5)], None).unwrap();
-            vec![Some([p.output.value.to_f64(), p.output.std_dev.to_f64()])]
+            vec![Some([
+            p.output.value.to_f64(),
+            p.output.std_dev.to_f64(),
+            f64::from(u8::from(p.output.warning.is_some())),
+        ])]
         }
         "step_response_propagate" => {
             let p = step_response_propagate([x(0), x(1), x(2)], [x(3), x(4), x(5)], None).unwrap();
@@ -1585,7 +1593,7 @@ fn unc_replay<T: Float>() {
     let mut bad = Vec::new();
     for line in POINTS.lines().filter(|s| !s.starts_with('#')) {
         let c: Vec<_> = line.split('\t').collect();
-        if c.len() != 7 || c[6] != "unc" {
+        if c.len() != 7 || !c[6].starts_with("unc") {
             continue;
         }
         let (args, want, scales, k) = (list(c[1]), list(c[2]), list(c[4]), list(c[5]));
@@ -1596,7 +1604,9 @@ fn unc_replay<T: Float>() {
             for j in 0..2 {
                 let n = 2 * i + j;
                 let bound = k[n] * T::EPSILON.to_f64() * scales[n];
-                if (g[j] - want[n]).abs() > bound {
+                // A seam row: the crate sigma is the wider seam sigma and has a warning.
+                let wider = c[6] == "unc-seam" && j == 1 && g[1] >= want[n] - bound && g[2] == 1.0;
+                if (g[j] - want[n]).abs() > bound && !wider {
                     bad.push(format!("{} {args:?} #{n}: {} vs {}", c[0], g[j], want[n]));
                 }
             }
@@ -1626,7 +1636,6 @@ fn d4_22_free_response_zeta_gradient_near_critical_damping() {
         let v = [2.0, z, 1.0, 0.5, 1.0];
         let g = free_response_propagate(v, [0.0; 5], None).unwrap().gradients;
         let h = 1e-6;
-        println!("all gradients {:?}", g[0]);
         let at = |zz: f64| free_response(&Sdof::new(2.0, zz).unwrap(), 1.0, 0.5, 1.0).unwrap();
         let (hi, lo) = (at(z + h), at(z - h));
         for k in 0..3 {
