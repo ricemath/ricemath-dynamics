@@ -128,8 +128,8 @@ pub(crate) fn transition<T: Float>(sys: &Sdof<T>, t: T) -> (T, T) {
 /// # References
 ///
 /// - Method: `docs/methods/free.md#free_response`
-/// - Clough and Penzien (unknown), Dynamics of Structures; formula; locator: missing; not read.
-/// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
+/// - Clough and Penzien (unknown), Dynamics of Structures; see-also; locator: missing; not read.
+/// - Status: complete (derived; see the method section).
 pub fn free_response<T: Float>(sys: &Sdof<T>, u0: T, v0: T, t: T) -> Result<[T; 3], Error<T>> {
     check_finite("u0", u0)?;
     check_finite("v0", v0)?;

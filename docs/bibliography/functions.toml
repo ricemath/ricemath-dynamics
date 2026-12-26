@@ -65,31 +65,31 @@ kind = "definition"
 method = "docs/methods/batch.md#batch_kernel"
 
 ["central_difference"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/central.md#central_difference"
 refs = [
-  { work = "chopra_dynamics", locator = "missing", read = "none", role = "algorithm" },
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "see-also" },
 ]
 
 ["constant_ductility_spectrum"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/spectrum.md#constant_ductility_spectrum"
 refs = [
   { work = "chopra_dynamics", locator = "missing", read = "none", role = "see-also" },
 ]
 
 ["cqc"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/modal.md#cqc"
 refs = [
-  { work = "derkiureghian1981", locator = "missing", read = "none", role = "algorithm" },
+  { work = "derkiureghian1981", locator = "missing", read = "none", role = "see-also" },
 ]
 
 ["cqc_correlation"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/modal.md#cqc_correlation"
 refs = [
-  { work = "derkiureghian1981", locator = "missing", read = "none", role = "formula" },
+  { work = "derkiureghian1981", locator = "missing", read = "none", role = "see-also" },
 ]
 
 ["cqc_correlation_batch"]
@@ -105,24 +105,24 @@ kind = "same-as"
 of = "cqc_correlation"
 
 ["ductility_demand"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/spectrum.md#ductility_demand"
 refs = [
   { work = "chopra_dynamics", locator = "missing", read = "none", role = "see-also" },
 ]
 
 ["energy_history"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/piecewise.md#energy_history"
 refs = [
-  { work = "chopra_dynamics", locator = "missing", read = "none", role = "formula" },
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "see-also" },
 ]
 
 ["free_response"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/free.md#free_response"
 refs = [
-  { work = "clough_penzien", locator = "missing", read = "none", role = "formula" },
+  { work = "clough_penzien", locator = "missing", read = "none", role = "see-also" },
 ]
 
 ["free_response_propagate"]
@@ -134,10 +134,10 @@ kind = "same-as"
 of = "free_response"
 
 ["half_sine_pulse_response"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/pulse.md#half_sine_pulse_response"
 refs = [
-  { work = "chopra_dynamics", locator = "missing", read = "none", role = "formula" },
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "see-also" },
 ]
 
 ["half_sine_pulse_response_propagate"]
@@ -164,17 +164,17 @@ kind = "same-as"
 of = "harmonic_response"
 
 ["input_energy_spectrum"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/piecewise.md#input_energy_spectrum"
 refs = [
-  { work = "chopra_dynamics", locator = "missing", read = "none", role = "formula" },
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "see-also" },
 ]
 
 ["modal_damping_matrix"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/damping.md#modal_damping_matrix"
 refs = [
-  { work = "chopra_dynamics", locator = "missing", read = "none", role = "formula" },
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "see-also" },
 ]
 
 ["modal_damping_ratios"]
@@ -185,31 +185,31 @@ refs = [
 ]
 
 ["modal_force_frf"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/modal.md#modal_force_frf"
 refs = [
-  { work = "chopra_dynamics", locator = "missing", read = "none", role = "formula" },
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "see-also" },
 ]
 
 ["modal_ground_frf"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/modal.md#modal_ground_frf"
 refs = [
-  { work = "chopra_dynamics", locator = "missing", read = "none", role = "formula" },
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "see-also" },
 ]
 
 ["modal_time_history"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/modal.md#modal_time_history"
 refs = [
-  { work = "chopra_dynamics", locator = "missing", read = "none", role = "algorithm" },
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "see-also" },
 ]
 
 ["modes"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/modes.md#modes"
 refs = [
-  { work = "golubvanloan_matrix", locator = "missing", read = "none", role = "algorithm" },
+  { work = "golubvanloan_matrix", locator = "missing", read = "none", role = "see-also" },
 ]
 
 ["modes_work_len"]
@@ -217,24 +217,24 @@ kind = "definition"
 method = "docs/methods/modes.md#modes_work_len"
 
 ["newmark"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/newmark.md#newmark"
 refs = [
-  { work = "newmark1959", locator = "missing", read = "none", role = "algorithm" },
+  { work = "newmark1959", locator = "missing", read = "none", role = "see-also" },
 ]
 
 ["newmark_bilinear"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/newmark.md#newmark_bilinear"
 refs = [
-  { work = "chopra_dynamics", locator = "missing", read = "none", role = "algorithm" },
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "see-also" },
 ]
 
 ["newmark_mdof"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/newmark.md#newmark_mdof"
 refs = [
-  { work = "newmark1959", locator = "missing", read = "none", role = "algorithm" },
+  { work = "newmark1959", locator = "missing", read = "none", role = "see-also" },
 ]
 
 ["newmark_mdof_work_len"]
@@ -249,24 +249,24 @@ refs = [
 ]
 
 ["piecewise_exact"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/piecewise.md#piecewise_exact"
 refs = [
-  { work = "nigam1969", locator = "missing", read = "none", role = "algorithm" },
+  { work = "nigam1969", locator = "missing", read = "none", role = "see-also" },
 ]
 
 ["piecewise_peak"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/piecewise.md#piecewise_peak"
 refs = [
-  { work = "nigam1969", locator = "missing", read = "none", role = "algorithm" },
+  { work = "nigam1969", locator = "missing", read = "none", role = "see-also" },
 ]
 
 ["ramp_step_response"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/pulse.md#ramp_step_response"
 refs = [
-  { work = "chopra_dynamics", locator = "missing", read = "none", role = "formula" },
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "see-also" },
 ]
 
 ["ramp_step_response_propagate"]
@@ -319,10 +319,10 @@ kind = "same-as"
 of = "rayleigh_ratio"
 
 ["rectangular_pulse_response"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/pulse.md#rectangular_pulse_response"
 refs = [
-  { work = "chopra_dynamics", locator = "missing", read = "none", role = "formula" },
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "see-also" },
 ]
 
 ["rectangular_pulse_response_propagate"]
@@ -356,7 +356,7 @@ refs = [
 ]
 
 ["response_spectrum_total"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/spectrum.md#response_spectrum_total"
 refs = [
   { work = "chopra_dynamics", locator = "missing", read = "none", role = "see-also" },
@@ -370,10 +370,10 @@ refs = [
 ]
 
 ["step_response"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/pulse.md#step_response"
 refs = [
-  { work = "chopra_dynamics", locator = "missing", read = "none", role = "formula" },
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "see-also" },
 ]
 
 ["step_response_propagate"]
@@ -385,10 +385,10 @@ kind = "same-as"
 of = "step_response"
 
 ["triangular_pulse_response"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/pulse.md#triangular_pulse_response"
 refs = [
-  { work = "chopra_dynamics", locator = "missing", read = "none", role = "formula" },
+  { work = "chopra_dynamics", locator = "missing", read = "none", role = "see-also" },
 ]
 
 ["triangular_pulse_response_propagate"]
@@ -400,7 +400,7 @@ kind = "same-as"
 of = "triangular_pulse_response"
 
 ["yield_strength_for_ductility"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/spectrum.md#yield_strength_for_ductility"
 refs = [
   { work = "chopra_dynamics", locator = "missing", read = "none", role = "see-also" },

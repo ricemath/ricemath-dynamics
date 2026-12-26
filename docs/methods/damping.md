@@ -4,7 +4,9 @@ What each public function of `src/damping.rs` calculates and how the code does i
 
 ## modal_damping_matrix
 
-Forms the modal damping matrix `C = (M Phi) diag(2 zeta_j sqrt(omega2_j)) (M Phi)^T` for mass-normalized modes `phi[j*n+i]` (row-major matrices); the work slice holds the `n*n` entries of `M Phi`. The formula is from a book that nobody read here; there is no derivation in this section, so the function stays in the gap list.
+Forms the modal damping matrix `C = (M Phi) diag(2 zeta_j sqrt(omega2_j)) (M Phi)^T` for mass-normalized modes `phi[j*n+i]` (row-major matrices); the work slice holds the `n*n` entries of `M Phi`.
+
+Derivation: let `Phi` hold the mass-normalized modes in its columns, `Phi^T M Phi = I`, and `D = diag(2 zeta_j omega_j)` with `omega_j = sqrt(omega2_j)`. We want `Phi^T C Phi = D`, so that each mode has the damping ratio `zeta_j` (the modal damping `c_j = 2 zeta_j omega_j` for modal mass 1). From `Phi^T M Phi = I` the inverse is `Phi^-1 = Phi^T M`, and `Phi^-T = M Phi` (transpose, `M` symmetric). Multiply `Phi^T C Phi = D` by `Phi^-T` on the left and `Phi^-1` on the right: `C = Phi^-T D Phi^-1 = (M Phi) D (M Phi)^T`. The code forms `M Phi` in the work slice and sums the products `(M Phi)_ik D_k (M Phi)_jk`. The matrix is symmetric by construction.
 
 ## modal_damping_ratios
 
