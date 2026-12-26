@@ -56,6 +56,7 @@ def self_test() -> None:
 
 
 def main() -> int:
+    """Check a release workflow or run the checker's regression cases."""
     if len(sys.argv) == 2 and sys.argv[1] == "--self-test":
         self_test()
         print("check_release_core_copy.py: self-test passed")
