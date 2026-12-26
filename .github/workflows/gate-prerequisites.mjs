@@ -149,7 +149,10 @@ function releasePythonBody() {
   // release-file heredoc (`python3 -I -`) and leaves the later python steps as no-ops.
   return [
     'if [ "${1-}" = "-I" ] && [ "${2-}" = "-" ]; then',
-    `  exec ${REAL_PYTHON} "$@"`,
+    // The unpack-and-test step needs a real cargo; the stub cargo cannot make a .crate, so skip it.
+    '  script=$(cat)',
+    '  case "$script" in *"Packs the crate, unpacks it"*) exit 0;; esac',
+    `  printf '%s\\n' "$script" | exec ${REAL_PYTHON} "$@"`,
     "fi",
     "exit 0",
   ].join("\n");
