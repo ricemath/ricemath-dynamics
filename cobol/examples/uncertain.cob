@@ -63,6 +63,8 @@
            IF RM-U-NOTE-KIND NOT = RM-DYNAMICS-BAD-STD-DEV
                MOVE 1 TO N-FAIL
            END-IF
+      *> CALL sets RETURN-CODE to the value of the C function (puts gives a length).
+           MOVE 0 TO RETURN-CODE
            IF N-FAIL = 1
                MOVE 1 TO RETURN-CODE
            END-IF

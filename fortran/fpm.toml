@@ -9,11 +9,18 @@ description = "Fortran binding (iso_c_binding) of the ricemath_dynamics C librar
 auto-executables = false
 auto-examples = false
 auto-tests = true
+link = ["ricemath_dynamics_capi"]
+
+[fortran]
 implicit-typing = false
 implicit-external = false
-link = ["ricemath_dynamics_capi"]
 
 [[test]]
 name = "replay"
 source-dir = "test"
 main = "replay.f90"
+
+[[test]]
+name = "uncertain"
+source-dir = "test"
+main = "uncertain.f90"
