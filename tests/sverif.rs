@@ -1520,8 +1520,19 @@ fn d3_14_omega_square_overflow_strict() {
 // ---- Scope added since 2026-12-07: the `_propagate` and `_u` forms (statements D1.12 and later).
 
 /// One output of a `_propagate` call as [value, sigma], or None when it is unavailable.
-fn pair<T: Float>(f: &Result<ricemath_dynamics::uncertain::Uncertain<T>, ricemath_dynamics::uncertain::Unavailable>) -> Option<[f64; 3]> {
-    f.as_ref().ok().map(|u| [u.value.to_f64(), u.std_dev.to_f64(), f64::from(u8::from(u.warning.is_some()))])
+fn pair<T: Float>(
+    f: &Result<
+        ricemath_dynamics::uncertain::Uncertain<T>,
+        ricemath_dynamics::uncertain::Unavailable,
+    >,
+) -> Option<[f64; 3]> {
+    f.as_ref().ok().map(|u| {
+        [
+            u.value.to_f64(),
+            u.std_dev.to_f64(),
+            f64::from(u8::from(u.warning.is_some())),
+        ]
+    })
 }
 
 /// Value and sigma of each output, from the crate, for one tsv row of `unc` type.
@@ -1554,16 +1565,16 @@ fn unc_eval<T: Float>(name: &str, a: &[f64]) -> Vec<Option<[f64; 3]>> {
         "zeta_from_half_power_propagate" => {
             one(zeta_from_half_power_propagate([x(0), x(1)], [x(2), x(3)], None).unwrap())
         }
-        "zeta_from_decay_propagate" => one(
-            zeta_from_decay_propagate([x(0), x(1)], [x(2), x(3)], cycles(a[4]), None).unwrap(),
-        ),
+        "zeta_from_decay_propagate" => {
+            one(zeta_from_decay_propagate([x(0), x(1)], [x(2), x(3)], cycles(a[4]), None).unwrap())
+        }
         "rayleigh_ratio_propagate" => {
             let p = rayleigh_ratio_propagate([x(0), x(1), x(2)], [x(3), x(4), x(5)], None).unwrap();
             vec![Some([
-            p.output.value.to_f64(),
-            p.output.std_dev.to_f64(),
-            f64::from(u8::from(p.output.warning.is_some())),
-        ])]
+                p.output.value.to_f64(),
+                p.output.std_dev.to_f64(),
+                f64::from(u8::from(p.output.warning.is_some())),
+            ])]
         }
         "step_response_propagate" => {
             let p = step_response_propagate([x(0), x(1), x(2)], [x(3), x(4), x(5)], None).unwrap();
@@ -1572,7 +1583,12 @@ fn unc_eval<T: Float>(name: &str, a: &[f64]) -> Vec<Option<[f64; 3]>> {
         "free_response_propagate" => {
             let v = [x(0), x(1), x(2), x(3), x(4)];
             let s = [x(5), x(6), x(7), x(8), x(9)];
-            free_response_propagate(v, s, None).unwrap().outputs.iter().map(pair).collect()
+            free_response_propagate(v, s, None)
+                .unwrap()
+                .outputs
+                .iter()
+                .map(pair)
+                .collect()
         }
         "harmonic_response_propagate" => {
             harmonic_response_propagate([x(0), x(1)], [x(2), x(3)], None)
@@ -1634,14 +1650,22 @@ fn d4_22_free_response_zeta_gradient_near_critical_damping() {
     use ricemath_dynamics::free::free_response_propagate;
     for z in [0.9990234375_f64, 1.0009765625, 0.5, 2.0] {
         let v = [2.0, z, 1.0, 0.5, 1.0];
-        let g = free_response_propagate(v, [0.0; 5], None).unwrap().gradients;
+        let g = free_response_propagate(v, [0.0; 5], None)
+            .unwrap()
+            .gradients;
         let h = 1e-6;
         let at = |zz: f64| free_response(&Sdof::new(2.0, zz).unwrap(), 1.0, 0.5, 1.0).unwrap();
         let (hi, lo) = (at(z + h), at(z - h));
         for k in 0..3 {
             let fd = (hi[k] - lo[k]) / (2.0 * h);
-            println!("z={z} out {k}: gradient {} central difference {fd}", g[k][1]);
-            assert!((g[k][1] - fd).abs() <= 1e-6 * fd.abs().max(1e-3), "z={z} out {k}");
+            println!(
+                "z={z} out {k}: gradient {} central difference {fd}",
+                g[k][1]
+            );
+            assert!(
+                (g[k][1] - fd).abs() <= 1e-6 * fd.abs().max(1e-3),
+                "z={z} out {k}"
+            );
         }
     }
 }
