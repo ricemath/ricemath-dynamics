@@ -5,11 +5,14 @@ import "cmp"
 // PiecewiseExact writes [u,v,a] at i*dt for p linear between samples, using
 // up0=p/omega²-2*s*dp/(dt*omega⁴), vp=dp/(dt*omega²) plus free vibration.
 // p is force per mass, dt is time, and init is [length,length/time].
-// InvalidInputError checks dt, nonempty finite p, finite u0 and v0, then out
-// length, in that order. sys must be valid. Extra output rows remain unchanged.
+// InvalidInputError checks dt, nonempty finite p, finite u0 and v0, out length,
+// then finite omega², in that order. sys must be valid. Extra output rows remain unchanged.
 func PiecewiseExact[T Float](sys *Sdof[T], dt T, p []T, init [2]T, out [][3]T) error {
 	if e := cmp.Or(checkPositive("dt", dt), checkLoad(p), checkFinite("u0", init[0]), checkFinite("v0", init[1]), inputCheck("out", "must have at least one row per sample", len(out) >= len(p))); e != nil {
 		return e
+	}
+	if !isFinite(sys.Omega * sys.Omega) {
+		return &InvalidInputError{"omega", "omega squared must be finite"}
 	}
 	step := newPiecewiseStep(sys, dt)
 	u, v := init[0], init[1]
@@ -23,11 +26,14 @@ func PiecewiseExact[T Float](sys *Sdof[T], dt T, p []T, init [2]T, out [][3]T) e
 
 // PiecewisePeak returns max |u_i| from rest, with the PiecewiseExact recurrence.
 // p is force per mass and dt is time; the result has length units.
-// InvalidInputError checks positive finite dt then nonempty finite p.
+// InvalidInputError checks positive finite dt, nonempty finite p, then finite omega².
 // sys must be valid; only peaks at the supplied samples are included.
 func PiecewisePeak[T Float](sys *Sdof[T], dt T, p []T) (T, error) {
 	if e := cmp.Or(checkPositive("dt", dt), checkLoad(p)); e != nil {
 		return 0, e
+	}
+	if !isFinite(sys.Omega * sys.Omega) {
+		return 0, &InvalidInputError{"omega", "omega squared must be finite"}
 	}
 	step := newPiecewiseStep(sys, dt)
 	u, v, peak := T(0), T(0), T(0)

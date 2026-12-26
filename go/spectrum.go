@@ -27,7 +27,8 @@ func checkSpectrum[T Float](ag []T, dt, zeta T, periods []T) error {
 // ResponseSpectrum writes one row [SD, PSV, PSA] per period: SD is the peak |u| from
 // rest (PiecewisePeak of ag), PSV=w*SD, PSA=w*(w*SD), w=2*pi/period. Units: dt and
 // periods in time; SD is length when ag is length/time², PSV and PSA follow.
-// InvalidInputError checks "ag", "dt", "zeta", "periods", then "out" (one row per period).
+// InvalidInputError checks "ag", "dt", "zeta", "periods", then "out" (one row per period);
+// a period whose omega or omega² overflows gives InvalidInputError "omega".
 func ResponseSpectrum[T Float](ag []T, dt, zeta T, periods []T, out [][3]T) error {
 	e := cmp.Or(checkSpectrum(ag, dt, zeta, periods), inputCheck("out", "must have at least one row per period", len(out) >= len(periods)))
 	for i, period := range periods {
