@@ -15,7 +15,8 @@ is
    --  Units: gamma,beta dimensionless, dt time, p force/mass (length/time**2),
    --  init [length,length/time], Out_Rows [length,length/time,length/time**2].
    --  Errors, in order: positive finite gamma,beta,dt; nonempty finite p;
-   --  finite u0,v0; output length >= p length. Errors precede all writes.
+   --  finite u0,v0; output length >= p length; finite omega**2 ("omega").
+   --  Errors precede all writes.
    --  Sys must be valid. Extra rows stay unchanged. No allocation.
    function Newmark
      (Sys             : Sdof;

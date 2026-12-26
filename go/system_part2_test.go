@@ -115,6 +115,50 @@ func TestReplayRejectsWrongResults(t *testing.T) {
 	}
 }
 
+func checkOmegaSquareOverflow[T Float](t *testing.T, omegas []float64) {
+	t.Helper()
+	p := []T{1, 0.5, 0}
+	init := [2]T{1, -1}
+	dt := fromF64[T](0.01)
+	zeta := fromF64[T](0.05)
+	marker := [3]T{9, 9, 9}
+	for _, w := range omegas {
+		omega := fromF64[T](w)
+		require(t, isFinite(omega) && !isFinite(omega*omega), w)
+		sys, err := NewSdof(omega, zeta)
+		require(t, err == nil, w, err)
+		small := T(1) / (omega * 4)
+
+		out := [][3]T{marker, marker, marker}
+		require(t, errorMatches("InvalidInput:omega", Newmark(sys, 0.5, 0.25, dt, p, init, out)), w)
+		require(t, out[0] == marker && out[1] == marker && out[2] == marker, w, out)
+
+		var u *UnstableError[T]
+		require(t, errors.As(CentralDifference(sys, dt, p, init, out), &u), w)
+		require(t, out[0] == marker && out[1] == marker && out[2] == marker, w, out)
+
+		wantSmall := selectValue("InvalidInput:dt", "InvalidInput:omega", small == 0)
+		require(t, errorMatches(wantSmall, CentralDifference(sys, small, p, init, out)), w, small)
+		require(t, out[0] == marker && out[1] == marker && out[2] == marker, w, out)
+
+		require(t, errorMatches("InvalidInput:omega", PiecewiseExact(sys, dt, p, init, out)), w)
+		require(t, out[0] == marker && out[1] == marker && out[2] == marker, w, out)
+
+		_, err = PiecewisePeak(sys, dt, p)
+		require(t, errorMatches("InvalidInput:omega", err), w, err)
+
+		specOut := [][3]T{marker}
+		period := []T{fromF64[T](2*math.Pi) / omega}
+		require(t, errorMatches("InvalidInput:omega", ResponseSpectrum(p, dt, zeta, period, specOut)), w)
+		require(t, specOut[0] == marker, w, specOut)
+	}
+}
+
+func TestOmegaSquareOverflow(t *testing.T) {
+	checkOmegaSquareOverflow[float32](t, []float64{1e20, 3e38})
+	checkOmegaSquareOverflow[float64](t, []float64{1e160, 1e300})
+}
+
 func require(t *testing.T, ok bool, context ...any) {
 	t.Helper()
 	if !ok {

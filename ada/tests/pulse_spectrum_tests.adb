@@ -2,6 +2,9 @@ with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with AUnit.Assertions;      use AUnit.Assertions;
 with Fixture_Reader;        use Fixture_Reader;
 with Fixture_Replay;        use Fixture_Replay;
+with Ricemath_Dynamics.Central;
+with Ricemath_Dynamics.Newmark;
+with Ricemath_Dynamics.Piecewise;
 with Ricemath_Dynamics.Pulse;
 with Ricemath_Dynamics.Spectrum;
 
@@ -10,9 +13,15 @@ with Ricemath_Dynamics.Spectrum;
 
 procedure Pulse_Spectrum_Tests is
    package Core is new Ricemath_Dynamics (Real);
+   package C is new Core.Central;
+   package N is new Core.Newmark;
+   package PW is new Core.Piecewise;
    package P is new Core.Pulse;
    package S is new Core.Spectrum;
    use Core;
+   use type C.State;
+   use type N.State;
+   use type PW.State;
    use type S.Row3;
    use type S.Row2;
    Records : constant Table := Read ("../tests/fixtures/records.tsv");
@@ -318,10 +327,103 @@ procedure Pulse_Spectrum_Tests is
          "total at rest");
    end Spectrum_Rest;
 
+   procedure Omega_Square_Overflow is
+      Omegas    : constant S.Load_Array :=
+        (if Real'Machine_Mantissa = 24
+         then [Real (Long_Float'(1.0E20)), Real (Long_Float'(3.0E38))]
+         else [Real (Long_Float'(1.0E160)), Real (Long_Float'(1.0E300))]);
+      Dt        : constant Real := From_F64 (0.01);
+      Zeta      : constant Real := From_F64 (0.05);
+      Gamma     : constant Real := From_F64 (0.5);
+      Beta      : constant Real := From_F64 (0.25);
+      P_Load_N  : constant N.Load_Array := [One, Half, Zero];
+      P_Load_C  : constant C.Load_Array := [One, Half, Zero];
+      P_Load_PW : constant PW.Load_Array := [One, Half, Zero];
+      P_Load_S  : constant S.Load_Array := [One, Half, Zero];
+      Mark_N    : constant N.State := [9.0, 9.0, 9.0];
+      Mark_C    : constant C.State := [9.0, 9.0, 9.0];
+      Mark_PW   : constant PW.State := [9.0, 9.0, 9.0];
+      Mark_S    : constant S.Row3 := [9.0, 9.0, 9.0];
+   begin
+      for W of Omegas loop
+         Assert
+           (Is_Finite (W) and then not Is_Finite (W * W),
+            "omega must overflow");
+         declare
+            Sys    : constant Sdof := (Omega => W, Zeta => Zeta);
+            Small  : constant Real := One / (W * From_F64 (4.0));
+            Out_N  : N.History (1 .. 3) := [others => Mark_N];
+            Out_C  : C.History (1 .. 3) := [others => Mark_C];
+            Out_PW : PW.History (1 .. 3) := [others => Mark_PW];
+            Out_S  : S.Row3_Array (1 .. 1) := [others => Mark_S];
+            St_N   : constant Status :=
+              N.Newmark (Sys, Gamma, Beta, Dt, P_Load_N, [One, -One], Out_N);
+            St_C1  : constant C.Step_Result :=
+              C.Central_Difference (Sys, Dt, P_Load_C, [One, -One], Out_C);
+            St_C2  : constant C.Step_Result :=
+              C.Central_Difference (Sys, Small, P_Load_C, [One, -One], Out_C);
+            St_PW  : constant Status :=
+              PW.Piecewise_Exact (Sys, Dt, P_Load_PW, [One, -One], Out_PW);
+            Pk     : constant PW.Peak_Result :=
+              PW.Piecewise_Peak (Sys, Dt, P_Load_PW);
+            St_S   : constant Status :=
+              S.Response_Spectrum (P_Load_S, Dt, Zeta, [Tau / W], Out_S);
+         begin
+            Assert
+              (not St_N.Ok
+               and then St_N.Failure.Kind = Invalid_Input
+               and then Names.To_String (St_N.Failure.Name) = "omega",
+               "newmark omega overflow");
+            Assert (Out_N (1) = Mark_N, "newmark preserves out");
+
+            Assert
+              (not St_C1.Ok and then St_C1.Failure.Kind = Unstable,
+               "central dt unstable");
+            Assert (Out_C (1) = Mark_C, "central dt preserves out");
+
+            if Small = Zero then
+               Assert
+                 (not St_C2.Ok
+                  and then St_C2.Failure.Kind = Invalid_Input
+                  and then Names.To_String (St_C2.Failure.Name) = "dt",
+                  "central small dt zero");
+            else
+               Assert
+                 (not St_C2.Ok
+                  and then St_C2.Failure.Kind = Invalid_Input
+                  and then Names.To_String (St_C2.Failure.Name) = "omega",
+                  "central small dt omega overflow");
+            end if;
+            Assert (Out_C (1) = Mark_C, "central small preserves out");
+
+            Assert
+              (not St_PW.Ok
+               and then St_PW.Failure.Kind = Invalid_Input
+               and then Names.To_String (St_PW.Failure.Name) = "omega",
+               "piecewise_exact omega overflow");
+            Assert (Out_PW (1) = Mark_PW, "piecewise_exact preserves out");
+
+            Assert
+              (not Pk.Ok
+               and then Pk.Failure.Kind = Invalid_Input
+               and then Names.To_String (Pk.Failure.Name) = "omega",
+               "piecewise_peak omega overflow");
+
+            Assert
+              (not St_S.Ok
+               and then St_S.Failure.Kind = Invalid_Input
+               and then Names.To_String (St_S.Failure.Name) = "omega",
+               "response_spectrum omega overflow");
+            Assert (Out_S (1) = Mark_S, "response_spectrum preserves out");
+         end;
+      end loop;
+   end Omega_Square_Overflow;
+
 begin
    Replay_Cases;
    Pulse_Properties;
    Pulse_Errors;
    Spectrum_Errors;
    Spectrum_Rest;
+   Omega_Square_Overflow;
 end Pulse_Spectrum_Tests;

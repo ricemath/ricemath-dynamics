@@ -23,7 +23,8 @@ is
    --  dt and periods time, SD length, PSV length/time, PSA acceleration.
    --  Errors in order: Invalid_Input "ag" (empty or not finite), "dt" (finite,
    --  > 0), "zeta" (finite, >= 0), "periods" (empty, or not finite and > 0),
-   --  "out" (fewer rows than periods), then the inner names. Allocates nothing.
+   --  "out" (fewer rows than periods), then "omega" when omega or omega**2
+   --  overflows and any inner names. Allocates nothing.
    function Response_Spectrum
      (Ag       : Load_Array;
       Dt, Zeta : Real;

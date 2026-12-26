@@ -6,13 +6,16 @@ import "cmp"
 // u1=u+dt*v+dt²*((1/2-beta)*a+beta*a1), v1=v+dt*((1-gamma)*a+gamma*a1).
 // p is force per mass, dt is time, init is [length,length/time]; out is [u,v,a].
 // InvalidInputError checks positive finite gamma,beta,dt, nonempty finite p,
-// finite u0,v0, and out length, in order, before writing. Extra rows remain.
+// finite u0,v0, out length, and finite omega², in order, before writing. Extra rows remain.
 // sys must be valid. The caller supplies output; no memory is allocated.
 func Newmark[T Float](sys *Sdof[T], gamma, beta, dt T, p []T, init [2]T, out [][3]T) error {
 	if err := cmp.Or(checkPositive("gamma", gamma), checkPositive("beta", beta), checkPositive("dt", dt), checkLoad(p), checkFinite("u0", init[0]), checkFinite("v0", init[1]), inputCheck("out", "must have at least p.len() rows", len(out) >= len(p))); err != nil {
 		return err
 	}
 	s, w2 := sys.Zeta*sys.Omega, sys.Omega*sys.Omega
+	if !isFinite(w2) {
+		return &InvalidInputError{"omega", "omega squared must be finite"}
+	}
 	u, v := init[0], init[1]
 	a := p[0] - T(2*s*v) - T(w2*u)
 	out[0] = [3]T{u, v, a}

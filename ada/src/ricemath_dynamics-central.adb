@@ -70,6 +70,10 @@ is
          return
            (Ok      => False,
             Failure => (Kind => Unstable, Limit => Two / Sys.Omega));
+      elsif not Is_Finite (Sys.Omega * Sys.Omega) then
+         return
+           (Ok      => False,
+            Failure => Invalid ("omega", "omega squared must be finite"));
       end if;
       March (Sys, Dt, P, Init, Out_Rows);
       return (Ok => True);
