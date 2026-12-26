@@ -71,8 +71,8 @@ use crate::{Error, Float, Sdof};
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for `gamma`, `beta` or `dt` not finite and positive,
-/// an empty or nonfinite `p`, a nonfinite `u0` or `v0`, or `out` shorter than `p`,
-/// checked in that order, before writing output.
+/// an empty or nonfinite `p`, a nonfinite `u0` or `v0`, `out` shorter than `p`, or
+/// `"omega"` when `omega^2` overflows, checked in that order, before writing output.
 ///
 /// # Examples
 ///
@@ -135,11 +135,14 @@ pub fn newmark<T: Float>(
     if out.len() < p.len() {
         return Err(invalid("out", "must have at least p.len() rows"));
     }
+    let w2 = sys.omega * sys.omega;
+    if !w2.is_finite() {
+        return Err(invalid("omega", "omega squared must be finite"));
+    }
     let (first, rows) = out
         .split_first_mut()
         .ok_or_else(|| invalid("out", "must have at least p.len() rows"))?;
     let s = sys.zeta * sys.omega;
-    let w2 = sys.omega * sys.omega;
     let mut a = p0 - T::TWO * s * v - w2 * u;
     *first = [u, v, a];
     let c1 = T::ONE / (beta * dt * dt);

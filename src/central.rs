@@ -61,7 +61,8 @@ use crate::system::Sdof;
 /// Inputs are checked in this order: `InvalidInput` `"dt"` when `dt` is not finite and > 0;
 /// `"p"` when `p` is empty or a value is not finite; `"u0"` or `"v0"` when that value is not
 /// finite; `"out"` when `out.len() < p.len()`. Then `omega * dt >= 2` gives
-/// [`Error::Unstable`] with `limit` equal to `2 / omega`.
+/// [`Error::Unstable`] with `limit` equal to `2 / omega`, and `omega^2` overflow gives
+/// `InvalidInput` `"omega"`, before writing output.
 ///
 /// # Examples
 ///
@@ -124,6 +125,9 @@ pub fn central_difference<T: Float>(
         return Err(Error::Unstable {
             limit: T::TWO / omega,
         });
+    }
+    if !(omega * omega).is_finite() {
+        return Err(invalid("omega", "omega squared must be finite"));
     }
     march(sys, dt, p, u0, v0, out);
     Ok(())

@@ -1478,17 +1478,6 @@ fn omega_square_overflow<T: Float>(omegas: &[f64]) -> Vec<(String, Result<bool, 
     seen
 }
 
-/// Calls that today return `Ok` with a value that is not finite when omega squared
-/// overflows (finding F4 of docs/sverif/report.md). The fix is a source row; this list
-/// must shrink with it.
-const F4_NONFINITE: [&str; 5] = [
-    "newmark ",
-    "central_difference small dt ",
-    "piecewise_exact ",
-    "piecewise_peak ",
-    "response_spectrum ",
-];
-
 fn overflow_rows() -> Vec<(String, Result<bool, &'static str>)> {
     let mut rows = Vec::new();
     for (name, outcome) in omega_square_overflow::<f32>(&[1.0e20, 3.0e38]) {
@@ -1501,36 +1490,24 @@ fn overflow_rows() -> Vec<(String, Result<bool, &'static str>)> {
 }
 
 /// D3.14: given omega whose square overflows, when each omega-dependent core call runs in
-/// both precisions, then it gives a documented error or only finite values, except the
-/// F4 calls, which must still be the known non-finite gap (so a fix updates this test).
+/// both precisions, then it gives a documented error or only finite values.
 #[test]
 fn d3_14_omega_square_overflow_both_types() {
     let rows = overflow_rows();
     assert_eq!(rows.len(), 40);
     for (name, outcome) in &rows {
         println!("{name}: {outcome:?}");
-        let gap = F4_NONFINITE.iter().any(|g| name[4..].starts_with(g));
-        let small_f32_large = name.starts_with("f32 central_difference small dt omega=3e38");
-        if gap && !small_f32_large {
-            assert_eq!(
-                *outcome,
-                Ok(false),
-                "{name}: F4 gap changed; update F4_NONFINITE"
-            );
-        } else {
-            assert_ne!(
-                *outcome,
-                Ok(false),
-                "{name}: Ok with a value that is not finite"
-            );
-        }
+        assert_ne!(
+            *outcome,
+            Ok(false),
+            "{name}: Ok with a value that is not finite"
+        );
     }
 }
 
 /// D3.14 strict form: every omega-square overflow call gives a documented error or only
-/// finite values. Ignored until the F4 source fix; run with `--ignored`.
+/// finite values.
 #[test]
-#[ignore = "F4: omega-square overflow gives Ok with non-finite values; needs a source row"]
 fn d3_14_omega_square_overflow_strict() {
     let bad: Vec<String> = overflow_rows()
         .into_iter()

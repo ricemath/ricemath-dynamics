@@ -85,7 +85,8 @@ use crate::system::Sdof;
 /// `InvalidInput`, checked in argument order: `"dt"` when the step is not
 /// finite and greater than 0; `"p"` when the load is empty or a value is not
 /// finite; `"u0"` or `"v0"` when that initial value is not finite; `"out"` when
-/// the output has fewer rows than the load.
+/// the output has fewer rows than the load; `"omega"` when `omega^2` overflows,
+/// before writing output.
 ///
 /// # Examples
 ///
@@ -140,6 +141,9 @@ pub fn piecewise_exact<T: Float>(
     if out.len() < p.len() {
         return Err(invalid("out", "must have at least one row per sample"));
     }
+    if !(sys.omega * sys.omega).is_finite() {
+        return Err(invalid("omega", "omega squared must be finite"));
+    }
     let Some((&p0, rest)) = p.split_first() else {
         return Err(invalid("p", "must not be empty"));
     };
@@ -183,7 +187,7 @@ pub fn piecewise_exact<T: Float>(
 ///
 /// `InvalidInput`, checked in argument order: `"dt"` when the step is not
 /// finite and greater than 0; `"p"` when the load is empty or a value is not
-/// finite.
+/// finite; `"omega"` when `omega^2` overflows.
 ///
 /// # Examples
 ///
@@ -217,6 +221,9 @@ pub fn piecewise_exact<T: Float>(
 pub fn piecewise_peak<T: Float>(sys: &Sdof<T>, dt: T, p: &[T]) -> Result<T, Error<T>> {
     check_positive("dt", dt)?;
     check_load(p)?;
+    if !(sys.omega * sys.omega).is_finite() {
+        return Err(invalid("omega", "omega squared must be finite"));
+    }
     let Some((&p0, rest)) = p.split_first() else {
         return Err(invalid("p", "must not be empty"));
     };

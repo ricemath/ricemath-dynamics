@@ -62,8 +62,8 @@ use crate::system::Sdof;
 /// is not finite; `"dt"` when the step is not finite and greater than 0; `"zeta"` when
 /// the damping ratio is not finite and not negative; `"periods"` when the list is empty
 /// or a period is not finite and greater than 0; `"out"` when the output has fewer rows
-/// than `periods`. A period that makes `omega = 2 pi / T` overflow is `"omega"`, from
-/// `Sdof::from_period`.
+/// than `periods`. A period that makes `omega = 2 pi / T` or `omega^2` overflow is
+/// `"omega"`, from `Sdof::from_period` or [`piecewise_peak`].
 ///
 /// # Examples
 ///
