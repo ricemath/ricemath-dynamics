@@ -381,12 +381,14 @@ try:
         with open(path, "w") as handle:
             handle.write(f'#!/bin/sh\necho "{name}: not available in the package test" >&2\nexit 127\n')
         os.chmod(path, 0o755)
+    shutil.copytree(os.path.join(repo, "vendor", "generated", "num-core"), os.path.join(dirs[0], "num-core-vendor"))
+    unpacked_patch = 'patch.crates-io.ricemath-core.path="num-core-vendor"'
     env = dict(os.environ, PATH=thin, CARGO_TARGET_DIR=target)
     env.setdefault("HOME", os.path.expanduser("~"))
     env["RUSTUP_HOME"] = os.environ.get("RUSTUP_HOME", os.path.join(os.path.expanduser("~"), ".rustup"))
     env["CARGO_HOME"] = os.environ.get("CARGO_HOME", os.path.join(os.path.expanduser("~"), ".cargo"))
     test = subprocess.run(
-        ["cargo", "test", "--offline", "--config", patch],
+        ["cargo", "test", "--offline", "--config", unpacked_patch],
         cwd=dirs[0], env=env, capture_output=True, text=True, check=False,
     )
     out = test.stdout + test.stderr
