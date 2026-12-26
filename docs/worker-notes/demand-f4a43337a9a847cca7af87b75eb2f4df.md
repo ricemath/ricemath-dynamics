@@ -1,1 +1,0 @@
-- fmt fix: ran cargo fmt on capi/tests/release_ci_package.rs
