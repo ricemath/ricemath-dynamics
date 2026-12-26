@@ -46,8 +46,8 @@ def self_test() -> None:
     old = 'cp -R src "$pkg_dir"/"$LIB_CRATE"-*/num-core-vendor\n'
     fixed = 'cp -R src "$crate_dir"/num-core-vendor\n'
     assert problems(old), "old wildcard cp target was accepted"
-    assert problems(fixed) == [], "resolved crate directory was rejected"
-    assert problems('printf x >> "$dir"/file-*.txt\n') == [], (
+    assert not problems(fixed), "resolved crate directory was rejected"
+    assert not problems('printf x >> "$dir"/file-*.txt\n'), (
         "wildcard in final filename was rejected"
     )
     assert problems('printf x >> "$dir"-*/output.txt\n'), (
