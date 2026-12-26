@@ -1,15 +1,3 @@
-KEY_TAIL: SVERIF-FIX-R4-1-OMEGA-SQUARE-OVERFLOW
-TITLE: Dynamics SVERIF R4: error or finite result when omega squared overflows
-SIZE: m
-DEPENDS_ON: none
-TEXT: F4, D3.14, D7.5. Remove the `#[ignore]` of tests/sverif.rs::d3_14_omega_square_overflow_strict. Make newmark, central_difference, piecewise_exact, piecewise_peak and response_spectrum return a documented Error or a finite result when omega * omega overflows, in f32 and f64, and update tests/sverif.rs::d3_14_omega_square_overflow_both_types (list F4_NONFINITE) and the report.
-Files it may change: src/newmark.rs, src/central.rs, src/piecewise.rs, src/spectrum.rs, tests/sverif.rs, docs/sverif/report.md.
-Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
-CRITERIA:
-1. Given f32 omega 1e20 and 3e38 and f64 omega 1e160 and 1e300, when tests/sverif.rs::d3_14_omega_square_overflow_strict runs without `#[ignore]`, then each call gives a documented Error or finite values.
-2. Given the same inputs, when the rustdoc of each changed function is read, then it states the limit or the error.
-3. Given the head, when `cargo test --offline --workspace` runs, then all tests pass.
-
 KEY_TAIL: SVERIF-FIX-R4-2-CORE-FRESH-POINTS
 TITLE: Dynamics SVERIF R4: remaining core fresh points and oracle replay
 SIZE: m
@@ -58,3 +46,27 @@ Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
 1. Given the owner reconciliation list, when docs/sverif/report.md is read, then each item has a decision and its evidence.
 2. Given each public function, when tests/fn_docs.rs runs, then each has the calculation-policy sentence and an example.
+
+KEY_TAIL: SVERIF-FIX-R5-1-SDOF-UNCERTAIN-SPEC
+TITLE: Dynamics SVERIF R5: spec items for the ten Sdof uncertainty methods
+SIZE: m
+DEPENDS_ON: none
+TEXT: F5, D1.12. Add `new_u`, `new_propagate`, `from_period_u`, `from_period_propagate`, `from_mass_stiffness_u`, `from_mass_stiffness_propagate`, `period_u`, `period_propagate`, `damped_omega_u` and `damped_omega_propagate` to `items` of spec/system.yaml with their signatures, as spec/damping.yaml does. No ignored test turns on this finding.
+Files it may change: spec/system.yaml, docs/sverif/report.md.
+Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+CRITERIA:
+1. Given spec/system.yaml, when each of the ten method names is searched, then each is in `items` with its signature.
+2. Given the head, when `python3 tools/check_specs.py` runs, then it exits 0.
+
+KEY_TAIL: SVERIF-FIX-R5-2-NEW-FAMILY-CHECKS
+TITLE: Dynamics SVERIF R5: fresh points and edges of the remaining uncertainty forms
+SIZE: m
+DEPENDS_ON: none
+TEXT: D2.19, D2.21 to D2.24, D3.22, D3.24, D3.25, D4.22 to D4.24, D4.26, D5.18, D5.19, D6.8, D6.9 (SKIPPED in recheck 4, no ignored test). Add fresh points to tools/sverif/fresh_points.py `unc_rows` and replay tests in tests/sverif.rs for the Sdof constructors, the four pulse forms, resonance_peak, rayleigh_coefficients and cqc_correlation_batch; test the gradient, zero std_dev, correlation, bad value and extreme input edges for every family; check the bindings and the docs of the 39 names. The file may hold at most 400 data rows.
+Files it may change: tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md, docs/sverif/followups.md.
+Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+CRITERIA:
+1. Given fresh mpmath points for each remaining family, when tests/sverif.rs replays them in f32 and f64, then each value and sigma is within its bound.
+2. Given each family, when a bad std_dev, a bad value and the largest finite value are passed, then the call gives the stated error or a non-NaN result.
+3. Given each `_propagate` form, when its gradient is compared with a central difference of the plain function, then they agree.
+4. Given the 39 names, when the C, Wasm, Go and Python export lists are compared, then each name is exported or the spec says why not.
