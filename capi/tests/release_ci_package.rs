@@ -2,7 +2,7 @@
 
 use std::{fs, path::PathBuf};
 
-type Outcome = Result<(), Box<dyn std::error::Error>>;
+type Outcome = Result<(), Box<dyn core::error::Error>>;
 
 fn workflow() -> std::io::Result<String> {
     fs::read_to_string(
