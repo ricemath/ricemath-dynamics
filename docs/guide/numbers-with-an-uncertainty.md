@@ -2,6 +2,8 @@
 
 Use this page when a number you give to the library comes from a measurement and you know how far it can be wrong. The library then gives each result with a `std_dev`, so you see how much the result can be wrong. If you do not have this data, you do not need this page: the plain calls of the other guides do the work.
 
+The `Measured` type is shared by the ricemath libraries: it is the type of the `ricemath-core` crate, so a measured value of this library goes into another ricemath library with no conversion. `Measured::from_fraction` makes an input with no uncertainty from an exact fraction.
+
 ## When to use it
 
 - You measured a damping ratio, a frequency or a time, and you know its standard deviation.
