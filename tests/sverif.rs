@@ -1830,3 +1830,27 @@ fn d3_24_extreme_inputs_are_errors_or_finite() {
         }
     }
 }
+
+/// Recheck 4 of the closed findings F1, F3 and F4, each on two inputs that no earlier test used.
+#[test]
+fn recheck4_closed_findings_hold_on_other_inputs() {
+    // F1: a subnormal omega is refused by name.
+    assert_eq!(name_of(Sdof::new(2.0e-310_f64, 0.1)), "omega");
+    assert_eq!(name_of(Sdof::new(1.0e-40_f32, 0.1)), "omega");
+    // F3: a huge finite input gives an error or finite values, never NaN.
+    for v in [1.0e200_f64, f64::MAX / 4.0] {
+        if let Ok(h) = harmonic_response(v, 0.3) {
+            assert!(h.iter().all(|y| !y.is_nan()), "harmonic {v}");
+        }
+        if let Ok(c) = ricemath_dynamics::cqc_correlation(v, 0.3) {
+            assert!(!c.is_nan(), "cqc {v}");
+        }
+    }
+    // F4: omega whose square overflows gives an error or finite values in both types.
+    for (name, outcome) in omega_square_overflow::<f32>(&[1.0e25, 2.0e19]) {
+        assert_ne!(outcome, Ok(false), "f32 {name}");
+    }
+    for (name, outcome) in omega_square_overflow::<f64>(&[1.0e200, 5.0e155]) {
+        assert_ne!(outcome, Ok(false), "f64 {name}");
+    }
+}
