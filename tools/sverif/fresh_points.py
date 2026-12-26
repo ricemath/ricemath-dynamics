@@ -13,6 +13,7 @@ import sys
 from collections.abc import Callable
 from itertools import chain, starmap
 from pathlib import Path
+from types import ModuleType
 from typing import SupportsFloat
 
 import mpmath as mp
@@ -57,7 +58,7 @@ def fixture_inputs() -> set[tuple[str, tuple[float, ...]]]:
     return seen
 
 
-def load_upstream(path: str | None) -> tuple[str, Num, Num]:
+def load_upstream(path: str | None) -> tuple[str, ModuleType | None, ModuleType | None]:
     """Return (name, scipy.linalg, numpy) or ("none", None, None)."""
     if not path:
         return "none", None, None
@@ -74,7 +75,7 @@ def load_upstream(path: str | None) -> tuple[str, Num, Num]:
 class Collector:
     """Draw inputs, drop the ones that are in the fixtures, and keep the oracle values."""
 
-    def __init__(self, seen: set, seed: int, mods: tuple[Num, Num]) -> None:
+    def __init__(self, seen: set, seed: int, mods: tuple[ModuleType | None, ModuleType | None]) -> None:
         """Keep the fixture set, the fixed seed and the optional (scipy.linalg, numpy) pair."""
         self.seen = seen
         self.state = seed
@@ -99,6 +100,8 @@ class Collector:
             return "-"
         w, zz, u0, v0, t = a32
         np = self.np
+        if np is None or self.sl is None:
+            return "-"
         m = np.array([[0, 1], [-w * w, -2 * zz * w]]) * t
         x = self.sl.expm(m) @ np.array([u0, v0])
         return ",".join(fmt(v) for v in (x[0], x[1], -2 * zz * w * x[1] - w * w * x[0]))
