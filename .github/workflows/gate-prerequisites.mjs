@@ -152,7 +152,7 @@ function releasePythonBody() {
     // The unpack-and-test step needs a real cargo; the stub cargo cannot make a .crate, so skip it.
     '  script=$(cat)',
     '  case "$script" in *"Packs the crate, unpacks it"*) exit 0;; esac',
-    `  printf '%s\\n' "$script" | exec ${REAL_PYTHON} "$@"`,
+    `  printf '%s\\n' "$script" | ${REAL_PYTHON} "$@"; exit $?`,
     "fi",
     "exit 0",
   ].join("\n");
