@@ -104,7 +104,10 @@ fn newmark_satisfies_scheme_relations() {
         let ue = u0 + dt * v0 + dt * dt * ((0.5 - beta) * a0 + beta * a1);
         let ve = v0 + dt * ((1.0 - gamma) * a0 + gamma * a1);
         assert!((u1 - ue).abs() < 1e-11 && (v1 - ve).abs() < 1e-11, "{i}");
-        assert!((a1 + 2.0 * Z * W * v1 + W * W * u1 - p[i + 1]).abs() < 1e-9, "{i}");
+        assert!(
+            (a1 + 2.0 * Z * W * v1 + W * W * u1 - p[i + 1]).abs() < 1e-9,
+            "{i}"
+        );
     }
 }
 
@@ -127,15 +130,18 @@ fn modes_are_mass_orthonormal_solutions_of_the_pencil() {
     for i in 0..2 {
         for j in 0..2 {
             let (x, y) = (&phi[i * 2..i * 2 + 2], &phi[j * 2..j * 2 + 2]);
-            let (mut pm, mut pk) = (0.0, 0.0);
+            let (mut pm, mut pk) = (0.0_f64, 0.0_f64);
             for r in 0..2 {
                 for c in 0..2 {
                     pm += x[r] * m[r * 2 + c] * y[c];
                     pk += x[r] * k[r * 2 + c] * y[c];
                 }
             }
-            let d = if i == j { 1.0 } else { 0.0 };
-            assert!((pm - d).abs() < 1e-12 && (pk - d * l[j]).abs() < 1e-11, "{i}{j}");
+            let d: f64 = if i == j { 1.0 } else { 0.0 };
+            assert!(
+                (pm - d).abs() < 1e-12 && (pk - d * l[j]).abs() < 1e-11,
+                "{i}{j}"
+            );
         }
     }
 }
