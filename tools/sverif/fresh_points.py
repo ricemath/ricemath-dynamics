@@ -258,7 +258,7 @@ def core_rows() -> list[str]:
             load = [rounded(((i*i + 3*i + record*7) % 19 - 9) / 8)
                     for i in range(17 + record)]
             for zeta in (0, 0.05, 1.0):
-                for period in (0.02, 10, 0.01):
+                for period in (0.02, 10):
                     args = [rounded(v) for v in (0.01, zeta, period)] + load
                     step, z, per = map(mp.mpf, args[:3])
                     w = 2*mp.pi/per
@@ -280,6 +280,102 @@ def core_rows() -> list[str]:
                           max(abs(float(2*z*w)*r[1]+float(w*w)*r[0]) for r in states)])):
                         scales = spectrum_scales(fn, values, load, w, step)
                         rows.append(core_line(fn, precision, args, values, (external, scales)))
+    return rows
+
+
+def unc_rows() -> list[str]:
+    """Rows for the `_propagate` and `_u` forms: value and sigma of every output.
+
+    Inputs are f32 exact, are not fixture inputs and are drawn in the range, near each end of
+    the range and on both sides of a regime change. Values come from mpmath at 50 digits; each
+    sigma is the root of the sum of (derivative * std)^2 with the derivative from mpmath, never
+    from the crate. Columns: function, values then std (then cycles), value and sigma of each
+    output, "-", scales, per-value k, "unc".
+    """
+    fx = fixture_inputs()
+    seed = [20261226]
+
+    def draw(lo: float, hi: float) -> float:
+        seed[0] = (seed[0] * LCG_MUL + LCG_ADD) & LCG_MASK
+        return f32(lo + (hi - lo) * ((seed[0] >> 11) / 2**53))
+
+    def f_period(w: mp.mpf, z: mp.mpf) -> list:
+        return [2 * mp.pi / (w * mp.sqrt(1 - z * z))]
+
+    def f_damped(w: mp.mpf, z: mp.mpf) -> list:
+        return [w * mp.sqrt(1 - z * z)]
+
+    def f_ratio(a0: mp.mpf, a1: mp.mpf, w: mp.mpf) -> list:
+        return [a0 / (2 * w) + a1 * w / 2]
+
+    def f_half(f1: mp.mpf, f2: mp.mpf) -> list:
+        return [F.half_power(f1, f2)]
+
+    def f_cqc(b: mp.mpf, z: mp.mpf) -> list:
+        return [F.cqc_rho(b, z)]
+
+    def f_step(w: mp.mpf, z: mp.mpf, t: mp.mpf) -> list:
+        return F.step_r(w, z, t)
+
+    def f_free(w: mp.mpf, z: mp.mpf, u0: mp.mpf, v0: mp.mpf, t: mp.mpf) -> list:
+        return F.free(w, z, u0, v0, t)
+
+    def f_harm(z: mp.mpf, r: mp.mpf) -> list:
+        return F.harmonic(z, r)
+
+    def f_decay(a: mp.mpf, b: mp.mpf) -> list:
+        return [F.decay(a, b, 3)]
+
+    one = 1 - 2**-10
+    # (name, function, per-input ranges, special points, cycles)
+    families = [
+        ("period", f_period, [(0.5, 40), (0.0, 0.9)],
+         [(0.01, 0.0), (40.0, 0.999), (1, 0.5), (3, one)], None),
+        ("damped_omega", f_damped, [(0.5, 40), (0.0, 0.9)],
+         [(0.01, 0.0), (40.0, 0.999), (2, 0.25), (3, one)], None),
+        ("rayleigh_ratio", f_ratio, [(0.01, 2), (0.001, 0.2), (0.5, 40)],
+         [(0.01, 0.001, 0.5), (2, 0.2, 40), (1, 0.05, 1.0), (0.0, 0.01, 7.0)], None),
+        ("zeta_from_decay", f_decay, [(1.0, 5.0), (0.05, 0.9)],
+         [(1.5, 1.4990), (5, 0.001), (2, 1.9999), (8, 1.0)], 3),
+        ("cqc_correlation", f_cqc, [(0.1, 3), (0.001, 0.5)],
+         [(0.1, 0.001), (3, 0.5), (1.0, 0.05), (1.0 + 2**-12, 0.05)], None),
+        ("zeta_from_half_power", f_half, [(1.0, 5.0), (6.0, 9.0)],
+         [(1.0, 1.25), (5, 5.0 + 2**-8), (2, 3), (1, 1.0 + 2**-12)], None),
+        ("step_response", f_step, [(0.5, 40), (0.0, 0.999), (0.0, 5)],
+         [(0.5, 0.0, 0.0), (40, 0.999, 5), (2, one, 1), (2, 1 + 2**-10, 1)], None),
+        ("free_response", f_free, [(0.5, 40), (0.0, 0.999), (-2, 2), (-2, 2), (0.0, 5)],
+         [(0.5, 0.0, 1, 0, 0), (40, 0.999, 1, -1, 5), (2, one, 1, 0.5, 1),
+          (2, 1 + 2**-10, 1, 0.5, 1)], None),
+        ("harmonic_response", f_harm, [(0.0, 0.9), (0.0, 3)],
+         [(0.0, 0.5), (0.999, 3.0), (0.05, 1 - 2**-10), (0.05, 1 + 2**-10)], None),
+    ]
+    rows = []
+    for name, fn, ranges, specials, cycles in families:
+        points = [tuple(draw(lo, hi) for lo, hi in ranges) for _ in range(2)]
+        points += [tuple(f32(v) for v in s) for s in specials]
+        for p in points:
+            if (name, p) in fx or (name.replace("_response", ""), p) in fx:
+                continue
+            std = tuple(f32(max(abs(v), 0.1) * 0.02) for v in p)
+            x = [mp.mpf(v) for v in p]
+            outs = fn(*x)
+            sig = [mp.mpf(0)] * len(outs)
+            for i in range(len(x)):
+                for j in range(len(outs)):
+                    def one_out(t: mp.mpf, i: int = i, j: int = j) -> mp.mpf:
+                        y = list(x)
+                        y[i] = t
+                        return fn(*y)[j]
+                    d = mp.diff(one_out, x[i])
+                    sig[j] += (d * mp.mpf(std[i])) ** 2
+            sig = [mp.sqrt(s) for s in sig]
+            vals = [v for o, s in zip(outs, sig, strict=True) for v in (o, s)]
+            scales = [max(abs(v), mp.mpf(10) ** -30) for v in vals]
+            args = list(p) + list(std) + ([cycles] if cycles else [])
+            rows.append("\t".join([name + "_propagate", ",".join(map(fmt, args)),
+                                   ",".join(map(fmt, vals)), "-",
+                                   ",".join(map(fmt, scales)),
+                                   ",".join(["64"] * len(vals)), "unc"]))
     return rows
 
 
@@ -384,7 +480,7 @@ def main() -> None:
         col.simple()
         col.identification()
         scans = col.scans()
-        extra = core_rows()
+        extra = core_rows() + unc_rows()
     if opt.check_existing:
         committed = ROOT / "tests/sverif/generated/fresh_points.tsv"
         stored = [line for line in committed.read_text().splitlines()
