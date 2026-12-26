@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Tests: the C and WebAssembly test code reads and writes C `char` through `to_ne_bytes` and `c_char::from_ne_bytes`, so it builds where `char` is unsigned (ARM Linux) and where it is signed (x86-64). `cargo check --workspace --tests --target aarch64-unknown-linux-gnu` passes. No result changes.
+
 - CI: the `gate` workflow runs on pushes to `main`, `dev-*`, `release/**` and tags, and on pull requests, not on each `task/...` branch push; a new push to the same ref cancels the older run, except for tags and release branches.
 
 - `newmark`, `central_difference`, `piecewise_exact`, `piecewise_peak` and `response_spectrum` (in Rust, Go and Ada) now return `InvalidInput` naming `omega` before writing output when `omega * omega` overflows, instead of succeeding with non-finite values.
