@@ -150,7 +150,7 @@ function releasePythonBody() {
   return [
     'if [ "${1-}" = "-I" ] && [ "${2-}" = "-" ]; then',
     // The unpack-and-test step needs a real cargo; the stub cargo cannot make a .crate, so skip it.
-    '  script=$(cat)',
+    "  IFS= read -r -d '' script || true",
     '  case "$script" in *"Packs the crate, unpacks it"*) exit 0;; esac',
     `  printf '%s\\n' "$script" | ${REAL_PYTHON} "$@"; exit $?`,
     "fi",

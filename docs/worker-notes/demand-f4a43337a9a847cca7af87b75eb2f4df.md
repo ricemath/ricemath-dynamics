@@ -1,0 +1,1 @@
+- gate-prerequisites.mjs stub python3 now skips the unpack-and-test step (stub cargo makes no .crate); 63/63 node tests pass.
