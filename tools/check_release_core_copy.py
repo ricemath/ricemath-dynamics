@@ -8,11 +8,13 @@ from pathlib import Path
 
 
 def has_wildcard_parent(target: str) -> bool:
+    """Return whether a target's parent path contains a shell wildcard."""
     parent = target.rstrip("/").rsplit("/", 1)[0] if "/" in target.rstrip("/") else ""
     return any(char in parent for char in "*?[")
 
 
 def problems(text: str) -> list[str]:
+    """List workflow lines with wildcard directory components in copy or append targets."""
     errors = []
     for number, line in enumerate(text.splitlines(), 1):
         stripped = line.strip()
@@ -43,6 +45,7 @@ def problems(text: str) -> list[str]:
 
 
 def self_test() -> None:
+    """Check old and corrected target examples, including final filename wildcards."""
     old = 'cp -R src "$pkg_dir"/"$LIB_CRATE"-*/num-core-vendor\n'
     fixed = 'cp -R src "$crate_dir"/num-core-vendor\n'
     assert problems(old), "old wildcard cp target was accepted"
