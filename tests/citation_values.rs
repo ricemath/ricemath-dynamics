@@ -48,7 +48,7 @@ fn step_response_is_one_plus_free_part() {
 fn half_sine_matches_particular_plus_free_part() {
     let sys = Sdof::new(W, Z).unwrap();
     let (td, t) = (1.0, 0.7);
-    let w = std::f64::consts::PI / td;
+    let w = core::f64::consts::PI / td;
     let r = w / W;
     let n = (1.0 - r * r).powi(2) + (2.0 * Z * r).powi(2);
     let (a, b) = ((1.0 - r * r) / n, -2.0 * Z * r / n);
@@ -71,8 +71,8 @@ fn piecewise_exact_constant_load_is_scaled_step() {
     let p = [2.0; 12];
     let mut out = [[0.0; 3]; 12];
     piecewise_exact(&sys, dt, &p, [0.0, 0.0], &mut out).unwrap();
-    for (i, row) in out.iter().enumerate() {
-        let (e, c, sn) = ecs(dt * i as f64);
+    for (i, row) in (0_u32..).zip(out.iter()) {
+        let (e, c, sn) = ecs(dt * f64::from(i));
         let want = 2.0 / (W * W) * (1.0 - e * (c + sn * Z * W));
         assert!((row[0] - want).abs() < 1e-12, "{i}");
     }
