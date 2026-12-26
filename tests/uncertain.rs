@@ -189,10 +189,10 @@ fn std_dev_follows_the_variance_formula_with_a_correlation() {
 
 #[test]
 fn bad_inputs_are_errors() {
-    assert!(matches!(
-        Measured::new(1.0_f64, -1.0),
-        Err(UncertainError::BadStdDev { input: "" })
-    ));
+    let shared = Measured::new(1.0_f64, -1.0).unwrap_err();
+    let local: UncertainError<f64> = shared.into();
+    assert!(matches!(local, UncertainError::BadStdDev { input: "" }));
+    assert_eq!(local.to_string(), "std_dev is negative, infinite or NaN");
     assert!(Measured::new(1.0_f64, f64::NAN).is_err());
     assert!(Measured::new(1.0_f64, f64::INFINITY).is_err());
     let e = rayleigh_ratio_propagate([0.5, 0.002, 10.0], [0.0, -1.0, 0.0], None).unwrap_err();

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Rust API change (for release 0.2.0): `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable`, `Field` and `Fraction` in `uncertain` are now the shared types of `ricemath-core`, so a measured value goes into another ricemath library with no conversion. `Measured::new` gives the shared `ricemath_core::measured::UncertainError`; `UncertainError<T>` of this library has `From` for it, with the same texts. The fields of `Uncertain` are unchanged. `WarningKind` has one more variant (`OutsideCalibration`). No result changes. The package version is not changed.
 - CI: the `gate` workflow runs on pushes to `main`, `dev-*`, `release/**` and tags, and on pull requests, not on each `task/...` branch push; a new push to the same ref cancels the older run, except for tags and release branches.
 
 - `newmark`, `central_difference`, `piecewise_exact`, `piecewise_peak` and `response_spectrum` (in Rust, Go and Ada) now return `InvalidInput` naming `omega` before writing output when `omega * omega` overflows, instead of succeeding with non-finite values.
