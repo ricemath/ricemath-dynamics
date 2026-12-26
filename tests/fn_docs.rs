@@ -143,7 +143,7 @@ fn every_public_function_documents_units_range_and_an_example() {
         }
     }
     assert_eq!(
-        count, 86,
+        count, 82,
         "public function count changed; update the D6 inventory"
     );
 }

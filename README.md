@@ -102,7 +102,7 @@ Error: invalid input omega: must be finite and greater than 0
 ```
 
 <!-- bibliography:start -->
-Sources: 46 of 86 public functions have a complete source and method section; 40 are in the gap list. See [the bibliography](docs/pages/bibliography.md).
+Sources: 42 of 82 public functions have a complete source and method section; 40 are in the gap list. See [the bibliography](docs/pages/bibliography.md).
 <!-- bibliography:end -->
 
 ## Functions
@@ -1232,6 +1232,7 @@ The programs mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 gave reference values on
 [PROVENANCE.md](https://github.com/ricemath/ricemath-dynamics/blob/main/PROVENANCE.md) has the full citation table with its Read column. [NOTICE](https://github.com/ricemath/ricemath-dynamics/blob/main/NOTICE) has the roles and licences.
 
 ## Numbers with an uncertainty
+The `Measured` type is shared by the ricemath libraries: it is the type of the `ricemath-core` crate, so a measured value of this library goes into another ricemath library with no conversion. `Measured::from_fraction` makes an input with no uncertainty from an exact fraction.
 
 You can skip this section. Every call above works without it. If an input is a measured number with a standard deviation, a `_u` function takes one `Measured` (value, `std_dev`) for each input and gives each result with a `std_dev`. The value has the same bits as the plain value.
 
