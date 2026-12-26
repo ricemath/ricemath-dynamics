@@ -362,7 +362,7 @@ def unc_rows() -> list[str]:
             sig = [mp.mpf(0)] * len(outs)
             for i in range(len(x)):
                 for j in range(len(outs)):
-                    def one_out(t: mp.mpf, i: int = i, j: int = j) -> mp.mpf:
+                    def one_out(t: mp.mpf, i: int = i, j: int = j, x: list = x, fn: Callable = fn) -> mp.mpf:
                         y = list(x)
                         y[i] = t
                         return fn(*y)[j]

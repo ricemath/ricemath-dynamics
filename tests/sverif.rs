@@ -1621,7 +1621,7 @@ fn unc_replay<T: Float>() {
                 let n = 2 * i + j;
                 let bound = k[n] * T::EPSILON.to_f64() * scales[n];
                 // A seam row: the crate sigma is the wider seam sigma and has a warning.
-                let wider = c[6] == "unc-seam" && j == 1 && g[1] >= want[n] - bound && g[2] == 1.0;
+                let wider = c[6] == "unc-seam" && j == 1 && g[1] >= want[n] - bound && g[2] > 0.5;
                 if (g[j] - want[n]).abs() > bound && !wider {
                     bad.push(format!("{} {args:?} #{n}: {} vs {}", c[0], g[j], want[n]));
                 }
@@ -1648,7 +1648,7 @@ fn d2_20_propagate_forms_match_mpmath_f32() {
 #[test]
 fn d4_22_free_response_zeta_gradient_near_critical_damping() {
     use ricemath_dynamics::free::free_response_propagate;
-    for z in [0.9990234375_f64, 1.0009765625, 0.5, 2.0] {
+    for z in [0.999_023_437_5_f64, 1.000_976_562_5, 0.5, 2.0] {
         let v = [2.0, z, 1.0, 0.5, 1.0];
         let g = free_response_propagate(v, [0.0; 5], None)
             .unwrap()
@@ -1793,7 +1793,7 @@ fn d3_23_batch_lanes_equal_scalar_and_bad_lane_is_nan() {
     assert!(c[3].is_nan() && c[..3].iter().all(|v| v.is_finite()));
     let short = cqc_correlation_batch(&b, &z[..3], &mut c);
     assert!(matches!(short, Err(BatchError::Length { .. })));
-    assert!(!batch_kernel().is_empty());
+    assert_ne!(batch_kernel(), "");
 }
 
 /// Given sigma of `period_propagate`, then it equals the first-order value 2 pi s / omega^2 and
