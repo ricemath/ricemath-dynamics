@@ -36,9 +36,18 @@ fn each_job_tests_the_unpacked_package() -> Outcome {
     let text = workflow()?;
     for name in ["native", "musl", "emulated"] {
         let body = job(&text, name).ok_or(format!("job {name} not found"))?;
-        assert!(body.contains("cargo package --no-verify --allow-dirty"), "{name}: no cargo package");
-        assert!(body.contains("tar -xzf"), "{name}: the package is not unpacked");
-        assert!(body.contains("$LIB_CRATE"), "{name}: the crate name is not LIB_CRATE");
+        assert!(
+            body.contains("cargo package --no-verify --allow-dirty"),
+            "{name}: no cargo package"
+        );
+        assert!(
+            body.contains("tar -xzf"),
+            "{name}: the package is not unpacked"
+        );
+        assert!(
+            body.contains("$LIB_CRATE"),
+            "{name}: the crate name is not LIB_CRATE"
+        );
     }
     let native = job(&text, "native").ok_or("no native job")?;
     assert!(native.contains("package-test") && native.contains("cargo test --release"));
@@ -67,7 +76,11 @@ fn native_and_alpine_jobs_check_for_exactly_one_crate_file() -> Outcome {
 fn windows_path_goes_through_cygpath() -> Outcome {
     let text = workflow()?;
     let native = job(&text, "native").ok_or("no native job")?;
-    assert!(native.contains(r#"if [ "$RUNNER_OS" = Windows ]; then pkg_dir="$(cygpath -u "$pkg_dir")"; fi"#));
+    assert!(
+        native.contains(
+            r#"if [ "$RUNNER_OS" = Windows ]; then pkg_dir="$(cygpath -u "$pkg_dir")"; fi"#
+        )
+    );
     Ok(())
 }
 
