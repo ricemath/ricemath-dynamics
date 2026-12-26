@@ -13,9 +13,12 @@ import sys
 from collections.abc import Callable
 from itertools import chain, starmap
 from pathlib import Path
-from typing import Any, SupportsFloat
+from typing import SupportsFloat
 
 import mpmath as mp
+
+# Numeric value: mpf or float.
+Num = float | mp.mpf
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
@@ -54,7 +57,7 @@ def fixture_inputs() -> set[tuple[str, tuple[float, ...]]]:
     return seen
 
 
-def load_upstream(path: str | None) -> tuple[str, Any, Any]:
+def load_upstream(path: str | None) -> tuple[str, Num, Num]:
     """Return (name, scipy.linalg, numpy) or ("none", None, None)."""
     if not path:
         return "none", None, None
@@ -71,7 +74,7 @@ def load_upstream(path: str | None) -> tuple[str, Any, Any]:
 class Collector:
     """Draw inputs, drop the ones that are in the fixtures, and keep the oracle values."""
 
-    def __init__(self, seen: set, seed: int, mods: tuple[Any, Any]) -> None:
+    def __init__(self, seen: set, seed: int, mods: tuple[Num, Num]) -> None:
         """Keep the fixture set, the fixed seed and the optional (scipy.linalg, numpy) pair."""
         self.seen = seen
         self.state = seed
@@ -186,12 +189,12 @@ class Collector:
         return rows
 
 
-def amplitude(z: Any, r: Any) -> Any:
+def amplitude(z: Num, r: Num) -> Num:
     """Displacement amplification of a harmonic load: the scanned function."""
     return 1 / mp.sqrt((1 - r * r) ** 2 + (2 * z * r) ** 2)
 
 
-def golden(f: Callable, a: Any, b: Any) -> tuple[Any, Any]:
+def golden(f: Callable, a: Num, b: Num) -> tuple[Num, Num]:
     """Return (x, f(x)) at the maximum of a unimodal `f` on [a, b] by golden-section search."""
     g = (mp.sqrt(5) - 1) / 2
     for _ in range(300):
@@ -204,7 +207,7 @@ def golden(f: Callable, a: Any, b: Any) -> tuple[Any, Any]:
     return x, f(x)
 
 
-def bisect(f: Callable, a: Any, b: Any) -> Any:
+def bisect(f: Callable, a: Num, b: Num) -> Num:
     """Return the root of `f` in [a, b], with f(a) < 0 < f(b)."""
     for _ in range(300):
         m = (a + b) / 2
@@ -284,39 +287,39 @@ def core_rows() -> list[str]:
     return rows
 
 
-def _f_period(w: Any, z: Any) -> list:
+def _f_period(w: Num, z: Num) -> list:
     return [2 * mp.pi / w + 0 * z]
 
 
-def _f_damped(w: Any, z: Any) -> list:
+def _f_damped(w: Num, z: Num) -> list:
     return [w * mp.sqrt(1 - z * z)]
 
 
-def _f_ratio(a0: Any, a1: Any, w: Any) -> list:
+def _f_ratio(a0: Num, a1: Num, w: Num) -> list:
     return [a0 / (2 * w) + a1 * w / 2]
 
 
-def _f_half(f1: Any, f2: Any) -> list:
+def _f_half(f1: Num, f2: Num) -> list:
     return [F.half_power(f1, f2)]
 
 
-def _f_cqc(b: Any, z: Any) -> list:
+def _f_cqc(b: Num, z: Num) -> list:
     return [F.cqc_rho(b, z)]
 
 
-def _f_step(w: Any, z: Any, t: Any) -> list:
+def _f_step(w: Num, z: Num, t: Num) -> list:
     return F.step_r(w, z, t)
 
 
-def _f_free(w: Any, z: Any, u0: Any, v0: Any, t: Any) -> list:
+def _f_free(w: Num, z: Num, u0: Num, v0: Num, t: Num) -> list:
     return F.free(w, z, u0, v0, t)
 
 
-def _f_harm(z: Any, r: Any) -> list:
+def _f_harm(z: Num, r: Num) -> list:
     return F.harmonic(z, r)
 
 
-def _f_decay(a: Any, b: Any) -> list:
+def _f_decay(a: Num, b: Num) -> list:
     return [F.decay(a, b, 3)]
 
 
@@ -345,7 +348,7 @@ UNC_FAMILIES: list = [
 ]
 
 
-def _partial(fn: Callable, x: list, i: int, j: int, t: Any) -> Any:
+def _partial(fn: Callable, x: list, i: int, j: int, t: Num) -> Num:
     """Output j of fn with input i replaced by t."""
     y = x.copy()
     y[i] = t
@@ -409,7 +412,7 @@ def unc_rows() -> list[str]:
     return rows
 
 
-def spectrum_scales(fn: str, values: list, load: list, w: Any, step: Any) -> list:
+def spectrum_scales(fn: str, values: list, load: list, w: Num, step: Num) -> list:
     """Spectrum scale; total SV/SA use natural scales at exact sampled zeros."""
     growth = 1+w*len(load)*step
     if fn == "response_spectrum":
