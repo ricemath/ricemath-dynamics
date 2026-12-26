@@ -25,12 +25,20 @@ def problems(text: str) -> list[str]:
         if words and words[0] == "cp" and len(words) >= 3:
             target = words[-1]
             if has_wildcard_parent(target):
-                errors.append(f"line {number}: cp target has a wildcard directory component")
+                errors.append(
+                    f"line {number}: cp target has a wildcard directory component"
+                )
         # Shell append redirections are not ordinary shlex tokens, so inspect their target directly.
         if ">>" in stripped:
-            suffix = stripped.split(">>", 1)[1].strip().split()[0] if stripped.split(">>", 1)[1].strip() else ""
+            suffix = (
+                stripped.split(">>", 1)[1].strip().split()[0]
+                if stripped.split(">>", 1)[1].strip()
+                else ""
+            )
             if suffix and has_wildcard_parent(suffix.strip("\"'")):
-                errors.append(f"line {number}: >> target has a wildcard directory component")
+                errors.append(
+                    f"line {number}: >> target has a wildcard directory component"
+                )
     return errors
 
 
@@ -39,8 +47,12 @@ def self_test() -> None:
     fixed = 'cp -R src "$crate_dir"/num-core-vendor\n'
     assert problems(old), "old wildcard cp target was accepted"
     assert problems(fixed) == [], "resolved crate directory was rejected"
-    assert problems('printf x >> "$dir"/file-*.txt\n') == [], "wildcard in final filename was rejected"
-    assert problems('printf x >> "$dir"-*/output.txt\n'), "wildcard parent in >> target was accepted"
+    assert problems('printf x >> "$dir"/file-*.txt\n') == [], (
+        "wildcard in final filename was rejected"
+    )
+    assert problems('printf x >> "$dir"-*/output.txt\n'), (
+        "wildcard parent in >> target was accepted"
+    )
 
 
 def main() -> int:
@@ -49,7 +61,9 @@ def main() -> int:
         print("check_release_core_copy.py: self-test passed")
         return 0
     if len(sys.argv) != 2:
-        print("usage: check_release_core_copy.py WORKFLOW | --self-test", file=sys.stderr)
+        print(
+            "usage: check_release_core_copy.py WORKFLOW | --self-test", file=sys.stderr
+        )
         return 2
     path = Path(sys.argv[1])
     errors = problems(path.read_text(encoding="utf-8"))
