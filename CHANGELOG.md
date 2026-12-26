@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Tests: the C and WebAssembly test code reads and writes C `char` through `to_ne_bytes` and `c_char::from_ne_bytes`, so it builds where `char` is unsigned (ARM Linux) and where it is signed (x86-64). `cargo check --workspace --tests --target aarch64-unknown-linux-gnu` passes. No result changes.
 - Rust API change (for release 0.2.0): `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable`, `Field` and `Fraction` in `uncertain` are now the shared types of `ricemath-core`, so a measured value goes into another ricemath library with no conversion. `Measured::new` gives the shared `ricemath_core::measured::UncertainError`; `UncertainError<T>` of this library has `From` for it, with the same texts. The fields of `Uncertain` are unchanged. `WarningKind` has one more variant (`OutsideCalibration`). No result changes. The package version is not changed.
 - CI: the `gate` workflow runs on pushes to `main`, `dev-*`, `release/**` and tags, and on pull requests, not on each `task/...` branch push; a new push to the same ref cancels the older run, except for tags and release branches.
 
