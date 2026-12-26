@@ -25,6 +25,7 @@ _OWN = {
     "MATLAB and Octave": ("MATLAB and Octave", B + "docs/matlab.md"),
     "C# and .NET": ("C# and .NET", B + "csharp/README.md"),
     "Excel": ("Excel", B + "docs/excel.md"),
+    "Fortran": ("Fortran", B + "fortran/README.md"),
 }
 
 
@@ -75,6 +76,7 @@ PAGES = [
     "go/README.md",
     "r/README.md",
     "cobol/README.md",
+    "fortran/README.md",
     "java/README.md",
     "csharp/README.md",
     "docs/guide/numbers-with-an-uncertainty.md",

@@ -22,7 +22,7 @@ require_target() {
 }
 
 step "prerequisites: tools, Rust targets, modules"
-for tool in c++ cargo cc clang-tidy cppcheck dotnet g++ gcc go gofumpt goimports golangci-lint java javac javadoc nm node perl perlcritic perltidy podchecker prove python3 R ruff Rscript rustup staticcheck tsc; do
+for tool in c++ cargo cc clang-tidy cppcheck dotnet g++ gcc cobc gfortran go gofumpt goimports golangci-lint java javac javadoc nm node perl perlcritic perltidy podchecker prove python3 R ruff Rscript rustup staticcheck tsc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -436,6 +436,21 @@ cc -std=c99 -Wall -Wextra -Werror -pedantic -D_POSIX_C_SOURCE=200809L -I capi/in
 target/capi/uncertain tests/data/uncertain_reference.tsv
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_dynamics_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
+
+step "Fortran: fpm test of fortran/ against the release C library"
+export PATH="$HOME/.local/rlang/bin:$PATH"
+command -v fpm >/dev/null 2>&1 || fail "required tool fpm is missing"
+(
+  cd fortran
+  export LIBRARY_PATH="$OLDPWD/target/release${LIBRARY_PATH:+:$LIBRARY_PATH}"
+  export LD_LIBRARY_PATH="$OLDPWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+  export RICEMATH_FIXTURES="$OLDPWD/tests/fixtures"
+  fpm test --profile release
+)
+
+step "COBOL: build and run the tests of cobol/ against the release C library"
+cobc --version | head -1 | grep -Eq 'GnuCOBOL\) ([3-9]|[1-9][0-9])\.' || fail "required tool cobc must be GnuCOBOL 3 or later"
+bash cobol/run_tests.sh
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 step "Go: build, vet, standard library only (go/)"
@@ -867,8 +882,8 @@ step "MATLAB: MEX gateway C lint"
 require_tool mkoctfile
 MEX_INC=$(mkoctfile -p OCTINCLUDEDIR)
 MEX_FLAGS="-Icapi/include -Imatlab/src -Imatlab/generated"
-gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $MEX_FLAGS -isystem "$MEX_INC" -c matlab/src/mex_core.c -o /dev/null
-clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $MEX_FLAGS -isystem "$MEX_INC"
+gcc -O1 -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $MEX_FLAGS -isystem "$MEX_INC" -c matlab/src/mex_core.c -o /dev/null
+clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -O1 -std=c99 $MEX_FLAGS -isystem "$MEX_INC"
 cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $MEX_FLAGS -I "$MEX_INC" --suppress=missingIncludeSystem matlab/src/mex_core.c
 
 step "MATLAB: mkoctfile --mex build and Octave tests"
@@ -877,7 +892,7 @@ require_tool mkoctfile
 MATLAB_START=$SECONDS
 cargo build --offline --locked $J --release -p ricemath-dynamics-capi
 mkdir -p target/matlab
-CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_dynamics_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_dynamics_mex.mex
+CFLAGS="-O2 -std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_dynamics_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_dynamics_mex.mex
 cargo run --offline --locked $J --quiet -p ricemath-dynamics-wasm --example fixture_results > target/matlab/fixture_results.tsv 2> /dev/null
 RICEMATH_DYNAMICS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 printf 'MATLAB steps: build and tests took %s s\n' "$((SECONDS - MATLAB_START))"
