@@ -26,6 +26,7 @@ pub trait Float:
     + Mul<Output = Self>
     + Div<Output = Self>
     + Neg<Output = Self>
+    + num_core::measured::MeasuredFloat
     + private::Sealed
 {
     /// 0.

@@ -26,6 +26,9 @@ workspace = true
 
 # Own workspace root (the repository [workspace] excludes python/pyo3). The two lint tables
 # below are a copy of the root lint tables.
+[patch.crates-io]
+ricemath-core = { path = "../../vendor/generated/num-core" }
+
 [workspace]
 
 [workspace.lints.rust]

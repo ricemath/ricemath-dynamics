@@ -26,221 +26,8 @@ use core::fmt;
 use crate::error::Error;
 use crate::float::Float;
 
-/// A value with its standard deviation (same unit as the value; for a temperature a difference).
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Measured<T> {
-    value: T,
-    std_dev: T,
-}
-
-impl<T: Float> Measured<T> {
-    /// A measured number. The standard deviation must not be negative, infinite or NaN.
-    ///
-    /// # Usage
-    ///
-    /// Pass the nominal value and its standard deviation in the same units. The function
-    /// that receives the measured number checks the nominal value against its input range.
-    ///
-    /// # Errors
-    ///
-    /// [`UncertainError::BadStdDev`] with an empty `input` for a bad standard deviation. The
-    /// value is not checked here: the function that receives it checks its range.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_dynamics::uncertain::Measured;
-    /// let input = Measured::new(10.0_f64, 0.5)?;
-    /// assert_eq!(input.value(), 10.0);
-    /// assert_eq!(input.std_dev(), 0.5);
-    /// assert!(Measured::new(10.0_f64, -0.5).is_err());
-    /// # Ok::<(), ricemath_dynamics::uncertain::UncertainError<f64>>(())
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// - [`Self::exact`]: an input with zero standard deviation.
-    /// - [`Self::value`] and [`Self::std_dev`]: read the stored numbers.
-    ///
-    /// # Units and range
-    ///
-    /// Units: the unit of the measured quantity. Range: any value; the receiving function checks it.
-    ///
-    /// # References
-    ///
-    /// - Method: `docs/methods/uncertain.md#measured`
-    /// - Status: complete (definition; see the method section).
-    pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError<T>> {
-        if std_dev.is_finite() && std_dev >= T::ZERO {
-            Ok(Self { value, std_dev })
-        } else {
-            Err(UncertainError::BadStdDev { input: "" })
-        }
-    }
-
-    /// An exact number (standard deviation 0).
-    ///
-    /// # Usage
-    ///
-    /// Use an exact input when its uncertainty does not contribute to the result. The
-    /// function that receives the input still checks the nominal value against its range.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_dynamics::uncertain::Measured;
-    /// let input = Measured::exact(10.0_f64);
-    /// assert_eq!(input.value(), 10.0);
-    /// assert_eq!(input.std_dev(), 0.0);
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// - [`Self::new`]: an input with a checked standard deviation.
-    ///
-    /// # Units and range
-    ///
-    /// Units: the unit of the measured quantity. Range: any value; the receiving function checks it.
-    ///
-    /// # References
-    ///
-    /// - Method: `docs/methods/uncertain.md#measured`
-    /// - Status: complete (definition; see the method section).
-    #[must_use]
-    pub fn exact(value: T) -> Self {
-        Self {
-            value,
-            std_dev: T::ZERO,
-        }
-    }
-
-    /// The nominal value.
-    ///
-    /// # Usage
-    ///
-    /// Read the value supplied to [`Self::new`] or [`Self::exact`]. This accessor does
-    /// not validate the value against a function's input range.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_dynamics::uncertain::Measured;
-    /// let input = Measured::exact(10.0_f32);
-    /// assert_eq!(input.value(), 10.0);
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// - [`Self::std_dev`]: the standard deviation paired with this value.
-    ///
-    /// # Units and range
-    ///
-    /// Units: the unit of the measured quantity. Range: any value; the receiving function checks it.
-    ///
-    /// # References
-    ///
-    /// - Method: `docs/methods/uncertain.md#measured`
-    /// - Status: complete (definition; see the method section).
-    #[must_use]
-    pub fn value(&self) -> T {
-        self.value
-    }
-
-    /// The standard deviation.
-    ///
-    /// # Usage
-    ///
-    /// Read the nonnegative, finite standard deviation in the same units as the nominal
-    /// value. An input made with [`Self::exact`] has standard deviation zero.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_dynamics::uncertain::Measured;
-    /// let input = Measured::new(10.0_f32, 0.5)?;
-    /// assert_eq!(input.std_dev(), 0.5);
-    /// # Ok::<(), ricemath_dynamics::uncertain::UncertainError<f32>>(())
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// - [`Self::value`]: the nominal value paired with this standard deviation.
-    ///
-    /// # Units and range
-    ///
-    /// Units: the unit of the measured quantity. Range: zero or more, finite.
-    ///
-    /// # References
-    ///
-    /// - Method: `docs/methods/uncertain.md#measured`
-    /// - Status: complete (definition; see the method section).
-    #[must_use]
-    pub fn std_dev(&self) -> T {
-        self.std_dev
-    }
-}
-
-/// The kind of a warning.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum WarningKind {
-    /// The nominal value +/- 2 standard deviations of an input leaves its range, or a corner
-    /// of the function is within that distance.
-    NearLimit,
-}
-
-/// A warning that names the input.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Warning {
-    /// What the warning is about.
-    pub kind: WarningKind,
-    /// The name of the input.
-    pub input: &'static str,
-}
-
-impl fmt::Display for Warning {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "near_limit: {}", self.input)
-    }
-}
-
-/// A result with its standard deviation and an optional warning.
-#[must_use]
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Uncertain<T> {
-    /// The value (the bits of the plain result).
-    pub value: T,
-    /// The standard deviation.
-    pub std_dev: T,
-    /// A warning, when there is one.
-    pub warning: Option<Warning>,
-}
-
-impl<T: fmt::Display> fmt::Display for Uncertain<T> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{} +/- {}", self.value, self.std_dev)?;
-        if let Some(w) = &self.warning {
-            write!(f, " (warning: {w})")?;
-        }
-        Ok(())
-    }
-}
-
-/// An output that has no correct standard deviation, with the reason.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Unavailable {
-    /// Why the output is unavailable.
-    pub reason: &'static str,
-}
-
-impl fmt::Display for Unavailable {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "unavailable: {}", self.reason)
-    }
-}
-
-/// One output of a function with more outputs.
-pub type Field<T> = Result<Uncertain<T>, Unavailable>;
+pub use num_core::Fraction;
+pub use num_core::measured::{Measured, Uncertain, Unavailable, Warning, WarningKind, Field};
 
 /// Why an uncertain call gave no result.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -279,6 +66,19 @@ impl<T: fmt::Display> fmt::Display for UncertainError<T> {
 }
 
 impl<T: fmt::Debug + fmt::Display> core::error::Error for UncertainError<T> {}
+
+impl<T> From<num_core::measured::UncertainError> for UncertainError<T> {
+    fn from(e: num_core::measured::UncertainError) -> Self {
+        match e {
+            num_core::measured::UncertainError::BadStdDev { input } => Self::BadStdDev { input },
+            num_core::measured::UncertainError::BadCorrelation { reason } => {
+                Self::BadCorrelation { reason }
+            }
+            num_core::measured::UncertainError::Unavailable(u) => Self::Unavailable(u),
+            _ => Self::BadStdDev { input: "" },
+        }
+    }
+}
 
 impl<T> From<Error<T>> for UncertainError<T> {
     fn from(e: Error<T>) -> Self {
@@ -491,8 +291,8 @@ pub(crate) fn split<T: Float, const N: usize>(m: [Measured<T>; N]) -> ([T; N], [
     let mut v = [T::ZERO; N];
     let mut s = [T::ZERO; N];
     for ((a, b), x) in v.iter_mut().zip(s.iter_mut()).zip(m) {
-        *a = x.value;
-        *b = x.std_dev;
+        *a = x.value();
+        *b = x.std_dev();
     }
     (v, s)
 }
