@@ -1669,3 +1669,164 @@ fn d4_22_free_response_zeta_gradient_near_critical_damping() {
         }
     }
 }
+
+// ---- Edges and properties of the new forms (D3.21 to D3.24, D4.23 to D4.25).
+use ricemath_dynamics::batch::{
+    BatchError, batch_kernel, cqc_correlation_batch, rayleigh_ratio_batch,
+};
+use ricemath_dynamics::damping::{rayleigh_ratio_propagate, zeta_from_decay_propagate};
+use ricemath_dynamics::modal::{cqc_correlation_propagate, cqc_correlation_u};
+use ricemath_dynamics::pulse::step_response_propagate;
+use ricemath_dynamics::uncertain::{Measured, UncertainError};
+
+/// Given a bad standard deviation, then each form refuses it and names the input (D3.21).
+#[test]
+fn d3_21_bad_std_dev_is_refused_by_name() {
+    for bad in [-1.0, f64::NAN, f64::INFINITY] {
+        let r = Sdof::<f64>::period_propagate([2.0, 0.1], [bad, 0.0], None);
+        assert!(
+            matches!(r, Err(UncertainError::BadStdDev { input: "omega" })),
+            "{bad} {r:?}"
+        );
+        let r = step_response_propagate([2.0, 0.1, 1.0], [0.0, 0.0, bad], None);
+        assert!(
+            matches!(r, Err(UncertainError::BadStdDev { input: "t" })),
+            "{bad} {r:?}"
+        );
+        let r = cqc_correlation_propagate([1.0, 0.05], [0.0, bad], None);
+        assert!(
+            matches!(r, Err(UncertainError::BadStdDev { input: "zeta" })),
+            "{bad} {r:?}"
+        );
+    }
+}
+
+/// Given a non-finite or out-of-range value, then the form gives the error of the plain call (D3.22).
+#[test]
+fn d3_22_bad_values_give_the_plain_error() {
+    for bad in [f64::NAN, f64::INFINITY, -1.0, 0.0] {
+        assert!(
+            Sdof::<f64>::period_propagate([bad, 0.1], [0.0; 2], None).is_err(),
+            "{bad}"
+        );
+        assert!(
+            Sdof::<f64>::damped_omega_propagate([2.0, bad], [0.0; 2], None).is_err() || bad == 0.0
+        );
+        assert!(
+            rayleigh_ratio_propagate([0.1, 0.1, bad], [0.0; 3], None).is_err(),
+            "{bad}"
+        );
+        assert!(
+            zeta_from_decay_propagate([bad, 1.0], [0.0; 2], 2, None).is_err(),
+            "{bad}"
+        );
+    }
+    assert!(zeta_from_decay_propagate([2.0, 1.0], [0.0; 2], 0, None).is_err());
+}
+
+/// Given a zero standard deviation, then sigma is 0 and the value has the bits of the plain call (D4.23).
+#[test]
+fn d4_23_zero_std_dev_gives_the_plain_value() {
+    let p = Sdof::<f64>::period_propagate([3.7_f64, 0.3], [0.0; 2], None).unwrap();
+    assert_eq!(p.output.std_dev, 0.0);
+    assert_eq!(
+        p.output.value.to_bits(),
+        Sdof::new(3.7_f64, 0.3).unwrap().period().to_bits()
+    );
+    let z = zeta_from_decay_propagate([2.5_f64, 1.5], [0.0; 2], 3, None).unwrap();
+    assert_eq!(z.output.std_dev, 0.0);
+    assert_eq!(
+        z.output.value.to_bits(),
+        zeta_from_decay(2.5_f64, 1.5, 3).unwrap().to_bits()
+    );
+}
+
+/// Given the `_u` form and the `_propagate` form, then value and sigma are equal (D5.18).
+#[test]
+fn d5_18_u_form_equals_propagate_form() {
+    let m = |v, s| Measured::new(v, s).unwrap();
+    let u = cqc_correlation_u(m(1.2_f64, 0.01), m(0.05, 0.005)).unwrap();
+    let p = cqc_correlation_propagate([1.2_f64, 0.05], [0.01, 0.005], None).unwrap();
+    assert_eq!(u.value.to_bits(), p.output.value.to_bits());
+    assert_eq!(u.std_dev.to_bits(), p.output.std_dev.to_bits());
+}
+
+/// Given an identity correlation matrix, then the result equals that of no matrix; a matrix that is
+/// not symmetric is refused (D4.24).
+#[test]
+fn d4_24_identity_correlation_and_bad_matrix() {
+    let (v, s) = ([1.2_f64, 0.05], [0.01, 0.005]);
+    let a = cqc_correlation_propagate(v, s, None).unwrap();
+    let b = cqc_correlation_propagate(v, s, Some(&[[1.0, 0.0], [0.0, 1.0]])).unwrap();
+    assert!((a.output.std_dev - b.output.std_dev).abs() <= 1e-15 * a.output.std_dev);
+    let bad = cqc_correlation_propagate(v, s, Some(&[[1.0, 0.3], [0.1, 1.0]]));
+    assert!(
+        matches!(bad, Err(UncertainError::BadCorrelation { .. })),
+        "{bad:?}"
+    );
+    let bad = cqc_correlation_propagate(v, s, Some(&[[1.0, 1.5], [1.5, 1.0]]));
+    assert!(
+        matches!(bad, Err(UncertainError::BadCorrelation { .. })),
+        "{bad:?}"
+    );
+}
+
+/// Given the batch forms, then each lane equals the scalar function and a bad lane is NaN (D2.21, D3.23).
+#[test]
+fn d3_23_batch_lanes_equal_scalar_and_bad_lane_is_nan() {
+    let a0 = [0.2, 0.1, 0.0, 3.0, 1e-3];
+    let a1 = [0.01, 0.0, 0.5, 1e-4, 0.2];
+    let w = [2.0, 4.0, 0.5, 40.0, 7.0];
+    let mut out = [0.0_f64; 5];
+    rayleigh_ratio_batch(&a0, &a1, &w, &mut out).unwrap();
+    for i in 0..5 {
+        assert_eq!(
+            out[i],
+            rayleigh_ratio(a0[i], a1[i], w[i]).unwrap(),
+            "lane {i}"
+        );
+    }
+    let (b, z) = ([0.5, 1.0, 2.0, f64::NAN], [0.05, 0.02, 0.5, 0.05]);
+    let mut c = [0.0_f64; 4];
+    let r = cqc_correlation_batch(&b, &z, &mut c);
+    assert!(matches!(r, Err(BatchError::Lane { .. })), "{r:?}");
+    assert!(c[3].is_nan() && c[..3].iter().all(|v| v.is_finite()));
+    let short = cqc_correlation_batch(&b, &z[..3], &mut c);
+    assert!(matches!(short, Err(BatchError::Length { .. })));
+    assert!(!batch_kernel().is_empty());
+}
+
+/// Given sigma of `period_propagate`, then it equals the first-order value 2 pi s / omega^2 and
+/// does not depend on the damping ratio (D4.25).
+#[test]
+fn d4_25_period_sigma_is_first_order_in_omega_only() {
+    let p = Sdof::<f64>::period_propagate([4.0, 0.2], [0.1, 0.05], None).unwrap();
+    let want = 2.0 * core::f64::consts::PI * 0.1 / 16.0;
+    assert!((p.output.std_dev - want).abs() <= 1e-14 * want);
+    assert_eq!(p.gradient[1], 0.0);
+}
+
+/// Given the largest finite and the smallest subnormal inputs, then no form returns NaN as a value (D3.24).
+#[test]
+fn d3_24_extreme_inputs_are_errors_or_finite() {
+    for w in [f64::MAX, f64::MIN_POSITIVE, 5e-324] {
+        if let Ok(p) = Sdof::<f64>::period_propagate([w, 0.1], [0.0; 2], None) {
+            assert!(
+                !p.output.value.is_nan() && !p.output.std_dev.is_nan(),
+                "omega {w}"
+            );
+        }
+        if let Ok(p) = rayleigh_ratio_propagate([0.1, 0.1, w], [0.0; 3], None) {
+            assert!(
+                !p.output.value.is_nan() && !p.output.std_dev.is_nan(),
+                "omega {w}"
+            );
+        }
+        if let Ok(p) = cqc_correlation_propagate([w, 0.05], [0.0; 2], None) {
+            assert!(
+                !p.output.value.is_nan() && !p.output.std_dev.is_nan(),
+                "beta {w}"
+            );
+        }
+    }
+}
