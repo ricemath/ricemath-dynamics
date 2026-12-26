@@ -82,7 +82,7 @@ fn piecewise_exact_constant_load_is_scaled_step() {
 fn central_difference_satisfies_the_equation_at_samples() {
     let sys = Sdof::new(W, Z).unwrap();
     let dt = 0.05;
-    let p: Vec<f64> = (0..20).map(|i| (0.3 * i as f64).sin()).collect();
+    let p: Vec<f64> = (0..20_u32).map(|i| (0.3 * f64::from(i)).sin()).collect();
     let mut out = vec![[0.0; 3]; 20];
     central_difference(&sys, dt, &p, [0.1, -0.2], &mut out).unwrap();
     for i in 1..19 {
@@ -96,7 +96,7 @@ fn central_difference_satisfies_the_equation_at_samples() {
 fn newmark_satisfies_scheme_relations() {
     let sys = Sdof::new(W, Z).unwrap();
     let (dt, gamma, beta) = (0.04, 0.6, 0.3);
-    let p: Vec<f64> = (0..15).map(|i| (0.2 * i as f64).cos()).collect();
+    let p: Vec<f64> = (0..15_u32).map(|i| (0.2 * f64::from(i)).cos()).collect();
     let mut out = vec![[0.0; 3]; 15];
     newmark(&sys, gamma, beta, dt, &p, [0.0, 0.5], &mut out).unwrap();
     for i in 0..14 {
