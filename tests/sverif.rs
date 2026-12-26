@@ -1616,3 +1616,23 @@ fn d2_20_propagate_forms_match_mpmath_f64() {
 fn d2_20_propagate_forms_match_mpmath_f32() {
     unc_replay::<f32>();
 }
+
+/// Given `free_response_propagate` near critical damping, when its zeta gradient is compared with
+/// a central difference of the plain `free_response`, then they agree (D4.22).
+#[test]
+fn d4_22_free_response_zeta_gradient_near_critical_damping() {
+    use ricemath_dynamics::free::free_response_propagate;
+    for z in [0.9990234375_f64, 1.0009765625, 0.5, 2.0] {
+        let v = [2.0, z, 1.0, 0.5, 1.0];
+        let g = free_response_propagate(v, [0.0; 5], None).unwrap().gradients;
+        let h = 1e-6;
+        println!("all gradients {:?}", g[0]);
+        let at = |zz: f64| free_response(&Sdof::new(2.0, zz).unwrap(), 1.0, 0.5, 1.0).unwrap();
+        let (hi, lo) = (at(z + h), at(z - h));
+        for k in 0..3 {
+            let fd = (hi[k] - lo[k]) / (2.0 * h);
+            println!("z={z} out {k}: gradient {} central difference {fd}", g[k][1]);
+            assert!((g[k][1] - fd).abs() <= 1e-6 * fd.abs().max(1e-3), "z={z} out {k}");
+        }
+    }
+}
