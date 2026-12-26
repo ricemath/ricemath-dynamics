@@ -882,8 +882,8 @@ step "MATLAB: MEX gateway C lint"
 require_tool mkoctfile
 MEX_INC=$(mkoctfile -p OCTINCLUDEDIR)
 MEX_FLAGS="-Icapi/include -Imatlab/src -Imatlab/generated"
-gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $MEX_FLAGS -isystem "$MEX_INC" -c matlab/src/mex_core.c -o /dev/null
-clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $MEX_FLAGS -isystem "$MEX_INC"
+gcc -O1 -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $MEX_FLAGS -isystem "$MEX_INC" -c matlab/src/mex_core.c -o /dev/null
+clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -O1 -std=c99 $MEX_FLAGS -isystem "$MEX_INC"
 cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $MEX_FLAGS -I "$MEX_INC" --suppress=missingIncludeSystem matlab/src/mex_core.c
 
 step "MATLAB: mkoctfile --mex build and Octave tests"
@@ -892,7 +892,7 @@ require_tool mkoctfile
 MATLAB_START=$SECONDS
 cargo build --offline --locked $J --release -p ricemath-dynamics-capi
 mkdir -p target/matlab
-CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_dynamics_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_dynamics_mex.mex
+CFLAGS="-O2 -std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_dynamics_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_dynamics_mex.mex
 cargo run --offline --locked $J --quiet -p ricemath-dynamics-wasm --example fixture_results > target/matlab/fixture_results.tsv 2> /dev/null
 RICEMATH_DYNAMICS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 printf 'MATLAB steps: build and tests took %s s\n' "$((SECONDS - MATLAB_START))"

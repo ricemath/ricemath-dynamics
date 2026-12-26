@@ -30,7 +30,7 @@ From the repository root, build the C library:
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-dynamics-capi
 mkdir -p target/matlab
-CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c \
+CFLAGS="-O2 -std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c \
     target/release/libricemath_dynamics_capi.a -ldl -lpthread -lm \
     -o target/matlab/ricemath_dynamics_mex.mex
 ```
