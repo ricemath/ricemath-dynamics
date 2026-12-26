@@ -11,6 +11,7 @@ import math
 import struct
 import sys
 from collections.abc import Callable
+from itertools import starmap
 from pathlib import Path
 from typing import Any, SupportsFloat
 
@@ -190,7 +191,7 @@ def amplitude(z: mp.mpf, r: mp.mpf) -> mp.mpf:
     return 1 / mp.sqrt((1 - r * r) ** 2 + (2 * z * r) ** 2)
 
 
-def golden(f: Callable, a: mp.mpf, b: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
+def golden(f: Callable, a: Any, b: Any) -> tuple[Any, Any]:
     """Return (x, f(x)) at the maximum of a unimodal `f` on [a, b] by golden-section search."""
     g = (mp.sqrt(5) - 1) / 2
     for _ in range(300):
@@ -203,7 +204,7 @@ def golden(f: Callable, a: mp.mpf, b: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
     return x, f(x)
 
 
-def bisect(f: Callable, a: mp.mpf, b: mp.mpf) -> mp.mpf:
+def bisect(f: Callable, a: Any, b: Any) -> Any:
     """Return the root of `f` in [a, b], with f(a) < 0 < f(b)."""
     for _ in range(300):
         m = (a + b) / 2
@@ -401,14 +402,14 @@ def unc_rows() -> list[str]:
 
     rows = []
     for name, fn, ranges, specials, cycles in UNC_FAMILIES:
-        points = [tuple(draw(lo, hi) for lo, hi in ranges) for _ in range(2)]
+        points = [tuple(starmap(draw, ranges)) for _ in range(2)]
         points += [tuple(f32(v) for v in s) for s in specials]
         rows += [_unc_row(name, fn, p, cycles) for p in points
                  if (name, p) not in fx and (name.replace("_response", ""), p) not in fx]
     return rows
 
 
-def spectrum_scales(fn: str, values: list, load: list, w: mp.mpf, step: mp.mpf) -> list:
+def spectrum_scales(fn: str, values: list, load: list, w: Any, step: Any) -> list:
     """Spectrum scale; total SV/SA use natural scales at exact sampled zeros."""
     growth = 1+w*len(load)*step
     if fn == "response_spectrum":
