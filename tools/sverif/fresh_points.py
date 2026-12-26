@@ -283,6 +283,105 @@ def core_rows() -> list[str]:
     return rows
 
 
+def _f_period(w: Any, z: Any) -> list:
+    return [2 * mp.pi / w + 0 * z]
+
+
+def _f_damped(w: Any, z: Any) -> list:
+    return [w * mp.sqrt(1 - z * z)]
+
+
+def _f_ratio(a0: Any, a1: Any, w: Any) -> list:
+    return [a0 / (2 * w) + a1 * w / 2]
+
+
+def _f_half(f1: Any, f2: Any) -> list:
+    return [F.half_power(f1, f2)]
+
+
+def _f_cqc(b: Any, z: Any) -> list:
+    return [F.cqc_rho(b, z)]
+
+
+def _f_step(w: Any, z: Any, t: Any) -> list:
+    return F.step_r(w, z, t)
+
+
+def _f_free(w: Any, z: Any, u0: Any, v0: Any, t: Any) -> list:
+    return F.free(w, z, u0, v0, t)
+
+
+def _f_harm(z: Any, r: Any) -> list:
+    return F.harmonic(z, r)
+
+
+def _f_decay(a: Any, b: Any) -> list:
+    return [F.decay(a, b, 3)]
+
+
+_ONE = 1 - 2**-10
+# (name, function, per-input ranges, special points, cycles)
+UNC_FAMILIES: list = [
+    ("period", _f_period, [(0.5, 40), (0.0, 0.9)],
+     [(0.01, 0.0), (40.0, 0.999), (1, 0.5), (3, _ONE)], None),
+    ("damped_omega", _f_damped, [(0.5, 40), (0.0, 0.9)],
+     [(0.01, 0.0), (40.0, 0.999), (2, 0.25), (3, _ONE)], None),
+    ("rayleigh_ratio", _f_ratio, [(0.01, 2), (0.001, 0.2), (0.5, 40)],
+     [(0.01, 0.001, 0.5), (2, 0.2, 40), (1, 0.05, 1.0), (0.0, 0.01, 7.0)], None),
+    ("zeta_from_decay", _f_decay, [(1.0, 5.0), (0.05, 0.9)],
+     [(1.5, 1.4990), (5, 0.001), (2, 1.9999), (8, 1.0)], 3),
+    ("cqc_correlation", _f_cqc, [(0.1, 3), (0.001, 0.5)],
+     [(0.1, 0.001), (3, 0.5), (1.0, 0.05), (1.0 + 2**-12, 0.05)], None),
+    ("zeta_from_half_power", _f_half, [(1.0, 5.0), (6.0, 9.0)],
+     [(1.0, 1.25), (5, 5.0 + 2**-8), (2, 3), (1, 1.0 + 2**-12)], None),
+    ("step_response", _f_step, [(0.5, 40), (0.0, 0.999), (0.0, 5)],
+     [(0.5, 0.0, 0.0), (40, 0.999, 5), (2, _ONE, 1), (2, 1 + 2**-10, 1)], None),
+    ("free_response", _f_free, [(0.5, 40), (0.0, 0.999), (-2, 2), (-2, 2), (0.0, 5)],
+     [(0.5, 0.0, 1, 0, 0), (40, 0.999, 1, -1, 5), (2, _ONE, 1, 0.5, 1),
+      (2, 1 + 2**-10, 1, 0.5, 1)], None),
+    ("harmonic_response", _f_harm, [(0.0, 0.9), (0.0, 3)],
+     [(0.0, 0.5), (0.999, 3.0), (0.05, 1 - 2**-10), (0.05, 1 + 2**-10)], None),
+]
+
+
+def _partial(fn: Callable, x: list, i: int, j: int, t: Any) -> Any:
+    """Output j of fn with input i replaced by t."""
+    y = x.copy()
+    y[i] = t
+    return fn(*y)[j]
+
+
+def _unc_sigma(fn: Callable, x: list, std: tuple, n_out: int) -> list:
+    """First-order sigma of each output from mpmath derivatives."""
+    sig = [mp.mpf(0)] * n_out
+    for i, xi in enumerate(x):
+        for j in range(n_out):
+            d = mp.diff(lambda t, i=i, j=j: _partial(fn, x, i, j, t), xi)
+            sig[j] += (d * mp.mpf(std[i])) ** 2
+    return [mp.sqrt(s) for s in sig]
+
+
+def _unc_row(name: str, fn: Callable, p: tuple, cycles: int | None) -> str:
+    """One `_propagate` row for the point p."""
+    std = tuple(f32(max(abs(v), 0.1) * 0.02) for v in p)
+    x = [mp.mpf(v) for v in p]
+    outs = fn(*x)
+    sig = _unc_sigma(fn, x, std, len(outs))
+    vals = [v for pair in zip(outs, sig, strict=True) for v in pair]
+    scales = [max(abs(v), mp.mpf(10) ** -30) for v in vals]
+    args = [*p, *std, *([cycles] if cycles else [])]
+    kind = "unc"
+    k = 64
+    if name == "free_response" and abs(p[1] - 1) < 2**-9:
+        kind = "unc-seam"  # a seam near zeta = 1: sigma may be wider than first order
+    if name == "zeta_from_decay":
+        k = 64 * 2 ** math.ceil(math.log2(max(1, 1 / abs(float(mp.log(x[0] / x[1]))))))
+    return "\t".join([name + "_propagate", ",".join(map(fmt, args)),
+                      ",".join(map(fmt, vals)), "-",
+                      ",".join(map(fmt, scales)),
+                      ",".join([str(k)] * len(vals)), kind])
+
+
 def unc_rows() -> list[str]:
     """Rows for the `_propagate` and `_u` forms: value and sigma of every output.
 
@@ -293,95 +392,19 @@ def unc_rows() -> list[str]:
     output, "-", scales, per-value k, "unc".
     """
     fx = fixture_inputs()
-    seed = [20261226]
+    state = 20261226
 
     def draw(lo: float, hi: float) -> float:
-        seed[0] = (seed[0] * LCG_MUL + LCG_ADD) & LCG_MASK
-        return f32(lo + (hi - lo) * ((seed[0] >> 11) / 2**53))
+        nonlocal state
+        state = (state * LCG_MUL + LCG_ADD) & LCG_MASK
+        return f32(lo + (hi - lo) * ((state >> 11) / 2**53))
 
-    def f_period(w: mp.mpf, z: mp.mpf) -> list:
-        return [2 * mp.pi / w + 0 * z]
-
-    def f_damped(w: mp.mpf, z: mp.mpf) -> list:
-        return [w * mp.sqrt(1 - z * z)]
-
-    def f_ratio(a0: mp.mpf, a1: mp.mpf, w: mp.mpf) -> list:
-        return [a0 / (2 * w) + a1 * w / 2]
-
-    def f_half(f1: mp.mpf, f2: mp.mpf) -> list:
-        return [F.half_power(f1, f2)]
-
-    def f_cqc(b: mp.mpf, z: mp.mpf) -> list:
-        return [F.cqc_rho(b, z)]
-
-    def f_step(w: mp.mpf, z: mp.mpf, t: mp.mpf) -> list:
-        return F.step_r(w, z, t)
-
-    def f_free(w: mp.mpf, z: mp.mpf, u0: mp.mpf, v0: mp.mpf, t: mp.mpf) -> list:
-        return F.free(w, z, u0, v0, t)
-
-    def f_harm(z: mp.mpf, r: mp.mpf) -> list:
-        return F.harmonic(z, r)
-
-    def f_decay(a: mp.mpf, b: mp.mpf) -> list:
-        return [F.decay(a, b, 3)]
-
-    one = 1 - 2**-10
-    # (name, function, per-input ranges, special points, cycles)
-    families = [
-        ("period", f_period, [(0.5, 40), (0.0, 0.9)],
-         [(0.01, 0.0), (40.0, 0.999), (1, 0.5), (3, one)], None),
-        ("damped_omega", f_damped, [(0.5, 40), (0.0, 0.9)],
-         [(0.01, 0.0), (40.0, 0.999), (2, 0.25), (3, one)], None),
-        ("rayleigh_ratio", f_ratio, [(0.01, 2), (0.001, 0.2), (0.5, 40)],
-         [(0.01, 0.001, 0.5), (2, 0.2, 40), (1, 0.05, 1.0), (0.0, 0.01, 7.0)], None),
-        ("zeta_from_decay", f_decay, [(1.0, 5.0), (0.05, 0.9)],
-         [(1.5, 1.4990), (5, 0.001), (2, 1.9999), (8, 1.0)], 3),
-        ("cqc_correlation", f_cqc, [(0.1, 3), (0.001, 0.5)],
-         [(0.1, 0.001), (3, 0.5), (1.0, 0.05), (1.0 + 2**-12, 0.05)], None),
-        ("zeta_from_half_power", f_half, [(1.0, 5.0), (6.0, 9.0)],
-         [(1.0, 1.25), (5, 5.0 + 2**-8), (2, 3), (1, 1.0 + 2**-12)], None),
-        ("step_response", f_step, [(0.5, 40), (0.0, 0.999), (0.0, 5)],
-         [(0.5, 0.0, 0.0), (40, 0.999, 5), (2, one, 1), (2, 1 + 2**-10, 1)], None),
-        ("free_response", f_free, [(0.5, 40), (0.0, 0.999), (-2, 2), (-2, 2), (0.0, 5)],
-         [(0.5, 0.0, 1, 0, 0), (40, 0.999, 1, -1, 5), (2, one, 1, 0.5, 1),
-          (2, 1 + 2**-10, 1, 0.5, 1)], None),
-        ("harmonic_response", f_harm, [(0.0, 0.9), (0.0, 3)],
-         [(0.0, 0.5), (0.999, 3.0), (0.05, 1 - 2**-10), (0.05, 1 + 2**-10)], None),
-    ]
     rows = []
-    for name, fn, ranges, specials, cycles in families:
+    for name, fn, ranges, specials, cycles in UNC_FAMILIES:
         points = [tuple(draw(lo, hi) for lo, hi in ranges) for _ in range(2)]
         points += [tuple(f32(v) for v in s) for s in specials]
-        for p in points:
-            if (name, p) in fx or (name.replace("_response", ""), p) in fx:
-                continue
-            std = tuple(f32(max(abs(v), 0.1) * 0.02) for v in p)
-            x = [mp.mpf(v) for v in p]
-            outs = fn(*x)
-            sig = [mp.mpf(0)] * len(outs)
-            for i in range(len(x)):
-                for j in range(len(outs)):
-                    def one_out(t: mp.mpf, i: int = i, j: int = j, x: list = x, fn: Callable = fn) -> mp.mpf:
-                        y = list(x)
-                        y[i] = t
-                        return fn(*y)[j]
-                    d = mp.diff(one_out, x[i])
-                    sig[j] += (d * mp.mpf(std[i])) ** 2
-            sig = [mp.sqrt(s) for s in sig]
-            vals = [v for o, s in zip(outs, sig, strict=True) for v in (o, s)]
-            scales = [max(abs(v), mp.mpf(10) ** -30) for v in vals]
-            args = list(p) + list(std) + ([cycles] if cycles else [])
-            kind = "unc"
-            k = 64
-            if name == "free_response" and abs(p[1] - 1) < 2**-9:
-                kind = "unc-seam"  # a seam near zeta = 1: sigma may be wider than first order
-            if name == "zeta_from_decay":
-                k = 64 * 2 ** math.ceil(math.log2(max(1, 1 / abs(float(mp.log(x[0] / x[1]))))))
-            rows.append("\t".join([name + "_propagate", ",".join(map(fmt, args)),
-                                   ",".join(map(fmt, vals)), "-",
-                                   ",".join(map(fmt, scales)),
-                                   ",".join([str(k)] * len(vals)), kind]))
+        rows += [_unc_row(name, fn, p, cycles) for p in points
+                 if (name, p) not in fx and (name.replace("_response", ""), p) not in fx]
     return rows
 
 
