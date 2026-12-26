@@ -1,7 +1,0 @@
-{"point": "tools/gate.sh runs .github/workflows/gate-prerequisites.mjs, whose test 'ci workflow runs the gate and pins each action' asserts the old line 'on: [push, pull_request]'. Point 2 says to change that test, but the file is outside the packet scope (only .github/workflows/ci.yml is allowed), and the review finding forbids the edit. Without the edit the gate is red (63 tests, 1 fail).",
-"options": [
-{"text": "Allow .github/workflows/gate-prerequisites.mjs and change only the 'on:' assertion in that one test to the new text of point 1 (already verified locally: 63 of 63 pass).", "pros": ["Gate stays green, meeting criterion 2", "Follows point 2 of the task text exactly"], "cons": ["Adds a file to scope, so the packet changes", "Must be re-reviewed against the scope rule"]},
-{"text": "Keep the file at base and ship ci.yml and CHANGELOG only; the gate stays red until the test is updated in a separate task.", "pros": ["Stays inside the current scope", "Mechanical check passes"], "cons": ["Gate is red, criterion 2 fails", "Does not meet the definition of done"]}
-],
-"recommended": 1,
-"allow_paths": [".github/workflows/gate-prerequisites.mjs"]}
