@@ -959,6 +959,7 @@ test("AUnit compilation failure fails the gate", () => {
   assert.ok(!result.stdout.includes("SKIPPED: gprbuild or AUnit"));
 });
 ADA_GATE_TESTS
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; export PATH; fi
 
 export RICEMATH_ADA_OBJ="$PWD/target/ada"
 mkdir -p "$RICEMATH_ADA_OBJ/lib" "$RICEMATH_ADA_OBJ/libdir" "$RICEMATH_ADA_OBJ/tests"
