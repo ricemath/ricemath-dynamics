@@ -186,7 +186,7 @@ class Collector:
         return rows
 
 
-def amplitude(z: mp.mpf, r: mp.mpf) -> mp.mpf:
+def amplitude(z: Any, r: Any) -> Any:
     """Displacement amplification of a harmonic load: the scanned function."""
     return 1 / mp.sqrt((1 - r * r) ** 2 + (2 * z * r) ** 2)
 
