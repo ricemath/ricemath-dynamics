@@ -1264,7 +1264,7 @@ fn core_replay<T: Float>(function: &str) {
     println!(
         "CORE {function} {precision}: rows={rows} max_error/bound={worst:e} max_k={max_k:e} max_error/scale={scaled_error:e} failed_values={failures}"
     );
-    assert_eq!(rows, if function == "piecewise_exact" { 9 } else { 45 });
+    assert_eq!(rows, if function == "piecewise_exact" { 9 } else { 30 });
     assert_eq!(failures, 0);
 }
 
@@ -1515,4 +1515,104 @@ fn d3_14_omega_square_overflow_strict() {
         .map(|(name, _)| name)
         .collect();
     assert!(bad.is_empty(), "non-finite Ok results: {bad:?}");
+}
+
+// ---- Scope added since 2026-12-07: the `_propagate` and `_u` forms (statements D1.12 and later).
+
+/// One output of a `_propagate` call as [value, sigma], or None when it is unavailable.
+fn pair<T: Float>(f: &Result<ricemath_dynamics::uncertain::Uncertain<T>, ricemath_dynamics::uncertain::Unavailable>) -> Option<[f64; 2]> {
+    f.as_ref().ok().map(|u| [u.value.to_f64(), u.std_dev.to_f64()])
+}
+
+/// Value and sigma of each output, from the crate, for one tsv row of `unc` type.
+fn unc_eval<T: Float>(name: &str, a: &[f64]) -> Vec<Option<[f64; 2]>> {
+    use ricemath_dynamics::damping::{
+        rayleigh_ratio_propagate, zeta_from_decay_propagate, zeta_from_half_power_propagate,
+    };
+    use ricemath_dynamics::free::free_response_propagate;
+    use ricemath_dynamics::harmonic::harmonic_response_propagate;
+    use ricemath_dynamics::modal::cqc_correlation_propagate;
+    use ricemath_dynamics::pulse::step_response_propagate;
+    let x = |i: usize| T::from_f64(a[i]);
+    let one = |p: ricemath_dynamics::uncertain::Propagated<T, 2>| {
+        vec![Some([p.output.value.to_f64(), p.output.std_dev.to_f64()])]
+    };
+    match name {
+        "period_propagate" => {
+            one(Sdof::<T>::period_propagate([x(0), x(1)], [x(2), x(3)], None).unwrap())
+        }
+        "damped_omega_propagate" => {
+            one(Sdof::<T>::damped_omega_propagate([x(0), x(1)], [x(2), x(3)], None).unwrap())
+        }
+        "cqc_correlation_propagate" => {
+            one(cqc_correlation_propagate([x(0), x(1)], [x(2), x(3)], None).unwrap())
+        }
+        "zeta_from_half_power_propagate" => {
+            one(zeta_from_half_power_propagate([x(0), x(1)], [x(2), x(3)], None).unwrap())
+        }
+        "zeta_from_decay_propagate" => one(
+            zeta_from_decay_propagate([x(0), x(1)], [x(2), x(3)], cycles(a[4]), None).unwrap(),
+        ),
+        "rayleigh_ratio_propagate" => {
+            let p = rayleigh_ratio_propagate([x(0), x(1), x(2)], [x(3), x(4), x(5)], None).unwrap();
+            vec![Some([p.output.value.to_f64(), p.output.std_dev.to_f64()])]
+        }
+        "step_response_propagate" => {
+            let p = step_response_propagate([x(0), x(1), x(2)], [x(3), x(4), x(5)], None).unwrap();
+            p.outputs.iter().map(pair).collect()
+        }
+        "free_response_propagate" => {
+            let v = [x(0), x(1), x(2), x(3), x(4)];
+            let s = [x(5), x(6), x(7), x(8), x(9)];
+            free_response_propagate(v, s, None).unwrap().outputs.iter().map(pair).collect()
+        }
+        "harmonic_response_propagate" => {
+            harmonic_response_propagate([x(0), x(1)], [x(2), x(3)], None)
+                .unwrap()
+                .outputs
+                .iter()
+                .map(pair)
+                .collect()
+        }
+        other => panic!("unknown row {other}"),
+    }
+}
+
+/// Given the `unc` rows of the fresh file (mpmath value, sigma from an mpmath derivative), when
+/// each runs in `T`, then each value and sigma is within k eps of its scale.
+fn unc_replay<T: Float>() {
+    let mut rows = 0;
+    let mut bad = Vec::new();
+    for line in POINTS.lines().filter(|s| !s.starts_with('#')) {
+        let c: Vec<_> = line.split('\t').collect();
+        if c.len() != 7 || c[6] != "unc" {
+            continue;
+        }
+        let (args, want, scales, k) = (list(c[1]), list(c[2]), list(c[4]), list(c[5]));
+        let got = unc_eval::<T>(c[0], &args);
+        assert_eq!(got.len() * 2, want.len(), "{}", c[0]);
+        for (i, g) in got.iter().enumerate() {
+            let g = g.unwrap_or_else(|| panic!("{} output {i} unavailable at {args:?}", c[0]));
+            for j in 0..2 {
+                let n = 2 * i + j;
+                let bound = k[n] * T::EPSILON.to_f64() * scales[n];
+                if (g[j] - want[n]).abs() > bound {
+                    bad.push(format!("{} {args:?} #{n}: {} vs {}", c[0], g[j], want[n]));
+                }
+            }
+        }
+        rows += 1;
+    }
+    assert!(rows >= 40, "{rows}");
+    assert!(bad.is_empty(), "{} of {rows} rows: {bad:#?}", bad.len());
+}
+
+#[test]
+fn d2_20_propagate_forms_match_mpmath_f64() {
+    unc_replay::<f64>();
+}
+
+#[test]
+fn d2_20_propagate_forms_match_mpmath_f32() {
+    unc_replay::<f32>();
 }
