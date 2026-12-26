@@ -119,3 +119,41 @@ Routes: O = crate oracle (mpmath, 60 digits), X = scipy/numpy float64, P = path 
 | D7.6 | A test of a function checks values, not only that the call returns Ok (no test whose only assert is `is_ok()`) | task D7 | `grep -rn 'is_ok()' tests` with a count of the asserts that remain |
 | D7.7 | The mutants of the crate: the surviving mutants are listed with a reason; a survivor in a formula line is a finding | task text (mutants at the bar) | read the mutants record that the repository holds, no run |
 | D7.8 | The gate (`tools/gate.sh`) exits 0 with `GATE GREEN` on the last line, in a run-local temporary folder | task text | `mkdir -p target/sverif-tmp target/sverif-cache && TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" bash tools/gate.sh` |
+
+## Scope added since 2026-12-07
+
+Written before any function body was read, from PLAN.md, spec/*.yaml, PROVENANCE.md and the public signatures
+only. The base of the previous check is 051080c2151a (43 public function names); the head has 82. The 39 new
+names are: `batch_kernel`, `rayleigh_ratio_batch`, `cqc_correlation_batch`, and the `_u` and `_propagate` forms
+of `new`, `from_period`, `from_mass_stiffness`, `period`, `damped_omega` (all of `Sdof`), `free_response`,
+`harmonic_response`, `resonance_peak`, `step_response`, `rectangular_pulse_response`, `ramp_step_response`,
+`half_sine_pulse_response`, `triangular_pulse_response`, `rayleigh_ratio`, `rayleigh_coefficients`,
+`zeta_from_decay`, `zeta_from_half_power` and `cqc_correlation`. The numbering goes on from each class.
+
+| ID | Statement | Source | How it is checked |
+|---|---|---|---|
+| D1.12 | Each of the 39 new names above is public, exported from its module, and in its spec file `items` | spec/*.yaml, src/lib.rs | `git grep` of the names in spec and src |
+| D1.13 | Every uncertainty form has a `_propagate` form (arrays: values, std_dev, optional correlation) and a `_u` form (`Measured` inputs); the three batch names have no uncertainty form | spec signatures | compare signatures with the spec text |
+| D2.19 | `Sdof::new_u`, `new_propagate`, `from_period_*` and `from_mass_stiffness_*` give the constructor value and the first-order sigma of omega and zeta from the inputs, with gradient in the order of the plain arguments | spec signatures, GUM first-order rule in the spec | fresh points of the constructors against mpmath derivatives |
+| D2.20 | `period_*`, `damped_omega_*`, `rayleigh_ratio_*`, `zeta_from_decay_*`, `zeta_from_half_power_*`, `cqc_correlation_*` give the value of the plain function and sigma = sqrt(sum (d out / d x_i * s_i)^2) for uncorrelated inputs, at f32 and f64 | spec, PLAN.md | fresh points (tests/sverif.rs d2_20_*) |
+| D2.21 | Each lane of `rayleigh_ratio_batch` and `cqc_correlation_batch` equals the scalar function of the same inputs | spec/batch.yaml | lane-by-lane comparison |
+| D2.22 | `free_response_*` give u, v, a with sigma of each; `step_response_*` give u, v; the pulse forms give the same pair as the plain pulse function | spec signatures | fresh points against mpmath expm and derivatives |
+| D2.23 | `harmonic_response_*` give Rd, phase, Rv, Ra and transmissibility; `resonance_peak_*` give the peak ratio and its frequency ratio, with sigma | spec signatures | fresh points against the closed form |
+| D2.24 | `rayleigh_coefficients_*` give a0 and a1 with sigma from four inputs (omega_i, omega_j, zeta_i, zeta_j) | spec signatures | fresh points against the closed form and the 2 by 2 solve |
+| D3.21 | A negative, NaN or infinite standard deviation is refused with an error that names the input | spec errors | tests/sverif.rs d3_21_* |
+| D3.22 | A value that the plain function refuses (NaN, infinity, negative, zero where positive is required) gives the error of the plain call, for each family | PLAN.md D3 | tests/sverif.rs d3_22_* |
+| D3.23 | A batch call with a slice of the wrong length writes nothing and names the argument; a bad lane is NaN and the other lanes are computed | spec/batch.yaml | tests/sverif.rs d3_23_* |
+| D3.24 | Largest finite and subnormal inputs give an error or a non-NaN result in each form | PLAN.md D3 | tests/sverif.rs d3_24_* |
+| D3.25 | Near a regime change (zeta = 1; a seam of the response formulas) a form gives either the first-order sigma, or a wider sigma with a `near_limit` warning, or an unavailable output; never a smaller sigma and never a silent wrong value | spec range notes | fresh points on both sides of zeta = 1 |
+| D3.26 | At zero standard deviation sigma is 0 and the value is the value of the plain function | spec | tests/sverif.rs d4_23_* |
+| D4.22 | A gradient returned by a `_propagate` form equals a central difference of the plain function | first-order rule | tests/sverif.rs d4_22_* |
+| D4.23 | Zero standard deviation gives bit equality with the plain function | spec | tests/sverif.rs d4_23_* |
+| D4.24 | An identity correlation matrix gives the sigma of no matrix; a matrix that is not symmetric, has a diagonal other than 1 or an entry outside [-1, 1] is refused | spec errors | tests/sverif.rs d4_24_* |
+| D4.25 | `period_*` sigma is 2 pi s_omega / omega^2 and does not depend on zeta | closed form | tests/sverif.rs d4_25_* |
+| D4.26 | `batch_kernel` returns a non-empty name of the kernel; the scalar and the SIMD kernel give the same lanes | spec/batch.yaml | tests/sverif.rs d3_23_* (name); the SIMD comparison is SKIPPED unless the feature is on |
+| D5.18 | The `_u` form and the `_propagate` form of one function give the same value and sigma (bits) | spec | tests/sverif.rs d5_18_* |
+| D5.19 | The C, Wasm, Go and Python surfaces expose the 39 new names or the spec says that they do not | spec, capi header | compare the export lists with the 39 names |
+| D6.8 | Each of the 39 new items has a doc comment with units, range, a compiling example, a citation line and the f32 rule | AGENTS.md citation rule, PLAN.md | `cargo doc`, `cargo test --doc`, read each doc |
+| D6.9 | `_u` and `_propagate` docs state that the sigma is first order, which warning they give near a corner, and what an unavailable output is | spec | read the docs |
+| D7.9 | Fresh points of the new families come from mpmath at 50 digits (derivatives by mpmath), are not fixture inputs, and are at most 400 rows in the file in total | task text | read tools/sverif/fresh_points.py and the first line of the TSV |
+| D7.10 | Each new test runs in less than 5 seconds | task text | `cargo test --offline --test sverif` time |

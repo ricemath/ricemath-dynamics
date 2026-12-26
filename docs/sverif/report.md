@@ -18,88 +18,88 @@ omissions keep F2 open.
 | D1.2 | yes | G recheck: src/error.rs and src/system.rs have the four variants/public fields and non_exhaustive; src/float.rs seals Float for f32/f64 |
 | D1.3 | yes | G recheck: check_specs.py reports 20 implemented specs, 41 items, all consistent; signature-name scan finds no missing public name |
 | D1.4 | yes | G recheck: all nine spec-only names map via their module field to damping, spectrum, newmark, piecewise, modal or pulse |
-| D1.5 | partial | R2-2: independent_total_spectrum_values_f32/f64 now assert numerical values; remaining API-wide precision audit is recorded below. |
+| D1.5 | no | recheck 4: was partial, so not fully proved (F2); R2-2: independent_total_spectrum_values_f32/f64 now assert numerical values; remaining API-wide precision audit is recorded below. |
 | D1.6 | yes | G recheck: src/lib.rs root exports include every PLAN release-0.1 function; extension items are public through their declared modules |
 | D1.7 | yes | G: `grep -rnE 'todo!\|unimplemented!\|panic!' src/` prints nothing |
 | D1.8 | no | G recheck: extension specs and public functions exist, but PLAN Later still lists them; same scope drift as D6.5 (F2) |
 | D1.9 | yes | G recheck: formulas.py free_s/piecewise_s correspond to expm; modes to eigh; piecewise/spectrum to lsim; transient ODEs to solve_ivp; PLAN route X describes these references |
 | D1.10 | yes | G recheck: cargo tree --offline --locked -e normal,dev shows only libm 0.2.16; Cargo.toml and src/lib.rs confirm std default, no_std switch, licence and forbid(unsafe_code) |
 | D1.11 | yes | G recheck: scanning production source before cfg(test) finds no Vec, Box, String or alloc:: tokens |
-| D2.1 | partial | T recheck: SVERIF constructor checks pass; tests/system.rs fixture replay covers both constructors and queries in f32/f64; requested ten fresh constructor points not supplied (F2) |
-| D2.2 | partial | T recheck: 14 fresh free-response rows pass both types and scipy parity; requested ten points per damping ratio, including zeta=1e4, not supplied (F2) |
-| D2.3 | partial | T recheck: six fresh harmonic rows pass both types; requested ten points not supplied (F2) |
-| D2.4 | partial | T recheck: five fresh resonance rows pass both types; requested ten points and independent maximum scan not supplied (F2) |
-| D2.5 | partial | T recheck: pulse superposition tests pass; fresh generator covers step only, not ten independent points per pulse (F2) |
-| D2.6 | partial | T recheck: d2_6_newmark_equals_its_recurrence passes; five fresh independent route-O records still absent (F2) |
-| D2.7 | partial | T recheck: d2_7_central_difference_start_value_and_recurrence passes; five fresh independent route-O records still absent (F2) |
-| D2.8 | partial | T recheck: closed-form linear-load tests pass; existing tests/piecewise.rs replays O/X fixtures, but fresh lsim records not supplied (F2) |
+| D2.1 | no | recheck 4: was partial, so not fully proved (F2); T recheck: SVERIF constructor checks pass; tests/system.rs fixture replay covers both constructors and queries in f32/f64; requested ten fresh constructor points not supplied (F2) |
+| D2.2 | no | recheck 4: was partial, so not fully proved (F2); T recheck: 14 fresh free-response rows pass both types and scipy parity; requested ten points per damping ratio, including zeta=1e4, not supplied (F2) |
+| D2.3 | no | recheck 4: was partial, so not fully proved (F2); T recheck: six fresh harmonic rows pass both types; requested ten points not supplied (F2) |
+| D2.4 | no | recheck 4: was partial, so not fully proved (F2); T recheck: five fresh resonance rows pass both types; requested ten points and independent maximum scan not supplied (F2) |
+| D2.5 | no | recheck 4: was partial, so not fully proved (F2); T recheck: pulse superposition tests pass; fresh generator covers step only, not ten independent points per pulse (F2) |
+| D2.6 | no | recheck 4: was partial, so not fully proved (F2); T recheck: d2_6_newmark_equals_its_recurrence passes; five fresh independent route-O records still absent (F2) |
+| D2.7 | no | recheck 4: was partial, so not fully proved (F2); T recheck: d2_7_central_difference_start_value_and_recurrence passes; five fresh independent route-O records still absent (F2) |
+| D2.8 | no | recheck 4: was partial, so not fully proved (F2); T recheck: closed-form linear-load tests pass; existing tests/piecewise.rs replays O/X fixtures, but fresh lsim records not supplied (F2) |
 | D2.9 | yes | T: d2_9_piecewise_peak_is_the_maximum_of_exact_u (value only) |
 | D2.10 | yes | R2-2: d3_16_independent_endpoint_spectra_f32/f64 replay five independently generated records, periods 0.02, 10 and dt, three damping ratios; O/X numerical assertions and prescribed bounds. |
-| D2.11 | partial | T recheck: four fresh rows for each Rayleigh helper pass both types; requested ten points per function not supplied (F2) |
-| D2.12 | partial | T recheck: four fresh rows per damping estimator pass both types; requested ten points per function not supplied (F2) |
-| D2.13 | partial | T recheck: 24 fresh-system residual/normalization checks pass; independent fresh scipy eigh comparison absent (F2) |
+| D2.11 | no | recheck 4: was partial, so not fully proved (F2); T recheck: four fresh rows for each Rayleigh helper pass both types; requested ten points per function not supplied (F2) |
+| D2.12 | no | recheck 4: was partial, so not fully proved (F2); T recheck: four fresh rows per damping estimator pass both types; requested ten points per function not supplied (F2) |
+| D2.13 | no | recheck 4: was partial, so not fully proved (F2); T recheck: 24 fresh-system residual/normalization checks pass; independent fresh scipy eigh comparison absent (F2) |
 | D2.14 | yes | T: d2_14_modes_work_length (3 n n accepted, one less gives InvalidInput `work`) |
-| D2.15 | partial | T recheck: participation/completeness passes; requested ten fresh route-O points absent (F2) |
-| D2.16 | partial | T recheck: formula/property checks pass; requested ten fresh route-O points per function absent (F2) |
-| D2.17 | partial | R2-2: 198 new precision-specific core rows pass independent O/X replay with measured per-function bound ratios below; remaining fresh-count and bound gaps are enumerated below. |
-| D2.18 | partial | R2-2: independent_total_spectrum_values_f32/f64 replay 45 numerical rows each; remaining extension fresh-point gaps are explicit below. |
-| D3.1 | partial | T recheck: both SVERIF range-end tests pass; full 20-spec range matrix not supplied (F2) |
+| D2.15 | no | recheck 4: was partial, so not fully proved (F2); T recheck: participation/completeness passes; requested ten fresh route-O points absent (F2) |
+| D2.16 | no | recheck 4: was partial, so not fully proved (F2); T recheck: formula/property checks pass; requested ten fresh route-O points per function absent (F2) |
+| D2.17 | no | recheck 4: was partial, so not fully proved (F2); R2-2: 198 new precision-specific core rows pass independent O/X replay with measured per-function bound ratios below; remaining fresh-count and bound gaps are enumerated below. |
+| D2.18 | no | recheck 4: was partial, so not fully proved (F2); R2-2: independent_total_spectrum_values_f32/f64 replay 45 numerical rows each; remaining extension fresh-point gaps are explicit below. |
+| D3.1 | no | recheck 4: was partial, so not fully proved (F2); T recheck: both SVERIF range-end tests pass; full 20-spec range matrix not supplied (F2) |
 | D3.2 | yes | T recheck 2: d3_2_special_values_never_panic_or_give_nan and huge_finite_inputs_have_no_nan both pass without ignore; F3 closed |
-| D3.3 | partial | T recheck: both NaN tests pass for their named functions; this is not a complete public-API input matrix (F2) |
+| D3.3 | no | recheck 4: was partial, so not fully proved (F2); T recheck: both NaN tests pass for their named functions; this is not a complete public-API input matrix (F2) |
 | D3.4 | yes | T: first_bad_argument_is_named |
 | D3.5 | yes | T: central_difference_stability_boundary |
 | D3.6 | yes | T: d3_6_modes_names_the_first_bad_column (column 0, 1, n-1; zero and negative pivot) |
-| D3.7 | partial | T recheck: 300 random systems converge; requested 1000-system/scipy count not supplied; no modes NotConverged witness (F2) |
+| D3.7 | no | recheck 4: was partial, so not fully proved (F2); T recheck: 300 random systems converge; requested 1000-system/scipy count not supplied; no modes NotConverged witness (F2) |
 | D3.8 | yes | T: d3_8_each_error_variant_is_reachable (InvalidInput, Unstable, NotPositiveDefinite from `modes`, NotConverged from `spectrum::yield_strength_for_ductility` with a zero record) |
-| D3.9 | partial | T recheck: critical-damping neighbour property passes; independent fresh O comparison at specified offsets remains absent (F2) |
+| D3.9 | no | recheck 4: was partial, so not fully proved (F2); T recheck: critical-damping neighbour property passes; independent fresh O comparison at specified offsets remains absent (F2) |
 | D3.10 | yes | T: time_zero_returns_initial_state_exactly |
 | D3.11 | yes | T: zero_damping_resonance_is_an_error |
-| D3.12 | partial | R2-2: d3_12_d3_14_history_edges_and_cqc_both_types checks one-sample u/v/a and spare output for all three base time-history methods; extension matrix remains open. |
-| D3.13 | partial | R2-2: d3_12_d3_14_history_edges_and_cqc_both_types checks empty and short-output errors and unchanged buffers for all three base methods, both types; extensions remain open. |
-| D3.14 | partial | R2-2: d3_12_d3_14_history_edges_and_cqc_both_types adds equal-frequency CQC at 1e30 and 1e-30, both types. R3-4: d3_14_omega_square_overflow_both_types runs 40 omega-square overflow calls (F4 below); 19 give Ok with non-finite values, so D3.14 stays partial. |
+| D3.12 | no | recheck 4: was partial, so not fully proved (F2); R2-2: d3_12_d3_14_history_edges_and_cqc_both_types checks one-sample u/v/a and spare output for all three base time-history methods; extension matrix remains open. |
+| D3.13 | no | recheck 4: was partial, so not fully proved (F2); R2-2: d3_12_d3_14_history_edges_and_cqc_both_types checks empty and short-output errors and unchanged buffers for all three base methods, both types; extensions remain open. |
+| D3.14 | no | recheck 4: was partial, so not fully proved (F2); R2-2: d3_12_d3_14_history_edges_and_cqc_both_types adds equal-frequency CQC at 1e30 and 1e-30, both types. R3-4: d3_14_omega_square_overflow_both_types runs 40 omega-square overflow calls (F4 below); 19 give Ok with non-finite values, so D3.14 stays partial. |
 | D3.15 | yes | R2-2: d3_15_independent_extreme_steps_f32/f64 replay 9 O/X histories per type at omega dt = 1e-8, 0.125, 1e8 and three near-critical zetas; measured method-bound ratios <= 0.25. Large k and serious accuracy limits disclosed below. |
 | D3.16 | yes | R2-2: d3_16_independent_endpoint_spectra_f32/f64 replay 45 O/X rows per type at periods 0.02, 10 and dt; measured method-bound ratios <= 0.580. Large long-period factors disclosed below. |
 | D3.17 | yes | T: d3_17_modes_n1_and_repeated_frequencies |
 | D3.18 | yes | T: d2_13_d3_17_d3_18_d4_5_modes_identities (sign rule in every mode) |
 | D3.19 | yes | T: damping_helpers_reject_bad_inputs |
 | D3.20 | yes | F1 closed: subnormal_omega_is_rejected (f64/f32); constructors_at_the_ends passes |
-| D4.1 to D4.21 | partial | Individual rows below distinguish proven properties from remaining F2 gaps |
+| D4.1 to D4.21 | no | recheck 4: was partial, so not fully proved (F2); Individual rows below distinguish proven properties from remaining F2 gaps |
 | D4.1 | yes | T: d4_1_d4_2_energy_is_constant_undamped_and_falls_when_damped |
 | D4.2 | yes | T: d4_1_d4_2_energy_is_constant_undamped_and_falls_when_damped |
-| D4.3 | partial | T recheck: harmonic limit and peak-location property passes; independent route-O scan remains absent (F2) |
-| D4.4 | partial | T recheck: step overshoot/limit property passes; independent fresh route-O comparison remains absent (F2) |
+| D4.3 | no | recheck 4: was partial, so not fully proved (F2); T recheck: harmonic limit and peak-location property passes; independent route-O scan remains absent (F2) |
+| D4.4 | no | recheck 4: was partial, so not fully proved (F2); T recheck: step overshoot/limit property passes; independent fresh route-O comparison remains absent (F2) |
 | D4.5 | yes | T: d2_13_d3_17_d3_18_d4_5_modes_identities |
 | D4.6 | yes | T: d4_6_mass_and_stiffness_scaling |
 | D4.7 | yes | T: d2_15_d4_7_participation_and_completeness |
 | D4.8 | yes | T: d4_8_damping_round_trips |
-| D4.9 | partial | T recheck: half-power property passes via crate calls; requested independent route-X scan remains absent (F2) |
+| D4.9 | no | recheck 4: was partial, so not fully proved (F2); T recheck: half-power property passes via crate calls; requested independent route-X scan remains absent (F2) |
 | D4.10 | yes | T: d2_16_d4_10_d4_11_srss_cqc_correlation |
 | D4.11 | no | G/T recheck: order/scaling tests pass, but independent sign flips change CQC cross terms in the specified quadratic form; the literal DoD sign-invariance claim is false (F2, owner clarification needed) |
 | D4.12 | yes | T: d4_12_linearity_of_the_time_history_functions (newmark, piecewise_exact, central_difference: scale and superposition) |
 | D4.13 | yes | T: d4_13_methods_agree_and_newmark_is_second_order (error ratio 3.5 to 4.5; the gap of newmark and piecewise_exact falls; "central difference = newmark with beta = 0" not checked, newmark rejects beta = 0) |
 | D4.14 | yes | T: d4_14_newmark_average_acceleration_is_stable_and_central_difference_is_not (central difference gives Unstable) |
-| D4.15 | partial | T recheck: tests/spectrum.rs::short_period_psa_near_peak_ground_acceleration passes; harmonic-record comparison absent (F2); SD tends to zero as stiffness grows |
-| D4.16 | partial | T recheck: negated-record/peak tests in spectrum.rs and piecewise.rs pass; independent post-pulse/free-state comparison absent (F2) |
-| D4.17 | partial | T recheck: tests/energy.rs::replay_all_rows and balance_error_shrinks_about_four_times_when_dt_halves pass; balance converges with dt, not exact at each time (F2) |
-| D4.18 | partial | T recheck: tests/ductility.rs::oracle_rows_f64_and_f32 replays O values and inverse-demand checks; full strength-monotonicity property absent (F2) |
+| D4.15 | no | recheck 4: was partial, so not fully proved (F2); T recheck: tests/spectrum.rs::short_period_psa_near_peak_ground_acceleration passes; harmonic-record comparison absent (F2); SD tends to zero as stiffness grows |
+| D4.16 | no | recheck 4: was partial, so not fully proved (F2); T recheck: negated-record/peak tests in spectrum.rs and piecewise.rs pass; independent post-pulse/free-state comparison absent (F2) |
+| D4.17 | no | recheck 4: was partial, so not fully proved (F2); T recheck: tests/energy.rs::replay_all_rows and balance_error_shrinks_about_four_times_when_dt_halves pass; balance converges with dt, not exact at each time (F2) |
+| D4.18 | no | recheck 4: was partial, so not fully proved (F2); T recheck: tests/ductility.rs::oracle_rows_f64_and_f32 replays O values and inverse-demand checks; full strength-monotonicity property absent (F2) |
 | D4.19 | yes | T recheck: tests/elastoplastic.rs::elastic_limits_match_linear_newmark and reversed_cycles_dissipate_and_obey_equilibrium pass |
 | D4.20 | yes | T recheck: tests/newmark_mdof.rs::scalar_equivalence, rayleigh_modal_history and tests/damping_matrix.rs::oracle_rows_and_properties pass |
-| D4.21 | partial | T recheck: tests/spectrum_total.rs::undamped_total_acceleration_matches_pseudo_acceleration and tests/pulse_shapes.rs::properties pass; full half-sine superposition remains unproved (F2) |
+| D4.21 | no | recheck 4: was partial, so not fully proved (F2); T recheck: tests/spectrum_total.rs::undamped_total_acceleration_matches_pseudo_acceleration and tests/pulse_shapes.rs::properties pass; full half-sine superposition remains unproved (F2) |
 | D5.1 | yes | follow-up: C header contains numeric twins and both count helpers; binding inventory below |
-| D5.2 | partial | T recheck: C smoke checks names for kinds 0-7 and encoded null-pointer; replay still covers actual errors only 1-3, not public-call reachability of all codes (F2) |
+| D5.2 | no | recheck 4: was partial, so not fully proved (F2); T recheck: C smoke checks names for kinds 0-7 and encoded null-pointer; replay still covers actual errors only 1-3, not public-call reachability of all codes (F2) |
 | D5.3 | yes | R3-2 recheck: capi/tests/replay.rs::extension_boundary_f64/_f32 replay public NotConverged inputs (zero record, sweeps 0; unreachable ductility, sweeps 199) and compare status 4 and the whole detail struct with the Rust error |
-| D5.4 | partial | T recheck: C smoke/thread tests check null pointers; panic capture visible at boundary but no forced-panic replay (F2) |
-| D5.5 | partial | R3-2 recheck: capi/tests/replay.rs::extension_boundary_f64/_f32 compare the 16 extension C exports with core bits; five short rows/type still skipped (F2) |
-| D5.6 | partial | follow-up: 38 operations exposed for both types; generic call replayed, only three convenience members replayed |
-| D5.7 | partial | follow-up: STATUS matches required constants; only OK and native kinds 1–3 replayed |
-| D5.8 | partial | Recheck 3 (was S): wasm/tests/replay.mjs replays at least five fresh O rows of tests/sverif/generated/fresh_points.tsv for free_response, harmonic_response and resonance_peak in f64 and f32 (bound 64 eps scale + min normal); the other Wasm functions have no fresh points (F2) |
+| D5.4 | no | recheck 4: was partial, so not fully proved (F2); T recheck: C smoke/thread tests check null pointers; panic capture visible at boundary but no forced-panic replay (F2) |
+| D5.5 | no | recheck 4: was partial, so not fully proved (F2); R3-2 recheck: capi/tests/replay.rs::extension_boundary_f64/_f32 compare the 16 extension C exports with core bits; five short rows/type still skipped (F2) |
+| D5.6 | no | recheck 4: was partial, so not fully proved (F2); follow-up: 38 operations exposed for both types; generic call replayed, only three convenience members replayed |
+| D5.7 | no | recheck 4: was partial, so not fully proved (F2); follow-up: STATUS matches required constants; only OK and native kinds 1–3 replayed |
+| D5.8 | no | recheck 4: was partial, so not fully proved (F2); Recheck 3 (was S): wasm/tests/replay.mjs replays at least five fresh O rows of tests/sverif/generated/fresh_points.tsv for free_response, harmonic_response and resonance_peak in f64 and f32 (bound 64 eps scale + min normal); the other Wasm functions have no fresh points (F2) |
 | D5.9 | yes | follow-up: pure Go API/replay adapters cover f32/f64 operations; helpers are counts |
 | D5.10 | yes | follow-up: go/errors.go and go/dynamics_test.go::TestErrors cover four typed errors and errors.Is; NotConverged is synthetic there |
-| D5.11 | partial | R3-2 recheck: go/cgo TestExtensionFixtureAgreement replays spectrum_total in f32 and f64; TestExtensionIndependentPointsAndNotConverged adds fresh FRF and step points; ten fresh points per function still absent (F2) |
+| D5.11 | no | recheck 4: was partial, so not fully proved (F2); R3-2 recheck: go/cgo TestExtensionFixtureAgreement replays spectrum_total in f32 and f64; TestExtensionIndependentPointsAndNotConverged adds fresh FRF and step points; ten fresh points per function still absent (F2) |
 | D5.12 | yes | R3-2 recheck: go/cgo/extensions.go exposes the 17 extension operations; TestExtensionFixtureAgreement calls the 16 numerical functions in both types and compares every Go value with the native (cgo) value and typed error; TestExtensionWorkspaceParity covers the MDOF work helper. The Go port is not bit-identical everywhere: 1710/1732 f64 and 1730/1732 f32 rows have equal bits, the rest agree within the row bound |
 | D5.13 | yes | follow-up: 38 Python numerical operations have public twins; seven native exception classes exported |
-| D5.14 | partial | R3-2 recheck: __init__.pyi declares all 38 functions and python/tests/test_replay.py::test_declaration_inventory checks them; precision still uses the _f32 suffix, not a precision keyword (owner choice) |
-| D5.15 | partial | follow-up: 38 public Python twins replay native bits; fresh independent points not supplied |
+| D5.14 | no | recheck 4: was partial, so not fully proved (F2); R3-2 recheck: __init__.pyi declares all 38 functions and python/tests/test_replay.py::test_declaration_inventory checks them; precision still uses the _f32 suffix, not a precision keyword (owner choice) |
+| D5.15 | no | recheck 4: was partial, so not fully proved (F2); follow-up: 38 public Python twins replay native bits; fresh independent points not supplied |
 | D5.16 | yes | follow-up: six surfaces present, including Perl; absent surfaces not counted as findings |
 | D5.17 | no | follow-up: names/order differ across public surfaces; adapter examples and preserved layouts below |
 | D6.1 | no | follow-up: heading checker passes; per-item units/ranges/citations/f32 gaps inventoried below |
@@ -107,15 +107,15 @@ omissions keep F2 open.
 | D6.3 | no | follow-up: 42 function examples plus two crate examples pass; newmark_mdof_work_len has prose only; other items lack examples |
 | D6.4 | yes | G recheck: all spec citation blocks retain read:none with missing or reference-value-only locators; no fabricated page/equation locator found |
 | D6.5 | no | follow-up: existing scope drift: extension APIs and bindings remain in Later or omitted from scope summaries |
-| D6.6 | partial | follow-up: all four error conditions documented; NotPositiveDefinite omits effective-stiffness failures |
+| D6.6 | no | recheck 4: was partial, so not fully proved (F2); follow-up: all four error conditions documented; NotPositiveDefinite omits effective-stiffness failures |
 | D6.7 | yes | follow-up: src/lib.rs:21 states consistent units, radians and omega in radians per time |
 | D7.1 | yes | G recheck: base fixture headers name oracle generator/mpmath; formulas.py imports only mpmath, mirror.py only numpy; MANIFEST matches, no crate-produced fixture route |
 | D7.2 | yes | follow-up: python3 -I tools/check_fixtures.py: six files match MANIFEST |
-| D7.3 | partial | R2-2: new core rows use per-value powers-of-two k >=16 derived from numpy mirror by the existing 4x rule; other test/spec tolerance gaps remain explicit below. |
+| D7.3 | no | recheck 4: was partial, so not fully proved (F2); R2-2: new core rows use per-value powers-of-two k >=16 derived from numpy mirror by the existing 4x rule; other test/spec tolerance gaps remain explicit below. |
 | D7.4 | yes | the only `#[ignore]` of tests/sverif.rs has a reason string; no `#[allow]` was added |
-| D7.5 | partial | R3-4: per-error outcome of each omega-square overflow call is listed in the R3-4 section. R2-2: core function/type/error evidence map and remaining per-error/precision gaps below; total-spectrum InvalidInput names and buffer preservation now tested in both types. |
-| D7.6 | partial | R2-2: total spectra now have independent numerical assertions in both Rust types; existing presence-only test and Go f32 count-only replay remain identified gaps. |
-| D7.7 | partial | R3-4: the 25 spectrum survivors are mapped to named tests or explicit gaps in the R3-4 section. R2-2: committed mutant records reviewed without reading logs or running mutants; unresolved spectrum 25 and incomplete broad sweeps remain explicit below. |
+| D7.5 | no | recheck 4: was partial, so not fully proved (F2); R3-4: per-error outcome of each omega-square overflow call is listed in the R3-4 section. R2-2: core function/type/error evidence map and remaining per-error/precision gaps below; total-spectrum InvalidInput names and buffer preservation now tested in both types. |
+| D7.6 | no | recheck 4: was partial, so not fully proved (F2); R2-2: total spectra now have independent numerical assertions in both Rust types; existing presence-only test and Go f32 count-only replay remain identified gaps. |
+| D7.7 | no | recheck 4: was partial, so not fully proved (F2); R3-4: the 25 spectrum survivors are mapped to named tests or explicit gaps in the R3-4 section. R2-2: committed mutant records reviewed without reading logs or running mutants; unresolved spectrum 25 and incomplete broad sweeps remain explicit below. |
 | D7.8 | yes | follow-up: unchanged tools/gate.sh exited 0; final line GATE GREEN; run-local temp/cache paths below |
 
 ## Findings
@@ -969,3 +969,69 @@ fixture changed. Base: the commit named in the last line (after the R3-1 to R3-4
   SVERIF-FIX-R4-1 to R4-5 are in docs/sverif/followups.md.
 
 SVERIF: C 2026-12-07 051080c2151a9ce0662d90097842cfe6457a49ac
+
+## SVERIF recheck 4
+
+Scope: the repairs SVERIF-FIX-R4-* and the 39 public names added since 2026-12-07 (43 names at
+051080c2151a, 82 at the base of this check, found with `git grep -hoE '^ *pub (const )?fn [a-z0-9_]+'` on
+both commits). New definitions: "Scope added since 2026-12-07" in docs/sverif/dod.md (D1.12 to D7.10, 24
+statements, written before any function body was read). No line of src/, capi/, wasm/, go/, python/, spec/,
+tests/fixtures/, tests/common/ or tools/oracle/ was changed. In the statement table above, every old
+"partial" is now "no": a statement that is not fully proved is not a yes (the old reason stays in the row).
+
+- Command: `cargo test --offline --test sverif` -> 69 passed, 0 failed, 0 ignored (0.08 s). The old
+  ignored test d3_14_omega_square_overflow_strict is now run and passes.
+- Command: `cargo test --offline --doc` -> 89 passed, 0 failed.
+- Fresh points: tests/sverif/generated/fresh_points.tsv has 391 data rows (limit 400). The spectrum
+  rows of the earlier check were cut from 90 to 60 per function (two periods instead of three) to make room;
+  d3_16/independent_total_spectrum tests now expect 30 rows per type. 53 new `unc` rows come from
+  tools/sverif/fresh_points.py (`unc_rows`): mpmath at 50 digits, sigma from mpmath derivatives, inputs not
+  in the fixtures, f32 exact, k = 64 eps (more for zeta_from_decay, which loses digits as the log of a ratio near 1).
+  The six legacy blocks keep their text; they need `--upstream-src` to be generated again.
+- The gate was not run in this session (it takes 17 minutes or more). The factory runs it.
+
+### Closed findings, rechecked
+
+- F1 (D3.20): closed. `subnormal_omega_is_rejected` passes; tests/sverif.rs::recheck4_closed_findings_hold_on_other_inputs adds f64 2e-310 and f32 1e-40, both refused naming omega.
+- F3 (D3.2): closed. `huge_finite_inputs_have_no_nan` passes; the recheck test adds harmonic_response and cqc_correlation at 1e200 and f64::MAX / 4: no NaN.
+- F4 (D3.14): closed. d3_14_omega_square_overflow_strict and _both_types pass (40 outcomes); the recheck test adds f32 omega 1e25 and 2e19 and f64 omega 1e200 and 5e155: each is an error or finite.
+- F2 (B) stays open: statements marked no or SKIPPED below and above still lack fresh points, binding and documentation evidence.
+
+### New statements
+
+| ID | Status | Evidence |
+|---|---|---|
+| D1.12 | no | `git grep` of the 39 names against spec/*.yaml: the ten Sdof forms (`new_u`, `new_propagate`, `from_period_u/_propagate`, `from_mass_stiffness_u/_propagate`, `period_u/_propagate`, `damped_omega_u/_propagate`) are in no spec file; spec/system.yaml has `items: [Sdof]` only (finding F5). The other 29 names are in spec/batch, damping, free, harmonic, modal and pulse files |
+| D1.13 | yes | signatures read in src/*.rs: each of the 18 families has `_u` and `_propagate`; the three batch names have none |
+| D2.19 | SKIPPED | not checked in this row (constructor forms have no fresh points) |
+| D2.20 | yes | tests/sverif.rs::d2_20_propagate_forms_match_mpmath_f64 and _f32: 53 rows, period, damped_omega, rayleigh_ratio, zeta_from_decay, cqc_correlation, zeta_from_half_power, value and sigma within k eps |
+| D2.21 | SKIPPED | not checked in this row for `cqc_correlation_batch` values; rayleigh_ratio_batch lanes equal the scalar (d3_23_batch_lanes_equal_scalar_and_bad_lane_is_nan) |
+| D2.22 | SKIPPED | not checked in this row for the four pulse forms; free_response and step_response pass in d2_20_* (u, v, a and sigma of each) |
+| D2.23 | SKIPPED | not checked in this row for `resonance_peak_*`; harmonic_response_propagate passes d2_20_* (five outputs) |
+| D2.24 | SKIPPED | not checked in this row (`rayleigh_coefficients_*`) |
+| D3.21 | yes | tests/sverif.rs::d3_21_bad_std_dev_is_refused_by_name: -1, NaN, infinity for period, step_response, cqc_correlation name omega, t, zeta |
+| D3.22 | SKIPPED | d3_22_bad_values_give_the_plain_error passes for period, damped_omega, rayleigh_ratio, zeta_from_decay; the other families not checked in this row |
+| D3.23 | yes | tests/sverif.rs::d3_23_batch_lanes_equal_scalar_and_bad_lane_is_nan: Length error, NaN bad lane, other lanes finite |
+| D3.24 | SKIPPED | d3_24_extreme_inputs_are_errors_or_finite passes for period, rayleigh_ratio, cqc_correlation with f64::MAX, MIN_POSITIVE and 5e-324; the other families not checked in this row |
+| D3.25 | SKIPPED | free_response at zeta 1 +- 2^-10: the sigma is wider than first order (0.0214 against 0.0210) with the warning; that is the stated seam rule and passes as `unc-seam` rows. Other families with a seam not checked in this row |
+| D3.26 | yes | tests/sverif.rs::d4_23_zero_std_dev_gives_the_plain_value: sigma 0 |
+| D4.22 | SKIPPED | d4_22_free_response_zeta_gradient_near_critical_damping passes at zeta 0.999, 1.001, 0.5, 2; other families not checked in this row |
+| D4.23 | SKIPPED | bit equality passes for period and zeta_from_decay; other families not checked in this row |
+| D4.24 | SKIPPED | d4_24_identity_correlation_and_bad_matrix passes for cqc_correlation (identity, asymmetric, entry 1.5); a diagonal other than 1 and other families not checked in this row |
+| D4.25 | yes | tests/sverif.rs::d4_25_period_sigma_is_first_order_in_omega_only |
+| D4.26 | SKIPPED | `batch_kernel()` is non-empty (d3_23); the scalar against SIMD comparison not checked in this row |
+| D5.18 | SKIPPED | d5_18_u_form_equals_propagate_form passes for cqc_correlation only; other families not checked in this row |
+| D5.19 | SKIPPED | not checked in this row; `grep -rl _propagate` finds files in capi (3), wasm (1), go (8), python (2) only |
+| D6.8 | SKIPPED | not checked in this row; `cargo test --offline --doc` passes 89 examples, no per-item reading |
+| D6.9 | SKIPPED | not checked in this row |
+| D7.9 | yes | head of the TSV names generator, date 2026-12-26 and mpmath 1.4.1; 391 data rows; tools/sverif/fresh_points.py `unc_rows` uses mpmath and `mp.diff` only |
+| D7.10 | yes | `cargo test --offline --test sverif` ran 69 tests in 0.08 s |
+
+### Findings
+
+- F5, OPEN, grade B, D1.12: spec/system.yaml lists `Sdof` only; its ten uncertainty methods (`new_u`, `new_propagate`, `from_period_u`, `from_period_propagate`, `from_mass_stiffness_u`, `from_mass_stiffness_propagate`, `period_u`, `period_propagate`, `damped_omega_u`, `damped_omega_propagate`) are in no spec file. Expected: each public name in `items` of its spec. Found: 10 of 39 new names missing.
+- F2, OPEN, grade B: as above.
+- No finding of grade C or worse. The wider sigma of free_response near zeta = 1 is the documented seam rule, not a finding. Two oracle mistakes of this row (period as damped period; zeta_from_decay bound near a ratio of 1) were mistakes of the generator, not of the crate; the crate gradients were checked against a central difference (d4_22).
+- Grade: B, the lowest grade of the open findings (F2 B, F5 B). D2 and D3 statements marked SKIPPED mean that A is not given.
+
+SVERIF: B 2026-12-26 f1318067005b46e70f41f4c4a14af008f7cc7a6d

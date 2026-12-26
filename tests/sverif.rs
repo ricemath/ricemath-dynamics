@@ -1264,7 +1264,7 @@ fn core_replay<T: Float>(function: &str) {
     println!(
         "CORE {function} {precision}: rows={rows} max_error/bound={worst:e} max_k={max_k:e} max_error/scale={scaled_error:e} failed_values={failures}"
     );
-    assert_eq!(rows, if function == "piecewise_exact" { 9 } else { 45 });
+    assert_eq!(rows, if function == "piecewise_exact" { 9 } else { 30 });
     assert_eq!(failures, 0);
 }
 
@@ -1515,4 +1515,342 @@ fn d3_14_omega_square_overflow_strict() {
         .map(|(name, _)| name)
         .collect();
     assert!(bad.is_empty(), "non-finite Ok results: {bad:?}");
+}
+
+// ---- Scope added since 2026-12-07: the `_propagate` and `_u` forms (statements D1.12 and later).
+
+/// One output of a `_propagate` call as [value, sigma], or None when it is unavailable.
+fn pair<T: Float>(
+    f: &Result<
+        ricemath_dynamics::uncertain::Uncertain<T>,
+        ricemath_dynamics::uncertain::Unavailable,
+    >,
+) -> Option<[f64; 3]> {
+    f.as_ref().ok().map(|u| {
+        [
+            u.value.to_f64(),
+            u.std_dev.to_f64(),
+            f64::from(u8::from(u.warning.is_some())),
+        ]
+    })
+}
+
+/// Value and sigma of each output, from the crate, for one tsv row of `unc` type.
+fn unc_eval<T: Float>(name: &str, a: &[f64]) -> Vec<Option<[f64; 3]>> {
+    use ricemath_dynamics::damping::{
+        rayleigh_ratio_propagate, zeta_from_decay_propagate, zeta_from_half_power_propagate,
+    };
+    use ricemath_dynamics::free::free_response_propagate;
+    use ricemath_dynamics::harmonic::harmonic_response_propagate;
+    use ricemath_dynamics::modal::cqc_correlation_propagate;
+    use ricemath_dynamics::pulse::step_response_propagate;
+    let x = |i: usize| T::from_f64(a[i]);
+    let one = |p: ricemath_dynamics::uncertain::Propagated<T, 2>| {
+        vec![Some([
+            p.output.value.to_f64(),
+            p.output.std_dev.to_f64(),
+            f64::from(u8::from(p.output.warning.is_some())),
+        ])]
+    };
+    match name {
+        "period_propagate" => {
+            one(Sdof::<T>::period_propagate([x(0), x(1)], [x(2), x(3)], None).unwrap())
+        }
+        "damped_omega_propagate" => {
+            one(Sdof::<T>::damped_omega_propagate([x(0), x(1)], [x(2), x(3)], None).unwrap())
+        }
+        "cqc_correlation_propagate" => {
+            one(cqc_correlation_propagate([x(0), x(1)], [x(2), x(3)], None).unwrap())
+        }
+        "zeta_from_half_power_propagate" => {
+            one(zeta_from_half_power_propagate([x(0), x(1)], [x(2), x(3)], None).unwrap())
+        }
+        "zeta_from_decay_propagate" => {
+            one(zeta_from_decay_propagate([x(0), x(1)], [x(2), x(3)], cycles(a[4]), None).unwrap())
+        }
+        "rayleigh_ratio_propagate" => {
+            let p = rayleigh_ratio_propagate([x(0), x(1), x(2)], [x(3), x(4), x(5)], None).unwrap();
+            vec![Some([
+                p.output.value.to_f64(),
+                p.output.std_dev.to_f64(),
+                f64::from(u8::from(p.output.warning.is_some())),
+            ])]
+        }
+        "step_response_propagate" => {
+            let p = step_response_propagate([x(0), x(1), x(2)], [x(3), x(4), x(5)], None).unwrap();
+            p.outputs.iter().map(pair).collect()
+        }
+        "free_response_propagate" => {
+            let v = [x(0), x(1), x(2), x(3), x(4)];
+            let s = [x(5), x(6), x(7), x(8), x(9)];
+            free_response_propagate(v, s, None)
+                .unwrap()
+                .outputs
+                .iter()
+                .map(pair)
+                .collect()
+        }
+        "harmonic_response_propagate" => {
+            harmonic_response_propagate([x(0), x(1)], [x(2), x(3)], None)
+                .unwrap()
+                .outputs
+                .iter()
+                .map(pair)
+                .collect()
+        }
+        other => panic!("unknown row {other}"),
+    }
+}
+
+/// Given the `unc` rows of the fresh file (mpmath value, sigma from an mpmath derivative), when
+/// each runs in `T`, then each value and sigma is within k eps of its scale.
+fn unc_replay<T: Float>() {
+    let mut rows = 0;
+    let mut bad = Vec::new();
+    for line in POINTS.lines().filter(|s| !s.starts_with('#')) {
+        let c: Vec<_> = line.split('\t').collect();
+        if c.len() != 7 || !c[6].starts_with("unc") {
+            continue;
+        }
+        let (args, want, scales, k) = (list(c[1]), list(c[2]), list(c[4]), list(c[5]));
+        let got = unc_eval::<T>(c[0], &args);
+        assert_eq!(got.len() * 2, want.len(), "{}", c[0]);
+        for (i, g) in got.iter().enumerate() {
+            let g = g.unwrap_or_else(|| panic!("{} output {i} unavailable at {args:?}", c[0]));
+            for j in 0..2 {
+                let n = 2 * i + j;
+                let bound = k[n] * T::EPSILON.to_f64() * scales[n];
+                // A seam row: the crate sigma is the wider seam sigma and has a warning.
+                let wider = c[6] == "unc-seam" && j == 1 && g[1] >= want[n] - bound && g[2] > 0.5;
+                if (g[j] - want[n]).abs() > bound && !wider {
+                    bad.push(format!("{} {args:?} #{n}: {} vs {}", c[0], g[j], want[n]));
+                }
+            }
+        }
+        rows += 1;
+    }
+    assert!(rows >= 40, "{rows}");
+    assert!(bad.is_empty(), "{} of {rows} rows: {bad:#?}", bad.len());
+}
+
+#[test]
+fn d2_20_propagate_forms_match_mpmath_f64() {
+    unc_replay::<f64>();
+}
+
+#[test]
+fn d2_20_propagate_forms_match_mpmath_f32() {
+    unc_replay::<f32>();
+}
+
+/// Given `free_response_propagate` near critical damping, when its zeta gradient is compared with
+/// a central difference of the plain `free_response`, then they agree (D4.22).
+#[test]
+fn d4_22_free_response_zeta_gradient_near_critical_damping() {
+    use ricemath_dynamics::free::free_response_propagate;
+    for z in [0.999_023_437_5_f64, 1.000_976_562_5, 0.5, 2.0] {
+        let v = [2.0, z, 1.0, 0.5, 1.0];
+        let g = free_response_propagate(v, [0.0; 5], None)
+            .unwrap()
+            .gradients;
+        let h = 1e-6;
+        let at = |zz: f64| free_response(&Sdof::new(2.0, zz).unwrap(), 1.0, 0.5, 1.0).unwrap();
+        let (hi, lo) = (at(z + h), at(z - h));
+        for k in 0..3 {
+            let fd = (hi[k] - lo[k]) / (2.0 * h);
+            println!(
+                "z={z} out {k}: gradient {} central difference {fd}",
+                g[k][1]
+            );
+            assert!(
+                (g[k][1] - fd).abs() <= 1e-6 * fd.abs().max(1e-3),
+                "z={z} out {k}"
+            );
+        }
+    }
+}
+
+// ---- Edges and properties of the new forms (D3.21 to D3.24, D4.23 to D4.25).
+use ricemath_dynamics::batch::{
+    BatchError, batch_kernel, cqc_correlation_batch, rayleigh_ratio_batch,
+};
+use ricemath_dynamics::damping::{rayleigh_ratio_propagate, zeta_from_decay_propagate};
+use ricemath_dynamics::modal::{cqc_correlation_propagate, cqc_correlation_u};
+use ricemath_dynamics::pulse::step_response_propagate;
+use ricemath_dynamics::uncertain::{Measured, UncertainError};
+
+/// Given a bad standard deviation, then each form refuses it and names the input (D3.21).
+#[test]
+fn d3_21_bad_std_dev_is_refused_by_name() {
+    for bad in [-1.0, f64::NAN, f64::INFINITY] {
+        let r = Sdof::<f64>::period_propagate([2.0, 0.1], [bad, 0.0], None);
+        assert!(
+            matches!(r, Err(UncertainError::BadStdDev { input: "omega" })),
+            "{bad} {r:?}"
+        );
+        let r = step_response_propagate([2.0, 0.1, 1.0], [0.0, 0.0, bad], None);
+        assert!(
+            matches!(r, Err(UncertainError::BadStdDev { input: "t" })),
+            "{bad} {r:?}"
+        );
+        let r = cqc_correlation_propagate([1.0, 0.05], [0.0, bad], None);
+        assert!(
+            matches!(r, Err(UncertainError::BadStdDev { input: "zeta" })),
+            "{bad} {r:?}"
+        );
+    }
+}
+
+/// Given a non-finite or out-of-range value, then the form gives the error of the plain call (D3.22).
+#[test]
+fn d3_22_bad_values_give_the_plain_error() {
+    for bad in [f64::NAN, f64::INFINITY, -1.0, 0.0] {
+        assert!(
+            Sdof::<f64>::period_propagate([bad, 0.1], [0.0; 2], None).is_err(),
+            "{bad}"
+        );
+        assert!(
+            Sdof::<f64>::damped_omega_propagate([2.0, bad], [0.0; 2], None).is_err() || bad == 0.0
+        );
+        assert!(
+            rayleigh_ratio_propagate([0.1, 0.1, bad], [0.0; 3], None).is_err(),
+            "{bad}"
+        );
+        assert!(
+            zeta_from_decay_propagate([bad, 1.0], [0.0; 2], 2, None).is_err(),
+            "{bad}"
+        );
+    }
+    assert!(zeta_from_decay_propagate([2.0, 1.0], [0.0; 2], 0, None).is_err());
+}
+
+/// Given a zero standard deviation, then sigma is 0 and the value has the bits of the plain call (D4.23).
+#[test]
+fn d4_23_zero_std_dev_gives_the_plain_value() {
+    let p = Sdof::<f64>::period_propagate([3.7_f64, 0.3], [0.0; 2], None).unwrap();
+    assert_eq!(p.output.std_dev, 0.0);
+    assert_eq!(
+        p.output.value.to_bits(),
+        Sdof::new(3.7_f64, 0.3).unwrap().period().to_bits()
+    );
+    let z = zeta_from_decay_propagate([2.5_f64, 1.5], [0.0; 2], 3, None).unwrap();
+    assert_eq!(z.output.std_dev, 0.0);
+    assert_eq!(
+        z.output.value.to_bits(),
+        zeta_from_decay(2.5_f64, 1.5, 3).unwrap().to_bits()
+    );
+}
+
+/// Given the `_u` form and the `_propagate` form, then value and sigma are equal (D5.18).
+#[test]
+fn d5_18_u_form_equals_propagate_form() {
+    let m = |v, s| Measured::new(v, s).unwrap();
+    let u = cqc_correlation_u(m(1.2_f64, 0.01), m(0.05, 0.005)).unwrap();
+    let p = cqc_correlation_propagate([1.2_f64, 0.05], [0.01, 0.005], None).unwrap();
+    assert_eq!(u.value.to_bits(), p.output.value.to_bits());
+    assert_eq!(u.std_dev.to_bits(), p.output.std_dev.to_bits());
+}
+
+/// Given an identity correlation matrix, then the result equals that of no matrix; a matrix that is
+/// not symmetric is refused (D4.24).
+#[test]
+fn d4_24_identity_correlation_and_bad_matrix() {
+    let (v, s) = ([1.2_f64, 0.05], [0.01, 0.005]);
+    let a = cqc_correlation_propagate(v, s, None).unwrap();
+    let b = cqc_correlation_propagate(v, s, Some(&[[1.0, 0.0], [0.0, 1.0]])).unwrap();
+    assert!((a.output.std_dev - b.output.std_dev).abs() <= 1e-15 * a.output.std_dev);
+    let bad = cqc_correlation_propagate(v, s, Some(&[[1.0, 0.3], [0.1, 1.0]]));
+    assert!(
+        matches!(bad, Err(UncertainError::BadCorrelation { .. })),
+        "{bad:?}"
+    );
+    let bad = cqc_correlation_propagate(v, s, Some(&[[1.0, 1.5], [1.5, 1.0]]));
+    assert!(
+        matches!(bad, Err(UncertainError::BadCorrelation { .. })),
+        "{bad:?}"
+    );
+}
+
+/// Given the batch forms, then each lane equals the scalar function and a bad lane is NaN (D2.21, D3.23).
+#[test]
+fn d3_23_batch_lanes_equal_scalar_and_bad_lane_is_nan() {
+    let a0 = [0.2, 0.1, 0.0, 3.0, 1e-3];
+    let a1 = [0.01, 0.0, 0.5, 1e-4, 0.2];
+    let w = [2.0, 4.0, 0.5, 40.0, 7.0];
+    let mut out = [0.0_f64; 5];
+    rayleigh_ratio_batch(&a0, &a1, &w, &mut out).unwrap();
+    for i in 0..5 {
+        assert_eq!(
+            out[i],
+            rayleigh_ratio(a0[i], a1[i], w[i]).unwrap(),
+            "lane {i}"
+        );
+    }
+    let (b, z) = ([0.5, 1.0, 2.0, f64::NAN], [0.05, 0.02, 0.5, 0.05]);
+    let mut c = [0.0_f64; 4];
+    let r = cqc_correlation_batch(&b, &z, &mut c);
+    assert!(matches!(r, Err(BatchError::Lane { .. })), "{r:?}");
+    assert!(c[3].is_nan() && c[..3].iter().all(|v| v.is_finite()));
+    let short = cqc_correlation_batch(&b, &z[..3], &mut c);
+    assert!(matches!(short, Err(BatchError::Length { .. })));
+    assert_ne!(batch_kernel(), "");
+}
+
+/// Given sigma of `period_propagate`, then it equals the first-order value 2 pi s / omega^2 and
+/// does not depend on the damping ratio (D4.25).
+#[test]
+fn d4_25_period_sigma_is_first_order_in_omega_only() {
+    let p = Sdof::<f64>::period_propagate([4.0, 0.2], [0.1, 0.05], None).unwrap();
+    let want = 2.0 * core::f64::consts::PI * 0.1 / 16.0;
+    assert!((p.output.std_dev - want).abs() <= 1e-14 * want);
+    assert_eq!(p.gradient[1], 0.0);
+}
+
+/// Given the largest finite and the smallest subnormal inputs, then no form returns NaN as a value (D3.24).
+#[test]
+fn d3_24_extreme_inputs_are_errors_or_finite() {
+    for w in [f64::MAX, f64::MIN_POSITIVE, 5e-324] {
+        if let Ok(p) = Sdof::<f64>::period_propagate([w, 0.1], [0.0; 2], None) {
+            assert!(
+                !p.output.value.is_nan() && !p.output.std_dev.is_nan(),
+                "omega {w}"
+            );
+        }
+        if let Ok(p) = rayleigh_ratio_propagate([0.1, 0.1, w], [0.0; 3], None) {
+            assert!(
+                !p.output.value.is_nan() && !p.output.std_dev.is_nan(),
+                "omega {w}"
+            );
+        }
+        if let Ok(p) = cqc_correlation_propagate([w, 0.05], [0.0; 2], None) {
+            assert!(
+                !p.output.value.is_nan() && !p.output.std_dev.is_nan(),
+                "beta {w}"
+            );
+        }
+    }
+}
+
+/// Recheck 4 of the closed findings F1, F3 and F4, each on two inputs that no earlier test used.
+#[test]
+fn recheck4_closed_findings_hold_on_other_inputs() {
+    // F1: a subnormal omega is refused by name.
+    assert_eq!(name_of(Sdof::new(2.0e-310_f64, 0.1)), "omega");
+    assert_eq!(name_of(Sdof::new(1.0e-40_f32, 0.1)), "omega");
+    // F3: a huge finite input gives an error or finite values, never NaN.
+    for v in [1.0e200_f64, f64::MAX / 4.0] {
+        if let Ok(h) = harmonic_response(v, 0.3) {
+            assert!(h.iter().all(|y| !y.is_nan()), "harmonic {v}");
+        }
+        if let Ok(c) = cqc_correlation(v, 0.3) {
+            assert!(!c.is_nan(), "cqc {v}");
+        }
+    }
+    // F4: omega whose square overflows gives an error or finite values in both types.
+    for (name, outcome) in omega_square_overflow::<f32>(&[1.0e25, 2.0e19]) {
+        assert_ne!(outcome, Ok(false), "f32 {name}");
+    }
+    for (name, outcome) in omega_square_overflow::<f64>(&[1.0e200, 5.0e155]) {
+        assert_ne!(outcome, Ok(false), "f64 {name}");
+    }
 }

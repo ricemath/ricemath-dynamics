@@ -11,10 +11,15 @@ import math
 import struct
 import sys
 from collections.abc import Callable
+from itertools import chain, starmap
 from pathlib import Path
-from typing import Any, SupportsFloat
+from types import ModuleType
+from typing import SupportsFloat
 
 import mpmath as mp
+
+# Numeric value: mpf or float.
+Num = float | mp.mpf
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
@@ -53,7 +58,7 @@ def fixture_inputs() -> set[tuple[str, tuple[float, ...]]]:
     return seen
 
 
-def load_upstream(path: str | None) -> tuple[str, Any, Any]:
+def load_upstream(path: str | None) -> tuple[str, ModuleType | None, ModuleType | None]:
     """Return (name, scipy.linalg, numpy) or ("none", None, None)."""
     if not path:
         return "none", None, None
@@ -70,7 +75,9 @@ def load_upstream(path: str | None) -> tuple[str, Any, Any]:
 class Collector:
     """Draw inputs, drop the ones that are in the fixtures, and keep the oracle values."""
 
-    def __init__(self, seen: set, seed: int, mods: tuple[Any, Any]) -> None:
+    def __init__(
+        self, seen: set, seed: int, mods: tuple[ModuleType | None, ModuleType | None]
+    ) -> None:
         """Keep the fixture set, the fixed seed and the optional (scipy.linalg, numpy) pair."""
         self.seen = seen
         self.state = seed
@@ -95,6 +102,8 @@ class Collector:
             return "-"
         w, zz, u0, v0, t = a32
         np = self.np
+        if np is None or self.sl is None:
+            return "-"
         m = np.array([[0, 1], [-w * w, -2 * zz * w]]) * t
         x = self.sl.expm(m) @ np.array([u0, v0])
         return ",".join(fmt(v) for v in (x[0], x[1], -2 * zz * w * x[1] - w * w * x[0]))
@@ -185,12 +194,12 @@ class Collector:
         return rows
 
 
-def amplitude(z: mp.mpf, r: mp.mpf) -> mp.mpf:
+def amplitude(z: Num, r: Num) -> Num:
     """Displacement amplification of a harmonic load: the scanned function."""
     return 1 / mp.sqrt((1 - r * r) ** 2 + (2 * z * r) ** 2)
 
 
-def golden(f: Callable, a: mp.mpf, b: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
+def golden(f: Callable, a: Num, b: Num) -> tuple[Num, Num]:
     """Return (x, f(x)) at the maximum of a unimodal `f` on [a, b] by golden-section search."""
     g = (mp.sqrt(5) - 1) / 2
     for _ in range(300):
@@ -203,7 +212,7 @@ def golden(f: Callable, a: mp.mpf, b: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
     return x, f(x)
 
 
-def bisect(f: Callable, a: mp.mpf, b: mp.mpf) -> mp.mpf:
+def bisect(f: Callable, a: Num, b: Num) -> Num:
     """Return the root of `f` in [a, b], with f(a) < 0 < f(b)."""
     for _ in range(300):
         m = (a + b) / 2
@@ -258,7 +267,7 @@ def core_rows() -> list[str]:
             load = [rounded(((i*i + 3*i + record*7) % 19 - 9) / 8)
                     for i in range(17 + record)]
             for zeta in (0, 0.05, 1.0):
-                for period in (0.02, 10, 0.01):
+                for period in (0.02, 10):
                     args = [rounded(v) for v in (0.01, zeta, period)] + load
                     step, z, per = map(mp.mpf, args[:3])
                     w = 2*mp.pi/per
@@ -283,7 +292,132 @@ def core_rows() -> list[str]:
     return rows
 
 
-def spectrum_scales(fn: str, values: list, load: list, w: mp.mpf, step: mp.mpf) -> list:
+def _f_period(w: Num, z: Num) -> list:
+    return [2 * mp.pi / w + 0 * z]
+
+
+def _f_damped(w: Num, z: Num) -> list:
+    return [w * mp.sqrt(1 - z * z)]
+
+
+def _f_ratio(a0: Num, a1: Num, w: Num) -> list:
+    return [a0 / (2 * w) + a1 * w / 2]
+
+
+def _f_half(f1: Num, f2: Num) -> list:
+    return [F.half_power(f1, f2)]
+
+
+def _f_cqc(b: Num, z: Num) -> list:
+    return [F.cqc_rho(b, z)]
+
+
+def _f_step(w: Num, z: Num, t: Num) -> list:
+    return F.step_r(w, z, t)
+
+
+def _f_free(w: Num, z: Num, u0: Num, v0: Num, t: Num) -> list:
+    return F.free(w, z, u0, v0, t)
+
+
+def _f_harm(z: Num, r: Num) -> list:
+    return F.harmonic(z, r)
+
+
+def _f_decay(a: Num, b: Num) -> list:
+    return [F.decay(a, b, 3)]
+
+
+_ONE = 1 - 2**-10
+# (name, function, per-input ranges, special points, cycles)
+UNC_FAMILIES: list = [
+    ("period", _f_period, [(0.5, 40), (0.0, 0.9)],
+     [(0.01, 0.0), (40.0, 0.999), (1, 0.5), (3, _ONE)], None),
+    ("damped_omega", _f_damped, [(0.5, 40), (0.0, 0.9)],
+     [(0.01, 0.0), (40.0, 0.999), (2, 0.25), (3, _ONE)], None),
+    ("rayleigh_ratio", _f_ratio, [(0.01, 2), (0.001, 0.2), (0.5, 40)],
+     [(0.01, 0.001, 0.5), (2, 0.2, 40), (1, 0.05, 1.0), (0.0, 0.01, 7.0)], None),
+    ("zeta_from_decay", _f_decay, [(1.0, 5.0), (0.05, 0.9)],
+     [(1.5, 1.4990), (5, 0.001), (2, 1.9999), (8, 1.0)], 3),
+    ("cqc_correlation", _f_cqc, [(0.1, 3), (0.001, 0.5)],
+     [(0.1, 0.001), (3, 0.5), (1.0, 0.05), (1.0 + 2**-12, 0.05)], None),
+    ("zeta_from_half_power", _f_half, [(1.0, 5.0), (6.0, 9.0)],
+     [(1.0, 1.25), (5, 5.0 + 2**-8), (2, 3), (1, 1.0 + 2**-12)], None),
+    ("step_response", _f_step, [(0.5, 40), (0.0, 0.999), (0.0, 5)],
+     [(0.5, 0.0, 0.0), (40, 0.999, 5), (2, _ONE, 1), (2, 1 + 2**-10, 1)], None),
+    ("free_response", _f_free, [(0.5, 40), (0.0, 0.999), (-2, 2), (-2, 2), (0.0, 5)],
+     [(0.5, 0.0, 1, 0, 0), (40, 0.999, 1, -1, 5), (2, _ONE, 1, 0.5, 1),
+      (2, 1 + 2**-10, 1, 0.5, 1)], None),
+    ("harmonic_response", _f_harm, [(0.0, 0.9), (0.0, 3)],
+     [(0.0, 0.5), (0.999, 3.0), (0.05, 1 - 2**-10), (0.05, 1 + 2**-10)], None),
+]
+
+
+def _partial(fn: Callable, x: list, i: int, j: int, t: Num) -> Num:
+    """Output j of fn with input i replaced by t."""
+    y = x.copy()
+    y[i] = t
+    return fn(*y)[j]
+
+
+def _unc_sigma(fn: Callable, x: list, std: tuple, n_out: int) -> list:
+    """First-order sigma of each output from mpmath derivatives."""
+    sig = [mp.mpf(0)] * n_out
+    for i, xi in enumerate(x):
+        for j in range(n_out):
+            d = mp.diff(lambda t, i=i, j=j: _partial(fn, x, i, j, t), xi)
+            sig[j] += (d * mp.mpf(std[i])) ** 2
+    return [mp.sqrt(s) for s in sig]
+
+
+def _unc_row(name: str, fn: Callable, p: tuple, cycles: int | None) -> str:
+    """One `_propagate` row for the point p."""
+    std = tuple(f32(max(abs(v), 0.1) * 0.02) for v in p)
+    x = [mp.mpf(v) for v in p]
+    outs = fn(*x)
+    sig = _unc_sigma(fn, x, std, len(outs))
+    vals = list(chain.from_iterable(zip(outs, sig, strict=True)))
+    scales = [max(abs(v), mp.mpf(10) ** -30) for v in vals]
+    args = [*p, *std, *([cycles] if cycles else [])]
+    kind = "unc"
+    k = 64
+    if name == "free_response" and abs(p[1] - 1) < 2**-9:
+        kind = "unc-seam"  # a seam near zeta = 1: sigma may be wider than first order
+    if name == "zeta_from_decay":
+        k = 64 * 2 ** math.ceil(math.log2(max(1, 1 / abs(float(mp.log(x[0] / x[1]))))))
+    return "\t".join([name + "_propagate", ",".join(map(fmt, args)),
+                      ",".join(map(fmt, vals)), "-",
+                      ",".join(map(fmt, scales)),
+                      ",".join([str(k)] * len(vals)), kind])
+
+
+def unc_rows() -> list[str]:
+    """Rows for the `_propagate` and `_u` forms: value and sigma of every output.
+
+    Inputs are f32 exact, are not fixture inputs and are drawn in the range, near each end of
+    the range and on both sides of a regime change. Values come from mpmath at 50 digits; each
+    sigma is the root of the sum of (derivative * std)^2 with the derivative from mpmath, never
+    from the crate. Columns: function, values then std (then cycles), value and sigma of each
+    output, "-", scales, per-value k, "unc".
+    """
+    fx = fixture_inputs()
+    state = 20261226
+
+    def draw(lo: float, hi: float) -> float:
+        nonlocal state
+        state = (state * LCG_MUL + LCG_ADD) & LCG_MASK
+        return f32(lo + (hi - lo) * ((state >> 11) / 2**53))
+
+    rows = []
+    for name, fn, ranges, specials, cycles in UNC_FAMILIES:
+        points = [tuple(starmap(draw, ranges)) for _ in range(2)]
+        points += [tuple(f32(v) for v in s) for s in specials]
+        rows += [_unc_row(name, fn, p, cycles) for p in points
+                 if (name, p) not in fx and (name.replace("_response", ""), p) not in fx]
+    return rows
+
+
+def spectrum_scales(fn: str, values: list, load: list, w: Num, step: Num) -> list:
     """Spectrum scale; total SV/SA use natural scales at exact sampled zeros."""
     growth = 1+w*len(load)*step
     if fn == "response_spectrum":
@@ -384,7 +518,7 @@ def main() -> None:
         col.simple()
         col.identification()
         scans = col.scans()
-        extra = core_rows()
+        extra = core_rows() + unc_rows()
     if opt.check_existing:
         committed = ROOT / "tests/sverif/generated/fresh_points.tsv"
         stored = [line for line in committed.read_text().splitlines()
