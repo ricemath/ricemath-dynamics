@@ -328,22 +328,22 @@ procedure Pulse_Spectrum_Tests is
    end Spectrum_Rest;
 
    procedure Omega_Square_Overflow is
-      Omegas     : constant S.Load_Array :=
+      Omegas    : constant S.Load_Array :=
         (if Real'Machine_Mantissa = 24
          then [Real (Long_Float'(1.0E20)), Real (Long_Float'(3.0E38))]
          else [Real (Long_Float'(1.0E160)), Real (Long_Float'(1.0E300))]);
-      Dt         : constant Real := From_F64 (0.01);
-      Zeta       : constant Real := From_F64 (0.05);
-      Gamma      : constant Real := From_F64 (0.5);
-      Beta       : constant Real := From_F64 (0.25);
-      P_Load_N   : constant N.Load_Array := [One, Half, Zero];
-      P_Load_C   : constant C.Load_Array := [One, Half, Zero];
-      P_Load_PW  : constant PW.Load_Array := [One, Half, Zero];
-      P_Load_S   : constant S.Load_Array := [One, Half, Zero];
-      Mark_N     : constant N.State := [9.0, 9.0, 9.0];
-      Mark_C     : constant C.State := [9.0, 9.0, 9.0];
-      Mark_PW    : constant PW.State := [9.0, 9.0, 9.0];
-      Mark_S     : constant S.Row3 := [9.0, 9.0, 9.0];
+      Dt        : constant Real := From_F64 (0.01);
+      Zeta      : constant Real := From_F64 (0.05);
+      Gamma     : constant Real := From_F64 (0.5);
+      Beta      : constant Real := From_F64 (0.25);
+      P_Load_N  : constant N.Load_Array := [One, Half, Zero];
+      P_Load_C  : constant C.Load_Array := [One, Half, Zero];
+      P_Load_PW : constant PW.Load_Array := [One, Half, Zero];
+      P_Load_S  : constant S.Load_Array := [One, Half, Zero];
+      Mark_N    : constant N.State := [9.0, 9.0, 9.0];
+      Mark_C    : constant C.State := [9.0, 9.0, 9.0];
+      Mark_PW   : constant PW.State := [9.0, 9.0, 9.0];
+      Mark_S    : constant S.Row3 := [9.0, 9.0, 9.0];
    begin
       for W of Omegas loop
          Assert
