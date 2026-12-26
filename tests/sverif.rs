@@ -1675,7 +1675,7 @@ use ricemath_dynamics::batch::{
     BatchError, batch_kernel, cqc_correlation_batch, rayleigh_ratio_batch,
 };
 use ricemath_dynamics::damping::{rayleigh_ratio_propagate, zeta_from_decay_propagate};
-use ricemath_dynamics::modal::{cqc_correlation_propagate, cqc_correlation_u};
+use ricemath_dynamics::modal::{cqc_correlation, cqc_correlation_propagate, cqc_correlation_u};
 use ricemath_dynamics::pulse::step_response_propagate;
 use ricemath_dynamics::uncertain::{Measured, UncertainError};
 
@@ -1842,7 +1842,7 @@ fn recheck4_closed_findings_hold_on_other_inputs() {
         if let Ok(h) = harmonic_response(v, 0.3) {
             assert!(h.iter().all(|y| !y.is_nan()), "harmonic {v}");
         }
-        if let Ok(c) = ricemath_dynamics::cqc_correlation(v, 0.3) {
+        if let Ok(c) = cqc_correlation(v, 0.3) {
             assert!(!c.is_nan(), "cqc {v}");
         }
     }
