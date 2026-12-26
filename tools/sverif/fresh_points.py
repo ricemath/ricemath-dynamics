@@ -75,7 +75,9 @@ def load_upstream(path: str | None) -> tuple[str, ModuleType | None, ModuleType 
 class Collector:
     """Draw inputs, drop the ones that are in the fixtures, and keep the oracle values."""
 
-    def __init__(self, seen: set, seed: int, mods: tuple[ModuleType | None, ModuleType | None]) -> None:
+    def __init__(
+        self, seen: set, seed: int, mods: tuple[ModuleType | None, ModuleType | None]
+    ) -> None:
         """Keep the fixture set, the fixed seed and the optional (scipy.linalg, numpy) pair."""
         self.seen = seen
         self.state = seed
