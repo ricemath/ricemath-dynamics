@@ -1,9 +1,5 @@
 # One table for each public function. Form: docs/bibliography/README.md.
 
-["Measured::*"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measured"
-
 ["Sdof::damped_omega"]
 kind = "definition"
 method = "docs/methods/system.md#sdofdamped_omega"
