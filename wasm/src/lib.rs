@@ -838,7 +838,7 @@ mod tests {
         };
         let d = f.detail();
         assert_eq!(d.code, 1 + 256);
-        assert_eq!(d.field[0], i8::try_from(b'z').unwrap());
+        assert_eq!(d.field[0].to_ne_bytes()[0], b'z');
         assert_eq!(out.len(), 0);
         let Err(Fault::Core(f)) = call::<f64>(3, &[0.1, 0.01, -4.0], &mut out) else {
             panic!("no core error");
