@@ -4,6 +4,9 @@ Each `file <sha256> <path>` line of SNAPSHOT must match one regular file of the 
 extra, changed or linked file is an error that names the file. Usage:
 check_core_snapshot.py [folder] | --self-test
 """
+
+from __future__ import annotations
+
 import hashlib
 import shutil
 import sys
@@ -12,7 +15,8 @@ from pathlib import Path
 DEFAULT = "vendor/generated/num-core"
 
 
-def read_expected(folder):
+def read_expected(folder: Path) -> dict[str, str]:
+    """Read the expected hash of each file from SNAPSHOT."""
     expected = {}
     for line in (folder / "SNAPSHOT").read_text(encoding="utf-8").splitlines():
         parts = line.split(" ", 2)
@@ -21,7 +25,8 @@ def read_expected(folder):
     return expected
 
 
-def check_file(path, rel, expected):
+def check_file(path: Path, rel: str, expected: dict[str, str]) -> str | None:
+    """Return an error text for one file, or None."""
     if rel not in expected:
         return f"extra file: {rel}"
     if hashlib.sha256(path.read_bytes()).hexdigest() != expected[rel]:
@@ -29,7 +34,8 @@ def check_file(path, rel, expected):
     return None
 
 
-def check(folder):
+def check(folder: str | Path) -> list[str]:
+    """Return the error texts for a folder."""
     folder = Path(folder)
     expected = read_expected(folder)
     errors = []
@@ -47,7 +53,8 @@ def check(folder):
     return errors
 
 
-def mutate(case, d):
+def mutate(case: str, d: Path) -> None:
+    """Break the copy in `d` in the way that `case` names."""
     lib = d / "src/lib.rs"
     if case == "changed":
         with lib.open("ab") as fh:
@@ -60,11 +67,17 @@ def mutate(case, d):
         (d / "link.rs").symlink_to("src/lib.rs")
 
 
-def self_test():
+def self_test() -> int:
+    """Check that each kind of damage is found, on copies below target/."""
     base = Path("target") / "snapshot-self-test"
     if base.is_dir():
         shutil.rmtree(base)
-    names = {"changed": "src/lib.rs", "extra": "extra.txt", "missing": "src/lib.rs", "linked": "link.rs"}
+    names = {
+        "changed": "src/lib.rs",
+        "extra": "extra.txt",
+        "missing": "src/lib.rs",
+        "linked": "link.rs",
+    }
     clean = base / "clean"
     shutil.copytree(DEFAULT, clean, symlinks=True)
     if check(clean):
@@ -83,7 +96,8 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the check or the self-test."""
     if argv[1:] == ["--self-test"]:
         return self_test()
     errs = check(argv[1] if len(argv) > 1 else DEFAULT)
