@@ -11,7 +11,7 @@ import math
 import struct
 import sys
 from collections.abc import Callable
-from itertools import starmap
+from itertools import chain, starmap
 from pathlib import Path
 from typing import Any, SupportsFloat
 
@@ -368,7 +368,7 @@ def _unc_row(name: str, fn: Callable, p: tuple, cycles: int | None) -> str:
     x = [mp.mpf(v) for v in p]
     outs = fn(*x)
     sig = _unc_sigma(fn, x, std, len(outs))
-    vals = [v for pair in zip(outs, sig, strict=True) for v in pair]
+    vals = list(chain.from_iterable(zip(outs, sig, strict=True)))
     scales = [max(abs(v), mp.mpf(10) ** -30) for v in vals]
     args = [*p, *std, *([cycles] if cycles else [])]
     kind = "unc"
