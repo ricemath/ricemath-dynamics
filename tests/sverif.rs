@@ -1675,7 +1675,7 @@ use ricemath_dynamics::batch::{
     BatchError, batch_kernel, cqc_correlation_batch, rayleigh_ratio_batch,
 };
 use ricemath_dynamics::damping::{rayleigh_ratio_propagate, zeta_from_decay_propagate};
-use ricemath_dynamics::modal::{cqc_correlation, cqc_correlation_propagate, cqc_correlation_u};
+use ricemath_dynamics::modal::{cqc_correlation_propagate, cqc_correlation_u};
 use ricemath_dynamics::pulse::step_response_propagate;
 use ricemath_dynamics::uncertain::{Measured, UncertainError};
 
