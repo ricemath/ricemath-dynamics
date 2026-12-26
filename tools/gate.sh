@@ -970,7 +970,15 @@ step "Ada: gnatformat --check"
 if command -v gnatformat >/dev/null 2>&1 && command -v gprbuild >/dev/null 2>&1; then (cd ada && gnatformat --check -P ricemath_dynamics.gpr && gnatformat --check -P ricemath_dynamics.gpr -XRICEMATH_ADA_MODE=tests); else echo "SKIPPED: gnatformat"; fi
 
 step "Ada: gnatcheck"
-if command -v gnatcheck >/dev/null 2>&1 && command -v gprbuild >/dev/null 2>&1; then (cd ada && gnatcheck -P ricemath_dynamics.gpr -rules -from=gnatcheck.rules); else echo "SKIPPED: gnatcheck"; fi
+if command -v gnatcheck >/dev/null 2>&1 && command -v gprbuild >/dev/null 2>&1; then
+  gc_rc=0
+  (cd ada && gnatcheck -P ricemath_dynamics.gpr -rules -from=gnatcheck.rules >"$RICEMATH_ADA_OBJ/gnatcheck.console" 2>&1) || gc_rc=$?
+  if [ "$gc_rc" -ne 0 ]; then
+    echo "gnatcheck failed with exit $gc_rc"
+    if [ -s "$RICEMATH_ADA_OBJ/lib/gnatcheck.out" ]; then cat "$RICEMATH_ADA_OBJ/lib/gnatcheck.out"; else cat "$RICEMATH_ADA_OBJ/gnatcheck.console"; fi
+    exit "$gc_rc"
+  fi
+else echo "SKIPPED: gnatcheck"; fi
 
 step "Ada: gnatprove level 2, silver"
 if command -v gnatprove >/dev/null 2>&1 && command -v gprbuild >/dev/null 2>&1; then (cd ada && gnatprove -P ricemath_dynamics.gpr -j2 --level=2 --mode=silver --warnings=error); else echo "SKIPPED: gnatprove"; fi

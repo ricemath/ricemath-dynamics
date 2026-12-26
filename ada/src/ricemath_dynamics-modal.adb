@@ -311,19 +311,18 @@ is
       return (Ok => True);
    end Modal_Time_History;
 
-   function Run_Frf
+   function Check_Frf_Inputs
      (Omega2, Phi, Load : Vector;
       N                 : Natural;
       Zeta, W           : Real;
-      Out_Data          : in out Pair_Array;
+      Out_Data          : Pair_Array;
       Ground            : Boolean) return Status
    is
-      Name                    : constant String :=
-        (if Ground then "gamma" else "force");
-      NN                      : constant Long_Long_Integer :=
+      Name : constant String := (if Ground then "gamma" else "force");
+      NN   : constant Long_Long_Integer :=
         Long_Long_Integer (N) * Long_Long_Integer (N);
-      S                       : Status;
-      Wj, D, Q, Sc, Re, Im, L : Real;
+      S    : Status;
+      Wj   : Real;
    begin
       if N = 0 then
          return Fail ("n", "must be at least 1");
@@ -365,6 +364,23 @@ is
                return Fail ("w", "undamped resonance");
             end if;
          end loop;
+      end if;
+      return (Ok => True);
+   end Check_Frf_Inputs;
+
+   function Run_Frf
+     (Omega2, Phi, Load : Vector;
+      N                 : Natural;
+      Zeta, W           : Real;
+      Out_Data          : in out Pair_Array;
+      Ground            : Boolean) return Status
+   is
+      S                       : Status;
+      Wj, D, Q, Sc, Re, Im, L : Real;
+   begin
+      S := Check_Frf_Inputs (Omega2, Phi, Load, N, Zeta, W, Out_Data, Ground);
+      if not S.Ok then
+         return S;
       end if;
       for I in 0 .. N - 1 loop
          Out_Data (Out_Data'First + I) := [Zero, Zero];
