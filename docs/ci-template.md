@@ -34,3 +34,4 @@ Change its package name and URL by hand.
 - Do not use `-march=native` or `target-cpu=native`.
 - Do not use `macos-13` or `macos-14`. Use `macos-15` or `macos-15-intel`.
 - Line ends stay LF: the `GIT_CONFIG_*` values in `env` set `core.autocrlf` and `core.eol` before the checkout.
+- `release-ci.yml` tests the core crate from the unpacked package (`cargo package`, then `cargo test` in the unpacked folder; `cross test` with `.github/cross.toml` in the emulated job). The other crates keep their function tests.

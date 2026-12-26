@@ -332,6 +332,77 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PY
 
+step "crates.io package: unpack it and run its tests as a user gets them"
+python3 -I - <<'PY' || fail "crates.io package: tests of the unpacked package"
+# Packs the crate, unpacks it outside the repository and runs cargo test there with a PATH that
+# has no python3, node or git. Standard library only.
+import glob
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+repo = os.getcwd()
+target = os.path.join(repo, "target", "package-test")
+patch = "patch.crates-io.ricemath-core.path=" + '"' + os.path.join(repo, "vendor", "generated", "num-core") + '"'
+# A test binary of an earlier unpack holds the folder name of that unpack (CARGO_MANIFEST_DIR) and the
+# files of a package have old times, so cargo would keep it. Start from an empty target folder.
+shutil.rmtree(target, ignore_errors=True)
+for old in glob.glob(os.path.join(repo, "target", "package", "ricemath-dynamics-*.crate")):
+    os.remove(old)
+run = subprocess.run(
+    ["cargo", "package", "--no-verify", "--allow-dirty", "--offline", "--config", patch],
+    capture_output=True, text=True, check=False,
+)
+if run.returncode != 0:
+    print(run.stdout + run.stderr, file=sys.stderr)
+    sys.exit("cargo package failed")
+crates = glob.glob(os.path.join(repo, "target", "package", "ricemath-dynamics-*.crate"))
+if len(crates) != 1:
+    sys.exit(f"expected exactly one .crate file, found {len(crates)}")
+work = tempfile.mkdtemp(prefix="package-test-")
+try:
+    with tarfile.open(crates[0], "r:gz") as tar:
+        tar.extractall(work)
+    dirs = glob.glob(os.path.join(work, "ricemath-dynamics-*"))
+    if len(dirs) != 1:
+        sys.exit("the package has no single top folder")
+    thin = os.path.join(work, "thin-bin")
+    os.mkdir(thin)
+    for name in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+        found = shutil.which(name)
+        if found:
+            os.symlink(found, os.path.join(thin, name))
+    for name in ("python3", "node", "git"):
+        path = os.path.join(thin, name)
+        with open(path, "w") as handle:
+            handle.write(f'#!/bin/sh\necho "{name}: not available in the package test" >&2\nexit 127\n')
+        os.chmod(path, 0o755)
+    shutil.copytree(os.path.join(repo, "vendor", "generated", "num-core"), os.path.join(dirs[0], "num-core-vendor"))
+    unpacked_patch = 'patch.crates-io.ricemath-core.path="num-core-vendor"'
+    env = dict(os.environ, PATH=thin, CARGO_TARGET_DIR=target)
+    env.setdefault("HOME", os.path.expanduser("~"))
+    env["RUSTUP_HOME"] = os.environ.get("RUSTUP_HOME", os.path.join(os.path.expanduser("~"), ".rustup"))
+    env["CARGO_HOME"] = os.environ.get("CARGO_HOME", os.path.join(os.path.expanduser("~"), ".cargo"))
+    test = subprocess.run(
+        ["cargo", "test", "--offline", "--config", unpacked_patch],
+        cwd=dirs[0], env=env, capture_output=True, text=True, check=False,
+    )
+    out = test.stdout + test.stderr
+    if test.returncode != 0:
+        print(out, file=sys.stderr)
+        sys.exit(f"cargo test in the unpacked package failed (exit {test.returncode})")
+    total = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", out))
+    print(f"unpacked package: {total} tests passed")
+    if total == 0:
+        sys.exit("the unpacked package ran no test")
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
