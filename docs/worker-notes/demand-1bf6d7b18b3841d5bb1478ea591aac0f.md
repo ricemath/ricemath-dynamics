@@ -1,3 +1,4 @@
 - Plan: restore .github/workflows/gate-prerequisites.mjs to base (review finding 1).
 - Plan: set ci.yml on: block to packet text (point 1); check gate-prerequisites test reads old line.
 - ci.yml + CHANGELOG done. mjs test line 'on:' needs edit but mjs is out of allowed scope; gate red then. Reverting mjs to base, asking owner via NEEDS_OWNER.
+- Last: stopped; owner decision needed on mjs scope (NEEDS_OWNER.json). Gate red: 1 test (ci workflow runs the gate) fails on base mjs.
