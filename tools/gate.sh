@@ -348,6 +348,9 @@ import tempfile
 repo = os.getcwd()
 target = os.path.join(repo, "target", "package-test")
 patch = "patch.crates-io.ricemath-core.path=" + '"' + os.path.join(repo, "vendor", "generated", "num-core") + '"'
+# A test binary of an earlier unpack holds the folder name of that unpack (CARGO_MANIFEST_DIR) and the
+# files of a package have old times, so cargo would keep it. Start from an empty target folder.
+shutil.rmtree(target, ignore_errors=True)
 for old in glob.glob(os.path.join(repo, "target", "package", "ricemath-dynamics-*.crate")):
     os.remove(old)
 run = subprocess.run(
