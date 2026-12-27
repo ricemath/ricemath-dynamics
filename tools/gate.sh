@@ -53,6 +53,9 @@ for wf in .github/workflows/*.yml; do
   done < <(grep -E '^[[:space:]]*(-[[:space:]]+)?uses:' "$wf" || true)
 done
 
+step "Python source package workflows use the licence-safe builder"
+python3 -I tools/check_sdist_workflows.py || fail "a workflow runs maturin sdist directly"
+
 step "wheels.yml: py-v* trigger, publish job with trusted publishing"
 python3 -I - <<'PY' || fail "wheels.yml: publish job check"
 # Plain text parse of .github/workflows/wheels.yml. Standard library only.
@@ -869,10 +872,17 @@ for needed in ("src/lib.rs", "capi/src/lib.rs", "capi/Cargo.toml", "python/pyo3/
                "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
     if f"{root}/{needed}" not in names:
         problems.append(f"missing {needed}")
+for needed in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    copies = [name for name in names if name == f"{root}/{needed}"]
+    if len(copies) != 1:
+        problems.append(f"{needed}: expected one root copy, found {len(copies)}")
 problems += [f"built file {n}" for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
 if problems:
     sys.exit("; ".join(problems))
 PY
+for name in LICENSE-MIT LICENSE-APACHE NOTICE; do
+  cmp -s "$name" "python/$name" || fail "sdist builder did not restore python/$name"
+done
 RICEMATH_DYNAMICS_RESULTS="$PWD/target/python/fixture_results.tsv" bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
 cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 --no-default-features --features free-threaded
 
