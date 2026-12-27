@@ -31,7 +31,9 @@ def check_folder(folder: Path) -> list[str]:
                     suffix = f".dist-info/licenses/{name}"
                     found = [member for member in members if member.endswith(suffix)]
                     if len(found) != 1:
-                        problems.append(f"{wheel_path}: {name}: expected one member, found {len(found)}")
+                        problems.append(
+                            f"{wheel_path}: {name}: expected one member, found {len(found)}"
+                        )
                     elif normalized(wheel.read(found[0])) != expected[name]:
                         problems.append(f"{wheel_path}: {name} differs from the repository file")
         except (OSError, zipfile.BadZipFile) as error:
