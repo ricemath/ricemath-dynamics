@@ -798,7 +798,7 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
 rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmathdynamics/_lib
 mkdir -p python/pyrmathdynamics/_lib
 cp target/release/libricemath_dynamics_capi.so python/pyrmathdynamics/_lib/
-cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+bash tools/python/stage_licences.sh
 (cd python && maturin build --quiet --release --offline --locked --compatibility linux --target-dir ../target/pyo3 -o ../target/wheels)
 rm -rf python/pyrmathdynamics/_lib
 shopt -s nullglob
@@ -818,23 +818,7 @@ grep -q 'pyrmathdynamics/_native\.py' <<<"$wheel_list" || fail "wheel: $wheel_fi
 cmp -s LICENSE-MIT python/LICENSE-MIT || fail "python/LICENSE-MIT differs from LICENSE-MIT"
 cmp -s LICENSE-APACHE python/LICENSE-APACHE || fail "python/LICENSE-APACHE differs from LICENSE-APACHE"
 cmp -s NOTICE python/NOTICE || fail "python/NOTICE differs from NOTICE"
-python3 -I - "$wheel_file" <<'PY' || fail "wheel: licence files differ from the root files"
-# The wheel holds LICENSE-MIT, LICENSE-APACHE and NOTICE equal to the root files. Standard library only.
-import sys
-import zipfile
-from pathlib import Path
-
-wheel = zipfile.ZipFile(sys.argv[1])
-problems = []
-for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
-    members = [m for m in wheel.namelist() if m.endswith(f".dist-info/licenses/{name}")]
-    if len(members) != 1:
-        problems.append(f"{name}: {len(members)} copies in the wheel")
-    elif wheel.read(members[0]) != Path(name).read_bytes():
-        problems.append(f"{name} in the wheel differs from {name}")
-if problems:
-    raise SystemExit("; ".join(problems))
-PY
+python3 -I tools/python/check_wheel_licences.py target/wheels || fail "wheel: licence files differ from the root files"
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --no-deps --no-index --quiet "$wheel_file"
 mkdir -p target/wheel-run
