@@ -13,23 +13,22 @@ class LibraryNotFoundError(OSError):
     """The requested or repository native library could not be loaded."""
 
 
-Detail = type(
-    "Detail",
-    (ct.Structure,),
-    {
-        "_fields_": [
-            ("code", ct.c_int32),
-            ("set", ct.c_uint32),
-            ("expected", ct.c_uint64),
-            ("found", ct.c_uint64),
-            ("index", ct.c_uint64),
-            ("expected_value", ct.c_double),
-            ("found_value", ct.c_double),
-            ("field", ct.c_char * 32),
-            ("reason", ct.c_char * 128),
-        ],
-    },
-)
+class Detail(ct.Structure):
+    """The C diagnostic record: presence bits, numeric fields and two text fields."""
+
+    _fields_ = [
+        ("code", ct.c_int32),
+        ("set", ct.c_uint32),
+        ("expected", ct.c_uint64),
+        ("found", ct.c_uint64),
+        ("index", ct.c_uint64),
+        ("expected_value", ct.c_double),
+        ("found_value", ct.c_double),
+        ("field", ct.c_char * 32),
+        ("reason", ct.c_char * 128),
+    ]
+
+
 SYSTEMS = tuple(
     type("System", (ct.Structure,), {"_fields_": [("omega", t), ("zeta", t)]})
     for t in (ct.c_double, ct.c_float)
@@ -152,16 +151,27 @@ def load() -> ct.CDLL:
 LIB = load()
 
 
-ErrorKind = IntEnum(
-    "ErrorKind",
-    "OK INVALID_INPUT UNSTABLE NOT_POSITIVE_DEFINITE "
-    "NOT_CONVERGED NULL_POINTER PANIC UNKNOWN_ERROR",
-    start=0,
-)
+class ErrorKind(IntEnum):
+    """The status kinds of the C library; the value is the low byte of a status."""
+
+    OK = 0
+    INVALID_INPUT = 1
+    UNSTABLE = 2
+    NOT_POSITIVE_DEFINITE = 3
+    NOT_CONVERGED = 4
+    NULL_POINTER = 5
+    PANIC = 6
+    UNKNOWN_ERROR = 7
 
 
 class DynamicsError(Exception):
     """A native failure with copied, call-local diagnostic fields."""
+
+    status: int
+    kind: int
+    kind_name: str
+    name: str
+    reason: str
 
     def __init__(self, status: int | str, detail: Detail | None = None) -> None:
         """Copy only numeric fields whose presence bits are set.
@@ -175,7 +185,7 @@ class DynamicsError(Exception):
         self.status, self.kind = status, status & 255
         self.kind_name = LIB.rm_dynamics_error_kind_name(status).decode()
         self.name, self.reason = detail.field.decode(), detail.reason.decode()
-        self.position = (status >> 8) - 1 if status >> 8 else None
+        self.position: int | None = (status >> 8) - 1 if status >> 8 else None
         for bit, field in enumerate(
             ("expected", "found", "index", "expected_value", "found_value"),
         ):
@@ -184,22 +194,20 @@ class DynamicsError(Exception):
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 
+_ERROR_CLASSES = (
+    (ErrorKind.INVALID_INPUT, "InvalidInputError", ValueError),
+    (ErrorKind.UNSTABLE, "UnstableError", ArithmeticError),
+    (ErrorKind.NOT_POSITIVE_DEFINITE, "NotPositiveDefiniteError", ArithmeticError),
+    (ErrorKind.NOT_CONVERGED, "NotConvergedError", ArithmeticError),
+    (ErrorKind.NULL_POINTER, "NullPointerError", ValueError),
+    (ErrorKind.PANIC, "PanicError", ArithmeticError),
+    (ErrorKind.UNKNOWN_ERROR, "UnknownError", ArithmeticError),
+)
 ERRORS = {}
-for kind, name in enumerate(
-    (
-        "InvalidInputError",
-        "UnstableError",
-        "NotPositiveDefiniteError",
-        "NotConvergedError",
-        "NullPointerError",
-        "PanicError",
-        "UnknownError",
-    ),
-    1,
-):
+for kind, name, base in _ERROR_CLASSES:
     ERRORS[kind] = type(
         name,
-        (DynamicsError, ValueError if kind in (1, 5) else ArithmeticError),
+        (DynamicsError, base),
         {"__module__": "pyrmathdynamics", "__doc__": f"Native {name} failure."},
     )
 globals().update({error.__name__: error for error in ERRORS.values()})
@@ -207,5 +215,5 @@ globals().update({error.__name__: error for error in ERRORS.values()})
 
 def check(code: int, detail: Detail) -> None:
     """Raise the native kind's exception with this call's detail."""
-    if code:
-        raise ERRORS.get(code & 255, ERRORS[7])(code, detail)
+    if code & 255 != ErrorKind.OK or code >> 8:
+        raise ERRORS.get(code & 255, ERRORS[ErrorKind.UNKNOWN_ERROR])(code, detail)

@@ -777,6 +777,12 @@ step "Python package: pytest against the release C library"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-dynamics-wasm --example fixture_results > target/python/fixture_results.tsv
 RICEMATH_DYNAMICS_BACKEND=ctypes PYTHONPATH=python RICEMATH_DYNAMICS_LIB="$PWD/target/release/libricemath_dynamics_capi.so" RICEMATH_DYNAMICS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q python/tests
+step "Python package: pyright --verifytypes reports 100 percent (the public types are complete)"
+# Never skipped: pyright is required for this step. The check runs after the generated files exist.
+command -v pyright >/dev/null 2>&1 || fail "pyright is not installed: verifytypes cannot run (install pyright)"
+PYTHONPATH=python pyright --verifytypes pyrmathdynamics --ignoreexternal \
+  | tee target/python-verifytypes.txt >/dev/null || fail "pyright --verifytypes: a public name lacks a complete type (see target/python-verifytypes.txt)"
+grep -q 'Type completeness score: 100%' target/python-verifytypes.txt || fail "pyright --verifytypes: completeness is below 100 percent"
 
 step "Python: maturin wheel build, install and replay through pyrmathdynamics._native_pyo3"
 # Never skipped: maturin is required. The wheel holds the pyo3 module and the ctypes layer with
