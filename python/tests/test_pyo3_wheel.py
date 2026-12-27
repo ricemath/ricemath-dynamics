@@ -255,7 +255,8 @@ def test_wheel_licence_checker_rejects_changed_copy(tmp_path: Path) -> None:
     spec = importlib.util.spec_from_file_location(
         "check_wheel_licences", ROOT / "tools/python/check_wheel_licences.py"
     )
-    require(spec is not None and spec.loader is not None, "checker module can be loaded")
+    if spec is None or spec.loader is None:
+        pytest.fail("checker module could not be loaded")
     checker = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(checker)
     errors = checker.check_folder(folder)
