@@ -13,6 +13,10 @@ __pycache__/
 /wasm/js/LICENSE-APACHE
 /wasm/js/NOTICE
 /wasm/js/*.tgz
+# Copies of the root licence files for the wheel build; never committed.
+/python/LICENSE-MIT
+/python/LICENSE-APACHE
+/python/NOTICE
 # Build and scratch output; never committed.
 /ada/obj/
 /perl/blib/
