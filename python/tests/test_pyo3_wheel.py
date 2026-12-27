@@ -212,7 +212,7 @@ def test_workflow_stages_and_checks_wheels() -> None:
 
     original = (ROOT / ".github" / "workflows" / "wheels.yml").read_text("utf-8")
     altered = original.replace(
-        "bash tools/python/stage_licences.sh", "bash tools/python/skip_staging.sh", 1
+        "bash tools/python/stage_licences.sh", "bash tools/python/skip_staging.sh", 1,
     )
     require(altered != original, "test mutation setup")
     changed_builds = [step for step in workflow_steps(altered) if "maturin build" in step]
@@ -253,7 +253,7 @@ def test_wheel_licence_checker_rejects_changed_copy(tmp_path: Path) -> None:
         for name, data in members.items():
             wheel.writestr(name, data)
     spec = importlib.util.spec_from_file_location(
-        "check_wheel_licences", ROOT / "tools/python/check_wheel_licences.py"
+        "check_wheel_licences", ROOT / "tools/python/check_wheel_licences.py",
     )
     if spec is None or spec.loader is None:
         pytest.fail("checker module could not be loaded")
