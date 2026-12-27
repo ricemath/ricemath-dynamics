@@ -2,11 +2,15 @@
 //! full path records only that short name (no build folder in NEEDED).
 #![cfg(target_os = "linux")]
 
-use std::{fs, path::PathBuf, process::Command};
+use std::{
+    fs,
+    path::{Path, PathBuf},
+    process::Command,
+};
 
-type Outcome = Result<(), Box<dyn std::error::Error>>;
+type Outcome = Result<(), Box<dyn core::error::Error>>;
 
-fn built_library() -> Result<PathBuf, Box<dyn std::error::Error>> {
+fn built_library() -> Result<PathBuf, Box<dyn core::error::Error>> {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("..")
         .join("target");
@@ -22,7 +26,7 @@ fn built_library() -> Result<PathBuf, Box<dyn std::error::Error>> {
     )
 }
 
-fn readelf_dynamic(path: &PathBuf) -> Result<String, Box<dyn std::error::Error>> {
+fn readelf_dynamic(path: &Path) -> Result<String, Box<dyn core::error::Error>> {
     let out = Command::new("readelf").arg("-d").arg(path).output()?;
     if !out.status.success() {
         return Err("readelf -d failed".into());
