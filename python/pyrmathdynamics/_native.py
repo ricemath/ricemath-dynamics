@@ -13,23 +13,22 @@ class LibraryNotFoundError(OSError):
     """The requested or repository native library could not be loaded."""
 
 
-Detail = type(
-    "Detail",
-    (ct.Structure,),
-    {
-        "_fields_": [
-            ("code", ct.c_int32),
-            ("set", ct.c_uint32),
-            ("expected", ct.c_uint64),
-            ("found", ct.c_uint64),
-            ("index", ct.c_uint64),
-            ("expected_value", ct.c_double),
-            ("found_value", ct.c_double),
-            ("field", ct.c_char * 32),
-            ("reason", ct.c_char * 128),
-        ],
-    },
-)
+class Detail(ct.Structure):
+    """The C diagnostic record: presence bits, numeric fields and two text fields."""
+
+    _fields_ = [
+        ("code", ct.c_int32),
+        ("set", ct.c_uint32),
+        ("expected", ct.c_uint64),
+        ("found", ct.c_uint64),
+        ("index", ct.c_uint64),
+        ("expected_value", ct.c_double),
+        ("found_value", ct.c_double),
+        ("field", ct.c_char * 32),
+        ("reason", ct.c_char * 128),
+    ]
+
+
 SYSTEMS = tuple(
     type("System", (ct.Structure,), {"_fields_": [("omega", t), ("zeta", t)]})
     for t in (ct.c_double, ct.c_float)
@@ -152,16 +151,28 @@ def load() -> ct.CDLL:
 LIB = load()
 
 
-ErrorKind = IntEnum(
-    "ErrorKind",
-    "OK INVALID_INPUT UNSTABLE NOT_POSITIVE_DEFINITE "
-    "NOT_CONVERGED NULL_POINTER PANIC UNKNOWN_ERROR",
-    start=0,
-)
+class ErrorKind(IntEnum):
+    """The status kinds of the C library; the value is the low byte of a status."""
+
+    OK = 0
+    INVALID_INPUT = 1
+    UNSTABLE = 2
+    NOT_POSITIVE_DEFINITE = 3
+    NOT_CONVERGED = 4
+    NULL_POINTER = 5
+    PANIC = 6
+    UNKNOWN_ERROR = 7
 
 
 class DynamicsError(Exception):
     """A native failure with copied, call-local diagnostic fields."""
+
+    status: int
+    kind: int
+    kind_name: str
+    name: str
+    reason: str
+    position: int | None
 
     def __init__(self, status: int | str, detail: Detail | None = None) -> None:
         """Copy only numeric fields whose presence bits are set.
