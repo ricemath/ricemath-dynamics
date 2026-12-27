@@ -54,6 +54,8 @@ fn program_linked_by_full_path_needs_only_the_short_name() -> Outcome {
     let status = Command::new("cc")
         .arg("-std=c99")
         .arg(&src)
+        // Keep the library in NEEDED even though the probe calls none of its functions.
+        .arg("-Wl,--no-as-needed")
         .arg(&lib)
         .args(["-lm", "-ldl", "-lpthread", "-o"])
         .arg(&exe)
