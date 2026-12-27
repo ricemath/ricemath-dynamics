@@ -40,6 +40,23 @@ step "vendored shared number crate matches its SNAPSHOT"
 python3 -I tools/check_core_snapshot.py
 python3 -I tools/check_core_snapshot.py --self-test
 
+step "NOTICE: current licence texts of the compiled crates; npm and C archive carry it"
+python3 -I tools/third_party_notices.py || fail "NOTICE is old (python3 -I tools/third_party_notices.py --write)"
+python3 -I - <<'PY' || fail "NOTICE is not copied with the npm package or the C archive"
+# Plain text check of the three places that copy NOTICE. Standard library only.
+from pathlib import Path
+
+checks = {
+    "wasm/build-npm.sh": ['"$root/$f" "$root/wasm/js/$f"', "LICENSE-MIT LICENSE-APACHE NOTICE"],
+    "wasm/js/package.json": ['"NOTICE"'],
+    ".github/workflows/c-release.yml": ['cp LICENSE-MIT LICENSE-APACHE NOTICE "$package/"'],
+}
+bad = [f"{name}: missing {text}" for name, texts in checks.items()
+       for text in texts if text not in Path(name).read_text(encoding="utf-8")]
+if bad:
+    raise SystemExit("; ".join(bad))
+PY
+
 step "workflow actions are pinned by full commit hash"
 pin_re='^[[:space:]]*(-[[:space:]]+)?uses:[[:space:]]+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(/[A-Za-z0-9_./-]+)?@[0-9a-f]{40} # [^[:space:]].*$'
 for wf in .github/workflows/*.yml; do
@@ -791,6 +808,7 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
 rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmathdynamics/_lib
 mkdir -p python/pyrmathdynamics/_lib
 cp target/release/libricemath_dynamics_capi.so python/pyrmathdynamics/_lib/
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 (cd python && maturin build --quiet --release --offline --locked --compatibility linux --target-dir ../target/pyo3 -o ../target/wheels)
 rm -rf python/pyrmathdynamics/_lib
 shopt -s nullglob
@@ -809,6 +827,24 @@ grep -q 'pyrmathdynamics/_lib/[^ ]*ricemath_dynamics_capi' <<<"$wheel_list" \
 grep -q 'pyrmathdynamics/_native\.py' <<<"$wheel_list" || fail "wheel: $wheel_file holds no ctypes layer"
 cmp -s LICENSE-MIT python/LICENSE-MIT || fail "python/LICENSE-MIT differs from LICENSE-MIT"
 cmp -s LICENSE-APACHE python/LICENSE-APACHE || fail "python/LICENSE-APACHE differs from LICENSE-APACHE"
+cmp -s NOTICE python/NOTICE || fail "python/NOTICE differs from NOTICE"
+python3 -I - "$wheel_file" <<'PY' || fail "wheel: licence files differ from the root files"
+# The wheel holds LICENSE-MIT, LICENSE-APACHE and NOTICE equal to the root files. Standard library only.
+import sys
+import zipfile
+from pathlib import Path
+
+wheel = zipfile.ZipFile(sys.argv[1])
+problems = []
+for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    members = [m for m in wheel.namelist() if m.endswith(f".dist-info/licenses/{name}")]
+    if len(members) != 1:
+        problems.append(f"{name}: {len(members)} copies in the wheel")
+    elif wheel.read(members[0]) != Path(name).read_bytes():
+        problems.append(f"{name} in the wheel differs from {name}")
+if problems:
+    raise SystemExit("; ".join(problems))
+PY
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --no-deps --no-index --quiet "$wheel_file"
 mkdir -p target/wheel-run

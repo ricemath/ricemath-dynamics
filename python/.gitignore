@@ -2,3 +2,7 @@
 build/
 *.egg-info/
 pyrmathdynamics/_lib/
+# Copies of the root licence files and NOTICE (tools/gate.sh and wheels.yml copy them in).
+LICENSE-MIT
+LICENSE-APACHE
+NOTICE
