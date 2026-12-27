@@ -3,6 +3,9 @@
 # library of capi/ to pyrmathdynamics/_lib/ first (tools/gate.sh, .github/workflows/wheels.yml);
 # the ctypes layer serves the functions that the pyo3 module does not have.
 # The SPDX string in `license` needs PEP 639 support (maturin 1.9 or later).
+# license-files lists the copies of LICENSE-MIT, LICENSE-APACHE and NOTICE in python/. The wheel build
+# copies the root files there first (tools/gate.sh, .github/workflows/wheels.yml); the source package is built
+# with no copy in python/ (tools/python/build_sdist.sh).
 [build-system]
 requires = ["maturin>=1.9,<2"]
 build-backend = "maturin"
@@ -14,7 +17,7 @@ description = "Calculate how buildings, bridges and machines shake: vibration, e
 readme = "README.md"
 keywords = ["structural dynamics", "vibration", "earthquake", "response spectrum", "newmark", "modal analysis", "damping", "engineering"]
 license = "MIT OR Apache-2.0"
-license-files = []
+license-files = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
 requires-python = ">=3.11"
 dependencies = []
 classifiers = [
