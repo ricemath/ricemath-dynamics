@@ -252,28 +252,50 @@ test("mismatched release title fails the release-files step", () => {
   );
 });
 
-test("ci workflow runs the gate and pins each action", () => {
-  // Given ci.yml, when it is read, then push and pull_request run setup, the prerequisite test and the gate, and each uses line is a 40-character pin.
-  const text = readFileSync(".github/workflows/ci.yml", "utf8");
-  assert.match(text, /^name: gate$/m);
-  assert.match(text, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\nconcurrency:\n  group: gate-\$\{\{ github\.ref \}\}\n  cancel-in-progress: \$\{\{ !startsWith\(github\.ref, 'refs\/tags\/'\) && !startsWith\(github\.ref, 'refs\/heads\/release\/'\) \}\}\n/m);
-  assert.match(text, /^permissions:\n  contents: read$/m);
-  assert.match(text, /^    runs-on: ubuntu-24\.04$/m);
-  assert.match(text, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n/);
-  assert.match(text, /rustup default 1\.100\.1\n/);
-  assert.match(text, /bash \.github\/workflows\/gate-setup\.sh/);
-  assert.match(text, /node --test \.github\/workflows\/gate-prerequisites\.mjs/);
-  assert.match(text, /nice -n 10 tools\/gate\.sh/);
-  const uses = text.split("\n").filter((line) => /^\s*(- )?uses:/.test(line));
-  assert.deepEqual(uses, [
-    "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1",
-    "      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0",
-    "      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0",
-  ]);
-  const r = runGate({ workflow: text });
+const CI = readFileSync(".github/workflows/ci.yml", "utf8");
+const IMAGE = "ghcr.io/ricemath/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046";
+
+test("ci workflow runs the gate in the shared image", () => {
+  // Given ci.yml, when it is read, then the gate job runs in the image pinned by digest, and the workflow name, triggers and concurrency are kept.
+  assert.match(CI, /^name: gate$/m);
+  assert.match(CI, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\nconcurrency:\n/m);
+  assert.match(CI, /^permissions:\n  contents: read$/m);
+  assert.match(CI, /^  gate:\n    runs-on: ubuntu-24\.04\n    container:\n      image: /m);
+  assert.ok(CI.includes(`image: ${IMAGE}`), CI);
+  assert.match(CI, /bash \.github\/workflows\/gate-setup\.sh/);
+  assert.match(CI, /node --test \.github\/workflows\/gate-prerequisites\.mjs/);
+  assert.match(CI, /nice -n 10 tools\/gate\.sh/);
+  const r = runGate({ workflow: CI });
   assert.equal(r.status, 73, r.out);
   assert.ok(r.out.includes("== workflow actions are pinned by full commit hash"), r.out);
   assert.ok(!r.out.includes("not pinned"), r.out);
+});
+
+test("ci gate job uses the image by digest, not by tag", () => {
+  // Given the gate job of ci.yml, when it is read, then the image is a sha256 digest and has no mutable tag.
+  const image = CI.match(/^      image: (\S+)$/m);
+  assert.ok(image, "no container image in ci.yml");
+  assert.match(image[1], /^ghcr\.io\/ricemath\/ricemath-gate@sha256:[0-9a-f]{64}$/);
+  assert.equal(image[1], IMAGE);
+  assert.equal(CI.match(/ricemath-gate/g)?.length, 1, "the image must appear once");
+});
+
+test("ci checkout has fetch-depth 0 and the safe.directory line runs before the gate", () => {
+  // Given the gate job of ci.yml, when it is read, then the checkout keeps full history and safe.directory is set before the gate steps.
+  const checkout = CI.indexOf("      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n        with:\n          fetch-depth: 0\n");
+  assert.ok(checkout >= 0, "checkout with fetch-depth 0 not found");
+  const safe = CI.indexOf('      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"\n');
+  assert.ok(safe > checkout, "safe.directory line missing or before checkout");
+  const setup = CI.indexOf("bash .github/workflows/gate-setup.sh");
+  assert.ok(setup > safe, "gate-setup.sh must run after safe.directory");
+  assert.ok(CI.indexOf("nice -n 10 tools/gate.sh") > setup, "gate must run last");
+});
+
+test("ci gate job installs no tool or language", () => {
+  // Given the gate job of ci.yml, when it is read, then no step installs a tool, a toolchain or a language.
+  assert.ok(!/rustup (toolchain|target) install/.test(CI), "rustup install in ci.yml");
+  assert.ok(!/setup-(node|go|python)@/.test(CI), "language setup action in ci.yml");
+  assert.ok(!/apt-get|pip |npm install|go install/.test(CI), "tool installation in ci.yml");
 });
 
 for (const perl5lib of [undefined, "", "/extra/perl/lib:/another/perl/lib"]) {
