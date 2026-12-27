@@ -42,20 +42,7 @@ python3 -I tools/check_core_snapshot.py --self-test
 
 step "NOTICE: current licence texts of the compiled crates; npm and C archive carry it"
 python3 -I tools/third_party_notices.py || fail "NOTICE is old (python3 -I tools/third_party_notices.py --write)"
-python3 -I - <<'PY' || fail "NOTICE is not copied with the npm package or the C archive"
-# Plain text check of the three places that copy NOTICE. Standard library only.
-from pathlib import Path
-
-checks = {
-    "wasm/build-npm.sh": ['"$root/$f" "$root/wasm/js/$f"', "LICENSE-MIT LICENSE-APACHE NOTICE"],
-    "wasm/js/package.json": ['"NOTICE"'],
-    ".github/workflows/c-release.yml": ['cp LICENSE-MIT LICENSE-APACHE NOTICE "$package/"'],
-}
-bad = [f"{name}: missing {text}" for name, texts in checks.items()
-       for text in texts if text not in Path(name).read_text(encoding="utf-8")]
-if bad:
-    raise SystemExit("; ".join(bad))
-PY
+python3 -I tools/check_notice_copies.py || fail "NOTICE is not copied with the npm package or the C archive"
 
 step "workflow actions are pinned by full commit hash"
 pin_re='^[[:space:]]*(-[[:space:]]+)?uses:[[:space:]]+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(/[A-Za-z0-9_./-]+)?@[0-9a-f]{40} # [^[:space:]].*$'
