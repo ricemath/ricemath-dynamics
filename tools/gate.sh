@@ -176,6 +176,10 @@ PY
 step "workflows: action pins are real commit shas"
 python3 -I tools/check_action_pins.py || fail "workflows: action pins"
 
+step "release workflow: copy and append targets have no wildcard directory component"
+python3 -I tools/check_release_core_copy.py --self-test || fail "release workflow: check self-test"
+python3 -I tools/check_release_core_copy.py .github/workflows/release-ci.yml || fail "release workflow: wildcard target"
+
 step "npm workflow: tag-only publish, manual run is a dry run"
 python3 -I tools/check_npm_workflow.py --self-test || fail "npm workflow: self-test"
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml || fail "npm workflow: .github/workflows/npm.yml"
@@ -1012,26 +1016,47 @@ for (const otherToolsPresent of [false, true]) {
       [...tools.map((tool) => `SKIPPED: ${tool}`), "GATE GREEN"]);
   });
 }
-test("AUnit compilation failure fails the gate", () => {
+const runWithStubs = (stubs) => {
   mkdirSync("target/ada/gate-tests", { recursive: true });
   const bin = mkdtempSync(resolve("target/ada/gate-tests/bin-"));
-  for (const [name, body] of [
-    ["mkdir", "exit 0"],
-    ["gprbuild", 'case "$*" in *RICEMATH_ADA_MODE=tests*) exit 73;; esac'],
-  ]) {
+  for (const [name, body] of [["mkdir", "exit 0"], ...stubs]) {
     const file = resolve(bin, name);
     writeFileSync(file, `#!/bin/bash\n${body}\n`);
     chmodSync(file, 0o755);
   }
-  const result = spawnSync("/bin/bash", ["-c",
+  return spawnSync("/bin/bash", ["-c",
     'set -euo pipefail\nstep() { :; }\n' + section],
   { env: { PATH: bin }, encoding: "utf8" });
+};
+test("AUnit compilation failure fails the gate", () => {
+  const result = runWithStubs([
+    ["gprls", "exit 0"],
+    ["gprbuild", 'case "$*" in *RICEMATH_ADA_MODE=tests*) exit 73;; esac'],
+  ]);
   assert.equal(result.status, 73, result.stdout + result.stderr);
   assert.ok(!result.stdout.includes("SKIPPED: gprbuild or AUnit"));
+});
+test("gprbuild present and gprls fails: exit 1 and the message names AUnit", () => {
+  const result = runWithStubs([
+    ["gprls", "exit 1"],
+    ["gprbuild", "exit 0"],
+  ]);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.ok(result.stderr.includes("AUnit"), result.stderr);
+  assert.ok(!result.stdout.includes("SKIPPED: gprbuild or AUnit"));
+});
+test("gprbuild present, AUnit present, test build fails: its exit code is kept", () => {
+  const result = runWithStubs([
+    ["gprls", "exit 0"],
+    ["gprbuild", 'case "$*" in *RICEMATH_ADA_MODE=tests*) echo "compiler message" >&2; exit 5;; esac'],
+  ]);
+  assert.equal(result.status, 5, result.stdout + result.stderr);
+  assert.ok(result.stderr.includes("compiler message"), result.stderr);
 });
 ADA_GATE_TESTS
 if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; export PATH; fi
 
+export GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
 export RICEMATH_ADA_OBJ="$PWD/target/ada"
 mkdir -p "$RICEMATH_ADA_OBJ/lib" "$RICEMATH_ADA_OBJ/libdir" "$RICEMATH_ADA_OBJ/tests"
 step "Ada: build with warnings as errors"
@@ -1055,7 +1080,12 @@ step "Ada: gnatprove level 2, silver"
 if command -v gnatprove >/dev/null 2>&1 && command -v gprbuild >/dev/null 2>&1; then (cd ada && gnatprove -P ricemath_dynamics.gpr -j2 --level=2 --mode=silver --warnings=error); else echo "SKIPPED: gnatprove"; fi
 
 step "Ada: AUnit tests"
-if command -v gprbuild >/dev/null 2>&1 && gprbuild -P ada/ricemath_dynamics.gpr --implicit-with=aunit -j2 -q -c -u >/dev/null 2>&1; then
+if command -v gprbuild >/dev/null 2>&1; then
+  # Ask only for the test library: a fault of the project itself must fail below, not hide as a missing tool.
+  if ! gprls -P aunit >/dev/null 2>&1; then
+    printf 'gate: ERROR: AUnit is missing or its project aunit.gpr is not found (gprls -P aunit failed)\n' >&2
+    exit 1
+  fi
   (cd ada && gprbuild -P ricemath_dynamics.gpr -XRICEMATH_ADA_MODE=tests --implicit-with=aunit -j2 -q && "$RICEMATH_ADA_OBJ/tests/test_main")
 else echo "SKIPPED: gprbuild or AUnit"; fi
 
