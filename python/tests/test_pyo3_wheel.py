@@ -183,11 +183,7 @@ def test_wheels_workflow() -> None:
 
 def test_workflow_stages_and_checks_wheels() -> None:
     """Given wheel workflows, when build and upload steps are examined, then licences are staged and checked."""
-    for workflow in ("wheels.yml", "platform-wheels.yml"):
-        path = ROOT / ".github" / "workflows" / workflow
-        if not path.is_file():
-            continue
-        text = path.read_text("utf-8")
+    def workflow_errors(text: str, workflow: str) -> list[str]:
         lines = text.splitlines()
         steps: list[str] = []
         current: list[str] = []
@@ -199,21 +195,33 @@ def test_workflow_stages_and_checks_wheels() -> None:
                 current.append(line)
         if current:
             steps.append("\n".join(current))
+        errors: list[str] = []
         builds = [step for step in steps if "maturin build" in step]
-        require(bool(builds), f"{workflow}: maturin build step")
+        if not builds:
+            errors.append(f"{workflow}: maturin build step")
         for step in builds:
-            require("tools/python/stage_licences.sh" in step, f"{workflow}: build does not stage licences")
-        uploads = [index for index, step in enumerate(steps) if "actions/upload-artifact@" in step and "wheelhouse" in step]
-        require(bool(uploads), f"{workflow}: wheel upload step")
+            if "tools/python/stage_licences.sh" not in step:
+                errors.append(f"{workflow}: build does not stage licences")
+        uploads = [index for index, step in enumerate(steps)
+                   if "actions/upload-artifact@" in step and "wheelhouse" in step]
+        if not uploads:
+            errors.append(f"{workflow}: wheel upload step")
         for index in uploads:
-            require(any("check_wheel_licences.py" in step for step in steps[max(0, index - 2):index]),
-                    f"{workflow}: upload does not check wheel licences")
+            if not any("check_wheel_licences.py" in step for step in steps[max(0, index - 2):index]):
+                errors.append(f"{workflow}: upload does not check wheel licences")
+        return errors
+
+    for workflow in ("wheels.yml", "platform-wheels.yml"):
+        path = ROOT / ".github" / "workflows" / workflow
+        if not path.is_file():
+            continue
+        text = path.read_text("utf-8")
+        require(not workflow_errors(text, workflow), f"{workflow}: licence workflow checks")
 
     original = (ROOT / ".github" / "workflows" / "wheels.yml").read_text("utf-8")
     altered = original.replace("bash tools/python/stage_licences.sh", "bash tools/python/skip_staging.sh", 1)
     require(altered != original, "test mutation setup")
-    first_build = next(step for step in altered.split("      - ") if "maturin build" in step)
-    require("tools/python/stage_licences.sh" not in first_build, "changed workflow copy is refused")
+    require(bool(workflow_errors(altered, "wheels.yml")), "changed workflow copy is refused")
 
 
 def test_wheel_licence_checker_rejects_changed_copy(tmp_path: Path) -> None:
@@ -231,7 +239,7 @@ def test_wheel_licence_checker_rejects_changed_copy(tmp_path: Path) -> None:
     with zipfile.ZipFile(wheel_path, "w") as wheel:
         for name, data in members.items():
             wheel.writestr(name, data)
-    result = __import__("subprocess").run(
+    result = subprocess.run(
         [sys.executable, str(ROOT / "tools/python/check_wheel_licences.py"), str(folder)],
         capture_output=True,
         text=True,
