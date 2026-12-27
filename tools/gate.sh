@@ -866,7 +866,7 @@ root = names[0].split("/")[0]
 problems = []
 for needed in ("src/lib.rs", "capi/src/lib.rs", "capi/Cargo.toml", "python/pyo3/src/lib.rs",
                "python/pyo3/src/keep.rs", "python/pyo3/Cargo.toml", "Cargo.toml", "Cargo.lock",
-               "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
+               "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
     if f"{root}/{needed}" not in names:
         problems.append(f"missing {needed}")
 problems += [f"built file {n}" for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
