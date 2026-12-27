@@ -3,8 +3,9 @@
 # library of capi/ to pyrmathdynamics/_lib/ first (tools/gate.sh, .github/workflows/wheels.yml);
 # the ctypes layer serves the functions that the pyo3 module does not have.
 # The SPDX string in `license` needs PEP 639 support (maturin 1.9 or later).
-# license-files is empty on purpose: the copies of LICENSE-MIT, LICENSE-APACHE and NOTICE in python/ are
-# picked up by maturin itself. A list here puts the root copies and the python/ copies in the sdist twice.
+# license-files lists the copies of LICENSE-MIT, LICENSE-APACHE and NOTICE in python/. The wheel build
+# copies the root files there first (tools/gate.sh, .github/workflows/wheels.yml); the source package is built
+# with no copy in python/ (tools/python/build_sdist.sh).
 [build-system]
 requires = ["maturin>=1.9,<2"]
 build-backend = "maturin"
