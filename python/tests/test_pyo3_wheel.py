@@ -15,6 +15,7 @@ import shutil
 import subprocess
 import sys
 import tomllib
+import zipfile
 from pathlib import Path
 
 import pyrmathdynamics as dynamics
@@ -178,6 +179,66 @@ def test_wheels_workflow() -> None:
     for os_name, _arch in PLATFORMS:
         require(f"os: {os_name}," in text, os_name)
     require("uses: ricemath/" not in text, "no workflow of another repository")
+
+
+def test_workflow_stages_and_checks_wheels() -> None:
+    """Given wheel workflows, when build and upload steps are examined, then licences are staged and checked."""
+    for workflow in ("wheels.yml", "platform-wheels.yml"):
+        path = ROOT / ".github" / "workflows" / workflow
+        if not path.is_file():
+            continue
+        text = path.read_text("utf-8")
+        lines = text.splitlines()
+        steps: list[str] = []
+        current: list[str] = []
+        for line in lines:
+            if line.startswith("      - ") and current:
+                steps.append("\n".join(current))
+                current = []
+            if line.startswith("      - ") or current:
+                current.append(line)
+        if current:
+            steps.append("\n".join(current))
+        builds = [step for step in steps if "maturin build" in step]
+        require(bool(builds), f"{workflow}: maturin build step")
+        for step in builds:
+            require("tools/python/stage_licences.sh" in step, f"{workflow}: build does not stage licences")
+        uploads = [index for index, step in enumerate(steps) if "actions/upload-artifact@" in step and "wheelhouse" in step]
+        require(bool(uploads), f"{workflow}: wheel upload step")
+        for index in uploads:
+            require(any("check_wheel_licences.py" in step for step in steps[max(0, index - 2):index]),
+                    f"{workflow}: upload does not check wheel licences")
+
+    original = (ROOT / ".github" / "workflows" / "wheels.yml").read_text("utf-8")
+    altered = original.replace("bash tools/python/stage_licences.sh", "bash tools/python/skip_staging.sh", 1)
+    require(altered != original, "test mutation setup")
+    first_build = next(step for step in altered.split("      - ") if "maturin build" in step)
+    require("tools/python/stage_licences.sh" not in first_build, "changed workflow copy is refused")
+
+
+def test_wheel_licence_checker_rejects_changed_copy(tmp_path: Path) -> None:
+    """Given a wheel with a changed licence, when the checker runs, then it refuses the wheel."""
+    folder = tmp_path / "wheelhouse"
+    folder.mkdir()
+    licence_names = ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")
+    members = {}
+    for name in licence_names:
+        expected = (ROOT / name).read_bytes()
+        members[f"sample-1.dist-info/licenses/{name}"] = expected.replace(b"\n", b"\r\n")
+    changed = "sample-1.dist-info/licenses/NOTICE"
+    members[changed] = members[changed] + b"altered\n"
+    wheel_path = folder / "sample.whl"
+    with zipfile.ZipFile(wheel_path, "w") as wheel:
+        for name, data in members.items():
+            wheel.writestr(name, data)
+    result = __import__("subprocess").run(
+        [sys.executable, str(ROOT / "tools/python/check_wheel_licences.py"), str(folder)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    require(result.returncode == 1, "changed wheel licence is refused")
+    require("NOTICE differs" in result.stderr, "checker identifies changed NOTICE")
 
 
 def test_docs() -> None:
