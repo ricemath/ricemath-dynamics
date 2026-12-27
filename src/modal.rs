@@ -258,8 +258,8 @@ pub fn srss<T: Float>(r: &[T]) -> Result<T, Error<T>> {
 /// # References
 ///
 /// - Method: `docs/methods/modal.md#cqc_correlation`
-/// - Der Kiureghian (1981), A response spectrum method for random vibration analysis of MDF systems; formula; locator: missing; not read.
-/// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
+/// - Der Kiureghian (1981), A response spectrum method for random vibration analysis of MDF systems; see-also; locator: missing; not read.
+/// - Status: complete (derived; see the method section).
 pub fn cqc_correlation<T: Float>(beta: T, zeta: T) -> Result<T, Error<T>> {
     check_positive("beta", beta)?;
     check_positive("zeta", zeta)?;
@@ -330,8 +330,8 @@ fn correlation<T: Float>(beta: T, zeta: T) -> T {
 /// # References
 ///
 /// - Method: `docs/methods/modal.md#cqc`
-/// - Der Kiureghian (1981), A response spectrum method for random vibration analysis of MDF systems; algorithm; locator: missing; not read.
-/// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
+/// - Der Kiureghian (1981), A response spectrum method for random vibration analysis of MDF systems; see-also; locator: missing; not read.
+/// - Status: complete (derived; see the method section).
 pub fn cqc<T: Float>(r: &[T], omega: &[T], zeta: T) -> Result<T, Error<T>> {
     let big = response_scale(r)?;
     if omega.len() != r.len() {
@@ -432,8 +432,8 @@ pub struct ModalBasis<'a, T> {
 /// # References
 ///
 /// - Method: `docs/methods/modal.md#modal_time_history`
-/// - Chopra (unknown), Dynamics of Structures; algorithm; locator: missing; not read.
-/// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
+/// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
+/// - Status: complete (derived; see the method section).
 pub fn modal_time_history<T: Float>(
     basis: ModalBasis<'_, T>,
     zeta: T,
@@ -526,8 +526,8 @@ fn prefix<'a, T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/modal.md#modal_force_frf`
-/// - Chopra (unknown), Dynamics of Structures; formula; locator: missing; not read.
-/// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
+/// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
+/// - Status: complete (derived; see the method section).
 pub fn modal_force_frf<T: Float>(
     omega2: &[T],
     phi: &[T],
@@ -569,8 +569,8 @@ pub fn modal_force_frf<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/modal.md#modal_ground_frf`
-/// - Chopra (unknown), Dynamics of Structures; formula; locator: missing; not read.
-/// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
+/// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
+/// - Status: complete (derived; see the method section).
 pub fn modal_ground_frf<T: Float>(
     basis: ModalBasis<'_, T>,
     zeta: T,

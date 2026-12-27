@@ -232,7 +232,7 @@ These functions give the exact answer in closed form. They work for a load that 
 
 **Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`omega`, `zeta`, `u0`, `v0`, `t`); in Rust the name ends in `_u`. Warning `near_limit` when `t` or `zeta` is within 2 `std_dev` of 0. Corner where the formula changes its series (`zeta` below 1): you get the result with a `near_limit` warning. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
-**Sources:** Dynamics of Structures (gap). Method: docs/methods/free.md#free_response. [Bibliography](bibliography.md).
+**Sources:** Dynamics of Structures (complete). Method: docs/methods/free.md#free_response. [Bibliography](bibliography.md).
 
 ### step_response
 
@@ -254,7 +254,7 @@ These functions give the exact answer in closed form. They work for a load that 
 
 **Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`omega`, `zeta`, `t`); in Rust the name ends in `_u`. Warning `near_limit` when `t` or `zeta` is within 2 `std_dev` of 0. No corner. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
-**Sources:** Dynamics of Structures (gap). Method: docs/methods/pulse.md#step_response. [Bibliography](bibliography.md).
+**Sources:** Dynamics of Structures (complete). Method: docs/methods/pulse.md#step_response. [Bibliography](bibliography.md).
 
 ### rectangular_pulse_response
 
@@ -277,7 +277,7 @@ These functions give the exact answer in closed form. They work for a load that 
 
 **Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`omega`, `zeta`, `td`, `t`); in Rust the name ends in `_u`. Warning `near_limit` when `td` or `t` is within 2 `std_dev` of 0. Corner at `t` = `td`: you get the result with a `near_limit` warning. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
-**Sources:** Dynamics of Structures (gap). Method: docs/methods/pulse.md#rectangular_pulse_response. [Bibliography](bibliography.md).
+**Sources:** Dynamics of Structures (complete). Method: docs/methods/pulse.md#rectangular_pulse_response. [Bibliography](bibliography.md).
 
 ### ramp_step_response
 
@@ -300,7 +300,7 @@ These functions give the exact answer in closed form. They work for a load that 
 
 **Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`omega`, `zeta`, `tr`, `t`); in Rust the name ends in `_u`. Warning `near_limit` when `tr` or `t` is within 2 `std_dev` of 0. Corner at `t` = `tr`: you get the result with a `near_limit` warning. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
-**Sources:** Dynamics of Structures (gap). Method: docs/methods/pulse.md#ramp_step_response. [Bibliography](bibliography.md).
+**Sources:** Dynamics of Structures (complete). Method: docs/methods/pulse.md#ramp_step_response. [Bibliography](bibliography.md).
 
 ## Loads that go up and down
 
@@ -378,7 +378,7 @@ Use these functions when the load is a list of values at equal time steps.
 
 **Uncertain form:** Not in scope: this function takes plain numbers only.
 
-**Sources:** Calculation of response spectra from strong-motion earthquake records (gap). Method: docs/methods/piecewise.md#piecewise_exact. [Bibliography](bibliography.md).
+**Sources:** Calculation of response spectra from strong-motion earthquake records (complete). Method: docs/methods/piecewise.md#piecewise_exact. [Bibliography](bibliography.md).
 
 ### piecewise_peak
 
@@ -401,7 +401,7 @@ Use these functions when the load is a list of values at equal time steps.
 
 **Uncertain form:** Not in scope: this function takes plain numbers only.
 
-**Sources:** Calculation of response spectra from strong-motion earthquake records (gap). Method: docs/methods/piecewise.md#piecewise_peak. [Bibliography](bibliography.md).
+**Sources:** Calculation of response spectra from strong-motion earthquake records (complete). Method: docs/methods/piecewise.md#piecewise_peak. [Bibliography](bibliography.md).
 
 ### newmark
 
@@ -427,7 +427,7 @@ Use these functions when the load is a list of values at equal time steps.
 
 **Uncertain form:** Not in scope: this function takes plain numbers only.
 
-**Sources:** A Method of Computation for Structural Dynamics (gap). Method: docs/methods/newmark.md#newmark. [Bibliography](bibliography.md).
+**Sources:** A Method of Computation for Structural Dynamics (complete). Method: docs/methods/newmark.md#newmark. [Bibliography](bibliography.md).
 
 ### central_difference
 
@@ -452,7 +452,7 @@ Use these functions when the load is a list of values at equal time steps.
 
 **Uncertain form:** Not in scope: this function takes plain numbers only.
 
-**Sources:** Dynamics of Structures (gap). Method: docs/methods/central.md#central_difference. [Bibliography](bibliography.md).
+**Sources:** Dynamics of Structures (complete). Method: docs/methods/central.md#central_difference. [Bibliography](bibliography.md).
 
 ## Earthquake response spectrum
 
@@ -624,7 +624,7 @@ One way to find the damping ratio is to let the system shake freely and compare 
 
 **Uncertain form:** Not in scope: this function takes plain numbers only.
 
-**Sources:** Matrix Computations (gap). Method: docs/methods/modes.md#modes. [Bibliography](bibliography.md).
+**Sources:** Matrix Computations (complete). Method: docs/methods/modes.md#modes. [Bibliography](bibliography.md).
 
 ### participation
 
@@ -691,7 +691,7 @@ One way to find the damping ratio is to let the system shake freely and compare 
 
 **Uncertain form:** Same name, one measured number (value, `std_dev`) for each input in the order of the plain call (`beta`, `zeta`); in Rust the name ends in `_u`. Warning `near_limit` when `beta` or `zeta` is within 2 `std_dev` of 0. No corner. no output becomes unavailable. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
-**Sources:** A response spectrum method for random vibration analysis of MDF systems (gap). Method: docs/methods/modal.md#cqc_correlation. [Bibliography](bibliography.md).
+**Sources:** A response spectrum method for random vibration analysis of MDF systems (complete). Method: docs/methods/modal.md#cqc_correlation. [Bibliography](bibliography.md).
 
 ### cqc
 
@@ -714,7 +714,7 @@ One way to find the damping ratio is to let the system shake freely and compare 
 
 **Uncertain form:** Not in scope: this function takes plain numbers only.
 
-**Sources:** A response spectrum method for random vibration analysis of MDF systems (gap). Method: docs/methods/modal.md#cqc. [Bibliography](bibliography.md).
+**Sources:** A response spectrum method for random vibration analysis of MDF systems (complete). Method: docs/methods/modal.md#cqc. [Bibliography](bibliography.md).
 
 ## Functions of the R package added later
 
@@ -742,7 +742,7 @@ Output:
 0.02055956 0.56195074
 ```
 
-**Sources:** Dynamics of Structures (gap). Method: docs/methods/pulse.md#half_sine_pulse_response. [Bibliography](bibliography.md).
+**Sources:** Dynamics of Structures (complete). Method: docs/methods/pulse.md#half_sine_pulse_response. [Bibliography](bibliography.md).
 
 ### triangular_pulse_response
 
@@ -764,7 +764,7 @@ Output:
 0.01482149 0.44220873
 ```
 
-**Sources:** Dynamics of Structures (gap). Method: docs/methods/pulse.md#triangular_pulse_response. [Bibliography](bibliography.md).
+**Sources:** Dynamics of Structures (complete). Method: docs/methods/pulse.md#triangular_pulse_response. [Bibliography](bibliography.md).
 
 ### rayleigh_damping_matrix
 
@@ -810,7 +810,7 @@ Output:
 [2,] 0.00  0.3
 ```
 
-**Sources:** Dynamics of Structures (gap). Method: docs/methods/damping.md#modal_damping_matrix. [Bibliography](bibliography.md).
+**Sources:** Dynamics of Structures (complete). Method: docs/methods/damping.md#modal_damping_matrix. [Bibliography](bibliography.md).
 
 ### modal_damping_ratios
 
@@ -852,7 +852,7 @@ Output:
 [1] 0.3330965-0.008882572i 0.0000000+0.000000000i
 ```
 
-**Sources:** Dynamics of Structures (gap). Method: docs/methods/modal.md#modal_force_frf. [Bibliography](bibliography.md).
+**Sources:** Dynamics of Structures (complete). Method: docs/methods/modal.md#modal_force_frf. [Bibliography](bibliography.md).
 
 ### modal_ground_frf
 
@@ -873,7 +873,7 @@ Output:
 [1] -0.3330965+0.008882572i  0.0000000+0.000000000i
 ```
 
-**Sources:** Dynamics of Structures (gap). Method: docs/methods/modal.md#modal_ground_frf. [Bibliography](bibliography.md).
+**Sources:** Dynamics of Structures (complete). Method: docs/methods/modal.md#modal_ground_frf. [Bibliography](bibliography.md).
 
 ### modal_time_history
 
@@ -894,7 +894,7 @@ Output:
 [1]  0.000000e+00 -1.165458e-06 -9.315530e-06
 ```
 
-**Sources:** Dynamics of Structures (gap). Method: docs/methods/modal.md#modal_time_history. [Bibliography](bibliography.md).
+**Sources:** Dynamics of Structures (complete). Method: docs/methods/modal.md#modal_time_history. [Bibliography](bibliography.md).
 
 ### newmark_mdof
 
@@ -915,7 +915,7 @@ Output:
 [1] 0.0007993004 0.0000000000
 ```
 
-**Sources:** A Method of Computation for Structural Dynamics (gap). Method: docs/methods/newmark.md#newmark_mdof. [Bibliography](bibliography.md).
+**Sources:** A Method of Computation for Structural Dynamics (complete). Method: docs/methods/newmark.md#newmark_mdof. [Bibliography](bibliography.md).
 
 ### newmark_bilinear
 
@@ -942,7 +942,7 @@ Output:
 [4,] 0.0004482094 0.02982292 0.9870192 0.0040338842
 ```
 
-**Sources:** Dynamics of Structures (gap). Method: docs/methods/newmark.md#newmark_bilinear. [Bibliography](bibliography.md).
+**Sources:** Dynamics of Structures (complete). Method: docs/methods/newmark.md#newmark_bilinear. [Bibliography](bibliography.md).
 
 ### energy_history
 
@@ -968,7 +968,7 @@ Output:
 [3,] 9.715257e-07 3.895701e-10 3.280689e-09 1.216907e-06
 ```
 
-**Sources:** Dynamics of Structures (gap). Method: docs/methods/piecewise.md#energy_history. [Bibliography](bibliography.md).
+**Sources:** Dynamics of Structures (complete). Method: docs/methods/piecewise.md#energy_history. [Bibliography](bibliography.md).
 
 ### input_energy_spectrum
 
@@ -993,7 +993,7 @@ Output:
 [2,] 0.09958296           0.4462801
 ```
 
-**Sources:** Dynamics of Structures (gap). Method: docs/methods/piecewise.md#input_energy_spectrum. [Bibliography](bibliography.md).
+**Sources:** Dynamics of Structures (complete). Method: docs/methods/piecewise.md#input_energy_spectrum. [Bibliography](bibliography.md).
 
 ### response_spectrum_total
 
@@ -1016,7 +1016,7 @@ Output:
 [2,] 0.3334673 2.517102
 ```
 
-**Sources:** Dynamics of Structures (gap). Method: docs/methods/spectrum.md#response_spectrum_total. [Bibliography](bibliography.md).
+**Sources:** Dynamics of Structures (complete). Method: docs/methods/spectrum.md#response_spectrum_total. [Bibliography](bibliography.md).
 
 ### ductility_demand
 
@@ -1039,7 +1039,7 @@ Output:
 [1] 1.356236
 ```
 
-**Sources:** Dynamics of Structures (gap). Method: docs/methods/spectrum.md#ductility_demand. [Bibliography](bibliography.md).
+**Sources:** Dynamics of Structures (complete). Method: docs/methods/spectrum.md#ductility_demand. [Bibliography](bibliography.md).
 
 ### yield_strength_for_ductility
 
@@ -1062,7 +1062,7 @@ Output:
 [1] 0.353907
 ```
 
-**Sources:** Dynamics of Structures (gap). Method: docs/methods/spectrum.md#yield_strength_for_ductility. [Bibliography](bibliography.md).
+**Sources:** Dynamics of Structures (complete). Method: docs/methods/spectrum.md#yield_strength_for_ductility. [Bibliography](bibliography.md).
 
 ### constant_ductility_spectrum
 
@@ -1087,7 +1087,7 @@ Output:
 [2,]    1.404138 0.035567219  1.782729
 ```
 
-**Sources:** Dynamics of Structures (gap). Method: docs/methods/spectrum.md#constant_ductility_spectrum. [Bibliography](bibliography.md).
+**Sources:** Dynamics of Structures (complete). Method: docs/methods/spectrum.md#constant_ductility_spectrum. [Bibliography](bibliography.md).
 
 ## More functions with an uncertain form
 

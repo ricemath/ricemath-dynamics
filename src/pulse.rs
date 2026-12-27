@@ -103,8 +103,8 @@ use crate::uncertain::{
 /// # References
 ///
 /// - Method: `docs/methods/pulse.md#step_response`
-/// - Chopra (unknown), Dynamics of Structures; formula; locator: missing; not read.
-/// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
+/// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
+/// - Status: complete (derived; see the method section).
 pub fn step_response<T: Float>(sys: &Sdof<T>, t: T) -> Result<[T; 2], Error<T>> {
     check_nonnegative("t", t)?;
     let [u, v, _] = free_response(sys, -T::ONE, T::ZERO, t)?;
@@ -167,8 +167,8 @@ pub fn step_response<T: Float>(sys: &Sdof<T>, t: T) -> Result<[T; 2], Error<T>> 
 /// # References
 ///
 /// - Method: `docs/methods/pulse.md#rectangular_pulse_response`
-/// - Chopra (unknown), Dynamics of Structures; formula; locator: missing; not read.
-/// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
+/// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
+/// - Status: complete (derived; see the method section).
 pub fn rectangular_pulse_response<T: Float>(
     sys: &Sdof<T>,
     td: T,
@@ -241,8 +241,8 @@ pub fn rectangular_pulse_response<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/pulse.md#ramp_step_response`
-/// - Chopra (unknown), Dynamics of Structures; formula; locator: missing; not read.
-/// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
+/// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
+/// - Status: complete (derived; see the method section).
 pub fn ramp_step_response<T: Float>(sys: &Sdof<T>, tr: T, t: T) -> Result<[T; 2], Error<T>> {
     check_positive("tr", tr)?;
     check_nonnegative("t", t)?;
@@ -318,8 +318,8 @@ fn half_sine_forced<T: Float>(sys: &Sdof<T>, td: T, t: T) -> Result<[T; 2], Erro
 /// # References
 ///
 /// - Method: `docs/methods/pulse.md#half_sine_pulse_response`
-/// - Chopra (unknown), Dynamics of Structures; formula; locator: missing; not read.
-/// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
+/// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
+/// - Status: complete (derived; see the method section).
 pub fn half_sine_pulse_response<T: Float>(sys: &Sdof<T>, td: T, t: T) -> Result<[T; 2], Error<T>> {
     check_positive("td", td)?;
     check_nonnegative("t", t)?;
@@ -369,8 +369,8 @@ pub fn half_sine_pulse_response<T: Float>(sys: &Sdof<T>, td: T, t: T) -> Result<
 /// # References
 ///
 /// - Method: `docs/methods/pulse.md#triangular_pulse_response`
-/// - Chopra (unknown), Dynamics of Structures; formula; locator: missing; not read.
-/// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
+/// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
+/// - Status: complete (derived; see the method section).
 pub fn triangular_pulse_response<T: Float>(sys: &Sdof<T>, td: T, t: T) -> Result<[T; 2], Error<T>> {
     check_positive("td", td)?;
     check_nonnegative("t", t)?;

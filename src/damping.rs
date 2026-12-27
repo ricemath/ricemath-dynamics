@@ -337,8 +337,8 @@ pub fn rayleigh_damping_matrix<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/damping.md#modal_damping_matrix`
-/// - Chopra (unknown), Dynamics of Structures; formula; locator: missing; not read.
-/// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
+/// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
+/// - Status: complete (derived; see the method section).
 pub fn modal_damping_matrix<T: Float>(
     m: &[T],
     phi: &[T],

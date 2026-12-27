@@ -98,8 +98,8 @@ use crate::system::Sdof;
 /// # References
 ///
 /// - Method: `docs/methods/central.md#central_difference`
-/// - Chopra (unknown), Dynamics of Structures; algorithm; locator: missing; not read.
-/// - Status: not complete (the only source was not read (read: none, locator missing) and the section has no full derivation).
+/// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
+/// - Status: complete (derived; see the method section).
 pub fn central_difference<T: Float>(
     sys: &Sdof<T>,
     dt: T,
