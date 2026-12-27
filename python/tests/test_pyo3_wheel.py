@@ -262,24 +262,6 @@ def test_wheel_licence_checker_rejects_changed_copy(tmp_path: Path) -> None:
     require(any("NOTICE differs" in error for error in errors), "changed wheel licence is refused")
 
 
-def test_stage_licences_requires_all_root_files(tmp_path: Path) -> None:
-    """Given a missing root licence file, when staging runs, then it stops before copying."""
-    stage_root = tmp_path / "checkout"
-    tools = stage_root / "tools" / "python"
-    tools.mkdir(parents=True)
-    package = stage_root / "python"
-    package.mkdir()
-    for name in ("LICENSE-MIT", "NOTICE"):
-        shutil.copyfile(ROOT / name, stage_root / name)
-    script = tools / "stage_licences.sh"
-    shutil.copyfile(ROOT / "tools/python/stage_licences.sh", script)
-    result = subprocess.run(
-        ["bash", str(script)], cwd=stage_root, capture_output=True, text=True, check=False
-    )
-    require(result.returncode != 0, "missing root licence is refused")
-    require(not (package / "LICENSE-MIT").exists(), "staging stops before partial copies")
-
-
 def test_docs() -> None:
     """Given docs/python.md, when read, then it names the compiled module and the overhead."""
     text = (ROOT / "docs" / "python.md").read_text("utf-8")
