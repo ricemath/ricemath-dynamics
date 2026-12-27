@@ -7,14 +7,19 @@ use std::{fs, path::PathBuf, process::Command};
 type Outcome = Result<(), Box<dyn std::error::Error>>;
 
 fn built_library() -> Result<PathBuf, Box<dyn std::error::Error>> {
-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("target");
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("..")
+        .join("target");
     for profile in ["release", "debug"] {
         let path = root.join(profile).join("libricemath_dynamics_capi.so");
         if path.is_file() {
             return Ok(path);
         }
     }
-    Err("libricemath_dynamics_capi.so is not built: run cargo build -p ricemath-dynamics-capi".into())
+    Err(
+        "libricemath_dynamics_capi.so is not built: run cargo build -p ricemath-dynamics-capi"
+            .into(),
+    )
 }
 
 fn readelf_dynamic(path: &PathBuf) -> Result<String, Box<dyn std::error::Error>> {
@@ -60,7 +65,10 @@ fn program_linked_by_full_path_needs_only_the_short_name() -> Outcome {
         .args(["-lm", "-ldl", "-lpthread", "-o"])
         .arg(&exe)
         .status()?;
-    assert!(status.success(), "linking the probe with the full path failed");
+    assert!(
+        status.success(),
+        "linking the probe with the full path failed"
+    );
     let dynamic = readelf_dynamic(&exe)?;
     let _ = fs::remove_dir_all(&dir);
     let needed: Vec<&str> = dynamic
