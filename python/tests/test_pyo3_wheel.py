@@ -8,6 +8,7 @@ docstring. RICEMATH_DYNAMICS_BACKEND names the backend that the run expects (the
 
 import ast
 import importlib
+import importlib.util
 import inspect
 import json
 import os
@@ -15,6 +16,7 @@ import shutil
 import subprocess
 import sys
 import tomllib
+import zipfile
 from pathlib import Path
 
 import pyrmathdynamics as dynamics
@@ -178,6 +180,90 @@ def test_wheels_workflow() -> None:
     for os_name, _arch in PLATFORMS:
         require(f"os: {os_name}," in text, os_name)
     require("uses: ricemath/" not in text, "no workflow of another repository")
+
+
+def test_workflow_stages_and_checks_wheels() -> None:
+    """Given wheel workflows, when read, then each build stages and upload checks licences."""
+    for workflow in ("wheels.yml", "platform-wheels.yml"):
+        path = ROOT / ".github" / "workflows" / workflow
+        if not path.is_file():
+            continue
+        text = path.read_text("utf-8")
+        steps = workflow_steps(text)
+        builds = [step for step in steps if "maturin build" in step]
+        require(bool(builds), f"{workflow}: maturin build step")
+        require(
+            all("tools/python/stage_licences.sh" in step for step in builds),
+            f"{workflow}: every build stages licences",
+        )
+        uploads = [
+            index
+            for index, step in enumerate(steps)
+            if "actions/upload-artifact@" in step and "wheelhouse" in step
+        ]
+        require(bool(uploads), f"{workflow}: wheel upload step")
+        require(
+            all(
+                any("check_wheel_licences.py" in step for step in steps[max(0, i - 2) : i])
+                for i in uploads
+            ),
+            f"{workflow}: every upload checks wheel licences",
+        )
+
+    original = (ROOT / ".github" / "workflows" / "wheels.yml").read_text("utf-8")
+    altered = original.replace(
+        "bash tools/python/stage_licences.sh",
+        "bash tools/python/skip_staging.sh",
+        1,
+    )
+    require(altered != original, "test mutation setup")
+    changed_builds = [step for step in workflow_steps(altered) if "maturin build" in step]
+    require(
+        not all("tools/python/stage_licences.sh" in step for step in changed_builds),
+        "changed workflow copy is refused",
+    )
+
+
+def workflow_steps(text: str) -> list[str]:
+    """Split a workflow into step blocks at the job indentation."""
+    steps: list[str] = []
+    current: list[str] = []
+    for line in text.splitlines():
+        if line.startswith("      - ") and current:
+            steps.append("\n".join(current))
+            current = []
+        if line.startswith("      - ") or current:
+            current.append(line)
+    if current:
+        steps.append("\n".join(current))
+    return steps
+
+
+def test_wheel_licence_checker_rejects_changed_copy(tmp_path: Path) -> None:
+    """Given a wheel with a changed licence, when the checker runs, then it refuses the wheel."""
+    folder = tmp_path / "wheelhouse"
+    folder.mkdir()
+    licence_names = ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")
+    members = {}
+    for name in licence_names:
+        expected = (ROOT / name).read_bytes()
+        members[f"sample-1.dist-info/licenses/{name}"] = expected.replace(b"\n", b"\r\n")
+    changed = "sample-1.dist-info/licenses/NOTICE"
+    members[changed] = members[changed] + b"altered\n"
+    wheel_path = folder / "sample.whl"
+    with zipfile.ZipFile(wheel_path, "w") as wheel:
+        for name, data in members.items():
+            wheel.writestr(name, data)
+    spec = importlib.util.spec_from_file_location(
+        "check_wheel_licences",
+        ROOT / "tools/python/check_wheel_licences.py",
+    )
+    if spec is None or spec.loader is None:
+        pytest.fail("checker module could not be loaded")
+    checker = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(checker)
+    errors = checker.check_folder(folder)
+    require(any("NOTICE differs" in error for error in errors), "changed wheel licence is refused")
 
 
 def test_docs() -> None:
