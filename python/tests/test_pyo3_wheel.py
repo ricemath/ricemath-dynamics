@@ -8,14 +8,15 @@ docstring. RICEMATH_DYNAMICS_BACKEND names the backend that the run expects (the
 
 import ast
 import importlib
+import importlib.util
 import inspect
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tomllib
 import zipfile
-import importlib.util
 from pathlib import Path
 
 import pyrmathdynamics as dynamics
@@ -182,54 +183,58 @@ def test_wheels_workflow() -> None:
 
 
 def test_workflow_stages_and_checks_wheels() -> None:
-    """Given wheel workflows, when build and upload steps are examined, then licences are staged and checked."""
-
-    def workflow_errors(text: str, workflow: str) -> list[str]:
-        lines = text.splitlines()
-        steps: list[str] = []
-        current: list[str] = []
-        for line in lines:
-            if line.startswith("      - ") and current:
-                steps.append("\n".join(current))
-                current = []
-            if line.startswith("      - ") or current:
-                current.append(line)
-        if current:
-            steps.append("\n".join(current))
-        errors: list[str] = []
-        builds = [step for step in steps if "maturin build" in step]
-        if not builds:
-            errors.append(f"{workflow}: maturin build step")
-        for step in builds:
-            if "tools/python/stage_licences.sh" not in step:
-                errors.append(f"{workflow}: build does not stage licences")
-        uploads = [
-            index
-            for index, step in enumerate(steps)
-            if "actions/upload-artifact@" in step and "wheelhouse" in step
-        ]
-        if not uploads:
-            errors.append(f"{workflow}: wheel upload step")
-        for index in uploads:
-            if not any(
-                "check_wheel_licences.py" in step for step in steps[max(0, index - 2) : index]
-            ):
-                errors.append(f"{workflow}: upload does not check wheel licences")
-        return errors
-
+    """Given wheel workflows, when read, then each build stages and upload checks licences."""
     for workflow in ("wheels.yml", "platform-wheels.yml"):
         path = ROOT / ".github" / "workflows" / workflow
         if not path.is_file():
             continue
         text = path.read_text("utf-8")
-        require(not workflow_errors(text, workflow), f"{workflow}: licence workflow checks")
+        steps = workflow_steps(text)
+        builds = [step for step in steps if "maturin build" in step]
+        require(bool(builds), f"{workflow}: maturin build step")
+        require(
+            all("tools/python/stage_licences.sh" in step for step in builds),
+            f"{workflow}: every build stages licences",
+        )
+        uploads = [
+            index
+            for index, step in enumerate(steps)
+            if "actions/upload-artifact@" in step and "wheelhouse" in step
+        ]
+        require(bool(uploads), f"{workflow}: wheel upload step")
+        require(
+            all(
+                any("check_wheel_licences.py" in step for step in steps[max(0, i - 2) : i])
+                for i in uploads
+            ),
+            f"{workflow}: every upload checks wheel licences",
+        )
 
     original = (ROOT / ".github" / "workflows" / "wheels.yml").read_text("utf-8")
     altered = original.replace(
         "bash tools/python/stage_licences.sh", "bash tools/python/skip_staging.sh", 1
     )
     require(altered != original, "test mutation setup")
-    require(bool(workflow_errors(altered, "wheels.yml")), "changed workflow copy is refused")
+    changed_builds = [step for step in workflow_steps(altered) if "maturin build" in step]
+    require(
+        not all("tools/python/stage_licences.sh" in step for step in changed_builds),
+        "changed workflow copy is refused",
+    )
+
+
+def workflow_steps(text: str) -> list[str]:
+    """Split a workflow into step blocks at the job indentation."""
+    steps: list[str] = []
+    current: list[str] = []
+    for line in text.splitlines():
+        if line.startswith("      - ") and current:
+            steps.append("\n".join(current))
+            current = []
+        if line.startswith("      - ") or current:
+            current.append(line)
+    if current:
+        steps.append("\n".join(current))
+    return steps
 
 
 def test_wheel_licence_checker_rejects_changed_copy(tmp_path: Path) -> None:
