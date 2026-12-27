@@ -1,9 +1,8 @@
 """Reject direct maturin source-package builds in release workflows."""
 
-from pathlib import Path
 import re
 import sys
-
+from pathlib import Path
 
 WORKFLOWS = Path(".github/workflows")
 DIRECT_SDIST = re.compile(
