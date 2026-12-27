@@ -176,6 +176,10 @@ PY
 step "workflows: action pins are real commit shas"
 python3 -I tools/check_action_pins.py || fail "workflows: action pins"
 
+step "release workflow: copy and append targets have no wildcard directory component"
+python3 -I tools/check_release_core_copy.py --self-test || fail "release workflow: check self-test"
+python3 -I tools/check_release_core_copy.py .github/workflows/release-ci.yml || fail "release workflow: wildcard target"
+
 step "npm workflow: tag-only publish, manual run is a dry run"
 python3 -I tools/check_npm_workflow.py --self-test || fail "npm workflow: self-test"
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml || fail "npm workflow: .github/workflows/npm.yml"
