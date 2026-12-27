@@ -29,3 +29,4 @@ docs+changelog done; running gate
 - 2026-12-27T18:49:30Z launcher: no commit for 60 s; 1790 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, capi/build.rs, capi/tests/soname_linux.rs, docs/c-api.md, docs/worker-notes/demand-f7b96c2662cb44afad8ece3c66ae46bc.md.
 - 2026-12-27T18:50:30Z launcher: no commit for 60 s; 1851 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, capi/build.rs, capi/tests/soname_linux.rs, docs/c-api.md, docs/worker-notes/demand-f7b96c2662cb44afad8ece3c66ae46bc.md.
 gate run 2: fails at Python source package step (cargo package manifest error, check if pre-existing); committing
+- 2026-12-27T18:52:31Z launcher: no commit for 60 s; 1972 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, capi/build.rs, capi/tests/soname_linux.rs, docs/c-api.md, docs/worker-notes/demand-f7b96c2662cb44afad8ece3c66ae46bc.md.
