@@ -195,22 +195,20 @@ class DynamicsError(Exception):
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 
+_ERROR_CLASSES = (
+    (ErrorKind.INVALID_INPUT, "InvalidInputError", ValueError),
+    (ErrorKind.UNSTABLE, "UnstableError", ArithmeticError),
+    (ErrorKind.NOT_POSITIVE_DEFINITE, "NotPositiveDefiniteError", ArithmeticError),
+    (ErrorKind.NOT_CONVERGED, "NotConvergedError", ArithmeticError),
+    (ErrorKind.NULL_POINTER, "NullPointerError", ValueError),
+    (ErrorKind.PANIC, "PanicError", ArithmeticError),
+    (ErrorKind.UNKNOWN_ERROR, "UnknownError", ArithmeticError),
+)
 ERRORS = {}
-for kind, name in enumerate(
-    (
-        "InvalidInputError",
-        "UnstableError",
-        "NotPositiveDefiniteError",
-        "NotConvergedError",
-        "NullPointerError",
-        "PanicError",
-        "UnknownError",
-    ),
-    1,
-):
+for kind, name, base in _ERROR_CLASSES:
     ERRORS[kind] = type(
         name,
-        (DynamicsError, ValueError if kind in (1, 5) else ArithmeticError),
+        (DynamicsError, base),
         {"__module__": "pyrmathdynamics", "__doc__": f"Native {name} failure."},
     )
 globals().update({error.__name__: error for error in ERRORS.values()})
@@ -218,5 +216,5 @@ globals().update({error.__name__: error for error in ERRORS.values()})
 
 def check(code: int, detail: Detail) -> None:
     """Raise the native kind's exception with this call's detail."""
-    if code:
-        raise ERRORS.get(code & 255, ERRORS[7])(code, detail)
+    if code & 255 != ErrorKind.OK or code >> 8:
+        raise ERRORS.get(code & 255, ERRORS[ErrorKind.UNKNOWN_ERROR])(code, detail)
