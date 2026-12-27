@@ -93,6 +93,8 @@ cc -std=c99 -I capi/include prog.c -L target/release -lricemath_dynamics_capi -l
 LD_LIBRARY_PATH=target/release ./prog
 ```
 
+The shared library names itself `libricemath_dynamics_capi.so` (Linux) or `@rpath/libricemath_dynamics_capi.dylib` (macOS), not the build folder. A program finds it through the search path of the system, or through `LD_LIBRARY_PATH` or an rpath set at link time, as above.
+
 For a microcontroller, install the Rust target, then build a `no_std` static library
 with this command:
 
