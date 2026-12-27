@@ -264,19 +264,27 @@ def strict_self_test() -> int:
 
 
 def prep_self_test() -> int:
-    """A language page is a fault without the in-preparation line and function text."""
+    """Check that a language page needs function text unless it says it is in preparation."""
     tail = f"\n{LANGUAGES}\n\n{FOOTER}\n\n{MARKER}\n"
     base = (
         "# Kotlin\n\nThe Kotlin package is in preparation.\n\n"
         "## Release notes\nNo release yet.\n"
     )
-    cases = {"prep page": (PREP + "\n" + base + tail, False), "full": (base + tail, True)}
+    cases = {
+        "prep page": (PREP + "\n" + base + tail, False),
+        "full check": (base + tail, True),
+    }
     bad = 0
     for label, (body, fault) in cases.items():
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "src").mkdir()
             (root / "kotlin").mkdir()
+            (root / "docs/pages").mkdir(parents=True)
+            (root / "docs/pages/functions.md").write_text(
+                f"# x\n## G\n### one_fn\n{PLAIN} Says.\n\n### two_fn\n{PLAIN} Says.\n\n"
+                f"{LANGUAGES}\n\n{FOOTER}\n{MARKER}\n"
+            )
             (root / "src/lib.rs").write_text("pub use a::{one_fn, two_fn};\n")
             (root / "kotlin/README.md").write_text(body)
             if bool(run(root)) != fault:

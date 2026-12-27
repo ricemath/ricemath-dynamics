@@ -2,27 +2,7 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-dynamics/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-dynamics/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-dynamics/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-dynamics/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-dynamics/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-dynamics/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-dynamics/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-dynamics/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-dynamics/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-dynamics/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-dynamics/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-dynamics/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-dynamics/blob/main/cobol/README.md)
 
-This page lists the languages that this repository does not have yet. Each section says what the package will do and which page to use now.
-
-<a id="kotlin"></a>
-## Kotlin
-
-Under construction. The Kotlin package will give you the same functions as the Rust library, with the same names in the style of Kotlin. Until then, use the Java-style calls to C, or Python page: see the Languages line at the top of this page.
-
-<a id="php"></a>
-## PHP
-
-Under construction. The PHP package will give you the same functions as the Rust library, with the same names in the style of PHP. Until then, use the C or Perl page: see the Languages line at the top of this page.
-
-<a id="swift"></a>
-## Swift
-
-Under construction. The Swift package will give you the same functions as the Rust library, with the same names in the style of Swift. Until then, use the C (Swift can call C functions) page: see the Languages line at the top of this page.
-
-<a id="vb"></a>
-## Visual Basic
-
-Under construction. The Visual Basic package will give you the same functions as the Rust library, with the same names in the style of Visual Basic. Until then, use the C (call it with platform invoke) page: see the Languages line at the top of this page.
+Each language has its own page.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
