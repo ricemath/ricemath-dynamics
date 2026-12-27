@@ -462,32 +462,16 @@ test("release workflow rejects a check job that runs the gate", () => {
   assert.throws(() => assertReleaseWorkflow(mutated), /tools\/gate\.sh/);
 });
 
-test("gate setup installs every tool that the gate requires", () => {
-  // Given the tool list of tools/gate.sh, when gate-setup.sh is read, then each tool is installed there or is in the runner image.
+test("gate-setup.sh installs no tool", () => {
+  // Given gate-setup.sh, when it is read, then it has no apt, pip, npm, go install, rustup or language setup command.
   const setup = readFileSync(".github/workflows/gate-setup.sh", "utf8");
-  const gate = readFileSync(GATE, "utf8");
-  const list = gate.match(/^for tool in ([^;]+); do$/m);
-  assert.ok(list, "tool list not found in tools/gate.sh");
-  const tools = [...list[1].split(/\s+/), "maturin"];
-  const provided = {
-    cc: "build-essential", "c++": "build-essential", "g++": "build-essential",
-    gcc: "build-essential", cobc: "gnucobol", gfortran: "gfortran", nm: "binutils", "clang-tidy": "clang-tidy", cppcheck: "cppcheck",
-    perltidy: "perltidy", perlcritic: "libperl-critic-perl", gofumpt: "gofumpt@v", goimports: "goimports@v",
-    staticcheck: "staticcheck@v", "golangci-lint": "golangci-lint@v", ruff: "ruff==", tsc: "typescript@",
-    maturin: "maturin==", prove: "perl", podchecker: "perl", R: "r-base", Rscript: "r-base",
-    java: "openjdk-22-jdk-headless", javac: "openjdk-22-jdk-headless", javadoc: "openjdk-22-jdk-headless",
-    dotnet: "dotnet-sdk-10.0", cargo: "", rustup: "", go: "", node: "", perl: "", python3: "",
-  };
-  for (const tool of tools) {
-    assert.ok(tool in provided, `tool ${tool} has no entry in the setup test`);
-    assert.ok(setup.includes(provided[tool]), `gate-setup.sh does not install ${tool}`);
-  }
+  const install = /\b(apt-get|apt|pip3?|npm|go install|rustup|install -y|setup-\w+)\b/;
+  assert.ok(!install.test(setup), `gate-setup.sh installs a tool: ${setup.match(install)?.[0]}`);
 });
 
-test("gate setup fetches every Cargo.lock and installs the venv module", () => {
-  // Given python/pyo3/Cargo.lock, when gate-setup.sh is read, then it runs cargo fetch per lock file and installs python3-venv.
+test("gate-setup.sh fetches every tracked Cargo.lock", () => {
+  // Given the tracked Cargo.lock files, when gate-setup.sh is read, then it runs cargo fetch --locked for each one.
   const setup = readFileSync(".github/workflows/gate-setup.sh", "utf8");
-  assert.match(setup, /find \. -name Cargo\.lock/);
-  assert.match(setup, /cargo fetch --locked --manifest-path/);
-  assert.ok(setup.includes("python3-venv"), "python3-venv is not installed");
+  assert.match(setup, /git ls-files '\*Cargo\.lock'/);
+  assert.match(setup, /cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"/);
 });
