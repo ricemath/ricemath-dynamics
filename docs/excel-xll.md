@@ -1,8 +1,15 @@
 # Excel XLL add-in
 
-## Status
+## Install
 
 The XLL is for 64-bit Excel for Windows only. It is not signed and it is not published. It has 51 user defined functions (UDFs) over the C library (see [the C API](c-api.md)); the XLL has no numerical formulas of its own.
+
+The build makes `target/xll/ricemath_dynamics.xll`. Do these steps by hand on your computer. The add-in has no signing step and no certificate placeholder.
+
+1. Copy `ricemath_dynamics.xll` to a trusted folder (a folder that you have set as a trusted location in Excel).
+2. The add-in is never code-signed. Windows marks a downloaded file. Right-click the file, choose Properties, tick Unblock, then choose OK.
+3. In Excel choose File > Options > Add-ins. In Manage choose Excel Add-ins, then Go, then Browse, and pick the file.
+4. Windows SmartScreen or Excel may warn about an unsigned add-in. If you trust the file, accept the warning.
 
 ## Which route
 
@@ -98,37 +105,10 @@ A plain formula and a formula with uncertainty: `DYNAMICS.ZETA_FROM_HALF_POWER(9
 - `#NUM!`: invalid input, no convergence, an invalid integer argument, or a malformed range (including a cell that is not a number).
 - `#VALUE!`: any other C status (including an unstable central-difference step or a mass matrix that is not positive definite), allocation failure, or an Excel range-coercion call that failed.
 
-## Build
-
-The gate builds the XLL with these steps of `tools/gate.sh`:
-
-```sh
-tools/gate.sh
-```
-
-The steps are: the C library as a static library for `x86_64-pc-windows-gnu`, the cross build with mingw-w64 and `-Werror`, clang-tidy and cppcheck, and the harness under wine. The output is `target/xll/ricemath_dynamics.xll`.
-
-## Install and unblock
-
-These are owner steps. The build has no signing step and no certificate placeholder.
-
-1. Copy `ricemath_dynamics.xll` to a trusted folder (a folder that you have set as a trusted location in Excel).
-2. The add-in is never signed (owner decision D55). Windows marks a downloaded file. Right-click the file, choose Properties, tick Unblock, then choose OK.
-3. In Excel choose File > Options > Add-ins. In Manage choose Excel Add-ins, then Go, then Browse, and pick the file.
-4. Windows SmartScreen or Excel may warn about an unsigned add-in. If you trust the file, accept the warning.
-
 ## The declarations
 
 The XLL declares the Excel types and the callback numbers in its own text (`excel-xll/src/xll_abi.h`). They encode the public interface facts recorded in `PROVENANCE.md`; no reference text or SDK header was copied. These original declarations use the repository licence, `MIT OR Apache-2.0`. No Microsoft SDK file is in the tree and none is fetched. The size checks (`_Static_assert` on the size and the tag offset of `XLOPER12`) pin the layout, so a wrong declaration stops the build.
 
-## Lint and tests
-
-- gcc flags: `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -fanalyzer` and more (see `tools/gate.sh`).
-- clang-tidy with `excel-xll/.clang-tidy`, and cppcheck with `--error-exitcode=1`. A missing gate tool or Rust target fails the gate and names the prerequisite.
-- Lint exceptions use `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>` on the smallest affected item. The harness, the document check and the fixture replay are separate translation units and share `excel-xll/tests/harness.h`.
-- The wine harness `excel-xll/tests/harness.c` loads the XLL, checks every registration and replays the applicable f64 fixture rows against the C result bit for bit. Excel uses double precision, so f32 rows are counted and skipped; work-length rows with integer inputs above 2^53 are also counted and skipped after the harness checks that these inputs return #NUM!. It also reads this document (`excel-xll/tests/docs.c`).
-- The wine prefix is `target/xll/wine`. The gate sets `WINEDLLOVERRIDES="mscoree,mshtml="` so that wine does not ask for Mono or Gecko.
-- The harness calls the XLL functions directly; a fault in one of them ends the harness with a wine exception message, and the gate step fails.
 
 ## Example
 
@@ -141,3 +121,24 @@ The harness prints these lines with 12 significant digits. It checks that this b
 =DYNAMICS.STEP_RESPONSE(2, 0.05, 1) -> 1.33324898608
 =DYNAMICS.RAYLEIGH_RATIO(0.1, 0.02, 0) -> #NUM!
 ```
+
+## Technical notes
+
+### Build
+
+The gate builds the XLL with these steps of `tools/gate.sh`:
+
+```sh
+tools/gate.sh
+```
+
+The steps are: the C library as a static library for `x86_64-pc-windows-gnu`, the cross build with mingw-w64 and `-Werror`, clang-tidy and cppcheck, and the harness under wine. The output is `target/xll/ricemath_dynamics.xll`.
+
+### Lint and tests
+
+- gcc flags: `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -fanalyzer` and more (see `tools/gate.sh`).
+- clang-tidy with `excel-xll/.clang-tidy`, and cppcheck with `--error-exitcode=1`. A missing gate tool or Rust target fails the gate and names the prerequisite.
+- Lint exceptions use `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>` on the smallest affected item. The harness, the document check and the fixture replay are separate translation units and share `excel-xll/tests/harness.h`.
+- The wine harness `excel-xll/tests/harness.c` loads the XLL, checks every registration and replays the applicable f64 fixture rows against the C result bit for bit. Excel uses double precision, so f32 rows are counted and skipped; work-length rows with integer inputs above 2^53 are also counted and skipped after the harness checks that these inputs return #NUM!. It also reads this document (`excel-xll/tests/docs.c`).
+- The wine prefix is `target/xll/wine`. The gate sets `WINEDLLOVERRIDES="mscoree,mshtml="` so that wine does not ask for Mono or Gecko.
+- The harness calls the XLL functions directly; a fault in one of them ends the harness with a wine exception message, and the gate step fails.
