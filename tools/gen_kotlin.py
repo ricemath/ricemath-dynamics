@@ -91,7 +91,7 @@ def kdoc_text(text: str) -> str:
 
 def kdoc(text: str, indent: str = "") -> str:
     """Format a KDoc comment."""
-    lines = [line for line in kdoc_text(text).splitlines()]
+    lines = kdoc_text(text).splitlines()
     body = [f"{indent} * {line}".rstrip() for line in lines]
     return "\n".join([f"{indent}/**", *body, f"{indent} */"])
 
@@ -124,7 +124,7 @@ def kotlin_source(methods: list[Method]) -> str:
     """Return the whole generated Kotlin file."""
     head = [
         "// DO NOT EDIT: written by tools/gen_kotlin.py from the Java package.",
-        "@file:Suppress(\"unused\")",
+        '@file:Suppress("unused")',
         "",
         f"package {PACKAGE}.kotlin",
         "",
@@ -192,7 +192,7 @@ def bullets(lines: list[str]) -> list[str]:
 
 def short_input(item: str) -> str:
     """Keep the name and the first sentence of an input bullet."""
-    first = item.split(". ")[0].rstrip(".")
+    first = item.split(". ", maxsplit=1)[0].rstrip(".")
     return first.replace("|", "/")
 
 
@@ -282,7 +282,8 @@ def main(argv: list[str]) -> int:
         if have == text:
             continue
         if "--check" in argv:
-            sys.stderr.write(f"gen_kotlin: {path.relative_to(ROOT)} differs; run tools/gen_kotlin.py\n")
+            text_out = f"gen_kotlin: {path.relative_to(ROOT)} differs; run tools/gen_kotlin.py\n"
+            sys.stderr.write(text_out)
             bad = 1
         else:
             path.parent.mkdir(parents=True, exist_ok=True)

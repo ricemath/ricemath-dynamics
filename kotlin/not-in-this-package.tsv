@@ -1,0 +1,2 @@
+rm_dynamics_error_kind	it turns a status code of the C library into an error kind; a status code never goes back to you as a number, and ErrorKind is the error kind
+rm_dynamics_error_kind_name	it gives the name of an error kind; ErrorKind has its own name
