@@ -6,8 +6,8 @@ find a difference without a write.
 
 import re
 import sys
-from itertools import starmap
 from dataclasses import dataclass
+from itertools import starmap
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
