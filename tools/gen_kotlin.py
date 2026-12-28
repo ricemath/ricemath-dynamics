@@ -6,6 +6,7 @@ find a difference without a write.
 
 import re
 import sys
+from itertools import starmap
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -113,7 +114,7 @@ def param_text(java: str, name: str) -> str:
 
 def wrapper(method: Method) -> str:
     """Return the Kotlin source of one wrapper function."""
-    params = ", ".join(param_text(t, n) for t, n in method.params)
+    params = ", ".join(starmap(param_text, method.params))
     args = ", ".join(n for _, n in method.params)
     ret = "" if method.ret == "void" else f": {kotlin_type(method.ret)}"
     head = f"public fun {method.name}({params}){ret} ="
@@ -193,8 +194,7 @@ def bullets(lines: list[str]) -> list[str]:
 
 def short_input(item: str) -> str:
     """Keep the name and the first sentence of an input bullet."""
-    first = item.split(". ", maxsplit=1)[0].rstrip(".")
-    return first.replace("|", "/")
+    return item.split(". ", maxsplit=1)[0].rstrip(".").replace("|", "/")
 
 
 def table_cells(name: str, group: list[Method], docs: dict[str, list[str]]) -> tuple[str, str]:
@@ -276,8 +276,8 @@ def page_block(methods: list[Method]) -> str:
 
 def replace_block(page: str, block: str) -> str:
     """Put the block between the markers of the page."""
-    pattern = re.compile(re.escape(BEGIN) + r".*?" + re.escape(END), re.DOTALL)
-    return pattern.sub(lambda _: f"{BEGIN}\n\n{block.rstrip()}\n\n{END}", page)
+    text = f"{BEGIN}\n\n{block.rstrip()}\n\n{END}"
+    return re.sub(re.escape(BEGIN) + r".*?" + re.escape(END), lambda _: text, page, flags=re.DOTALL)
 
 
 def main(argv: list[str]) -> int:
