@@ -53,17 +53,49 @@ OUT_SIZES: dict[tuple[str, str], str] = {
 }
 
 UNITS = {
-    "omega": "rad/s", "omega_i": "rad/s", "omega_j": "rad/s", "w": "rad/s",
-    "zeta": "no unit", "zeta_i": "no unit", "zeta_j": "no unit", "beta": "no unit",
-    "period": "s", "dt": "s", "td": "s", "t": "s", "tr": "s", "periods": "s",
-    "f1": "Hz", "f2": "Hz", "u0": "length", "v0": "length/s",
-    "u_first": "length", "u_last": "length", "cycles": "count", "gamma": "no unit",
-    "p": "load per unit mass", "ag": "acceleration", "yield_force": "load per unit mass",
-    "hardening": "no unit", "mu": "no unit", "m": "mass", "k": "stiffness",
-    "c": "damping", "a0": "1/s", "a1": "s", "omega2": "rad^2/s^2", "phi": "no unit",
-    "iota": "no unit", "force": "force", "r": "response unit", "n": "count",
-    "dof": "index", "samples": "count", "init": "length, length/s",
-    "sys": "omega in rad/s, zeta no unit", "initial": "length, length/s",
+    "omega": "rad/s",
+    "omega_i": "rad/s",
+    "omega_j": "rad/s",
+    "w": "rad/s",
+    "zeta": "no unit",
+    "zeta_i": "no unit",
+    "zeta_j": "no unit",
+    "beta": "no unit",
+    "period": "s",
+    "dt": "s",
+    "td": "s",
+    "t": "s",
+    "tr": "s",
+    "periods": "s",
+    "f1": "Hz",
+    "f2": "Hz",
+    "u0": "length",
+    "v0": "length/s",
+    "u_first": "length",
+    "u_last": "length",
+    "cycles": "count",
+    "gamma": "no unit",
+    "p": "load per unit mass",
+    "ag": "acceleration",
+    "yield_force": "load per unit mass",
+    "hardening": "no unit",
+    "mu": "no unit",
+    "m": "mass",
+    "k": "stiffness",
+    "c": "damping",
+    "a0": "1/s",
+    "a1": "s",
+    "omega2": "rad^2/s^2",
+    "phi": "no unit",
+    "iota": "no unit",
+    "force": "force",
+    "r": "response unit",
+    "n": "count",
+    "dof": "index",
+    "samples": "count",
+    "init": "length, length/s",
+    "sys": "omega in rad/s, zeta no unit",
+    "initial": "length, length/s",
 }
 SKIP_F32 = "the uncertain form has the double precision only: Measured holds double values"
 SKIP_PROPAGATE = (
@@ -112,8 +144,9 @@ def parse_param(text: str) -> Param:
         message = f"gen_swift: cannot read the parameter {text!r}"
         raise SystemExit(message)
     count = int(m.group(5)) if m.group(5) else None
-    return Param(m.group(4), m.group(2), bool(m.group(3)) or count is not None,
-                 bool(m.group(1)), count)
+    return Param(
+        m.group(4), m.group(2), bool(m.group(3)) or count is not None, bool(m.group(1)), count
+    )
 
 
 def parse_header(text: str) -> list[Func]:
@@ -139,7 +172,7 @@ def read_headers() -> list[Func]:
     return out
 
 
-def swift_type(p: Param, wide: bool) -> str:
+def swift_type(p: Param, sdof: str) -> str:
     """Return the Swift type of a plain input parameter."""
     if p.base in REAL:
         t = REAL[p.base]
@@ -147,7 +180,7 @@ def swift_type(p: Param, wide: bool) -> str:
     if p.base == "uint32_t":
         return "UInt32"
     if p.base.startswith("rm_dynamics_sdof"):
-        return "Sdof" if wide else "SdofFloat"
+        return sdof
     return "Int"
 
 
@@ -241,16 +274,20 @@ def build_plain(f: Func, base: str, prec: Prec) -> tuple[str, list[str]]:
             pre.append(f"var {camel(p.name)}C = {prec.csdof}(omega: sys.omega, zeta: sys.zeta)")
             call.append(f"&{camel(p.name)}C")
         else:
-            args_in.append(f"{camel(p.name)}: {swift_type(p, prec.wide)}")
+            args_in.append(f"{camel(p.name)}: {swift_type(p, prec.sdof)}")
             call.append(camel(p.name))
     args_in[0] = "_ " + args_in[0] if args_in else ""
     pre += _out_decls(outs, prec)
     result = [(p, s) for p, s in outs if p.name != "work"]
     ret, ret_expr = _result(result, base, prec)
     sig = f"func {camel(base)}({', '.join(args_in)}) throws -> {ret}"
-    body = [*pre, "var detail = rm_dynamics_error_detail()",
-            f"let code = {f.name}({', '.join(call)})", "try check(code, detail)",
-            f"return {ret_expr}"]
+    body = [
+        *pre,
+        "var detail = rm_dynamics_error_detail()",
+        f"let code = {f.name}({', '.join(call)})",
+        "try check(code, detail)",
+        f"return {ret_expr}",
+    ]
     return sig, body
 
 
@@ -340,9 +377,13 @@ def build_uncertain(f: Func, structs: dict[str, list[tuple[str, str]]]) -> tuple
             raise SystemExit(message)
     args_in[0] = "_ " + args_in[0]
     sig = f"func {camel(base)}Uncertain({', '.join(args_in)}) throws -> {ret}"
-    body = [*pre, "var detail = rm_dynamics_error_detail()",
-            f"let code = {f.name}({', '.join(call)})", "try check(code, detail)",
-            f"return {ret_expr}"]
+    body = [
+        *pre,
+        "var detail = rm_dynamics_error_detail()",
+        f"let code = {f.name}({', '.join(call)})",
+        "try check(code, detail)",
+        f"return {ret_expr}",
+    ]
     return sig, body
 
 
@@ -447,7 +488,9 @@ def generate() -> Generated:
             gen.sigs[short] = sig
             has_u = f"{f.name}_u" in by_name
             res = f.doc.removeprefix("Returns ").rstrip(".")
-            gen.rows.append((camel(short), unit_text(f), res or "see the function", "u" if has_u else "", short))
+            gen.rows.append(
+                (camel(short), unit_text(f), res or "see the function", "u" if has_u else "", short)
+            )
     gen.files[SRC / "Functions.swift"] = "\n".join(plain).rstrip("\n") + "\n"
     gen.files[SRC / "Uncertain.swift"] = "\n".join(unc).rstrip("\n") + "\n"
     gen.files[TSV] = "".join(f"{n}\t{r}\n" for n, r in gen.skipped)
@@ -469,8 +512,10 @@ def plain_words() -> dict[str, str]:
     """Return the In plain words text of each function of docs/pages/functions.md."""
     text = FUNCTIONS_MD.read_text(encoding="utf-8")
     out: dict[str, str] = {}
-    for m in re.finditer(r"^### `?([\w:]+)`?\s*\n(.*?)(?=^### |^## |\Z)", text, re.M | re.S):
-        w = re.search(r"\*\*In plain words:\*\*\s*(.*?)(?:\n\s*\n|\n\*\*|\Z)", m.group(2), re.S)
+    head = re.compile(r"^### `?([\w:]+)`?\s*\n(.*?)(?=^### |^## |\Z)", re.MULTILINE | re.DOTALL)
+    para = re.compile(r"\*\*In plain words:\*\*\s*(.*?)(?:\n\s*\n|\n\*\*|\Z)", re.DOTALL)
+    for m in head.finditer(text):
+        w = para.search(m.group(2))
         if w:
             name = m.group(1).replace("Sdof::", "sdof_")
             out[name] = " ".join(w.group(1).split())
@@ -484,8 +529,15 @@ def sections(gen: Generated) -> str:
     for name, _, _, _, short in gen.rows:
         if short not in words:
             continue
-        out += [f"### {name}", "", f"**In plain words:** {words[short]}", "",
-                f"- `{gen.sigs[short]}`", "- the same call with `Float` values", ""]
+        out += [
+            f"### {name}",
+            "",
+            f"**In plain words:** {words[short]}",
+            "",
+            f"- `{gen.sigs[short]}`",
+            "- the same call with `Float` values",
+            "",
+        ]
     return "\n".join(out).rstrip("\n")
 
 
