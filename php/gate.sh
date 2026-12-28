@@ -32,7 +32,7 @@ find php -name '*.php' | sort | while read -r f; do php -l "$f" >/dev/null || fa
 
 # The replay reads the reference tables that the Java step reads (tests/fixtures); no earlier step writes data.
 echo "PHP: tests"
-for t in coverage replay errors uncertain loader page; do
+for t in coverage replay errors uncertain wrappers loader page; do
   echo "-- $t"
   RICEMATH_DYNAMICS_LIB="$lib" php -d ffi.enable=1 "php/tests/$t.php"
 done
