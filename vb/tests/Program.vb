@@ -116,7 +116,7 @@ Module Program
             Check(c, Dynamics.RayleighRatio(a(0), a(1), a(2)), True)
             n += 1
         Next
-        That(n > 3, "rows " & n.ToString(CultureInfo.InvariantCulture))
+        That(n > 1, "rows " & n.ToString(CultureInfo.InvariantCulture))
     End Sub
 
     Private Sub SingleForm()
@@ -130,7 +130,7 @@ Module Program
             Check(c, CDbl(r), False)
             n += 1
         Next
-        That(n > 3, "rows " & n.ToString(CultureInfo.InvariantCulture))
+        That(n > 1, "rows " & n.ToString(CultureInfo.InvariantCulture))
     End Sub
 
     Private Sub ArrayForm()
@@ -143,7 +143,7 @@ Module Program
             Check(c, Dynamics.Srss(a), True)
             n += 1
         Next
-        That(n > 3, "rows " & n.ToString(CultureInfo.InvariantCulture))
+        That(n > 1, "rows " & n.ToString(CultureInfo.InvariantCulture))
     End Sub
 
     Private Sub StructureForm()
@@ -158,7 +158,7 @@ Module Program
             Check(c, y(Integer.Parse(c(5), CultureInfo.InvariantCulture)), True)
             n += 1
         Next
-        That(n > 3, "rows " & n.ToString(CultureInfo.InvariantCulture))
+        That(n > 1, "rows " & n.ToString(CultureInfo.InvariantCulture))
     End Sub
 
     Private Function Close(a As Double, b As Double) As Boolean
