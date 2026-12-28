@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>Example</AssemblyName>
+  </PropertyGroup>
+
+  <!-- The gate builds the code block of vb/README.md: it passes that file as ExampleSource. -->
+  <ItemGroup Condition="'$(ExampleSource)' != ''">
+    <Compile Remove="Program.vb" />
+    <Compile Include="$(ExampleSource)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../csharp/src/RiceMath.Dynamics.csproj" />
+  </ItemGroup>
+
+</Project>
