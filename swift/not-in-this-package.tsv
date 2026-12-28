@@ -1,0 +1,54 @@
+rm_dynamics_rayleigh_coefficients_propagate	the form with arrays of values and standard deviations is not in this release; use the uncertain function with Measured values
+rm_dynamics_rayleigh_coefficients_f32_u	the uncertain form has the double precision only: Measured holds double values
+rm_dynamics_rayleigh_coefficients_f32_propagate	the form with arrays of values and standard deviations is not in this release; use the uncertain function with Measured values
+rm_dynamics_rayleigh_ratio_propagate	the form with arrays of values and standard deviations is not in this release; use the uncertain function with Measured values
+rm_dynamics_rayleigh_ratio_f32_u	the uncertain form has the double precision only: Measured holds double values
+rm_dynamics_rayleigh_ratio_f32_propagate	the form with arrays of values and standard deviations is not in this release; use the uncertain function with Measured values
+rm_dynamics_zeta_from_decay_propagate	the form with arrays of values and standard deviations is not in this release; use the uncertain function with Measured values
+rm_dynamics_zeta_from_decay_f32_u	the uncertain form has the double precision only: Measured holds double values
+rm_dynamics_zeta_from_decay_f32_propagate	the form with arrays of values and standard deviations is not in this release; use the uncertain function with Measured values
+rm_dynamics_zeta_from_half_power_propagate	the form with arrays of values and standard deviations is not in this release; use the uncertain function with Measured values
+rm_dynamics_zeta_from_half_power_f32_u	the uncertain form has the double precision only: Measured holds double values
+rm_dynamics_zeta_from_half_power_f32_propagate	the form with arrays of values and standard deviations is not in this release; use the uncertain function with Measured values
+rm_dynamics_cqc_correlation_propagate	the form with arrays of values and standard deviations is not in this release; use the uncertain function with Measured values
+rm_dynamics_cqc_correlation_f32_u	the uncertain form has the double precision only: Measured holds double values
+rm_dynamics_cqc_correlation_f32_propagate	the form with arrays of values and standard deviations is not in this release; use the uncertain function with Measured values
+rm_dynamics_harmonic_response_propagate	the form with arrays of values and standard deviations is not in this release; use the uncertain function with Measured values
+rm_dynamics_harmonic_response_f32_u	the uncertain form has the double precision only: Measured holds double values
+rm_dynamics_harmonic_response_f32_propagate	the form with arrays of values and standard deviations is not in this release; use the uncertain function with Measured values
+rm_dynamics_resonance_peak_propagate	the form with arrays of values and standard deviations is not in this release; use the uncertain function with Measured values
+rm_dynamics_resonance_peak_f32_u	the uncertain form has the double precision only: Measured holds double values
+rm_dynamics_resonance_peak_f32_propagate	the form with arrays of values and standard deviations is not in this release; use the uncertain function with Measured values
+rm_dynamics_free_response_propagate	the form with arrays of values and standard deviations is not in this release; use the uncertain function with Measured values
+rm_dynamics_free_response_f32_u	the uncertain form has the double precision only: Measured holds double values
+rm_dynamics_free_response_f32_propagate	the form with arrays of values and standard deviations is not in this release; use the uncertain function with Measured values
+rm_dynamics_step_response_propagate	the form with arrays of values and standard deviations is not in this release; use the uncertain function with Measured values
+rm_dynamics_step_response_f32_u	the uncertain form has the double precision only: Measured holds double values
+rm_dynamics_step_response_f32_propagate	the form with arrays of values and standard deviations is not in this release; use the uncertain function with Measured values
+rm_dynamics_rectangular_pulse_response_propagate	the form with arrays of values and standard deviations is not in this release; use the uncertain function with Measured values
+rm_dynamics_rectangular_pulse_response_f32_u	the uncertain form has the double precision only: Measured holds double values
+rm_dynamics_rectangular_pulse_response_f32_propagate	the form with arrays of values and standard deviations is not in this release; use the uncertain function with Measured values
+rm_dynamics_ramp_step_response_propagate	the form with arrays of values and standard deviations is not in this release; use the uncertain function with Measured values
+rm_dynamics_ramp_step_response_f32_u	the uncertain form has the double precision only: Measured holds double values
+rm_dynamics_ramp_step_response_f32_propagate	the form with arrays of values and standard deviations is not in this release; use the uncertain function with Measured values
+rm_dynamics_half_sine_pulse_response_propagate	the form with arrays of values and standard deviations is not in this release; use the uncertain function with Measured values
+rm_dynamics_half_sine_pulse_response_f32_u	the uncertain form has the double precision only: Measured holds double values
+rm_dynamics_half_sine_pulse_response_f32_propagate	the form with arrays of values and standard deviations is not in this release; use the uncertain function with Measured values
+rm_dynamics_triangular_pulse_response_propagate	the form with arrays of values and standard deviations is not in this release; use the uncertain function with Measured values
+rm_dynamics_triangular_pulse_response_f32_u	the uncertain form has the double precision only: Measured holds double values
+rm_dynamics_triangular_pulse_response_f32_propagate	the form with arrays of values and standard deviations is not in this release; use the uncertain function with Measured values
+rm_dynamics_sdof_new_propagate	the form with arrays of values and standard deviations is not in this release; use the uncertain function with Measured values
+rm_dynamics_sdof_new_f32_u	the uncertain form has the double precision only: Measured holds double values
+rm_dynamics_sdof_new_f32_propagate	the form with arrays of values and standard deviations is not in this release; use the uncertain function with Measured values
+rm_dynamics_sdof_from_period_propagate	the form with arrays of values and standard deviations is not in this release; use the uncertain function with Measured values
+rm_dynamics_sdof_from_period_f32_u	the uncertain form has the double precision only: Measured holds double values
+rm_dynamics_sdof_from_period_f32_propagate	the form with arrays of values and standard deviations is not in this release; use the uncertain function with Measured values
+rm_dynamics_sdof_from_mass_stiffness_propagate	the form with arrays of values and standard deviations is not in this release; use the uncertain function with Measured values
+rm_dynamics_sdof_from_mass_stiffness_f32_u	the uncertain form has the double precision only: Measured holds double values
+rm_dynamics_sdof_from_mass_stiffness_f32_propagate	the form with arrays of values and standard deviations is not in this release; use the uncertain function with Measured values
+rm_dynamics_sdof_period_propagate	the form with arrays of values and standard deviations is not in this release; use the uncertain function with Measured values
+rm_dynamics_sdof_period_f32_u	the uncertain form has the double precision only: Measured holds double values
+rm_dynamics_sdof_period_f32_propagate	the form with arrays of values and standard deviations is not in this release; use the uncertain function with Measured values
+rm_dynamics_sdof_damped_omega_propagate	the form with arrays of values and standard deviations is not in this release; use the uncertain function with Measured values
+rm_dynamics_sdof_damped_omega_f32_u	the uncertain form has the double precision only: Measured holds double values
+rm_dynamics_sdof_damped_omega_f32_propagate	the form with arrays of values and standard deviations is not in this release; use the uncertain function with Measured values
