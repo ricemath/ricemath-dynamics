@@ -47,11 +47,16 @@ private fun isNarrow(m: java.lang.reflect.Method): Boolean =
     m.parameterTypes.any { it == Float::class.javaPrimitiveType || it == FloatArray::class.java || it == SdofF32::class.java }
 
 private fun hasWrapper(name: String): Boolean {
-    val f32 = name.endsWith("_f32")
-    val kotlinName = camelOf(name.removePrefix("rm_dynamics_").removeSuffix(if (f32) "_f32" else ""))
-    return wrapperClass().declaredMethods.any {
-        it.name == kotlinName && java.lang.reflect.Modifier.isPublic(it.modifiers) && isNarrow(it) == f32
-    }
+    val body = name.removePrefix("rm_dynamics_")
+    val f32 = body.contains("_f32")
+    val uncertain = body.endsWith("_u") && !f32
+    val kotlinName = camelOf(body.removeSuffix("_u").removeSuffix("_f32"))
+    return wrapperClass().declaredMethods.any { m ->
+        m.name == kotlinName && java.lang.reflect.Modifier.isPublic(m.modifiers) && !f32 &&
+            m.parameterTypes.any { it == Measured::class.java || it == MeasuredSdof::class.java } == uncertain
+    } || (f32 && !body.endsWith("_u") && !body.endsWith("_propagate") && wrapperClass().declaredMethods.any {
+        it.name == kotlinName && java.lang.reflect.Modifier.isPublic(it.modifiers) && isNarrow(it)
+    })
 }
 
 private fun coverage() {
@@ -266,7 +271,7 @@ private fun replay() {
     replayTable(dir, "cases.tsv", true, records)
     replayTable(dir, "cases_f32.tsv", false, records)
     val names = wrapperClass().declaredMethods.filter { java.lang.reflect.Modifier.isPublic(it.modifiers) }
-        .map { it.name }.toSortedSet()
+        .map { it.name }.filter { !it.contains("$") }.toSortedSet()
     for (name in names.filter { it !in used }) {
         println("no replay data: $name (the reference tables have no row for this function or form)")
     }
