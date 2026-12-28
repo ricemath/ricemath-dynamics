@@ -8,7 +8,8 @@ use RiceMath\Dynamics\Dynamics;
 use RiceMath\Dynamics\DynamicsException;
 
 try {
-    echo 'version ', Dynamics::version(), "\n";
+    $version = Dynamics::version();
+    echo 'version ', $version, "\n";
 } catch (DynamicsException $e) {
     echo $e->kind->name, ' ', $e->getMessage(), "\n";
     exit(3);
