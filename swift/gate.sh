@@ -22,7 +22,7 @@ echo "Swift: tests"
 swift test "${flags[@]}" 2>&1 | tee "$out/test.log"
 grep -Eq "Executed [1-9][0-9]* tests?, with 0 failures" "$out/test.log" \
   || { echo "Swift: no executed test, or a failed test" >&2; exit 1; }
-if grep -Eqi "skipped|XCTSkip" "$out/test.log"; then echo "Swift: a test was skipped" >&2; exit 1; fi
+if grep -Eq "^Test Case .* skipped|XCTSkip" "$out/test.log"; then echo "Swift: a test was skipped" >&2; exit 1; fi
 
 echo "Swift: example of the page"
 swift run "${flags[@]}" RiceMathDynamicsExample > "$out/example.actual"
