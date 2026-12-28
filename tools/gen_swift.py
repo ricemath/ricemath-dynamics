@@ -243,28 +243,15 @@ def build_plain(f: Func, base: str, prec: Prec) -> tuple[str, list[str]]:
         else:
             args_in.append(f"{camel(p.name)}: {swift_type(p, prec.wide)}")
             call.append(camel(p.name))
-    # Keep the order of the C call for the Swift arguments.
-    order = [a.split(":")[0] for a in args_in]
-    args_in = sorted(args_in, key=lambda a: _position(f, a, order))
     args_in[0] = "_ " + args_in[0] if args_in else ""
     pre += _out_decls(outs, prec)
     result = [(p, s) for p, s in outs if p.name != "work"]
     ret, ret_expr = _result(result, base, prec)
     sig = f"func {camel(base)}({', '.join(args_in)}) throws -> {ret}"
-    suffix = "" if prec.wide else "_f32"
     body = [*pre, "var detail = rm_dynamics_error_detail()",
             f"let code = {f.name}({', '.join(call)})", "try check(code, detail)",
             f"return {ret_expr}"]
-    _ = suffix
     return sig, body
-
-
-def _position(f: Func, arg: str, order: list[str]) -> int:
-    """Return the place of a Swift argument in the C parameter order."""
-    label = arg.split(":")[0]
-    names = [camel(p.name) for p in f.params]
-    del order
-    return names.index(label)
 
 
 def _out_decls(outs: list[tuple[Param, str | None]], prec: Prec) -> list[str]:
@@ -309,13 +296,6 @@ def multi_struct(f: Func, base: str, prec: Prec) -> list[str]:
     return lines
 
 
-@dataclass
-class Uncertain:
-    """The generated uncertain forms."""
-
-    structs: dict[str, list[str]] = field(default_factory=dict)
-
-
 def parse_structs(text: str) -> dict[str, list[tuple[str, str]]]:
     """Return the fields of each typedef struct of the uncertain header."""
     out: dict[str, list[tuple[str, str]]] = {}
@@ -323,7 +303,7 @@ def parse_structs(text: str) -> dict[str, list[tuple[str, str]]]:
         items: list[tuple[str, str]] = []
         for part in m.group(1).split(";"):
             words = part.replace(",", " ").split()
-            if len(words) >= 2:  # noqa: PLR2004
+            if len(words) >= 2:
                 kind, names = words[0], words[1:]
                 items += [(n, kind) for n in names]
         out[m.group(2)] = items
@@ -343,7 +323,7 @@ def build_uncertain(f: Func, structs: dict[str, list[tuple[str, str]]]) -> tuple
             call.append("&detail")
         elif p.base == "rm_measured":
             args_in.append(f"{n}: Measured")
-            call.append(f"rm_measured(value: {n}.value, std_dev: {n}.stdDev)")
+            call.append(f"{n}.c")
         elif p.base == "rm_dynamics_sdof_u":
             args_in.append(f"{n}: UncertainSdof")
             pre.append(f"var {n}C = rm_dynamics_sdof_u(omega: {n}.omega.c, zeta: {n}.zeta.c)")
@@ -532,7 +512,7 @@ def main(argv: list[str]) -> int:
         old = path.read_text(encoding="utf-8") if path.is_file() else None
         if "--check" in argv:
             if old != text:
-                print(f"gen_swift: {path.relative_to(ROOT)} is not current")  # noqa: T201
+                print(f"gen_swift: {path.relative_to(ROOT)} is not current")
                 bad = 1
         elif old != text:
             path.parent.mkdir(parents=True, exist_ok=True)

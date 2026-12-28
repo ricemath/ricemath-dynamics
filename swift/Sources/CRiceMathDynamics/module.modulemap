@@ -1,0 +1,6 @@
+module CRiceMathDynamics [system] {
+    header "../../../capi/include/ricemath_dynamics.h"
+    header "../../../capi/include/ricemath_dynamics_uncertain.h"
+    link "ricemath_dynamics_capi"
+    export *
+}
