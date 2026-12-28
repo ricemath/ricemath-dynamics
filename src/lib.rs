@@ -22,8 +22,9 @@
 //! crate is unit-neutral: the caller gives every value in one consistent unit system (for
 //! example seconds, metres, kilograms); angles are in radians and frequencies `omega` in
 //! radians per unit time. The crate allocates nothing: the caller gives the output and work
-//! memory as slices. It is `no_std` without the default feature `std`. All transcendental math
-//! goes through `libm`, so results are the same bits on every platform.
+//! memory as slices. It is `no_std` without the default feature `std`. Transcendental math goes
+//! through `libm`, so results are the same bits on every platform. The crate also depends on
+//! `ricemath-core` for shared measured and uncertain number types.
 //!
 //! ```
 //! use ricemath_dynamics::{Sdof, free_response};

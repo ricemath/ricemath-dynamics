@@ -17,7 +17,7 @@ The methods are the standard methods of structural dynamics textbooks, in consis
 - No allocation: you supply the output and work slices.
 - No unsafe code with the default features: the crate root has `#![forbid(unsafe_code)]`.
 - `f32` and `f64`: all functions are generic over the sealed `Float` trait.
-- Same bits on every platform: transcendental functions use `libm`, the only dependency.
+- Same bits on every platform: transcendental functions use `libm`; the crate also depends on `ricemath-core` for shared measured and uncertain number types.
 
 ## Install
 
@@ -1199,7 +1199,7 @@ Input rules for all functions:
 
 Choose `f32` or `f64` with a type annotation such as `0.05_f32` or `0.05_f64`. Results have the same type.
 The `Float` trait is sealed: only `f32` and `f64` implement it.
-The library allocates nothing. You supply output and work slices. Transcendental functions use `libm` through `Float`, so results have the same bits on every platform.
+The library allocates nothing. You supply output and work slices. Transcendental functions use `libm` through `Float`, so results have the same bits on every platform. The crate also depends on `ricemath-core` for shared measured and uncertain number types.
 Matrices use row-major storage. Modes satisfy `phiᵀ M phi = 1`, and `participation` takes one mode at a time.
 
 ## Accuracy
@@ -1282,7 +1282,7 @@ Newest first. [CHANGELOG.md](https://github.com/ricemath/ricemath-dynamics/blob/
 - Elastic response spectra: spectral displacement, pseudo speed and pseudo acceleration.
 - Rayleigh damping numbers and ratios, and damping estimates from a free decay or from half-power frequencies.
 - Modes of a many-mass system with memory that you provide, mass normalization, participation factors, effective modal masses, and SRSS and CQC combination.
-- The library does not allocate memory and has no unsafe code. It works without the standard library (`no_std`). Its only dependency is `libm`.
+- The library does not allocate memory and has no unsafe code. It works without the standard library (`no_std`). It depends on `libm` for elementary functions and `ricemath-core` for shared measured and uncertain number types.
 - A [validation report](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/validation-report.json) lists the measured errors of the functions.
 
 ## Help
