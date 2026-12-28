@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 JAVA = ROOT / "java/src/main/java/com/ricemath/dynamics/Dynamics.java"
 OUT = ROOT / "kotlin/src/main/kotlin/com/ricemath/dynamics/kotlin/Dynamics.kt"
 PAGE = ROOT / "kotlin/README.md"
+MISSING = ROOT / "kotlin/not-in-this-package.tsv"
 FUNCTIONS = ROOT / "docs/pages/functions.md"
 BEGIN = "<!-- begin generated: function table (tools/gen_kotlin.py) -->"
 END = "<!-- end generated: function table -->"
@@ -257,10 +258,20 @@ def sections(methods: list[Method], docs: dict[str, list[str]]) -> str:
     return "\n".join(out)
 
 
+def missing_list() -> str:
+    """Return the list of C functions that this package does not have."""
+    lines = ["### Not in this package", ""]
+    for row in MISSING.read_text(encoding="utf-8").splitlines():
+        name, _, reason = row.partition("\t")
+        if name:
+            lines.append(f"- `{name}`: {reason}.")
+    return "\n".join(lines)
+
+
 def page_block(methods: list[Method]) -> str:
     """Return the text between the two marker comments of the page."""
     docs = doc_sections(FUNCTIONS.read_text(encoding="utf-8"))
-    return f"{table(methods, docs)}\n\n{sections(methods, docs)}"
+    return f"{table(methods, docs)}\n\n{sections(methods, docs)}\n{missing_list()}"
 
 
 def replace_block(page: str, block: str) -> str:

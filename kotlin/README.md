@@ -22,14 +22,39 @@ The package is for the desktop and server JVM, with Java 22 or later. It does no
 A tank on a tower has a natural period of 0.5 seconds and 5 percent damping. The program below builds the system, asks for its free vibration after 0.25 seconds, reads a damping ratio from two measured frequencies, and then shows what an error looks like.
 
 ```kotlin
-EXAMPLE
+package com.ricemath.dynamics.kotlin.example
+
+import com.ricemath.dynamics.kotlin.DynamicsException
+import com.ricemath.dynamics.kotlin.freeResponse
+import com.ricemath.dynamics.kotlin.measured
+import com.ricemath.dynamics.kotlin.sdofFromPeriod
+import com.ricemath.dynamics.kotlin.toState
+import com.ricemath.dynamics.kotlin.zetaFromHalfPower
+import java.util.Locale
+
+fun main() {
+    val tank = sdofFromPeriod(period = 0.5, zeta = 0.05)
+    val state = freeResponse(sys = tank, u0 = 1.0, v0 = 0.0, t = 0.25).toState()
+    println(String.format(Locale.ROOT, "omega = %.4f", tank.omega()))
+    println(String.format(Locale.ROOT, "u = %.4f, v = %.4f, a = %.4f", state.u, state.v, state.a))
+    val damping = zetaFromHalfPower(f1 = measured(0.95, 0.01), f2 = measured(1.05, 0.01))
+    println(String.format(Locale.ROOT, "zeta = %.4f, stdDev = %.4f, warnings = %s", damping.value(), damping.stdDev(), damping.warnings()))
+    try {
+        sdofFromPeriod(period = -1.0, zeta = 0.05)
+    } catch (e: DynamicsException) {
+        println("kind = ${e.kind()}, field = ${e.field()}")
+    }
+}
 ```
 
 This is what it prints:
 
 <!-- expected output of kotlin/src/test/kotlin/ReadmeExample.kt -->
 ```text
-OUTPUT
+omega = 12.5664
+u = -0.8545, v = -0.0423, a = 134.9842
+zeta = 0.0497, stdDev = 0.0069, warnings = []
+kind = INVALID_INPUT, field = period
 ```
 
 ## Number types
@@ -48,7 +73,7 @@ When the library rejects an input, the function throws `DynamicsException`. It n
 
 The example above prints `kind = INVALID_INPUT, field = period`, because a period of -1 is not allowed. The program goes on after an error.
 
-Not in this package: `rm_dynamics_error_kind` and `rm_dynamics_error_kind_name`. The reason: they turn a status code of the C library into an error kind, and `ErrorKind` is the error kind.
+The list "Not in this package" at the end of the page names the functions of the C library that have no Kotlin call, each with its reason.
 
 ## Numbers with a standard deviation
 
@@ -582,6 +607,48 @@ The table has one line for each function. A function with the form `float` or `u
 **Result:** matrix with one row for each period and the columns `yield_force`, `sd`, `ductility`.
 
 **It fails when:** the cases of `yield_strength_for_ductility`, or a period that is 0 or less.
+
+### Not in this package
+
+- `rm_dynamics_error_kind`: it turns a status code of the C library into an error kind; a status code never goes back to you as a number, and ErrorKind is the error kind.
+- `rm_dynamics_error_kind_name`: it gives the name of an error kind; ErrorKind has its own name.
+- `rm_dynamics_note_text`: the text of a warning is in Uncertain.warnings(); no status or note number goes back to you.
+- `rm_dynamics_rayleigh_coefficients_f32_u`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
+- `rm_dynamics_rayleigh_coefficients_f32_propagate`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
+- `rm_dynamics_rayleigh_ratio_f32_u`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
+- `rm_dynamics_rayleigh_ratio_f32_propagate`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
+- `rm_dynamics_zeta_from_decay_f32_u`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
+- `rm_dynamics_zeta_from_decay_f32_propagate`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
+- `rm_dynamics_zeta_from_half_power_f32_u`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
+- `rm_dynamics_zeta_from_half_power_f32_propagate`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
+- `rm_dynamics_cqc_correlation_f32_u`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
+- `rm_dynamics_cqc_correlation_f32_propagate`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
+- `rm_dynamics_harmonic_response_f32_u`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
+- `rm_dynamics_harmonic_response_f32_propagate`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
+- `rm_dynamics_resonance_peak_f32_u`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
+- `rm_dynamics_resonance_peak_f32_propagate`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
+- `rm_dynamics_free_response_f32_u`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
+- `rm_dynamics_free_response_f32_propagate`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
+- `rm_dynamics_step_response_f32_u`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
+- `rm_dynamics_step_response_f32_propagate`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
+- `rm_dynamics_rectangular_pulse_response_f32_u`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
+- `rm_dynamics_rectangular_pulse_response_f32_propagate`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
+- `rm_dynamics_ramp_step_response_f32_u`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
+- `rm_dynamics_ramp_step_response_f32_propagate`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
+- `rm_dynamics_half_sine_pulse_response_f32_u`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
+- `rm_dynamics_half_sine_pulse_response_f32_propagate`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
+- `rm_dynamics_triangular_pulse_response_f32_u`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
+- `rm_dynamics_triangular_pulse_response_f32_propagate`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
+- `rm_dynamics_sdof_new_f32_u`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
+- `rm_dynamics_sdof_new_f32_propagate`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
+- `rm_dynamics_sdof_from_period_f32_u`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
+- `rm_dynamics_sdof_from_period_f32_propagate`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
+- `rm_dynamics_sdof_from_mass_stiffness_f32_u`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
+- `rm_dynamics_sdof_from_mass_stiffness_f32_propagate`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
+- `rm_dynamics_sdof_period_f32_u`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
+- `rm_dynamics_sdof_period_f32_propagate`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
+- `rm_dynamics_sdof_damped_omega_f32_u`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
+- `rm_dynamics_sdof_damped_omega_f32_propagate`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
 
 <!-- end generated: function table -->
 
