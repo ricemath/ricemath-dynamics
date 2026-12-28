@@ -6,33 +6,7 @@ import tempfile
 from pathlib import Path
 
 B = "https://github.com/ricemath/ricemath-dynamics/blob/main/"
-UC = B + "docs/pages/under-construction.md#"
-_UCL = {
-    "R": "r",
-    "Ada": "ada",
-    "Kotlin": "kotlin",
-    "Fortran": "fortran",
-    "MATLAB and Octave": "matlab",
-    "C# and .NET": "csharp",
-    "Excel": "excel",
-    "PHP": "php",
-    "Swift": "swift",
-    "Visual Basic": "vb",
-}
-
-
-_OWN = {
-    "MATLAB and Octave": ("MATLAB and Octave", B + "docs/matlab.md"),
-    "C# and .NET": ("C# and .NET", B + "csharp/README.md"),
-    "Excel": ("Excel", B + "docs/excel.md"),
-    "Fortran": ("Fortran", B + "fortran/README.md"),
-}
-
-
-def _uc(n: str) -> tuple[str, str]:
-    return f"{n} (under construction)", UC + _UCL[n]
-
-
+PREP = "<!-- package: in preparation -->"
 _LANGS = [
     ("Rust", B + "README.md"),
     ("Go", B + "go/README.md"),
@@ -43,7 +17,14 @@ _LANGS = [
     ("Perl", B + "docs/perl.md"),
     ("Java", B + "java/README.md"),
     ("Ada", B + "docs/ada.md"),
-    *[_OWN[n] if n in _OWN else _uc(n) for n in list(_UCL)[2:]],
+    ("Kotlin", B + "kotlin/README.md"),
+    ("Fortran", B + "fortran/README.md"),
+    ("MATLAB and Octave", B + "docs/matlab.md"),
+    ("C# and .NET", B + "csharp/README.md"),
+    ("Excel", B + "docs/excel.md"),
+    ("PHP", B + "php/README.md"),
+    ("Swift", B + "swift/README.md"),
+    ("Visual Basic", B + "vb/README.md"),
     ("COBOL", B + "cobol/README.md"),
 ]
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in _LANGS)
@@ -79,6 +60,10 @@ PAGES = [
     "fortran/README.md",
     "java/README.md",
     "csharp/README.md",
+    "kotlin/README.md",
+    "php/README.md",
+    "swift/README.md",
+    "vb/README.md",
     "docs/guide/numbers-with-an-uncertainty.md",
 ]
 STRICT = {"cobol/README.md"}  # pages that need every function of functions.md
@@ -193,7 +178,7 @@ def check_page(
     if MARKER not in text:
         return []
     body, errors = check_frame(rel, text)
-    if Path(rel).name == "under-construction.md":
+    if Path(rel).name == "under-construction.md" or PREP in text:
         return errors
     if rel.startswith("docs/guide/"):
         return errors
@@ -278,6 +263,36 @@ def strict_self_test() -> int:
     return bad
 
 
+def prep_self_test() -> int:
+    """Check that a language page needs function text unless it says it is in preparation."""
+    tail = f"\n{LANGUAGES}\n\n{FOOTER}\n\n{MARKER}\n"
+    base = (
+        "# Kotlin\n\nThe Kotlin package is in preparation.\n\n"
+        "## Release notes\nNo release yet.\n"
+    )
+    cases = {
+        "prep page": (PREP + "\n" + base + tail, False),
+        "full check": (base + tail, True),
+    }
+    bad = 0
+    for label, (body, fault) in cases.items():
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "src").mkdir()
+            (root / "kotlin").mkdir()
+            (root / "docs/pages").mkdir(parents=True)
+            (root / "docs/pages/functions.md").write_text(
+                f"# x\n## G\n### one_fn\n{PLAIN} Says.\n\n### two_fn\n{PLAIN} Says.\n\n"
+                f"{LANGUAGES}\n\n{FOOTER}\n{MARKER}\n"
+            )
+            (root / "src/lib.rs").write_text("pub use a::{one_fn, two_fn};\n")
+            (root / "kotlin/README.md").write_text(body)
+            if bool(run(root)) != fault:
+                bad += 1
+                print(f"self-test FAILED: {label}")
+    return bad
+
+
 def self_test() -> int:
     """Run the cases of the checker on temporary trees; return 1 on a fault."""
     funcs_md = "# x\n" + "".join(f"## G\n### {f}\n{PLAIN} Says {f}.\n\n" for f in NAMES)
@@ -339,6 +354,7 @@ def self_test() -> int:
                 bad += 1
                 print(f"self-test FAILED: {label}: {errs}")
     bad += strict_self_test()
+    bad += prep_self_test()
     print("self-test failed" if bad else "self-test ok")
     return 1 if bad else 0
 
