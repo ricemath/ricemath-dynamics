@@ -467,10 +467,20 @@ def first_sentence(text: str) -> str:
     return flat.split(". ")[0].rstrip(".") + "."
 
 
-def input_cells(fields: dict[str, str]) -> str:
+def php_inputs(fields: dict[str, str], sig: str) -> list[str]:
+    """Return the bullets of the inputs that are arguments of the PHP method."""
+    keep = set(re.findall(r"\$(\w+)", sig))
+    lines = [x for x in fields.get("Inputs", "").splitlines() if x.startswith("- ")]
+    chosen = [
+        x for x in lines if keep & {camel(n) for n in re.findall(r"`(\w+)`", x.split(": ")[0])}
+    ]
+    return chosen or lines
+
+
+def input_cells(fields: dict[str, str], sig: str) -> str:
     """Return the inputs of a function, with units, as table text."""
     parts = []
-    for line in fields.get("Inputs", "").splitlines():
+    for line in php_inputs(fields, sig):
         m = re.match(r"^- (.*?): (.*)$", line)
         if m:
             parts.append(f"{m.group(1)}: {first_sentence(m.group(2)).rstrip('.')}")
@@ -493,7 +503,9 @@ def table(model: Model, docs: dict[str, dict[str, str]]) -> str:
         fields = docs.get(stem, {})
         forms = ", ".join(f"`{php_name(f)}`" for f in fs)
         res = first_sentence(fields.get("Result", fs[0].doc or "See the C header."))
-        rows.append(f"| `{camel(stem)}` | {forms} | {input_cells(fields)} | {res} |")
+        rows.append(
+            f"| `{camel(stem)}` | {forms} | {input_cells(fields, SIGS[php_name(fs[0])])} | {res} |"
+        )
     return "\n".join(rows)
 
 
@@ -505,8 +517,10 @@ def sections(model: Model, docs: dict[str, dict[str, str]]) -> str:
         out += [f"### {camel(stem)}", ""]
         for key in ("In plain words", "Inputs", "Result", "It fails when"):
             if key in fields:
-                sep = "\n" if key == "Inputs" else " "
-                out.append(f"**{key}:**{sep}{fields[key]}\n")
+                text = fields[key]
+                if key == "Inputs":
+                    text = "\n" + "\n".join(php_inputs(fields, SIGS[php_name(fs[0])]))
+                out.append(f"**{key}:**{'' if key == 'Inputs' else ' '}{text}\n")
         if "In plain words" not in fields:
             out.append(f"**In plain words:** {FALLBACK.get(stem, fs[0].doc)}\n")
         out += ["**In PHP:**", ""] + [f"- `{SIGS[php_name(f)]}`" for f in fs] + [""]

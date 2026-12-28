@@ -118,12 +118,12 @@ The table has one line for each function. The `float` and uncertain forms are on
 <!-- functions-table:begin -->
 | Function | Forms | Inputs, with units | Result, with unit |
 |---|---|---|---|
-| `newmark` | `newmark`, `newmarkF32` | `sys`: the system; `gamma`, `beta`: the two settings of the method, no unit; `dt`: time step, in time units; `p`: the load per unit mass, in length per time squared; `init`: `[u0, v0]`, the start displacement and speed; `out`: a list of rows to fill | In row `i` of `out`: `[u, v, a]` at time `i` times `dt`. |
-| `centralDifference` | `centralDifference`, `centralDifferenceF32` | `sys`: the system; `dt`: time step, in time units; `p`: the load per unit mass, in length per time squared; `init`: `[u0, v0]`, the start displacement and speed; `out`: a list of rows to fill | In row `i` of `out`: `[u, v, a]` at time `i` times `dt`. |
-| `piecewiseExact` | `piecewiseExact`, `piecewiseExactF32` | `sys`: the system; `dt`: time step, in time units; `p`: the load per unit mass, one value for each step, in length per time squared; `init`: `[u0, v0]`, the start displacement and speed; `out`: a list of rows to fill | In row `i` of `out`: `[u, v, a]` at time `i` times `dt`. |
+| `newmark` | `newmark`, `newmarkF32` | `sys`: the system; `gamma`, `beta`: the two settings of the method, no unit; `dt`: time step, in time units; `p`: the load per unit mass, in length per time squared; `init`: `[u0, v0]`, the start displacement and speed | In row `i` of `out`: `[u, v, a]` at time `i` times `dt`. |
+| `centralDifference` | `centralDifference`, `centralDifferenceF32` | `sys`: the system; `dt`: time step, in time units; `p`: the load per unit mass, in length per time squared; `init`: `[u0, v0]`, the start displacement and speed | In row `i` of `out`: `[u, v, a]` at time `i` times `dt`. |
+| `piecewiseExact` | `piecewiseExact`, `piecewiseExactF32` | `sys`: the system; `dt`: time step, in time units; `p`: the load per unit mass, one value for each step, in length per time squared; `init`: `[u0, v0]`, the start displacement and speed | In row `i` of `out`: `[u, v, a]` at time `i` times `dt`. |
 | `piecewisePeak` | `piecewisePeak`, `piecewisePeakF32` | `sys`: the system; `dt`: time step, in time units; `p`: the load per unit mass, in length per time squared | The largest absolute displacement at the sample times, in length units. |
-| `responseSpectrum` | `responseSpectrum`, `responseSpectrumF32` | `ag`: the ground acceleration record, for example in m/s²; `dt`: time step of the record, in time units; `zeta`: damping ratio, no unit; `periods`: the natural periods to check, in the time unit of `dt`; `out`: a list of rows to fill | In row `j` of `out`: `[SD, PSV, PSA]` for period `j`. |
-| `modes` | `modes`, `modesF32` | `k`: the stiffness matrix, `n` by `n`, row by row, force per length; `m`: the mass matrix, `n` by `n`, row by row, in mass units; `n`: the number of masses; `omega2`: a list of `n` places for the squares of the natural frequencies, in (radians per unit time) squared; `phi`: a list of `n` times `n` places for the mode shapes; `work`: a list with at least `modes_work_len(n)` places | The function fills `omega2` (smallest first) and `phi` (mass-normalized). |
+| `responseSpectrum` | `responseSpectrum`, `responseSpectrumF32` | `ag`: the ground acceleration record, for example in m/s²; `dt`: time step of the record, in time units; `zeta`: damping ratio, no unit; `periods`: the natural periods to check, in the time unit of `dt` | In row `j` of `out`: `[SD, PSV, PSA]` for period `j`. |
+| `modes` | `modes`, `modesF32` | `k`: the stiffness matrix, `n` by `n`, row by row, force per length; `m`: the mass matrix, `n` by `n`, row by row, in mass units; `n`: the number of masses | The function fills `omega2` (smallest first) and `phi` (mass-normalized). |
 | `participation` | `participation`, `participationF32` | `m`: the mass matrix, `n` by `n`, in mass units; `n`: the number of masses; `phi`: one mode shape of `n` finite values; `iota`: the influence vector of `n` finite values (1 for each mass that moves with the ground) | `[gamma, m_eff]`: the participation factor and the effective modal mass. |
 | `srss` | `srss`, `srssF32` | `r`: the peak value of each mode, all in one unit | The combined value, in the unit of `r`. |
 | `cqc` | `cqc`, `cqcF32` | `r`: the peak value of each mode, all in one unit; `omega`: the natural frequency of each mode, in the same order as `r`; `zeta`: one damping ratio for all modes, no unit | The combined value, in the unit of `r`. |
@@ -176,7 +176,6 @@ The table has one line for each function. The `float` and uncertain forms are on
 - `dt`: time step, in time units. It must be finite and greater than 0.
 - `p`: the load per unit mass, in length per time squared. It must not be empty. Every value must be finite.
 - `init`: `[u0, v0]`, the start displacement and speed. Both must be finite.
-- `out`: a list of rows to fill. It needs at least as many rows as `p`.
 
 **Result:** In row `i` of `out`: `[u, v, a]` at time `i` times `dt`.
 
@@ -196,7 +195,6 @@ The table has one line for each function. The `float` and uncertain forms are on
 - `dt`: time step, in time units. It must be finite and greater than 0. The value of `omega` times `dt` must be less than 2.
 - `p`: the load per unit mass, in length per time squared. It must not be empty. Every value must be finite.
 - `init`: `[u0, v0]`, the start displacement and speed. Both must be finite.
-- `out`: a list of rows to fill. It needs at least as many rows as `p`.
 
 **Result:** In row `i` of `out`: `[u, v, a]` at time `i` times `dt`.
 
@@ -216,7 +214,6 @@ The table has one line for each function. The `float` and uncertain forms are on
 - `dt`: time step, in time units. It must be finite and greater than 0.
 - `p`: the load per unit mass, one value for each step, in length per time squared. It must not be empty. Every value must be finite.
 - `init`: `[u0, v0]`, the start displacement and speed. Both must be finite.
-- `out`: a list of rows to fill. It needs at least as many rows as `p`.
 
 **Result:** In row `i` of `out`: `[u, v, a]` at time `i` times `dt`. Extra rows stay as they were.
 
@@ -254,7 +251,6 @@ The table has one line for each function. The `float` and uncertain forms are on
 - `dt`: time step of the record, in time units. It must be finite and greater than 0.
 - `zeta`: damping ratio, no unit. It must be finite and 0 or more.
 - `periods`: the natural periods to check, in the time unit of `dt`. The list must not be empty. Each period must be finite and greater than 0.
-- `out`: a list of rows to fill. It needs at least one row for each period.
 
 **Result:** In row `j` of `out`: `[SD, PSV, PSA]` for period `j`. These are the largest displacement, the pseudo speed (`omega` times `SD`) and the pseudo acceleration (`omega` times `PSV`). With `ag` in m/s², they are in m, m/s and m/s².
 
@@ -273,9 +269,6 @@ The table has one line for each function. The `float` and uncertain forms are on
 - `k`: the stiffness matrix, `n` by `n`, row by row, force per length. It must be symmetric and finite.
 - `m`: the mass matrix, `n` by `n`, row by row, in mass units. It must be symmetric, finite and positive definite (a real physical mass matrix is).
 - `n`: the number of masses. It must be 1 or more.
-- `omega2`: a list of `n` places for the squares of the natural frequencies, in (radians per unit time) squared.
-- `phi`: a list of `n` times `n` places for the mode shapes. Entry `j` times `n` plus `i` is the part `i` of mode `j`.
-- `work`: a list with at least `modes_work_len(n)` places.
 
 **Result:** The function fills `omega2` (smallest first) and `phi` (mass-normalized). Take the square root of `omega2` to get `omega`.
 
@@ -389,7 +382,6 @@ The table has one line for each function. The `float` and uncertain forms are on
 - `m`: mass, for example in kg. It must be finite and greater than 0.
 - `k`: stiffness, force per length, for example in N/m. It must be finite and greater than 0.
 - `c`: damping coefficient, force per speed, for example in N s/m. It must be finite and 0 or more.
-- All three must use one unit system.
 
 **Result:** An `Sdof` system.
 
@@ -557,7 +549,7 @@ The table has one line for each function. The `float` and uncertain forms are on
 **In plain words:** Tells you the time of one full shake of the system with no damping. Use it when you have an `Sdof` and need its period.
 
 **Inputs:**
-the system only.
+
 
 **Result:** The natural period, in the time unit of `omega`. It is greater than 0.
 
@@ -577,7 +569,7 @@ the system only.
 **In plain words:** Tells you how fast the system really shakes when it has damping. Use it when you want the frequency that you would measure on a free shake. The answer is 0 when the damping is 1 or more, because then nothing swings.
 
 **Inputs:**
-the system only.
+
 
 **Result:** The damped frequency, in radians per unit time. It is between 0 and `omega`.
 
@@ -685,7 +677,7 @@ the system only.
 **In plain words:** Damping matrix `C = a0 M + a1 K` of a many-mass system.
 
 **Inputs:**
-`a0` (1/time) and `a1` (time): finite coefficients, for example from `rayleigh_coefficients`; `m` and `k`: n by n mass and stiffness matrices; `n`: size, default `nrow(m)`.
+
 
 **Result:** n by n matrix `C`.
 
@@ -701,7 +693,7 @@ the system only.
 **In plain words:** Damping matrix of a many-mass system from a damping ratio for each mode: `C = M Phi diag(2 zeta omega) Phi' M`.
 
 **Inputs:**
-`m`: n by n mass matrix; `phi`: n by n mode shapes (from `modes`, same order); `omega2`: squared natural frequencies, n values, each greater than 0; `zeta`: damping ratio of each mode, n values, no unit, finite and 0 or more; `n`: size, default `length(omega2)`.
+
 
 **Result:** n by n matrix `C`.
 
@@ -717,7 +709,7 @@ the system only.
 **In plain words:** The damping ratio of each mode of a damping matrix (the diagonal of `Phi' C Phi` in modal terms).
 
 **Inputs:**
-`c`: n by n damping matrix; `phi`: n by n mode shapes; `omega2`: squared natural frequencies, n values; `n`: size, default `length(omega2)`.
+
 
 **Result:** vector of n damping ratios, no unit.
 
@@ -733,7 +725,7 @@ the system only.
 **In plain words:** Newmark method for a system with a bilinear (elastic, then yielding) spring.
 
 **Inputs:**
-`sys`; `yield_force`: force at yield, in the unit of the load, greater than 0; `hardening`: slope after yield as a share of the elastic slope, in [0, 1]; `dt`: step, greater than 0; `p`: load for each sample.
+
 
 **Result:** matrix with one row for each sample and the columns `u`, `v`, `a`, `plastic` (plastic displacement).
 
@@ -749,7 +741,7 @@ the system only.
 **In plain words:** Newmark method (average acceleration) for a many-mass system `M a + C v + K u = p`.
 
 **Inputs:**
-`m`, `c`, `k`: n by n matrices; `dt`: step, greater than 0; `p`: load, sample by sample (n values for each sample); `u0`, `v0`: start state, n values each; `n`: default `length(u0)`.
+
 
 **Result:** list `u`, `v`, `a`: matrices with one row for each sample and one column for each degree of freedom.
 
@@ -765,7 +757,7 @@ the system only.
 **In plain words:** The energies of a system under a ground acceleration record, at each sample.
 
 **Inputs:**
-`sys`; `dt`: step, greater than 0; `ag`: ground acceleration, not empty.
+
 
 **Result:** matrix with one row for each sample and the columns `kinetic`, `damping`, `strain`, `input`.
 
@@ -781,7 +773,7 @@ the system only.
 **In plain words:** Largest input energy and its equivalent velocity for a list of periods.
 
 **Inputs:**
-`ag`; `dt`; `zeta`: damping ratio, no unit, finite and 0 or more; `periods`: in time units, each greater than 0.
+
 
 **Result:** matrix with one row for each period and the columns `max_input`, `equivalent_velocity`.
 
@@ -797,7 +789,7 @@ the system only.
 **In plain words:** Displacement of one degree of freedom of a many-mass system under a ground acceleration record, by the sum of the modes.
 
 **Inputs:**
-`omega2`, `phi`, `gamma`: as above (n values, n by n, n values); `zeta`: one damping ratio, no unit; `ag`: ground acceleration at equal steps, not empty; `dt`: step, in time units, greater than 0; `dof`: the degree of freedom, counted from 0, less than n.
+
 
 **Result:** vector with one displacement for each sample of `ag`, in the unit of `ag` times time squared.
 
@@ -813,7 +805,7 @@ the system only.
 **In plain words:** Frequency response of each mode to a force pattern that goes up and down at the frequency `w`.
 
 **Inputs:**
-`omega2`: squared natural frequencies, n values; `phi`: n by n mode shapes; `zeta`: one damping ratio for all modes, no unit, finite and 0 or more; `force`: force pattern, n values; `w`: frequency of the push, in rad per time unit, finite and 0 or more; `n`: default `length(omega2)`.
+
 
 **Result:** complex vector of n values (displacement per unit of force).
 
@@ -829,7 +821,7 @@ the system only.
 **In plain words:** Frequency response of each mode to a ground acceleration at the frequency `w`.
 
 **Inputs:**
-`omega2`, `phi`, `zeta`, `w`, `n` as in `modal_force_frf`; `gamma`: participation factor of each mode, n values.
+
 
 **Result:** complex vector of n values (relative displacement per unit of ground acceleration).
 
@@ -845,7 +837,7 @@ the system only.
 **In plain words:** Largest relative velocity and largest total acceleration for a list of periods.
 
 **Inputs:**
-`ag`; `dt`; `zeta`; `periods`: as for `input_energy_spectrum`.
+
 
 **Result:** matrix with one row for each period and the columns `sv` (relative velocity) and `sa_total` (total acceleration, in the unit of `ag`).
 
@@ -861,7 +853,7 @@ the system only.
 **In plain words:** The largest displacement over the yield displacement for a system with a bilinear spring.
 
 **Inputs:**
-`sys`; `yield_force`: greater than 0; `hardening`: in [0, 1]; `dt`; `ag`.
+
 
 **Result:** one number, the ductility (no unit).
 
@@ -877,7 +869,7 @@ the system only.
 **In plain words:** The yield force at which a system reaches a given ductility.
 
 **Inputs:**
-`sys`; `mu`: wanted ductility, 1 or more; `hardening`: in [0, 1]; `dt`; `ag`.
+
 
 **Result:** one number, the yield force, in the unit of the load.
 
@@ -893,7 +885,7 @@ the system only.
 **In plain words:** The yield force and the displacement that give one ductility, for a list of periods.
 
 **Inputs:**
-`ag`; `dt`; `zeta`; `mu`: wanted ductility; `hardening`; `periods`: each greater than 0.
+
 
 **Result:** matrix with one row for each period and the columns `yield_force`, `sd`, `ductility`.
 
@@ -909,7 +901,7 @@ the system only.
 **In plain words:** Response of a system to a load shaped like half a sine wave, then no load.
 
 **Inputs:**
-`sys`; `td`: duration of the half sine, in time units, finite and greater than 0; `t`: time after the load starts, in time units, finite and 0 or more.
+
 
 **Result:** named vector `c(u, v)`: displacement and speed per unit of static deflection.
 
@@ -929,7 +921,7 @@ the system only.
 **In plain words:** Response of a system to a load shaped like a triangle (up to the middle of `td`, then down), then no load.
 
 **Inputs:**
-`sys`; `td`: duration, in time units, finite and greater than 0; `t`: time after the load starts, in time units, finite and 0 or more.
+
 
 **Result:** named vector `c(u, v)`: displacement and speed per unit of static deflection.
 
