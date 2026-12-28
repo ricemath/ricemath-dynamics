@@ -14,18 +14,19 @@
     <PackageId>RiceMath.Dynamics</PackageId>
     <Version>0.1.2</Version>
     <Description>Linear structural dynamics for .NET: SDOF vibration, Newmark-beta time histories, response spectra, Rayleigh damping, modal analysis and SRSS/CQC. The package holds the C library for each platform.</Description>
-    <Authors>RiceMath</Authors>
+    <Authors>Kevin J. Rice</Authors>
+    <PackageTags>structural-dynamics;vibration;newmark;response-spectrum;earthquake;modal-analysis</PackageTags>
     <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/ricemath/ricemath-dynamics</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <NativeRuntimesDir></NativeRuntimesDir>
+    <NativeDir></NativeDir>
   </PropertyGroup>
 
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
-    <None Include="$(NativeRuntimesDir)/**" Pack="true" PackagePath="runtimes/" Condition="'$(NativeRuntimesDir)' != ''" />
+    <None Include="$(NativeDir)/**" Pack="true" PackagePath="runtimes/" Condition="'$(NativeDir)' != ''" />
   </ItemGroup>
 
 </Project>
