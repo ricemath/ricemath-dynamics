@@ -15,10 +15,10 @@ Module Example
         End Try
 
         Dim plain As Double = Dynamics.RayleighRatio(0.5, 0.002, 10.0)
-        Dim measured As Uncertain = Dynamics.RayleighRatio(New Measured(0.5, 0.01), Measured.Exact(0.002), Measured.Exact(10.0))
+        Dim reading As Uncertain = Dynamics.RayleighRatio(New Measured(0.5, 0.01), Measured.Exact(0.002), Measured.Exact(10.0))
         Console.WriteLine("plain = " & plain.ToString("F4", Globalization.CultureInfo.InvariantCulture))
-        Console.WriteLine("measured = " & measured.Value.ToString("F4", Globalization.CultureInfo.InvariantCulture) &
-            " +/- " & measured.StdDev.ToString("F4", Globalization.CultureInfo.InvariantCulture))
+        Console.WriteLine("measured = " & reading.Value.ToString("F4", Globalization.CultureInfo.InvariantCulture) &
+            " +/- " & reading.StdDev.ToString("F4", Globalization.CultureInfo.InvariantCulture))
         Dim near As Uncertain = Dynamics.RayleighRatio(Measured.Exact(0.5), Measured.Exact(0.002), New Measured(1.0, 0.6))
         Console.WriteLine("warning = " & near.Warnings(0))
     End Sub
