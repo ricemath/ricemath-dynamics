@@ -1,0 +1,2 @@
+rm_dynamics_error_kind	The C library turns a status code into an error kind. A status code never reaches the caller as a number: DynamicsException has the kind as ErrorKind.
+rm_dynamics_error_kind_name	ErrorKind is an enum: its name is the name of the kind. No C text is needed.

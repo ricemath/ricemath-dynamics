@@ -27,3 +27,49 @@ function root(): string
 {
     return dirname(__DIR__, 2);
 }
+
+set_exception_handler(static function (\Throwable $e): never {
+    fwrite(STDERR, 'FAIL: uncaught ' . $e::class . ': ' . $e->getMessage() . "\n");
+    exit(1);
+});
+
+/**
+ * Return the names of the C functions of the two headers, read now.
+ *
+ * @return list<string>
+ */
+function headerFunctions(): array
+{
+    $names = [];
+    foreach (['ricemath_dynamics.h', 'ricemath_dynamics_uncertain.h'] as $file) {
+        $text = (string) file_get_contents(root() . '/capi/include/' . $file);
+        preg_match_all('/^(?:int32_t|size_t|const char \*)\s?(rm_\w+)\(/m', $text, $m);
+        array_push($names, ...$m[1]);
+    }
+    return $names;
+}
+
+/**
+ * Return the function names of php/not-in-this-package.tsv with their reasons.
+ *
+ * @return array<string, string>
+ */
+function notInThisPackage(): array
+{
+    $out = [];
+    foreach (file(__DIR__ . '/../not-in-this-package.tsv', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+        [$name, $reason] = explode("\t", $line, 2) + [1 => ''];
+        $out[$name] = $reason;
+    }
+    return $out;
+}
+
+/** Return the text of all the source files of the package. */
+function packageSource(): string
+{
+    $text = '';
+    foreach (glob(__DIR__ . '/../src/*.php') as $file) {
+        $text .= file_get_contents($file);
+    }
+    return $text;
+}
