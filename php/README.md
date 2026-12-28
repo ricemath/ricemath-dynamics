@@ -70,7 +70,10 @@ This is what it prints:
 
 <!-- expected output of the php example of php/README.md -->
 ```text
-EXPECTED
+omega = 12.5664
+u = -0.8545, v = -0.0423, a = 134.9842
+kind = InvalidInput, field = period
+rd = 1.3304, with an uncertainty: 1.3304 +/- 0.0176, note = 0
 ```
 
 ## Number types
