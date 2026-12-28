@@ -80,6 +80,7 @@ FALLBACK = {
 RESULT_CLASS = {"modes": "Modes"}
 NAME_RE = re.compile(r"^rm_dynamics_(.+?)(_f32)?(_u|_propagate)?$")
 PROTO_RE = re.compile(r"^(int32_t|size_t|const char \*)\s?(rm_\w+)\((.*)\);$")
+FIELD_RE = re.compile(r"^\*\*([^*]+):\*\*\s*(.*?)(?=^\*\*|^## |\Z)", re.MULTILINE | re.DOTALL)
 PARAM_RE = re.compile(r"^(const\s+)?(\w+)\s*(\*\s*)?(\w+)(?:\[(\d+)\])?$")
 
 
@@ -333,7 +334,7 @@ def emit_simple(f: Func) -> list[str]:
     return method(f, Code(decl=decl), ret, body)
 
 
-def measured_param(p: Param, f: Func, code: Code) -> None:
+def measured_param(p: Param, code: Code) -> None:
     """Add one parameter of an uncertain function."""
     var = "$" + camel(p.name)
     if p.name == "detail":
@@ -366,7 +367,7 @@ def emit_uncertain(f: Func) -> list[str]:
     """Return the PHP method of an uncertain function."""
     code = Code()
     for p in f.params:
-        measured_param(p, f, code)
+        measured_param(p, code)
     body, ret = finish_body(f, code, [])
     return method(f, code, ret, body)
 
@@ -453,7 +454,7 @@ def functions_md() -> dict[str, dict[str, str]]:
         title, _, rest = block.partition("\n")
         key = title.strip().strip("`").replace("Sdof::", "sdof_")
         fields: dict[str, str] = {}
-        for m in re.finditer(r"^\*\*([^*]+):\*\*\s*(.*?)(?=^\*\*|^## |\Z)", rest, re.MULTILINE | re.DOTALL):
+        for m in FIELD_RE.finditer(rest):
             fields[m.group(1)] = m.group(2).strip()
         out[key] = fields
     return out
