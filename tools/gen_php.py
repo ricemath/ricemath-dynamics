@@ -185,7 +185,8 @@ def parse_spec() -> dict[str, dict[str, str]]:
         if not raw.strip():
             continue
         name, _, rest = raw.partition(":")
-        out[name.strip()] = dict(w.split("=", 1) for w in rest.split())
+        pairs = [w.partition("=") for w in rest.split()]
+        out[name.strip()] = {k: v for k, _, v in pairs}
     return out
 
 
@@ -195,8 +196,9 @@ def expr(text: str) -> str:
     def sub(m: re.Match[str]) -> str:
         return ("self::" + camel(m.group(1)) + "(") if m.group(2) else "$" + camel(m.group(1))
 
-    out = re.sub(r"([a-z_][a-z0-9_]*)(\()?", sub, text)
-    return out.replace("*", " * ").replace("+", " + ")
+    return (
+        re.sub(r"([a-z_][a-z0-9_]*)(\()?", sub, text).replace("*", " * ").replace("+", " + ")
+    )
 
 
 @dataclass
@@ -347,7 +349,7 @@ def measured_param(p: Param, code: Code) -> None:
         code.decl.append(f"Measured {var}")
         code.setup.append(f"{var}C = Marshal::measured($ffi, '{p.base}', {var});")
         code.args.append(f"{var}C")
-    elif p.base.endswith("_u") or p.base.endswith("_u_f32"):
+    elif p.base.endswith(("_u", "_u_f32")):
         code.decl.append(f"MeasuredSdof {var}")
         code.setup.append(f"{var}C = Marshal::measuredSdof($ffi, '{p.base}', {var});")
         code.args.append(f"FFI::addr({var}C)")
