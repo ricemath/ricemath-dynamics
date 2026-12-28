@@ -261,5 +261,9 @@ Module Program
         That(m.Success, "no output block in vb/README.md")
         That(File.Exists(path1), "the gate writes target/vb/example.out before the tests")
         That(File.ReadAllText(path1).Replace(vbCrLf, vbLf) = m.Groups(1).Value, "the output of the example differs from the page")
+        Dim code As Match = Regex.Match(PageText(), "```vb\n(.*?)```", RegexOptions.Singleline)
+        That(code.Success, "no vb block in vb/README.md")
+        Dim file1 As String = File.ReadAllText(Path.Combine(Root(), "vb", "example", "Program.vb")).Replace(vbCrLf, vbLf)
+        That(file1 = code.Groups(1).Value, "vb/example/Program.vb differs from the first vb block of the page")
     End Sub
 End Module
