@@ -67,14 +67,16 @@ constant_ductility_spectrum: samples=#ag periods_len=#periods work=work:4*sample
  out=out:3*periods_len
 half_sine_pulse_response: out=out:2
 triangular_pulse_response: out=out:2
-modes_work_len:
-newmark_mdof_work_len:
-version:
-note_text:
 """
 
 # C functions that the package does not wrap: the reason goes to php/not-in-this-package.tsv.
 NOT_WRAPPED = ("rm_dynamics_error_kind", "rm_dynamics_error_kind_name")
+OUT_FIELDS: dict[str, list[str]] = {}
+SIGS: dict[str, str] = {}
+FALLBACK = {
+    "version": "Gives the version text of the C library.",
+    "note_text": "Gives the text for the note number of an uncertain result.",
+}
 RESULT_CLASS = {"modes": "Modes"}
 NAME_RE = re.compile(r"^rm_dynamics_(.+?)(_f32)?(_u|_propagate)?$")
 PROTO_RE = re.compile(r"^(int32_t|size_t|const char \*)\s?(rm_\w+)\((.*)\);$")
@@ -116,20 +118,13 @@ class Model:
         """Return the field names of a typedef struct."""
         body = self.typedefs[tname]
         inner = body[body.index("{") + 1 : body.rindex("}")]
-        names = []
-        for part in inner.split(";"):
-            if part.strip():
-                names += [w.strip().split()[-1] for w in part.strip().split(",")][:1]
-                if "," in part:
-                    names += [w.strip() for w in part.split(",")[1:]]
-        return names
+        return [part.split()[-1] for part in inner.split(";") if part.strip()]
 
 
-def camel(name: str, upper: bool = False) -> str:  # noqa: FBT001, FBT002
+def camel(name: str) -> str:
     """Return a snake_case name in camelCase."""
     head, *rest = name.split("_")
-    out = head + "".join(w.capitalize() for w in rest)
-    return out[:1].upper() + out[1:] if upper else out
+    return head + "".join(w.capitalize() for w in rest)
 
 
 def parse_param(text: str) -> Param:
@@ -248,7 +243,8 @@ def plain_param(f: Func, p: Param, tok: str, code: Code) -> None:
 def plain_array(f: Func, p: Param, tok: str, code: Code, ct: str) -> None:
     """Add one list parameter or buffer of a plain function."""
     var = "$" + camel(p.name)
-    kind, _, size = (tok or ("in:" + str(p.arr) if p.arr and p.const else "")).partition(":")
+    default = ("in:" + str(p.arr) if p.arr else "in") if p.const else ""
+    kind, _, size = (tok or default).partition(":")
     if kind == "in":
         want = f", {expr(size)}" if size else ""
         code.decl.append(f"array {var}")
@@ -279,11 +275,12 @@ def indent(lines: list[str], n: int) -> list[str]:
 
 def method(f: Func, code: Code, ret: str, body: list[str]) -> list[str]:
     """Return the text of one PHP method."""
-    doc = ["/**", f" * {f.doc or 'Call ' + f.cname + '.'} (C function `{f.cname}`.)"]
+    doc = ["/**", f" * {f.doc or 'Call the C function.'} C function: `{f.cname}`."]
     doc += [f" * {d}" for d in code.doc]
-    doc += [f" * @return {ret}"] if ret in {"array", "list<float>"} else []
+    doc += [f" * @return {ret}"] if ret.startswith("list") else []
     doc.append(" */")
     sig = f"public static function {php_name(f)}({', '.join(code.decl)}): {php_ret(ret)}"
+    SIGS[php_name(f)] = f"Dynamics::{php_name(f)}({', '.join(code.decl)}): {php_ret(ret)}"
     return [*indent(doc, 1), *indent([sig, "{", *indent(body, 1), "}"], 1), ""]
 
 
@@ -301,12 +298,21 @@ def finish_body(f: Func, code: Code, extra: list[str]) -> tuple[list[str], str]:
     reads = [r for _, r in code.reads]
     if len(reads) == 1:
         body.append(f"return {reads[0]};")
-        kind = "float" if reads[0].endswith("C[0]") else "array"
-        kind = "Sdof" if reads[0].startswith("new Sdof") else kind
-        return body, "list<float>" if kind == "array" else kind
+        return body, result_type(reads[0])
     cls = RESULT_CLASS.get(f.stem)
     body.append(f"return new {cls}({', '.join(reads)});")
     return body, cls or "array"
+
+
+def result_type(read: str) -> str:
+    """Return the type of a result from the text that reads it."""
+    if read.startswith("new Sdof"):
+        return "Sdof"
+    if read.endswith("C[0]"):
+        return "float"
+    if read.startswith("Marshal::uncertain"):
+        return "Uncertain"
+    return "list<Uncertain>" if read.startswith("[") else "list<float>"
 
 
 def emit_plain(f: Func, spec: dict[str, str]) -> list[str]:
@@ -320,15 +326,11 @@ def emit_plain(f: Func, spec: dict[str, str]) -> list[str]:
 
 def emit_simple(f: Func) -> list[str]:
     """Return the PHP method of a function with no status code."""
-    ptype = {"int32_t": "int", "size_t": "int"}
-    decl = [f"{ptype[p.base]} ${camel(p.name)}" for p in f.params]
+    decl = [f"int ${camel(p.name)}" for p in f.params]
     args = ", ".join(f"${camel(p.name)}" for p in f.params)
     ret = "string" if f.ret.endswith("*") else "int"
-    code = Code(decl=decl)
-    name = f.stem if f.stem != "note_text" else "note_text"
-    f2 = Func(f.cname, f.ret, f.params, f.doc, name, f.f32, f.form)
     body = ["$ffi = Library::ffi();", f"return $ffi->{f.cname}({args});"]
-    return method(f2, code, ret, body)
+    return method(f, Code(decl=decl), ret, body)
 
 
 def measured_param(p: Param, f: Func, code: Code) -> None:
@@ -358,7 +360,6 @@ def measured_param(p: Param, f: Func, code: Code) -> None:
         code.reads.append((p.name, f"[{names}]"))
 
 
-OUT_FIELDS: dict[str, list[str]] = {}
 
 
 def emit_uncertain(f: Func) -> list[str]:
@@ -366,9 +367,8 @@ def emit_uncertain(f: Func) -> list[str]:
     code = Code()
     for p in f.params:
         measured_param(p, f, code)
-    body, _ = finish_body(f, code, [])
-    ret = "Uncertain" if f.params[-2].base.startswith("rm_measured_out") else "list<Uncertain>"
-    return method(f, code, ret.replace("list<Uncertain>", "array"), body)
+    body, ret = finish_body(f, code, [])
+    return method(f, code, ret, body)
 
 
 def counts(model: Model, f: Func) -> tuple[int, int]:
@@ -403,8 +403,8 @@ def emit_propagate(model: Model, f: Func) -> list[str]:
         f"$gradC = Marshal::buf($ffi, '{ct}', {nout * nin});",
         f"$status = $ffi->{f.cname}({', '.join(code.args)});",
         "Marshal::check($ffi, $status, $detail);",
-        f"return Marshal::propagated($ffi, '{ct}', [$outValueC, $outStdDevC, $outNoteC, $gradC],"
-        f" {nin});",
+        "return Marshal::propagated($ffi, '" + ct + "', [$outValueC, $outStdDevC, $outNoteC,"
+        f" $gradC], {nin});",
     ]
     return method(f, code, "list<Uncertain>", body)
 
@@ -412,6 +412,7 @@ def emit_propagate(model: Model, f: Func) -> list[str]:
 def php_source(model: Model) -> str:
     """Return the text of php/src/Dynamics.php."""
     spec = parse_spec()
+    SIGS.clear()
     head = [
         "<?php",
         f"// {BANNER}",
@@ -452,7 +453,7 @@ def functions_md() -> dict[str, dict[str, str]]:
         title, _, rest = block.partition("\n")
         key = title.strip().strip("`").replace("Sdof::", "sdof_")
         fields: dict[str, str] = {}
-        for m in re.finditer(r"^\*\*([^*]+):\*\*\s*(.*?)(?=^\*\*|^## |\Z)", rest, re.M | re.S):
+        for m in re.finditer(r"^\*\*([^*]+):\*\*\s*(.*?)(?=^\*\*|^## |\Z)", rest, re.MULTILINE | re.DOTALL):
             fields[m.group(1)] = m.group(2).strip()
         out[key] = fields
     return out
@@ -466,13 +467,12 @@ def first_sentence(text: str) -> str:
 
 def input_cells(fields: dict[str, str]) -> str:
     """Return the inputs of a function, with units, as table text."""
-    items = re.findall(r"^- `([^`]+)`(?:, `([^`]+)`)*: (.*)$", fields.get("Inputs", ""), re.M)
     parts = []
     for line in fields.get("Inputs", "").splitlines():
         m = re.match(r"^- (.*?): (.*)$", line)
         if m:
             parts.append(f"{m.group(1)}: {first_sentence(m.group(2)).rstrip('.')}")
-    return "; ".join(parts).replace("|", "/") if items or parts else "none"
+    return "; ".join(parts).replace("|", "/") if parts else "none"
 
 
 def groups(model: Model) -> dict[str, list[Func]]:
@@ -505,7 +505,9 @@ def sections(model: Model, docs: dict[str, dict[str, str]]) -> str:
             if key in fields:
                 sep = "\n" if key == "Inputs" else " "
                 out.append(f"**{key}:**{sep}{fields[key]}\n")
-        out += ["**In PHP:** " + ", ".join(f"`Dynamics::{php_name(f)}`" for f in fs) + ".", ""]
+        if "In plain words" not in fields:
+            out.append(f"**In plain words:** {FALLBACK.get(stem, fs[0].doc)}\n")
+        out += ["**In PHP:**", ""] + [f"- `{SIGS[php_name(f)]}`" for f in fs] + [""]
     return "\n".join(out).rstrip()
 
 
@@ -520,13 +522,14 @@ def outputs(model: Model) -> dict[str, str]:
     for tname in model.typedefs:
         if tname.endswith(("_out", "_out_f32")):
             OUT_FIELDS[tname] = model.struct_fields(tname)
+    php = php_source(model)
     docs = functions_md()
     readme = (ROOT / "php/README.md").read_text(encoding="utf-8")
     readme = splice(readme, MARK_TABLE, table(model, docs))
     readme = splice(readme, MARK_SECTIONS, sections(model, docs))
     return {
         "php/src/declarations.h": declarations(model),
-        "php/src/Dynamics.php": php_source(model),
+        "php/src/Dynamics.php": php,
         "php/README.md": readme,
     }
 
