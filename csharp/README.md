@@ -25,6 +25,8 @@ When the package is on NuGet, this command installs it:
 dotnet add package RiceMath.Dynamics
 ```
 
+`bash csharp/pack.sh` builds the package and runs the fixture replay and the README example against it, with a local folder as the only package source. It uploads nothing.
+
 The NuGet package will have the C library in `runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The platform win-arm64 is not built (no release workflow of this project builds it), so the package has no library for it. On that platform, set the variable below.
 
 The assembly looks for the C library in this order:
