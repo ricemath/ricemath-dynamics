@@ -11,7 +11,6 @@ lib="$PWD/target/release/libricemath_dynamics_capi.so"
 [ -f "$lib" ] || { echo "vb/gate.sh: $lib was not made" >&2; exit 1; }
 
 # The replay data are the committed files of tests/fixtures and tests/data: the C# step reads the same files.
-rm -rf target/vb
 mkdir -p target/vb/nosrc target/vb/page
 
 # The example is the first vb block of the page.
