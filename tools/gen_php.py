@@ -361,8 +361,6 @@ def measured_param(p: Param, code: Code) -> None:
         code.reads.append((p.name, f"[{names}]"))
 
 
-
-
 def emit_uncertain(f: Func) -> list[str]:
     """Return the PHP method of an uncertain function."""
     code = Code()
@@ -375,8 +373,11 @@ def emit_uncertain(f: Func) -> list[str]:
 def counts(model: Model, f: Func) -> tuple[int, int]:
     """Return the number of inputs and of outputs of the uncertain form of a function."""
     twin = next(g for g in model.funcs if g.stem == f.stem and g.f32 == f.f32 and g.form == "u")
-    nin = sum(2 if p.base.endswith(("_u", "_u_f32")) else p.base.startswith("rm_measured")
-              for p in twin.params if not p.base.startswith("rm_measured_out"))
+    nin = sum(
+        2 if p.base.endswith(("_u", "_u_f32")) else p.base.startswith("rm_measured")
+        for p in twin.params
+        if not p.base.startswith("rm_measured_out")
+    )
     out = twin.params[-2].base
     return nin, len(OUT_FIELDS[out]) if out in OUT_FIELDS else 1
 
@@ -405,7 +406,7 @@ def emit_propagate(model: Model, f: Func) -> list[str]:
         f"$status = $ffi->{f.cname}({', '.join(code.args)});",
         "Marshal::check($ffi, $status, $detail);",
         "return Marshal::propagated($ffi, '" + ct + "', [$outValueC, $outStdDevC, $outNoteC,"
-        f" $gradC], {nin});",
+        f" $gradC], {nin}, {nout});",
     ]
     return method(f, code, "list<Uncertain>", body)
 
