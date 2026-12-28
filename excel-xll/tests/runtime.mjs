@@ -7,7 +7,7 @@ import { test } from "node:test";
 
 const gate = readFileSync("tools/gate.sh", "utf8");
 const start = gate.indexOf("mkdir -p target/xll/runtime target/xll/tmp");
-const end = gate.indexOf("\nprintf '\\nGATE GREEN", start);
+const end = gate.indexOf('\nstep "Kotlin package tests"', start);
 assert.ok(start >= 0 && end > start);
 mkdirSync("target/xll", { recursive: true });
 
