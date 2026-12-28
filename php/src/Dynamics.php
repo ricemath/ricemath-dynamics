@@ -1505,7 +1505,7 @@ final class Dynamics
         $gradC = Marshal::buf($ffi, 'double', 8);
         $status = $ffi->rm_dynamics_rayleigh_coefficients_propagate($valueC, $stdDevC, $corrC, $outValueC, $outStdDevC, $outNoteC, $gradC, FFI::addr($detail));
         Marshal::check($ffi, $status, $detail);
-        return Marshal::propagated($ffi, 'double', [$outValueC, $outStdDevC, $outNoteC, $gradC], 4);
+        return Marshal::propagated($ffi, 'double', [$outValueC, $outStdDevC, $outNoteC, $gradC], 4, 2);
     }
 
     /**
@@ -1546,7 +1546,7 @@ final class Dynamics
         $gradC = Marshal::buf($ffi, 'float', 8);
         $status = $ffi->rm_dynamics_rayleigh_coefficients_f32_propagate($valueC, $stdDevC, $corrC, $outValueC, $outStdDevC, $outNoteC, $gradC, FFI::addr($detail));
         Marshal::check($ffi, $status, $detail);
-        return Marshal::propagated($ffi, 'float', [$outValueC, $outStdDevC, $outNoteC, $gradC], 4);
+        return Marshal::propagated($ffi, 'float', [$outValueC, $outStdDevC, $outNoteC, $gradC], 4, 2);
     }
 
     /**
@@ -1585,7 +1585,7 @@ final class Dynamics
         $gradC = Marshal::buf($ffi, 'double', 6);
         $status = $ffi->rm_dynamics_rayleigh_ratio_propagate($valueC, $stdDevC, $corrC, $outValueC, $outStdDevC, $outNoteC, $gradC, FFI::addr($detail));
         Marshal::check($ffi, $status, $detail);
-        return Marshal::propagated($ffi, 'double', [$outValueC, $outStdDevC, $outNoteC, $gradC], 3);
+        return Marshal::propagated($ffi, 'double', [$outValueC, $outStdDevC, $outNoteC, $gradC], 3, 2);
     }
 
     /**
@@ -1624,7 +1624,7 @@ final class Dynamics
         $gradC = Marshal::buf($ffi, 'float', 6);
         $status = $ffi->rm_dynamics_rayleigh_ratio_f32_propagate($valueC, $stdDevC, $corrC, $outValueC, $outStdDevC, $outNoteC, $gradC, FFI::addr($detail));
         Marshal::check($ffi, $status, $detail);
-        return Marshal::propagated($ffi, 'float', [$outValueC, $outStdDevC, $outNoteC, $gradC], 3);
+        return Marshal::propagated($ffi, 'float', [$outValueC, $outStdDevC, $outNoteC, $gradC], 3, 2);
     }
 
     /**
@@ -1662,7 +1662,7 @@ final class Dynamics
         $gradC = Marshal::buf($ffi, 'double', 4);
         $status = $ffi->rm_dynamics_zeta_from_decay_propagate($valueC, $stdDevC, $corrC, $outValueC, $outStdDevC, $outNoteC, $gradC, $cycles, FFI::addr($detail));
         Marshal::check($ffi, $status, $detail);
-        return Marshal::propagated($ffi, 'double', [$outValueC, $outStdDevC, $outNoteC, $gradC], 2);
+        return Marshal::propagated($ffi, 'double', [$outValueC, $outStdDevC, $outNoteC, $gradC], 2, 2);
     }
 
     /**
@@ -1700,7 +1700,7 @@ final class Dynamics
         $gradC = Marshal::buf($ffi, 'float', 4);
         $status = $ffi->rm_dynamics_zeta_from_decay_f32_propagate($valueC, $stdDevC, $corrC, $outValueC, $outStdDevC, $outNoteC, $gradC, $cycles, FFI::addr($detail));
         Marshal::check($ffi, $status, $detail);
-        return Marshal::propagated($ffi, 'float', [$outValueC, $outStdDevC, $outNoteC, $gradC], 2);
+        return Marshal::propagated($ffi, 'float', [$outValueC, $outStdDevC, $outNoteC, $gradC], 2, 2);
     }
 
     /**
@@ -1738,7 +1738,7 @@ final class Dynamics
         $gradC = Marshal::buf($ffi, 'double', 4);
         $status = $ffi->rm_dynamics_zeta_from_half_power_propagate($valueC, $stdDevC, $corrC, $outValueC, $outStdDevC, $outNoteC, $gradC, FFI::addr($detail));
         Marshal::check($ffi, $status, $detail);
-        return Marshal::propagated($ffi, 'double', [$outValueC, $outStdDevC, $outNoteC, $gradC], 2);
+        return Marshal::propagated($ffi, 'double', [$outValueC, $outStdDevC, $outNoteC, $gradC], 2, 2);
     }
 
     /**
@@ -1776,7 +1776,7 @@ final class Dynamics
         $gradC = Marshal::buf($ffi, 'float', 4);
         $status = $ffi->rm_dynamics_zeta_from_half_power_f32_propagate($valueC, $stdDevC, $corrC, $outValueC, $outStdDevC, $outNoteC, $gradC, FFI::addr($detail));
         Marshal::check($ffi, $status, $detail);
-        return Marshal::propagated($ffi, 'float', [$outValueC, $outStdDevC, $outNoteC, $gradC], 2);
+        return Marshal::propagated($ffi, 'float', [$outValueC, $outStdDevC, $outNoteC, $gradC], 2, 2);
     }
 
     /**
@@ -1814,7 +1814,7 @@ final class Dynamics
         $gradC = Marshal::buf($ffi, 'double', 4);
         $status = $ffi->rm_dynamics_cqc_correlation_propagate($valueC, $stdDevC, $corrC, $outValueC, $outStdDevC, $outNoteC, $gradC, FFI::addr($detail));
         Marshal::check($ffi, $status, $detail);
-        return Marshal::propagated($ffi, 'double', [$outValueC, $outStdDevC, $outNoteC, $gradC], 2);
+        return Marshal::propagated($ffi, 'double', [$outValueC, $outStdDevC, $outNoteC, $gradC], 2, 2);
     }
 
     /**
@@ -1852,7 +1852,7 @@ final class Dynamics
         $gradC = Marshal::buf($ffi, 'float', 4);
         $status = $ffi->rm_dynamics_cqc_correlation_f32_propagate($valueC, $stdDevC, $corrC, $outValueC, $outStdDevC, $outNoteC, $gradC, FFI::addr($detail));
         Marshal::check($ffi, $status, $detail);
-        return Marshal::propagated($ffi, 'float', [$outValueC, $outStdDevC, $outNoteC, $gradC], 2);
+        return Marshal::propagated($ffi, 'float', [$outValueC, $outStdDevC, $outNoteC, $gradC], 2, 2);
     }
 
     /**
@@ -1891,7 +1891,7 @@ final class Dynamics
         $gradC = Marshal::buf($ffi, 'double', 10);
         $status = $ffi->rm_dynamics_harmonic_response_propagate($valueC, $stdDevC, $corrC, $outValueC, $outStdDevC, $outNoteC, $gradC, FFI::addr($detail));
         Marshal::check($ffi, $status, $detail);
-        return Marshal::propagated($ffi, 'double', [$outValueC, $outStdDevC, $outNoteC, $gradC], 2);
+        return Marshal::propagated($ffi, 'double', [$outValueC, $outStdDevC, $outNoteC, $gradC], 2, 5);
     }
 
     /**
@@ -1930,7 +1930,7 @@ final class Dynamics
         $gradC = Marshal::buf($ffi, 'float', 10);
         $status = $ffi->rm_dynamics_harmonic_response_f32_propagate($valueC, $stdDevC, $corrC, $outValueC, $outStdDevC, $outNoteC, $gradC, FFI::addr($detail));
         Marshal::check($ffi, $status, $detail);
-        return Marshal::propagated($ffi, 'float', [$outValueC, $outStdDevC, $outNoteC, $gradC], 2);
+        return Marshal::propagated($ffi, 'float', [$outValueC, $outStdDevC, $outNoteC, $gradC], 2, 5);
     }
 
     /**
@@ -1968,7 +1968,7 @@ final class Dynamics
         $gradC = Marshal::buf($ffi, 'double', 2);
         $status = $ffi->rm_dynamics_resonance_peak_propagate($valueC, $stdDevC, $corrC, $outValueC, $outStdDevC, $outNoteC, $gradC, FFI::addr($detail));
         Marshal::check($ffi, $status, $detail);
-        return Marshal::propagated($ffi, 'double', [$outValueC, $outStdDevC, $outNoteC, $gradC], 1);
+        return Marshal::propagated($ffi, 'double', [$outValueC, $outStdDevC, $outNoteC, $gradC], 1, 2);
     }
 
     /**
@@ -2006,7 +2006,7 @@ final class Dynamics
         $gradC = Marshal::buf($ffi, 'float', 2);
         $status = $ffi->rm_dynamics_resonance_peak_f32_propagate($valueC, $stdDevC, $corrC, $outValueC, $outStdDevC, $outNoteC, $gradC, FFI::addr($detail));
         Marshal::check($ffi, $status, $detail);
-        return Marshal::propagated($ffi, 'float', [$outValueC, $outStdDevC, $outNoteC, $gradC], 1);
+        return Marshal::propagated($ffi, 'float', [$outValueC, $outStdDevC, $outNoteC, $gradC], 1, 2);
     }
 
     /**
@@ -2047,7 +2047,7 @@ final class Dynamics
         $gradC = Marshal::buf($ffi, 'double', 15);
         $status = $ffi->rm_dynamics_free_response_propagate($valueC, $stdDevC, $corrC, $outValueC, $outStdDevC, $outNoteC, $gradC, FFI::addr($detail));
         Marshal::check($ffi, $status, $detail);
-        return Marshal::propagated($ffi, 'double', [$outValueC, $outStdDevC, $outNoteC, $gradC], 5);
+        return Marshal::propagated($ffi, 'double', [$outValueC, $outStdDevC, $outNoteC, $gradC], 5, 3);
     }
 
     /**
@@ -2088,7 +2088,7 @@ final class Dynamics
         $gradC = Marshal::buf($ffi, 'float', 15);
         $status = $ffi->rm_dynamics_free_response_f32_propagate($valueC, $stdDevC, $corrC, $outValueC, $outStdDevC, $outNoteC, $gradC, FFI::addr($detail));
         Marshal::check($ffi, $status, $detail);
-        return Marshal::propagated($ffi, 'float', [$outValueC, $outStdDevC, $outNoteC, $gradC], 5);
+        return Marshal::propagated($ffi, 'float', [$outValueC, $outStdDevC, $outNoteC, $gradC], 5, 3);
     }
 
     /**
@@ -2127,7 +2127,7 @@ final class Dynamics
         $gradC = Marshal::buf($ffi, 'double', 6);
         $status = $ffi->rm_dynamics_step_response_propagate($valueC, $stdDevC, $corrC, $outValueC, $outStdDevC, $outNoteC, $gradC, FFI::addr($detail));
         Marshal::check($ffi, $status, $detail);
-        return Marshal::propagated($ffi, 'double', [$outValueC, $outStdDevC, $outNoteC, $gradC], 3);
+        return Marshal::propagated($ffi, 'double', [$outValueC, $outStdDevC, $outNoteC, $gradC], 3, 2);
     }
 
     /**
@@ -2166,7 +2166,7 @@ final class Dynamics
         $gradC = Marshal::buf($ffi, 'float', 6);
         $status = $ffi->rm_dynamics_step_response_f32_propagate($valueC, $stdDevC, $corrC, $outValueC, $outStdDevC, $outNoteC, $gradC, FFI::addr($detail));
         Marshal::check($ffi, $status, $detail);
-        return Marshal::propagated($ffi, 'float', [$outValueC, $outStdDevC, $outNoteC, $gradC], 3);
+        return Marshal::propagated($ffi, 'float', [$outValueC, $outStdDevC, $outNoteC, $gradC], 3, 2);
     }
 
     /**
@@ -2206,7 +2206,7 @@ final class Dynamics
         $gradC = Marshal::buf($ffi, 'double', 8);
         $status = $ffi->rm_dynamics_rectangular_pulse_response_propagate($valueC, $stdDevC, $corrC, $outValueC, $outStdDevC, $outNoteC, $gradC, FFI::addr($detail));
         Marshal::check($ffi, $status, $detail);
-        return Marshal::propagated($ffi, 'double', [$outValueC, $outStdDevC, $outNoteC, $gradC], 4);
+        return Marshal::propagated($ffi, 'double', [$outValueC, $outStdDevC, $outNoteC, $gradC], 4, 2);
     }
 
     /**
@@ -2246,7 +2246,7 @@ final class Dynamics
         $gradC = Marshal::buf($ffi, 'float', 8);
         $status = $ffi->rm_dynamics_rectangular_pulse_response_f32_propagate($valueC, $stdDevC, $corrC, $outValueC, $outStdDevC, $outNoteC, $gradC, FFI::addr($detail));
         Marshal::check($ffi, $status, $detail);
-        return Marshal::propagated($ffi, 'float', [$outValueC, $outStdDevC, $outNoteC, $gradC], 4);
+        return Marshal::propagated($ffi, 'float', [$outValueC, $outStdDevC, $outNoteC, $gradC], 4, 2);
     }
 
     /**
@@ -2286,7 +2286,7 @@ final class Dynamics
         $gradC = Marshal::buf($ffi, 'double', 8);
         $status = $ffi->rm_dynamics_ramp_step_response_propagate($valueC, $stdDevC, $corrC, $outValueC, $outStdDevC, $outNoteC, $gradC, FFI::addr($detail));
         Marshal::check($ffi, $status, $detail);
-        return Marshal::propagated($ffi, 'double', [$outValueC, $outStdDevC, $outNoteC, $gradC], 4);
+        return Marshal::propagated($ffi, 'double', [$outValueC, $outStdDevC, $outNoteC, $gradC], 4, 2);
     }
 
     /**
@@ -2326,7 +2326,7 @@ final class Dynamics
         $gradC = Marshal::buf($ffi, 'float', 8);
         $status = $ffi->rm_dynamics_ramp_step_response_f32_propagate($valueC, $stdDevC, $corrC, $outValueC, $outStdDevC, $outNoteC, $gradC, FFI::addr($detail));
         Marshal::check($ffi, $status, $detail);
-        return Marshal::propagated($ffi, 'float', [$outValueC, $outStdDevC, $outNoteC, $gradC], 4);
+        return Marshal::propagated($ffi, 'float', [$outValueC, $outStdDevC, $outNoteC, $gradC], 4, 2);
     }
 
     /**
@@ -2366,7 +2366,7 @@ final class Dynamics
         $gradC = Marshal::buf($ffi, 'double', 8);
         $status = $ffi->rm_dynamics_half_sine_pulse_response_propagate($valueC, $stdDevC, $corrC, $outValueC, $outStdDevC, $outNoteC, $gradC, FFI::addr($detail));
         Marshal::check($ffi, $status, $detail);
-        return Marshal::propagated($ffi, 'double', [$outValueC, $outStdDevC, $outNoteC, $gradC], 4);
+        return Marshal::propagated($ffi, 'double', [$outValueC, $outStdDevC, $outNoteC, $gradC], 4, 2);
     }
 
     /**
@@ -2406,7 +2406,7 @@ final class Dynamics
         $gradC = Marshal::buf($ffi, 'float', 8);
         $status = $ffi->rm_dynamics_half_sine_pulse_response_f32_propagate($valueC, $stdDevC, $corrC, $outValueC, $outStdDevC, $outNoteC, $gradC, FFI::addr($detail));
         Marshal::check($ffi, $status, $detail);
-        return Marshal::propagated($ffi, 'float', [$outValueC, $outStdDevC, $outNoteC, $gradC], 4);
+        return Marshal::propagated($ffi, 'float', [$outValueC, $outStdDevC, $outNoteC, $gradC], 4, 2);
     }
 
     /**
@@ -2446,7 +2446,7 @@ final class Dynamics
         $gradC = Marshal::buf($ffi, 'double', 8);
         $status = $ffi->rm_dynamics_triangular_pulse_response_propagate($valueC, $stdDevC, $corrC, $outValueC, $outStdDevC, $outNoteC, $gradC, FFI::addr($detail));
         Marshal::check($ffi, $status, $detail);
-        return Marshal::propagated($ffi, 'double', [$outValueC, $outStdDevC, $outNoteC, $gradC], 4);
+        return Marshal::propagated($ffi, 'double', [$outValueC, $outStdDevC, $outNoteC, $gradC], 4, 2);
     }
 
     /**
@@ -2486,7 +2486,7 @@ final class Dynamics
         $gradC = Marshal::buf($ffi, 'float', 8);
         $status = $ffi->rm_dynamics_triangular_pulse_response_f32_propagate($valueC, $stdDevC, $corrC, $outValueC, $outStdDevC, $outNoteC, $gradC, FFI::addr($detail));
         Marshal::check($ffi, $status, $detail);
-        return Marshal::propagated($ffi, 'float', [$outValueC, $outStdDevC, $outNoteC, $gradC], 4);
+        return Marshal::propagated($ffi, 'float', [$outValueC, $outStdDevC, $outNoteC, $gradC], 4, 2);
     }
 
     /**
@@ -2525,7 +2525,7 @@ final class Dynamics
         $gradC = Marshal::buf($ffi, 'double', 4);
         $status = $ffi->rm_dynamics_sdof_new_propagate($valueC, $stdDevC, $corrC, $outValueC, $outStdDevC, $outNoteC, $gradC, FFI::addr($detail));
         Marshal::check($ffi, $status, $detail);
-        return Marshal::propagated($ffi, 'double', [$outValueC, $outStdDevC, $outNoteC, $gradC], 2);
+        return Marshal::propagated($ffi, 'double', [$outValueC, $outStdDevC, $outNoteC, $gradC], 2, 2);
     }
 
     /**
@@ -2564,7 +2564,7 @@ final class Dynamics
         $gradC = Marshal::buf($ffi, 'float', 4);
         $status = $ffi->rm_dynamics_sdof_new_f32_propagate($valueC, $stdDevC, $corrC, $outValueC, $outStdDevC, $outNoteC, $gradC, FFI::addr($detail));
         Marshal::check($ffi, $status, $detail);
-        return Marshal::propagated($ffi, 'float', [$outValueC, $outStdDevC, $outNoteC, $gradC], 2);
+        return Marshal::propagated($ffi, 'float', [$outValueC, $outStdDevC, $outNoteC, $gradC], 2, 2);
     }
 
     /**
@@ -2603,7 +2603,7 @@ final class Dynamics
         $gradC = Marshal::buf($ffi, 'double', 4);
         $status = $ffi->rm_dynamics_sdof_from_period_propagate($valueC, $stdDevC, $corrC, $outValueC, $outStdDevC, $outNoteC, $gradC, FFI::addr($detail));
         Marshal::check($ffi, $status, $detail);
-        return Marshal::propagated($ffi, 'double', [$outValueC, $outStdDevC, $outNoteC, $gradC], 2);
+        return Marshal::propagated($ffi, 'double', [$outValueC, $outStdDevC, $outNoteC, $gradC], 2, 2);
     }
 
     /**
@@ -2642,7 +2642,7 @@ final class Dynamics
         $gradC = Marshal::buf($ffi, 'float', 4);
         $status = $ffi->rm_dynamics_sdof_from_period_f32_propagate($valueC, $stdDevC, $corrC, $outValueC, $outStdDevC, $outNoteC, $gradC, FFI::addr($detail));
         Marshal::check($ffi, $status, $detail);
-        return Marshal::propagated($ffi, 'float', [$outValueC, $outStdDevC, $outNoteC, $gradC], 2);
+        return Marshal::propagated($ffi, 'float', [$outValueC, $outStdDevC, $outNoteC, $gradC], 2, 2);
     }
 
     /**
@@ -2682,7 +2682,7 @@ final class Dynamics
         $gradC = Marshal::buf($ffi, 'double', 6);
         $status = $ffi->rm_dynamics_sdof_from_mass_stiffness_propagate($valueC, $stdDevC, $corrC, $outValueC, $outStdDevC, $outNoteC, $gradC, FFI::addr($detail));
         Marshal::check($ffi, $status, $detail);
-        return Marshal::propagated($ffi, 'double', [$outValueC, $outStdDevC, $outNoteC, $gradC], 3);
+        return Marshal::propagated($ffi, 'double', [$outValueC, $outStdDevC, $outNoteC, $gradC], 3, 2);
     }
 
     /**
@@ -2722,7 +2722,7 @@ final class Dynamics
         $gradC = Marshal::buf($ffi, 'float', 6);
         $status = $ffi->rm_dynamics_sdof_from_mass_stiffness_f32_propagate($valueC, $stdDevC, $corrC, $outValueC, $outStdDevC, $outNoteC, $gradC, FFI::addr($detail));
         Marshal::check($ffi, $status, $detail);
-        return Marshal::propagated($ffi, 'float', [$outValueC, $outStdDevC, $outNoteC, $gradC], 3);
+        return Marshal::propagated($ffi, 'float', [$outValueC, $outStdDevC, $outNoteC, $gradC], 3, 2);
     }
 
     /**
@@ -2759,7 +2759,7 @@ final class Dynamics
         $gradC = Marshal::buf($ffi, 'double', 4);
         $status = $ffi->rm_dynamics_sdof_period_propagate($valueC, $stdDevC, $corrC, $outValueC, $outStdDevC, $outNoteC, $gradC, FFI::addr($detail));
         Marshal::check($ffi, $status, $detail);
-        return Marshal::propagated($ffi, 'double', [$outValueC, $outStdDevC, $outNoteC, $gradC], 2);
+        return Marshal::propagated($ffi, 'double', [$outValueC, $outStdDevC, $outNoteC, $gradC], 2, 2);
     }
 
     /**
@@ -2796,7 +2796,7 @@ final class Dynamics
         $gradC = Marshal::buf($ffi, 'float', 4);
         $status = $ffi->rm_dynamics_sdof_period_f32_propagate($valueC, $stdDevC, $corrC, $outValueC, $outStdDevC, $outNoteC, $gradC, FFI::addr($detail));
         Marshal::check($ffi, $status, $detail);
-        return Marshal::propagated($ffi, 'float', [$outValueC, $outStdDevC, $outNoteC, $gradC], 2);
+        return Marshal::propagated($ffi, 'float', [$outValueC, $outStdDevC, $outNoteC, $gradC], 2, 2);
     }
 
     /**
@@ -2833,7 +2833,7 @@ final class Dynamics
         $gradC = Marshal::buf($ffi, 'double', 4);
         $status = $ffi->rm_dynamics_sdof_damped_omega_propagate($valueC, $stdDevC, $corrC, $outValueC, $outStdDevC, $outNoteC, $gradC, FFI::addr($detail));
         Marshal::check($ffi, $status, $detail);
-        return Marshal::propagated($ffi, 'double', [$outValueC, $outStdDevC, $outNoteC, $gradC], 2);
+        return Marshal::propagated($ffi, 'double', [$outValueC, $outStdDevC, $outNoteC, $gradC], 2, 2);
     }
 
     /**
@@ -2870,6 +2870,6 @@ final class Dynamics
         $gradC = Marshal::buf($ffi, 'float', 4);
         $status = $ffi->rm_dynamics_sdof_damped_omega_f32_propagate($valueC, $stdDevC, $corrC, $outValueC, $outStdDevC, $outNoteC, $gradC, FFI::addr($detail));
         Marshal::check($ffi, $status, $detail);
-        return Marshal::propagated($ffi, 'float', [$outValueC, $outStdDevC, $outNoteC, $gradC], 2);
+        return Marshal::propagated($ffi, 'float', [$outValueC, $outStdDevC, $outNoteC, $gradC], 2, 2);
     }
 }
