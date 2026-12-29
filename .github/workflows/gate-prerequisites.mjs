@@ -253,7 +253,7 @@ test("mismatched release title fails the release-files step", () => {
 });
 
 const CI = readFileSync(".github/workflows/ci.yml", "utf8");
-const IMAGE = "ghcr.io/ricemath/ricemath-gate@sha256:ad930e5e98f76171649eafdd00cad7a1fdb547d96f7a3e5f65a85d20c2404bc9";
+const IMAGE = "ghcr.io/ricemath/ricemath-gate@sha256:228e761ebd0252ddda32759ecacd9cf058e94b2e3def95fdd3ce17352bf61bed";
 
 test("ci workflow runs the gate in the shared image", () => {
   // Given ci.yml, when it is read, then the gate job runs in the image pinned by digest, and the workflow name, triggers and concurrency are kept.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- CI: the GitHub check runs with corrected tool versions.
+
 - Docs: Kotlin, PHP, Swift and Visual Basic have a page each (package in preparation), the Languages line links to them, and the gate has a step for each language folder.
 - C library: the shared library now names itself by its file name (`libricemath_dynamics_capi.so` on Linux, `@rpath/libricemath_dynamics_capi.dylib` on macOS), not by a folder of the build machine, so a program linked with it starts on another Mac or Linux system. The release workflow checks the name and runs the archive from a folder with no build folder. No result changes.
 - Licence: `NOTICE` now has the licence text of each crate that a compiled package contains (libc, libm, once_cell, pyo3, pyo3-ffi, and the Rust standard library note). `tools/third_party_notices.py --write` writes that last section; the gate runs it with `--check` and fails when NOTICE is old. `libm` is listed as MIT (its Cargo.toml says so), not MIT OR Apache-2.0. The Python wheel carries `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` (`license-files` in `python/pyproject.toml`; open point: the source package then holds two copies of each file, see the owner question for this task); the npm package and the C archive carry the same NOTICE, and the gate checks the three copy points. No result changes.
