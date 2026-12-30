@@ -1,0 +1,119 @@
+# Functions of the C header that a language does not have yet. Write them; add no line.
+central_difference_f32: ada cobol excel excel-xll matlab r wasm
+constant_ductility_spectrum_f32: ada cobol excel excel-xll matlab r wasm
+cqc_correlation_f32: ada cobol excel excel-xll matlab r wasm
+cqc_correlation_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+cqc_correlation_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+cqc_correlation_propagate: excel excel-xll matlab perl r
+cqc_correlation_u: ada cobol csharp java matlab perl r wasm
+cqc_f32: ada cobol excel excel-xll matlab r wasm
+ductility_demand_f32: ada cobol excel excel-xll matlab r wasm
+energy_history_f32: ada cobol excel excel-xll matlab r wasm
+free_response_f32: ada cobol excel excel-xll matlab r wasm
+free_response_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+free_response_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+free_response_propagate: excel excel-xll matlab perl r
+free_response_u: ada cobol csharp excel java matlab perl r wasm
+half_sine_pulse_response_f32: ada cobol excel excel-xll matlab r wasm
+half_sine_pulse_response_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+half_sine_pulse_response_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+half_sine_pulse_response_propagate: excel excel-xll matlab perl r
+half_sine_pulse_response_u: ada cobol csharp java matlab perl r wasm
+harmonic_response_f32: ada cobol excel excel-xll matlab r wasm
+harmonic_response_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+harmonic_response_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+harmonic_response_propagate: excel excel-xll matlab perl r
+harmonic_response_u: ada cobol csharp java matlab perl r wasm
+input_energy_spectrum_f32: ada cobol excel excel-xll matlab r wasm
+modal_damping_matrix_f32: ada cobol excel excel-xll matlab r wasm
+modal_damping_ratios_f32: ada cobol excel excel-xll matlab r wasm
+modal_force_frf_f32: ada cobol excel excel-xll matlab r wasm
+modal_ground_frf_f32: ada cobol excel excel-xll matlab r wasm
+modal_time_history_f32: ada cobol excel excel-xll matlab r wasm
+modes_f32: ada cobol excel excel-xll matlab r wasm
+modes_work_len: matlab
+newmark_bilinear_f32: ada cobol excel excel-xll matlab r wasm
+newmark_f32: ada cobol excel excel-xll matlab r wasm
+newmark_mdof: ada
+newmark_mdof_f32: ada cobol excel excel-xll matlab r wasm
+newmark_mdof_work_len: cobol
+participation_f32: ada cobol excel excel-xll matlab r wasm
+piecewise_exact_f32: ada cobol excel excel-xll matlab r wasm
+piecewise_peak_f32: ada cobol excel excel-xll matlab r wasm
+ramp_step_response_f32: ada cobol excel excel-xll matlab r wasm
+ramp_step_response_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ramp_step_response_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ramp_step_response_propagate: excel excel-xll matlab perl r
+ramp_step_response_u: ada cobol csharp java matlab perl r wasm
+rayleigh_coefficients_f32: ada cobol excel excel-xll matlab r wasm
+rayleigh_coefficients_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+rayleigh_coefficients_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+rayleigh_coefficients_propagate: excel excel-xll matlab perl r
+rayleigh_coefficients_u: ada cobol csharp java matlab perl r wasm
+rayleigh_damping_matrix_f32: ada cobol excel excel-xll matlab r wasm
+rayleigh_ratio_f32: ada cobol excel excel-xll matlab r wasm
+rayleigh_ratio_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+rayleigh_ratio_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+rayleigh_ratio_propagate: excel excel-xll matlab perl r
+rayleigh_ratio_u: ada cobol csharp java matlab perl r wasm
+rectangular_pulse_response_f32: ada cobol excel excel-xll matlab r wasm
+rectangular_pulse_response_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+rectangular_pulse_response_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+rectangular_pulse_response_propagate: excel excel-xll matlab perl r
+rectangular_pulse_response_u: ada cobol csharp java matlab perl r wasm
+resonance_peak_f32: ada cobol excel excel-xll matlab r wasm
+resonance_peak_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+resonance_peak_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+resonance_peak_propagate: excel excel-xll matlab perl r
+resonance_peak_u: ada cobol csharp java matlab perl r wasm
+response_spectrum_f32: ada cobol excel excel-xll matlab r wasm
+response_spectrum_total_f32: ada cobol excel excel-xll matlab r wasm
+sdof_damped_omega_f32: ada cobol excel excel-xll matlab r wasm
+sdof_damped_omega_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+sdof_damped_omega_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+sdof_damped_omega_propagate: excel excel-xll matlab perl r wasm
+sdof_damped_omega_u: ada cobol csharp java matlab perl r wasm
+sdof_from_mass_stiffness_f32: ada cobol excel excel-xll matlab r wasm
+sdof_from_mass_stiffness_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+sdof_from_mass_stiffness_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+sdof_from_mass_stiffness_propagate: excel excel-xll matlab perl r wasm
+sdof_from_mass_stiffness_u: ada cobol csharp java matlab perl r wasm
+sdof_from_period_f32: ada cobol excel excel-xll matlab r wasm
+sdof_from_period_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+sdof_from_period_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+sdof_from_period_propagate: excel excel-xll matlab perl r wasm
+sdof_from_period_u: ada cobol csharp java matlab perl r wasm
+sdof_new: excel excel-xll perl wasm
+sdof_new_f32: ada cobol excel excel-xll matlab perl r wasm
+sdof_new_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+sdof_new_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+sdof_new_propagate: excel excel-xll go matlab perl r wasm
+sdof_new_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+sdof_period_f32: ada cobol excel excel-xll matlab r wasm
+sdof_period_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+sdof_period_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+sdof_period_propagate: excel excel-xll matlab perl r wasm
+sdof_period_u: ada cobol csharp java matlab perl r wasm
+srss_f32: ada cobol excel excel-xll matlab r
+step_response_f32: ada cobol excel excel-xll matlab r wasm
+step_response_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+step_response_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+step_response_propagate: excel excel-xll matlab perl r
+step_response_u: ada cobol csharp java matlab perl r wasm
+triangular_pulse_response_f32: ada cobol excel excel-xll matlab r wasm
+triangular_pulse_response_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+triangular_pulse_response_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+triangular_pulse_response_propagate: excel excel-xll matlab perl r
+triangular_pulse_response_u: ada cobol csharp java matlab perl r wasm
+version: cobol excel-xll fortran
+yield_strength_for_ductility_f32: ada cobol excel excel-xll matlab r wasm
+zeta_from_decay_f32: ada cobol excel excel-xll matlab r wasm
+zeta_from_decay_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+zeta_from_decay_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+zeta_from_decay_propagate: excel excel-xll matlab perl
+zeta_from_decay_u: ada cobol csharp java matlab perl r wasm
+zeta_from_half_power_f32: ada cobol excel excel-xll matlab r wasm
+zeta_from_half_power_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+zeta_from_half_power_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+zeta_from_half_power_propagate: excel excel-xll matlab perl r
+zeta_from_half_power_u: ada cobol csharp java matlab perl r wasm
