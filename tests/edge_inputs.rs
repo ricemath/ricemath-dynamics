@@ -138,7 +138,7 @@ fn time_stepping() {
         };
         newmark_mdof(m0 = 1.0, c0 = 0.1, k0 = 4.0, dt = 0.01, p0 = 1.0) => {
             let mut work = [0.0; 12];
-            let mut out = [0.0; 12];
+            let mut out = [0.0; 18];
             let mats = MdofMatrices { m: &[m0, 0.0, 0.0, 1.0], c: &[c0, 0.0, 0.0, 0.1], k: &[k0, -1.0, -1.0, 2.0] };
             newmark_mdof(mats, 2, dt, &[p0, 0.0, 1.0, 0.0, 1.0, 0.0], [&[0.0, 0.0], &[0.0, 0.0]], &mut work, &mut out).map(|_| out)
         };

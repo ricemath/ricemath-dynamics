@@ -41,7 +41,7 @@
 //! crate-internal helpers `crate::error::{invalid, check_finite, check_positive,
 //! check_nonnegative}` for the input checks.
 
-use crate::error::{check_finite, check_positive, invalid};
+use crate::error::{check_finite, check_positive, check_result_rows, invalid};
 use crate::{Error, Float, Sdof};
 
 /// Steps `u'' + 2 zeta omega u' + omega^2 u = p` with the Newmark-beta method.
@@ -160,7 +160,7 @@ pub fn newmark<T: Float>(
         (u, v, a) = (un, vn, an);
         *row = [u, v, a];
     }
-    Ok(())
+    check_result_rows("result", out.get(..p.len()).unwrap_or_default())
 }
 
 /// Steps a bilinear kinematic spring from rest by average-acceleration Newmark.
@@ -274,7 +274,7 @@ pub fn newmark_bilinear<T: Float>(
         (u, v, a) = (un, vn, an);
         *row = [u, v, a, fs];
     }
-    Ok(())
+    check_result_rows("result", out.get(..p.len()).unwrap_or_default())
 }
 /// Borrowed symmetric row-major matrices for [`newmark_mdof`].
 ///
