@@ -68,3 +68,5 @@
 - Modes of a many-mass system with memory that you provide, mass normalization, participation factors, effective modal masses, and SRSS and CQC combination.
 - The library does not allocate memory and has no unsafe code. It works without the standard library (`no_std`). Its only dependency is `libm`.
 - A [validation report](docs/validation-report.json) lists the measured errors of the functions.
+
+- Gate: a review (SKYBUILD_REVIEW_BASE set) runs only the steps of the languages that the change touches; the merge gate runs every step as before.
