@@ -1,0 +1,1 @@
+- Release workflows: `cpan.yml` installs `cpanminus` and sets `PERL5LIB` and the path; `maven.yml` uses the pinned setup-java step (Temurin 25) in both Java jobs. The other workflows (`release.yml`, `npm.yml`, `wheels.yml`, `nuget.yml`) were read and have no such fault. New test `tests/workflows_run_to_end.rs`.
