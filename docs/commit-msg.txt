@@ -1,3 +1,0 @@
-check_pages: clear the ruff findings so the gate is green
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

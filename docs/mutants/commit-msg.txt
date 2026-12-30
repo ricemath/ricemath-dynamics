@@ -1,3 +1,0 @@
-test: add spectrum mutant-killing tests
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
