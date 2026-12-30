@@ -50,3 +50,4 @@ Numeric fields are undef unless present. Subclasses match C kinds; LibraryNotFou
 reports loader paths. throw takes named fields; from_detail throws the matching class.
 
 =cut
+
