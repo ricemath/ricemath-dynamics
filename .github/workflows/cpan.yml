@@ -12,6 +12,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: build the C library
         run: cargo build --locked --release -p ricemath-dynamics-capi
+      - name: Install cpanm
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: install Perl test dependencies
         run: cpanm --notest FFI::Platypus Test2::V0
       - name: build and test the CPAN archive
@@ -72,6 +77,12 @@ jobs:
             echo "MetaCPAN returned HTTP $status" >&2
             exit 1
           fi
+      - name: Install cpanm
+        if: steps.release.outputs.skip != 'true'
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: install CPAN::Uploader
         if: steps.release.outputs.skip != 'true'
         run: cpanm --notest CPAN::Uploader
