@@ -923,7 +923,8 @@ fn d3_1_each_range_end_of_the_time_functions_is_checked() {
     let tiny = f64::MIN_POSITIVE;
     let mut out = [[0.0; 3]; 2];
     let (p, i0) = ([0.0; 2], [0.0; 2]);
-    assert!(newmark(&s, 0.5, 0.25, tiny, &p, i0, &mut out).is_ok());
+    // A step this small overflows `1 / dt^2`: the result was NaN before and is an error now.
+    assert_eq!(name_of(newmark(&s, 0.5, 0.25, tiny, &p, i0, &mut out)), "result");
     assert_eq!(name_of(newmark(&s, 0.5, 0.25, 0.0, &p, i0, &mut out)), "dt");
     assert_eq!(
         name_of(newmark(&s, 0.0, 0.25, 0.01, &p, i0, &mut out)),
