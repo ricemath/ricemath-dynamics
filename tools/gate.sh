@@ -21,9 +21,6 @@ require_target() {
   esac
 }
 
-python3 -I tools/parts.py --write
-python3 -I tools/parts.py --check
-python3 -I tools/bibliography.py --write
 step "prerequisites: tools, Rust targets, modules"
 for tool in c++ cargo cc clang-tidy cppcheck dotnet g++ gcc cobc gfortran go gofumpt goimports golangci-lint java javac javadoc nm node perl perlcritic perltidy podchecker prove python3 R ruff Rscript rustup staticcheck tsc; do
   require_tool "$tool"
@@ -38,6 +35,11 @@ cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy i
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
+
+step "joined files"
+python3 -I tools/parts.py --write
+python3 -I tools/parts.py --check
+python3 -I tools/bibliography.py --write
 
 step "vendored shared number crate matches its SNAPSHOT"
 python3 -I tools/check_core_snapshot.py
