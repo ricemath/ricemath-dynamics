@@ -1,6 +1,7 @@
 # Copyright (C) 2026 Kevin J. Rice
 """Print the state of the GIL before and after the import of the package, in a fresh process."""
 
+import importlib
 import sys
 
 
@@ -23,7 +24,7 @@ def compare(*, before: bool | None, after: bool | None, free_threaded: bool) -> 
 def main() -> None:
     """Print the two states, one per line."""
     before = gil_state()
-    import pyrmathdynamics  # noqa: F401
+    importlib.import_module("pyrmathdynamics")
 
     sys.stdout.write(f"{before}\n{gil_state()}\n")
 
