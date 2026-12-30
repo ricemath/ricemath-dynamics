@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+<!-- parts -->
 - CI: the GitHub check runs with corrected tool versions.
 
 - Docs: Kotlin, PHP, Swift and Visual Basic have a page each (package in preparation), the Languages line links to them, and the gate has a step for each language folder.

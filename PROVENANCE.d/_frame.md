@@ -8,6 +8,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | numpy | 2.5.5 | BSD-3-Clause | documentation | the float64 and float32 mirror of the methods in the generator (tolerance factors); route X values (complex transfer function, `numpy.linalg.solve`, float64 relations) |
 | scipy (`linalg.expm`, `linalg.eigh`, `signal.lsim`, `integrate.solve_ivp`, `optimize.minimize_scalar`) | 1.18.1 | BSD-3-Clause | documentation | route X values; called only, source not read |
 | Chopra, Dynamics of Structures; Clough and Penzien, Dynamics of Structures; Newmark (1959); Nigam and Jennings (1969); Der Kiureghian (1981); Golub and Van Loan, Matrix Computations | as published | books and papers (cite, no text copied) | text | the methods; not read for the seed (`read: none`), not on the machine of the seed session |
+<!-- parts -->
 
 The Rust code is written new from the mathematics: the equation of motion of a linear SDOF system and
 its closed-form free vibration (one formula for every damping ratio, with stable forms derived in the

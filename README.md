@@ -101,9 +101,7 @@ fn main() {
 Error: invalid input omega: must be finite and greater than 0
 ```
 
-<!-- bibliography:start -->
-Sources: 82 of 82 public functions have a complete source and method section; 0 are in the gap list. See [the bibliography](docs/pages/bibliography.md).
-<!-- bibliography:end -->
+The [bibliography](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/bibliography.md) names the source of each function.
 
 ## Functions
 
