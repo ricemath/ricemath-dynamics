@@ -10,7 +10,7 @@ def gil_state() -> bool | None:
     return check() if check else None
 
 
-def compare(before: bool | None, after: bool | None, *, free_threaded: bool) -> list[str]:
+def compare(*, before: bool | None, after: bool | None, free_threaded: bool) -> list[str]:
     """Return the faults of a pair: a lock stays the same, a free-threaded build is off."""
     out = []
     if before != after:
