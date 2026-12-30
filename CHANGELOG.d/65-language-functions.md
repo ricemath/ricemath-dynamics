@@ -1,0 +1,1 @@
+- New check `tools/check_language_functions.py`: each language folder has each function of the C header, or the function is in `tools/language_gaps.txt` (not written yet) or in `docs/language-coverage.md` (with a reason). `--exports` compares the header with the names in the compiled C library. New page: `docs/language-coverage.md`.
