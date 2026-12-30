@@ -23,7 +23,7 @@ def compare(*, before: bool | None, after: bool | None, free_threaded: bool) -> 
 def main() -> None:
     """Print the two states, one per line."""
     before = gil_state()
-    import pyrmathdynamics  # noqa: F401, PLC0415
+    import pyrmathdynamics  # noqa: F401
 
     sys.stdout.write(f"{before}\n{gil_state()}\n")
 

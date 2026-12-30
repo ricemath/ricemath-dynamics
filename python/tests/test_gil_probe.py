@@ -24,7 +24,7 @@ def test_import_leaves_the_gil_as_it_was() -> None:
     before, after = (None if x == "None" else x == "True" for x in done.stdout.split())
     free = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
     require(compare(before=before, after=after, free_threaded=free) == [], "the GIL changed")
-    require(not free or (before is False and after is False), "the GIL is on")
+    require(not free or (before is False is after), "the GIL is on")
 
 
 def test_compare_finds_a_wrong_pair() -> None:
