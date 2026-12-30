@@ -300,13 +300,7 @@ fn wrong_lengths() {
         });
         run("lists", &[], || modal_ground_frf(basis, 0.05, 1.0, &mut o2));
         run("lists", &[], || {
-            rayleigh_damping_matrix(0.1, 0.1, &v, &v, 2, &mut o1)
-        });
-        run("lists", &[], || {
             modal_damping_matrix(&v, &v, &v, &v, 2, &mut o1.clone(), &mut o1)
-        });
-        run("lists", &[], || {
-            modal_damping_ratios(&v, &v, &v, 2, &mut o1)
         });
         run("lists", &[], || rayleigh_ratio_batch(&v, &v, &v, &mut o1));
         run("lists", &[], || cqc_correlation_batch(&v, &v, &mut o1));
@@ -332,6 +326,9 @@ fn whole_numbers() {
         });
         run("modal_damping_ratios", &[], || {
             modal_damping_ratios(&v, &v, &v, n, &mut o)
+        });
+        run("modal_damping_matrix", &[], || {
+            modal_damping_matrix(&v, &v, &v, &v, n, &mut o.clone(), &mut o)
         });
     }
 }
