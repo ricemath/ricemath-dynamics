@@ -176,7 +176,7 @@ def exports(root: Path, library: str) -> list[str]:
         capture_output=True,
         text=True,
         check=True,
-        env={**os.environ, "RM_LIBRARY": library},
+        env=os.environ | {"RM_LIBRARY": library},
     )
     there = {x.split()[0] for x in done.stdout.splitlines() if x.startswith("rm_")}
     want = c_names(root)
