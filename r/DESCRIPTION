@@ -1,7 +1,7 @@
 Package: ricemathdynamics
 Type: Package
 Title: Structural Dynamics Functions from the Ricemath Dynamics C Library
-Version: 0.1.1
+Version: 0.1.2
 Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"), email = "noreply@ricemath.com")
 Description: Responses of one-mass and many-mass systems to free shaking, steps,
     pulses, ramps, harmonic loads, load histories and earthquake records. It calls
