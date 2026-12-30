@@ -302,7 +302,9 @@ pub fn ductility_demand<T: Float>(
         .iter()
         .take(ag.len())
         .fold(T::ZERO, |p, &[u, ..]| p.max(u.abs()));
-    Ok(peak / (yield_force / (sys.omega * sys.omega)))
+    let demand = peak / (yield_force / (sys.omega * sys.omega));
+    check_result("result", &[demand])?;
+    Ok(demand)
 }
 /// Yield force per unit mass for target ductility `mu >= 1`.
 /// # Usage

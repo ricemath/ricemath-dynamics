@@ -41,7 +41,7 @@
 //! crate-internal helpers `crate::error::{invalid, check_finite, check_positive,
 //! check_nonnegative}` for the input checks.
 
-use crate::error::{check_finite, check_positive, check_result_rows, invalid};
+use crate::error::{check_finite, check_positive, check_result, check_result_rows, invalid};
 use crate::{Error, Float, Sdof};
 
 /// Steps `u'' + 2 zeta omega u' + omega^2 u = p` with the Newmark-beta method.
@@ -421,7 +421,7 @@ pub fn newmark_mdof<T: Float>(
         }
         previous = row;
     }
-    Ok(())
+    check_result("result", out)
 }
 fn mdof_input<T: Float>(name: &'static str, a: &[T], len: usize) -> Result<(), Error<T>> {
     if a.len() != len {

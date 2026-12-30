@@ -200,7 +200,7 @@ fn modal() {
         };
         modal_time_history(w0 = 4.0, p0 = 1.0, g0 = 1.0, z = 0.05, dt = 0.01, a0 = 1.0) => {
             let basis = ModalBasis { omega2: &[w0, 9.0], phi: &[p0, 0.0, 0.0, 1.0], n: 2, gamma: &[g0, 1.0] };
-            let mut work = [[0.0; 3]; 2];
+            let mut work = [[0.0; 3]; 3];
             let mut out = [0.0; 3];
             modal_time_history(basis, z, &[a0, 1.0, -1.0], dt, 0, &mut work, &mut out).map(|_| out)
         };

@@ -45,7 +45,8 @@
 //! check_nonnegative}` for the input checks.
 
 use crate::error::{
-    Error, check_finite, check_nonnegative, check_positive, check_result, check_result_rows, invalid,
+    Error, check_finite, check_nonnegative, check_positive, check_result, check_result_rows,
+    invalid,
 };
 use crate::float::Float;
 use crate::free::transition;

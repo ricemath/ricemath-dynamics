@@ -57,7 +57,9 @@
 //! crate-internal helpers `crate::error::{invalid, check_finite, check_positive,
 //! check_nonnegative}` for the input checks.
 
-use crate::error::{check_finite, check_nonnegative, check_positive, check_result, invalid};
+use crate::error::{
+    check_finite, check_nonnegative, check_positive, check_result, check_result_rows, invalid,
+};
 use crate::{Error, Float, Sdof, piecewise_exact};
 
 /// Returns `[gamma, m_eff]`, where `gamma = phi^T M iota / phi^T M phi`
@@ -491,7 +493,7 @@ pub fn modal_time_history<T: Float>(
             *sum = *sum - factor * d;
         }
     }
-    Ok(())
+    check_result("result", out)
 }
 
 /// The first `len` values of the slice `name`.
@@ -631,7 +633,7 @@ fn run_frf<T: Float>(
             *imag = *imag + p * load * im;
         }
     }
-    Ok(())
+    check_result_rows("result", out.get(..b.n).unwrap_or_default())
 }
 
 // ---------------------------------------------------------------------------------------------
