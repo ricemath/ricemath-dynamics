@@ -89,11 +89,10 @@ jobs:
           pattern: native-*
           merge-multiple: true
           path: native
-      - name: Select a Java of version 22 or newer
-        run: |
-          for v in JAVA_HOME_25_X64 JAVA_HOME_24_X64 JAVA_HOME_23_X64 JAVA_HOME_22_X64; do
-            if [ -n "${!v:-}" ]; then echo "JAVA_HOME=${!v}" >> "$GITHUB_ENV"; echo "${!v}/bin" >> "$GITHUB_PATH"; break; fi
-          done
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Build the jars
         run: |
           version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
@@ -141,11 +140,10 @@ jobs:
         with:
           name: maven-jars
           path: dist
-      - name: Select a Java of version 22 or newer
-        run: |
-          for v in JAVA_HOME_25_X64 JAVA_HOME_25_arm64 JAVA_HOME_24_X64 JAVA_HOME_24_arm64 JAVA_HOME_23_X64 JAVA_HOME_23_arm64 JAVA_HOME_22_X64 JAVA_HOME_22_arm64; do
-            if [ -n "${!v:-}" ]; then echo "JAVA_HOME=${!v}" >> "$GITHUB_ENV"; echo "${!v}/bin" >> "$GITHUB_PATH"; break; fi
-          done
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Replay from the jar with no library property and no library path
         run: |
           java -version
