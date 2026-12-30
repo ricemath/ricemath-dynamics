@@ -57,7 +57,7 @@
 //! crate-internal helpers `crate::error::{invalid, check_finite, check_positive,
 //! check_nonnegative}` for the input checks.
 
-use crate::error::{check_finite, check_nonnegative, check_positive, invalid};
+use crate::error::{check_finite, check_nonnegative, check_positive, check_result, invalid};
 use crate::{Error, Float, Sdof, piecewise_exact};
 
 /// Returns `[gamma, m_eff]`, where `gamma = phi^T M iota / phi^T M phi`
@@ -137,6 +137,7 @@ pub fn participation<T: Float>(
         return Err(invalid("phi", "modal mass must be positive"));
     }
     let gamma = ln / mn;
+    check_result("result", &[gamma, gamma * ln])?;
     Ok([gamma, gamma * ln])
 }
 

@@ -44,7 +44,9 @@
 //! crate-internal helpers `crate::error::{invalid, check_finite, check_positive,
 //! check_nonnegative}` for the input checks.
 
-use crate::error::{Error, check_finite, check_nonnegative, check_positive, invalid};
+use crate::error::{
+    Error, check_finite, check_nonnegative, check_positive, check_result, check_result_rows, invalid,
+};
 use crate::float::Float;
 use crate::free::transition;
 use crate::system::Sdof;
@@ -163,7 +165,7 @@ pub fn piecewise_exact<T: Float>(
         *row = [un, vn, an];
         prev = next;
     }
-    Ok(())
+    check_result_rows("result", out.get(..p.len()).unwrap_or_default())
 }
 
 /// Largest absolute displacement from rest under a load linear between samples.
@@ -240,6 +242,7 @@ pub fn piecewise_peak<T: Float>(sys: &Sdof<T>, dt: T, p: &[T]) -> Result<T, Erro
         peak = peak.max(u.abs());
         prev = next;
     }
+    check_result("result", &[peak, u, v])?;
     Ok(peak)
 }
 
@@ -308,7 +311,7 @@ pub fn energy_history<T: Float>(
             *slot = row;
         }
     });
-    Ok(())
+    check_result_rows("result", out.get(..ag.len()).unwrap_or_default())
 }
 
 /// Peak input energy and equivalent velocity of a ground record, for a list of periods.
@@ -383,7 +386,7 @@ pub fn input_energy_spectrum<T: Float>(
         energy_walk(&sys, dt, ag, |energy| peak = peak.max(energy[3]));
         *row = [peak, (T::TWO * peak).sqrt()];
     }
-    Ok(())
+    check_result_rows("result", out.get(..periods.len()).unwrap_or_default())
 }
 
 /// Calls `emit` with `[E_K, E_D, E_S, E_I]` of every sample of `ag` (at least one value).

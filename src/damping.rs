@@ -48,7 +48,7 @@
 //! crate-internal helpers `crate::error::{invalid, check_finite, check_positive,
 //! check_nonnegative}` for the input checks.
 
-use crate::error::{check_finite, check_nonnegative, check_positive, invalid};
+use crate::error::{check_finite, check_nonnegative, check_positive, check_result, invalid};
 use crate::{Error, Float};
 
 /// Returns Rayleigh coefficients `[a0, a1]` for two modal damping ratios.
@@ -115,6 +115,7 @@ pub fn rayleigh_coefficients<T: Float>(
     let d = (omega_j - omega_i) * (omega_j + omega_i);
     let a0 = T::TWO * omega_i * omega_j * (zeta_i * omega_j - zeta_j * omega_i) / d;
     let a1 = T::TWO * (zeta_j * omega_j - zeta_i * omega_i) / d;
+    check_result("result", &[a0, a1])?;
     Ok([a0, a1])
 }
 
@@ -219,6 +220,7 @@ pub fn zeta_from_decay<T: Float>(u_first: T, u_last: T, cycles: u32) -> Result<T
         return Err(invalid("cycles", "must be at least 1"));
     }
     let delta = (u_first / u_last).ln() / T::from_u32(cycles);
+    check_result("result", &[delta])?;
     Ok(delta / T::TAU.hypot(delta))
 }
 
@@ -380,7 +382,7 @@ pub fn modal_damping_matrix<T: Float>(
             }
         }
     }
-    Ok(())
+    check_result("result", c.get(..size).unwrap_or_default())
 }
 /// Returns each mass-normalized modal ratio `phi_j^T C phi_j / (2 sqrt(omega2_j))`.
 /// # Usage

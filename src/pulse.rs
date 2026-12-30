@@ -41,7 +41,7 @@
 use crate::dual::{
     D, Kind, Seam, Sides, half_sine_d, inputs, ramp_d, rect_d, run, step_d, triangular_d,
 };
-use crate::error::{Error, check_nonnegative, check_positive};
+use crate::error::{Error, check_nonnegative, check_positive, check_result};
 use crate::float::Float;
 use crate::free::free_response;
 use crate::harmonic::harmonic_response;
@@ -324,10 +324,12 @@ pub fn half_sine_pulse_response<T: Float>(sys: &Sdof<T>, td: T, t: T) -> Result<
     check_positive("td", td)?;
     check_nonnegative("t", t)?;
     let [u1, v1] = half_sine_forced(sys, td, t.min(td))?;
+    check_result("result", &[u1, v1])?;
     if t <= td {
         return Ok([u1, v1]);
     }
     let [u, v, _] = free_response(sys, u1, v1, t - td)?;
+    check_result("result", &[u, v])?;
     Ok([u, v])
 }
 

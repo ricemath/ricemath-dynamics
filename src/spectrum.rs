@@ -20,7 +20,7 @@
 //! finite and > 0 (`"dt"`); `zeta` finite and >= 0 (`"zeta"`); `periods` not empty, each
 //! value finite and > 0 (`"periods"`); `out.len() >= periods.len()` (`"out"`). No allocation.
 
-use crate::error::{Error, check_finite, check_nonnegative, check_positive, invalid};
+use crate::error::{Error, check_finite, check_nonnegative, check_positive, check_result, invalid};
 use crate::float::Float;
 use crate::free::transition;
 use crate::piecewise::piecewise_peak;
@@ -125,6 +125,7 @@ pub fn response_spectrum<T: Float>(
         let sd = piecewise_peak(&sys, dt, ag)?;
         let w = sys.omega;
         *row = [sd, w * sd, w * (w * sd)];
+        check_result("result", row.as_slice())?;
     }
     Ok(())
 }
@@ -255,6 +256,7 @@ pub fn response_spectrum_total<T: Float>(
             prev = ground;
         }
         *row = [sv, sa];
+        check_result("result", &[sv, sa, u, v])?;
     }
     Ok(())
 }

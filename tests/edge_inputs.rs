@@ -162,7 +162,7 @@ fn spectra() {
             response_spectrum(&[a0, 1.0, -1.0], dt, z, &[t0, 1.0], &mut out).map(|_| out)
         };
         response_spectrum_total(dt = 0.01, z = 0.05, a0 = 1.0, t0 = 0.5) => {
-            let mut work = [[0.0; 3]; 2];
+            let mut work = [[0.0; 3]; 3];
             let mut out = [[0.0; 2]; 2];
             response_spectrum_total(&[a0, 1.0, -1.0], dt, z, &[t0, 1.0], &mut work, &mut out).map(|_| out)
         };
