@@ -366,3 +366,18 @@ fn c_header_functions_are_unchanged() {
 fn scalar_result_bits_are_unchanged() {
     check("val ", &pinned(), &current_values());
 }
+
+/// The version of libm is exact: a second version in one build makes two ricemath libraries unusable together.
+#[test]
+fn libm_version_is_exact() {
+    let text = fs::read_to_string(Path::new(ROOT).join("Cargo.toml")).unwrap_or_default();
+    let line = text
+        .lines()
+        .find(|l| l.trim_start().starts_with("libm"))
+        .unwrap_or_default();
+    assert!(
+        line.contains("\"=0.2.16\""),
+        "libm must be pinned to =0.2.16, got: {line}"
+    );
+    assert!(!line.contains("force-soft-floats"), "no force-soft-floats");
+}

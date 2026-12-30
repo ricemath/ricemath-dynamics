@@ -93,6 +93,27 @@ pub(crate) fn check_nonnegative<T: Float>(name: &'static str, v: T) -> Result<()
     }
 }
 
+/// Checks that each value of `values` is finite; a result that overflowed is an error, not a NaN.
+pub(crate) fn check_result<T: Float>(name: &'static str, values: &[T]) -> Result<(), Error<T>> {
+    if values.iter().all(|v| v.is_finite()) {
+        Ok(())
+    } else {
+        Err(invalid(name, "result is not finite (overflow)"))
+    }
+}
+
+/// Checks that each value of each row of `rows` is finite.
+pub(crate) fn check_result_rows<T: Float, const N: usize>(
+    name: &'static str,
+    rows: &[[T; N]],
+) -> Result<(), Error<T>> {
+    if rows.iter().all(|row| row.iter().all(|v| v.is_finite())) {
+        Ok(())
+    } else {
+        Err(invalid(name, "result is not finite (overflow)"))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::{Error, check_finite, check_nonnegative, check_positive};

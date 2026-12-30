@@ -19,7 +19,7 @@
 //! `out[0]` is the start state. Each later sample uses central differences, so the last sample
 //! needs the displacement one step past `t_(n-1)`.
 
-use crate::error::{Error, check_finite, check_positive, invalid};
+use crate::error::{Error, check_finite, check_positive, check_result_rows, invalid};
 use crate::float::Float;
 use crate::system::Sdof;
 
@@ -130,7 +130,7 @@ pub fn central_difference<T: Float>(
         return Err(invalid("omega", "omega squared must be finite"));
     }
     march(sys, dt, p, u0, v0, out);
-    Ok(())
+    check_result_rows("result", out.get(..p.len()).unwrap_or_default())
 }
 
 /// Writes the samples. `p` is non-empty, every input is finite, and `out` is long enough.

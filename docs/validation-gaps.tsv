@@ -1,0 +1,5 @@
+# function<TAB>reason: a plain function that the pins and the edge test do not name. Each reason is a fact.
+error_kind	gives a number for the kind of an error: no calculation
+error_kind_name	gives a text
+note_text	gives a text
+version	gives a text
