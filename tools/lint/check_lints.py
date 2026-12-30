@@ -27,6 +27,7 @@ from __future__ import annotations
 import json
 import pathlib
 import re
+import runpy
 import shutil
 import subprocess
 import sys
@@ -212,7 +213,14 @@ def counts(root: pathlib.Path) -> tuple[list[str], dict[str, int]]:
 def baseline(root: pathlib.Path) -> dict[str, int]:
     """Read tools/lint/baseline.txt."""
     out = {}
-    for ln in (root / "tools" / "lint" / "baseline.txt").read_text(encoding="utf-8").splitlines():
+    path = root / "tools" / "lint" / "baseline.txt"
+    if path.is_file():
+        text = path.read_text(encoding="utf-8")
+    else:  # a fresh clone: the joined file is made from baseline.d/ at run time
+        tool = root / "tools" / "parts.py"
+        parts = runpy.run_path(str(tool))
+        text = parts["joined"](parts["here"](), parts["text_of"])["tools/lint/baseline.txt"]
+    for ln in text.splitlines():
         if ln.strip() and not ln.startswith("#"):
             path, n = ln.split()
             out[path] = int(n)
