@@ -79,7 +79,7 @@ use crate::{Error, Float};
 ///
 /// # Units and range
 /// Units: `n` and the result are element counts. Range: `n >= 1` with `3 n n` representable
-/// in `usize`.
+/// in `usize`; a larger `n` gives `usize::MAX`.
 ///
 /// # References
 ///
@@ -87,7 +87,7 @@ use crate::{Error, Float};
 /// - Status: complete (definition; see the method section).
 #[must_use]
 pub const fn modes_work_len(n: usize) -> usize {
-    3 * n * n
+    3_usize.saturating_mul(n).saturating_mul(n)
 }
 
 fn entry<T: Float>(a: &[T], n: usize, i: usize, j: usize) -> T {
