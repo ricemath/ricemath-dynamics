@@ -25,8 +25,7 @@ def main() -> None:
     before = gil_state()
     import pyrmathdynamics  # noqa: F401, PLC0415
 
-    print(before)
-    print(gil_state())
+    sys.stdout.write(f"{before}\n{gil_state()}\n")
 
 
 if __name__ == "__main__":
