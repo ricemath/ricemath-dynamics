@@ -95,16 +95,16 @@ fn system_and_damping() {
         resonance_peak(a = 0.05) => resonance_peak(a);
         rayleigh_damping_matrix(a = 0.5, b = 0.002, m0 = 1.0, k0 = 4.0) => {
             let mut c = [0.0; 4];
-            rayleigh_damping_matrix(a, b, &[m0, 0.0, 0.0, 1.0], &[k0, -1.0, -1.0, 2.0], 2, &mut c).map(|_| c)
+            rayleigh_damping_matrix(a, b, &[m0, 0.0, 0.0, 1.0], &[k0, -1.0, -1.0, 2.0], 2, &mut c).map(|()| c)
         };
         modal_damping_matrix(m0 = 1.0, p0 = 1.0, w0 = 4.0, z0 = 0.05) => {
             let mut work = [0.0; 8];
             let mut c = [0.0; 4];
-            modal_damping_matrix(&[m0, 0.0, 0.0, 1.0], &[p0, 0.0, 0.0, 1.0], &[w0, 9.0], &[z0, 0.05], 2, &mut work, &mut c).map(|_| c)
+            modal_damping_matrix(&[m0, 0.0, 0.0, 1.0], &[p0, 0.0, 0.0, 1.0], &[w0, 9.0], &[z0, 0.05], 2, &mut work, &mut c).map(|()| c)
         };
         modal_damping_ratios(c0 = 0.1, p0 = 1.0, w0 = 4.0) => {
             let mut z = [0.0; 2];
-            modal_damping_ratios(&[c0, 0.0, 0.0, 0.2], &[p0, 0.0, 0.0, 1.0], &[w0, 9.0], 2, &mut z).map(|_| z)
+            modal_damping_ratios(&[c0, 0.0, 0.0, 0.2], &[p0, 0.0, 0.0, 1.0], &[w0, 9.0], 2, &mut z).map(|()| z)
         };
     }
 }
@@ -126,30 +126,30 @@ fn time_stepping() {
     sweeps! {
         central_difference(w = 6.0, z = 0.05, dt = 0.01, p0 = 1.0, u0 = 0.0) => {
             let mut out = [[0.0; 3]; 3];
-            sdof(w, z).and_then(|s| central_difference(&s, dt, &[p0, 1.0, 1.0], [u0, 0.0], &mut out)).map(|_| out)
+            sdof(w, z).and_then(|s| central_difference(&s, dt, &[p0, 1.0, 1.0], [u0, 0.0], &mut out)).map(|()| out)
         };
         newmark(w = 6.0, z = 0.05, g = 0.5, b = 0.25, dt = 0.01, p0 = 1.0) => {
             let mut out = [[0.0; 3]; 3];
-            sdof(w, z).and_then(|s| newmark(&s, g, b, dt, &[p0, 1.0, 1.0], [0.0, 0.0], &mut out)).map(|_| out)
+            sdof(w, z).and_then(|s| newmark(&s, g, b, dt, &[p0, 1.0, 1.0], [0.0, 0.0], &mut out)).map(|()| out)
         };
         newmark_bilinear(w = 6.0, z = 0.05, fy = 1.0, h = 0.1, dt = 0.01, p0 = 1.0) => {
             let mut out = [[0.0; 4]; 3];
-            sdof(w, z).and_then(|s| newmark_bilinear(&s, fy, h, dt, &[p0, 1.0, 1.0], &mut out)).map(|_| out)
+            sdof(w, z).and_then(|s| newmark_bilinear(&s, fy, h, dt, &[p0, 1.0, 1.0], &mut out)).map(|()| out)
         };
         newmark_mdof(m0 = 1.0, c0 = 0.1, k0 = 4.0, dt = 0.01, p0 = 1.0) => {
             let mut work = [0.0; 12];
             let mut out = [0.0; 18];
             let mats = MdofMatrices { m: &[m0, 0.0, 0.0, 1.0], c: &[c0, 0.0, 0.0, 0.1], k: &[k0, -1.0, -1.0, 2.0] };
-            newmark_mdof(mats, 2, dt, &[p0, 0.0, 1.0, 0.0, 1.0, 0.0], [&[0.0, 0.0], &[0.0, 0.0]], &mut work, &mut out).map(|_| out)
+            newmark_mdof(mats, 2, dt, &[p0, 0.0, 1.0, 0.0, 1.0, 0.0], [&[0.0, 0.0], &[0.0, 0.0]], &mut work, &mut out).map(|()| out)
         };
         piecewise_exact(w = 6.0, z = 0.05, dt = 0.01, p0 = 1.0, u0 = 0.0) => {
             let mut out = [[0.0; 3]; 3];
-            sdof(w, z).and_then(|s| piecewise_exact(&s, dt, &[p0, 1.0, 1.0], [u0, 0.0], &mut out)).map(|_| out)
+            sdof(w, z).and_then(|s| piecewise_exact(&s, dt, &[p0, 1.0, 1.0], [u0, 0.0], &mut out)).map(|()| out)
         };
         piecewise_peak(w = 6.0, z = 0.05, dt = 0.01, p0 = 1.0) => sdof(w, z).and_then(|s| piecewise_peak(&s, dt, &[p0, 1.0, 1.0]));
         energy_history(w = 6.0, z = 0.05, dt = 0.01, a0 = 1.0) => {
             let mut out = [[0.0; 4]; 3];
-            sdof(w, z).and_then(|s| energy_history(&s, dt, &[a0, 1.0, 1.0], &mut out)).map(|_| out)
+            sdof(w, z).and_then(|s| energy_history(&s, dt, &[a0, 1.0, 1.0], &mut out)).map(|()| out)
         };
     }
 }
@@ -159,16 +159,16 @@ fn spectra() {
     sweeps! {
         response_spectrum(dt = 0.01, z = 0.05, a0 = 1.0, t0 = 0.5) => {
             let mut out = [[0.0; 3]; 2];
-            response_spectrum(&[a0, 1.0, -1.0], dt, z, &[t0, 1.0], &mut out).map(|_| out)
+            response_spectrum(&[a0, 1.0, -1.0], dt, z, &[t0, 1.0], &mut out).map(|()| out)
         };
         response_spectrum_total(dt = 0.01, z = 0.05, a0 = 1.0, t0 = 0.5) => {
             let mut work = [[0.0; 3]; 3];
             let mut out = [[0.0; 2]; 2];
-            response_spectrum_total(&[a0, 1.0, -1.0], dt, z, &[t0, 1.0], &mut work, &mut out).map(|_| out)
+            response_spectrum_total(&[a0, 1.0, -1.0], dt, z, &[t0, 1.0], &mut work, &mut out).map(|()| out)
         };
         input_energy_spectrum(dt = 0.01, z = 0.05, a0 = 1.0, t0 = 0.5) => {
             let mut out = [[0.0; 2]; 2];
-            input_energy_spectrum(&[a0, 1.0, -1.0], dt, z, &[t0, 1.0], &mut out).map(|_| out)
+            input_energy_spectrum(&[a0, 1.0, -1.0], dt, z, &[t0, 1.0], &mut out).map(|()| out)
         };
         ductility_demand(w = 6.0, z = 0.05, fy = 1.0, h = 0.1, dt = 0.01, a0 = 1.0) => {
             let mut work = [[0.0; 4]; 3];
@@ -181,7 +181,7 @@ fn spectra() {
         constant_ductility_spectrum(dt = 0.01, z = 0.05, mu = 2.0, h = 0.1, a0 = 1.0, t0 = 0.5) => {
             let mut work = [[0.0; 4]; 3];
             let mut out = [[0.0; 3]; 2];
-            constant_ductility_spectrum(&[a0, 1.0, -1.0], dt, z, mu, h, &[t0, 1.0], &mut work, &mut out).map(|_| out)
+            constant_ductility_spectrum(&[a0, 1.0, -1.0], dt, z, mu, h, &[t0, 1.0], &mut work, &mut out).map(|()| out)
         };
     }
 }
@@ -196,33 +196,33 @@ fn modal() {
             let mut o = [0.0; 2];
             let mut p = [0.0; 4];
             let mut w = [0.0; 12];
-            modes(&[k0, -1.0, -1.0, 2.0], &[m0, 0.0, 0.0, 1.0], 2, &mut o, &mut p, &mut w).map(|_| (o, p))
+            modes(&[k0, -1.0, -1.0, 2.0], &[m0, 0.0, 0.0, 1.0], 2, &mut o, &mut p, &mut w).map(|()| (o, p))
         };
         modal_time_history(w0 = 4.0, p0 = 1.0, g0 = 1.0, z = 0.05, dt = 0.01, a0 = 1.0) => {
             let basis = ModalBasis { omega2: &[w0, 9.0], phi: &[p0, 0.0, 0.0, 1.0], n: 2, gamma: &[g0, 1.0] };
             let mut work = [[0.0; 3]; 3];
             let mut out = [0.0; 3];
-            modal_time_history(basis, z, &[a0, 1.0, -1.0], dt, 0, &mut work, &mut out).map(|_| out)
+            modal_time_history(basis, z, &[a0, 1.0, -1.0], dt, 0, &mut work, &mut out).map(|()| out)
         };
         modal_force_frf(w0 = 4.0, p0 = 1.0, z = 0.05, f0 = 1.0, w = 1.0) => {
             let mut out = [[0.0; 2]; 2];
-            modal_force_frf(&[w0, 9.0], &[p0, 0.0, 0.0, 1.0], 2, z, &[f0, 1.0], w, &mut out).map(|_| out)
+            modal_force_frf(&[w0, 9.0], &[p0, 0.0, 0.0, 1.0], 2, z, &[f0, 1.0], w, &mut out).map(|()| out)
         };
         modal_ground_frf(w0 = 4.0, p0 = 1.0, g0 = 1.0, z = 0.05, w = 1.0) => {
             let basis = ModalBasis { omega2: &[w0, 9.0], phi: &[p0, 0.0, 0.0, 1.0], n: 2, gamma: &[g0, 1.0] };
             let mut out = [[0.0; 2]; 2];
-            modal_ground_frf(basis, z, w, &mut out).map(|_| out)
+            modal_ground_frf(basis, z, w, &mut out).map(|()| out)
         };
         rayleigh_ratio_batch(a = 0.5, b = 0.002, w = 10.0) => {
             let mut out = [0.0; 1];
-            rayleigh_ratio_batch(&[a], &[b], &[w], &mut out).map(|_| out)
+            rayleigh_ratio_batch(&[a], &[b], &[w], &mut out).map(|()| out)
         };
         cqc_correlation_batch(b = 0.8, z = 0.05) => {
             let mut out = [0.0; 1];
-            cqc_correlation_batch(&[b], &[z], &mut out).map(|_| out)
+            cqc_correlation_batch(&[b], &[z], &mut out).map(|()| out)
         };
     }
-    assert!(!batch::batch_kernel().is_empty());
+    assert_ne!(batch::batch_kernel(), "");
     assert_eq!(modes_work_len(2), 12);
     assert!(newmark::newmark_mdof_work_len(usize::MAX) > 0);
     let _ = modes_work_len(usize::MAX);

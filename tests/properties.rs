@@ -6,6 +6,9 @@ use ricemath_dynamics::*;
 
 const CASES: u32 = 2000;
 
+/// A time stepping method with zero initial state.
+type Step = fn(&Sdof<f64>, f64, &[f64], &mut [[f64; 3]]) -> Result<(), Error<f64>>;
+
 /// The xorshift64 generator. Each test has its own fixed seed.
 struct Random(u64);
 
@@ -59,7 +62,7 @@ fn log_decrement_round_trip() {
             let cycles = n.floor();
             let delta = core::f64::consts::TAU * z / (1.0 - z * z).sqrt();
             let last = first * (-delta * cycles).exp();
-            let count = (1..=8_u32).find(|&c| f64::from(c) == cycles).unwrap();
+            let count = (1..=8_u32).find(|&c| f64::from(c) > cycles - 0.5).unwrap();
             close(
                 "zeta",
                 zeta_from_decay(first, last, count).unwrap(),
@@ -224,7 +227,6 @@ fn time_stepping_is_linear_in_the_load() {
             let dt = 0.01 / w;
             let load = [p0, p1, p0 - p1, 0.0];
             let scaled = load.map(|x| x * scale);
-            type Step = fn(&Sdof<f64>, f64, &[f64], &mut [[f64; 3]]) -> Result<(), Error<f64>>;
             let steps: [Step; 3] = [
                 |s, dt, p, out| newmark(s, 0.5, 0.25, dt, p, [0.0, 0.0], out),
                 |s, dt, p, out| piecewise_exact(s, dt, p, [0.0, 0.0], out),
