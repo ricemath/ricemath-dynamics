@@ -211,6 +211,11 @@ step "user text: no plan row, no task name, no task prefix on user pages and spe
 python3 -I tools/check_user_text.py --self-test || fail "user text: self-test"
 python3 -I tools/check_user_text.py || fail "user text: work-planning words in user text"
 
+step "basics: files, one version, workflows, links, words, package"
+python3 -I tools/parts.py --write
+python3 -I tools/check_basics.py --self-test
+python3 -I tools/check_basics.py
+
 step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
@@ -538,6 +543,17 @@ cc -std=c99 -Wall -Wextra -Werror -pedantic -D_POSIX_C_SOURCE=200809L -I capi/in
 target/capi/uncertain tests/data/uncertain_reference.tsv
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_dynamics_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
+step "C library: parts list and pkg-config file"
+basics_tmp=$(mktemp -d)
+python3 -I tools/make_sbom.py ricemath-dynamics-capi "$basics_tmp/capi.cdx.json"
+test -s "$basics_tmp/capi.cdx.json"
+mkdir -p "$basics_tmp/pkg/include" "$basics_tmp/pkg/lib"
+cp capi/include/*.h "$basics_tmp/pkg/include/"
+cp target/release/libricemath_dynamics_capi.so "$basics_tmp/pkg/lib/"
+python3 -I tools/c_pkg_config.py "$basics_tmp/pkg" ricemath_dynamics_capi
+PKG_CONFIG_PATH="$basics_tmp/pkg/lib/pkgconfig" pkg-config --exists ricemath_dynamics_capi
+cc -std=c99 -Wall -Wextra -Werror -pedantic $(PKG_CONFIG_PATH="$basics_tmp/pkg/lib/pkgconfig" pkg-config --cflags ricemath_dynamics_capi) capi/tests/smoke.c $(PKG_CONFIG_PATH="$basics_tmp/pkg/lib/pkgconfig" pkg-config --libs ricemath_dynamics_capi) -Wl,-rpath,"$basics_tmp/pkg/lib" -o "$basics_tmp/smoke"
+"$basics_tmp/smoke"
 
 step "Fortran: fpm test of fortran/ against the release C library"
 export PATH="$HOME/.local/rlang/bin:$PATH"
