@@ -5,7 +5,10 @@ use std::{fs, path::PathBuf};
 
 /// The jobs of a workflow as (name, text), cut at each two-space key under `jobs:`.
 fn jobs(workflow: &str) -> Vec<(String, String)> {
-    let Some((_, body)) = format!("\n{workflow}").split_once("\njobs:\n").map(|(a, b)| (a.to_string(), b.to_string())) else {
+    let Some((_, body)) = format!("\n{workflow}")
+        .split_once("\njobs:\n")
+        .map(|(a, b)| (a.to_string(), b.to_string()))
+    else {
         return Vec::new();
     };
     let mut out: Vec<(String, String)> = Vec::new();
@@ -44,7 +47,11 @@ fn undefined_lib_names(workflow: &str) -> Vec<String> {
     }
     used.sort();
     used.dedup();
-    used.retain(|n| !workflow.lines().any(|l| l.trim_start().starts_with(&format!("{n}:"))));
+    used.retain(|n| {
+        !workflow
+            .lines()
+            .any(|l| l.trim_start().starts_with(&format!("{n}:")))
+    });
     used
 }
 
@@ -70,16 +77,22 @@ fn faults(name: &str, workflow: &str) -> Vec<String> {
             let ok = !calls_before_install(&text, "cpanm --notest", "apt-get install -y cpanminus")
                 && text.contains("PERL5LIB=$HOME/perl5/lib/perl5\" >> \"$GITHUB_ENV\"");
             if !ok {
-                out.push(format!("{name}: job {job} calls cpanm with no earlier install and PERL5LIB"));
+                out.push(format!(
+                    "{name}: job {job} calls cpanm with no earlier install and PERL5LIB"
+                ));
             }
         }
         if text.contains("pytest -") && !text.contains("install") {
-            out.push(format!("{name}: job {job} calls pytest and installs nothing"));
+            out.push(format!(
+                "{name}: job {job} calls pytest and installs nothing"
+            ));
         }
         if text.contains("pytest -") && text.contains("install") {
             let before = text.split("pytest -").next().unwrap_or("");
             if !before.contains("pytest") {
-                out.push(format!("{name}: job {job} calls pytest before it is installed"));
+                out.push(format!(
+                    "{name}: job {job} calls pytest before it is installed"
+                ));
             }
         }
         let java = text.lines().any(|l| {
@@ -91,7 +104,9 @@ fn faults(name: &str, workflow: &str) -> Vec<String> {
                 || l.contains("\n java ")
         });
         if java && !text.contains("actions/setup-java@") {
-            out.push(format!("{name}: job {job} uses Java and has no setup-java step"));
+            out.push(format!(
+                "{name}: job {job} uses Java and has no setup-java step"
+            ));
         }
     }
     out
@@ -119,7 +134,11 @@ fn workflows_install_what_they_call() {
             continue;
         }
         let text = fs::read_to_string(&path).expect("read a workflow");
-        let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("?").to_string();
+        let name = path
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or("?")
+            .to_string();
         found.extend(faults(&name, &text));
         count += 1;
     }
@@ -130,7 +149,8 @@ fn workflows_install_what_they_call() {
 #[test]
 fn undefined_lib_name_fails_and_is_named() {
     // Given a workflow with an undefined LIB_ name, when checked, then it fails and names it.
-    let bad = "env:\n  LIB_A: x\njobs:\n  j:\n    steps:\n      - run: echo \"$LIB_A $LIB_MISSING\"\n";
+    let bad =
+        "env:\n  LIB_A: x\njobs:\n  j:\n    steps:\n      - run: echo \"$LIB_A $LIB_MISSING\"\n";
     let f = faults("bad.yml", bad);
     assert_eq!(f.len(), 1, "{f:?}");
     assert!(f[0].contains("LIB_MISSING"));
