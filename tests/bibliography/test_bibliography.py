@@ -182,6 +182,13 @@ def test_generated_file_differs_fails(root: Path) -> None:
     fails(root, "src/a.rs", "--write")
 
 
+def test_check_writes_made_files_without_comparing(root: Path) -> None:
+    """Given an edited made file, the check writes it again and passes."""
+    (root / "docs/pages/bibliography.md").write_text("old\n", encoding="utf-8")
+    assert run(root, "--check").returncode == 0
+    assert "# Bibliography" in (root / "docs/pages/bibliography.md").read_text(encoding="utf-8")
+
+
 def test_spec_read_stronger_than_register_fails(root: Path) -> None:
     """Given a spec read that says more than the register, the check fails."""
     put(root, "spec/a.yaml", 'c:\n  - source: "Jones"\n    work: paper2\n    read: direct\n')

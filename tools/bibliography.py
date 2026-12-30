@@ -34,7 +34,7 @@ BIB_FIELDS = (
     "doi",
     "url",
 )
-BEGIN, END = "<!-- bibliography:start -->", "<!-- bibliography:end -->"
+MADE = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 
 
 def read_toml(path: Path) -> Table:
@@ -53,7 +53,7 @@ def load(root: Path) -> tuple[Table, Table, dict[str, str], set[str]]:
     gp = root / "docs/missing-citations.txt"
     if gp.exists():
         for line in gp.read_text(encoding="utf-8").splitlines():
-            if line.strip():
+            if line.strip() and not line.startswith("#"):
                 name, _, reason = line.partition("\t")
                 gaps[name] = reason
     fg = bib / "first-gaps.txt"
@@ -263,6 +263,8 @@ def faults(root: Path) -> list[str]:
     out += spec_faults(root, works, funcs)
     for rel, text in sorted(generate(root).items()):
         p = root / rel
+        if rel in MADE:
+            continue
         if not p.exists() or p.read_text(encoding="utf-8") != text:
             out.append(
                 f"{rel}: differs from the generated text. "
@@ -448,22 +450,21 @@ def generate(root: Path) -> dict[str, str]:
     if fp.exists():
         page = fp.read_text(encoding="utf-8")
         out["docs/pages/functions.md"] = sources_page(page, works, funcs, gaps)
-    rp = root / "README.md"
-    if rp.exists():
-        done = sum(1 for n in found if complete(root, funcs, n))
-        line = (
-            f"{BEGIN}\nSources: {done} of {len(found)} public functions have a complete source "
-            f"and method section; {len(gaps)} are in the gap list. "
-            f"See [the bibliography](docs/pages/bibliography.md).\n{END}"
-        )
-        text = rp.read_text(encoding="utf-8")
-        if BEGIN in text and END in text:
-            a, b = text.index(BEGIN), text.index(END) + len(END)
-            text = text[:a] + line + text[b:]
-        else:
-            text = text.replace("\n## Functions", f"\n{line}\n\n## Functions", 1)
-        out["README.md"] = text
     return out
+
+
+def write_files(root: Path, files: dict[str, str]) -> None:
+    """Write each file whose text is not up to date."""
+    for rel, text in files.items():
+        p = root / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        if not p.exists() or p.read_text(encoding="utf-8") != text:
+            p.write_text(text, encoding="utf-8")
+
+
+def write_made(root: Path) -> None:
+    """Write the files that are not in git: a check does not compare them."""
+    write_files(root, {k: v for k, v in generate(root).items() if k in MADE})
 
 
 def main(argv: list[str]) -> int:
@@ -475,13 +476,10 @@ def main(argv: list[str]) -> int:
         print("\n".join(sorted(scan(root))))
         return 0
     if "--write" in argv:
-        for rel, text in generate(root).items():
-            p = root / rel
-            p.parent.mkdir(parents=True, exist_ok=True)
-            if not p.exists() or p.read_text(encoding="utf-8") != text:
-                p.write_text(text, encoding="utf-8")
+        write_files(root, generate(root))
         return 0
     if "--check" in argv:
+        write_made(root)
         bad = faults(root)
         for line in bad:
             print(f"bibliography: {line}", file=sys.stderr)
