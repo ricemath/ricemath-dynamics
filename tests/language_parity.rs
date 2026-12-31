@@ -16,7 +16,15 @@ fn have(cmd: &str) -> bool {
 }
 
 /// A tree with three functions; `go` and `java` have `alpha` only, so both lack `beta` and `gamma`.
-fn tree(name: &str) -> PathBuf {
+fn tree(name: &str) -> Option<PathBuf> {
+    // The unpacked crate has no tools/ folder: the tests have nothing to run there.
+    if !script().exists() {
+        return None;
+    }
+    Some(tree_in(name))
+}
+
+fn tree_in(name: &str) -> PathBuf {
     let root = std::env::temp_dir().join(format!("rm_parity_{}_{name}", std::process::id()));
     let _ = fs::remove_dir_all(&root);
     fs::create_dir_all(root.join("tools")).unwrap();
@@ -53,10 +61,10 @@ fn text(out: &Output) -> String {
     String::from_utf8_lossy(&out.stderr).into_owned() + &String::from_utf8_lossy(&out.stdout)
 }
 
-fn seeded(name: &str) -> PathBuf {
-    let root = tree(name);
+fn seeded(name: &str) -> Option<PathBuf> {
+    let root = tree(name)?;
     assert!(run(&root, "--write").status.success());
-    root
+    Some(root)
 }
 
 #[test]
@@ -64,7 +72,7 @@ fn two_languages_with_the_same_function_give_two_files() {
     if !have("python3") {
         return;
     }
-    let root = seeded("two");
+    let Some(root) = seeded("two") else { return };
     let want = format!("{HEAD}beta\ngamma\n");
     assert_eq!(fs::read_to_string(gap(&root, "go")).unwrap(), want);
     assert_eq!(fs::read_to_string(gap(&root, "java")).unwrap(), want);
@@ -76,7 +84,7 @@ fn a_function_that_is_there_is_taken_out_of_one_file_only() {
     if !have("python3") {
         return;
     }
-    let root = seeded("there");
+    let Some(root) = seeded("there") else { return };
     let java_before = fs::read(gap(&root, "java")).unwrap();
     fs::write(root.join("go/a.go"), "alpha beta\n").unwrap();
     let out = run(&root, "");
@@ -98,7 +106,7 @@ fn write_adds_no_line() {
     if !have("python3") {
         return;
     }
-    let root = seeded("noadd");
+    let Some(root) = seeded("noadd") else { return };
     fs::write(gap(&root, "go"), format!("{HEAD}gamma\n")).unwrap();
     let out = run(&root, "--write");
     assert!(!out.status.success());
@@ -114,7 +122,7 @@ fn a_wrong_file_name_and_the_old_file_are_errors() {
     if !have("python3") {
         return;
     }
-    let root = seeded("wrong");
+    let Some(root) = seeded("wrong") else { return };
     fs::write(root.join("tools/language_gaps/cobol2.txt"), HEAD).unwrap();
     let out = run(&root, "");
     assert!(!out.status.success());
@@ -144,7 +152,7 @@ fn two_branches_in_two_languages_merge_without_a_conflict() {
     if !have("python3") || !have("git") {
         return;
     }
-    let root = seeded("merge");
+    let Some(root) = seeded("merge") else { return };
     assert!(git(
         &root,
         "init -q -b base".split(' ').collect::<Vec<_>>().as_slice()
