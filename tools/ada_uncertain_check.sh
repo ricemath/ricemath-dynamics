@@ -5,8 +5,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 obj="${RICEMATH_ADA_OBJ:-$PWD/target/ada}"
 if ! command -v gprbuild >/dev/null 2>&1; then
-  echo "SKIPPED: gprbuild"
-  exit 0
+  echo "MISSING TOOL: gprbuild" >&2
+  exit 1
 fi
 test -f target/release/libricemath_dynamics_capi.a
 mkdir -p "$obj/uncertain"
