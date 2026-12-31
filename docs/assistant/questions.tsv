@@ -11,7 +11,7 @@ How do I combine peak values of modes by square root of sum of squares?	srss
 How do I combine close modes with the complete quadratic combination?	cqc
 What is the correlation between two modes with close frequencies?	cqc_correlation
 How do I find natural frequencies and mode shapes from mass and stiffness matrices?	modes
-What are the mass participation factor and effective modal mass of a mode?	participation
+How much of the mass takes part in the ground movement for one mode?	participation
 Which alpha and beta give Rayleigh damping at two frequencies?	rayleigh_coefficients
 What damping ratio does proportional damping give at a frequency?	rayleigh_ratio
 How do I build a damping matrix from damping ratios of the modes?	modal_damping_matrix
