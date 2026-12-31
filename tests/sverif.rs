@@ -2586,14 +2586,12 @@ fn post_pulse_and_harmonic<T: Float>() {
     let ag: Vec<T> = (0..samples)
         .map(|i| (f(f64::from(i)) * step).sin())
         .collect();
-    let mut work = vec![[T::ZERO; 3]; ag.len()];
     let mut out = [[T::ZERO; 3]; 1];
     response_spectrum(
         &ag,
         step,
         f(0.05),
         &[f(core::f64::consts::TAU)],
-        &mut work,
         &mut out,
     )
     .unwrap();
