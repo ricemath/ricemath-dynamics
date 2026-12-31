@@ -53,6 +53,7 @@ fn plain_functions() -> BTreeSet<String> {
         .collect();
     let all: BTreeSet<&str> = exports
         .chain(entries.iter().map(String::as_str))
+        .filter(|name| !generated.contains(name))
         .filter(|name| words(name).count() == 1)
         .collect();
     let second = |name: &str| {

@@ -1,6 +1,23 @@
 //! The number-form lists have complete examples and retain the native float APIs.
 
+mod common;
+
+use common::Case;
+use dynamics::{Error, Float, Sdof};
 use ricemath_dynamics as dynamics;
+
+fn free<T: Float>(c: &Case) -> Result<Vec<T>, Error<T>> {
+    let sys = Sdof::new(c.arg(0), c.arg(1))?;
+    Ok(dynamics::free_response(&sys, c.arg(2), c.arg(3), c.arg(4))?.to_vec())
+}
+
+#[test]
+fn native_forms_keep_fixture_results() {
+    let wide = common::replay::<f64, _>("free_response", "-", free);
+    let single = common::replay::<f32, _>("free_response", "-", free);
+    assert_eq!(wide.rows, single.rows);
+    assert!(wide.rows > 0);
+}
 
 #[test]
 fn central_examples() {
@@ -222,7 +239,7 @@ fn modal_examples() {
 
 #[test]
 fn modes_examples() {
-    assert!(!dynamics::modes::modes_work_len(1).eq(&usize::MAX));
+    assert_ne!(dynamics::modes::modes_work_len(1), usize::MAX);
     assert!(
         dynamics::modes::modes::<f64>(
             &[4.0],
@@ -295,7 +312,7 @@ fn newmark_examples() {
         )
         .is_ok()
     );
-    assert!(!dynamics::newmark::newmark_mdof_work_len(1).eq(&usize::MAX));
+    assert_ne!(dynamics::newmark::newmark_mdof_work_len(1), usize::MAX);
     assert!(
         dynamics::newmark::newmark_mdof::<f64>(
             dynamics::newmark::MdofMatrices {

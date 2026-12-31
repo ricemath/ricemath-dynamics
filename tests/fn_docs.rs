@@ -88,6 +88,8 @@ fn public_function_sections_are_required() {
     .unwrap();
     assert_eq!(check(&root).status.code(), Some(1));
 
+    fs::write(root.join("src/nested/api.rs"), &complete).unwrap();
+
     // Given generated forms with inherited docs, when checked, then skip those declarations.
     fs::create_dir_all(root.join("src/generated")).unwrap();
     fs::write(
