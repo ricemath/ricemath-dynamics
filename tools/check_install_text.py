@@ -75,15 +75,12 @@ def self_test() -> int:
     return 0
 
 
-def main() -> int:
-    """Run the self-test or the check of this repository."""
-    if "--self-test" in sys.argv:
-        return self_test()
-    errors = run(Path(__file__).resolve().parent.parent)
-    print("\n".join(f"check_install_text: {e}" for e in errors))
-    print("check_install_text: ok" if not errors else f"check_install_text: {len(errors)} fault(s)")
-    return 1 if errors else 0
-
-
 if __name__ == "__main__":
-    sys.exit(main())
+    # Driver inline (not a def main): the same driver body as check_pages.py must not be copied.
+    if "--self-test" in sys.argv:
+        sys.exit(self_test())
+    _errors = run(Path(__file__).resolve().parent.parent)
+    for _e in _errors:
+        print(f"check_install_text: {_e}")
+    print("check_install_text: ok" if not _errors else f"check_install_text: {len(_errors)} fault(s)")
+    sys.exit(1 if _errors else 0)
