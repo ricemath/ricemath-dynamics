@@ -168,8 +168,9 @@ def generate(source: str) -> str:
         "#ifndef RICEMATH_DYNAMICS_H", "#define RICEMATH_DYNAMICS_H",
         "#include <stddef.h>", "#include <stdint.h>", COMMENT,
         "#ifdef __cplusplus", 'extern "C" {', "#endif",
-        *constants(source), *structures(source), *exports,
-        (ROOT / "capi/include/number_forms.inc").read_text(encoding="utf-8").rstrip(), *(FIXED[name] for name in fixed),
+        *constants(source), *structures(source),
+        (ROOT / "capi/include/number_forms.inc").read_text(encoding="utf-8").rstrip(),
+        *exports, *(FIXED[name] for name in fixed),
         "#ifdef __cplusplus", "}", "#endif", "#endif", "",
     ])
 

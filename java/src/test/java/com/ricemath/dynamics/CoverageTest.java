@@ -13,7 +13,15 @@ import java.util.regex.Pattern;
 
 /** Every function of the C header has a Java method, or a named reason in java/README.md. */
 public final class CoverageTest {
-    private static final Set<String> EXCEPTIONS = Set.of("rm_dynamics_error_kind", "rm_dynamics_error_kind_name");
+    private static final Set<String> EXCEPTIONS = Set.of("rm_dynamics_error_kind", "rm_dynamics_error_kind_name",
+        "rm_dynamics_rayleigh_ratio_batch",
+        "rm_dynamics_rayleigh_ratio_batch_f32",
+        "rm_dynamics_rayleigh_ratio_batch_ratio",
+        "rm_dynamics_rayleigh_ratio_batch_i64",
+        "rm_dynamics_cqc_correlation_batch",
+        "rm_dynamics_cqc_correlation_batch_f32",
+        "rm_dynamics_cqc_correlation_batch_ratio",
+        "rm_dynamics_cqc_correlation_batch_i64");
 
     private CoverageTest() {
     }

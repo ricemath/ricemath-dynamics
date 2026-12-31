@@ -6,6 +6,13 @@ import { test } from 'node:test';
 
 // Names of the C header that have no worksheet function, each with its reason.
 const EXCEPTIONS = {
+  rayleigh_ratio_batch: 'the forms of this language come with its own task',
+  rayleigh_ratio_batch_ratio: 'the forms of this language come with its own task',
+  rayleigh_ratio_batch_i64: 'the forms of this language come with its own task',
+  cqc_correlation_batch: 'the forms of this language come with its own task',
+  cqc_correlation_batch_ratio: 'the forms of this language come with its own task',
+  cqc_correlation_batch_i64: 'the forms of this language come with its own task',
+
   sdof_new: 'each function takes omega and zeta as the system, so there is no constructor',
   error_kind: 'a helper of the C error record: a cell shows the error text instead',
 };
