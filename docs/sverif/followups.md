@@ -171,6 +171,8 @@ concrete mpmath numeric base class. Tuple iteration and `chain.from_iterable`
 remove unnecessary containers and nested flattening comprehensions.
 `python3 tools/sverif/closure_points.py --check` reproduces all 1150 cases
 byte for byte after these repairs; no generated reference value changed.
+`mw-test --full tests/sverif.rs::closure_points` passes both
+`closure_points_f32` and `closure_points_f64` (2 passed, 0 ignored).
 
 `tools/sverif/closure_points.py --check` reproduces 1150 independent cases:
 1000 scipy eigenproblems, 60 precision-specific critical-damping cases, ten constructors,
