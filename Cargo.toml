@@ -13,7 +13,7 @@ repository = "https://github.com/ricemath/ricemath-dynamics"
 # A user who runs `cargo test` in the package must see green tests, so the package has no test that
 # reads a file outside it or starts python3, node or git. Those tests stay in the repository and run
 # in tools/gate.sh: fn_docs, lint_standard, plain_api_unchanged, guide_uncertainty, cobol_uncertain,
-# validation_report_coverage, tool_present and their support files. The one file a package test
+# validation_report_coverage, language_parity, tool_present and their support files. The one file a package test
 # reads, docs/validation-report.json (validation_report.rs), is in the list.
 include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
@@ -22,7 +22,7 @@ include = [
     "/docs/validation-report.json",
     "!/tests/fn_docs.rs", "!/tests/lint_standard.rs", "!/tests/plain_api_unchanged.rs",
     "!/tests/guide_uncertainty.rs", "!/tests/cobol_uncertain.rs",
-    "!/tests/validation_report_coverage.rs",
+    "!/tests/validation_report_coverage.rs", "!/tests/language_parity.rs",
     "!/tests/bibliography/**", "!/tests/gate-neon.mjs", "!/tests/data/plain_api.txt",
 ]
 
