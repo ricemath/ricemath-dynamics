@@ -1602,6 +1602,36 @@ fn unc_eval<T: Float>(name: &str, a: &[f64]) -> Vec<Option<[f64; 3]>> {
                 .map(pair)
                 .collect()
         }
+        "new_propagate" | "from_period_propagate" => {
+            let f = if name == "new_propagate" { Sdof::<T>::new_propagate }
+                else { Sdof::<T>::from_period_propagate };
+            f([x(0), x(1)], [x(2), x(3)], None).unwrap().outputs.iter().map(pair).collect()
+        }
+        "from_mass_stiffness_propagate" => {
+            Sdof::<T>::from_mass_stiffness_propagate([x(0), x(1), x(2)], [x(3), x(4), x(5)], None)
+                .unwrap().outputs.iter().map(pair).collect()
+        }
+        "rayleigh_coefficients_propagate" => {
+            ricemath_dynamics::damping::rayleigh_coefficients_propagate(
+                [x(0), x(1), x(2), x(3)], [x(4), x(5), x(6), x(7)], None)
+                .unwrap().outputs.iter().map(pair).collect()
+        }
+        "resonance_peak_propagate" => {
+            ricemath_dynamics::harmonic::resonance_peak_propagate([x(0)], [x(1)], None)
+                .unwrap().outputs.iter().map(pair).collect()
+        }
+        "rectangular_pulse_response_propagate" | "ramp_step_response_propagate"
+        | "half_sine_pulse_response_propagate" | "triangular_pulse_response_propagate" => {
+            use ricemath_dynamics::pulse::*;
+            let f = match name {
+                "rectangular_pulse_response_propagate" => rectangular_pulse_response_propagate,
+                "ramp_step_response_propagate" => ramp_step_response_propagate,
+                "half_sine_pulse_response_propagate" => half_sine_pulse_response_propagate,
+                _ => triangular_pulse_response_propagate,
+            };
+            f([x(0), x(1), x(2), x(3)], [x(4), x(5), x(6), x(7)], None)
+                .unwrap().outputs.iter().map(pair).collect()
+        }
         other => panic!("unknown row {other}"),
     }
 }
@@ -1857,4 +1887,20 @@ fn recheck4_closed_findings_hold_on_other_inputs() {
     for (name, outcome) in omega_square_overflow::<f64>(&[1.0e200, 5.0e155]) {
         assert_ne!(outcome, Ok(false), "f64 {name}");
     }
+}
+
+/// Given all 18 uncertainty families, when fresh rows are counted, then none is absent and the cap holds.
+#[test]
+fn fresh_uncertainty_covers_every_family_without_dropping_old_rows() {
+    let rows: Vec<_> = POINTS.lines().filter(|s| !s.starts_with('#')).collect();
+    assert!(rows.len() <= 400);
+    for name in ["new", "from_period", "from_mass_stiffness", "period", "damped_omega",
+        "free_response", "harmonic_response", "resonance_peak", "step_response",
+        "rectangular_pulse_response", "ramp_step_response", "half_sine_pulse_response",
+        "triangular_pulse_response", "rayleigh_ratio", "rayleigh_coefficients",
+        "zeta_from_decay", "zeta_from_half_power", "cqc_correlation"] {
+        assert!(rows.iter().any(|row| row.starts_with(&format!("{name}_propagate\t"))),
+            "missing fresh uncertainty family {name}");
+    }
+    assert_eq!(rows.len(), 400);
 }
