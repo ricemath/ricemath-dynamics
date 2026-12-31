@@ -41,6 +41,11 @@ COMMON = frozenset(
 )
 SUMMARY, FIRST, WORD_START, PHRASE = 100, 3, 4, 20.0
 OTHER_NAMES, QUESTION_COUNT = range(2, 9), range(20, 51)
+RECORDS = {  # the fields of a record and its class in the package
+    frozenset(("omega", "zeta")): "Sdof",
+    frozenset(("omega2", "phi", "n", "gamma")): "ModalBasis",
+    frozenset(("m", "c", "k")): "MdofMatrices",
+}
 Entry = dict[str, typing.Any]
 Function = Callable[..., object]
 
@@ -60,6 +65,8 @@ def public(package: ModuleType) -> dict[str, Function]:
 
 def build(kind: object, value: object) -> object:
     """Make the argument: an object of names is a record of the package."""
+    if isinstance(value, dict) and not isinstance(kind, type):
+        kind = getattr(importlib.import_module(sys.argv[1]), RECORDS.get(frozenset(value), ""), 0)
     if isinstance(value, dict) and isinstance(kind, type):
         return kind(**value)
     if isinstance(value, list) and typing.get_args(kind):
