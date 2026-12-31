@@ -92,6 +92,9 @@ def public_functions() -> list[tuple[str, str]]:
     """Return (path, name) of each public function found in src/."""
     names = []
     for path in sorted((ROOT / "src").rglob("*.rs")):
+        # Generated forms inherit the documentation and validation of their plain function.
+        if "generated" in path.relative_to(ROOT / "src").parts[:-1]:
+            continue
         for line in path.read_text(encoding="utf-8").splitlines():
             m = re.match(r"\s*pub (?:const )?fn (\w+)", line)
             if m and not line.lstrip().startswith("//"):

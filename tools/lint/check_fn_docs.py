@@ -90,6 +90,9 @@ def check(root: pathlib.Path) -> list[str]:
     """Return file:line diagnostics for every missing public-function section."""
     faults = []
     for path in sorted((root / "src").rglob("*.rs")):
+        # Generated forms inherit the documentation and validation of their plain function.
+        if "generated" in path.relative_to(root / "src").parts[:-1]:
+            continue
         source = path.read_text(encoding="utf-8")
         code, docs = mask_literals(source)
         for match in PUBLIC_FN.finditer(code):

@@ -93,7 +93,9 @@ def user_files(root: Path) -> list[tuple[Path, str]]:
     """Return (path, kind) pairs for every file the check reads."""
     out = [(p, "md") for p in _md_files(root)]
     out += [(p, "spec") for p in sorted(root.glob("spec/*.yaml"))]
-    out += [(p, "rust") for p in sorted(root.glob("src/**/*.rs"))]
+    # Generated forms inherit the text of their plain function.
+    out += [(p, "rust") for p in sorted(root.glob("src/**/*.rs"))
+            if "generated" not in p.relative_to(root / "src").parts[:-1]]
     return out
 
 

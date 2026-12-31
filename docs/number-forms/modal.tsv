@@ -5,4 +5,4 @@ cqc_correlation	yes	native	yes	-	-		1.0_f64, 0.05	ratio: generator emits bare Er
 cqc	yes	native	-	-	-		&[3.0_f64], &[2.0], 0.05	uncertain: to do; ratio: generator emits bare Error instead of Error<f64>
 modal_time_history	yes	native	-	-	-		crate::modal::ModalBasis { n: 1, omega2: &[4.0], phi: &[1.0], gamma: &[1.0] }, 0.05, &[0.0; 2], 0.01, 0, &mut [[0.0; 3]; 2], &mut [0.0; 2]	uncertain: to do; ratio: generator emits bare Error instead of Error<f64>
 modal_force_frf	yes	native	-	-	-		&[4.0_f64], &[1.0], 1, 0.05, &[1.0], 0.0, &mut [[0.0; 2]]	uncertain: to do; ratio: generator emits bare Error instead of Error<f64>
-modal_ground_frf	yes	native	-	-	-		&[4.0], &[1.0], 1, 0.05, &[1.0], &[1.0], 0.0, &mut [[0.0; 2]; 1]	uncertain: to do; ratio: generator emits bare Error instead of Error<f64>
+modal_ground_frf	yes	native	-	-	-		crate::modal::ModalBasis { n: 1, omega2: &[4.0], phi: &[1.0], gamma: &[1.0] }, 0.05, 0.0, &mut [[0.0; 2]; 1]	uncertain: to do; ratio: generator emits bare Error instead of Error<f64>
