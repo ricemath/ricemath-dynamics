@@ -7,6 +7,14 @@ import { test } from "node:test";
 const EXCEPTIONS: Record<string, string> = {
   sdof_new: "each custom function takes omega and zeta as the system, so there is no constructor",
   error_kind: "a helper of the C error record: a cell shows the error text instead",
+  ...Object.fromEntries(
+    ["rayleigh_ratio_batch", "cqc_correlation_batch"].flatMap((base) =>
+      ["", "_ratio", "_i64"].map((suffix) => [
+        base + suffix,
+        "the forms of this language come with its own task",
+      ]),
+    ),
+  ),
 };
 const ALIASES: Record<string, string> = { free_response: "FREE", central_difference: "CENTRAL" };
 
