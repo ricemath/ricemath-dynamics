@@ -23,7 +23,7 @@ fn native_forms_keep_fixture_results() {
 fn central_examples() {
     assert!(
         dynamics::central::central_difference::<f64>(
-            &dynamics::Sdof::new(2.0, 0.05).unwrap(),
+            &Sdof::new(2.0, 0.05).unwrap(),
             0.01,
             &[0.0; 2],
             [0.0; 2],
@@ -33,7 +33,7 @@ fn central_examples() {
     );
     assert!(
         dynamics::central::central_difference::<f32>(
-            &dynamics::Sdof::new(2.0, 0.05).unwrap(),
+            &Sdof::new(2.0, 0.05).unwrap(),
             0.01,
             &[0.0; 2],
             [0.0; 2],
@@ -112,22 +112,10 @@ fn damping_examples() {
 #[test]
 fn free_examples() {
     assert!(
-        dynamics::free::free_response::<f64>(
-            &dynamics::Sdof::new(2.0, 0.05).unwrap(),
-            1.0,
-            0.0,
-            0.5
-        )
-        .is_ok()
+        dynamics::free::free_response::<f64>(&Sdof::new(2.0, 0.05).unwrap(), 1.0, 0.0, 0.5).is_ok()
     );
     assert!(
-        dynamics::free::free_response::<f32>(
-            &dynamics::Sdof::new(2.0, 0.05).unwrap(),
-            1.0,
-            0.0,
-            0.5
-        )
-        .is_ok()
+        dynamics::free::free_response::<f32>(&Sdof::new(2.0, 0.05).unwrap(), 1.0, 0.0, 0.5).is_ok()
     );
 }
 
@@ -268,7 +256,7 @@ fn modes_examples() {
 fn newmark_examples() {
     assert!(
         dynamics::newmark::newmark::<f64>(
-            &dynamics::Sdof::new(2.0, 0.05).unwrap(),
+            &Sdof::new(2.0, 0.05).unwrap(),
             0.5,
             0.25,
             0.01,
@@ -280,7 +268,7 @@ fn newmark_examples() {
     );
     assert!(
         dynamics::newmark::newmark::<f32>(
-            &dynamics::Sdof::new(2.0, 0.05).unwrap(),
+            &Sdof::new(2.0, 0.05).unwrap(),
             0.5,
             0.25,
             0.01,
@@ -292,7 +280,7 @@ fn newmark_examples() {
     );
     assert!(
         dynamics::newmark::newmark_bilinear::<f64>(
-            &dynamics::Sdof::new(2.0, 0.05).unwrap(),
+            &Sdof::new(2.0, 0.05).unwrap(),
             1.0,
             0.0,
             0.01,
@@ -303,7 +291,7 @@ fn newmark_examples() {
     );
     assert!(
         dynamics::newmark::newmark_bilinear::<f32>(
-            &dynamics::Sdof::new(2.0, 0.05).unwrap(),
+            &Sdof::new(2.0, 0.05).unwrap(),
             1.0,
             0.0,
             0.01,
@@ -351,7 +339,7 @@ fn newmark_examples() {
 fn piecewise_examples() {
     assert!(
         dynamics::piecewise::piecewise_exact::<f64>(
-            &dynamics::Sdof::new(2.0, 0.05).unwrap(),
+            &Sdof::new(2.0, 0.05).unwrap(),
             0.01,
             &[0.0; 2],
             [0.0; 2],
@@ -361,7 +349,7 @@ fn piecewise_examples() {
     );
     assert!(
         dynamics::piecewise::piecewise_exact::<f32>(
-            &dynamics::Sdof::new(2.0, 0.05).unwrap(),
+            &Sdof::new(2.0, 0.05).unwrap(),
             0.01,
             &[0.0; 2],
             [0.0; 2],
@@ -370,24 +358,16 @@ fn piecewise_examples() {
         .is_ok()
     );
     assert!(
-        dynamics::piecewise::piecewise_peak::<f64>(
-            &dynamics::Sdof::new(2.0, 0.05).unwrap(),
-            0.01,
-            &[0.0; 2]
-        )
-        .is_ok()
+        dynamics::piecewise::piecewise_peak::<f64>(&Sdof::new(2.0, 0.05).unwrap(), 0.01, &[0.0; 2])
+            .is_ok()
     );
     assert!(
-        dynamics::piecewise::piecewise_peak::<f32>(
-            &dynamics::Sdof::new(2.0, 0.05).unwrap(),
-            0.01,
-            &[0.0; 2]
-        )
-        .is_ok()
+        dynamics::piecewise::piecewise_peak::<f32>(&Sdof::new(2.0, 0.05).unwrap(), 0.01, &[0.0; 2])
+            .is_ok()
     );
     assert!(
         dynamics::piecewise::energy_history::<f64>(
-            &dynamics::Sdof::new(2.0, 0.05).unwrap(),
+            &Sdof::new(2.0, 0.05).unwrap(),
             0.01,
             &[0.0; 2],
             &mut [[0.0; 4]; 2]
@@ -396,7 +376,7 @@ fn piecewise_examples() {
     );
     assert!(
         dynamics::piecewise::energy_history::<f32>(
-            &dynamics::Sdof::new(2.0, 0.05).unwrap(),
+            &Sdof::new(2.0, 0.05).unwrap(),
             0.01,
             &[0.0; 2],
             &mut [[0.0; 4]; 2]
@@ -427,17 +407,11 @@ fn piecewise_examples() {
 
 #[test]
 fn pulse_examples() {
-    assert!(
-        dynamics::pulse::step_response::<f64>(&dynamics::Sdof::new(2.0, 0.05).unwrap(), 0.5)
-            .is_ok()
-    );
-    assert!(
-        dynamics::pulse::step_response::<f32>(&dynamics::Sdof::new(2.0, 0.05).unwrap(), 0.5)
-            .is_ok()
-    );
+    assert!(dynamics::pulse::step_response::<f64>(&Sdof::new(2.0, 0.05).unwrap(), 0.5).is_ok());
+    assert!(dynamics::pulse::step_response::<f32>(&Sdof::new(2.0, 0.05).unwrap(), 0.5).is_ok());
     assert!(
         dynamics::pulse::rectangular_pulse_response::<f64>(
-            &dynamics::Sdof::new(2.0, 0.05).unwrap(),
+            &Sdof::new(2.0, 0.05).unwrap(),
             1.0,
             0.5
         )
@@ -445,59 +419,35 @@ fn pulse_examples() {
     );
     assert!(
         dynamics::pulse::rectangular_pulse_response::<f32>(
-            &dynamics::Sdof::new(2.0, 0.05).unwrap(),
+            &Sdof::new(2.0, 0.05).unwrap(),
             1.0,
             0.5
         )
         .is_ok()
     );
     assert!(
-        dynamics::pulse::ramp_step_response::<f64>(
-            &dynamics::Sdof::new(2.0, 0.05).unwrap(),
-            1.0,
-            0.5
-        )
-        .is_ok()
+        dynamics::pulse::ramp_step_response::<f64>(&Sdof::new(2.0, 0.05).unwrap(), 1.0, 0.5)
+            .is_ok()
     );
     assert!(
-        dynamics::pulse::ramp_step_response::<f32>(
-            &dynamics::Sdof::new(2.0, 0.05).unwrap(),
-            1.0,
-            0.5
-        )
-        .is_ok()
+        dynamics::pulse::ramp_step_response::<f32>(&Sdof::new(2.0, 0.05).unwrap(), 1.0, 0.5)
+            .is_ok()
     );
     assert!(
-        dynamics::pulse::half_sine_pulse_response::<f64>(
-            &dynamics::Sdof::new(2.0, 0.05).unwrap(),
-            1.0,
-            0.5
-        )
-        .is_ok()
+        dynamics::pulse::half_sine_pulse_response::<f64>(&Sdof::new(2.0, 0.05).unwrap(), 1.0, 0.5)
+            .is_ok()
     );
     assert!(
-        dynamics::pulse::half_sine_pulse_response::<f32>(
-            &dynamics::Sdof::new(2.0, 0.05).unwrap(),
-            1.0,
-            0.5
-        )
-        .is_ok()
+        dynamics::pulse::half_sine_pulse_response::<f32>(&Sdof::new(2.0, 0.05).unwrap(), 1.0, 0.5)
+            .is_ok()
     );
     assert!(
-        dynamics::pulse::triangular_pulse_response::<f64>(
-            &dynamics::Sdof::new(2.0, 0.05).unwrap(),
-            1.0,
-            0.5
-        )
-        .is_ok()
+        dynamics::pulse::triangular_pulse_response::<f64>(&Sdof::new(2.0, 0.05).unwrap(), 1.0, 0.5)
+            .is_ok()
     );
     assert!(
-        dynamics::pulse::triangular_pulse_response::<f32>(
-            &dynamics::Sdof::new(2.0, 0.05).unwrap(),
-            1.0,
-            0.5
-        )
-        .is_ok()
+        dynamics::pulse::triangular_pulse_response::<f32>(&Sdof::new(2.0, 0.05).unwrap(), 1.0, 0.5)
+            .is_ok()
     );
 }
 
@@ -547,7 +497,7 @@ fn spectrum_examples() {
     );
     assert!(
         dynamics::spectrum::ductility_demand::<f64>(
-            &dynamics::Sdof::new(2.0, 0.05).unwrap(),
+            &Sdof::new(2.0, 0.05).unwrap(),
             1.0,
             0.0,
             0.01,
@@ -558,7 +508,7 @@ fn spectrum_examples() {
     );
     assert!(
         dynamics::spectrum::ductility_demand::<f32>(
-            &dynamics::Sdof::new(2.0, 0.05).unwrap(),
+            &Sdof::new(2.0, 0.05).unwrap(),
             1.0,
             0.0,
             0.01,
@@ -569,7 +519,7 @@ fn spectrum_examples() {
     );
     assert!(
         dynamics::spectrum::yield_strength_for_ductility::<f64>(
-            &dynamics::Sdof::new(2.0, 0.05).unwrap(),
+            &Sdof::new(2.0, 0.05).unwrap(),
             1.0,
             0.0,
             0.01,
@@ -580,7 +530,7 @@ fn spectrum_examples() {
     );
     assert!(
         dynamics::spectrum::yield_strength_for_ductility::<f32>(
-            &dynamics::Sdof::new(2.0, 0.05).unwrap(),
+            &Sdof::new(2.0, 0.05).unwrap(),
             1.0,
             0.0,
             0.01,
