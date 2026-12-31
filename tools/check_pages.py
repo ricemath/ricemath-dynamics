@@ -92,7 +92,13 @@ def public_functions(root: Path) -> list[str]:
     names: list[str] = []
     for m in re.finditer(r"^pub use \w+::(\{[^}]*\}|\w+);", text, re.MULTILINE):
         names += [n.strip() for n in m.group(1).strip("{}").split(",") if n.strip()]
-    return [n for n in names if n[0].islower()]
+    # Generated forms inherit their plain function's section; language tasks add their ports.
+    generated = {
+        name
+        for path in (root / "src/generated").glob("*.rs")
+        for name in re.findall(r"^pub fn (\w+)\(", path.read_text(encoding="utf-8"), re.MULTILINE)
+    }
+    return [n for n in names if n[0].islower() and n not in generated]
 
 
 def sections(text: str) -> dict[str, str]:

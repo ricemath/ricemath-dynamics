@@ -1,0 +1,2 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+free_response	yes	native	yes	-	-		&crate::Sdof::new(2.0, 0.05).unwrap(), 1.0, 0.0, 0.5	ratio: generator emits bare Error instead of Error<f64>; integer: requires ratio form
