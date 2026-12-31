@@ -1,0 +1,1 @@
+- The gate stops at once when a tool is missing: `require_tools` in `tools/gate.sh` prints `MISSING TOOL: name` for each missing tool and exits 1. The gate steps no longer print SKIPPED for a missing tool.
