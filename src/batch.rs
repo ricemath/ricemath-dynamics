@@ -122,8 +122,7 @@ fn same_len<T>(name: &'static str, expected: usize, actual: usize) -> Result<(),
 ///
 /// - Same as `rayleigh_ratio`; its sources and method apply.
 ///
-/// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
-/// Constants are converted to that type before evaluation.
+/// Calculation policy: general arithmetic and constants use the caller type (`f32` or `f64`).
 pub fn rayleigh_ratio_batch<T: Float>(
     a0: &[T],
     a1: &[T],
@@ -176,8 +175,7 @@ pub fn rayleigh_ratio_batch<T: Float>(
 ///
 /// - Same as `cqc_correlation`; its sources and method apply.
 ///
-/// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
-/// Constants are converted to that type before evaluation.
+/// Calculation policy: general arithmetic and constants use the caller type (`f32` or `f64`).
 pub fn cqc_correlation_batch<T: Float>(
     beta: &[T],
     zeta: &[T],
