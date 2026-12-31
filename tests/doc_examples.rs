@@ -12,7 +12,6 @@ use ricemath_dynamics::{Error, Float, Sdof};
 
 const README: &str = include_str!("../README.md");
 
-
 thread_local! {
     static PRINTED: RefCell<String> = const { RefCell::new(String::new()) };
 }
@@ -439,6 +438,57 @@ fn readme_indexes_every_root_function() {
             "{heading}"
         );
     }
+}
+
+// Given the repository page, when the Rust examples run, then printed values match its text blocks.
+#[test]
+fn worked_examples_match_computed_results() {
+    use ricemath_dynamics::{free_response, response_spectrum, zeta_from_decay};
+    use std::path::Path;
+
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let folder = root.join("docs/pages");
+    if !folder.is_dir() {
+        eprintln!("docs/pages is absent from unpacked crate; skipping worked page check");
+        return;
+    }
+    let path = folder.join("examples.md");
+    let page = std::fs::read_to_string(&path).expect("worked examples page is present");
+    let expected_blocks = [
+        "u = -0.00529 m, v = 0.06480 m/s, a = 1.98724 m/s2\n",
+        "zeta = 0.03675 (3.7%)\n",
+        "T = 0.5 s: SD = 0.004756 m, PSV = 0.059765 m/s, PSA = 0.751030 m/s2\nT = 1.0 s: SD = 0.006071 m, PSV = 0.038145 m/s, PSA = 0.239670 m/s2\n",
+    ];
+    let mut actual = String::new();
+    let sys = Sdof::from_mass_stiffness(2.0_f64, 800.0, 4.0).unwrap();
+    let [u, v, a] = free_response(&sys, 0.01, 0.0, 0.5).unwrap();
+    actual.push_str(&format!("u = {u:.5} m, v = {v:.5} m/s, a = {a:.5} m/s2\n"));
+    let zeta = zeta_from_decay(1.0_f64, 0.5, 3).unwrap();
+    actual.push_str(&format!("zeta = {zeta:.5} ({:.1}%)\n", zeta * 100.0));
+    let ag = [0.0_f64, 0.5, 0.0, -0.5, 0.0];
+    let periods = [0.5_f64, 1.0];
+    let mut rows = [[0.0; 3]; 2];
+    response_spectrum(&ag, 0.1, 0.05, &periods, &mut rows).unwrap();
+    for (period, row) in periods.iter().zip(rows.iter()) {
+        actual.push_str(&format!(
+            "T = {period:.1} s: SD = {:.6} m, PSV = {:.6} m/s, PSA = {:.6} m/s2\n",
+            row[0], row[1], row[2]
+        ));
+    }
+    let text_blocks: Vec<&str> = page
+        .split("```text\n")
+        .skip(1)
+        .map(|tail| tail.split("\n```").next().expect("closed text block"))
+        .collect();
+    assert_eq!(text_blocks.len(), 3, "page has three printed result blocks");
+    assert_eq!(text_blocks.join("\n"), expected_blocks.join("\n"));
+    assert_eq!(
+        actual,
+        expected_blocks.concat(),
+        "computed output differs from page"
+    );
+    assert_eq!(page.matches("```rust\n").count(), 3);
+    assert_eq!(page.matches("```python\n").count(), 3);
 }
 
 #[test]
