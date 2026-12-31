@@ -137,6 +137,10 @@ fn modal_examples() {
     assert!(dynamics::modal::cqc_correlation::<f32>(1.0_f32, 0.05).is_ok());
     assert!(dynamics::modal::cqc::<f64>(&[3.0_f64], &[2.0], 0.05).is_ok());
     assert!(dynamics::modal::cqc::<f32>(&[3.0_f32], &[2.0], 0.05).is_ok());
+}
+
+#[test]
+fn modal_history_examples() {
     assert!(
         dynamics::modal::modal_time_history::<f64>(
             dynamics::modal::ModalBasis {
@@ -495,6 +499,10 @@ fn spectrum_examples() {
         )
         .is_ok()
     );
+}
+
+#[test]
+fn ductility_examples() {
     assert!(
         dynamics::spectrum::ductility_demand::<f64>(
             &Sdof::new(2.0, 0.05).unwrap(),
