@@ -12,15 +12,15 @@ signatures: |
   pub fn period(&self) -> T
   pub fn damped_omega(&self) -> T
   pub fn new_propagate(values: [T; 2], std_dev: [T; 2], corr: Option<&[[T; 2]; 2]>) -> Result<PropagatedMany<T, 2, 2>, UncertainError<T>>
-  pub fn new_u( omega: Measured<T>, zeta: Measured<T>) -> Result<[Field<T>; 2], UncertainError<T>>
-  pub fn from_period_propagate( values: [T; 2], std_dev: [T; 2], corr: Option<&[[T; 2]; 2]>) -> Result<PropagatedMany<T, 2, 2>, UncertainError<T>>
-  pub fn from_period_u( period: Measured<T>, zeta: Measured<T>) -> Result<[Field<T>; 2], UncertainError<T>>
-  pub fn from_mass_stiffness_propagate( values: [T; 3], std_dev: [T; 3], corr: Option<&[[T; 3]; 3]>) -> Result<PropagatedMany<T, 3, 2>, UncertainError<T>>
-  pub fn from_mass_stiffness_u( m: Measured<T>, k: Measured<T>, c: Measured<T>) -> Result<[Field<T>; 2], UncertainError<T>>
-  pub fn period_propagate( values: [T; 2], std_dev: [T; 2], corr: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError<T>>
-  pub fn period_u( omega: Measured<T>, zeta: Measured<T>) -> Result<Uncertain<T>, UncertainError<T>>
-  pub fn damped_omega_propagate( values: [T; 2], std_dev: [T; 2], corr: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError<T>>
-  pub fn damped_omega_u( omega: Measured<T>, zeta: Measured<T>) -> Result<Uncertain<T>, UncertainError<T>>
+  pub fn new_u(omega: Measured<T>, zeta: Measured<T>) -> Result<[Field<T>; 2], UncertainError<T>>
+  pub fn from_period_propagate(values: [T; 2], std_dev: [T; 2], corr: Option<&[[T; 2]; 2]>) -> Result<PropagatedMany<T, 2, 2>, UncertainError<T>>
+  pub fn from_period_u(period: Measured<T>, zeta: Measured<T>) -> Result<[Field<T>; 2], UncertainError<T>>
+  pub fn from_mass_stiffness_propagate(values: [T; 3], std_dev: [T; 3], corr: Option<&[[T; 3]; 3]>) -> Result<PropagatedMany<T, 3, 2>, UncertainError<T>>
+  pub fn from_mass_stiffness_u(m: Measured<T>, k: Measured<T>, c: Measured<T>) -> Result<[Field<T>; 2], UncertainError<T>>
+  pub fn period_propagate(values: [T; 2], std_dev: [T; 2], corr: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError<T>>
+  pub fn period_u(omega: Measured<T>, zeta: Measured<T>) -> Result<Uncertain<T>, UncertainError<T>>
+  pub fn damped_omega_propagate(values: [T; 2], std_dev: [T; 2], corr: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError<T>>
+  pub fn damped_omega_u(omega: Measured<T>, zeta: Measured<T>) -> Result<Uncertain<T>, UncertainError<T>>
 summary: "the linear SDOF system (omega, zeta) and its constructors"
 fixture: cases.tsv sdof mks
 formula: "omega = sqrt(k / m); zeta = c / (2 sqrt(k) sqrt(m)); period = 2 pi / omega; omega_d = omega sqrt((1 - zeta)(1 + zeta)) for zeta < 1, else 0"

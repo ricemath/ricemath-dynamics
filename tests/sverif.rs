@@ -1985,7 +1985,7 @@ fn audit_uncertainty<T: Float, const N: usize, const K: usize>(
         [Measured<T>; N],
     ) -> Result<[ricemath_dynamics::uncertain::Field<T>; K], UncertainError<T>>,
 ) {
-    use ricemath_dynamics::uncertain::{Measured, UncertainError};
+    use ricemath_dynamics::uncertain::Measured;
     let x = values.map(T::from_f64);
     let zero = [T::ZERO; N];
     let std = values.map(|v| T::from_f64(v.abs().max(0.1) / 100.0));
@@ -2056,37 +2056,7 @@ fn audit_uncertainty_errors<T: Float, const N: usize, const K: usize>(
     >,
 ) {
     let zero = [T::ZERO; N];
-    let identity =
-        core::array::from_fn(|i| core::array::from_fn(|j| if i == j { T::ONE } else { T::ZERO }));
-    let mut bad_corr = identity;
-    bad_corr[0][0] = T::ZERO;
-    assert!(
-        matches!(
-            propagate(x, std, Some(&bad_corr)),
-            Err(UncertainError::BadCorrelation { .. })
-        ),
-        "{name}"
-    );
-    if N > 1 {
-        bad_corr = identity;
-        bad_corr[0][1] = T::from_f64(0.25);
-        assert!(
-            matches!(
-                propagate(x, std, Some(&bad_corr)),
-                Err(UncertainError::BadCorrelation { .. })
-            ),
-            "{name}"
-        );
-        bad_corr[1][0] = T::from_f64(1.5);
-        bad_corr[0][1] = T::from_f64(1.5);
-        assert!(
-            matches!(
-                propagate(x, std, Some(&bad_corr)),
-                Err(UncertainError::BadCorrelation { .. })
-            ),
-            "{name}"
-        );
-    }
+    audit_bad_correlations(name, x, std, &propagate);
     for i in 0..N {
         for bad in [T::from_f64(-1.0), T::NAN, T::INFINITY] {
             let mut s = std;
@@ -2118,6 +2088,52 @@ fn audit_uncertainty_errors<T: Float, const N: usize, const K: usize>(
                 }
             }
         }
+    }
+}
+
+fn audit_bad_correlations<T: Float, const N: usize, const K: usize>(
+    name: &str,
+    x: [T; N],
+    std: [T; N],
+    propagate: &impl Fn(
+        [T; N],
+        [T; N],
+        Option<&[[T; N]; N]>,
+    ) -> Result<
+        ricemath_dynamics::uncertain::PropagatedMany<T, N, K>,
+        UncertainError<T>,
+    >,
+) {
+    let identity =
+        core::array::from_fn(|i| core::array::from_fn(|j| if i == j { T::ONE } else { T::ZERO }));
+    let mut bad_corr = identity;
+    bad_corr[0][0] = T::ZERO;
+    assert!(
+        matches!(
+            propagate(x, std, Some(&bad_corr)),
+            Err(UncertainError::BadCorrelation { .. })
+        ),
+        "{name}"
+    );
+    if N > 1 {
+        bad_corr = identity;
+        bad_corr[0][1] = T::from_f64(0.25);
+        assert!(
+            matches!(
+                propagate(x, std, Some(&bad_corr)),
+                Err(UncertainError::BadCorrelation { .. })
+            ),
+            "{name}"
+        );
+        bad_corr[1][0] = T::from_f64(1.5);
+        bad_corr[0][1] = T::from_f64(1.5);
+        assert!(
+            matches!(
+                propagate(x, std, Some(&bad_corr)),
+                Err(UncertainError::BadCorrelation { .. })
+            ),
+            "{name}"
+        );
     }
 }
 
