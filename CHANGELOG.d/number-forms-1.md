@@ -1,0 +1,1 @@
+- Complete number-form inventories and native float examples for central, damping, free, harmonic, modal, modes, newmark, piecewise, pulse and spectrum; record unsupported generated ratio forms and exclude generated declarations from plain-function readers.

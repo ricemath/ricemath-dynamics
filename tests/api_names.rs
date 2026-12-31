@@ -32,6 +32,13 @@ fn words(text: &str) -> impl Iterator<Item = &str> {
 
 /// The plain functions of the C header and of the register of the sources; empty in the crate package.
 fn plain_functions() -> BTreeSet<String> {
+    // Generated forms inherit the plain function's pins and edge coverage.
+    let generated = read_folder("src/generated");
+    let generated: BTreeSet<&str> = generated
+        .lines()
+        .filter_map(|line| line.strip_prefix("pub fn "))
+        .filter_map(|line| line.split_once('(').map(|(name, _)| name))
+        .collect();
     let header = read_folder("capi/include");
     let register = read_folder("docs/bibliography/functions.d");
     let exports = header

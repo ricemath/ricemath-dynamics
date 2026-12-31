@@ -98,7 +98,11 @@ fn public_function_sections_are_required() {
     assert!(check(&root).status.success());
 
     // Given a handwritten ratio form, when its docs are absent, then still reject it.
-    fs::write(root.join("src/nested/manual.rs"), "pub fn manual_ratio() {}\n").unwrap();
+    fs::write(
+        root.join("src/nested/manual.rs"),
+        "pub fn manual_ratio() {}\n",
+    )
+    .unwrap();
     assert_eq!(check(&root).status.code(), Some(1));
     fs::write(root.join("src/nested/manual.rs"), "").unwrap();
 
