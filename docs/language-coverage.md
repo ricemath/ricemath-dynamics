@@ -12,14 +12,6 @@ Each language folder has the functions of the C header. A function that a langua
 | wasm | cqc_correlation_batch_f32 | the forms of this language come with its own task |
 | wasm | cqc_correlation_batch_ratio | the forms of this language come with its own task |
 | wasm | cqc_correlation_batch_i64 | the forms of this language come with its own task |
-| python | rayleigh_ratio_batch | the forms of this language come with its own task |
-| python | rayleigh_ratio_batch_f32 | the forms of this language come with its own task |
-| python | rayleigh_ratio_batch_ratio | the forms of this language come with its own task |
-| python | rayleigh_ratio_batch_i64 | the forms of this language come with its own task |
-| python | cqc_correlation_batch | the forms of this language come with its own task |
-| python | cqc_correlation_batch_f32 | the forms of this language come with its own task |
-| python | cqc_correlation_batch_ratio | the forms of this language come with its own task |
-| python | cqc_correlation_batch_i64 | the forms of this language come with its own task |
 | go | rayleigh_ratio_batch | the forms of this language come with its own task |
 | go | rayleigh_ratio_batch_f32 | the forms of this language come with its own task |
 | go | rayleigh_ratio_batch_ratio | the forms of this language come with its own task |

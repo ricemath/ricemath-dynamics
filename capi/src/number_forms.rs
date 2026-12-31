@@ -2,7 +2,7 @@
 //! Batch number forms with caller-owned buffers.
 
 use super::number_forms_support::{RmRatio, evaluate};
-use super::*;
+use super::{RmDynamicsErrorDetail, buffer, damping, finish, guard, modal, not_null};
 use ricemath_dynamics::ExactNumber;
 
 /// `rayleigh_ratio_batch` with f64 inputs; all lanes are checked before outputs are written.

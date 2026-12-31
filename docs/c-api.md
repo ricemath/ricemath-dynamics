@@ -268,6 +268,15 @@ The Errors section defines all kinds, code positions, and detail fields.
 | [`rm_dynamics_error_kind_name`](#rm_dynamics_error_kind_name) | Gives a short name for the error kind in a status code. |
 | [`rm_dynamics_version`](#rm_dynamics_version) | Gives the version of the loaded C library. |
 
+| [`rm_dynamics_rayleigh_ratio_batch`](#rm_dynamics_rayleigh_ratio_batch) | Evaluates independent lanes with f64 inputs. |
+| [`rm_dynamics_rayleigh_ratio_batch_f32`](#rm_dynamics_rayleigh_ratio_batch_f32) | Evaluates independent lanes with f32 inputs. |
+| [`rm_dynamics_rayleigh_ratio_batch_ratio`](#rm_dynamics_rayleigh_ratio_batch_ratio) | Evaluates independent lanes with ratio inputs. |
+| [`rm_dynamics_rayleigh_ratio_batch_i64`](#rm_dynamics_rayleigh_ratio_batch_i64) | Evaluates independent lanes with integer inputs. |
+| [`rm_dynamics_cqc_correlation_batch`](#rm_dynamics_cqc_correlation_batch) | Evaluates independent lanes with f64 inputs. |
+| [`rm_dynamics_cqc_correlation_batch_f32`](#rm_dynamics_cqc_correlation_batch_f32) | Evaluates independent lanes with f32 inputs. |
+| [`rm_dynamics_cqc_correlation_batch_ratio`](#rm_dynamics_cqc_correlation_batch_ratio) | Evaluates independent lanes with ratio inputs. |
+| [`rm_dynamics_cqc_correlation_batch_i64`](#rm_dynamics_cqc_correlation_batch_i64) | Evaluates independent lanes with integer inputs. |
+
 ### `rm_dynamics_newmark`
 
 **In plain words:** Tells you the movement of a system at every time step, with a step-by-step method that you set up yourself. Use it when you want the common Newmark method with your own settings.
@@ -3912,6 +3921,318 @@ Prints:
 
 **Method:** It returns the compiled package version.
 
+### `rm_dynamics_rayleigh_ratio_batch`
+
+**In plain words:** Evaluates the scalar calculation for each independent lane.
+
+**Call:**
+```c
+int32_t rm_dynamics_rayleigh_ratio_batch(const double *a0, const double *a1, const double *omega, size_t n, double *out, rm_dynamics_error_detail *detail);
+```
+
+**Inputs:** Give `n` values in each input array. Buffers must not overlap.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `a0` | `const double *` | as the scalar call | input lanes | `n` readable values; scalar limits apply |
+| `a1` | `const double *` | as the scalar call | input lanes | `n` readable values; scalar limits apply |
+| `omega` | `const double *` | as the scalar call | input lanes | `n` readable values; scalar limits apply |
+| `n` | `size_t` | count | number of lanes | buffer sizes must fit in `isize` |
+| `out` | `double *` | as the scalar call | output lanes | `n` writable values |
+| `detail` | `rm_dynamics_error_detail *` | none | error details | NULL is allowed |
+
+**Result:** Writes one double per lane. Status 0 means success. Every lane is checked before any output is written.
+
+**Errors:** As the scalar call; null pointers, oversized buffers, zero denominators and integers that lose precision in a rounded form are errors. Outputs are unchanged on error. The error identifies the input array.
+
+**Example:**
+```c
+double a0[] = {1};
+double a1[] = {1};
+double omega[] = {1};
+double out[1];
+if (rm_dynamics_rayleigh_ratio_batch(a0, a1, omega, 1, out, NULL) != RM_DYNAMICS_OK) return 1;
+printf("%.9g\n", (double)out[0]);
+```
+Prints:
+```text
+1
+```
+
+**Method:** Uses `damping::rayleigh_ratio` independently for each lane, with the same precision as its plain form. Ratios round once to double; integer values must be exactly representable.
+
+### `rm_dynamics_rayleigh_ratio_batch_f32`
+
+**In plain words:** Evaluates the scalar calculation for each independent lane.
+
+**Call:**
+```c
+int32_t rm_dynamics_rayleigh_ratio_batch_f32(const float *a0, const float *a1, const float *omega, size_t n, float *out, rm_dynamics_error_detail *detail);
+```
+
+**Inputs:** Give `n` values in each input array. Buffers must not overlap.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `a0` | `const float *` | as the scalar call | input lanes | `n` readable values; scalar limits apply |
+| `a1` | `const float *` | as the scalar call | input lanes | `n` readable values; scalar limits apply |
+| `omega` | `const float *` | as the scalar call | input lanes | `n` readable values; scalar limits apply |
+| `n` | `size_t` | count | number of lanes | buffer sizes must fit in `isize` |
+| `out` | `float *` | as the scalar call | output lanes | `n` writable values |
+| `detail` | `rm_dynamics_error_detail *` | none | error details | NULL is allowed |
+
+**Result:** Writes one float per lane. Status 0 means success. Every lane is checked before any output is written.
+
+**Errors:** As the scalar call; null pointers, oversized buffers, zero denominators and integers that lose precision in a rounded form are errors. Outputs are unchanged on error. The error identifies the input array.
+
+**Example:**
+```c
+float a0[] = {1};
+float a1[] = {1};
+float omega[] = {1};
+float out[1];
+if (rm_dynamics_rayleigh_ratio_batch_f32(a0, a1, omega, 1, out, NULL) != RM_DYNAMICS_OK) return 1;
+printf("%.9g\n", (double)out[0]);
+```
+Prints:
+```text
+1
+```
+
+**Method:** Uses `damping::rayleigh_ratio` independently for each lane, with the same precision as its plain form. Ratios round once to double; integer values must be exactly representable.
+
+### `rm_dynamics_rayleigh_ratio_batch_ratio`
+
+**In plain words:** Evaluates the scalar calculation for each independent lane.
+
+**Call:**
+```c
+int32_t rm_dynamics_rayleigh_ratio_batch_ratio(const rm_ratio *a0, const rm_ratio *a1, const rm_ratio *omega, size_t n, double *out, rm_dynamics_error_detail *detail);
+```
+
+**Inputs:** Give `n` values in each input array. Buffers must not overlap.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `a0` | `const rm_ratio *` | as the scalar call | input lanes | `n` readable values; scalar limits apply |
+| `a1` | `const rm_ratio *` | as the scalar call | input lanes | `n` readable values; scalar limits apply |
+| `omega` | `const rm_ratio *` | as the scalar call | input lanes | `n` readable values; scalar limits apply |
+| `n` | `size_t` | count | number of lanes | buffer sizes must fit in `isize` |
+| `out` | `double *` | as the scalar call | output lanes | `n` writable values |
+| `detail` | `rm_dynamics_error_detail *` | none | error details | NULL is allowed |
+
+**Result:** Writes one double per lane. Status 0 means success. Every lane is checked before any output is written.
+
+**Errors:** As the scalar call; null pointers, oversized buffers, zero denominators and integers that lose precision in a rounded form are errors. Outputs are unchanged on error. The error identifies the input array.
+
+**Example:**
+```c
+rm_ratio a0[] = {(rm_ratio){1, 1}};
+rm_ratio a1[] = {(rm_ratio){1, 1}};
+rm_ratio omega[] = {(rm_ratio){1, 1}};
+double out[1];
+if (rm_dynamics_rayleigh_ratio_batch_ratio(a0, a1, omega, 1, out, NULL) != RM_DYNAMICS_OK) return 1;
+printf("%.9g\n", (double)out[0]);
+```
+Prints:
+```text
+1
+```
+
+**Method:** Uses `damping::rayleigh_ratio` independently for each lane, with the same precision as its plain form. Ratios round once to double; integer values must be exactly representable.
+
+### `rm_dynamics_rayleigh_ratio_batch_i64`
+
+**In plain words:** Evaluates the scalar calculation for each independent lane.
+
+**Call:**
+```c
+int32_t rm_dynamics_rayleigh_ratio_batch_i64(const int64_t *a0, const int64_t *a1, const int64_t *omega, size_t n, double *out, rm_dynamics_error_detail *detail);
+```
+
+**Inputs:** Give `n` values in each input array. Buffers must not overlap.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `a0` | `const int64_t *` | as the scalar call | input lanes | `n` readable values; scalar limits apply |
+| `a1` | `const int64_t *` | as the scalar call | input lanes | `n` readable values; scalar limits apply |
+| `omega` | `const int64_t *` | as the scalar call | input lanes | `n` readable values; scalar limits apply |
+| `n` | `size_t` | count | number of lanes | buffer sizes must fit in `isize` |
+| `out` | `double *` | as the scalar call | output lanes | `n` writable values |
+| `detail` | `rm_dynamics_error_detail *` | none | error details | NULL is allowed |
+
+**Result:** Writes one double per lane. Status 0 means success. Every lane is checked before any output is written.
+
+**Errors:** As the scalar call; null pointers, oversized buffers, zero denominators and integers that lose precision in a rounded form are errors. Outputs are unchanged on error. The error identifies the input array.
+
+**Example:**
+```c
+int64_t a0[] = {1};
+int64_t a1[] = {1};
+int64_t omega[] = {1};
+double out[1];
+if (rm_dynamics_rayleigh_ratio_batch_i64(a0, a1, omega, 1, out, NULL) != RM_DYNAMICS_OK) return 1;
+printf("%.9g\n", (double)out[0]);
+```
+Prints:
+```text
+1
+```
+
+**Method:** Uses `damping::rayleigh_ratio` independently for each lane, with the same precision as its plain form. Ratios round once to double; integer values must be exactly representable.
+
+### `rm_dynamics_cqc_correlation_batch`
+
+**In plain words:** Evaluates the scalar calculation for each independent lane.
+
+**Call:**
+```c
+int32_t rm_dynamics_cqc_correlation_batch(const double *beta, const double *zeta, size_t n, double *out, rm_dynamics_error_detail *detail);
+```
+
+**Inputs:** Give `n` values in each input array. Buffers must not overlap.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `beta` | `const double *` | as the scalar call | input lanes | `n` readable values; scalar limits apply |
+| `zeta` | `const double *` | as the scalar call | input lanes | `n` readable values; scalar limits apply |
+| `n` | `size_t` | count | number of lanes | buffer sizes must fit in `isize` |
+| `out` | `double *` | as the scalar call | output lanes | `n` writable values |
+| `detail` | `rm_dynamics_error_detail *` | none | error details | NULL is allowed |
+
+**Result:** Writes one double per lane. Status 0 means success. Every lane is checked before any output is written.
+
+**Errors:** As the scalar call; null pointers, oversized buffers, zero denominators and integers that lose precision in a rounded form are errors. Outputs are unchanged on error. The error identifies the input array.
+
+**Example:**
+```c
+double beta[] = {1};
+double zeta[] = {1};
+double out[1];
+if (rm_dynamics_cqc_correlation_batch(beta, zeta, 1, out, NULL) != RM_DYNAMICS_OK) return 1;
+printf("%.9g\n", (double)out[0]);
+```
+Prints:
+```text
+1
+```
+
+**Method:** Uses `modal::cqc_correlation` independently for each lane, with the same precision as its plain form. Ratios round once to double; integer values must be exactly representable.
+
+### `rm_dynamics_cqc_correlation_batch_f32`
+
+**In plain words:** Evaluates the scalar calculation for each independent lane.
+
+**Call:**
+```c
+int32_t rm_dynamics_cqc_correlation_batch_f32(const float *beta, const float *zeta, size_t n, float *out, rm_dynamics_error_detail *detail);
+```
+
+**Inputs:** Give `n` values in each input array. Buffers must not overlap.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `beta` | `const float *` | as the scalar call | input lanes | `n` readable values; scalar limits apply |
+| `zeta` | `const float *` | as the scalar call | input lanes | `n` readable values; scalar limits apply |
+| `n` | `size_t` | count | number of lanes | buffer sizes must fit in `isize` |
+| `out` | `float *` | as the scalar call | output lanes | `n` writable values |
+| `detail` | `rm_dynamics_error_detail *` | none | error details | NULL is allowed |
+
+**Result:** Writes one float per lane. Status 0 means success. Every lane is checked before any output is written.
+
+**Errors:** As the scalar call; null pointers, oversized buffers, zero denominators and integers that lose precision in a rounded form are errors. Outputs are unchanged on error. The error identifies the input array.
+
+**Example:**
+```c
+float beta[] = {1};
+float zeta[] = {1};
+float out[1];
+if (rm_dynamics_cqc_correlation_batch_f32(beta, zeta, 1, out, NULL) != RM_DYNAMICS_OK) return 1;
+printf("%.9g\n", (double)out[0]);
+```
+Prints:
+```text
+1
+```
+
+**Method:** Uses `modal::cqc_correlation` independently for each lane, with the same precision as its plain form. Ratios round once to double; integer values must be exactly representable.
+
+### `rm_dynamics_cqc_correlation_batch_ratio`
+
+**In plain words:** Evaluates the scalar calculation for each independent lane.
+
+**Call:**
+```c
+int32_t rm_dynamics_cqc_correlation_batch_ratio(const rm_ratio *beta, const rm_ratio *zeta, size_t n, double *out, rm_dynamics_error_detail *detail);
+```
+
+**Inputs:** Give `n` values in each input array. Buffers must not overlap.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `beta` | `const rm_ratio *` | as the scalar call | input lanes | `n` readable values; scalar limits apply |
+| `zeta` | `const rm_ratio *` | as the scalar call | input lanes | `n` readable values; scalar limits apply |
+| `n` | `size_t` | count | number of lanes | buffer sizes must fit in `isize` |
+| `out` | `double *` | as the scalar call | output lanes | `n` writable values |
+| `detail` | `rm_dynamics_error_detail *` | none | error details | NULL is allowed |
+
+**Result:** Writes one double per lane. Status 0 means success. Every lane is checked before any output is written.
+
+**Errors:** As the scalar call; null pointers, oversized buffers, zero denominators and integers that lose precision in a rounded form are errors. Outputs are unchanged on error. The error identifies the input array.
+
+**Example:**
+```c
+rm_ratio beta[] = {(rm_ratio){1, 1}};
+rm_ratio zeta[] = {(rm_ratio){1, 1}};
+double out[1];
+if (rm_dynamics_cqc_correlation_batch_ratio(beta, zeta, 1, out, NULL) != RM_DYNAMICS_OK) return 1;
+printf("%.9g\n", (double)out[0]);
+```
+Prints:
+```text
+1
+```
+
+**Method:** Uses `modal::cqc_correlation` independently for each lane, with the same precision as its plain form. Ratios round once to double; integer values must be exactly representable.
+
+### `rm_dynamics_cqc_correlation_batch_i64`
+
+**In plain words:** Evaluates the scalar calculation for each independent lane.
+
+**Call:**
+```c
+int32_t rm_dynamics_cqc_correlation_batch_i64(const int64_t *beta, const int64_t *zeta, size_t n, double *out, rm_dynamics_error_detail *detail);
+```
+
+**Inputs:** Give `n` values in each input array. Buffers must not overlap.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `beta` | `const int64_t *` | as the scalar call | input lanes | `n` readable values; scalar limits apply |
+| `zeta` | `const int64_t *` | as the scalar call | input lanes | `n` readable values; scalar limits apply |
+| `n` | `size_t` | count | number of lanes | buffer sizes must fit in `isize` |
+| `out` | `double *` | as the scalar call | output lanes | `n` writable values |
+| `detail` | `rm_dynamics_error_detail *` | none | error details | NULL is allowed |
+
+**Result:** Writes one double per lane. Status 0 means success. Every lane is checked before any output is written.
+
+**Errors:** As the scalar call; null pointers, oversized buffers, zero denominators and integers that lose precision in a rounded form are errors. Outputs are unchanged on error. The error identifies the input array.
+
+**Example:**
+```c
+int64_t beta[] = {1};
+int64_t zeta[] = {1};
+double out[1];
+if (rm_dynamics_cqc_correlation_batch_i64(beta, zeta, 1, out, NULL) != RM_DYNAMICS_OK) return 1;
+printf("%.9g\n", (double)out[0]);
+```
+Prints:
+```text
+1
+```
+
+**Method:** Uses `modal::cqc_correlation` independently for each lane, with the same precision as its plain form. Ratios round once to double; integer values must be exactly representable.
+
 ## Errors
 
 Success is `RM_DYNAMICS_OK` (0). A failure code is `kind + 256 * (position + 1)`
@@ -3993,11 +4314,65 @@ error storage. The static lookup texts remain valid across calls.
 
 ## Number types
 
-The names without `_f32` use `double`, the 64-bit type.
-The `_f32` names use `float`, the 32-bit type.
-Use the matching system struct and buffer type for each call.
-The five helpers for work counts, errors and version have no precision suffix.
-The detail struct uses the same layout for both precisions.
+Names without a suffix use `double`. Names ending in `_f32` take and give `float`,
+including their system structs and buffers. The calculation runs in that precision.
+Work counts, errors and version helpers have no number suffix.
+
+The batch names ending in `_ratio` take `rm_ratio { int64_t num; int64_t den; }`
+for each real input. The denominator must be nonzero. These are rounded forms:
+they round a fraction once to `double` and give `double` outputs. An integer value,
+also a fraction that reduces to an integer, must fit in `double` exactly.
+A value such as 9007199254740993 is an error and leaves the outputs unchanged.
+The shared [number forms index](number-forms.tsv) enables no exact-result C form
+at present; no calculation returns an `rm_ratio` in this version.
+
+Use `_i64` for integer inputs to those batch calls. It gives the same result type
+as `_ratio` and checks each integer before conversion. This form is needed because
+C converts an `int64_t` to `double` without a message, also above 2^53.
+An `int32_t` fits in `_i64` with no loss. Non-integer fractions cannot be passed to
+`_i64`; use `_ratio` for them.
+
+These examples each print `1`:
+
+```c
+float beta_f[] = {1}, zeta_f[] = {1}, out_f[1];
+rm_dynamics_cqc_correlation_batch_f32(beta_f, zeta_f, 1, out_f, NULL);
+printf("%.9g\n", (double)out_f[0]);
+```
+Prints:
+```text
+1
+```
+
+```c
+rm_ratio beta_r[] = {{1, 1}}, zeta_r[] = {{1, 20}};
+double out_r[1];
+rm_dynamics_cqc_correlation_batch_ratio(beta_r, zeta_r, 1, out_r, NULL);
+printf("%.9g\n", out_r[0]);
+```
+Prints:
+```text
+1
+```
+
+```c
+int64_t beta_i[] = {1}, zeta_i[] = {1};
+double out_i[1];
+rm_dynamics_cqc_correlation_batch_i64(beta_i, zeta_i, 1, out_i, NULL);
+printf("%.9g\n", out_i[0]);
+```
+Prints:
+```text
+1
+```
+
+Only `rayleigh_ratio_batch` and `cqc_correlation_batch` have ratio and integer forms:
+the shared index marks those forms `-` for every other function. Each existing real
+C call has its indexed `float` form. The batch calls take one common length for all
+arrays, require caller-owned input and output buffers, and allocate no memory.
+They validate every lane before writing outputs; unlike the Rust batch calls,
+they preserve all outputs if any lane fails. Error details identify the array.
+No measured batch form exists: the index excludes measured batch slices.
 
 ## Accuracy
 
