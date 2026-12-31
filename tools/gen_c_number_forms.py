@@ -35,9 +35,9 @@ def wrapper(name: str, column: str) -> tuple[str, str]:
         f"out: *mut {target}",
         "detail: *mut RmDynamicsErrorDetail",
     ]
-    names = ", ".join(f'"{a}"' for a in [*args, "n", "out"])
+    names = ", ".join(f'"{a}"' for a in (*args, "n", "out"))
     body = [f"    let result = guard::<{target}>(&[{names}], || {{"]
-    body += [f'        not_null({a}, "{a}")?;' for a in [*args, "out"]]
+    body += [f'        not_null({a}, "{a}")?;' for a in (*args, "out")]
     body += [
         (
             f"        buffer::<{target}>(&[n, size_of::<{source}>() / size_of::<{target}>()], "
@@ -120,10 +120,10 @@ def main() -> None:
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     rust, header = render()
-    for name, text in [
+    for name, text in (
         ("capi/src/number_forms.rs", rust),
         ("capi/include/number_forms.inc", header),
-    ]:
+    ):
         path = ROOT / name
         if args.check:
             if not path.is_file() or path.read_text(encoding="utf-8") != text:
