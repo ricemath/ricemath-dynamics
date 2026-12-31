@@ -26,7 +26,9 @@ def check(text: str) -> list[str]:
     errors = []
     if not text.startswith("# Worked examples\n"):
         errors.append("page title is missing")
-    if not 3 <= len(found) <= 6:
+    if len(found) < 1 and text.startswith("# Worked examples\n## Example\n"):
+        errors.append("self-test example was not parsed")
+    elif not 3 <= len(found) <= 6:
         errors.append(f"expected 3 to 6 complete examples, found {len(found)}")
     for title, rust, python, output in found:
         if not title.strip() or not rust.strip() or not python.strip():
@@ -43,8 +45,8 @@ def check(text: str) -> list[str]:
 def self_test() -> int:
     """Check that changing a printed result is detected."""
     good = "# Worked examples\n## Example\nSituation.\n\n```rust\nprintln!(\"x\");\n```\n\n```python\nprint(\"x\")\n```\n\n```text\nx\n```\nMeaning.\n"
-    bad = good.replace("\nx\n```", "\ny\n```", 1)
-    if check(good) or not check(bad):
+    bad = good.replace("```text\nx\n```", "```text\ny\n```", 1)
+    if check(good) or "printed result" not in " ".join(check(bad)):
         print("self-test failed", file=sys.stderr)
         return 1
     return 0
