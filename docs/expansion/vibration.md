@@ -284,5 +284,5 @@ Read from the repository as it is (the model function `zeta_from_half_power` in 
 - Each language folder with a list of its functions: `ada/`, `cobol/`, `csharp/`, `excel/`, `excel-xll/`, `fortran/`, `go/`, `java/`, `kotlin/`, `matlab/`, `perl/`, `php/`, `python/`, `r/`, `swift/`, `vb/`, `wasm/`. The folders `ada`, `cobol`, `csharp`, `excel`, `excel-xll`, `fortran`, `go`, `java`, `matlab`, `perl`, `r` and `wasm` also have a file `tools/language_gaps/<language>.txt` for the functions that are not there yet; a generated file changes through its generator (`tools/gen_kotlin.py`, `tools/gen_php.py`, `tools/gen_swift.py`, `tools/gen_number_forms.py`).
 - The number forms: `docs/number-forms.tsv` and `docs/number-forms/<module>.tsv`.
 - The function page: `docs/pages/functions.md`, and the method note `docs/methods/<module>.md`; the guide `docs/guide/` and the files `docs/assistant/functions.json` and `docs/assistant/questions.tsv`.
-- The register of sources: `PROVENANCE.md` and `PROVENANCE.d/`, `docs/bibliography/functions.d/`, and `docs/validation-report.json`.
+- The register of sources: `PROVENANCE.d/`, `docs/bibliography/functions.d/`, and `docs/validation-report.json`.
 - A changelog file in `CHANGELOG.d/`.
