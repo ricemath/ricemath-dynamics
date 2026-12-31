@@ -2462,10 +2462,7 @@ fn closure_replay<T: Float>() {
 }
 
 fn extension_history_edges<T: Float>() {
-    use ricemath_dynamics::modal::{ModalBasis, modal_time_history};
-    use ricemath_dynamics::newmark::{
-        MdofMatrices, newmark_bilinear, newmark_mdof, newmark_mdof_work_len,
-    };
+    use ricemath_dynamics::newmark::newmark_bilinear;
     use ricemath_dynamics::piecewise::energy_history;
     let f = T::from_f64;
     let s = Sdof::new(f(2.0), f(0.05)).unwrap();
@@ -2490,6 +2487,11 @@ fn extension_history_edges<T: Float>() {
         );
         assert_eq!(out, [[f(123.0); 4]; 1]);
     }
+}
+
+fn extension_modal_edges<T: Float>() {
+    use ricemath_dynamics::modal::{ModalBasis, modal_time_history};
+    let f = T::from_f64;
     let eig = [f(4.0)];
     let one = [T::ONE];
     let basis = || ModalBasis {
@@ -2511,6 +2513,11 @@ fn extension_history_edges<T: Float>() {
         assert_eq!(w, [[f(123.0); 3]; 2]);
         assert_eq!(o, [f(123.0); 2]);
     }
+}
+
+fn extension_mdof_edges<T: Float>() {
+    use ricemath_dynamics::newmark::{MdofMatrices, newmark_mdof, newmark_mdof_work_len};
+    let f = T::from_f64;
     let mut w = vec![f(123.0); newmark_mdof_work_len(1) + 1];
     let mut o = [f(123.0); 4];
     newmark_mdof(
@@ -2544,12 +2551,16 @@ fn extension_history_edges<T: Float>() {
 fn extension_one_sample_and_errors_preserve_buffers_both_types() {
     extension_history_edges::<f64>();
     extension_history_edges::<f32>();
+    extension_modal_edges::<f64>();
+    extension_modal_edges::<f32>();
+    extension_mdof_edges::<f64>();
+    extension_mdof_edges::<f32>();
 }
 
 fn post_pulse_and_harmonic<T: Float>() {
+    type Pulse<T> = fn(&Sdof<T>, T, T) -> Result<[T; 2], Error<T>>;
     let f = T::from_f64;
     let s = Sdof::new(f(3.0), f(0.05)).unwrap();
-    type Pulse<T> = fn(&Sdof<T>, T, T) -> Result<[T; 2], Error<T>>;
     let pulses: [Pulse<T>; 3] = [
         rectangular_pulse_response,
         ricemath_dynamics::pulse::half_sine_pulse_response,
