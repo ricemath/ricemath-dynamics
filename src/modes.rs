@@ -352,11 +352,6 @@ pub fn modes<T: Float>(
     Ok(())
 }
 
-#[rustfmt::skip]
-#[path = "generated/modes.rs"]
-mod forms;
-pub use forms::*;
-
 #[cfg(test)]
 mod mutation_tests {
     use super::{finish, jacobi};

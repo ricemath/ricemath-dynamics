@@ -744,8 +744,3 @@ pub fn cqc_correlation_u<T: Float>(
     let (v, s) = split([beta, zeta]);
     Ok(cqc_correlation_propagate(v, s, None)?.output)
 }
-
-#[rustfmt::skip]
-#[path = "generated/modal.rs"]
-mod forms;
-pub use forms::*;

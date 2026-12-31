@@ -929,8 +929,3 @@ pub fn triangular_pulse_response_u<T: Float>(
     let [u, v] = triangular_pulse_response_propagate(v, s, None)?.outputs;
     Ok(PulseResponseU { u, v })
 }
-
-#[rustfmt::skip]
-#[path = "generated/pulse.rs"]
-mod forms;
-pub use forms::*;

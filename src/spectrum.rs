@@ -454,11 +454,6 @@ fn check_ductility<T: Float>(h: T, dt: T, ag: &[T], work: &[[T; 4]]) -> Result<(
     Ok(())
 }
 
-#[rustfmt::skip]
-#[path = "generated/spectrum.rs"]
-mod forms;
-pub use forms::*;
-
 #[cfg(test)]
 mod tests {
     use super::check_ductility;

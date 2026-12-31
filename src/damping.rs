@@ -912,8 +912,3 @@ pub fn zeta_from_half_power_u<T: Float>(
     let (v, s) = split([f1, f2]);
     Ok(zeta_from_half_power_propagate(v, s, None)?.output)
 }
-
-#[rustfmt::skip]
-#[path = "generated/damping.rs"]
-mod forms;
-pub use forms::*;

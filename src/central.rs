@@ -164,8 +164,3 @@ fn march<T: Float>(sys: &Sdof<T>, dt: T, p: &[T], u0: T, v0: T, out: &mut [[T; 3
         current = ahead;
     }
 }
-
-#[rustfmt::skip]
-#[path = "generated/central.rs"]
-mod forms;
-pub use forms::*;

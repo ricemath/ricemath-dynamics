@@ -1,5 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-piecewise_exact	yes	native	-	rounded	yes		?	?
-piecewise_peak	yes	native	-	rounded	yes		?	?
-energy_history	yes	native	-	rounded	yes		?	?
-input_energy_spectrum	yes	native	-	rounded	yes		&[0.0, 1.0, 0.0, -1.0, 0.0], 0.1, 0.05, &[0.5], &mut out	?
+piecewise_exact	yes	native	-	-	-		&crate::Sdof::new(2.0, 0.05).unwrap(), 0.01, &[0.0; 2], [0.0; 2], &mut [[0.0; 3]; 2]	uncertain: to do; ratio: generator emits bare Error instead of Error<f64>
+piecewise_peak	yes	native	-	-	-		&crate::Sdof::new(2.0, 0.05).unwrap(), 0.01, &[0.0; 2]	uncertain: to do; ratio: generator emits bare Error instead of Error<f64>
+energy_history	yes	native	-	-	-		&crate::Sdof::new(2.0, 0.05).unwrap(), 0.01, &[0.0; 2], &mut [[0.0; 4]; 2]	uncertain: to do; ratio: generator emits bare Error instead of Error<f64>
+input_energy_spectrum	yes	native	-	-	-		&[0.0; 2], 0.01, 0.05, &[1.0], &mut [[0.0; 2]; 1]	uncertain: to do; ratio: generator emits bare Error instead of Error<f64>
