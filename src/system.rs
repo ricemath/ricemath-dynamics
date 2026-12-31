@@ -373,9 +373,8 @@ impl<T: Float> Sdof<T> {
     ///
     /// - Same as `Sdof::new`; its sources and method apply.
     ///
-    /// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
-    /// Sigma is converted once to the caller type (`f32` or `f64`).
-    /// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+    /// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+    /// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
     /// An unavailable field has no usable sigma; see [`crate::uncertain`].
     pub fn new_propagate(values: [T; 2], std_dev: [T; 2], corr: Option<&[[T; 2]; 2]>) -> Pair<T> {
         let [omega, zeta] = values;
@@ -430,9 +429,8 @@ impl<T: Float> Sdof<T> {
     ///
     /// - Same as `Sdof::new`; its sources and method apply.
     ///
-    /// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
-    /// Sigma is converted once to the caller type (`f32` or `f64`).
-    /// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+    /// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+    /// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
     /// An unavailable field has no usable sigma; see [`crate::uncertain`].
     pub fn new_u(
         omega: Measured<T>,
@@ -477,9 +475,8 @@ impl<T: Float> Sdof<T> {
     ///
     /// - Same as `Sdof::from_period`; its sources and method apply.
     ///
-    /// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
-    /// Sigma is converted once to the caller type (`f32` or `f64`).
-    /// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+    /// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+    /// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
     /// An unavailable field has no usable sigma; see [`crate::uncertain`].
     pub fn from_period_propagate(
         values: [T; 2],
@@ -539,9 +536,8 @@ impl<T: Float> Sdof<T> {
     ///
     /// - Same as `Sdof::from_period`; its sources and method apply.
     ///
-    /// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
-    /// Sigma is converted once to the caller type (`f32` or `f64`).
-    /// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+    /// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+    /// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
     /// An unavailable field has no usable sigma; see [`crate::uncertain`].
     pub fn from_period_u(
         period: Measured<T>,
@@ -586,9 +582,8 @@ impl<T: Float> Sdof<T> {
     ///
     /// - Same as `Sdof::from_mass_stiffness`; its sources and method apply.
     ///
-    /// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
-    /// Sigma is converted once to the caller type (`f32` or `f64`).
-    /// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+    /// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+    /// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
     /// An unavailable field has no usable sigma; see [`crate::uncertain`].
     pub fn from_mass_stiffness_propagate(
         values: [T; 3],
@@ -657,9 +652,8 @@ impl<T: Float> Sdof<T> {
     ///
     /// - Same as `Sdof::from_mass_stiffness`; its sources and method apply.
     ///
-    /// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
-    /// Sigma is converted once to the caller type (`f32` or `f64`).
-    /// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+    /// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+    /// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
     /// An unavailable field has no usable sigma; see [`crate::uncertain`].
     pub fn from_mass_stiffness_u(
         m: Measured<T>,
@@ -705,9 +699,8 @@ impl<T: Float> Sdof<T> {
     ///
     /// - Same as `Sdof::period`; its sources and method apply.
     ///
-    /// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
-    /// Sigma is converted once to the caller type (`f32` or `f64`).
-    /// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+    /// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+    /// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
     /// An unavailable field has no usable sigma; see [`crate::uncertain`].
     pub fn period_propagate(
         values: [T; 2],
@@ -762,9 +755,8 @@ impl<T: Float> Sdof<T> {
     ///
     /// - Same as `Sdof::period`; its sources and method apply.
     ///
-    /// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
-    /// Sigma is converted once to the caller type (`f32` or `f64`).
-    /// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+    /// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+    /// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
     /// An unavailable field has no usable sigma; see [`crate::uncertain`].
     pub fn period_u(
         omega: Measured<T>,
@@ -812,9 +804,8 @@ impl<T: Float> Sdof<T> {
     ///
     /// - Same as `Sdof::damped_omega`; its sources and method apply.
     ///
-    /// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
-    /// Sigma is converted once to the caller type (`f32` or `f64`).
-    /// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+    /// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+    /// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
     /// An unavailable field has no usable sigma; see [`crate::uncertain`].
     pub fn damped_omega_propagate(
         values: [T; 2],
@@ -880,9 +871,8 @@ impl<T: Float> Sdof<T> {
     ///
     /// - Same as `Sdof::damped_omega`; its sources and method apply.
     ///
-    /// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
-    /// Sigma is converted once to the caller type (`f32` or `f64`).
-    /// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+    /// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+    /// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
     /// An unavailable field has no usable sigma; see [`crate::uncertain`].
     pub fn damped_omega_u(
         omega: Measured<T>,

@@ -520,9 +520,8 @@ const RC_NAMES: [&str; 4] = ["omega_i", "omega_j", "zeta_i", "zeta_j"];
 ///
 /// - Same as `rayleigh_coefficients`; its sources and method apply.
 ///
-/// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
-/// Sigma is converted once to the caller type (`f32` or `f64`).
-/// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+/// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+/// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
 /// An unavailable field has no usable sigma; see [`crate::uncertain`].
 pub fn rayleigh_coefficients_propagate<T: Float>(
     values: [T; 4],
@@ -632,9 +631,8 @@ pub fn rayleigh_coefficients_propagate<T: Float>(
 ///
 /// - Same as `rayleigh_coefficients`; its sources and method apply.
 ///
-/// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
-/// Sigma is converted once to the caller type (`f32` or `f64`).
-/// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+/// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+/// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
 /// An unavailable field has no usable sigma; see [`crate::uncertain`].
 pub fn rayleigh_coefficients_u<T: Float>(
     omega_i: Measured<T>,
@@ -682,9 +680,8 @@ pub fn rayleigh_coefficients_u<T: Float>(
 ///
 /// - Same as `rayleigh_ratio`; its sources and method apply.
 ///
-/// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
-/// Sigma is converted once to the caller type (`f32` or `f64`).
-/// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+/// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+/// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
 /// An unavailable field has no usable sigma; see [`crate::uncertain`].
 pub fn rayleigh_ratio_propagate<T: Float>(
     values: [T; 3],
@@ -736,9 +733,8 @@ pub fn rayleigh_ratio_propagate<T: Float>(
 ///
 /// - Same as `rayleigh_ratio`; its sources and method apply.
 ///
-/// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
-/// Sigma is converted once to the caller type (`f32` or `f64`).
-/// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+/// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+/// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
 /// An unavailable field has no usable sigma; see [`crate::uncertain`].
 pub fn rayleigh_ratio_u<T: Float>(
     a0: Measured<T>,
@@ -784,9 +780,8 @@ pub fn rayleigh_ratio_u<T: Float>(
 ///
 /// - Same as `zeta_from_decay`; its sources and method apply.
 ///
-/// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
-/// Sigma is converted once to the caller type (`f32` or `f64`).
-/// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+/// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+/// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
 /// An unavailable field has no usable sigma; see [`crate::uncertain`].
 pub fn zeta_from_decay_propagate<T: Float>(
     values: [T; 2],
@@ -847,9 +842,8 @@ pub fn zeta_from_decay_propagate<T: Float>(
 ///
 /// - Same as `zeta_from_decay`; its sources and method apply.
 ///
-/// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
-/// Sigma is converted once to the caller type (`f32` or `f64`).
-/// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+/// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+/// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
 /// An unavailable field has no usable sigma; see [`crate::uncertain`].
 pub fn zeta_from_decay_u<T: Float>(
     u_first: Measured<T>,
@@ -895,9 +889,8 @@ pub fn zeta_from_decay_u<T: Float>(
 ///
 /// - Same as `zeta_from_half_power`; its sources and method apply.
 ///
-/// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
-/// Sigma is converted once to the caller type (`f32` or `f64`).
-/// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+/// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+/// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
 /// An unavailable field has no usable sigma; see [`crate::uncertain`].
 pub fn zeta_from_half_power_propagate<T: Float>(
     values: [T; 2],
@@ -955,9 +948,8 @@ pub fn zeta_from_half_power_propagate<T: Float>(
 ///
 /// - Same as `zeta_from_half_power`; its sources and method apply.
 ///
-/// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
-/// Sigma is converted once to the caller type (`f32` or `f64`).
-/// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+/// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+/// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
 /// An unavailable field has no usable sigma; see [`crate::uncertain`].
 pub fn zeta_from_half_power_u<T: Float>(
     f1: Measured<T>,

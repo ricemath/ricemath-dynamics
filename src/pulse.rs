@@ -511,9 +511,8 @@ fn pulse4<T: Float>(
 ///
 /// - Same as `step_response`; its sources and method apply.
 ///
-/// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
-/// Sigma is converted once to the caller type (`f32` or `f64`).
-/// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+/// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+/// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
 /// An unavailable field has no usable sigma; see [`crate::uncertain`].
 pub fn step_response_propagate<T: Float>(
     values: [T; 3],
@@ -572,9 +571,8 @@ pub fn step_response_propagate<T: Float>(
 ///
 /// - Same as `step_response`; its sources and method apply.
 ///
-/// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
-/// Sigma is converted once to the caller type (`f32` or `f64`).
-/// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+/// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+/// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
 /// An unavailable field has no usable sigma; see [`crate::uncertain`].
 pub fn step_response_u<T: Float>(
     omega: Measured<T>,
@@ -624,9 +622,8 @@ pub fn step_response_u<T: Float>(
 ///
 /// - Same as `rectangular_pulse_response`; its sources and method apply.
 ///
-/// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
-/// Sigma is converted once to the caller type (`f32` or `f64`).
-/// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+/// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+/// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
 /// An unavailable field has no usable sigma; see [`crate::uncertain`].
 pub fn rectangular_pulse_response_propagate<T: Float>(
     values: [T; 4],
@@ -672,9 +669,8 @@ pub fn rectangular_pulse_response_propagate<T: Float>(
 ///
 /// - Same as `rectangular_pulse_response`; its sources and method apply.
 ///
-/// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
-/// Sigma is converted once to the caller type (`f32` or `f64`).
-/// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+/// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+/// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
 /// An unavailable field has no usable sigma; see [`crate::uncertain`].
 pub fn rectangular_pulse_response_u<T: Float>(
     omega: Measured<T>,
@@ -725,9 +721,8 @@ pub fn rectangular_pulse_response_u<T: Float>(
 ///
 /// - Same as `ramp_step_response`; its sources and method apply.
 ///
-/// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
-/// Sigma is converted once to the caller type (`f32` or `f64`).
-/// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+/// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+/// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
 /// An unavailable field has no usable sigma; see [`crate::uncertain`].
 pub fn ramp_step_response_propagate<T: Float>(
     values: [T; 4],
@@ -773,9 +768,8 @@ pub fn ramp_step_response_propagate<T: Float>(
 ///
 /// - Same as `ramp_step_response`; its sources and method apply.
 ///
-/// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
-/// Sigma is converted once to the caller type (`f32` or `f64`).
-/// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+/// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+/// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
 /// An unavailable field has no usable sigma; see [`crate::uncertain`].
 pub fn ramp_step_response_u<T: Float>(
     omega: Measured<T>,
@@ -826,9 +820,8 @@ pub fn ramp_step_response_u<T: Float>(
 ///
 /// - Same as `half_sine_pulse_response`; its sources and method apply.
 ///
-/// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
-/// Sigma is converted once to the caller type (`f32` or `f64`).
-/// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+/// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+/// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
 /// An unavailable field has no usable sigma; see [`crate::uncertain`].
 pub fn half_sine_pulse_response_propagate<T: Float>(
     values: [T; 4],
@@ -874,9 +867,8 @@ pub fn half_sine_pulse_response_propagate<T: Float>(
 ///
 /// - Same as `half_sine_pulse_response`; its sources and method apply.
 ///
-/// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
-/// Sigma is converted once to the caller type (`f32` or `f64`).
-/// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+/// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+/// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
 /// An unavailable field has no usable sigma; see [`crate::uncertain`].
 pub fn half_sine_pulse_response_u<T: Float>(
     omega: Measured<T>,
@@ -927,9 +919,8 @@ pub fn half_sine_pulse_response_u<T: Float>(
 ///
 /// - Same as `triangular_pulse_response`; its sources and method apply.
 ///
-/// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
-/// Sigma is converted once to the caller type (`f32` or `f64`).
-/// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+/// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+/// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
 /// An unavailable field has no usable sigma; see [`crate::uncertain`].
 pub fn triangular_pulse_response_propagate<T: Float>(
     values: [T; 4],
@@ -975,9 +966,8 @@ pub fn triangular_pulse_response_propagate<T: Float>(
 ///
 /// - Same as `triangular_pulse_response`; its sources and method apply.
 ///
-/// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
-/// Sigma is converted once to the caller type (`f32` or `f64`).
-/// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+/// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+/// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
 /// An unavailable field has no usable sigma; see [`crate::uncertain`].
 pub fn triangular_pulse_response_u<T: Float>(
     omega: Measured<T>,

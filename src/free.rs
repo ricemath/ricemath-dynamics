@@ -201,9 +201,8 @@ pub struct FreeResponseU<T> {
 ///
 /// - Same as `free_response`; its sources and method apply.
 ///
-/// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
-/// Sigma is converted once to the caller type (`f32` or `f64`).
-/// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+/// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+/// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
 /// An unavailable field has no usable sigma; see [`crate::uncertain`].
 pub fn free_response_propagate<T: Float>(
     values: [T; 5],
@@ -276,9 +275,8 @@ pub fn free_response_propagate<T: Float>(
 ///
 /// - Same as `free_response`; its sources and method apply.
 ///
-/// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
-/// Sigma is converted once to the caller type (`f32` or `f64`).
-/// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+/// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+/// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
 /// An unavailable field has no usable sigma; see [`crate::uncertain`].
 pub fn free_response_u<T: Float>(
     omega: Measured<T>,

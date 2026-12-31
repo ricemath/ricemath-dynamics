@@ -692,9 +692,8 @@ use crate::uncertain::{
 ///
 /// - Same as `cqc_correlation`; its sources and method apply.
 ///
-/// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
-/// Sigma is converted once to the caller type (`f32` or `f64`).
-/// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+/// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+/// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
 /// An unavailable field has no usable sigma; see [`crate::uncertain`].
 pub fn cqc_correlation_propagate<T: Float>(
     values: [T; 2],
@@ -757,9 +756,8 @@ pub fn cqc_correlation_propagate<T: Float>(
 ///
 /// - Same as `cqc_correlation`; its sources and method apply.
 ///
-/// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
-/// Sigma is converted once to the caller type (`f32` or `f64`).
-/// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+/// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+/// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
 /// An unavailable field has no usable sigma; see [`crate::uncertain`].
 pub fn cqc_correlation_u<T: Float>(
     beta: Measured<T>,

@@ -162,28 +162,18 @@ Full gate: deliberately not run in this session under the work-packet runtime ru
 
 ## Supplemental repairs and remaining work
 
-`tools/sverif/closure_points.py` produces `tests/sverif/generated/closure_points.tsv`:
-1150 independent cases (1000 scipy eigenproblems, 60 precision-specific critical-damping
-cases, ten constructors, 40 modal-combination points, 20 history records and 20 pulse
-quadratures). The existing uncertainty file remains at its 400-row limit. The
-supplement records actual package versions, reference route, spec scales and separate
-power-of-two mirror factors for each precision. No crate output sets a reference or bound.
-`python3 -I tools/sverif/closure_points.py --check` reproduces its bytes.
+`tools/sverif/closure_points.py --check` reproduces 1150 independent cases:
+1000 scipy eigenproblems, 60 precision-specific critical-damping cases, ten constructors,
+40 modal-combination points, 20 history records and 20 pulse quadratures. The old
+uncertainty file stays at 400 rows. The supplement records versions, routes, spec
+scales and separate precision bounds. No crate output sets a reference or bound.
+Go `spectrumTotalReplay` already checks O/X values in both types; Rust now also
+replays both whole tables. Fixed spectrum bounds now scale with epsilon and response.
+D7.3/D7.6 remain open for the wider function/error/tolerance audit.
 
-The historical Go f32 count-only statement is stale: `go/spectrum_test.go::spectrumTotalReplay`
-checks every O value and X bound in both types. Rust `tests/spectrum_total.rs` now also
-replays every value in both tables instead of checking for a function name. The total
-spectrum identity and mutant comparisons use epsilon times response/history scales,
-replacing the old fixed absolute bounds. D7.3/D7.6 remain open for the wider repository
-audit; these repairs do not imply an exhaustive function/error/tolerance inventory.
-
-Remaining implementation work is explicit rather than closed by a coverage count:
-complete independent extension-family fresh-point counts and full binding replays;
-finish all range/NaN slots, documented uncertainty seams and binding export mappings;
-and audit non-function public-item examples and the remaining tolerance/error matrix.
-D3.7 now has the requested 1000-system scipy search in both types (all converge), but
-that finite search does not prove that NotConverged is unreachable. The scope, signed
-CQC and precision-keyword contract questions above still require an owner decision.
-The exact energy-balance/half-sine superposition wording must be reconciled with the
-specified trapezoidal integration and Duhamel response rather than changing formulas.
-No existing follow-up task definition or PLAN.md text was changed.
+Remaining work: extension-family fresh-point counts, full binding replays, all
+range/NaN slots, uncertainty seams, export mappings and non-function item docs.
+The 1000-system search converges in both types; this cannot prove NotConverged
+unreachable. Scope, signed CQC and precision-keyword contracts need owner decisions.
+Exact energy-balance/half-sine superposition wording must agree with the specified
+trapezoidal integration and Duhamel response. Follow-up definitions and PLAN.md are unchanged.
