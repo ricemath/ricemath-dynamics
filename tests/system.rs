@@ -48,23 +48,44 @@ fn spec_checker_includes_public_methods() {
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .unwrap();
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
 }
 
 /// Given the ten uncertainty methods, when the system spec is read, then each is listed with a signature.
 #[test]
 fn system_spec_lists_uncertainty_methods() {
-    let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/spec/system.yaml"))
+    let text =
+        std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/spec/system.yaml")).unwrap();
+    let items = text
+        .lines()
+        .find(|line| line.starts_with("items:"))
         .unwrap();
-    let items = text.lines().find(|line| line.starts_with("items:")).unwrap();
-    let items: Vec<_> = items.trim_start_matches("items: [").trim_end_matches(']')
-        .split(',').map(str::trim).collect();
+    let items: Vec<_> = items
+        .trim_start_matches("items: [")
+        .trim_end_matches(']')
+        .split(',')
+        .map(str::trim)
+        .collect();
     for name in [
-        "new_u", "new_propagate", "from_period_u", "from_period_propagate",
-        "from_mass_stiffness_u", "from_mass_stiffness_propagate", "period_u",
-        "period_propagate", "damped_omega_u", "damped_omega_propagate",
+        "new_u",
+        "new_propagate",
+        "from_period_u",
+        "from_period_propagate",
+        "from_mass_stiffness_u",
+        "from_mass_stiffness_propagate",
+        "period_u",
+        "period_propagate",
+        "damped_omega_u",
+        "damped_omega_propagate",
     ] {
         assert!(items.contains(&name), "missing {name} in items");
-        assert!(text.contains(&format!("pub fn {name}(")), "missing signature of {name}");
+        assert!(
+            text.contains(&format!("pub fn {name}(")),
+            "missing signature of {name}"
+        );
     }
 }

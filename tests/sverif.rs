@@ -1603,25 +1603,50 @@ fn unc_eval<T: Float>(name: &str, a: &[f64]) -> Vec<Option<[f64; 3]>> {
                 .collect()
         }
         "new_propagate" | "from_period_propagate" => {
-            let f = if name == "new_propagate" { Sdof::<T>::new_propagate }
-                else { Sdof::<T>::from_period_propagate };
-            f([x(0), x(1)], [x(2), x(3)], None).unwrap().outputs.iter().map(pair).collect()
+            let f = if name == "new_propagate" {
+                Sdof::<T>::new_propagate
+            } else {
+                Sdof::<T>::from_period_propagate
+            };
+            f([x(0), x(1)], [x(2), x(3)], None)
+                .unwrap()
+                .outputs
+                .iter()
+                .map(pair)
+                .collect()
         }
         "from_mass_stiffness_propagate" => {
             Sdof::<T>::from_mass_stiffness_propagate([x(0), x(1), x(2)], [x(3), x(4), x(5)], None)
-                .unwrap().outputs.iter().map(pair).collect()
+                .unwrap()
+                .outputs
+                .iter()
+                .map(pair)
+                .collect()
         }
         "rayleigh_coefficients_propagate" => {
             ricemath_dynamics::damping::rayleigh_coefficients_propagate(
-                [x(0), x(1), x(2), x(3)], [x(4), x(5), x(6), x(7)], None)
-                .unwrap().outputs.iter().map(pair).collect()
+                [x(0), x(1), x(2), x(3)],
+                [x(4), x(5), x(6), x(7)],
+                None,
+            )
+            .unwrap()
+            .outputs
+            .iter()
+            .map(pair)
+            .collect()
         }
         "resonance_peak_propagate" => {
             ricemath_dynamics::harmonic::resonance_peak_propagate([x(0)], [x(1)], None)
-                .unwrap().outputs.iter().map(pair).collect()
+                .unwrap()
+                .outputs
+                .iter()
+                .map(pair)
+                .collect()
         }
-        "rectangular_pulse_response_propagate" | "ramp_step_response_propagate"
-        | "half_sine_pulse_response_propagate" | "triangular_pulse_response_propagate" => {
+        "rectangular_pulse_response_propagate"
+        | "ramp_step_response_propagate"
+        | "half_sine_pulse_response_propagate"
+        | "triangular_pulse_response_propagate" => {
             use ricemath_dynamics::pulse::*;
             let f = match name {
                 "rectangular_pulse_response_propagate" => rectangular_pulse_response_propagate,
@@ -1630,7 +1655,11 @@ fn unc_eval<T: Float>(name: &str, a: &[f64]) -> Vec<Option<[f64; 3]>> {
                 _ => triangular_pulse_response_propagate,
             };
             f([x(0), x(1), x(2), x(3)], [x(4), x(5), x(6), x(7)], None)
-                .unwrap().outputs.iter().map(pair).collect()
+                .unwrap()
+                .outputs
+                .iter()
+                .map(pair)
+                .collect()
         }
         other => panic!("unknown row {other}"),
     }
@@ -1894,13 +1923,31 @@ fn recheck4_closed_findings_hold_on_other_inputs() {
 fn fresh_uncertainty_covers_every_family_without_dropping_old_rows() {
     let rows: Vec<_> = POINTS.lines().filter(|s| !s.starts_with('#')).collect();
     assert!(rows.len() <= 400);
-    for name in ["new", "from_period", "from_mass_stiffness", "period", "damped_omega",
-        "free_response", "harmonic_response", "resonance_peak", "step_response",
-        "rectangular_pulse_response", "ramp_step_response", "half_sine_pulse_response",
-        "triangular_pulse_response", "rayleigh_ratio", "rayleigh_coefficients",
-        "zeta_from_decay", "zeta_from_half_power", "cqc_correlation"] {
-        assert!(rows.iter().any(|row| row.starts_with(&format!("{name}_propagate\t"))),
-            "missing fresh uncertainty family {name}");
+    for name in [
+        "new",
+        "from_period",
+        "from_mass_stiffness",
+        "period",
+        "damped_omega",
+        "free_response",
+        "harmonic_response",
+        "resonance_peak",
+        "step_response",
+        "rectangular_pulse_response",
+        "ramp_step_response",
+        "half_sine_pulse_response",
+        "triangular_pulse_response",
+        "rayleigh_ratio",
+        "rayleigh_coefficients",
+        "zeta_from_decay",
+        "zeta_from_half_power",
+        "cqc_correlation",
+    ] {
+        assert!(
+            rows.iter()
+                .any(|row| row.starts_with(&format!("{name}_propagate\t"))),
+            "missing fresh uncertainty family {name}"
+        );
     }
     assert_eq!(rows.len(), 400);
 }
@@ -1920,10 +1967,16 @@ fn audit_uncertainty<T: Float, const N: usize, const K: usize>(
     values: [f64; N],
     plain: impl Fn([T; N]) -> Result<[T; K], Error<T>>,
     propagate: impl Fn(
-        [T; N], [T; N], Option<&[[T; N]; N]>,
-    ) -> Result<ricemath_dynamics::uncertain::PropagatedMany<T, N, K>, UncertainError<T>>,
-    measured: impl Fn([Measured<T>; N]) -> Result<
-        [ricemath_dynamics::uncertain::Field<T>; K], UncertainError<T>>,
+        [T; N],
+        [T; N],
+        Option<&[[T; N]; N]>,
+    ) -> Result<
+        ricemath_dynamics::uncertain::PropagatedMany<T, N, K>,
+        UncertainError<T>,
+    >,
+    measured: impl Fn(
+        [Measured<T>; N],
+    ) -> Result<[ricemath_dynamics::uncertain::Field<T>; K], UncertainError<T>>,
 ) {
     use ricemath_dynamics::uncertain::{Measured, UncertainError};
     let x = values.map(T::from_f64);
@@ -1933,36 +1986,69 @@ fn audit_uncertainty<T: Float, const N: usize, const K: usize>(
     let expected = plain(x).unwrap();
     for (output, value) in exact.outputs.iter().zip(expected) {
         let output = output.unwrap();
-        assert_eq!(output.value.to_f64().to_bits(), value.to_f64().to_bits(), "{name}");
+        assert_eq!(
+            output.value.to_f64().to_bits(),
+            value.to_f64().to_bits(),
+            "{name}"
+        );
         assert_eq!(output.std_dev, T::ZERO, "{name}");
     }
     let independent = propagate(x, std, None).unwrap();
     let inputs = std::array::from_fn(|i| Measured::new(x[i], std[i]).unwrap());
     assert_eq!(independent.outputs, measured(inputs).unwrap(), "{name}");
-    let identity = std::array::from_fn(|i| std::array::from_fn(|j| if i == j { T::ONE } else { T::ZERO }));
-    assert_eq!(independent.outputs, propagate(x, std, Some(&identity)).unwrap().outputs, "{name}");
+    let identity =
+        std::array::from_fn(|i| std::array::from_fn(|j| if i == j { T::ONE } else { T::ZERO }));
+    assert_eq!(
+        independent.outputs,
+        propagate(x, std, Some(&identity)).unwrap().outputs,
+        "{name}"
+    );
     let mut bad_corr = identity;
     bad_corr[0][0] = T::ZERO;
-    assert!(matches!(propagate(x, std, Some(&bad_corr)), Err(UncertainError::BadCorrelation { .. })), "{name}");
+    assert!(
+        matches!(
+            propagate(x, std, Some(&bad_corr)),
+            Err(UncertainError::BadCorrelation { .. })
+        ),
+        "{name}"
+    );
     if N > 1 {
         bad_corr = identity;
         bad_corr[0][1] = T::from_f64(0.25);
-        assert!(matches!(propagate(x, std, Some(&bad_corr)), Err(UncertainError::BadCorrelation { .. })), "{name}");
+        assert!(
+            matches!(
+                propagate(x, std, Some(&bad_corr)),
+                Err(UncertainError::BadCorrelation { .. })
+            ),
+            "{name}"
+        );
         bad_corr[1][0] = T::from_f64(1.5);
         bad_corr[0][1] = T::from_f64(1.5);
-        assert!(matches!(propagate(x, std, Some(&bad_corr)), Err(UncertainError::BadCorrelation { .. })), "{name}");
+        assert!(
+            matches!(
+                propagate(x, std, Some(&bad_corr)),
+                Err(UncertainError::BadCorrelation { .. })
+            ),
+            "{name}"
+        );
     }
     for i in 0..N {
         for bad in [T::from_f64(-1.0), T::NAN, T::INFINITY] {
             let mut s = std;
             s[i] = bad;
-            assert!(matches!(propagate(x, s, None), Err(UncertainError::BadStdDev { .. })), "{name} std {i}");
+            assert!(
+                matches!(propagate(x, s, None), Err(UncertainError::BadStdDev { .. })),
+                "{name} std {i}"
+            );
         }
         for bad in [T::NAN, T::INFINITY, T::from_f64(-1.0), T::ZERO] {
             let mut v = x;
             v[i] = bad;
             if let Err(expected) = plain(v) {
-                assert!(matches!(propagate(v, zero, None), Err(UncertainError::Plain(e)) if e == expected), "{name} value {i}");
+                assert!(
+                    matches!(propagate(v, zero, None), Err(UncertainError::Plain(e)) if e == expected),
+                    "{name} value {i}"
+                );
             }
         }
         for extreme in [T::MAX, T::MIN_POSITIVE, T::MIN_POSITIVE * T::EPSILON] {
@@ -1970,7 +2056,10 @@ fn audit_uncertainty<T: Float, const N: usize, const K: usize>(
             v[i] = extreme;
             if let Ok(p) = propagate(v, zero, None) {
                 for output in p.outputs.iter().flatten() {
-                    assert!(!output.value.is_nan() && !output.std_dev.is_nan(), "{name} extreme {i}");
+                    assert!(
+                        !output.value.is_nan() && !output.std_dev.is_nan(),
+                        "{name} extreme {i}"
+                    );
                 }
             }
         }
@@ -1982,15 +2071,23 @@ fn audit_uncertainty<T: Float, const N: usize, const K: usize>(
             a[i] = a[i] + h;
             b[i] = b[i] - h;
             let (fa, fb) = (plain(a).unwrap(), plain(b).unwrap());
-            std::array::from_fn::<_, K, _>(|k| ((fa[k] - fb[k]).to_f64() / (2.0 * h.to_f64()), fa[k].abs().to_f64() + fb[k].abs().to_f64()))
+            std::array::from_fn::<_, K, _>(|k| {
+                (
+                    (fa[k] - fb[k]).to_f64() / (2.0 * h.to_f64()),
+                    fa[k].abs().to_f64() + fb[k].abs().to_f64(),
+                )
+            })
         };
         let (coarse, fine) = (diff(h), diff(h / T::from_f64(2.0)));
         for k in 0..K {
             let (d, scale) = fine[k];
-            let bound = 8.0 * (coarse[k].0 - d).abs()
-                + 64.0 * T::EPSILON.to_f64() * scale / h.to_f64();
-            assert!((exact.gradients[k][i].to_f64() - d).abs() <= bound,
-                "{name} gradient output {k} input {i}: {} vs {d}, bound {bound}", exact.gradients[k][i].to_f64());
+            let bound =
+                8.0 * (coarse[k].0 - d).abs() + 64.0 * T::EPSILON.to_f64() * scale / h.to_f64();
+            assert!(
+                (exact.gradients[k][i].to_f64() - d).abs() <= bound,
+                "{name} gradient output {k} input {i}: {} vs {d}, bound {bound}",
+                exact.gradients[k][i].to_f64()
+            );
         }
     }
 }
@@ -2002,60 +2099,147 @@ fn all_uncertainty_families<T: Float>() {
     use ricemath_dynamics::modal::cqc_correlation_propagate;
     use ricemath_dynamics::pulse::*;
     let sys = |w, z| Sdof::new(w, z);
-    for (name, plain, prop, u) in [
-        ("new", Sdof::<T>::new as fn(T, T) -> _, Sdof::<T>::new_propagate as fn([T; 2], [T; 2], Option<&[[T; 2]; 2]>) -> _, Sdof::<T>::new_u as fn(Measured<T>, Measured<T>) -> _),
-        ("from_period", Sdof::<T>::from_period, Sdof::<T>::from_period_propagate, Sdof::<T>::from_period_u),
-    ] {
-        audit_uncertainty(name, [3.25, 0.125],
-            |[a, b]| plain(a, b).map(|s| [s.omega, s.zeta]), prop,
-            |[a, b]| u(a, b));
+    macro_rules! constructor {
+        ($name:literal, $plain:ident, $prop:ident, $u:ident) => {
+            audit_uncertainty::<T, 2, 2>(
+                $name,
+                [3.25, 0.125],
+                |[a, b]| Sdof::$plain(a, b).map(|s| [s.omega, s.zeta]),
+                Sdof::$prop,
+                |[a, b]| Sdof::$u(a, b),
+            );
+        };
     }
-    audit_uncertainty("from_mass_stiffness", [1.75, 8.5, 0.375],
+    constructor!("new", new, new_propagate, new_u);
+    constructor!(
+        "from_period",
+        from_period,
+        from_period_propagate,
+        from_period_u
+    );
+    audit_uncertainty::<T, 3, 2>(
+        "from_mass_stiffness",
+        [1.75, 8.5, 0.375],
         |[m, k, c]| Sdof::from_mass_stiffness(m, k, c).map(|s| [s.omega, s.zeta]),
-        Sdof::<T>::from_mass_stiffness_propagate, |[m, k, c]| Sdof::from_mass_stiffness_u(m, k, c));
-    for (name, query, prop, u) in [
-        ("period", Sdof::<T>::period as fn(&Sdof<T>) -> T, Sdof::<T>::period_propagate as fn([T; 2], [T; 2], Option<&[[T; 2]; 2]>) -> _, Sdof::<T>::period_u as fn(Measured<T>, Measured<T>) -> _),
-        ("damped_omega", Sdof::<T>::damped_omega, Sdof::<T>::damped_omega_propagate, Sdof::<T>::damped_omega_u),
-    ] {
-        audit_uncertainty(name, [3.25, 0.125], |[w, z]| sys(w, z).map(|s| [query(&s)]),
-            |v, s, r| prop(v, s, r).map(many), |[w, z]| u(w, z).map(|o| [Ok(o)]));
+        Sdof::<T>::from_mass_stiffness_propagate,
+        |[m, k, c]| Sdof::from_mass_stiffness_u(m, k, c),
+    );
+    macro_rules! query {
+        ($name:literal, $plain:ident, $prop:ident, $u:ident) => {
+            audit_uncertainty::<T, 2, 1>(
+                $name,
+                [3.25, 0.125],
+                |[w, z]| sys(w, z).map(|s| [s.$plain()]),
+                |v, s, r| Sdof::$prop(v, s, r).map(many),
+                |[w, z]| Sdof::$u(w, z).map(|o| [Ok(o)]),
+            );
+        };
     }
-    audit_uncertainty("free_response", [3.25, 0.125, 0.75, -0.375, 0.625],
-        |[w, z, u, v, t]| free_response(&sys(w, z)?, u, v, t), free_response_propagate,
-        |[w, z, u, v, t]| free_response_u(w, z, u, v, t).map(|o| [o.u, o.v, o.a]));
-    audit_uncertainty("step_response", [3.25, 0.125, 0.625],
-        |[w, z, t]| step_response(&sys(w, z)?, t), step_response_propagate,
-        |[w, z, t]| step_response_u(w, z, t).map(|o| [o.u, o.v]));
-    for (name, plain, prop, u) in [
-        ("rectangular_pulse", rectangular_pulse_response::<T> as fn(&Sdof<T>, T, T) -> _, rectangular_pulse_response_propagate::<T> as fn([T; 4], [T; 4], Option<&[[T; 4]; 4]>) -> _, rectangular_pulse_response_u::<T> as fn(Measured<T>, Measured<T>, Measured<T>, Measured<T>) -> _),
-        ("ramp", ramp_step_response, ramp_step_response_propagate, ramp_step_response_u),
-        ("half_sine", half_sine_pulse_response, half_sine_pulse_response_propagate, half_sine_pulse_response_u),
-        ("triangle", triangular_pulse_response, triangular_pulse_response_propagate, triangular_pulse_response_u),
-    ] {
-        audit_uncertainty(name, [3.25, 0.125, 1.25, 0.375],
-            |[w, z, td, t]| plain(&sys(w, z)?, td, t), prop,
-            |[w, z, td, t]| u(w, z, td, t).map(|o| [o.u, o.v]));
+    query!("period", period, period_propagate, period_u);
+    query!(
+        "damped_omega",
+        damped_omega,
+        damped_omega_propagate,
+        damped_omega_u
+    );
+    audit_uncertainty::<T, 5, 3>(
+        "free_response",
+        [3.25, 0.125, 0.75, -0.375, 0.625],
+        |[w, z, u, v, t]| free_response(&sys(w, z)?, u, v, t),
+        free_response_propagate,
+        |[w, z, u, v, t]| free_response_u(w, z, u, v, t).map(|o| [o.u, o.v, o.a]),
+    );
+    audit_uncertainty::<T, 3, 2>(
+        "step_response",
+        [3.25, 0.125, 0.625],
+        |[w, z, t]| step_response(&sys(w, z)?, t),
+        step_response_propagate,
+        |[w, z, t]| step_response_u(w, z, t).map(|o| [o.u, o.v]),
+    );
+    macro_rules! pulse {
+        ($name:literal, $plain:ident, $prop:ident, $u:ident) => {
+            audit_uncertainty::<T, 4, 2>(
+                $name,
+                [3.25, 0.125, 1.25, 0.375],
+                |[w, z, td, t]| $plain(&sys(w, z)?, td, t),
+                $prop,
+                |[w, z, td, t]| $u(w, z, td, t).map(|o| [o.u, o.v]),
+            );
+        };
     }
-    audit_uncertainty("harmonic", [0.125, 0.75], |[z, r]| harmonic_response(z, r),
-        harmonic_response_propagate, |[z, r]| harmonic_response_u(z, r).map(|o| [o.rd, o.phase, o.rv, o.ra, o.tr]));
-    audit_uncertainty("resonance_peak", [0.1875], |[z]| resonance_peak(z),
-        resonance_peak_propagate, |[z]| resonance_peak_u(z).map(|o| [o.ratio, o.amplification]));
-    audit_uncertainty("rayleigh_coefficients", [3.25, 9.5, 0.0625, 0.09375],
-        |[wi, wj, zi, zj]| rayleigh_coefficients(wi, wj, zi, zj), rayleigh_coefficients_propagate,
-        |[wi, wj, zi, zj]| rayleigh_coefficients_u(wi, wj, zi, zj).map(|o| [o.a0, o.a1]));
-    audit_uncertainty("rayleigh_ratio", [0.5, 0.0625, 3.25],
+    pulse!(
+        "rectangle",
+        rectangular_pulse_response,
+        rectangular_pulse_response_propagate,
+        rectangular_pulse_response_u
+    );
+    pulse!(
+        "ramp",
+        ramp_step_response,
+        ramp_step_response_propagate,
+        ramp_step_response_u
+    );
+    pulse!(
+        "half_sine",
+        half_sine_pulse_response,
+        half_sine_pulse_response_propagate,
+        half_sine_pulse_response_u
+    );
+    pulse!(
+        "triangle",
+        triangular_pulse_response,
+        triangular_pulse_response_propagate,
+        triangular_pulse_response_u
+    );
+    audit_uncertainty::<T, 2, 5>(
+        "harmonic",
+        [0.125, 0.75],
+        |[z, r]| harmonic_response(z, r),
+        harmonic_response_propagate,
+        |[z, r]| harmonic_response_u(z, r).map(|o| [o.rd, o.phase, o.rv, o.ra, o.tr]),
+    );
+    audit_uncertainty::<T, 1, 2>(
+        "resonance_peak",
+        [0.1875],
+        |[z]| resonance_peak(z),
+        resonance_peak_propagate,
+        |[z]| resonance_peak_u(z).map(|o| [o.ratio, o.amplification]),
+    );
+    audit_uncertainty::<T, 4, 2>(
+        "rayleigh_coefficients",
+        [3.25, 9.5, 0.0625, 0.09375],
+        |[wi, wj, zi, zj]| rayleigh_coefficients(wi, wj, zi, zj),
+        rayleigh_coefficients_propagate,
+        |[wi, wj, zi, zj]| rayleigh_coefficients_u(wi, wj, zi, zj).map(|o| [o.a0, o.a1]),
+    );
+    audit_uncertainty::<T, 3, 1>(
+        "rayleigh_ratio",
+        [0.5, 0.0625, 3.25],
         |[a, b, w]| rayleigh_ratio(a, b, w).map(|o| [o]),
         |v, s, r| rayleigh_ratio_propagate(v, s, r).map(many),
-        |[a, b, w]| rayleigh_ratio_u(a, b, w).map(|o| [Ok(o)]));
-    audit_uncertainty("decay", [3.25, 0.75], |[a, b]| zeta_from_decay(a, b, 3).map(|o| [o]),
+        |[a, b, w]| rayleigh_ratio_u(a, b, w).map(|o| [Ok(o)]),
+    );
+    audit_uncertainty::<T, 2, 1>(
+        "decay",
+        [3.25, 0.75],
+        |[a, b]| zeta_from_decay(a, b, 3).map(|o| [o]),
         |v, s, r| zeta_from_decay_propagate(v, s, 3, r).map(many),
-        |[a, b]| zeta_from_decay_u(a, b, 3).map(|o| [Ok(o)]));
-    audit_uncertainty("half_power", [3.25, 4.75], |[a, b]| zeta_from_half_power(a, b).map(|o| [o]),
+        |[a, b]| zeta_from_decay_u(a, b, 3).map(|o| [Ok(o)]),
+    );
+    audit_uncertainty::<T, 2, 1>(
+        "half_power",
+        [3.25, 4.75],
+        |[a, b]| zeta_from_half_power(a, b).map(|o| [o]),
         |v, s, r| zeta_from_half_power_propagate(v, s, r).map(many),
-        |[a, b]| zeta_from_half_power_u(a, b).map(|o| [Ok(o)]));
-    audit_uncertainty("cqc_correlation", [1.25, 0.125], |[b, z]| cqc_correlation(b, z).map(|o| [o]),
+        |[a, b]| zeta_from_half_power_u(a, b).map(|o| [Ok(o)]),
+    );
+    audit_uncertainty::<T, 2, 1>(
+        "cqc_correlation",
+        [1.25, 0.125],
+        |[b, z]| cqc_correlation(b, z).map(|o| [o]),
         |v, s, r| cqc_correlation_propagate(v, s, r).map(many),
-        |[b, z]| cqc_correlation_u(b, z).map(|o| [Ok(o)]));
+        |[b, z]| cqc_correlation_u(b, z).map(|o| [Ok(o)]),
+    );
 }
 
 /// Given all uncertainty families, when their values, gradients, errors and forms are compared, then their contracts hold.
