@@ -478,10 +478,15 @@ fn worked_examples_match_computed_results() {
     let text_blocks: Vec<&str> = page
         .split("```text\n")
         .skip(1)
-        .map(|tail| tail.split("\n```").next().expect("closed text block"))
+        .map(|tail| {
+            tail.split("\n```")
+                .next()
+                .expect("closed text block")
+                .trim()
+        })
         .collect();
     assert_eq!(text_blocks.len(), 3, "page has three printed result blocks");
-    assert_eq!(text_blocks.join("\n"), expected_blocks.join("\n"));
+    assert_eq!(text_blocks, expected_blocks.map(str::trim));
     assert_eq!(
         actual,
         expected_blocks.concat(),
