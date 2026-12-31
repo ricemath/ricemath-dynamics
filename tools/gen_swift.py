@@ -464,7 +464,16 @@ def generate() -> Generated:
             gen.sigs[short] = sig
             gen.rows.append((camel(short), "`n` (count)", "work length (count)", "", short))
             continue
-        if short in ('rayleigh_ratio_batch', 'rayleigh_ratio_batch_f32', 'rayleigh_ratio_batch_ratio', 'rayleigh_ratio_batch_i64', 'cqc_correlation_batch', 'cqc_correlation_batch_f32', 'cqc_correlation_batch_ratio', 'cqc_correlation_batch_i64'):
+        if short in (
+            "rayleigh_ratio_batch",
+            "rayleigh_ratio_batch_f32",
+            "rayleigh_ratio_batch_ratio",
+            "rayleigh_ratio_batch_i64",
+            "cqc_correlation_batch",
+            "cqc_correlation_batch_f32",
+            "cqc_correlation_batch_ratio",
+            "cqc_correlation_batch_i64",
+        ):
             gen.skipped.append((f.name, "the forms of this language come with its own task"))
         elif short.endswith("_propagate"):
             gen.skipped.append((f.name, SKIP_PROPAGATE))

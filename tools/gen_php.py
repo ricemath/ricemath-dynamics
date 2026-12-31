@@ -70,7 +70,9 @@ triangular_pulse_response: out=out:2
 """
 
 # C functions that the package does not wrap: the reason goes to php/not-in-this-package.tsv.
-NOT_WRAPPED = ("rm_dynamics_error_kind", "rm_dynamics_error_kind_name",
+NOT_WRAPPED = (
+    "rm_dynamics_error_kind",
+    "rm_dynamics_error_kind_name",
     "rm_dynamics_rayleigh_ratio_batch",
     "rm_dynamics_rayleigh_ratio_batch_f32",
     "rm_dynamics_rayleigh_ratio_batch_ratio",
@@ -205,9 +207,7 @@ def expr(text: str) -> str:
     def sub(m: re.Match[str]) -> str:
         return ("self::" + camel(m.group(1)) + "(") if m.group(2) else "$" + camel(m.group(1))
 
-    return (
-        re.sub(r"([a-z_][a-z0-9_]*)(\()?", sub, text).replace("*", " * ").replace("+", " + ")
-    )
+    return re.sub(r"([a-z_][a-z0-9_]*)(\()?", sub, text).replace("*", " * ").replace("+", " + ")
 
 
 @dataclass
