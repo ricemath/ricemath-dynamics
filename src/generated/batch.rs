@@ -15,7 +15,7 @@ pub fn rayleigh_ratio_batch_ratio(
     omega: &[impl ExactNumber],
     out: &mut [f64],
     work: &mut [f64],
-) -> Result<Result<(), BatchError<f64>>, Error> {
+) -> Result<Result<(), BatchError<f64>>, Error<f64>> {
     let (a0_f64, work) = number::fill(a0, work, "a0")?;
     let (a1_f64, work) = number::fill(a1, work, "a1")?;
     let (omega_f64, _work) = number::fill(omega, work, "omega")?;
@@ -32,7 +32,7 @@ pub fn cqc_correlation_batch_ratio(
     zeta: &[impl ExactNumber],
     out: &mut [f64],
     work: &mut [f64],
-) -> Result<Result<(), BatchError<f64>>, Error> {
+) -> Result<Result<(), BatchError<f64>>, Error<f64>> {
     let (beta_f64, work) = number::fill(beta, work, "beta")?;
     let (zeta_f64, _work) = number::fill(zeta, work, "zeta")?;
     Ok(super::cqc_correlation_batch(beta_f64, zeta_f64, out))

@@ -411,7 +411,7 @@ def ratio_form(f: Function, formula: str) -> str:
         f"/// As the plain form, `Invalid` for a ratio with the denominator 0, and {error}.",
     ]
     return "\n".join(
-        [*docs, signature(f, "ratio", params, f"Result<{inner}, Error>"), *lines, "}\n"]
+        [*docs, signature(f, "ratio", params, f"Result<{inner}, Error<f64>>"), *lines, "}\n"]
     )
 
 
