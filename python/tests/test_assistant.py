@@ -14,6 +14,7 @@ def test_package_has_assistant_json() -> None:
         importlib.resources.files("pyrmathdynamics").joinpath("assistant.json").read_text("utf-8")
     )
     data = json.loads(text)
-    assert data["functions"]
-    if DOCS.is_file():
-        assert text == DOCS.read_text(encoding="utf-8")
+    if not data["functions"]:
+        raise AssertionError
+    if DOCS.is_file() and text != DOCS.read_text(encoding="utf-8"):
+        raise AssertionError
