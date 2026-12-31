@@ -103,6 +103,8 @@ Error: invalid input omega: must be finite and greater than 0
 
 The [bibliography](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/bibliography.md) names the source of each function.
 
+See the [worked examples](docs/pages/examples.md) for daily dynamics calculations.
+
 ## Functions
 
 Use one consistent unit system. The examples use metres (m), seconds (s) and kilograms (kg).
