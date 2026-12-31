@@ -1602,6 +1602,13 @@ fn unc_eval<T: Float>(name: &str, a: &[f64]) -> Vec<Option<[f64; 3]>> {
                 .map(pair)
                 .collect()
         }
+        other => unc_eval_remaining::<T>(other, a),
+    }
+}
+
+fn unc_eval_remaining<T: Float>(name: &str, a: &[f64]) -> Vec<Option<[f64; 3]>> {
+    let x = |i: usize| T::from_f64(a[i]);
+    match name {
         "new_propagate" | "from_period_propagate" => {
             let f = if name == "new_propagate" {
                 Sdof::<T>::new_propagate
@@ -1994,15 +2001,63 @@ fn audit_uncertainty<T: Float, const N: usize, const K: usize>(
         assert_eq!(output.std_dev, T::ZERO, "{name}");
     }
     let independent = propagate(x, std, None).unwrap();
-    let inputs = std::array::from_fn(|i| Measured::new(x[i], std[i]).unwrap());
+    let inputs = core::array::from_fn(|i| Measured::new(x[i], std[i]).unwrap());
     assert_eq!(independent.outputs, measured(inputs).unwrap(), "{name}");
     let identity =
-        std::array::from_fn(|i| std::array::from_fn(|j| if i == j { T::ONE } else { T::ZERO }));
+        core::array::from_fn(|i| core::array::from_fn(|j| if i == j { T::ONE } else { T::ZERO }));
     assert_eq!(
         independent.outputs,
         propagate(x, std, Some(&identity)).unwrap().outputs,
         "{name}"
     );
+    audit_uncertainty_errors(name, x, std, &plain, &propagate);
+    for i in 0..N {
+        // Central differences at h and h/2 estimate truncation error. The second term
+        // bounds cancellation/roundoff by 64 eps times the sampled value scale / h.
+        let h = T::from_f64(T::EPSILON.to_f64().cbrt() * values[i].abs().max(1.0));
+        let diff = |h: T| {
+            let (mut a, mut b) = (x, x);
+            a[i] = a[i] + h;
+            b[i] = b[i] - h;
+            let (fa, fb) = (plain(a).unwrap(), plain(b).unwrap());
+            core::array::from_fn::<_, K, _>(|k| {
+                (
+                    (fa[k] - fb[k]).to_f64() / (2.0 * h.to_f64()),
+                    fa[k].abs().to_f64() + fb[k].abs().to_f64(),
+                )
+            })
+        };
+        let (coarse, fine) = (diff(h), diff(h / T::from_f64(2.0)));
+        for k in 0..K {
+            let (d, scale) = fine[k];
+            let bound =
+                8.0 * (coarse[k].0 - d).abs() + 64.0 * T::EPSILON.to_f64() * scale / h.to_f64();
+            assert!(
+                (exact.gradients[k][i].to_f64() - d).abs() <= bound,
+                "{name} gradient output {k} input {i}: {} vs {d}, bound {bound}",
+                exact.gradients[k][i].to_f64()
+            );
+        }
+    }
+}
+
+fn audit_uncertainty_errors<T: Float, const N: usize, const K: usize>(
+    name: &str,
+    x: [T; N],
+    std: [T; N],
+    plain: &impl Fn([T; N]) -> Result<[T; K], Error<T>>,
+    propagate: &impl Fn(
+        [T; N],
+        [T; N],
+        Option<&[[T; N]; N]>,
+    ) -> Result<
+        ricemath_dynamics::uncertain::PropagatedMany<T, N, K>,
+        UncertainError<T>,
+    >,
+) {
+    let zero = [T::ZERO; N];
+    let identity =
+        core::array::from_fn(|i| core::array::from_fn(|j| if i == j { T::ONE } else { T::ZERO }));
     let mut bad_corr = identity;
     bad_corr[0][0] = T::ZERO;
     assert!(
@@ -2063,41 +2118,10 @@ fn audit_uncertainty<T: Float, const N: usize, const K: usize>(
                 }
             }
         }
-        // Central differences at h and h/2 estimate truncation error. The second term
-        // bounds cancellation/roundoff by 64 eps times the sampled value scale / h.
-        let h = T::from_f64(T::EPSILON.to_f64().cbrt() * values[i].abs().max(1.0));
-        let diff = |h: T| {
-            let (mut a, mut b) = (x, x);
-            a[i] = a[i] + h;
-            b[i] = b[i] - h;
-            let (fa, fb) = (plain(a).unwrap(), plain(b).unwrap());
-            std::array::from_fn::<_, K, _>(|k| {
-                (
-                    (fa[k] - fb[k]).to_f64() / (2.0 * h.to_f64()),
-                    fa[k].abs().to_f64() + fb[k].abs().to_f64(),
-                )
-            })
-        };
-        let (coarse, fine) = (diff(h), diff(h / T::from_f64(2.0)));
-        for k in 0..K {
-            let (d, scale) = fine[k];
-            let bound =
-                8.0 * (coarse[k].0 - d).abs() + 64.0 * T::EPSILON.to_f64() * scale / h.to_f64();
-            assert!(
-                (exact.gradients[k][i].to_f64() - d).abs() <= bound,
-                "{name} gradient output {k} input {i}: {} vs {d}, bound {bound}",
-                exact.gradients[k][i].to_f64()
-            );
-        }
     }
 }
 
 fn all_uncertainty_families<T: Float>() {
-    use ricemath_dynamics::damping::*;
-    use ricemath_dynamics::free::*;
-    use ricemath_dynamics::harmonic::*;
-    use ricemath_dynamics::modal::cqc_correlation_propagate;
-    use ricemath_dynamics::pulse::*;
     let sys = |w, z| Sdof::new(w, z);
     macro_rules! constructor {
         ($name:literal, $plain:ident, $prop:ident, $u:ident) => {
@@ -2142,6 +2166,14 @@ fn all_uncertainty_families<T: Float>() {
         damped_omega_propagate,
         damped_omega_u
     );
+    history_uncertainty_families::<T>();
+    scalar_uncertainty_families::<T>();
+}
+
+fn history_uncertainty_families<T: Float>() {
+    use ricemath_dynamics::free::*;
+    use ricemath_dynamics::pulse::*;
+    let sys = |w, z| Sdof::new(w, z);
     audit_uncertainty::<T, 5, 3>(
         "free_response",
         [3.25, 0.125, 0.75, -0.375, 0.625],
@@ -2191,6 +2223,12 @@ fn all_uncertainty_families<T: Float>() {
         triangular_pulse_response_propagate,
         triangular_pulse_response_u
     );
+}
+
+fn scalar_uncertainty_families<T: Float>() {
+    use ricemath_dynamics::damping::*;
+    use ricemath_dynamics::harmonic::*;
+    use ricemath_dynamics::modal::cqc_correlation_propagate;
     audit_uncertainty::<T, 2, 5>(
         "harmonic",
         [0.125, 0.75],
@@ -2251,4 +2289,19 @@ fn every_uncertainty_family_contract_f64() {
 #[test]
 fn every_uncertainty_family_contract_f32() {
     all_uncertainty_families::<f32>();
+}
+
+/// Given a large finite slope and small uncertainty, when correlation is identity,
+/// then scaling before multiplying slopes keeps the finite sigma and uncorrelated bits.
+#[test]
+fn identity_correlation_scales_large_gradients_before_products() {
+    let x = [1e-100_f64, 0.125];
+    let s = [1e-210_f64, 0.0];
+    let a = Sdof::period_propagate(x, s, None).unwrap();
+    let b = Sdof::period_propagate(x, s, Some(&[[1.0, 0.0], [0.0, 1.0]])).unwrap();
+    assert_eq!(a, b);
+    let expected = core::f64::consts::TAU * (s[0] / (x[0] * x[0]));
+    let bound = 64.0 * f64::EPSILON * expected;
+    assert!((a.output.std_dev - expected).abs() <= bound);
+    assert!(a.output.std_dev > 0.0 && a.output.std_dev.is_finite());
 }
