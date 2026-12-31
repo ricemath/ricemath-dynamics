@@ -136,11 +136,13 @@ def literal_at(code: str, i: int) -> tuple[int, str | None]:
         while j < len(code) and (code[j].isalnum() or code[j] == "_"):
             j += 1
         return j, None
-    j = DIGITS.match(code, i).end()  # type: ignore[union-attr]
+    head = DIGITS.match(code, i)
+    j = head.end() if head else i
     decimal = False
     if code[j:j + 1] == "." and code[j + 1:j + 2] != "." and not (
             code[j + 1:j + 2].isalpha() or code[j + 1:j + 2] == "_"):
-        decimal, j = True, DIGITS.match(code, j + 1).end() if DIGITS.match(code, j + 1) else j + 1
+        frac = DIGITS.match(code, j + 1)
+        decimal, j = True, frac.end() if frac else j + 1
     exp = EXPONENT.match(code, j)
     if exp:
         decimal, j = True, exp.end()
