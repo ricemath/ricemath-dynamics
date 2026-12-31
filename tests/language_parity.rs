@@ -4,7 +4,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
-const HEAD: &str = "# Functions of the C header that this language does not have yet. Write them; add no line.\n";
+const HEAD: &str =
+    "# Functions of the C header that this language does not have yet. Write them; add no line.\n";
 
 fn script() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/check_language_functions.py")
@@ -36,7 +37,8 @@ fn tree(name: &str) -> PathBuf {
 
 fn run(root: &Path, arg: &str) -> Output {
     let mut cmd = Command::new("python3");
-    cmd.arg("-I").arg(root.join("tools/check_language_functions.py"));
+    cmd.arg("-I")
+        .arg(root.join("tools/check_language_functions.py"));
     if !arg.is_empty() {
         cmd.arg(arg);
     }
@@ -81,7 +83,10 @@ fn a_function_that_is_there_is_taken_out_of_one_file_only() {
     assert!(!out.status.success());
     assert!(text(&out).contains("go: beta is there: run --write"));
     assert!(run(&root, "--write").status.success());
-    assert_eq!(fs::read_to_string(gap(&root, "go")).unwrap(), format!("{HEAD}gamma\n"));
+    assert_eq!(
+        fs::read_to_string(gap(&root, "go")).unwrap(),
+        format!("{HEAD}gamma\n")
+    );
     assert_eq!(fs::read(gap(&root, "java")).unwrap(), java_before);
     fs::write(root.join("go/a.go"), "alpha beta gamma\n").unwrap();
     assert!(run(&root, "--write").status.success());
@@ -98,7 +103,10 @@ fn write_adds_no_line() {
     let out = run(&root, "--write");
     assert!(!out.status.success());
     assert!(text(&out).contains("go: beta is absent"));
-    assert_eq!(fs::read_to_string(gap(&root, "go")).unwrap(), format!("{HEAD}gamma\n"));
+    assert_eq!(
+        fs::read_to_string(gap(&root, "go")).unwrap(),
+        format!("{HEAD}gamma\n")
+    );
 }
 
 #[test]
@@ -137,7 +145,10 @@ fn two_branches_in_two_languages_merge_without_a_conflict() {
         return;
     }
     let root = seeded("merge");
-    assert!(git(&root, "init -q -b base".split(' ').collect::<Vec<_>>().as_slice()));
+    assert!(git(
+        &root,
+        "init -q -b base".split(' ').collect::<Vec<_>>().as_slice()
+    ));
     assert!(git(&root, &["add", "-A"]));
     assert!(git(&root, &["commit", "-q", "-m", "base"]));
     assert!(git(&root, &["checkout", "-q", "-b", "one"]));
@@ -153,6 +164,12 @@ fn two_branches_in_two_languages_merge_without_a_conflict() {
     assert!(git(&root, &["commit", "-q", "-m", "java"]));
     assert!(git(&root, &["merge", "-q", "--no-edit", "one"]));
     assert!(run(&root, "").status.success());
-    assert_eq!(fs::read_to_string(gap(&root, "go")).unwrap(), format!("{HEAD}gamma\n"));
-    assert_eq!(fs::read_to_string(gap(&root, "java")).unwrap(), format!("{HEAD}gamma\n"));
+    assert_eq!(
+        fs::read_to_string(gap(&root, "go")).unwrap(),
+        format!("{HEAD}gamma\n")
+    );
+    assert_eq!(
+        fs::read_to_string(gap(&root, "java")).unwrap(),
+        format!("{HEAD}gamma\n")
+    );
 }
