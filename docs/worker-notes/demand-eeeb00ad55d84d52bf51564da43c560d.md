@@ -5,3 +5,4 @@ Inspected the retained implementation: wasm already records the new batch names;
 Added explicit Perl batch-name exceptions and assertions that each exception names a current header export without a Perl wrapper. Focused reproduction is still preparing its test environment.
 The mw-test Perl invocation collected zero Rust tests, so it is not usable for Perl. Using the gate’s direct prove command for that test; corrected PERL5LIB for the installed lint tools.
 Reproduced the base Perl coverage failure: exactly six new batch exports were missing. The corrected test now runs against the built C library; checking C edge tests and clippy next.
+Base Perl regression reproduced and fixed: prove passes 10 tests; perlcritic and perltidy pass. C clippy, cargo fmt, shared language-name check and C generators pass. Running C example/edge/replay tests and checking retained wasm fix.
