@@ -668,6 +668,7 @@ system! { "Returns `triangular_pulse_response` `[u,v]`.", rm_dynamics_triangular
 pub extern "C" fn rm_dynamics_newmark_mdof_work_len(n: usize) -> usize {
     ricemath_dynamics::newmark::newmark_mdof_work_len(n)
 }
+#[rustfmt::skip]
 mod number_forms;
 mod number_forms_support;
 pub use number_forms::*;

@@ -208,19 +208,19 @@ fn integer_precision_and_zero_denominator() {
     for num in [big, -big] {
         // SAFETY: all pointers are valid for two elements and detail is writable.
 
-        let status = 
-// SAFETY: the test supplies disjoint valid buffers, or deliberately tests a rejected null or size.
-unsafe { c::rm_dynamics_cqc_correlation_batch_i64(
+        // SAFETY: inputs and output are disjoint valid buffers.
+        let status = unsafe {
+            c::rm_dynamics_cqc_correlation_batch_i64(
                 [1, num].as_ptr(),
                 [1, 1].as_ptr(),
                 2,
                 out.as_mut_ptr(),
                 detail.as_mut_ptr(),
-            ) };
+            )
+        };
         assert_eq!(status, 257);
-        let detail = 
-// SAFETY: the test supplies disjoint valid buffers, or deliberately tests a rejected null or size.
-unsafe { detail.assume_init_ref() };
+        // SAFETY: the preceding call initialized detail.
+        let detail = unsafe { detail.assume_init_ref() };
         assert_eq!(detail.code, status);
         assert_eq!(
             // SAFETY: the test supplies disjoint valid buffers, or deliberately tests a rejected null or size.
@@ -239,6 +239,12 @@ unsafe { detail.assume_init_ref() };
 
         assert_eq!(out, [7.0; 2]);
     }
+}
+
+#[test]
+fn ratio_precision_and_zero_denominator() {
+    let big = 9_007_199_254_740_993_i64;
+    let mut out = [7.0; 2];
     for bad in [
         RmRatio { num: big, den: 1 },
         RmRatio {
@@ -280,6 +286,12 @@ unsafe { detail.assume_init_ref() };
 
         assert_eq!(out, [7.0; 2]);
     }
+}
+
+#[test]
+fn exactly_representable_large_integers_succeed() {
+    let big = 9_007_199_254_740_993_i64;
+    let mut out = [7.0; 2];
     // SAFETY: these are disjoint valid single-element buffers.
 
     assert_eq!(

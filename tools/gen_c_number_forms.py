@@ -2,8 +2,6 @@
 
 import argparse
 import csv
-import shutil
-import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -41,8 +39,10 @@ def wrapper(name: str, column: str) -> tuple[str, str]:
     body = [f"    let result = guard::<{target}>(&[{names}], || {{"]
     body += [f'        not_null({a}, "{a}")?;' for a in [*args, "out"]]
     body += [
-        f"        buffer::<{target}>(&[n, size_of::<{source}>() / size_of::<{target}>()], "
-        f'"{args[0]}")?;',
+        (
+            f"        buffer::<{target}>(&[n, size_of::<{source}>() / size_of::<{target}>()], "
+            f'"{args[0]}")?;'
+        ),
         "        buffer::<" + target + '>(&[n], "out")?;',
     ]
     for a in args:
@@ -111,18 +111,7 @@ def render() -> tuple[str, str]:
                 code, declaration = wrapper(row["function"], column)
                 rust += code + "\n"
                 declarations.append(declaration)
-    rustfmt = shutil.which("rustfmt")
-    if rustfmt is None:
-        message = "rustfmt is required to generate C number forms"
-        raise SystemExit(message)
-    formatted = subprocess.run(
-        [rustfmt, "--edition", "2024", "--emit", "stdout"],
-        input=rust,
-        text=True,
-        capture_output=True,
-        check=True,
-    ).stdout
-    return formatted, "\n".join(declarations) + "\n"
+    return rust, "\n".join(declarations) + "\n"
 
 
 def main() -> None:

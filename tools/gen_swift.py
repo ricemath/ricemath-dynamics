@@ -450,7 +450,16 @@ def generate() -> Generated:
     uncertain_text = (ROOT / "capi/include" / HEADERS[1]).read_text(encoding="utf-8")
     structs = parse_structs(uncertain_text)
     gen = Generated()
-    forms = ("error_kind", "error_kind_name", "version", "note_text")
+    forms = (
+        "rayleigh_ratio_batch",
+        "rayleigh_ratio_batch_f32",
+        "rayleigh_ratio_batch_ratio",
+        "rayleigh_ratio_batch_i64",
+        "cqc_correlation_batch",
+        "cqc_correlation_batch_f32",
+        "cqc_correlation_batch_ratio",
+        "cqc_correlation_batch_i64",
+    )
     gen.skipped.extend(
         (f.name, "the forms of this language come with its own task")
         for f in funcs
@@ -463,6 +472,14 @@ def generate() -> Generated:
     by_name = {f.name: f for f in funcs}
     for f in funcs:
         short = f.name.removeprefix("rm_dynamics_")
+        if short in ("error_kind", "error_kind_name", "version", "note_text"):
+            continue  # written by hand in Support.swift
+        if f.ret == "size_t":
+            sig = f"func {camel(short)}(_ n: Int) -> Int"
+            plain += emit(sig, [f"Int({f.name}(n))"], "Return the length of the work buffer.")
+            gen.sigs[short] = sig
+            gen.rows.append((camel(short), "`n` (count)", "work length (count)", "", short))
+            continue
         if short.endswith("_propagate"):
             gen.skipped.append((f.name, SKIP_PROPAGATE))
         elif short.endswith("_f32_u"):
