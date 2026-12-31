@@ -2345,26 +2345,50 @@ fn closure_eval<T: Float>(name: &str, a: &[f64]) -> Vec<T> {
         "modes" => {
             let n: usize = a[0].to_string().parse().unwrap();
             let mut values = vec![T::ZERO; n];
-            let mut vectors = vec![T::ZERO; n*n];
-            modes(&load[1..=n*n], &load[1+n*n..], n,
-                &mut values, &mut vectors, &mut vec![T::ZERO; 3*n*n]).unwrap();
+            let mut vectors = vec![T::ZERO; n * n];
+            modes(
+                &load[1..=n * n],
+                &load[1 + n * n..],
+                n,
+                &mut values,
+                &mut vectors,
+                &mut vec![T::ZERO; 3 * n * n],
+            )
+            .unwrap();
             values.extend(vectors);
             values
         }
-        "participation" => participation(&load[..4], 2, &load[4..6], &load[6..]).unwrap().to_vec(),
+        "participation" => participation(&load[..4], 2, &load[4..6], &load[6..])
+            .unwrap()
+            .to_vec(),
         "srss" => vec![srss(&load).unwrap()],
         "cqc" => vec![cqc(&load[1..4], &load[4..], x(0)).unwrap()],
         "cqc_correlation" => vec![cqc_correlation(x(0), x(1)).unwrap()],
-        "half_sine_pulse_response" => ricemath_dynamics::pulse::half_sine_pulse_response(&Sdof::new(x(0), x(1)).unwrap(), x(2), x(3)).unwrap().to_vec(),
-        "triangular_pulse_response" => ricemath_dynamics::pulse::triangular_pulse_response(&Sdof::new(x(0), x(1)).unwrap(), x(2), x(3)).unwrap().to_vec(),
+        "half_sine_pulse_response" => ricemath_dynamics::pulse::half_sine_pulse_response(
+            &Sdof::new(x(0), x(1)).unwrap(),
+            x(2),
+            x(3),
+        )
+        .unwrap()
+        .to_vec(),
+        "triangular_pulse_response" => ricemath_dynamics::pulse::triangular_pulse_response(
+            &Sdof::new(x(0), x(1)).unwrap(),
+            x(2),
+            x(3),
+        )
+        .unwrap()
+        .to_vec(),
         "newmark" | "central_difference" | "piecewise_exact" => {
             let s = Sdof::new(x(0), x(1)).unwrap();
-            let mut out = vec![[T::ZERO; 3]; a.len()-7];
+            let mut out = vec![[T::ZERO; 3]; a.len() - 7];
             match name {
                 "newmark" => newmark(&s, x(5), x(6), x(2), &load[7..], [x(3), x(4)], &mut out),
-                "central_difference" => central_difference(&s, x(2), &load[7..], [x(3), x(4)], &mut out),
+                "central_difference" => {
+                    central_difference(&s, x(2), &load[7..], [x(3), x(4)], &mut out)
+                }
                 _ => piecewise_exact(&s, x(2), &load[7..], [x(3), x(4)], &mut out),
-            }.unwrap();
+            }
+            .unwrap();
             out.into_iter().flatten().collect()
         }
         _ => eval::<T>(name, a).unwrap(),
@@ -2374,30 +2398,65 @@ fn closure_eval<T: Float>(name: &str, a: &[f64]) -> Vec<T> {
 fn closure_replay<T: Float>() {
     let mut counts = std::collections::BTreeMap::new();
     let mut worst = std::collections::BTreeMap::<&str, f64>::new();
-    for line in include_str!("sverif/generated/closure_points.tsv").lines().filter(|l| !l.starts_with('#')) {
+    for line in include_str!("sverif/generated/closure_points.tsv")
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+    {
         let c: Vec<_> = line.split('\t').collect();
         assert_eq!(c.len(), 8);
-        if c[7] != "both" && c[7] != if T::EPSILON.to_f64() > 1e-10 { "f32" } else { "f64" } { continue; }
+        if c[7] != "both"
+            && c[7]
+                != if T::EPSILON.to_f64() > 1e-10 {
+                    "f32"
+                } else {
+                    "f64"
+                }
+        {
+            continue;
+        }
         let (args, want, scales) = (list(c[1]), list(c[2]), list(c[3]));
-        let factors = list(if T::EPSILON.to_f64() > 1e-10 { c[4] } else { c[5] });
+        let factors = list(if T::EPSILON.to_f64() > 1e-10 {
+            c[4]
+        } else {
+            c[5]
+        });
         let got = closure_eval::<T>(c[0], &args);
         assert_eq!(got.len(), want.len());
         assert_eq!(scales.len(), want.len());
         assert_eq!(factors.len(), want.len());
         for (((g, w), scale), k) in got.iter().zip(want).zip(scales).zip(factors) {
             assert!(k >= 16.0 && k.log2().fract() == 0.0 && scale > 0.0);
-            let ratio = (g.to_f64()-w).abs() / (k*T::EPSILON.to_f64()*scale);
-            assert!(ratio <= 1.0, "{} {:?}: {} want {w}, ratio {ratio}", c[0], args, g.to_f64());
+            let ratio = (g.to_f64() - w).abs() / (k * T::EPSILON.to_f64() * scale);
+            assert!(
+                ratio <= 1.0,
+                "{} {:?}: {} want {w}, ratio {ratio}",
+                c[0],
+                args,
+                g.to_f64()
+            );
             let m = worst.entry(c[0]).or_default();
             *m = m.max(ratio);
         }
         *counts.entry(c[0]).or_insert(0) += 1;
     }
-    for (name, minimum) in [("modes", 1000), ("system", 10), ("free_response", 30),
-        ("newmark", 10), ("central_difference", 5), ("piecewise_exact", 5),
-        ("participation", 10), ("srss", 10), ("cqc", 10), ("cqc_correlation", 10),
-        ("half_sine_pulse_response", 10), ("triangular_pulse_response", 10)] {
-        assert!(counts.get(name).copied().unwrap_or(0) >= minimum, "{name}: {counts:?}");
+    for (name, minimum) in [
+        ("modes", 1000),
+        ("system", 10),
+        ("free_response", 30),
+        ("newmark", 10),
+        ("central_difference", 5),
+        ("piecewise_exact", 5),
+        ("participation", 10),
+        ("srss", 10),
+        ("cqc", 10),
+        ("cqc_correlation", 10),
+        ("half_sine_pulse_response", 10),
+        ("triangular_pulse_response", 10),
+    ] {
+        assert!(
+            counts.get(name).copied().unwrap_or(0) >= minimum,
+            "{name}: {counts:?}"
+        );
     }
     eprintln!("closure maximum error/bound: {worst:?}");
 }
