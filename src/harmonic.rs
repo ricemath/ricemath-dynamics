@@ -84,6 +84,8 @@ use crate::float::Float;
 /// - Method: `docs/methods/harmonic.md#harmonic_response`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
+/// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
+/// Constants are converted to that type before evaluation.
 pub fn harmonic_response<T: Float>(zeta: T, r: T) -> Result<[T; 5], Error<T>> {
     check_nonnegative("zeta", zeta)?;
     check_nonnegative("r", r)?;
@@ -168,6 +170,8 @@ pub fn harmonic_response<T: Float>(zeta: T, r: T) -> Result<[T; 5], Error<T>> {
 /// - Method: `docs/methods/harmonic.md#resonance_peak`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
+/// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
+/// Constants are converted to that type before evaluation.
 pub fn resonance_peak<T: Float>(zeta: T) -> Result<[T; 2], Error<T>> {
     check_positive("zeta", zeta)?;
     let x = T::ONE - T::TWO * (zeta * zeta);
@@ -249,6 +253,11 @@ pub struct ResonancePeakU<T> {
 /// # References
 ///
 /// - Same as `harmonic_response`; its sources and method apply.
+/// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
+/// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
+/// First-order sigma is a local linear approximation. A `near_limit` warning marks
+/// a nearby domain boundary or corner; an unavailable field has no usable sigma.
+/// See [`crate::uncertain`] for warnings and unavailable output semantics.
 pub fn harmonic_response_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -340,6 +349,11 @@ pub fn harmonic_response_propagate<T: Float>(
 /// # References
 ///
 /// - Same as `harmonic_response`; its sources and method apply.
+/// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
+/// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
+/// First-order sigma is a local linear approximation. A `near_limit` warning marks
+/// a nearby domain boundary or corner; an unavailable field has no usable sigma.
+/// See [`crate::uncertain`] for warnings and unavailable output semantics.
 pub fn harmonic_response_u<T: Float>(
     zeta: Measured<T>,
     r: Measured<T>,
@@ -394,6 +408,11 @@ pub fn harmonic_response_u<T: Float>(
 /// # References
 ///
 /// - Same as `resonance_peak`; its sources and method apply.
+/// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
+/// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
+/// First-order sigma is a local linear approximation. A `near_limit` warning marks
+/// a nearby domain boundary or corner; an unavailable field has no usable sigma.
+/// See [`crate::uncertain`] for warnings and unavailable output semantics.
 pub fn resonance_peak_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -518,6 +537,11 @@ pub fn resonance_peak_propagate<T: Float>(
 /// # References
 ///
 /// - Same as `resonance_peak`; its sources and method apply.
+/// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
+/// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
+/// First-order sigma is a local linear approximation. A `near_limit` warning marks
+/// a nearby domain boundary or corner; an unavailable field has no usable sigma.
+/// See [`crate::uncertain`] for warnings and unavailable output semantics.
 pub fn resonance_peak_u<T: Float>(
     zeta: Measured<T>,
 ) -> Result<ResonancePeakU<T>, UncertainError<T>> {

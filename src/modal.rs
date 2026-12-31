@@ -110,6 +110,8 @@ use crate::{Error, Float, Sdof, piecewise_exact};
 /// - Method: `docs/methods/modal.md#participation`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (definition; see the method section).
+/// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
+/// Constants are converted to that type before evaluation.
 pub fn participation<T: Float>(
     m: &[T],
     n: usize,
@@ -210,6 +212,8 @@ fn response_scale<T: Float>(r: &[T]) -> Result<T, Error<T>> {
 /// - Method: `docs/methods/modal.md#srss`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (definition; see the method section).
+/// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
+/// Constants are converted to that type before evaluation.
 pub fn srss<T: Float>(r: &[T]) -> Result<T, Error<T>> {
     let big = response_scale(r)?;
     if big == T::ZERO {
@@ -263,6 +267,8 @@ pub fn srss<T: Float>(r: &[T]) -> Result<T, Error<T>> {
 /// - Method: `docs/methods/modal.md#cqc_correlation`
 /// - Der Kiureghian (1981), A response spectrum method for random vibration analysis of MDF systems; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
+/// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
+/// Constants are converted to that type before evaluation.
 pub fn cqc_correlation<T: Float>(beta: T, zeta: T) -> Result<T, Error<T>> {
     check_positive("beta", beta)?;
     check_positive("zeta", zeta)?;
@@ -335,6 +341,8 @@ fn correlation<T: Float>(beta: T, zeta: T) -> T {
 /// - Method: `docs/methods/modal.md#cqc`
 /// - Der Kiureghian (1981), A response spectrum method for random vibration analysis of MDF systems; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
+/// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
+/// Constants are converted to that type before evaluation.
 pub fn cqc<T: Float>(r: &[T], omega: &[T], zeta: T) -> Result<T, Error<T>> {
     let big = response_scale(r)?;
     if omega.len() != r.len() {
@@ -437,6 +445,8 @@ pub struct ModalBasis<'a, T> {
 /// - Method: `docs/methods/modal.md#modal_time_history`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
+/// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
+/// Constants are converted to that type before evaluation.
 pub fn modal_time_history<T: Float>(
     basis: ModalBasis<'_, T>,
     zeta: T,
@@ -531,6 +541,8 @@ fn prefix<'a, T: Float>(
 /// - Method: `docs/methods/modal.md#modal_force_frf`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
+/// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
+/// Constants are converted to that type before evaluation.
 pub fn modal_force_frf<T: Float>(
     omega2: &[T],
     phi: &[T],
@@ -574,6 +586,8 @@ pub fn modal_force_frf<T: Float>(
 /// - Method: `docs/methods/modal.md#modal_ground_frf`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
+/// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
+/// Constants are converted to that type before evaluation.
 pub fn modal_ground_frf<T: Float>(
     basis: ModalBasis<'_, T>,
     zeta: T,
@@ -677,6 +691,11 @@ use crate::uncertain::{
 /// # References
 ///
 /// - Same as `cqc_correlation`; its sources and method apply.
+/// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
+/// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
+/// First-order sigma is a local linear approximation. A `near_limit` warning marks
+/// a nearby domain boundary or corner; an unavailable field has no usable sigma.
+/// See [`crate::uncertain`] for warnings and unavailable output semantics.
 pub fn cqc_correlation_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -737,6 +756,11 @@ pub fn cqc_correlation_propagate<T: Float>(
 /// # References
 ///
 /// - Same as `cqc_correlation`; its sources and method apply.
+/// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
+/// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
+/// First-order sigma is a local linear approximation. A `near_limit` warning marks
+/// a nearby domain boundary or corner; an unavailable field has no usable sigma.
+/// See [`crate::uncertain`] for warnings and unavailable output semantics.
 pub fn cqc_correlation_u<T: Float>(
     beta: Measured<T>,
     zeta: Measured<T>,

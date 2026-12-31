@@ -111,6 +111,8 @@ use crate::{Error, Float, Sdof};
 /// - Method: `docs/methods/newmark.md#newmark`
 /// - Newmark (1959), A Method of Computation for Structural Dynamics, Journal of the Engineering Mechanics Division 85(3), 67-94, doi:10.1061/jmcea3.0000098; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
+/// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
+/// Constants are converted to that type before evaluation.
 pub fn newmark<T: Float>(
     sys: &Sdof<T>,
     gamma: T,
@@ -218,6 +220,8 @@ pub fn newmark<T: Float>(
 /// - Method: `docs/methods/newmark.md#newmark_bilinear`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
+/// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
+/// Constants are converted to that type before evaluation.
 pub fn newmark_bilinear<T: Float>(
     sys: &Sdof<T>,
     yield_force: T,
@@ -315,6 +319,7 @@ pub struct MdofMatrices<'a, T> {
 /// - Method: `docs/methods/newmark.md#newmark_mdof_work_len`
 /// - Status: complete (definition; see the method section).
 #[must_use]
+/// Calculation policy: this query uses no floating-point arithmetic.
 pub const fn newmark_mdof_work_len(n: usize) -> usize {
     n.saturating_mul(n.saturating_add(1)).saturating_mul(2)
 }
@@ -344,6 +349,8 @@ pub const fn newmark_mdof_work_len(n: usize) -> usize {
 /// - Method: `docs/methods/newmark.md#newmark_mdof`
 /// - Newmark (1959), A Method of Computation for Structural Dynamics, Journal of the Engineering Mechanics Division 85(3), 67-94, doi:10.1061/jmcea3.0000098; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
+/// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
+/// Constants are converted to that type before evaluation.
 pub fn newmark_mdof<T: Float>(
     matrices: MdofMatrices<'_, T>,
     n: usize,

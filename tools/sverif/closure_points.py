@@ -41,11 +41,10 @@ def row(
     want: list,
     scales: list,
     measured: list,
-    *,
-    evidence: tuple[str, str] = ("both", "O"),
+    **evidence: str,
 ) -> str:
     """Record independent values, spec scales and separate mirror factors per type."""
-    precision, route = evidence
+    precision, route = evidence.get("precision", "both"), evidence.get("route", "O")
     ks = [
         factors(want, m, scales, t) for m, t in zip(measured, (np.float32, np.float64), strict=True)
     ]
@@ -120,7 +119,7 @@ def scalar_rows(rng: object) -> list[str]:
                         scales,
                         measured,
                         precision=precision,
-                        evidence=("both", "S"),
+                        route="S",
                     )
                 )
     return rows
@@ -183,7 +182,7 @@ def history_rows(rng: object) -> list[str]:
                             (float(u), float(v)),
                         )
                     measured.append([v for r in result for v in r])
-                rows.append(row(name, current, want, scales, measured, evidence=("both", "S")))
+                rows.append(row(name, current, want, scales, measured, route="S"))
     return rows
 
 
@@ -211,9 +210,7 @@ def mode_rows(rng: object) -> list[str]:
         for dtype in (np.float32, np.float64):
             vals, vectors = M.Mirror(dtype).modes(list(k.flat), list(m.flat), n)
             measured.append(list(vals) + [v for vector in vectors for v in vector])
-        rows.append(
-            row("modes", [n, *k.flat, *m.flat], want, scales, measured, evidence=("both", "X"))
-        )
+        rows.append(row("modes", [n, *k.flat, *m.flat], want, scales, measured, route="X"))
     return rows
 
 
@@ -248,7 +245,7 @@ def pulse_rows(rng: object) -> list[str]:
             r = mp.pi / (w * td)
             rd = 1 / mp.sqrt((1 - r * r) ** 2 + (2 * z * r) ** 2)
             scale = (1 + min(rd, w * td)) * max(1, w)
-            rows.append(row(name, args, want, [scale] * 2, [want, want], evidence=("both", "S")))
+            rows.append(row(name, args, want, [scale] * 2, [want, want], route="S"))
     return rows
 
 

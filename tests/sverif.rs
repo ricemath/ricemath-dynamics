@@ -2490,11 +2490,13 @@ fn extension_history_edges<T: Float>() {
         );
         assert_eq!(out, [[f(123.0); 4]; 1]);
     }
+    let eig = [f(4.0)];
+    let one = [T::ONE];
     let basis = || ModalBasis {
         n: 1,
-        omega2: &[f(4.0)],
-        phi: &[T::ONE],
-        gamma: &[T::ONE],
+        omega2: &eig,
+        phi: &one,
+        gamma: &one,
     };
     let (mut work, mut out) = ([[f(123.0); 3]; 2], [f(123.0); 2]);
     modal_time_history(basis(), f(0.05), &[f(0.5)], f(0.1), 0, &mut work, &mut out).unwrap();
@@ -2514,7 +2516,7 @@ fn extension_history_edges<T: Float>() {
     newmark_mdof(
         MdofMatrices {
             m: &[T::ONE],
-            c: &[f(0.2)],
+            c: &[f(0.25)],
             k: &[f(4.0)],
         },
         1,
@@ -2525,13 +2527,13 @@ fn extension_history_edges<T: Float>() {
         &mut o,
     )
     .unwrap();
-    assert_eq!(o, [f(0.25), f(-0.5), f(-0.4), f(123.0)]);
+    assert_eq!(o, [f(0.25), f(-0.5), f(-0.375), f(123.0)]);
     assert_eq!(*w.last().unwrap(), f(123.0));
     for (record, olen, field) in [(0, 4, "p"), (2, 4, "out")] {
         let mut o = [f(123.0); 6];
         let mut w = vec![f(123.0); newmark_mdof_work_len(1)];
         assert!(
-            matches!(newmark_mdof(MdofMatrices { m: &[T::ONE], c: &[f(0.2)], k: &[f(4.0)] }, 1, f(0.1), &[T::ONE; 2][..record], [&[T::ZERO], &[T::ZERO]], &mut w, &mut o[..olen]), Err(Error::InvalidInput { name, .. }) if name == field)
+            matches!(newmark_mdof(MdofMatrices { m: &[T::ONE], c: &[f(0.25)], k: &[f(4.0)] }, 1, f(0.1), &[T::ONE; 2][..record], [&[T::ZERO], &[T::ZERO]], &mut w, &mut o[..olen]), Err(Error::InvalidInput { name, .. }) if name == field)
         );
         assert_eq!(o, [f(123.0); 6]);
         assert!(w.iter().all(|&v| v == f(123.0)));
