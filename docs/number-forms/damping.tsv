@@ -2,6 +2,6 @@ function	f64	f32	uncertain	ratio	integer	formula	example	reason
 rayleigh_coefficients	yes	native	yes	-	-		2.0_f64, 6.0, 0.05, 0.03	ratio: generator emits bare Error instead of Error<f64>; integer: requires ratio form
 zeta_from_decay	yes	native	yes	-	-		1.0_f64, 0.5, 1	ratio: generator emits bare Error instead of Error<f64>; integer: requires ratio form
 zeta_from_half_power	yes	native	yes	-	-		0.9_f64, 1.1	ratio: generator emits bare Error instead of Error<f64>; integer: requires ratio form
-rayleigh_damping_matrix	yes	native	-	-	-		0.1, 0.2, &[1.0], &[4.0], 1, &mut [0.0; 1]	uncertain: to do; ratio: generator emits bare Error instead of Error<f64>; integer: requires ratio form
+rayleigh_damping_matrix	yes	native	-	-	-		0.1, 0.2, &[1.0], &[4.0], 1, &mut [0.0; 1]	uncertain: matrix or modal state, marginal deviations omit correlations (shared a0 and a1 correlate the damping entries); ratio: generator emits bare Error instead of Error<f64>; integer: requires ratio form
 modal_damping_matrix	yes	native	-	-	-		&[4.0], &[0.5], &[9.0], &[0.05], 1, &mut [0.0; 1], &mut [0.0; 1]	uncertain: to do; ratio: generator emits bare Error instead of Error<f64>; integer: requires ratio form
 modal_damping_ratios	yes	native	-	-	-		&[1.2], &[0.5], &[9.0], 1, &mut [0.0; 1]	uncertain: to do; ratio: generator emits bare Error instead of Error<f64>; integer: requires ratio form
