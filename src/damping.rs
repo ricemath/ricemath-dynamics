@@ -99,6 +99,7 @@ use crate::{Error, Float};
 /// - Method: `docs/methods/damping.md#rayleigh_coefficients`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
+///
 /// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
 /// Constants are converted to that type before evaluation.
 pub fn rayleigh_coefficients<T: Float>(
@@ -159,6 +160,7 @@ pub fn rayleigh_coefficients<T: Float>(
 /// - Method: `docs/methods/damping.md#rayleigh_ratio`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
+///
 /// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
 /// Constants are converted to that type before evaluation.
 pub fn rayleigh_ratio<T: Float>(a0: T, a1: T, omega: T) -> Result<T, Error<T>> {
@@ -214,6 +216,7 @@ pub fn rayleigh_ratio<T: Float>(a0: T, a1: T, omega: T) -> Result<T, Error<T>> {
 /// - Method: `docs/methods/damping.md#zeta_from_decay`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
+///
 /// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
 /// Constants are converted to that type before evaluation.
 pub fn zeta_from_decay<T: Float>(u_first: T, u_last: T, cycles: u32) -> Result<T, Error<T>> {
@@ -275,6 +278,7 @@ pub fn zeta_from_decay<T: Float>(u_first: T, u_last: T, cycles: u32) -> Result<T
 /// - Method: `docs/methods/damping.md#zeta_from_half_power`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
+///
 /// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
 /// Constants are converted to that type before evaluation.
 pub fn zeta_from_half_power<T: Float>(f1: T, f2: T) -> Result<T, Error<T>> {
@@ -307,6 +311,7 @@ pub fn zeta_from_half_power<T: Float>(f1: T, f2: T) -> Result<T, Error<T>> {
 /// - Method: `docs/methods/damping.md#rayleigh_damping_matrix`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (definition; see the method section).
+///
 /// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
 /// Constants are converted to that type before evaluation.
 pub fn rayleigh_damping_matrix<T: Float>(
@@ -351,6 +356,7 @@ pub fn rayleigh_damping_matrix<T: Float>(
 /// - Method: `docs/methods/damping.md#modal_damping_matrix`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
+///
 /// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
 /// Constants are converted to that type before evaluation.
 pub fn modal_damping_matrix<T: Float>(
@@ -419,6 +425,7 @@ pub fn modal_damping_matrix<T: Float>(
 /// - Method: `docs/methods/damping.md#modal_damping_ratios`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (definition; see the method section).
+///
 /// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
 /// Constants are converted to that type before evaluation.
 pub fn modal_damping_ratios<T: Float>(
@@ -519,6 +526,7 @@ const RC_NAMES: [&str; 4] = ["omega_i", "omega_j", "zeta_i", "zeta_j"];
 /// # References
 ///
 /// - Same as `rayleigh_coefficients`; its sources and method apply.
+///
 /// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
 /// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
 /// First-order sigma is a local linear approximation. A `near_limit` warning marks
@@ -631,6 +639,7 @@ pub fn rayleigh_coefficients_propagate<T: Float>(
 /// # References
 ///
 /// - Same as `rayleigh_coefficients`; its sources and method apply.
+///
 /// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
 /// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
 /// First-order sigma is a local linear approximation. A `near_limit` warning marks
@@ -681,6 +690,7 @@ pub fn rayleigh_coefficients_u<T: Float>(
 /// # References
 ///
 /// - Same as `rayleigh_ratio`; its sources and method apply.
+///
 /// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
 /// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
 /// First-order sigma is a local linear approximation. A `near_limit` warning marks
@@ -735,6 +745,7 @@ pub fn rayleigh_ratio_propagate<T: Float>(
 /// # References
 ///
 /// - Same as `rayleigh_ratio`; its sources and method apply.
+///
 /// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
 /// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
 /// First-order sigma is a local linear approximation. A `near_limit` warning marks
@@ -783,6 +794,7 @@ pub fn rayleigh_ratio_u<T: Float>(
 /// # References
 ///
 /// - Same as `zeta_from_decay`; its sources and method apply.
+///
 /// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
 /// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
 /// First-order sigma is a local linear approximation. A `near_limit` warning marks
@@ -846,6 +858,7 @@ pub fn zeta_from_decay_propagate<T: Float>(
 /// # References
 ///
 /// - Same as `zeta_from_decay`; its sources and method apply.
+///
 /// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
 /// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
 /// First-order sigma is a local linear approximation. A `near_limit` warning marks
@@ -894,6 +907,7 @@ pub fn zeta_from_decay_u<T: Float>(
 /// # References
 ///
 /// - Same as `zeta_from_half_power`; its sources and method apply.
+///
 /// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
 /// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
 /// First-order sigma is a local linear approximation. A `near_limit` warning marks
@@ -954,6 +968,7 @@ pub fn zeta_from_half_power_propagate<T: Float>(
 /// # References
 ///
 /// - Same as `zeta_from_half_power`; its sources and method apply.
+///
 /// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
 /// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
 /// First-order sigma is a local linear approximation. A `near_limit` warning marks

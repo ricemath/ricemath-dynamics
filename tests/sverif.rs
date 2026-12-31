@@ -2587,14 +2587,7 @@ fn post_pulse_and_harmonic<T: Float>() {
         .map(|i| (f(f64::from(i)) * step).sin())
         .collect();
     let mut out = [[T::ZERO; 3]; 1];
-    response_spectrum(
-        &ag,
-        step,
-        f(0.05),
-        &[f(core::f64::consts::TAU)],
-        &mut out,
-    )
-    .unwrap();
+    response_spectrum(&ag, step, f(0.05), &[f(core::f64::consts::TAU)], &mut out).unwrap();
     let expected = f(10.0); // Resonant Rd = 1/(2 zeta), spec/harmonic.yaml.
     // Linear interpolation of sin has error <= dt^2/8; transient decays as exp(-zeta*t).
     let interpolation = expected * step * step / f(8.0);

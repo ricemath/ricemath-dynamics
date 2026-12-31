@@ -84,6 +84,7 @@ use crate::float::Float;
 /// - Method: `docs/methods/harmonic.md#harmonic_response`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
+///
 /// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
 /// Constants are converted to that type before evaluation.
 pub fn harmonic_response<T: Float>(zeta: T, r: T) -> Result<[T; 5], Error<T>> {
@@ -170,6 +171,7 @@ pub fn harmonic_response<T: Float>(zeta: T, r: T) -> Result<[T; 5], Error<T>> {
 /// - Method: `docs/methods/harmonic.md#resonance_peak`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
+///
 /// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
 /// Constants are converted to that type before evaluation.
 pub fn resonance_peak<T: Float>(zeta: T) -> Result<[T; 2], Error<T>> {
@@ -253,6 +255,7 @@ pub struct ResonancePeakU<T> {
 /// # References
 ///
 /// - Same as `harmonic_response`; its sources and method apply.
+///
 /// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
 /// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
 /// First-order sigma is a local linear approximation. A `near_limit` warning marks
@@ -349,6 +352,7 @@ pub fn harmonic_response_propagate<T: Float>(
 /// # References
 ///
 /// - Same as `harmonic_response`; its sources and method apply.
+///
 /// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
 /// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
 /// First-order sigma is a local linear approximation. A `near_limit` warning marks
@@ -408,6 +412,7 @@ pub fn harmonic_response_u<T: Float>(
 /// # References
 ///
 /// - Same as `resonance_peak`; its sources and method apply.
+///
 /// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
 /// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
 /// First-order sigma is a local linear approximation. A `near_limit` warning marks
@@ -537,6 +542,7 @@ pub fn resonance_peak_propagate<T: Float>(
 /// # References
 ///
 /// - Same as `resonance_peak`; its sources and method apply.
+///
 /// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
 /// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
 /// First-order sigma is a local linear approximation. A `near_limit` warning marks

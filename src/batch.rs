@@ -38,6 +38,7 @@ use kernel::{LANES, cqc_correlation_chunk, rayleigh_ratio_chunk};
 /// - Method: `docs/methods/batch.md#batch_kernel`
 /// - Status: complete (definition; see the method section).
 #[must_use]
+///
 /// Calculation policy: this query uses no floating-point arithmetic.
 pub fn batch_kernel() -> &'static str {
     kernel::name()
@@ -120,6 +121,7 @@ fn same_len<T>(name: &'static str, expected: usize, actual: usize) -> Result<(),
 /// # References
 ///
 /// - Same as `rayleigh_ratio`; its sources and method apply.
+///
 /// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
 /// Constants are converted to that type before evaluation.
 pub fn rayleigh_ratio_batch<T: Float>(
@@ -173,6 +175,7 @@ pub fn rayleigh_ratio_batch<T: Float>(
 /// # References
 ///
 /// - Same as `cqc_correlation`; its sources and method apply.
+///
 /// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
 /// Constants are converted to that type before evaluation.
 pub fn cqc_correlation_batch<T: Float>(

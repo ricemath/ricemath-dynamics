@@ -58,12 +58,21 @@ def scalar_rows(rng: object) -> list[str]:
     rows = []
     for _ in range(10):
         a = [float(np.float32(v)) for v in rng.uniform(0.5, 4, 8)]
+        a[2] /= 8
         m, k, c = map(mp.mpf, a[:3])
         w, z, period, wd = F.sdof(m, k, c)
         want = [w, z, period, wd, w]
         mirrors = [M.Mirror(t) for t in (np.float32, np.float64)]
         measured = [[*q.sdof(*a[:3]), q.omega_from_period(q.sdof(*a[:3])[2])] for q in mirrors]
-        rows.append(row("system", a[:3], want, [max(abs(v), mp.mpf(1)) for v in want], measured))
+        rows.append(
+            row(
+                "system",
+                a[:3],
+                want,
+                [abs(w), abs(z), abs(period), max(abs(wd), w * w / wd), abs(w)],
+                measured,
+            )
+        )
         mass = [a[0] + 4, a[1] / 8, a[1] / 8, a[2] + 4]
         # Round matrix sums before reference evaluation, so both types receive identical inputs.
         mass = [float(np.float32(v)) for v in mass]

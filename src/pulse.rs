@@ -105,6 +105,7 @@ use crate::uncertain::{
 /// - Method: `docs/methods/pulse.md#step_response`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
+///
 /// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
 /// Constants are converted to that type before evaluation.
 pub fn step_response<T: Float>(sys: &Sdof<T>, t: T) -> Result<[T; 2], Error<T>> {
@@ -171,6 +172,7 @@ pub fn step_response<T: Float>(sys: &Sdof<T>, t: T) -> Result<[T; 2], Error<T>> 
 /// - Method: `docs/methods/pulse.md#rectangular_pulse_response`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
+///
 /// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
 /// Constants are converted to that type before evaluation.
 pub fn rectangular_pulse_response<T: Float>(
@@ -247,6 +249,7 @@ pub fn rectangular_pulse_response<T: Float>(
 /// - Method: `docs/methods/pulse.md#ramp_step_response`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
+///
 /// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
 /// Constants are converted to that type before evaluation.
 pub fn ramp_step_response<T: Float>(sys: &Sdof<T>, tr: T, t: T) -> Result<[T; 2], Error<T>> {
@@ -326,6 +329,7 @@ fn half_sine_forced<T: Float>(sys: &Sdof<T>, td: T, t: T) -> Result<[T; 2], Erro
 /// - Method: `docs/methods/pulse.md#half_sine_pulse_response`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
+///
 /// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
 /// Constants are converted to that type before evaluation.
 pub fn half_sine_pulse_response<T: Float>(sys: &Sdof<T>, td: T, t: T) -> Result<[T; 2], Error<T>> {
@@ -381,6 +385,7 @@ pub fn half_sine_pulse_response<T: Float>(sys: &Sdof<T>, td: T, t: T) -> Result<
 /// - Method: `docs/methods/pulse.md#triangular_pulse_response`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
+///
 /// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
 /// Constants are converted to that type before evaluation.
 pub fn triangular_pulse_response<T: Float>(sys: &Sdof<T>, td: T, t: T) -> Result<[T; 2], Error<T>> {
@@ -510,6 +515,7 @@ fn pulse4<T: Float>(
 /// # References
 ///
 /// - Same as `step_response`; its sources and method apply.
+///
 /// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
 /// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
 /// First-order sigma is a local linear approximation. A `near_limit` warning marks
@@ -571,6 +577,7 @@ pub fn step_response_propagate<T: Float>(
 /// # References
 ///
 /// - Same as `step_response`; its sources and method apply.
+///
 /// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
 /// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
 /// First-order sigma is a local linear approximation. A `near_limit` warning marks
@@ -623,6 +630,7 @@ pub fn step_response_u<T: Float>(
 /// # References
 ///
 /// - Same as `rectangular_pulse_response`; its sources and method apply.
+///
 /// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
 /// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
 /// First-order sigma is a local linear approximation. A `near_limit` warning marks
@@ -671,6 +679,7 @@ pub fn rectangular_pulse_response_propagate<T: Float>(
 /// # References
 ///
 /// - Same as `rectangular_pulse_response`; its sources and method apply.
+///
 /// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
 /// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
 /// First-order sigma is a local linear approximation. A `near_limit` warning marks
@@ -724,6 +733,7 @@ pub fn rectangular_pulse_response_u<T: Float>(
 /// # References
 ///
 /// - Same as `ramp_step_response`; its sources and method apply.
+///
 /// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
 /// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
 /// First-order sigma is a local linear approximation. A `near_limit` warning marks
@@ -772,6 +782,7 @@ pub fn ramp_step_response_propagate<T: Float>(
 /// # References
 ///
 /// - Same as `ramp_step_response`; its sources and method apply.
+///
 /// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
 /// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
 /// First-order sigma is a local linear approximation. A `near_limit` warning marks
@@ -825,6 +836,7 @@ pub fn ramp_step_response_u<T: Float>(
 /// # References
 ///
 /// - Same as `half_sine_pulse_response`; its sources and method apply.
+///
 /// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
 /// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
 /// First-order sigma is a local linear approximation. A `near_limit` warning marks
@@ -873,6 +885,7 @@ pub fn half_sine_pulse_response_propagate<T: Float>(
 /// # References
 ///
 /// - Same as `half_sine_pulse_response`; its sources and method apply.
+///
 /// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
 /// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
 /// First-order sigma is a local linear approximation. A `near_limit` warning marks
@@ -926,6 +939,7 @@ pub fn half_sine_pulse_response_u<T: Float>(
 /// # References
 ///
 /// - Same as `triangular_pulse_response`; its sources and method apply.
+///
 /// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
 /// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
 /// First-order sigma is a local linear approximation. A `near_limit` warning marks
@@ -974,6 +988,7 @@ pub fn triangular_pulse_response_propagate<T: Float>(
 /// # References
 ///
 /// - Same as `triangular_pulse_response`; its sources and method apply.
+///
 /// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
 /// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
 /// First-order sigma is a local linear approximation. A `near_limit` warning marks

@@ -130,6 +130,7 @@ pub(crate) fn transition<T: Float>(sys: &Sdof<T>, t: T) -> (T, T) {
 /// - Method: `docs/methods/free.md#free_response`
 /// - Clough and Penzien (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
+///
 /// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
 /// Constants are converted to that type before evaluation.
 pub fn free_response<T: Float>(sys: &Sdof<T>, u0: T, v0: T, t: T) -> Result<[T; 3], Error<T>> {
@@ -200,6 +201,7 @@ pub struct FreeResponseU<T> {
 /// # References
 ///
 /// - Same as `free_response`; its sources and method apply.
+///
 /// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
 /// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
 /// First-order sigma is a local linear approximation. A `near_limit` warning marks
@@ -275,6 +277,7 @@ pub fn free_response_propagate<T: Float>(
 /// # References
 ///
 /// - Same as `free_response`; its sources and method apply.
+///
 /// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
 /// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
 /// First-order sigma is a local linear approximation. A `near_limit` warning marks

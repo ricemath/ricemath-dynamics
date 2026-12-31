@@ -83,6 +83,7 @@ impl<T: Float> Sdof<T> {
     ///
     /// - Method: `docs/methods/system.md#sdofnew`
     /// - Status: complete (definition; see the method section).
+    ///
     /// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
     /// Constants are converted to that type before evaluation.
     pub fn new(omega: T, zeta: T) -> Result<Self, Error<T>> {
@@ -143,6 +144,7 @@ impl<T: Float> Sdof<T> {
     ///
     /// - Method: `docs/methods/system.md#sdoffrom_period`
     /// - Status: complete (definition; see the method section).
+    ///
     /// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
     /// Constants are converted to that type before evaluation.
     pub fn from_period(period: T, zeta: T) -> Result<Self, Error<T>> {
@@ -200,6 +202,7 @@ impl<T: Float> Sdof<T> {
     ///
     /// - Method: `docs/methods/system.md#sdoffrom_mass_stiffness`
     /// - Status: complete (derived; see the method section).
+    ///
     /// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
     /// Constants are converted to that type before evaluation.
     pub fn from_mass_stiffness(m: T, k: T, c: T) -> Result<Self, Error<T>> {
@@ -250,6 +253,7 @@ impl<T: Float> Sdof<T> {
     /// - Method: `docs/methods/system.md#sdofperiod`
     /// - Status: complete (definition; see the method section).
     #[must_use]
+    ///
     /// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
     /// Constants are converted to that type before evaluation.
     pub fn period(&self) -> T {
@@ -297,6 +301,7 @@ impl<T: Float> Sdof<T> {
     /// - Method: `docs/methods/system.md#sdofdamped_omega`
     /// - Status: complete (definition; see the method section).
     #[must_use]
+    ///
     /// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
     /// Constants are converted to that type before evaluation.
     pub fn damped_omega(&self) -> T {
@@ -372,6 +377,7 @@ impl<T: Float> Sdof<T> {
     /// # References
     ///
     /// - Same as `Sdof::new`; its sources and method apply.
+    ///
     /// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
     /// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
     /// First-order sigma is a local linear approximation. A `near_limit` warning marks
@@ -429,6 +435,7 @@ impl<T: Float> Sdof<T> {
     /// # References
     ///
     /// - Same as `Sdof::new`; its sources and method apply.
+    ///
     /// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
     /// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
     /// First-order sigma is a local linear approximation. A `near_limit` warning marks
@@ -476,6 +483,7 @@ impl<T: Float> Sdof<T> {
     /// # References
     ///
     /// - Same as `Sdof::from_period`; its sources and method apply.
+    ///
     /// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
     /// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
     /// First-order sigma is a local linear approximation. A `near_limit` warning marks
@@ -538,6 +546,7 @@ impl<T: Float> Sdof<T> {
     /// # References
     ///
     /// - Same as `Sdof::from_period`; its sources and method apply.
+    ///
     /// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
     /// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
     /// First-order sigma is a local linear approximation. A `near_limit` warning marks
@@ -585,6 +594,7 @@ impl<T: Float> Sdof<T> {
     /// # References
     ///
     /// - Same as `Sdof::from_mass_stiffness`; its sources and method apply.
+    ///
     /// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
     /// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
     /// First-order sigma is a local linear approximation. A `near_limit` warning marks
@@ -656,6 +666,7 @@ impl<T: Float> Sdof<T> {
     /// # References
     ///
     /// - Same as `Sdof::from_mass_stiffness`; its sources and method apply.
+    ///
     /// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
     /// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
     /// First-order sigma is a local linear approximation. A `near_limit` warning marks
@@ -704,6 +715,7 @@ impl<T: Float> Sdof<T> {
     /// # References
     ///
     /// - Same as `Sdof::period`; its sources and method apply.
+    ///
     /// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
     /// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
     /// First-order sigma is a local linear approximation. A `near_limit` warning marks
@@ -761,6 +773,7 @@ impl<T: Float> Sdof<T> {
     /// # References
     ///
     /// - Same as `Sdof::period`; its sources and method apply.
+    ///
     /// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
     /// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
     /// First-order sigma is a local linear approximation. A `near_limit` warning marks
@@ -811,6 +824,7 @@ impl<T: Float> Sdof<T> {
     /// # References
     ///
     /// - Same as `Sdof::damped_omega`; its sources and method apply.
+    ///
     /// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
     /// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
     /// First-order sigma is a local linear approximation. A `near_limit` warning marks
@@ -879,6 +893,7 @@ impl<T: Float> Sdof<T> {
     /// # References
     ///
     /// - Same as `Sdof::damped_omega`; its sources and method apply.
+    ///
     /// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
     /// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
     /// First-order sigma is a local linear approximation. A `near_limit` warning marks

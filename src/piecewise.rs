@@ -129,6 +129,7 @@ use crate::system::Sdof;
 /// - Method: `docs/methods/piecewise.md#piecewise_exact`
 /// - Nigam and Jennings (1969), Calculation of response spectra from strong-motion earthquake records; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
+///
 /// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
 /// Constants are converted to that type before evaluation.
 pub fn piecewise_exact<T: Float>(
@@ -223,6 +224,7 @@ pub fn piecewise_exact<T: Float>(
 /// - Method: `docs/methods/piecewise.md#piecewise_peak`
 /// - Nigam and Jennings (1969), Calculation of response spectra from strong-motion earthquake records; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
+///
 /// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
 /// Constants are converted to that type before evaluation.
 pub fn piecewise_peak<T: Float>(sys: &Sdof<T>, dt: T, p: &[T]) -> Result<T, Error<T>> {
@@ -299,6 +301,7 @@ pub fn piecewise_peak<T: Float>(sys: &Sdof<T>, dt: T, p: &[T]) -> Result<T, Erro
 /// - Method: `docs/methods/piecewise.md#energy_history`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
+///
 /// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
 /// Constants are converted to that type before evaluation.
 pub fn energy_history<T: Float>(
@@ -367,6 +370,7 @@ pub fn energy_history<T: Float>(
 /// - Method: `docs/methods/piecewise.md#input_energy_spectrum`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
+///
 /// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
 /// Constants are converted to that type before evaluation.
 pub fn input_energy_spectrum<T: Float>(
