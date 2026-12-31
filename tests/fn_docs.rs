@@ -159,6 +159,7 @@ fn every_public_function_documents_units_range_and_an_example() {
             );
             assert!(doc.contains("Units:"), "{at}: no Units:");
             assert!(doc.contains("Range:"), "{at}: no Range:");
+            assert!(doc.contains("# References"), "{at}: no references");
             assert!(doc.contains("/// ```"), "{at}: no code example");
         }
     }
@@ -343,7 +344,11 @@ fn every_function_states_its_calculation_policy() {
                 path.display(),
                 i + 1
             );
-            if t.contains("_u<") || t.contains("_propagate<") {
+            if t.contains("_u<")
+                || t.contains("_propagate<")
+                || t.contains("_u(")
+                || t.contains("_propagate(")
+            {
                 assert!(doc.contains("First-order sigma"));
                 assert!(doc.contains("unavailable"));
                 assert!(doc.contains("warning"));

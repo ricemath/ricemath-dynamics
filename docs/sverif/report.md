@@ -1072,3 +1072,30 @@ Focused validation: 73 SVERIF tests, 2 system tests and 3 new repository-documen
 validation passes all 8 tests including forced scalar and SIMD bit comparisons.
 Clippy with warnings denied, Ruff on both modified Python tools, spec consistency
 and the unchanged fixture MANIFEST pass. Full gate remains a factory check.
+
+## Supplemental core and documentation repair evidence
+
+See the updated per-statement dispositions in docs/sverif/followups.md. The
+supplement adds 1150 independently generated core cases, including 1000 scipy
+systems in each Rust precision, all using spec scales. On the initial focused
+replay the largest error/bound ratios were 0.505 (f32) and 0.448 (f64); every
+component passed. Constructor scales were subsequently tightened to the system
+spec; the generator and replay checks are rerun after that tightening.
+
+New extension tests check single-sample values, short/empty records and untouched
+buffer tails in both types. Post-pulse propagation and resonant harmonic PSA
+checks use explicit roundoff, interpolation and transient bounds. Total spectra
+now replay every table value in both types; fixed absolute property bounds were
+replaced with epsilon-scaled bounds.
+
+All 82 public functions now state their existing arithmetic policy. The new
+regression failed before that documentation change. Uncertainty functions also
+state first-order sigma, warning and unavailable-output semantics. References,
+units, ranges and examples are checked without inventing an unread locator.
+
+The supplied structured spectrum mutation record has zero missed mutations out
+of 177 (166 caught, 11 unviable), superseding the historical count; no mutation
+run was made and no logfile was read. The boundary panic unit test also passes.
+This does not assign a grade or claim closure of the remaining binding, seam,
+error/tolerance and non-function documentation gaps. The full gate is reserved
+for the factory under this session's runtime rule.

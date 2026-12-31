@@ -1,11 +1,14 @@
-Not caught before this row: 25; verified killed by this row: pending; listed as equivalent: 0.
+Current supplied result: 177 mutations, 166 caught, 11 unviable, zero missed and zero timed out.
 
-No equivalent mutant has been identified. Verification uses cargo-mutants 27.1.0.
-The initial unrestricted run failed during baseline linking when `/tmp` filled;
-temporary builds were then moved under `target/`. A subsequent unrestricted
-baseline passed, but rebuilding every integration target for each mutant was too
-slow. The complete set of 177 spectrum mutations is being checked against
-`tests/mutants_2_spectrum.rs`, with the project gate checking the full workspace.
+The structured record is `docs/sources/sverif-spectrum/mutants.out/outcomes.json`
+(cargo-mutants 27.1.0). Its baseline is Success and all 177 mutation paths name
+`src/spectrum.rs`. This supersedes the historical aggregate of 25 survivors;
+there is no remaining survivor to classify as equivalent. The original 25 identities
+were not retained, so no per-identity mapping to the new run is claimed.
+
+No mutation run or logfile read was performed for this documentation repair.
+The seven tests of `tests/mutants_2_spectrum.rs` pass on the current source.
+The structured result is historical execution evidence, not a new run after rustdoc edits.
 
 | Given | When | Then / proving test in `tests/mutants_2_spectrum.rs` |
 | --- | --- | --- |
