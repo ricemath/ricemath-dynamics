@@ -100,8 +100,7 @@ use crate::{Error, Float};
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
 ///
-/// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
-/// Constants are converted to that type before evaluation.
+/// Calculation policy: general arithmetic and constants use the caller type (`f32` or `f64`).
 pub fn rayleigh_coefficients<T: Float>(
     omega_i: T,
     omega_j: T,
@@ -161,8 +160,7 @@ pub fn rayleigh_coefficients<T: Float>(
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
 ///
-/// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
-/// Constants are converted to that type before evaluation.
+/// Calculation policy: general arithmetic and constants use the caller type (`f32` or `f64`).
 pub fn rayleigh_ratio<T: Float>(a0: T, a1: T, omega: T) -> Result<T, Error<T>> {
     check_finite("a0", a0)?;
     check_finite("a1", a1)?;
@@ -217,8 +215,7 @@ pub fn rayleigh_ratio<T: Float>(a0: T, a1: T, omega: T) -> Result<T, Error<T>> {
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
 ///
-/// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
-/// Constants are converted to that type before evaluation.
+/// Calculation policy: general arithmetic and constants use the caller type (`f32` or `f64`).
 pub fn zeta_from_decay<T: Float>(u_first: T, u_last: T, cycles: u32) -> Result<T, Error<T>> {
     check_positive("u_first", u_first)?;
     check_positive("u_last", u_last)?;
@@ -279,8 +276,7 @@ pub fn zeta_from_decay<T: Float>(u_first: T, u_last: T, cycles: u32) -> Result<T
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
 ///
-/// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
-/// Constants are converted to that type before evaluation.
+/// Calculation policy: general arithmetic and constants use the caller type (`f32` or `f64`).
 pub fn zeta_from_half_power<T: Float>(f1: T, f2: T) -> Result<T, Error<T>> {
     check_positive("f1", f1)?;
     check_positive("f2", f2)?;
@@ -312,8 +308,7 @@ pub fn zeta_from_half_power<T: Float>(f1: T, f2: T) -> Result<T, Error<T>> {
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (definition; see the method section).
 ///
-/// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
-/// Constants are converted to that type before evaluation.
+/// Calculation policy: general arithmetic and constants use the caller type (`f32` or `f64`).
 pub fn rayleigh_damping_matrix<T: Float>(
     a0: T,
     a1: T,
@@ -357,8 +352,7 @@ pub fn rayleigh_damping_matrix<T: Float>(
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
 ///
-/// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
-/// Constants are converted to that type before evaluation.
+/// Calculation policy: general arithmetic and constants use the caller type (`f32` or `f64`).
 pub fn modal_damping_matrix<T: Float>(
     m: &[T],
     phi: &[T],
@@ -426,8 +420,7 @@ pub fn modal_damping_matrix<T: Float>(
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (definition; see the method section).
 ///
-/// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
-/// Constants are converted to that type before evaluation.
+/// Calculation policy: general arithmetic and constants use the caller type (`f32` or `f64`).
 pub fn modal_damping_ratios<T: Float>(
     c: &[T],
     phi: &[T],
@@ -527,11 +520,10 @@ const RC_NAMES: [&str; 4] = ["omega_i", "omega_j", "zeta_i", "zeta_j"];
 ///
 /// - Same as `rayleigh_coefficients`; its sources and method apply.
 ///
-/// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
-/// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
-/// First-order sigma is a local linear approximation. A `near_limit` warning marks
-/// a nearby domain boundary or corner; an unavailable field has no usable sigma.
-/// See [`crate::uncertain`] for warnings and unavailable output semantics.
+/// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
+/// Sigma is converted once to the caller type (`f32` or `f64`).
+/// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+/// An unavailable field has no usable sigma; see [`crate::uncertain`].
 pub fn rayleigh_coefficients_propagate<T: Float>(
     values: [T; 4],
     std_dev: [T; 4],
@@ -640,11 +632,10 @@ pub fn rayleigh_coefficients_propagate<T: Float>(
 ///
 /// - Same as `rayleigh_coefficients`; its sources and method apply.
 ///
-/// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
-/// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
-/// First-order sigma is a local linear approximation. A `near_limit` warning marks
-/// a nearby domain boundary or corner; an unavailable field has no usable sigma.
-/// See [`crate::uncertain`] for warnings and unavailable output semantics.
+/// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
+/// Sigma is converted once to the caller type (`f32` or `f64`).
+/// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+/// An unavailable field has no usable sigma; see [`crate::uncertain`].
 pub fn rayleigh_coefficients_u<T: Float>(
     omega_i: Measured<T>,
     omega_j: Measured<T>,
@@ -691,11 +682,10 @@ pub fn rayleigh_coefficients_u<T: Float>(
 ///
 /// - Same as `rayleigh_ratio`; its sources and method apply.
 ///
-/// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
-/// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
-/// First-order sigma is a local linear approximation. A `near_limit` warning marks
-/// a nearby domain boundary or corner; an unavailable field has no usable sigma.
-/// See [`crate::uncertain`] for warnings and unavailable output semantics.
+/// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
+/// Sigma is converted once to the caller type (`f32` or `f64`).
+/// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+/// An unavailable field has no usable sigma; see [`crate::uncertain`].
 pub fn rayleigh_ratio_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -746,11 +736,10 @@ pub fn rayleigh_ratio_propagate<T: Float>(
 ///
 /// - Same as `rayleigh_ratio`; its sources and method apply.
 ///
-/// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
-/// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
-/// First-order sigma is a local linear approximation. A `near_limit` warning marks
-/// a nearby domain boundary or corner; an unavailable field has no usable sigma.
-/// See [`crate::uncertain`] for warnings and unavailable output semantics.
+/// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
+/// Sigma is converted once to the caller type (`f32` or `f64`).
+/// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+/// An unavailable field has no usable sigma; see [`crate::uncertain`].
 pub fn rayleigh_ratio_u<T: Float>(
     a0: Measured<T>,
     a1: Measured<T>,
@@ -795,11 +784,10 @@ pub fn rayleigh_ratio_u<T: Float>(
 ///
 /// - Same as `zeta_from_decay`; its sources and method apply.
 ///
-/// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
-/// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
-/// First-order sigma is a local linear approximation. A `near_limit` warning marks
-/// a nearby domain boundary or corner; an unavailable field has no usable sigma.
-/// See [`crate::uncertain`] for warnings and unavailable output semantics.
+/// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
+/// Sigma is converted once to the caller type (`f32` or `f64`).
+/// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+/// An unavailable field has no usable sigma; see [`crate::uncertain`].
 pub fn zeta_from_decay_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -859,11 +847,10 @@ pub fn zeta_from_decay_propagate<T: Float>(
 ///
 /// - Same as `zeta_from_decay`; its sources and method apply.
 ///
-/// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
-/// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
-/// First-order sigma is a local linear approximation. A `near_limit` warning marks
-/// a nearby domain boundary or corner; an unavailable field has no usable sigma.
-/// See [`crate::uncertain`] for warnings and unavailable output semantics.
+/// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
+/// Sigma is converted once to the caller type (`f32` or `f64`).
+/// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+/// An unavailable field has no usable sigma; see [`crate::uncertain`].
 pub fn zeta_from_decay_u<T: Float>(
     u_first: Measured<T>,
     u_last: Measured<T>,
@@ -908,11 +895,10 @@ pub fn zeta_from_decay_u<T: Float>(
 ///
 /// - Same as `zeta_from_half_power`; its sources and method apply.
 ///
-/// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
-/// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
-/// First-order sigma is a local linear approximation. A `near_limit` warning marks
-/// a nearby domain boundary or corner; an unavailable field has no usable sigma.
-/// See [`crate::uncertain`] for warnings and unavailable output semantics.
+/// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
+/// Sigma is converted once to the caller type (`f32` or `f64`).
+/// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+/// An unavailable field has no usable sigma; see [`crate::uncertain`].
 pub fn zeta_from_half_power_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -969,11 +955,10 @@ pub fn zeta_from_half_power_propagate<T: Float>(
 ///
 /// - Same as `zeta_from_half_power`; its sources and method apply.
 ///
-/// Calculation policy: the value uses the plain caller type (`f32` or `f64`).
-/// Derivatives and covariance use `f64`; sigma is converted once to the caller type.
-/// First-order sigma is a local linear approximation. A `near_limit` warning marks
-/// a nearby domain boundary or corner; an unavailable field has no usable sigma.
-/// See [`crate::uncertain`] for warnings and unavailable output semantics.
+/// Calculation policy: plain value in caller type; derivatives/covariance in `f64`.
+/// Sigma is converted once to the caller type (`f32` or `f64`).
+/// First-order sigma is local; a `near_limit` warning marks a boundary or corner.
+/// An unavailable field has no usable sigma; see [`crate::uncertain`].
 pub fn zeta_from_half_power_u<T: Float>(
     f1: Measured<T>,
     f2: Measured<T>,

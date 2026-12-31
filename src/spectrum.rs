@@ -107,8 +107,7 @@ use crate::system::Sdof;
 /// - Nigam and Jennings (1969), Calculation of response spectra from strong-motion earthquake records; see-also; locator: missing; not read.
 /// - Status: complete (definition; see the method section).
 ///
-/// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
-/// Constants are converted to that type before evaluation.
+/// Calculation policy: general arithmetic and constants use the caller type (`f32` or `f64`).
 pub fn response_spectrum<T: Float>(
     ag: &[T],
     dt: T,
@@ -212,8 +211,7 @@ fn check_periods<T: Float>(periods: &[T]) -> Result<(), Error<T>> {
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
 ///
-/// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
-/// Constants are converted to that type before evaluation.
+/// Calculation policy: general arithmetic and constants use the caller type (`f32` or `f64`).
 pub fn response_spectrum_total<T: Float>(
     ag: &[T],
     dt: T,
@@ -294,8 +292,7 @@ pub fn response_spectrum_total<T: Float>(
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
 ///
-/// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
-/// Constants are converted to that type before evaluation.
+/// Calculation policy: general arithmetic and constants use the caller type (`f32` or `f64`).
 pub fn ductility_demand<T: Float>(
     sys: &Sdof<T>,
     yield_force: T,
@@ -344,8 +341,7 @@ pub fn ductility_demand<T: Float>(
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
 ///
-/// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
-/// Constants are converted to that type before evaluation.
+/// Calculation policy: general arithmetic and constants use the caller type (`f32` or `f64`).
 pub fn yield_strength_for_ductility<T: Float>(
     sys: &Sdof<T>,
     mu: T,
@@ -418,8 +414,7 @@ pub fn yield_strength_for_ductility<T: Float>(
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
 ///
-/// Calculation policy: this general algorithm uses the caller type (`f32` or `f64`).
-/// Constants are converted to that type before evaluation.
+/// Calculation policy: general arithmetic and constants use the caller type (`f32` or `f64`).
 pub fn constant_ductility_spectrum<T: Float>(
     ag: &[T],
     dt: T,
