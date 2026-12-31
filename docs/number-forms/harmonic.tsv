@@ -1,3 +1,3 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-harmonic_response	yes	native	yes	-	-		0.05_f64, 0.0	ratio: generator emits bare Error instead of Error<f64>
-resonance_peak	yes	native	yes	-	-		0.05_f64	ratio: generator emits bare Error instead of Error<f64>
+harmonic_response	yes	native	yes	-	-		0.05_f64, 0.0	ratio: generator emits bare Error instead of Error<f64>; integer: requires ratio form
+resonance_peak	yes	native	yes	-	-		0.05_f64	ratio: generator emits bare Error instead of Error<f64>; integer: requires ratio form
