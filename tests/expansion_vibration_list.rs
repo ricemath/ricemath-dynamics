@@ -30,7 +30,13 @@ fn blocks(text: &str) -> Vec<(usize, Block)> {
             }
         } else if let Some(name) = line.strip_prefix("### ") {
             if part > 0 {
-                out.push((part, Block { name: name.trim().to_string(), lines: Vec::new() }));
+                out.push((
+                    part,
+                    Block {
+                        name: name.trim().to_string(),
+                        lines: Vec::new(),
+                    },
+                ));
             }
         } else if let Some((_, b)) = out.last_mut() {
             b.lines.push(line.to_string());
@@ -46,10 +52,18 @@ fn faults(b: &Block) -> Vec<String> {
     if inputs.is_empty() || inputs.iter().any(|l| !l.contains("range:")) {
         f.push("an input has no range".to_string());
     }
-    if !b.lines.iter().any(|l| l.starts_with("Formula:") && l.len() > 10) {
+    if !b
+        .lines
+        .iter()
+        .any(|l| l.starts_with("Formula:") && l.len() > 10)
+    {
         f.push("no formula".to_string());
     }
-    let worked = b.lines.iter().filter(|l| l.starts_with("Worked:") && l.contains("->")).count();
+    let worked = b
+        .lines
+        .iter()
+        .filter(|l| l.starts_with("Worked:") && l.contains("->"))
+        .count();
     if worked < 3 {
         f.push(format!("{worked} worked values, need 3"));
     }
@@ -67,7 +81,9 @@ fn src_names() -> Option<BTreeSet<String>> {
     let mut stack: Vec<PathBuf> = vec![Path::new(env!("CARGO_MANIFEST_DIR")).join("src")];
     let mut seen = false;
     while let Some(dir) = stack.pop() {
-        let Ok(entries) = fs::read_dir(&dir) else { continue };
+        let Ok(entries) = fs::read_dir(&dir) else {
+            continue;
+        };
         seen = true;
         for e in entries.flatten() {
             let p = e.path();
@@ -78,8 +94,10 @@ fn src_names() -> Option<BTreeSet<String>> {
                 for l in t.lines() {
                     let l = l.trim_start();
                     if let Some(rest) = l.strip_prefix("pub fn ") {
-                        let n: String =
-                            rest.chars().take_while(|c| c.is_alphanumeric() || *c == '_').collect();
+                        let n: String = rest
+                            .chars()
+                            .take_while(|c| c.is_alphanumeric() || *c == '_')
+                            .collect();
                         names.insert(n);
                     }
                 }
@@ -95,7 +113,10 @@ fn each_block_is_complete() {
         eprintln!("docs/expansion/vibration.md is not in this package: check skipped");
         return;
     };
-    assert!(text.starts_with("# Vibration isolation: function list\n"), "first line");
+    assert!(
+        text.starts_with("# Vibration isolation: function list\n"),
+        "first line"
+    );
     let bl = blocks(&text);
     assert!(bl.len() >= 18, "about 20 functions, found {}", bl.len());
     let bad: Vec<String> = bl.iter().flat_map(|(_, b)| faults(b)).collect();
@@ -113,7 +134,9 @@ fn names_are_unique_and_parts_are_sized() {
     for (_, b) in &bl {
         assert!(seen.insert(b.name.clone()), "name twice: {}", b.name);
         assert!(
-            b.name.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_'),
+            b.name
+                .chars()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_'),
             "not snake_case: {}",
             b.name
         );
@@ -122,7 +145,10 @@ fn names_are_unique_and_parts_are_sized() {
     for part in 1..=last {
         let n = bl.iter().filter(|(p, _)| *p == part).count();
         assert!(n <= 14, "part {part} has {n} functions, at most 14");
-        assert!(part == last || n >= 10, "part {part} has {n} functions, at least 10");
+        assert!(
+            part == last || n >= 10,
+            "part {part} has {n} functions, at least 10"
+        );
     }
 }
 
@@ -136,9 +162,16 @@ fn no_name_is_in_src_already() {
         eprintln!("src/ is not in this package: check skipped");
         return;
     };
-    assert!(names.contains("harmonic_response"), "the scan of src/ found no known function");
+    assert!(
+        names.contains("harmonic_response"),
+        "the scan of src/ found no known function"
+    );
     for (_, b) in blocks(&text) {
-        assert!(!names.contains(&b.name), "{} is a public function of src/ already", b.name);
+        assert!(
+            !names.contains(&b.name),
+            "{} is a public function of src/ already",
+            b.name
+        );
     }
 }
 
