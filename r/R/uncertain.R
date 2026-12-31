@@ -130,14 +130,17 @@ print.ricemath_uncertain_result <- function(x, ...) {
   invisible(x)
 }
 
+.unc_dispatch <- function(name, plain, fmls, env, caller) {
+  a <- mget(fmls, env)
+  if (.any_u(a)) .u_call(name, a, caller) else do.call(plain, a)
+}
 .make_unc <- function(name, plain) {
   fmls <- names(formals(plain))
   f <- function() NULL
   formals(f) <- formals(plain)
-  body(f) <- substitute({
-    .a <- mget(FMLS, environment())
-    if (.any_u(.a)) .u_call(NAME, .a, parent.frame()) else do.call(PLAIN, .a)
-  }, list(FMLS = fmls, NAME = name, PLAIN = plain))
+  body(f) <- substitute(
+    .unc_dispatch(NAME, PLAIN, FMLS, environment(), parent.frame()),
+    list(FMLS = fmls, NAME = name, PLAIN = plain))
   environment(f) <- environment(plain)
   f
 }
