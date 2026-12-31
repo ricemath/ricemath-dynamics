@@ -10,7 +10,13 @@ This page is for VB.NET on .NET 10 or newer. Visual Basic has no wrapper of its 
 
 ## Install
 
-You need .NET 10 or newer and a Rust toolchain. The package is not on a package index. Use the source of this repository:
+You need .NET 10 or newer and a Rust toolchain. Install the package with the version of this release:
+
+```
+dotnet add package RiceMath.Dynamics --version 0.1.2
+```
+
+If the registry does not have this version, build it from the source of this repository:
 
 1. Build the C library: `cargo build --release -p ricemath-dynamics-capi`.
 2. In your project file, add a project reference to the assembly:
