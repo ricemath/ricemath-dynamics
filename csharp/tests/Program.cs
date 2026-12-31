@@ -16,7 +16,7 @@ internal static class Program
         "rm_dynamics_cqc_correlation_batch_f32",
         "rm_dynamics_cqc_correlation_batch_ratio",
         "rm_dynamics_cqc_correlation_batch_i64",
- "rm_dynamics_error_detail" };
+        "rm_dynamics_error_detail" };
 
     private static int failures;
 

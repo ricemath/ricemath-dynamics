@@ -63,4 +63,3 @@ arrays, require caller-owned input and output buffers, and allocate no memory.
 They validate every lane before writing outputs; unlike the Rust batch calls,
 they preserve all outputs if any lane fails. Error details identify the array.
 No measured batch form exists: the index excludes measured batch slices.
-

@@ -192,4 +192,3 @@ pub unsafe extern "C" fn rm_dynamics_cqc_correlation_batch_i64(beta: *const i64,
     });
     finish(result, detail)
 }
-

@@ -111,7 +111,7 @@ def render() -> tuple[str, str]:
                 code, declaration = wrapper(row["function"], column)
                 rust += code + "\n"
                 declarations.append(declaration)
-    return rust, "\n".join(declarations) + "\n"
+    return rust.rstrip() + "\n", "\n".join(declarations) + "\n"
 
 
 def main() -> None:
