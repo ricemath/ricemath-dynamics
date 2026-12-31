@@ -2321,29 +2321,3 @@ fn identity_correlation_scales_large_gradients_before_products() {
     assert!((a.output.std_dev - expected).abs() <= bound);
     assert!(a.output.std_dev > 0.0 && a.output.std_dev.is_finite());
 }
-
-/// Given every historical no/SKIPPED statement, when followups is read, then each has a disposition.
-#[test]
-fn followups_account_for_every_open_statement() {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let report = std::fs::read_to_string(root.join("docs/sverif/report.md")).unwrap();
-    let followups = std::fs::read_to_string(root.join("docs/sverif/followups.md")).unwrap();
-    let ledger = followups
-        .split("## Open-finding repair ledger")
-        .nth(1)
-        .unwrap();
-    for line in report.lines() {
-        let cells: Vec<_> = line.split('|').map(str::trim).collect();
-        if cells.len() >= 5 && matches!(cells[2], "no" | "SKIPPED" | "S" | "partial") {
-            assert!(
-                ledger
-                    .lines()
-                    .any(|row| row.starts_with(&format!("| {} |", cells[1]))),
-                "unaccounted statement {}",
-                cells[1]
-            );
-        }
-    }
-    assert!(ledger.contains("| F5 | repaired |"));
-    assert!(ledger.contains("| F2 | open |"));
-}

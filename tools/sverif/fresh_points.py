@@ -450,7 +450,7 @@ def remaining_unc_rows() -> list[str]:
     return rows
 
 
-def extend_uncertainty(path: Path, check: bool) -> None:
+def extend_uncertainty(path: Path, *, check: bool) -> None:
     """Append only the missing families; preserve all historical oracle bytes.
 
     This route needs only mpmath and labels its actual version. The full
@@ -459,9 +459,9 @@ def extend_uncertainty(path: Path, check: bool) -> None:
     with mp.workdps(60):
         rows = remaining_unc_rows()
     old = path.read_text()
-    existing = [line for line in old.splitlines() if not line.startswith('#')]
-    names = {row.split('\t')[0] for row in rows}
-    found = [row for row in existing if row.split('\t')[0] in names]
+    existing = [line for line in old.splitlines() if not line.startswith("#")]
+    names = {row.split("\t")[0] for row in rows}
+    found = [row for row in existing if row.split("\t")[0] in names]
     if found:
         if found != rows:
             message = "supplementary uncertainty rows differ from regeneration"
@@ -475,7 +475,7 @@ def extend_uncertainty(path: Path, check: bool) -> None:
             raise ValueError(message)
         header = (f"# supplementary uncertainty: tools/sverif/fresh_points.py; "
                   f"Python {sys.version.split()[0]}; mpmath {mp.__version__}; "
-                  f"60 digits; {dt.date.today().isoformat()}; Duhamel quadrature for shapes\n")
+                  f"60 digits; {dt.datetime.now(dt.UTC).date().isoformat()}; Duhamel quadrature for shapes\n")
         path.write_text(old + header + "\n".join(rows) + "\n")
     print(f"supplementary uncertainty rows identical: {len(rows)}")
 
@@ -576,7 +576,7 @@ def main() -> None:
                                          / "fresh_points.tsv"))
     opt = ap.parse_args()
     if opt.extend_uncertainty:
-        extend_uncertainty(Path(opt.out), opt.check_existing)
+        extend_uncertainty(Path(opt.out), check=opt.check_existing)
         return
     up, sl, np = load_upstream(opt.upstream_src)
     col = Collector(fixture_inputs(), 20261206, (sl, np))

@@ -1044,7 +1044,7 @@ from remaining proof and owner contract constraints. No new grade is assigned.
 
 F5 is repaired: spec/system.yaml includes all ten uncertainty methods with signatures.
 The checker now includes public impl methods, preventing the same omission.
-Both tests/system.rs regressions failed on the original files and pass after repair.
+Both tests/fn_docs.rs regressions failed on the original files and pass after repair.
 `python3 -I tools/check_specs.py`: 21 implemented specs, 90 items, all consistent.
 
 The fresh file keeps all 391 old rows and adds nine generated points, covering all
@@ -1067,7 +1067,7 @@ implementation now scales first. For period at omega=1e-100, s_omega=1e-210,
 identity correlation now returns the same finite sigma as no matrix; previously
 it returned Unavailable. The regression was run against both multiplication orders.
 
-Focused validation: 74 SVERIF tests, 4 system tests, 17 existing uncertainty tests,
+Focused validation: 73 SVERIF tests, 2 system tests and 3 new repository-document checks, 17 existing uncertainty tests,
 21 library tests in each of std/no_std mode, and 90 doctests pass. SIMD batch
 validation passes all 8 tests including forced scalar and SIMD bit comparisons.
 Clippy with warnings denied, Ruff on both modified Python tools, spec consistency

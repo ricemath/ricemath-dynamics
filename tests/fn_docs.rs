@@ -238,3 +238,83 @@ fn readme_scope_names_the_shipped_extension_api() {
     }
     assert!(missing.is_empty(), "README does not name {missing:?}");
 }
+
+/// Given public Sdof methods, when the spec checker scans them, then it includes impl items.
+#[test]
+fn spec_checker_includes_public_methods() {
+    let output = std::process::Command::new("python3")
+        .args([
+            "-I",
+            "-c",
+            "import runpy; m = runpy.run_path('tools/check_specs.py'); names = m['ITEM'].findall('    pub fn new_u(\\n    pub fn period_propagate(\\n'); assert names == ['new_u', 'period_propagate'], names",
+        ])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+/// Given the ten uncertainty methods, when the system spec is read, then each is listed with a signature.
+#[test]
+fn system_spec_lists_uncertainty_methods() {
+    let text =
+        std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/spec/system.yaml")).unwrap();
+    let items = text
+        .lines()
+        .find(|line| line.starts_with("items:"))
+        .unwrap();
+    let items: Vec<_> = items
+        .trim_start_matches("items: [")
+        .trim_end_matches(']')
+        .split(',')
+        .map(str::trim)
+        .collect();
+    for name in [
+        "new_u",
+        "new_propagate",
+        "from_period_u",
+        "from_period_propagate",
+        "from_mass_stiffness_u",
+        "from_mass_stiffness_propagate",
+        "period_u",
+        "period_propagate",
+        "damped_omega_u",
+        "damped_omega_propagate",
+    ] {
+        assert!(items.contains(&name), "missing {name} in items");
+        assert!(
+            text.contains(&format!("pub fn {name}(")),
+            "missing signature of {name}"
+        );
+    }
+}
+
+/// Given every historical no/SKIPPED statement, when followups is read, then each has a disposition.
+#[test]
+fn followups_account_for_every_open_statement() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let report = std::fs::read_to_string(root.join("docs/sverif/report.md")).unwrap();
+    let followups = std::fs::read_to_string(root.join("docs/sverif/followups.md")).unwrap();
+    let ledger = followups
+        .split("## Open-finding repair ledger")
+        .nth(1)
+        .unwrap();
+    for line in report.lines() {
+        let cells: Vec<_> = line.split('|').map(str::trim).collect();
+        if cells.len() >= 5 && matches!(cells[2], "no" | "SKIPPED" | "S" | "partial") {
+            assert!(
+                ledger
+                    .lines()
+                    .any(|row| row.starts_with(&format!("| {} |", cells[1]))),
+                "unaccounted statement {}",
+                cells[1]
+            );
+        }
+    }
+    assert!(ledger.contains("| F5 | repaired |"));
+    assert!(ledger.contains("| F2 | open |"));
+}
