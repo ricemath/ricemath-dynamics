@@ -188,3 +188,8 @@ pub fn cqc_correlation_batch<T: Float>(
     }
     finish(first)
 }
+
+#[rustfmt::skip]
+#[path = "generated/batch.rs"]
+mod forms;
+pub use forms::*;

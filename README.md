@@ -1197,6 +1197,8 @@ Input rules for all functions:
 
 ## Number types
 
+Each function `name` takes `f64`; `name_f32` takes `f32` and rounds the result one time; `name_u` takes measured numbers; and `name_ratio` takes integers and exact ratios. For example, a zero input gives `rayleigh_ratio(0.0, 0.0, 1.0) -> 0.0`, `rayleigh_ratio_f32(0.0_f32, 0.0, 1.0) -> 0.0_f32`, and the measured form gives `rayleigh_ratio_u(exact(0.0), exact(0.0), exact(1.0)) -> 0.0 ± 0.0`. The ratio result is exact when the listed formula uses only exact arithmetic and the result fits; otherwise it is rounded once. A 64-bit integer that `f64` cannot hold is an error, not a rounded input. The full list is [docs/number-forms.tsv](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/number-forms.tsv).
+
 Choose `f32` or `f64` with a type annotation such as `0.05_f32` or `0.05_f64`. Results have the same type.
 The `Float` trait is sealed: only `f32` and `f64` implement it.
 The library allocates nothing. You supply output and work slices. Transcendental functions use `libm` through `Float`, so results have the same bits on every platform. The crate also depends on `ricemath-core` for shared measured and uncertain number types.
