@@ -250,7 +250,7 @@ def pulse_rows(rng: np.random.Generator) -> list[str]:
                 return (
                     mp.sin(mp.pi * s / duration)
                     if shape == "half_sine_pulse_response"
-                    else 1 - abs(s * 2 / duration - 1)
+                    else 1 - abs(mp.fmul(2, s) / duration - 1)
                 )
 
             want = F.duhamel(w, z, load, t, [td / 2, td])
