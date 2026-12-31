@@ -1904,3 +1904,167 @@ fn fresh_uncertainty_covers_every_family_without_dropping_old_rows() {
     }
     assert_eq!(rows.len(), 400);
 }
+
+fn many<T: Float, const N: usize>(
+    p: ricemath_dynamics::uncertain::Propagated<T, N>,
+) -> ricemath_dynamics::uncertain::PropagatedMany<T, N, 1> {
+    ricemath_dynamics::uncertain::PropagatedMany {
+        outputs: [Ok(p.output)],
+        gradients: [p.gradient],
+    }
+}
+
+/// Shared D3.21/22/24, D4.22/23/24 and D5.18 checks, in each caller's precision.
+fn audit_uncertainty<T: Float, const N: usize, const K: usize>(
+    name: &str,
+    values: [f64; N],
+    plain: impl Fn([T; N]) -> Result<[T; K], Error<T>>,
+    propagate: impl Fn(
+        [T; N], [T; N], Option<&[[T; N]; N]>,
+    ) -> Result<ricemath_dynamics::uncertain::PropagatedMany<T, N, K>, ricemath_dynamics::uncertain::UncertainError<T>>,
+    measured: impl Fn([ricemath_dynamics::uncertain::Measured<T>; N]) -> Result<
+        [ricemath_dynamics::uncertain::Field<T>; K], ricemath_dynamics::uncertain::UncertainError<T>>,
+) {
+    use ricemath_dynamics::uncertain::{Measured, UncertainError};
+    let x = values.map(T::from_f64);
+    let zero = [T::ZERO; N];
+    let std = values.map(|v| T::from_f64(v.abs().max(0.1) / 100.0));
+    let exact = propagate(x, zero, None).unwrap();
+    let expected = plain(x).unwrap();
+    for (output, value) in exact.outputs.iter().zip(expected) {
+        let output = output.unwrap();
+        assert_eq!(output.value.to_f64().to_bits(), value.to_f64().to_bits(), "{name}");
+        assert_eq!(output.std_dev, T::ZERO, "{name}");
+    }
+    let independent = propagate(x, std, None).unwrap();
+    let inputs = std::array::from_fn(|i| Measured::new(x[i], std[i]).unwrap());
+    assert_eq!(independent.outputs, measured(inputs).unwrap(), "{name}");
+    let identity = std::array::from_fn(|i| std::array::from_fn(|j| if i == j { T::ONE } else { T::ZERO }));
+    assert_eq!(independent.outputs, propagate(x, std, Some(&identity)).unwrap().outputs, "{name}");
+    let mut bad_corr = identity;
+    bad_corr[0][0] = T::ZERO;
+    assert!(matches!(propagate(x, std, Some(&bad_corr)), Err(UncertainError::BadCorrelation { .. })), "{name}");
+    if N > 1 {
+        bad_corr = identity;
+        bad_corr[0][1] = T::from_f64(0.25);
+        assert!(matches!(propagate(x, std, Some(&bad_corr)), Err(UncertainError::BadCorrelation { .. })), "{name}");
+        bad_corr[1][0] = T::from_f64(1.5);
+        bad_corr[0][1] = T::from_f64(1.5);
+        assert!(matches!(propagate(x, std, Some(&bad_corr)), Err(UncertainError::BadCorrelation { .. })), "{name}");
+    }
+    for i in 0..N {
+        for bad in [T::from_f64(-1.0), T::NAN, T::INFINITY] {
+            let mut s = std;
+            s[i] = bad;
+            assert!(matches!(propagate(x, s, None), Err(UncertainError::BadStdDev { .. })), "{name} std {i}");
+        }
+        for bad in [T::NAN, T::INFINITY, T::from_f64(-1.0), T::ZERO] {
+            let mut v = x;
+            v[i] = bad;
+            if let Err(expected) = plain(v) {
+                assert!(matches!(propagate(v, zero, None), Err(UncertainError::Plain(e)) if e == expected), "{name} value {i}");
+            }
+        }
+        for extreme in [T::MAX, T::MIN_POSITIVE, T::MIN_POSITIVE * T::EPSILON] {
+            let mut v = x;
+            v[i] = extreme;
+            if let Ok(p) = propagate(v, zero, None) {
+                for output in p.outputs.iter().flatten() {
+                    assert!(!output.value.is_nan() && !output.std_dev.is_nan(), "{name} extreme {i}");
+                }
+            }
+        }
+        // Central differences at h and h/2 estimate truncation error. The second term
+        // bounds cancellation/roundoff by 64 eps times the sampled value scale / h.
+        let h = T::from_f64(T::EPSILON.to_f64().cbrt() * values[i].abs().max(1.0));
+        let diff = |h: T| {
+            let (mut a, mut b) = (x, x);
+            a[i] = a[i] + h;
+            b[i] = b[i] - h;
+            let (fa, fb) = (plain(a).unwrap(), plain(b).unwrap());
+            std::array::from_fn::<_, K, _>(|k| ((fa[k] - fb[k]).to_f64() / (2.0 * h.to_f64()), fa[k].abs().to_f64() + fb[k].abs().to_f64()))
+        };
+        let (coarse, fine) = (diff(h), diff(h / T::from_f64(2.0)));
+        for k in 0..K {
+            let (d, scale) = fine[k];
+            let bound = 8.0 * (coarse[k].0 - d).abs()
+                + 64.0 * T::EPSILON.to_f64() * scale / h.to_f64();
+            assert!((exact.gradients[k][i].to_f64() - d).abs() <= bound,
+                "{name} gradient output {k} input {i}: {} vs {d}, bound {bound}", exact.gradients[k][i].to_f64());
+        }
+    }
+}
+
+fn all_uncertainty_families<T: Float>() {
+    use ricemath_dynamics::damping::*;
+    use ricemath_dynamics::free::*;
+    use ricemath_dynamics::harmonic::*;
+    use ricemath_dynamics::modal::cqc_correlation_propagate;
+    use ricemath_dynamics::pulse::*;
+    let sys = |w, z| Sdof::new(w, z);
+    for (name, plain, prop, u) in [
+        ("new", Sdof::<T>::new, Sdof::<T>::new_propagate, Sdof::<T>::new_u),
+        ("from_period", Sdof::<T>::from_period, Sdof::<T>::from_period_propagate, Sdof::<T>::from_period_u),
+    ] {
+        audit_uncertainty(name, [3.25, 0.125],
+            |[a, b]| plain(a, b).map(|s| [s.omega, s.zeta]), prop,
+            |[a, b]| u(a, b));
+    }
+    audit_uncertainty("from_mass_stiffness", [1.75, 8.5, 0.375],
+        |[m, k, c]| Sdof::from_mass_stiffness(m, k, c).map(|s| [s.omega, s.zeta]),
+        Sdof::<T>::from_mass_stiffness_propagate, |[m, k, c]| Sdof::from_mass_stiffness_u(m, k, c));
+    for (name, query, prop, u) in [
+        ("period", Sdof::<T>::period, Sdof::<T>::period_propagate, Sdof::<T>::period_u),
+        ("damped_omega", Sdof::<T>::damped_omega, Sdof::<T>::damped_omega_propagate, Sdof::<T>::damped_omega_u),
+    ] {
+        audit_uncertainty(name, [3.25, 0.125], |[w, z]| sys(w, z).map(|s| [query(&s)]),
+            |v, s, r| prop(v, s, r).map(many), |[w, z]| u(w, z).map(|o| [Ok(o)]));
+    }
+    audit_uncertainty("free_response", [3.25, 0.125, 0.75, -0.375, 0.625],
+        |[w, z, u, v, t]| free_response(&sys(w, z)?, u, v, t), free_response_propagate,
+        |[w, z, u, v, t]| free_response_u(w, z, u, v, t).map(|o| [o.u, o.v, o.a]));
+    audit_uncertainty("step_response", [3.25, 0.125, 0.625],
+        |[w, z, t]| step_response(&sys(w, z)?, t), step_response_propagate,
+        |[w, z, t]| step_response_u(w, z, t).map(|o| [o.u, o.v]));
+    for (name, plain, prop, u) in [
+        ("rectangular_pulse", rectangular_pulse_response::<T>, rectangular_pulse_response_propagate::<T>, rectangular_pulse_response_u::<T>),
+        ("ramp", ramp_step_response, ramp_step_response_propagate, ramp_step_response_u),
+        ("half_sine", half_sine_pulse_response, half_sine_pulse_response_propagate, half_sine_pulse_response_u),
+        ("triangle", triangular_pulse_response, triangular_pulse_response_propagate, triangular_pulse_response_u),
+    ] {
+        audit_uncertainty(name, [3.25, 0.125, 1.25, 0.375],
+            |[w, z, td, t]| plain(&sys(w, z)?, td, t), prop,
+            |[w, z, td, t]| u(w, z, td, t).map(|o| [o.u, o.v]));
+    }
+    audit_uncertainty("harmonic", [0.125, 0.75], |[z, r]| harmonic_response(z, r),
+        harmonic_response_propagate, |[z, r]| harmonic_response_u(z, r).map(|o| [o.rd, o.phase, o.rv, o.ra, o.tr]));
+    audit_uncertainty("resonance_peak", [0.1875], |[z]| resonance_peak(z),
+        resonance_peak_propagate, |[z]| resonance_peak_u(z).map(|o| [o.ratio, o.amplification]));
+    audit_uncertainty("rayleigh_coefficients", [3.25, 9.5, 0.0625, 0.09375],
+        |[wi, wj, zi, zj]| rayleigh_coefficients(wi, wj, zi, zj), rayleigh_coefficients_propagate,
+        |[wi, wj, zi, zj]| rayleigh_coefficients_u(wi, wj, zi, zj).map(|o| [o.a0, o.a1]));
+    audit_uncertainty("rayleigh_ratio", [0.5, 0.0625, 3.25],
+        |[a, b, w]| rayleigh_ratio(a, b, w),
+        |v, s, r| rayleigh_ratio_propagate(v, s, r).map(many),
+        |[a, b, w]| rayleigh_ratio_u(a, b, w).map(|o| [Ok(o)]));
+    audit_uncertainty("decay", [3.25, 0.75], |[a, b]| zeta_from_decay(a, b, 3).map(|o| [o]),
+        |v, s, r| zeta_from_decay_propagate(v, s, 3, r).map(many),
+        |[a, b]| zeta_from_decay_u(a, b, 3).map(|o| [Ok(o)]));
+    audit_uncertainty("half_power", [3.25, 4.75], |[a, b]| zeta_from_half_power(a, b).map(|o| [o]),
+        |v, s, r| zeta_from_half_power_propagate(v, s, r).map(many),
+        |[a, b]| zeta_from_half_power_u(a, b).map(|o| [Ok(o)]));
+    audit_uncertainty("cqc_correlation", [1.25, 0.125], |[b, z]| ricemath_dynamics::cqc_correlation(b, z).map(|o| [o]),
+        |v, s, r| cqc_correlation_propagate(v, s, r).map(many),
+        |[b, z]| cqc_correlation_u(b, z).map(|o| [Ok(o)]));
+}
+
+/// Given all uncertainty families, when their values, gradients, errors and forms are compared, then their contracts hold.
+#[test]
+fn every_uncertainty_family_contract_f64() {
+    all_uncertainty_families::<f64>();
+}
+
+#[test]
+fn every_uncertainty_family_contract_f32() {
+    all_uncertainty_families::<f32>();
+}
