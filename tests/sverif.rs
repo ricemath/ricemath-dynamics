@@ -2545,3 +2545,68 @@ fn extension_one_sample_and_errors_preserve_buffers_both_types() {
     extension_history_edges::<f64>();
     extension_history_edges::<f32>();
 }
+
+fn post_pulse_and_harmonic<T: Float>() {
+    let f = T::from_f64;
+    let s = Sdof::new(f(3.0), f(0.05)).unwrap();
+    type Pulse<T> = fn(&Sdof<T>, T, T) -> Result<[T; 2], Error<T>>;
+    let pulses: [Pulse<T>; 3] = [
+        rectangular_pulse_response,
+        ricemath_dynamics::pulse::half_sine_pulse_response,
+        ricemath_dynamics::pulse::triangular_pulse_response,
+    ];
+    for pulse in pulses {
+        for duration in [0.25, 0.5, 1.0] {
+            let at_end = pulse(&s, f(duration), f(duration)).unwrap();
+            for elapsed in [0.125, 0.5, 2.0] {
+                let propagated = free_response(&s, at_end[0], at_end[1], f(elapsed)).unwrap();
+                let got = pulse(&s, f(duration), f(duration + elapsed)).unwrap();
+                let scale = at_end[0].abs() + at_end[1].abs() / s.omega;
+                for (i, (g, w)) in got.into_iter().zip(propagated).enumerate() {
+                    // The free-state spec scale, including the velocity's natural frequency.
+                    let natural = if i == 0 {
+                        T::ONE
+                    } else {
+                        s.omega + T::TWO * s.zeta * s.omega
+                    };
+                    assert!(
+                        (g - w).abs()
+                            <= f(64.0)
+                                * T::EPSILON
+                                * scale
+                                * (T::ONE + s.omega * f(elapsed))
+                                * natural
+                    );
+                }
+            }
+        }
+    }
+    let samples: u32 = 8001;
+    let step = f(core::f64::consts::TAU / 200.0);
+    let ag: Vec<T> = (0..samples)
+        .map(|i| (f(f64::from(i)) * step).sin())
+        .collect();
+    let mut work = vec![[T::ZERO; 3]; ag.len()];
+    let mut out = [[T::ZERO; 3]; 1];
+    response_spectrum(
+        &ag,
+        step,
+        f(0.05),
+        &[f(core::f64::consts::TAU)],
+        &mut work,
+        &mut out,
+    )
+    .unwrap();
+    let expected = f(10.0); // Resonant Rd = 1/(2 zeta), spec/harmonic.yaml.
+    // Linear interpolation of sin has error <= dt^2/8; transient decays as exp(-zeta*t).
+    let interpolation = expected * step * step / f(8.0);
+    let transient = expected * (-f(0.05) * step * f(f64::from(samples - 1))).exp();
+    let roundoff = f(64.0) * T::EPSILON * expected * (T::ONE + step * f(f64::from(samples)));
+    assert!((out[0][2] - expected).abs() <= interpolation + transient + roundoff);
+}
+
+#[test]
+fn post_pulse_free_state_and_harmonic_spectrum_both_types() {
+    post_pulse_and_harmonic::<f64>();
+    post_pulse_and_harmonic::<f32>();
+}
