@@ -649,6 +649,14 @@ The table has one line for each function. A function with the form `float` or `u
 - `rm_dynamics_sdof_period_f32_propagate`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
 - `rm_dynamics_sdof_damped_omega_f32_u`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
 - `rm_dynamics_sdof_damped_omega_f32_propagate`: the uncertain form has the double precision only: Uncertain and Measured hold double values.
+- `rm_dynamics_rayleigh_ratio_batch`: the forms of this language come with its own task.
+- `rm_dynamics_rayleigh_ratio_batch_f32`: the forms of this language come with its own task.
+- `rm_dynamics_rayleigh_ratio_batch_ratio`: the forms of this language come with its own task.
+- `rm_dynamics_rayleigh_ratio_batch_i64`: the forms of this language come with its own task.
+- `rm_dynamics_cqc_correlation_batch`: the forms of this language come with its own task.
+- `rm_dynamics_cqc_correlation_batch_f32`: the forms of this language come with its own task.
+- `rm_dynamics_cqc_correlation_batch_ratio`: the forms of this language come with its own task.
+- `rm_dynamics_cqc_correlation_batch_i64`: the forms of this language come with its own task.
 
 <!-- end generated: function table -->
 

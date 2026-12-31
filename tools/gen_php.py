@@ -70,7 +70,16 @@ triangular_pulse_response: out=out:2
 """
 
 # C functions that the package does not wrap: the reason goes to php/not-in-this-package.tsv.
-NOT_WRAPPED = ("rm_dynamics_error_kind", "rm_dynamics_error_kind_name")
+NOT_WRAPPED = ("rm_dynamics_error_kind", "rm_dynamics_error_kind_name",
+    "rm_dynamics_rayleigh_ratio_batch",
+    "rm_dynamics_rayleigh_ratio_batch_f32",
+    "rm_dynamics_rayleigh_ratio_batch_ratio",
+    "rm_dynamics_rayleigh_ratio_batch_i64",
+    "rm_dynamics_cqc_correlation_batch",
+    "rm_dynamics_cqc_correlation_batch_f32",
+    "rm_dynamics_cqc_correlation_batch_ratio",
+    "rm_dynamics_cqc_correlation_batch_i64",
+)
 OUT_FIELDS: dict[str, list[str]] = {}
 SIGS: dict[str, str] = {}
 FALLBACK = {
