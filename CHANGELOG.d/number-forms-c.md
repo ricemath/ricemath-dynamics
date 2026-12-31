@@ -1,1 +1,2 @@
 - Add generated C batch calls in double, float, ratio and checked int64 forms, with caller-owned buffers, unchanged outputs on error, indexed coverage and executable number-type examples.
+- Keep Perl header coverage current for the C batch number forms, with explicit reasons and checks that each exception still applies.
