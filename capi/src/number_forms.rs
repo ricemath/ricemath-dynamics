@@ -7,7 +7,7 @@ use ricemath_dynamics::ExactNumber;
 
 /// `rayleigh_ratio_batch` with f64 inputs; all lanes are checked before outputs are written.
 /// # Safety
-/// Each pointer must address n aligned values; outputs and detail must not overlap inputs.
+/// Pointers address n aligned values. Outputs and detail must not overlap inputs.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_dynamics_rayleigh_ratio_batch(
     a0: *const f64,
@@ -44,7 +44,7 @@ pub unsafe extern "C" fn rm_dynamics_rayleigh_ratio_batch(
 
 /// `rayleigh_ratio_batch` with f32 inputs; all lanes are checked before outputs are written.
 /// # Safety
-/// Each pointer must address n aligned values; outputs and detail must not overlap inputs.
+/// Pointers address n aligned values. Outputs and detail must not overlap inputs.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_dynamics_rayleigh_ratio_batch_f32(
     a0: *const f32,
@@ -81,7 +81,7 @@ pub unsafe extern "C" fn rm_dynamics_rayleigh_ratio_batch_f32(
 
 /// `rayleigh_ratio_batch` with ratio inputs; all lanes are checked before outputs are written.
 /// # Safety
-/// Each pointer must address n aligned values; outputs and detail must not overlap inputs.
+/// Pointers address n aligned values. Outputs and detail must not overlap inputs.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_dynamics_rayleigh_ratio_batch_ratio(
     a0: *const RmRatio,
@@ -118,7 +118,7 @@ pub unsafe extern "C" fn rm_dynamics_rayleigh_ratio_batch_ratio(
 
 /// `rayleigh_ratio_batch` with integer inputs; all lanes are checked before outputs are written.
 /// # Safety
-/// Each pointer must address n aligned values; outputs and detail must not overlap inputs.
+/// Pointers address n aligned values. Outputs and detail must not overlap inputs.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_dynamics_rayleigh_ratio_batch_i64(
     a0: *const i64,
@@ -155,7 +155,7 @@ pub unsafe extern "C" fn rm_dynamics_rayleigh_ratio_batch_i64(
 
 /// `cqc_correlation_batch` with f64 inputs; all lanes are checked before outputs are written.
 /// # Safety
-/// Each pointer must address n aligned values; outputs and detail must not overlap inputs.
+/// Pointers address n aligned values. Outputs and detail must not overlap inputs.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_dynamics_cqc_correlation_batch(
     beta: *const f64,
@@ -188,7 +188,7 @@ pub unsafe extern "C" fn rm_dynamics_cqc_correlation_batch(
 
 /// `cqc_correlation_batch` with f32 inputs; all lanes are checked before outputs are written.
 /// # Safety
-/// Each pointer must address n aligned values; outputs and detail must not overlap inputs.
+/// Pointers address n aligned values. Outputs and detail must not overlap inputs.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_dynamics_cqc_correlation_batch_f32(
     beta: *const f32,
@@ -221,7 +221,7 @@ pub unsafe extern "C" fn rm_dynamics_cqc_correlation_batch_f32(
 
 /// `cqc_correlation_batch` with ratio inputs; all lanes are checked before outputs are written.
 /// # Safety
-/// Each pointer must address n aligned values; outputs and detail must not overlap inputs.
+/// Pointers address n aligned values. Outputs and detail must not overlap inputs.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_dynamics_cqc_correlation_batch_ratio(
     beta: *const RmRatio,
@@ -254,7 +254,7 @@ pub unsafe extern "C" fn rm_dynamics_cqc_correlation_batch_ratio(
 
 /// `cqc_correlation_batch` with integer inputs; all lanes are checked before outputs are written.
 /// # Safety
-/// Each pointer must address n aligned values; outputs and detail must not overlap inputs.
+/// Pointers address n aligned values. Outputs and detail must not overlap inputs.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_dynamics_cqc_correlation_batch_i64(
     beta: *const i64,

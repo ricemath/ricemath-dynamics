@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -40,7 +41,8 @@ def wrapper(name: str, column: str) -> tuple[str, str]:
     body = [f"    let result = guard::<{target}>(&[{names}], || {{"]
     body += [f'        not_null({a}, "{a}")?;' for a in [*args, "out"]]
     body += [
-        f'        buffer::<{target}>(&[n, size_of::<{source}>() / size_of::<{target}>()], "{args[0]}")?;',
+        f"        buffer::<{target}>(&[n, size_of::<{source}>() / size_of::<{target}>()], "
+        f'"{args[0]}")?;',
         "        buffer::<" + target + '>(&[n], "out")?;',
     ]
     for a in args:
@@ -68,7 +70,7 @@ def wrapper(name: str, column: str) -> tuple[str, str]:
     rust = (
         f"/// `{name}` with {column} inputs; all lanes are checked before outputs are written.\n"
         "/// # Safety\n"
-        "/// Each pointer must address n aligned values; outputs and detail must not overlap inputs.\n"
+        "/// Pointers address n aligned values. Outputs and detail must not overlap inputs.\n"
         "#[unsafe(no_mangle)]\n"
         f'pub unsafe extern "C" fn {export}('
         + ", ".join(params)
@@ -102,14 +104,19 @@ def render() -> tuple[str, str]:
         if row["function"] not in BATCH:
             raise SystemExit("unsupported batch shape: " + row["function"])
         if row["ratio"] == "exact":
-            raise SystemExit("exact batch results require a new shape")
+            message = "exact batch results require a new shape"
+            raise SystemExit(message)
         for column in FORMS:
             if row[column] != "-":
                 code, declaration = wrapper(row["function"], column)
                 rust += code + "\n"
                 declarations.append(declaration)
+    rustfmt = shutil.which("rustfmt")
+    if rustfmt is None:
+        message = "rustfmt is required to generate C number forms"
+        raise SystemExit(message)
     formatted = subprocess.run(
-        ["rustfmt", "--edition", "2024", "--emit", "stdout"],
+        [rustfmt, "--edition", "2024", "--emit", "stdout"],
         input=rust,
         text=True,
         capture_output=True,
