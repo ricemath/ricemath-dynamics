@@ -1,4 +1,4 @@
-"""Supplement the historical core checks without changing the 400 uncertainty rows.
+"""Supplement core checks without changing the historical 400-row fresh file.
 
 References are computed from the registered mpmath/numpy/scipy value sources only.
 Run with --check to regenerate and compare; no crate is called by this generator.

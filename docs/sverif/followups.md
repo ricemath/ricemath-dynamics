@@ -165,7 +165,7 @@ Full gate: deliberately not run in this session under the work-packet runtime ru
 `tools/sverif/closure_points.py --check` reproduces 1150 independent cases:
 1000 scipy eigenproblems, 60 precision-specific critical-damping cases, ten constructors,
 40 modal-combination points, 20 history records and 20 pulse quadratures. The old
-uncertainty file stays at 400 rows. The supplement records versions, routes, spec
+fresh file stays at 400 rows. The supplement records versions, routes, spec
 scales and separate precision bounds. No crate output sets a reference or bound.
 Go `spectrumTotalReplay` already checks O/X values in both types; Rust now also
 replays both whole tables. Fixed spectrum bounds now scale with epsilon and response.
