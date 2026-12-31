@@ -68,7 +68,7 @@ def load_upstream(path: str | None) -> tuple[str, ModuleType | None, ModuleType 
         np = importlib.import_module("numpy")
     except ImportError:
         print("MISSING TOOL: scipy/numpy (not importable from the upstream path)", file=sys.stderr)
-        raise SystemExit(1)
+        raise SystemExit(1) from None
     return "scipy-expm", sl, np
 
 
