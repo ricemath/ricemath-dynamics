@@ -76,11 +76,21 @@ def build(kind: object, value: object) -> object:
 
 def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
-    if hasattr(value, "_asdict"):
-        return {k: simple(v) for k, v in value._asdict().items()}
+    fields = getattr(value, "_asdict", None)
+    if fields is not None:
+        return {k: simple(v) for k, v in fields().items()}
     if isinstance(value, list | tuple):
         return [simple(x) for x in value]
     return value if isinstance(value, bool | int | float | str | None) else str(value)
+
+
+def dump(data: Entry) -> str:
+    """Return the JSON text with one line for each group and each entry."""
+    rows = [f" {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}" for k, v in data.items()]
+    for key in ("groups", "functions"):
+        items = ",\n".join(f"  {json.dumps(x, ensure_ascii=False)}" for x in data[key])
+        rows[list(data).index(key)] = f' "{key}": [\n{items}\n ]'
+    return "{\n" + ",\n".join(rows) + "\n}\n"
 
 
 def same(a: object, b: object) -> bool:
@@ -202,7 +212,7 @@ def main() -> None:
     if mode == "--write":
         for entry in data["functions"]:
             entry["example"]["result"] = run(functions[entry["function"]], entry)
-        text = json.dumps(data, indent=1, ensure_ascii=False) + "\n"
+        text = dump(data)
         source.write_text(text, encoding="utf-8")
         target.write_text(text, encoding="utf-8")
     errors = (self_test if mode == "--self-test" else check)(data, questions, functions)
