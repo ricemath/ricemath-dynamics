@@ -98,7 +98,12 @@ def run(function: Function, entry: Entry) -> object:
     """Call the function with the arguments of the example."""
     kinds = typing.get_type_hints(function)
     arguments = entry["example"]["arguments"]
-    return simple(function(**{k: build(kinds.get(k), v) for k, v in arguments.items()}))
+    built = {k: build(kinds.get(k), v) for k, v in arguments.items()}
+    result = function(**built)
+    if result is None:  # the function fills lists of the caller: the result is these lists
+        names = [x["name"] for x in entry["outputs"]]
+        result = {k: v for k, v in built.items() if k in names}
+    return simple(result)
 
 
 def search(entries: list[Entry], question: str) -> list[str]:

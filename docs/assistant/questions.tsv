@@ -1,0 +1,28 @@
+How far does a building move when the ground shakes at each period?	response_spectrum
+How do I get the damping from the log decrement of two peaks?	zeta_from_decay
+What damping do I get from the half power bandwidth of a resonance peak?	zeta_from_half_power
+How large is the amplification when a motor pushes at a steady frequency?	harmonic_response
+At which frequency ratio is the shaking worst?	resonance_peak
+How does a system move after a weight is suddenly put on a spring?	step_response
+How does a structure respond to a blast of known length?	rectangular_pulse_response
+What happens when a load rises slowly with a rise time and then stays?	ramp_step_response
+How does a system ring down after I pull it and let go?	free_response
+How do I combine peak values of modes by square root of sum of squares?	srss
+How do I combine close modes with the complete quadratic combination?	cqc
+What is the correlation between two modes with close frequencies?	cqc_correlation
+How do I find natural frequencies and mode shapes from mass and stiffness matrices?	modes
+What are the mass participation factor and effective modal mass of a mode?	participation
+Which alpha and beta give Rayleigh damping at two frequencies?	rayleigh_coefficients
+What damping ratio does proportional damping give at a frequency?	rayleigh_ratio
+How do I build a damping matrix from damping ratios of the modes?	modal_damping_matrix
+How much energy does an earthquake put into a structure?	input_energy_spectrum
+How do I simulate a spring that yields under a load record?	newmark_bilinear
+What ductility does a yielding system reach in an earthquake?	ductility_demand
+What yield strength do I need for a target ductility?	yield_strength_for_ductility
+How do I get the time history of a building with many floors by direct integration?	newmark_mdof
+How do I add the modes to get the displacement history under a ground record?	modal_time_history
+What is the largest displacement under a recorded load list?	piecewise_peak
+How do I step through time with the explicit central difference method?	central_difference
+What is the response to a half sine shock?	half_sine_pulse_response
+What is the response to a triangle shaped load?	triangular_pulse_response
+What is the total acceleration spectrum of an earthquake?	response_spectrum_total

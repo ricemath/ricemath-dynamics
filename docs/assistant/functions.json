@@ -1,0 +1,2726 @@
+{
+ "library": "ricemath-dynamics",
+ "groups": [
+  {
+   "id": "simple_loads",
+   "title": "Free shaking and simple loads"
+  },
+  {
+   "id": "harmonic",
+   "title": "Loads that go up and down"
+  },
+  {
+   "id": "recorded_loads",
+   "title": "Loads from a list of numbers"
+  },
+  {
+   "id": "spectra",
+   "title": "Earthquake spectra and energy"
+  },
+  {
+   "id": "damping",
+   "title": "Damping"
+  },
+  {
+   "id": "modes",
+   "title": "Modes of a many-mass system"
+  },
+  {
+   "id": "many_mass",
+   "title": "Many-mass response"
+  }
+ ],
+ "functions": [
+  {
+   "function": "central_difference",
+   "summary": "Movement history of a system by the central difference method, with a stability check",
+   "other_names": [
+    "explicit integration",
+    "explicit time stepping",
+    "central difference method",
+    "stability limit",
+    "small time step method"
+   ],
+   "group": "recorded_loads",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "sys",
+     "unit": "1",
+     "meaning": "the one-mass system: natural frequency omega (rad/time) and damping ratio zeta (1)"
+    },
+    {
+     "name": "dt",
+     "unit": "time",
+     "meaning": "time step, greater than 0; omega times dt must be less than 2"
+    },
+    {
+     "name": "p",
+     "unit": "length/time^2",
+     "meaning": "load per unit mass, one value for each step"
+    },
+    {
+     "name": "init",
+     "unit": "length and length/time",
+     "meaning": "[u0, v0], the start displacement and speed"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "optional list to fill with the result rows; with none, the result is returned"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "u",
+     "unit": "length",
+     "meaning": "displacement at each time step"
+    },
+    {
+     "name": "v",
+     "unit": "length/time",
+     "meaning": "speed at each time step"
+    },
+    {
+     "name": "a",
+     "unit": "length/time^2",
+     "meaning": "acceleration at each time step"
+    }
+   ],
+   "forms": [
+    "central_difference_f32"
+   ],
+   "example": {
+    "arguments": {
+     "sys": {
+      "omega": 6.283185307179586,
+      "zeta": 0.05
+     },
+     "dt": 0.05,
+     "p": [
+      0.0,
+      1.0,
+      2.0,
+      1.0,
+      0.0,
+      -1.0,
+      -2.0,
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "init": [
+      0.0,
+      0.0
+     ]
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "constant_ductility_spectrum",
+   "summary": "Yield force and displacement that give one ductility, for a list of periods",
+   "other_names": [
+    "inelastic spectrum",
+    "constant ductility",
+    "yield strength spectrum",
+    "inelastic design spectrum",
+    "strength demand spectrum"
+   ],
+   "group": "spectra",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "ag",
+     "unit": "length/time^2",
+     "meaning": "ground acceleration record, one value for each time step"
+    },
+    {
+     "name": "dt",
+     "unit": "time",
+     "meaning": "time step, greater than 0"
+    },
+    {
+     "name": "zeta",
+     "unit": "1",
+     "meaning": "damping ratio"
+    },
+    {
+     "name": "mu",
+     "unit": "1",
+     "meaning": "wanted ductility, 1 or more"
+    },
+    {
+     "name": "hardening",
+     "unit": "1",
+     "meaning": "slope after yield as a share of the elastic slope, from 0 to 1"
+    },
+    {
+     "name": "periods",
+     "unit": "time",
+     "meaning": "natural periods to check, each greater than 0"
+    },
+    {
+     "name": "work",
+     "unit": "1",
+     "meaning": "scratch list for the call; its start content does not matter"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "optional list to fill with the result rows; with none, the result is returned"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "yield_force",
+     "unit": "force",
+     "meaning": "yield force for each period"
+    },
+    {
+     "name": "sd",
+     "unit": "length",
+     "meaning": "largest displacement"
+    },
+    {
+     "name": "ductility",
+     "unit": "1",
+     "meaning": "reached ductility"
+    }
+   ],
+   "forms": [
+    "constant_ductility_spectrum_f32"
+   ],
+   "example": {
+    "arguments": {
+     "ag": [
+      0.0,
+      1.0,
+      2.0,
+      1.0,
+      0.0,
+      -1.0,
+      -2.0,
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "dt": 0.1,
+     "zeta": 0.05,
+     "mu": 2.0,
+     "hardening": 0.1,
+     "periods": [
+      0.5,
+      1.0
+     ]
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "cqc",
+   "summary": "Complete quadratic combination of the peak values of several modes, also for close frequencies",
+   "other_names": [
+    "CQC",
+    "combine close modes",
+    "modal combination close frequencies",
+    "complete quadratic combination"
+   ],
+   "group": "modes",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "r",
+     "unit": "same unit as the result",
+     "meaning": "peak value of each mode"
+    },
+    {
+     "name": "omega",
+     "unit": "rad/time",
+     "meaning": "natural frequency of each mode, greater than 0, same order as r"
+    },
+    {
+     "name": "zeta",
+     "unit": "1",
+     "meaning": "one damping ratio for all modes, greater than 0"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "combined",
+     "unit": "same unit as r",
+     "meaning": "combined peak value, 0 or more"
+    }
+   ],
+   "forms": [
+    "cqc_f32"
+   ],
+   "example": {
+    "arguments": {
+     "r": [
+      3.0,
+      4.0
+     ],
+     "omega": [
+      6.0,
+      6.6
+     ],
+     "zeta": 0.05
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "cqc_correlation",
+   "summary": "Correlation between two modes from their frequency ratio and damping ratio",
+   "other_names": [
+    "modal correlation coefficient",
+    "correlation of modes",
+    "cqc coefficient",
+    "der kiureghian correlation",
+    "close modes"
+   ],
+   "group": "modes",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "beta",
+     "unit": "1",
+     "meaning": "frequency of one mode divided by that of the other, greater than 0"
+    },
+    {
+     "name": "zeta",
+     "unit": "1",
+     "meaning": "damping ratio of both modes, greater than 0"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "rho",
+     "unit": "1",
+     "meaning": "correlation, from 0 to 1"
+    }
+   ],
+   "forms": [
+    "cqc_correlation_f32"
+   ],
+   "example": {
+    "arguments": {
+     "beta": 1.1,
+     "zeta": 0.05
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "ductility_demand",
+   "summary": "Ratio of the largest displacement to the yield displacement of a yielding system",
+   "other_names": [
+    "ductility",
+    "displacement ductility",
+    "ductility ratio",
+    "inelastic demand",
+    "mu demand"
+   ],
+   "group": "spectra",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "sys",
+     "unit": "1",
+     "meaning": "the one-mass system: natural frequency omega (rad/time) and damping ratio zeta (1)"
+    },
+    {
+     "name": "yield_force",
+     "unit": "force",
+     "meaning": "force at which the spring yields, greater than 0"
+    },
+    {
+     "name": "hardening",
+     "unit": "1",
+     "meaning": "slope after yield as a share of the elastic slope, from 0 to 1"
+    },
+    {
+     "name": "dt",
+     "unit": "time",
+     "meaning": "time step, greater than 0"
+    },
+    {
+     "name": "ag",
+     "unit": "length/time^2",
+     "meaning": "ground acceleration record, one value for each time step"
+    },
+    {
+     "name": "work",
+     "unit": "1",
+     "meaning": "scratch list for the call; its start content does not matter"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "mu",
+     "unit": "1",
+     "meaning": "largest displacement divided by the yield displacement"
+    }
+   ],
+   "forms": [
+    "ductility_demand_f32"
+   ],
+   "example": {
+    "arguments": {
+     "sys": {
+      "omega": 6.283185307179586,
+      "zeta": 0.05
+     },
+     "yield_force": 0.5,
+     "hardening": 0.1,
+     "dt": 0.1,
+     "ag": [
+      0.0,
+      1.0,
+      2.0,
+      1.0,
+      0.0,
+      -1.0,
+      -2.0,
+      -1.0,
+      0.0,
+      0.0
+     ]
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "energy_history",
+   "summary": "Kinetic, damping, strain and input energy of a system over time in an earthquake",
+   "other_names": [
+    "energy balance",
+    "energy time history",
+    "kinetic energy",
+    "strain energy",
+    "dissipated energy",
+    "hysteretic energy"
+   ],
+   "group": "spectra",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "sys",
+     "unit": "1",
+     "meaning": "the one-mass system: natural frequency omega (rad/time) and damping ratio zeta (1)"
+    },
+    {
+     "name": "dt",
+     "unit": "time",
+     "meaning": "time step, greater than 0"
+    },
+    {
+     "name": "ag",
+     "unit": "length/time^2",
+     "meaning": "ground acceleration record, one value for each time step"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "optional list to fill with the result rows; with none, the result is returned"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "kinetic",
+     "unit": "length^2/time^2",
+     "meaning": "kinetic energy per unit mass"
+    },
+    {
+     "name": "damping",
+     "unit": "length^2/time^2",
+     "meaning": "energy lost in damping"
+    },
+    {
+     "name": "strain",
+     "unit": "length^2/time^2",
+     "meaning": "strain energy"
+    },
+    {
+     "name": "input",
+     "unit": "length^2/time^2",
+     "meaning": "energy put in by the ground"
+    }
+   ],
+   "forms": [
+    "energy_history_f32"
+   ],
+   "example": {
+    "arguments": {
+     "sys": {
+      "omega": 6.283185307179586,
+      "zeta": 0.05
+     },
+     "dt": 0.1,
+     "ag": [
+      0.0,
+      1.0,
+      2.0,
+      1.0,
+      0.0,
+      -1.0,
+      -2.0,
+      -1.0,
+      0.0,
+      0.0
+     ]
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "free_response",
+   "summary": "Position, speed and acceleration of a freely shaking system at one time",
+   "other_names": [
+    "free vibration",
+    "damped oscillator",
+    "initial condition response",
+    "homogeneous solution",
+    "ring down"
+   ],
+   "group": "simple_loads",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "sys",
+     "unit": "1",
+     "meaning": "the one-mass system: natural frequency omega (rad/time) and damping ratio zeta (1)"
+    },
+    {
+     "name": "u0",
+     "unit": "length",
+     "meaning": "start displacement"
+    },
+    {
+     "name": "v0",
+     "unit": "length/time",
+     "meaning": "start speed"
+    },
+    {
+     "name": "t",
+     "unit": "time",
+     "meaning": "time after the start, 0 or more"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "u",
+     "unit": "length",
+     "meaning": "displacement"
+    },
+    {
+     "name": "v",
+     "unit": "length/time",
+     "meaning": "speed"
+    },
+    {
+     "name": "a",
+     "unit": "length/time^2",
+     "meaning": "acceleration"
+    }
+   ],
+   "forms": [
+    "free_response_f32"
+   ],
+   "example": {
+    "arguments": {
+     "sys": {
+      "omega": 6.283185307179586,
+      "zeta": 0.05
+     },
+     "u0": 1.0,
+     "v0": 0.0,
+     "t": 0.5
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "half_sine_pulse_response",
+   "summary": "Movement of a system under a load shaped like half a sine wave, then no load",
+   "other_names": [
+    "half sine load",
+    "half-sine pulse",
+    "sine pulse",
+    "shock pulse",
+    "haversine"
+   ],
+   "group": "simple_loads",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "sys",
+     "unit": "1",
+     "meaning": "the one-mass system: natural frequency omega (rad/time) and damping ratio zeta (1)"
+    },
+    {
+     "name": "td",
+     "unit": "time",
+     "meaning": "duration of the load, greater than 0"
+    },
+    {
+     "name": "t",
+     "unit": "time",
+     "meaning": "time after the load starts, 0 or more"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "u",
+     "unit": "1",
+     "meaning": "displacement per unit of static deflection"
+    },
+    {
+     "name": "v",
+     "unit": "1/time",
+     "meaning": "speed per unit of static deflection"
+    }
+   ],
+   "forms": [
+    "half_sine_pulse_response_f32"
+   ],
+   "example": {
+    "arguments": {
+     "sys": {
+      "omega": 6.283185307179586,
+      "zeta": 0.05
+     },
+     "td": 0.2,
+     "t": 0.5
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "harmonic_response",
+   "summary": "Amplification of the shaking by a steady up and down push at a frequency ratio",
+   "other_names": [
+    "dynamic amplification factor",
+    "magnification factor",
+    "frequency response",
+    "transmissibility",
+    "steady state response",
+    "sine excitation"
+   ],
+   "group": "harmonic",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "zeta",
+     "unit": "1",
+     "meaning": "damping ratio"
+    },
+    {
+     "name": "r",
+     "unit": "1",
+     "meaning": "frequency of the push divided by the natural frequency, 0 or more"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "rd",
+     "unit": "1",
+     "meaning": "displacement factor"
+    },
+    {
+     "name": "phase",
+     "unit": "rad",
+     "meaning": "phase lag, between 0 and pi"
+    },
+    {
+     "name": "rv",
+     "unit": "1",
+     "meaning": "speed factor"
+    },
+    {
+     "name": "ra",
+     "unit": "1",
+     "meaning": "acceleration factor"
+    },
+    {
+     "name": "tr",
+     "unit": "1",
+     "meaning": "transmissibility"
+    }
+   ],
+   "forms": [
+    "harmonic_response_f32"
+   ],
+   "example": {
+    "arguments": {
+     "zeta": 0.05,
+     "r": 0.9
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "input_energy_spectrum",
+   "summary": "Largest input energy and its equivalent speed of an earthquake record by period",
+   "other_names": [
+    "earthquake input energy",
+    "energy spectrum",
+    "equivalent velocity",
+    "seismic energy demand",
+    "energy input"
+   ],
+   "group": "spectra",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "ag",
+     "unit": "length/time^2",
+     "meaning": "ground acceleration record, one value for each time step"
+    },
+    {
+     "name": "dt",
+     "unit": "time",
+     "meaning": "time step, greater than 0"
+    },
+    {
+     "name": "zeta",
+     "unit": "1",
+     "meaning": "damping ratio"
+    },
+    {
+     "name": "periods",
+     "unit": "time",
+     "meaning": "natural periods to check, each greater than 0"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "optional list to fill with the result rows; with none, the result is returned"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "max_input",
+     "unit": "length^2/time^2",
+     "meaning": "largest input energy per unit mass"
+    },
+    {
+     "name": "equivalent_velocity",
+     "unit": "length/time",
+     "meaning": "equivalent speed of that energy"
+    }
+   ],
+   "forms": [
+    "input_energy_spectrum_f32"
+   ],
+   "example": {
+    "arguments": {
+     "ag": [
+      0.0,
+      1.0,
+      2.0,
+      1.0,
+      0.0,
+      -1.0,
+      -2.0,
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "dt": 0.1,
+     "zeta": 0.05,
+     "periods": [
+      0.5,
+      1.0
+     ]
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "modal_damping_matrix",
+   "summary": "Damping matrix of a many-mass system from a damping ratio for each mode",
+   "other_names": [
+    "modal damping",
+    "damping matrix from mode ratios",
+    "non-proportional damping matrix",
+    "build damping matrix from zeta"
+   ],
+   "group": "damping",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "m",
+     "unit": "mass",
+     "meaning": "mass matrix, n by n, row by row"
+    },
+    {
+     "name": "phi",
+     "unit": "1",
+     "meaning": "mode shapes, n by n, entry j*n+i is part i of mode j"
+    },
+    {
+     "name": "omega2",
+     "unit": "(rad/time)^2",
+     "meaning": "squares of the natural frequencies, one for each mode"
+    },
+    {
+     "name": "zeta",
+     "unit": "1",
+     "meaning": "damping ratio of each mode, n values"
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "number of masses (degrees of freedom)"
+    },
+    {
+     "name": "work",
+     "unit": "1",
+     "meaning": "scratch list for the call; its start content does not matter"
+    },
+    {
+     "name": "c",
+     "unit": "force*time/length",
+     "meaning": "list of n times n places that the call fills with the damping matrix"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "c",
+     "unit": "force*time/length",
+     "meaning": "damping matrix, n by n, row by row"
+    }
+   ],
+   "forms": [
+    "modal_damping_matrix_f32"
+   ],
+   "example": {
+    "arguments": {
+     "m": [
+      1.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "phi": [
+      0.7071067811865476,
+      0.7071067811865476,
+      0.7071067811865476,
+      -0.7071067811865476
+     ],
+     "omega2": [
+      1.0,
+      3.0
+     ],
+     "zeta": [
+      0.05,
+      0.05
+     ],
+     "n": 2,
+     "work": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "c": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "modal_damping_ratios",
+   "summary": "Damping ratio of each mode of a given damping matrix",
+   "other_names": [
+    "damping ratios of modes",
+    "check damping matrix",
+    "modal zeta",
+    "equivalent modal damping"
+   ],
+   "group": "damping",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "c",
+     "unit": "force*time/length",
+     "meaning": "damping matrix, n by n"
+    },
+    {
+     "name": "phi",
+     "unit": "1",
+     "meaning": "mode shapes, n by n, entry j*n+i is part i of mode j"
+    },
+    {
+     "name": "omega2",
+     "unit": "(rad/time)^2",
+     "meaning": "squares of the natural frequencies, one for each mode"
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "number of masses (degrees of freedom)"
+    },
+    {
+     "name": "zeta",
+     "unit": "1",
+     "meaning": "list of n places that the call fills with the damping ratios"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "zeta",
+     "unit": "1",
+     "meaning": "damping ratio of each mode"
+    }
+   ],
+   "forms": [
+    "modal_damping_ratios_f32"
+   ],
+   "example": {
+    "arguments": {
+     "c": [
+      0.1,
+      0.0,
+      0.0,
+      0.1
+     ],
+     "phi": [
+      0.7071067811865476,
+      0.7071067811865476,
+      0.7071067811865476,
+      -0.7071067811865476
+     ],
+     "omega2": [
+      1.0,
+      3.0
+     ],
+     "n": 2,
+     "zeta": [
+      0.0,
+      0.0
+     ]
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "modal_force_frf",
+   "summary": "Response of each mode to a force pattern that goes up and down at one frequency",
+   "other_names": [
+    "frequency response function",
+    "FRF",
+    "harmonic force response",
+    "receptance",
+    "steady state modal response"
+   ],
+   "group": "many_mass",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "omega2",
+     "unit": "(rad/time)^2",
+     "meaning": "squares of the natural frequencies, one for each mode"
+    },
+    {
+     "name": "phi",
+     "unit": "1",
+     "meaning": "mode shapes, n by n, entry j*n+i is part i of mode j"
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "number of masses (degrees of freedom)"
+    },
+    {
+     "name": "zeta",
+     "unit": "1",
+     "meaning": "one damping ratio for all modes"
+    },
+    {
+     "name": "force",
+     "unit": "force",
+     "meaning": "force pattern of n values"
+    },
+    {
+     "name": "w",
+     "unit": "rad/time",
+     "meaning": "frequency of the push, 0 or more"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "optional list to fill with real and imaginary parts, 2 times n places"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "frf",
+     "unit": "length/force",
+     "meaning": "complex displacement of each mode per unit of force (real and imaginary parts)"
+    }
+   ],
+   "forms": [
+    "modal_force_frf_f32"
+   ],
+   "example": {
+    "arguments": {
+     "omega2": [
+      1.0,
+      3.0
+     ],
+     "phi": [
+      0.7071067811865476,
+      0.7071067811865476,
+      0.7071067811865476,
+      -0.7071067811865476
+     ],
+     "n": 2,
+     "zeta": 0.05,
+     "force": [
+      1.0,
+      0.0
+     ],
+     "w": 1.5
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "modal_ground_frf",
+   "summary": "Response of each mode to a ground acceleration that goes up and down at one frequency",
+   "other_names": [
+    "ground motion frequency response",
+    "base excitation FRF",
+    "base shaking transfer function",
+    "ground acceleration transfer function"
+   ],
+   "group": "many_mass",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "basis",
+     "unit": "1",
+     "meaning": "modal basis: omega2, phi, n and gamma"
+    },
+    {
+     "name": "zeta",
+     "unit": "1",
+     "meaning": "one damping ratio for all modes"
+    },
+    {
+     "name": "w",
+     "unit": "rad/time",
+     "meaning": "frequency of the ground motion, 0 or more"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "optional list to fill with real and imaginary parts, 2 times n places"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "frf",
+     "unit": "length/(length/time^2)",
+     "meaning": "complex relative displacement of each mode per unit of ground acceleration (real and imaginary parts)"
+    }
+   ],
+   "forms": [
+    "modal_ground_frf_f32"
+   ],
+   "example": {
+    "arguments": {
+     "basis": {
+      "omega2": [
+       1.0,
+       3.0
+      ],
+      "phi": [
+       0.7071067811865476,
+       0.7071067811865476,
+       0.7071067811865476,
+       -0.7071067811865476
+      ],
+      "n": 2,
+      "gamma": [
+       1.0,
+       1.0
+      ]
+     },
+     "zeta": 0.05,
+     "w": 1.5
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "modal_time_history",
+   "summary": "Displacement of one degree of freedom under a ground record by adding the modes",
+   "other_names": [
+    "mode superposition",
+    "modal superposition",
+    "modal response history",
+    "time history by modes",
+    "modal analysis time history"
+   ],
+   "group": "many_mass",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "basis",
+     "unit": "1",
+     "meaning": "modal basis: omega2, phi, n and gamma"
+    },
+    {
+     "name": "zeta",
+     "unit": "1",
+     "meaning": "one damping ratio for all modes"
+    },
+    {
+     "name": "ag",
+     "unit": "length/time^2",
+     "meaning": "ground acceleration record, one value for each time step"
+    },
+    {
+     "name": "dt",
+     "unit": "time",
+     "meaning": "time step, greater than 0"
+    },
+    {
+     "name": "dof",
+     "unit": "1",
+     "meaning": "degree of freedom, counted from 0, less than n"
+    },
+    {
+     "name": "work",
+     "unit": "1",
+     "meaning": "scratch list for the call; its start content does not matter"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "optional list to fill, one value for each sample"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "u",
+     "unit": "length",
+     "meaning": "displacement of that degree of freedom at each sample"
+    }
+   ],
+   "forms": [
+    "modal_time_history_f32"
+   ],
+   "example": {
+    "arguments": {
+     "basis": {
+      "omega2": [
+       1.0,
+       3.0
+      ],
+      "phi": [
+       0.7071067811865476,
+       0.7071067811865476,
+       0.7071067811865476,
+       -0.7071067811865476
+      ],
+      "n": 2,
+      "gamma": [
+       1.0,
+       1.0
+      ]
+     },
+     "zeta": 0.05,
+     "ag": [
+      0.0,
+      1.0,
+      2.0,
+      1.0,
+      0.0,
+      -1.0,
+      -2.0,
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "dt": 0.1,
+     "dof": 0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "modes",
+   "summary": "Natural frequencies (squared) and mode shapes of a many-mass system from mass and stiffness",
+   "other_names": [
+    "eigenvalue problem",
+    "eigenfrequencies",
+    "natural frequencies",
+    "mode shapes",
+    "modal analysis",
+    "generalized eigenproblem",
+    "normal modes"
+   ],
+   "group": "modes",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "k",
+     "unit": "force/length",
+     "meaning": "stiffness matrix, n by n, row by row"
+    },
+    {
+     "name": "m",
+     "unit": "mass",
+     "meaning": "mass matrix, n by n, row by row"
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "number of masses (degrees of freedom)"
+    },
+    {
+     "name": "omega2",
+     "unit": "(rad/time)^2",
+     "meaning": "list of n places that the call fills, smallest first"
+    },
+    {
+     "name": "phi",
+     "unit": "1",
+     "meaning": "list of n times n places that the call fills with mass-normalized mode shapes"
+    },
+    {
+     "name": "work",
+     "unit": "1",
+     "meaning": "scratch list of modes_work_len(n) places"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "omega2",
+     "unit": "(rad/time)^2",
+     "meaning": "squares of the natural frequencies, smallest first"
+    },
+    {
+     "name": "phi",
+     "unit": "1",
+     "meaning": "mass-normalized mode shapes, entry j*n+i is part i of mode j"
+    }
+   ],
+   "forms": [
+    "modes_f32"
+   ],
+   "example": {
+    "arguments": {
+     "k": [
+      2.0,
+      -1.0,
+      -1.0,
+      2.0
+     ],
+     "m": [
+      1.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "n": 2,
+     "omega2": [
+      0.0,
+      0.0
+     ],
+     "phi": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "work": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "modes_work_len",
+   "summary": "Length of the work list that the modes calculation needs for n masses",
+   "other_names": [
+    "work size",
+    "buffer size",
+    "work array length",
+    "memory for modes"
+   ],
+   "group": "modes",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "number of masses, 1 or more"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "length",
+     "unit": "1",
+     "meaning": "needed length of the work list, 3 times n times n"
+    }
+   ],
+   "forms": [
+    "modes_work_len_f32"
+   ],
+   "example": {
+    "arguments": {
+     "n": 2
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "newmark",
+   "summary": "Movement history of a system by the Newmark method with settings you choose",
+   "other_names": [
+    "newmark beta",
+    "newmark-beta",
+    "step by step integration",
+    "direct integration",
+    "average acceleration",
+    "linear acceleration"
+   ],
+   "group": "recorded_loads",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "sys",
+     "unit": "1",
+     "meaning": "the one-mass system: natural frequency omega (rad/time) and damping ratio zeta (1)"
+    },
+    {
+     "name": "gamma",
+     "unit": "1",
+     "meaning": "first setting of the method, greater than 0; 1/2 is usual"
+    },
+    {
+     "name": "beta",
+     "unit": "1",
+     "meaning": "second setting, greater than 0; 1/4 average, 1/6 linear acceleration"
+    },
+    {
+     "name": "dt",
+     "unit": "time",
+     "meaning": "time step, greater than 0"
+    },
+    {
+     "name": "p",
+     "unit": "length/time^2",
+     "meaning": "load per unit mass, one value for each step"
+    },
+    {
+     "name": "init",
+     "unit": "length and length/time",
+     "meaning": "[u0, v0], the start displacement and speed"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "optional list to fill with the result rows; with none, the result is returned"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "u",
+     "unit": "length",
+     "meaning": "displacement at each time step"
+    },
+    {
+     "name": "v",
+     "unit": "length/time",
+     "meaning": "speed at each time step"
+    },
+    {
+     "name": "a",
+     "unit": "length/time^2",
+     "meaning": "acceleration at each time step"
+    }
+   ],
+   "forms": [
+    "newmark_f32"
+   ],
+   "example": {
+    "arguments": {
+     "sys": {
+      "omega": 6.283185307179586,
+      "zeta": 0.05
+     },
+     "gamma": 0.5,
+     "beta": 0.25,
+     "dt": 0.1,
+     "p": [
+      0.0,
+      1.0,
+      2.0,
+      1.0,
+      0.0,
+      -1.0,
+      -2.0,
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "init": [
+      0.0,
+      0.0
+     ]
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "newmark_bilinear",
+   "summary": "Movement history of a system with a spring that yields, by the Newmark method",
+   "other_names": [
+    "elastoplastic response",
+    "yielding spring",
+    "nonlinear time history",
+    "inelastic response",
+    "plastic displacement",
+    "bilinear hysteresis"
+   ],
+   "group": "spectra",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "sys",
+     "unit": "1",
+     "meaning": "the one-mass system: natural frequency omega (rad/time) and damping ratio zeta (1)"
+    },
+    {
+     "name": "yield_force",
+     "unit": "force",
+     "meaning": "force at which the spring yields, greater than 0"
+    },
+    {
+     "name": "hardening",
+     "unit": "1",
+     "meaning": "slope after yield as a share of the elastic slope, from 0 to 1"
+    },
+    {
+     "name": "dt",
+     "unit": "time",
+     "meaning": "time step, greater than 0"
+    },
+    {
+     "name": "p",
+     "unit": "length/time^2",
+     "meaning": "load per unit mass, one value for each step"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "optional list to fill; with none, the result is returned"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "u",
+     "unit": "length",
+     "meaning": "displacement"
+    },
+    {
+     "name": "v",
+     "unit": "length/time",
+     "meaning": "speed"
+    },
+    {
+     "name": "a",
+     "unit": "length/time^2",
+     "meaning": "acceleration"
+    },
+    {
+     "name": "plastic",
+     "unit": "length",
+     "meaning": "plastic displacement"
+    }
+   ],
+   "forms": [
+    "newmark_bilinear_f32"
+   ],
+   "example": {
+    "arguments": {
+     "sys": {
+      "omega": 6.283185307179586,
+      "zeta": 0.05
+     },
+     "yield_force": 0.5,
+     "hardening": 0.1,
+     "dt": 0.1,
+     "p": [
+      0.0,
+      1.0,
+      2.0,
+      1.0,
+      0.0,
+      -1.0,
+      -2.0,
+      -1.0,
+      0.0,
+      0.0
+     ]
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "newmark_mdof",
+   "summary": "Movement history of a many-mass system by the average acceleration Newmark method",
+   "other_names": [
+    "multi degree of freedom time history",
+    "MDOF time stepping",
+    "building time history",
+    "direct integration many masses",
+    "structure response history"
+   ],
+   "group": "many_mass",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "matrices",
+     "unit": "1",
+     "meaning": "mass, damping and stiffness matrices m, c and k"
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "number of masses (degrees of freedom)"
+    },
+    {
+     "name": "dt",
+     "unit": "time",
+     "meaning": "time step, greater than 0"
+    },
+    {
+     "name": "p",
+     "unit": "force",
+     "meaning": "load, n values for each time step"
+    },
+    {
+     "name": "init",
+     "unit": "length and length/time",
+     "meaning": "start displacement u0 and start speed v0, n values each"
+    },
+    {
+     "name": "work",
+     "unit": "1",
+     "meaning": "scratch list for the call; its start content does not matter"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "optional list to fill with the result rows; with none, the result is returned"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "u",
+     "unit": "length",
+     "meaning": "displacement of each degree of freedom"
+    },
+    {
+     "name": "v",
+     "unit": "length/time",
+     "meaning": "speed of each degree of freedom"
+    },
+    {
+     "name": "a",
+     "unit": "length/time^2",
+     "meaning": "acceleration of each degree of freedom"
+    }
+   ],
+   "forms": [
+    "newmark_mdof_f32"
+   ],
+   "example": {
+    "arguments": {
+     "matrices": {
+      "m": [
+       1.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "c": [
+       0.1,
+       0.0,
+       0.0,
+       0.1
+      ],
+      "k": [
+       2.0,
+       -1.0,
+       -1.0,
+       2.0
+      ]
+     },
+     "n": 2,
+     "dt": 0.1,
+     "p": [
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      2.0,
+      0.0,
+      1.0,
+      0.0
+     ],
+     "init": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0
+      ]
+     ]
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "newmark_mdof_work_len",
+   "summary": "Length of the work list that the many-mass Newmark calculation needs for n masses",
+   "other_names": [
+    "work size",
+    "buffer size",
+    "work array length",
+    "memory for time history"
+   ],
+   "group": "many_mass",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "number of masses, 1 or more"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "length",
+     "unit": "1",
+     "meaning": "needed length of the work list"
+    }
+   ],
+   "forms": [
+    "newmark_mdof_work_len_f32"
+   ],
+   "example": {
+    "arguments": {
+     "n": 2
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "participation",
+   "summary": "Participation factor and effective mass of one mode for a ground movement",
+   "other_names": [
+    "modal participation factor",
+    "effective modal mass",
+    "mass participation",
+    "gamma factor",
+    "modal mass ratio"
+   ],
+   "group": "modes",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "m",
+     "unit": "mass",
+     "meaning": "mass matrix, n by n, row by row"
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "number of masses (degrees of freedom)"
+    },
+    {
+     "name": "phi",
+     "unit": "1",
+     "meaning": "one mode shape of n values"
+    },
+    {
+     "name": "iota",
+     "unit": "1",
+     "meaning": "influence vector of n values, 1 for each mass that moves with the ground"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "gamma",
+     "unit": "1",
+     "meaning": "participation factor"
+    },
+    {
+     "name": "m_eff",
+     "unit": "mass",
+     "meaning": "effective modal mass"
+    }
+   ],
+   "forms": [
+    "participation_f32"
+   ],
+   "example": {
+    "arguments": {
+     "m": [
+      1.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "n": 2,
+     "phi": [
+      0.7071067811865476,
+      0.7071067811865476
+     ],
+     "iota": [
+      1.0,
+      1.0
+     ]
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "piecewise_exact",
+   "summary": "Full movement history of a system under a load list, exact for straight-line loads",
+   "other_names": [
+    "time history",
+    "exact time stepping",
+    "recorded load response",
+    "force history response",
+    "duhamel integral",
+    "linear interpolation load"
+   ],
+   "group": "recorded_loads",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "sys",
+     "unit": "1",
+     "meaning": "the one-mass system: natural frequency omega (rad/time) and damping ratio zeta (1)"
+    },
+    {
+     "name": "dt",
+     "unit": "time",
+     "meaning": "time step, greater than 0"
+    },
+    {
+     "name": "p",
+     "unit": "length/time^2",
+     "meaning": "load per unit mass, one value for each step"
+    },
+    {
+     "name": "init",
+     "unit": "length and length/time",
+     "meaning": "[u0, v0], the start displacement and speed"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "optional list to fill with the result rows; with none, the result is returned"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "u",
+     "unit": "length",
+     "meaning": "displacement at each time step"
+    },
+    {
+     "name": "v",
+     "unit": "length/time",
+     "meaning": "speed at each time step"
+    },
+    {
+     "name": "a",
+     "unit": "length/time^2",
+     "meaning": "acceleration at each time step"
+    }
+   ],
+   "forms": [
+    "piecewise_exact_f32"
+   ],
+   "example": {
+    "arguments": {
+     "sys": {
+      "omega": 6.283185307179586,
+      "zeta": 0.05
+     },
+     "dt": 0.1,
+     "p": [
+      0.0,
+      1.0,
+      2.0,
+      1.0,
+      0.0,
+      -1.0,
+      -2.0,
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "init": [
+      0.0,
+      0.0
+     ]
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "piecewise_peak",
+   "summary": "Largest displacement of a system at rest under a load list",
+   "other_names": [
+    "peak displacement",
+    "maximum response",
+    "peak response",
+    "extreme displacement",
+    "maximum deflection"
+   ],
+   "group": "recorded_loads",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "sys",
+     "unit": "1",
+     "meaning": "the one-mass system: natural frequency omega (rad/time) and damping ratio zeta (1)"
+    },
+    {
+     "name": "dt",
+     "unit": "time",
+     "meaning": "time step, greater than 0"
+    },
+    {
+     "name": "p",
+     "unit": "length/time^2",
+     "meaning": "load per unit mass, one value for each step"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "peak",
+     "unit": "length",
+     "meaning": "largest absolute displacement at the sample times"
+    }
+   ],
+   "forms": [
+    "piecewise_peak_f32"
+   ],
+   "example": {
+    "arguments": {
+     "sys": {
+      "omega": 6.283185307179586,
+      "zeta": 0.05
+     },
+     "dt": 0.1,
+     "p": [
+      0.0,
+      1.0,
+      2.0,
+      1.0,
+      0.0,
+      -1.0,
+      -2.0,
+      -1.0,
+      0.0,
+      0.0
+     ]
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "ramp_step_response",
+   "summary": "Movement of a system under a load that grows in a straight line and then stays",
+   "other_names": [
+    "ramp load",
+    "slow load",
+    "gradually applied load",
+    "ramp then hold",
+    "rise time load"
+   ],
+   "group": "simple_loads",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "sys",
+     "unit": "1",
+     "meaning": "the one-mass system: natural frequency omega (rad/time) and damping ratio zeta (1)"
+    },
+    {
+     "name": "tr",
+     "unit": "time",
+     "meaning": "rise time of the load, greater than 0"
+    },
+    {
+     "name": "t",
+     "unit": "time",
+     "meaning": "time after the load starts, 0 or more"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "u",
+     "unit": "1",
+     "meaning": "displacement per unit of static deflection"
+    },
+    {
+     "name": "v",
+     "unit": "1/time",
+     "meaning": "speed per unit of static deflection"
+    }
+   ],
+   "forms": [
+    "ramp_step_response_f32"
+   ],
+   "example": {
+    "arguments": {
+     "sys": {
+      "omega": 6.283185307179586,
+      "zeta": 0.05
+     },
+     "tr": 0.3,
+     "t": 0.5
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "rayleigh_coefficients",
+   "summary": "Mass and stiffness parts of Rayleigh damping that fit two damping ratios at two frequencies",
+   "other_names": [
+    "rayleigh damping",
+    "proportional damping",
+    "alpha beta damping",
+    "damping coefficients",
+    "mass and stiffness proportional damping"
+   ],
+   "group": "damping",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "omega_i",
+     "unit": "rad/time",
+     "meaning": "first natural frequency, greater than 0"
+    },
+    {
+     "name": "omega_j",
+     "unit": "rad/time",
+     "meaning": "second natural frequency, greater than 0, different from the first"
+    },
+    {
+     "name": "zeta_i",
+     "unit": "1",
+     "meaning": "wanted damping ratio at the first frequency"
+    },
+    {
+     "name": "zeta_j",
+     "unit": "1",
+     "meaning": "wanted damping ratio at the second frequency"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "a0",
+     "unit": "1/time",
+     "meaning": "part of the mass"
+    },
+    {
+     "name": "a1",
+     "unit": "time",
+     "meaning": "part of the stiffness"
+    }
+   ],
+   "forms": [
+    "rayleigh_coefficients_f32"
+   ],
+   "example": {
+    "arguments": {
+     "omega_i": 6.0,
+     "omega_j": 20.0,
+     "zeta_i": 0.05,
+     "zeta_j": 0.05
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "rayleigh_damping_matrix",
+   "summary": "Damping matrix of a many-mass system from mass and stiffness parts",
+   "other_names": [
+    "proportional damping matrix",
+    "C = a0 M + a1 K",
+    "build damping matrix",
+    "rayleigh C matrix"
+   ],
+   "group": "damping",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "a0",
+     "unit": "1/time",
+     "meaning": "part of the mass"
+    },
+    {
+     "name": "a1",
+     "unit": "time",
+     "meaning": "part of the stiffness"
+    },
+    {
+     "name": "m",
+     "unit": "mass",
+     "meaning": "mass matrix, n by n, row by row"
+    },
+    {
+     "name": "k",
+     "unit": "force/length",
+     "meaning": "stiffness matrix, n by n, row by row"
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "number of masses (degrees of freedom)"
+    },
+    {
+     "name": "c",
+     "unit": "force*time/length",
+     "meaning": "list of n times n places that the call fills with the damping matrix"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "c",
+     "unit": "force*time/length",
+     "meaning": "damping matrix, n by n, row by row"
+    }
+   ],
+   "forms": [
+    "rayleigh_damping_matrix_f32"
+   ],
+   "example": {
+    "arguments": {
+     "a0": 0.5,
+     "a1": 0.01,
+     "m": [
+      1.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "k": [
+      2.0,
+      -1.0,
+      -1.0,
+      2.0
+     ],
+     "n": 2,
+     "c": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "rayleigh_ratio",
+   "summary": "Damping ratio that Rayleigh damping gives at one frequency",
+   "other_names": [
+    "rayleigh damping ratio",
+    "damping at frequency",
+    "damping versus frequency",
+    "proportional damping ratio"
+   ],
+   "group": "damping",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "a0",
+     "unit": "1/time",
+     "meaning": "part of the mass"
+    },
+    {
+     "name": "a1",
+     "unit": "time",
+     "meaning": "part of the stiffness"
+    },
+    {
+     "name": "omega",
+     "unit": "rad/time",
+     "meaning": "frequency, greater than 0"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "zeta",
+     "unit": "1",
+     "meaning": "damping ratio"
+    }
+   ],
+   "forms": [
+    "rayleigh_ratio_f32"
+   ],
+   "example": {
+    "arguments": {
+     "a0": 0.5,
+     "a1": 0.01,
+     "omega": 10.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "rectangular_pulse_response",
+   "summary": "Movement of a system under a constant load that acts for a short time and stops",
+   "other_names": [
+    "box pulse",
+    "blast load",
+    "rectangular impulse",
+    "square pulse",
+    "short constant load"
+   ],
+   "group": "simple_loads",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "sys",
+     "unit": "1",
+     "meaning": "the one-mass system: natural frequency omega (rad/time) and damping ratio zeta (1)"
+    },
+    {
+     "name": "td",
+     "unit": "time",
+     "meaning": "duration of the load, greater than 0"
+    },
+    {
+     "name": "t",
+     "unit": "time",
+     "meaning": "time after the load starts, 0 or more"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "u",
+     "unit": "1",
+     "meaning": "displacement per unit of static deflection"
+    },
+    {
+     "name": "v",
+     "unit": "1/time",
+     "meaning": "speed per unit of static deflection"
+    }
+   ],
+   "forms": [
+    "rectangular_pulse_response_f32"
+   ],
+   "example": {
+    "arguments": {
+     "sys": {
+      "omega": 6.283185307179586,
+      "zeta": 0.05
+     },
+     "td": 0.2,
+     "t": 0.5
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "resonance_peak",
+   "summary": "Frequency ratio and size of the largest steady shaking of a damped system",
+   "other_names": [
+    "resonance",
+    "peak amplification",
+    "worst case frequency",
+    "maximum dynamic amplification",
+    "resonant frequency ratio"
+   ],
+   "group": "harmonic",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "zeta",
+     "unit": "1",
+     "meaning": "damping ratio, greater than 0"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "r_peak",
+     "unit": "1",
+     "meaning": "frequency ratio of the peak"
+    },
+    {
+     "name": "rd_peak",
+     "unit": "1",
+     "meaning": "largest displacement factor"
+    }
+   ],
+   "forms": [
+    "resonance_peak_f32"
+   ],
+   "example": {
+    "arguments": {
+     "zeta": 0.05
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "response_spectrum",
+   "summary": "Largest displacement, pseudo speed and pseudo acceleration of an earthquake record by period",
+   "other_names": [
+    "earthquake spectrum",
+    "seismic response spectrum",
+    "spectral acceleration",
+    "spectral displacement",
+    "pseudo spectral velocity",
+    "design spectrum",
+    "SD PSV PSA"
+   ],
+   "group": "spectra",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "ag",
+     "unit": "length/time^2",
+     "meaning": "ground acceleration record, one value for each time step"
+    },
+    {
+     "name": "dt",
+     "unit": "time",
+     "meaning": "time step, greater than 0"
+    },
+    {
+     "name": "zeta",
+     "unit": "1",
+     "meaning": "damping ratio"
+    },
+    {
+     "name": "periods",
+     "unit": "time",
+     "meaning": "natural periods to check, each greater than 0"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "optional list to fill with the result rows; with none, the result is returned"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "sd",
+     "unit": "length",
+     "meaning": "largest displacement, one row for each period"
+    },
+    {
+     "name": "psv",
+     "unit": "length/time",
+     "meaning": "pseudo speed (omega times SD)"
+    },
+    {
+     "name": "psa",
+     "unit": "length/time^2",
+     "meaning": "pseudo acceleration (omega times PSV)"
+    }
+   ],
+   "forms": [
+    "response_spectrum_f32"
+   ],
+   "example": {
+    "arguments": {
+     "ag": [
+      0.0,
+      1.0,
+      2.0,
+      1.0,
+      0.0,
+      -1.0,
+      -2.0,
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "dt": 0.1,
+     "zeta": 0.05,
+     "periods": [
+      0.5,
+      1.0
+     ]
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "response_spectrum_total",
+   "summary": "Largest relative speed and largest total acceleration of an earthquake record by period",
+   "other_names": [
+    "absolute acceleration spectrum",
+    "total acceleration spectrum",
+    "relative velocity spectrum",
+    "spectral velocity",
+    "floor acceleration"
+   ],
+   "group": "spectra",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "ag",
+     "unit": "length/time^2",
+     "meaning": "ground acceleration record, one value for each time step"
+    },
+    {
+     "name": "dt",
+     "unit": "time",
+     "meaning": "time step, greater than 0"
+    },
+    {
+     "name": "zeta",
+     "unit": "1",
+     "meaning": "damping ratio"
+    },
+    {
+     "name": "periods",
+     "unit": "time",
+     "meaning": "natural periods to check, each greater than 0"
+    },
+    {
+     "name": "work",
+     "unit": "1",
+     "meaning": "scratch list for the call; its start content does not matter"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "optional list to fill with the result rows; with none, the result is returned"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "sv",
+     "unit": "length/time",
+     "meaning": "largest relative speed, one row for each period"
+    },
+    {
+     "name": "sa_total",
+     "unit": "length/time^2",
+     "meaning": "largest total acceleration"
+    }
+   ],
+   "forms": [
+    "response_spectrum_total_f32"
+   ],
+   "example": {
+    "arguments": {
+     "ag": [
+      0.0,
+      1.0,
+      2.0,
+      1.0,
+      0.0,
+      -1.0,
+      -2.0,
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "dt": 0.1,
+     "zeta": 0.05,
+     "periods": [
+      0.5,
+      1.0
+     ]
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "srss",
+   "summary": "Square root of the sum of squares of the peak values of several modes",
+   "other_names": [
+    "SRSS",
+    "modal combination",
+    "combine modes",
+    "root sum square",
+    "square root sum of squares"
+   ],
+   "group": "modes",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "r",
+     "unit": "same unit as the result",
+     "meaning": "peak value of each mode"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "combined",
+     "unit": "same unit as r",
+     "meaning": "combined peak value, 0 or more"
+    }
+   ],
+   "forms": [
+    "srss_f32"
+   ],
+   "example": {
+    "arguments": {
+     "r": [
+      3.0,
+      4.0
+     ]
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "step_response",
+   "summary": "Movement of a system when a constant load starts at once and stays",
+   "other_names": [
+    "step load",
+    "sudden load",
+    "suddenly applied load",
+    "heaviside response",
+    "weight dropped on a spring"
+   ],
+   "group": "simple_loads",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "sys",
+     "unit": "1",
+     "meaning": "the one-mass system: natural frequency omega (rad/time) and damping ratio zeta (1)"
+    },
+    {
+     "name": "t",
+     "unit": "time",
+     "meaning": "time after the load starts, 0 or more"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "u",
+     "unit": "1",
+     "meaning": "displacement per unit of static deflection"
+    },
+    {
+     "name": "v",
+     "unit": "1/time",
+     "meaning": "speed per unit of static deflection"
+    }
+   ],
+   "forms": [
+    "step_response_f32"
+   ],
+   "example": {
+    "arguments": {
+     "sys": {
+      "omega": 6.283185307179586,
+      "zeta": 0.05
+     },
+     "t": 0.5
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "triangular_pulse_response",
+   "summary": "Movement of a system under a triangle-shaped load, then no load",
+   "other_names": [
+    "triangle pulse",
+    "triangular load",
+    "triangle shock",
+    "sawtooth pulse",
+    "tent pulse"
+   ],
+   "group": "simple_loads",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "sys",
+     "unit": "1",
+     "meaning": "the one-mass system: natural frequency omega (rad/time) and damping ratio zeta (1)"
+    },
+    {
+     "name": "td",
+     "unit": "time",
+     "meaning": "duration of the load, greater than 0"
+    },
+    {
+     "name": "t",
+     "unit": "time",
+     "meaning": "time after the load starts, 0 or more"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "u",
+     "unit": "1",
+     "meaning": "displacement per unit of static deflection"
+    },
+    {
+     "name": "v",
+     "unit": "1/time",
+     "meaning": "speed per unit of static deflection"
+    }
+   ],
+   "forms": [
+    "triangular_pulse_response_f32"
+   ],
+   "example": {
+    "arguments": {
+     "sys": {
+      "omega": 6.283185307179586,
+      "zeta": 0.05
+     },
+     "td": 0.2,
+     "t": 0.5
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "yield_strength_for_ductility",
+   "summary": "Yield force at which a system reaches a chosen ductility in an earthquake record",
+   "other_names": [
+    "required strength",
+    "strength for target ductility",
+    "yield strength",
+    "design yield force",
+    "strength reduction"
+   ],
+   "group": "spectra",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "sys",
+     "unit": "1",
+     "meaning": "the one-mass system: natural frequency omega (rad/time) and damping ratio zeta (1)"
+    },
+    {
+     "name": "mu",
+     "unit": "1",
+     "meaning": "wanted ductility, 1 or more"
+    },
+    {
+     "name": "hardening",
+     "unit": "1",
+     "meaning": "slope after yield as a share of the elastic slope, from 0 to 1"
+    },
+    {
+     "name": "dt",
+     "unit": "time",
+     "meaning": "time step, greater than 0"
+    },
+    {
+     "name": "ag",
+     "unit": "length/time^2",
+     "meaning": "ground acceleration record, one value for each time step"
+    },
+    {
+     "name": "work",
+     "unit": "1",
+     "meaning": "scratch list for the call; its start content does not matter"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "yield_force",
+     "unit": "force",
+     "meaning": "yield force for that ductility"
+    }
+   ],
+   "forms": [
+    "yield_strength_for_ductility_f32"
+   ],
+   "example": {
+    "arguments": {
+     "sys": {
+      "omega": 6.283185307179586,
+      "zeta": 0.05
+     },
+     "mu": 2.0,
+     "hardening": 0.1,
+     "dt": 0.1,
+     "ag": [
+      0.0,
+      1.0,
+      2.0,
+      1.0,
+      0.0,
+      -1.0,
+      -2.0,
+      -1.0,
+      0.0,
+      0.0
+     ]
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "zeta_from_decay",
+   "summary": "Damping ratio found from two peaks of a free shake that dies out",
+   "other_names": [
+    "logarithmic decrement",
+    "log decrement",
+    "damping from free decay",
+    "damping from ring down",
+    "damping from peaks",
+    "decay rate"
+   ],
+   "group": "damping",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "u_first",
+     "unit": "any",
+     "meaning": "a peak at the start, greater than 0"
+    },
+    {
+     "name": "u_last",
+     "unit": "same as u_first",
+     "meaning": "a later peak, greater than 0, not larger than the first"
+    },
+    {
+     "name": "cycles",
+     "unit": "1",
+     "meaning": "whole number of cycles between the peaks, 1 or more"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "zeta",
+     "unit": "1",
+     "meaning": "damping ratio"
+    }
+   ],
+   "forms": [
+    "zeta_from_decay_f32"
+   ],
+   "example": {
+    "arguments": {
+     "u_first": 1.0,
+     "u_last": 0.5,
+     "cycles": 5
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "zeta_from_half_power",
+   "summary": "Damping ratio found from the two half-power frequencies of a resonance peak",
+   "other_names": [
+    "half power bandwidth",
+    "half-power method",
+    "bandwidth method",
+    "damping from resonance curve",
+    "3 dB bandwidth",
+    "quality factor"
+   ],
+   "group": "damping",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "f1",
+     "unit": "hertz or rad/time",
+     "meaning": "lower half-power frequency, greater than 0"
+    },
+    {
+     "name": "f2",
+     "unit": "same as f1",
+     "meaning": "upper half-power frequency, greater than f1"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "zeta",
+     "unit": "1",
+     "meaning": "damping ratio"
+    }
+   ],
+   "forms": [
+    "zeta_from_half_power_f32"
+   ],
+   "example": {
+    "arguments": {
+     "f1": 9.5,
+     "f2": 10.5
+    },
+    "result": null
+   },
+   "source": "derivation"
+  }
+ ]
+}
