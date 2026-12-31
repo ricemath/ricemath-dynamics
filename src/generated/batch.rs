@@ -44,13 +44,13 @@ mod tests {
 
     #[test]
     fn rayleigh_ratio_batch_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 1], [0.0; 1]);
+        let mut out_f64 = [0.0; 1];
         assert_eq!(rayleigh_ratio_batch_ratio(&[(1, 10)], &[(1, 5)], &[1_i64], &mut out_f64, &mut [0.0; 64]), Ok(super::super::rayleigh_ratio_batch(&[0.1], &[0.2], &[1.0], &mut out_f64)));
     }
 
     #[test]
     fn cqc_correlation_batch_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 1], [0.0; 1]);
+        let mut out_f64 = [0.0; 1];
         assert_eq!(cqc_correlation_batch_ratio(&[1_i64], &[(1, 20)], &mut out_f64, &mut [0.0; 64]), Ok(super::super::cqc_correlation_batch(&[1.0], &[0.05], &mut out_f64)));
         let big = cqc_correlation_batch_ratio(&[9_007_199_254_740_993_i64], &[(1, 20)], &mut out_f64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("beta")));
