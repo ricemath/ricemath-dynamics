@@ -528,3 +528,8 @@ pub fn resonance_peak_u<T: Float>(
         amplification,
     })
 }
+
+#[rustfmt::skip]
+#[path = "generated/harmonic.rs"]
+mod forms;
+pub use forms::*;

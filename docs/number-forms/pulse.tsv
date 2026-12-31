@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+step_response	yes	native	yes	rounded	yes		?	
+rectangular_pulse_response	yes	native	yes	rounded	yes		?	
+ramp_step_response	yes	native	yes	rounded	yes		?	
+half_sine_pulse_response	yes	native	yes	rounded	yes		?	
+triangular_pulse_response	yes	native	yes	rounded	yes		?	

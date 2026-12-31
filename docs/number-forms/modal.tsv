@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+participation	yes	native	-	rounded	yes		&[2.0_f64], 1, &[1.0], &[1.0]	?
+srss	yes	native	-	rounded	yes		&[3.0_f64, 4.0]	?
+cqc_correlation	yes	native	yes	rounded	yes		1.0_f64, 0.05	
+cqc	yes	native	-	rounded	yes		&[3.0_f64], &[2.0], 0.05	?
+modal_time_history	yes	native	-	rounded	yes		?	?
+modal_force_frf	yes	native	-	rounded	yes		&[4.0_f64], &[1.0], 1, 0.05, &[1.0], 0.0, &mut [[0.0; 2]]	?
+modal_ground_frf	yes	native	-	rounded	yes		?	?

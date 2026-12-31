@@ -280,6 +280,11 @@ pub fn free_response_u<T: Float>(
     Ok(FreeResponseU { u, v, a })
 }
 
+#[rustfmt::skip]
+#[path = "generated/free.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{free_response, transition};

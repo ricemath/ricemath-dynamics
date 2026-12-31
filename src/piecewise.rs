@@ -478,3 +478,8 @@ impl<T: Float> Step<T> {
         (un, vn)
     }
 }
+
+#[rustfmt::skip]
+#[path = "generated/piecewise.rs"]
+mod forms;
+pub use forms::*;

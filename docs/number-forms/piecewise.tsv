@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+piecewise_exact	yes	native	-	rounded	yes		?	?
+piecewise_peak	yes	native	-	rounded	yes		?	?
+energy_history	yes	native	-	rounded	yes		?	?
+input_energy_spectrum	yes	native	-	rounded	yes		&[0.0, 1.0, 0.0, -1.0, 0.0], 0.1, 0.05, &[0.5], &mut out	?

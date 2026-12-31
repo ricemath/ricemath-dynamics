@@ -465,3 +465,8 @@ fn mdof_solve<T: Float>(a: &[T], n: usize, x: &mut [T]) {
         }
     }
 }
+
+#[rustfmt::skip]
+#[path = "generated/newmark.rs"]
+mod forms;
+pub use forms::*;

@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+rayleigh_coefficients	yes	native	yes	rounded	yes		2.0_f64, 6.0, 0.05, 0.03	
+zeta_from_decay	yes	native	yes	rounded	yes		1.0_f64, 0.5, 1	
+zeta_from_half_power	yes	native	yes	rounded	yes		0.9_f64, 1.1	
+rayleigh_damping_matrix	yes	native	-	rounded	yes		?	?
+modal_damping_matrix	yes	native	-	rounded	yes		?	?
+modal_damping_ratios	yes	native	-	rounded	yes		?	?
