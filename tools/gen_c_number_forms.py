@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -34,7 +35,7 @@ def wrapper(name: str, column: str) -> tuple[str, str]:
     names = ", ".join(f'"{a}"' for a in [*args, "n", "out"])
     body = [f'    let result = guard::<{target}>(&[{names}], || {{']
     body += [f'        not_null({a}, "{a}")?;' for a in [*args, "out"]]
-    body += [f'        buffer::<{source}>(&[n], "{args[0]}")?;',
+    body += [f'        buffer::<{target}>(&[n, size_of::<{source}>() / size_of::<{target}>()], "{args[0]}")?;',
              '        buffer::<'+target+'>(&[n], "out")?;']
     for a in args:
         body += ["        // SAFETY: null and size checked; caller supplies n aligned readable values.",
@@ -75,7 +76,11 @@ def render() -> tuple[str, str]:
                 code, declaration = wrapper(row["function"], column)
                 rust += code + "\n"
                 declarations.append(declaration)
-    return rust, "\n".join(declarations) + "\n"
+    formatted = subprocess.run(
+        ["rustfmt", "--edition", "2024", "--emit", "stdout"],
+        input=rust, text=True, capture_output=True, check=True,
+    ).stdout
+    return formatted, "\n".join(declarations) + "\n"
 
 
 def main() -> None:
