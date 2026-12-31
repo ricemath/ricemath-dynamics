@@ -443,6 +443,7 @@ fn readme_indexes_every_root_function() {
 // Given the repository page, when the Rust examples run, then printed values match its text blocks.
 #[test]
 fn worked_examples_match_computed_results() {
+    use core::fmt::Write as _;
     use ricemath_dynamics::{free_response, response_spectrum, zeta_from_decay};
     use std::path::Path;
 
@@ -462,18 +463,19 @@ fn worked_examples_match_computed_results() {
     let mut actual = String::new();
     let sys = Sdof::from_mass_stiffness(2.0_f64, 800.0, 4.0).unwrap();
     let [u, v, a] = free_response(&sys, 0.01, 0.0, 0.5).unwrap();
-    actual.push_str(&format!("u = {u:.5} m, v = {v:.5} m/s, a = {a:.5} m/s2\n"));
+    let _ = writeln!(actual, "u = {u:.5} m, v = {v:.5} m/s, a = {a:.5} m/s2");
     let zeta = zeta_from_decay(1.0_f64, 0.5, 3).unwrap();
-    actual.push_str(&format!("zeta = {zeta:.5} ({:.1}%)\n", zeta * 100.0));
+    let _ = writeln!(actual, "zeta = {zeta:.5} ({:.1}%)", zeta * 100.0);
     let ag = [0.0_f64, 0.5, 0.0, -0.5, 0.0];
     let periods = [0.5_f64, 1.0];
     let mut rows = [[0.0; 3]; 2];
     response_spectrum(&ag, 0.1, 0.05, &periods, &mut rows).unwrap();
     for (period, row) in periods.iter().zip(rows.iter()) {
-        actual.push_str(&format!(
-            "T = {period:.1} s: SD = {:.6} m, PSV = {:.6} m/s, PSA = {:.6} m/s2\n",
+        let _ = writeln!(
+            actual,
+            "T = {period:.1} s: SD = {:.6} m, PSV = {:.6} m/s, PSA = {:.6} m/s2",
             row[0], row[1], row[2]
-        ));
+        );
     }
     let text_blocks: Vec<&str> = page
         .split("```text\n")
