@@ -152,7 +152,7 @@ New numerical repair: covariance scales each gradient by its standard deviation 
 | D6.8 | open | The 90 doctests pass; units/range/citation/f32 policy have not been checked per new item. A passing example count alone does not close this documentation audit. |
 | D6.9 | open | Shared uncertainty docs state first-order covariance, warnings and unavailable outputs; an exhaustive per-function wording audit remains unwritten. |
 
-Oracle reproduction: `python3 -I tools/sverif/fresh_points.py --extend-uncertainty --check-existing` passes (nine identical supplemental rows). It retains all 391 original rows byte for byte and generates nine new rows, reaching the 400-row cap. The supplemental header records Python 3.14.2, mpmath 1.3.0 and 60 digits; the actual Python version in that header is authoritative. Each previously missing family has one fresh point; no claim of ten points per missing core function is made.
+Oracle reproduction: `python3 -I tools/sverif/fresh_points.py --extend-uncertainty --check-existing` passes (nine identical supplemental rows). It retains all 391 original rows byte for byte and generates nine new rows, reaching the 400-row cap. The supplemental header records the actual Python version, mpmath 1.3.0 and 60 digits. Each previously missing family has one fresh point; no claim of ten points per missing core function is made.
 
 The full `--check-existing --upstream-src .` check remains a separate requirement. The available mpmath/numpy/scipy versions are 1.3.0/2.3.5/1.16.3, different from the historical approved 1.4.1/2.5.5/1.18.1. Do not rewrite old rows or weaken equality to hide that difference. The supplemental-only check does not close the full regeneration requirement.
 

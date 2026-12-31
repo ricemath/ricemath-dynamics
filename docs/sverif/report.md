@@ -1067,7 +1067,7 @@ implementation now scales first. For period at omega=1e-100, s_omega=1e-210,
 identity correlation now returns the same finite sigma as no matrix; previously
 it returned Unavailable. The regression was run against both multiplication orders.
 
-Focused validation: 73 SVERIF tests, 4 system tests, 17 existing uncertainty tests,
+Focused validation: 74 SVERIF tests, 4 system tests, 17 existing uncertainty tests,
 21 library tests in each of std/no_std mode, and 90 doctests pass. SIMD batch
 validation passes all 8 tests including forced scalar and SIMD bit comparisons.
 Clippy with warnings denied, Ruff on both modified Python tools, spec consistency
