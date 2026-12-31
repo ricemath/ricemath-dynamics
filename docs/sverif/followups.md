@@ -162,6 +162,16 @@ Full gate: deliberately not run in this session under the work-packet runtime ru
 
 ## Supplemental repairs and remaining work
 
+Generator post-check findings: repaired. `pyright tools/sverif/closure_points.py`
+reports zero errors, and `refurb tools/sverif/closure_points.py` and
+`ruff check --config tools/lint/ruff.toml tools/sverif/closure_points.py` pass.
+The vector serializer now accepts an iterable of float-convertible values,
+random inputs use the NumPy generator type, and pulse annotations use the
+concrete mpmath numeric base class. Tuple iteration and `chain.from_iterable`
+remove unnecessary containers and nested flattening comprehensions.
+`python3 tools/sverif/closure_points.py --check` reproduces all 1150 cases
+byte for byte after these repairs; no generated reference value changed.
+
 `tools/sverif/closure_points.py --check` reproduces 1150 independent cases:
 1000 scipy eigenproblems, 60 precision-specific critical-damping cases, ten constructors,
 40 modal-combination points, 20 history records and 20 pulse quadratures. The old
