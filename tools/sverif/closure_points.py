@@ -15,7 +15,7 @@ from typing import SupportsFloat
 
 import mpmath as mp
 import numpy as np
-from mpmath.ctx_mp_python import mpf
+from mpmath.ctx_mp_python import _mpf
 from scipy import linalg
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -243,7 +243,7 @@ def pulse_rows(rng: np.random.Generator) -> list[str]:
             ]
             w, z, td, t = map(mp.mpf, args)
 
-            def load(s: mpf, duration: mpf = td, shape: str = name) -> mpf:
+            def load(s: _mpf, duration: _mpf = td, shape: str = name) -> _mpf:
                 """Unit-static-deflection pulse with zero force after its duration."""
                 if s > duration:
                     return mp.mpf(0)
