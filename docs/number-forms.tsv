@@ -1,7 +1,7 @@
 module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
 batch	batch_kernel	-	-	-	-	-			no real number
-batch	rayleigh_ratio_batch	yes	native	-	-	-			uncertain: batch slices do not have measured forms; ratio: batch forms accept floating-point slices only
-batch	cqc_correlation_batch	yes	native	-	-	-			uncertain: batch slices do not have measured forms; ratio: batch forms accept floating-point slices only
+batch	rayleigh_ratio_batch	yes	native	-	rounded	yes		0.1, 0.2, &[1.0], &mut [0.0; 1]	uncertain: batch slices do not have measured forms; ratio: batch ratios round each input once to f64
+batch	cqc_correlation_batch	yes	native	-	rounded	yes		&[1.0], &[0.05], &mut [0.0; 1]	uncertain: batch slices do not have measured forms; ratio: batch ratios round each input once to f64
 central	central_difference	yes	native	-	-	-		&crate::Sdof::new(2.0, 0.05).unwrap(), 0.01, &[0.0; 2], [0.0; 2], &mut [[0.0; 3]; 2]	uncertain: to do; ratio: generator emits bare Error instead of Error<f64>; integer: requires ratio form
 damping	rayleigh_coefficients	yes	native	yes	-	-		2.0_f64, 6.0, 0.05, 0.03	ratio: generator emits bare Error instead of Error<f64>; integer: requires ratio form
 damping	zeta_from_decay	yes	native	yes	-	-		1.0_f64, 0.5, 1	ratio: generator emits bare Error instead of Error<f64>; integer: requires ratio form

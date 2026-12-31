@@ -411,7 +411,7 @@ def ratio_form(f: Function, formula: str) -> str:
         f"/// As the plain form, `Invalid` for a ratio with the denominator 0, and {error}.",
     ]
     return "\n".join(
-        [*docs, signature(f, "ratio", params, f"Result<{inner}, Error>"), *lines, "}\n"]
+        [*docs, signature(f, "ratio", params, f"Result<{inner}, Error<f64>>"), *lines, "}\n"]
     )
 
 
@@ -498,11 +498,17 @@ def ratio_test(f: Function, args: list[str], formula: str) -> list[str]:
     call = f"{f.name}_ratio({call_args(f, args, 'ratio', '')})"
     plain = f"super::super::{f.name}({call_args(f, args, 'f64', '')})"
     checked = f.result.startswith("Result")
+    nested = checked and not f.result.endswith(", Error>")
     if formula:
         plain += ".unwrap()" * checked
         return [f"        number::agrees({call}, {plain});"]
     first = f.reals()[0].name
-    lines = [f"        assert_eq!({call}, {plain if checked else f'Ok({plain})'});"]
+    if nested:
+        expected = f"Ok({plain})"
+    else:
+        plain += ".unwrap()" * checked
+        expected = plain if checked else f"Ok({plain})"
+    lines = [f"        assert_eq!({call}, {expected});"]
     big = call_args(f, args, "ratio", first)
     if BIG not in big:
         return lines
