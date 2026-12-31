@@ -1921,9 +1921,9 @@ fn audit_uncertainty<T: Float, const N: usize, const K: usize>(
     plain: impl Fn([T; N]) -> Result<[T; K], Error<T>>,
     propagate: impl Fn(
         [T; N], [T; N], Option<&[[T; N]; N]>,
-    ) -> Result<ricemath_dynamics::uncertain::PropagatedMany<T, N, K>, ricemath_dynamics::uncertain::UncertainError<T>>,
-    measured: impl Fn([ricemath_dynamics::uncertain::Measured<T>; N]) -> Result<
-        [ricemath_dynamics::uncertain::Field<T>; K], ricemath_dynamics::uncertain::UncertainError<T>>,
+    ) -> Result<ricemath_dynamics::uncertain::PropagatedMany<T, N, K>, UncertainError<T>>,
+    measured: impl Fn([Measured<T>; N]) -> Result<
+        [ricemath_dynamics::uncertain::Field<T>; K], UncertainError<T>>,
 ) {
     use ricemath_dynamics::uncertain::{Measured, UncertainError};
     let x = values.map(T::from_f64);
@@ -2003,7 +2003,7 @@ fn all_uncertainty_families<T: Float>() {
     use ricemath_dynamics::pulse::*;
     let sys = |w, z| Sdof::new(w, z);
     for (name, plain, prop, u) in [
-        ("new", Sdof::<T>::new, Sdof::<T>::new_propagate, Sdof::<T>::new_u),
+        ("new", Sdof::<T>::new as fn(T, T) -> _, Sdof::<T>::new_propagate as fn([T; 2], [T; 2], Option<&[[T; 2]; 2]>) -> _, Sdof::<T>::new_u as fn(Measured<T>, Measured<T>) -> _),
         ("from_period", Sdof::<T>::from_period, Sdof::<T>::from_period_propagate, Sdof::<T>::from_period_u),
     ] {
         audit_uncertainty(name, [3.25, 0.125],
@@ -2014,7 +2014,7 @@ fn all_uncertainty_families<T: Float>() {
         |[m, k, c]| Sdof::from_mass_stiffness(m, k, c).map(|s| [s.omega, s.zeta]),
         Sdof::<T>::from_mass_stiffness_propagate, |[m, k, c]| Sdof::from_mass_stiffness_u(m, k, c));
     for (name, query, prop, u) in [
-        ("period", Sdof::<T>::period, Sdof::<T>::period_propagate, Sdof::<T>::period_u),
+        ("period", Sdof::<T>::period as fn(&Sdof<T>) -> T, Sdof::<T>::period_propagate as fn([T; 2], [T; 2], Option<&[[T; 2]; 2]>) -> _, Sdof::<T>::period_u as fn(Measured<T>, Measured<T>) -> _),
         ("damped_omega", Sdof::<T>::damped_omega, Sdof::<T>::damped_omega_propagate, Sdof::<T>::damped_omega_u),
     ] {
         audit_uncertainty(name, [3.25, 0.125], |[w, z]| sys(w, z).map(|s| [query(&s)]),
@@ -2027,7 +2027,7 @@ fn all_uncertainty_families<T: Float>() {
         |[w, z, t]| step_response(&sys(w, z)?, t), step_response_propagate,
         |[w, z, t]| step_response_u(w, z, t).map(|o| [o.u, o.v]));
     for (name, plain, prop, u) in [
-        ("rectangular_pulse", rectangular_pulse_response::<T>, rectangular_pulse_response_propagate::<T>, rectangular_pulse_response_u::<T>),
+        ("rectangular_pulse", rectangular_pulse_response::<T> as fn(&Sdof<T>, T, T) -> _, rectangular_pulse_response_propagate::<T> as fn([T; 4], [T; 4], Option<&[[T; 4]; 4]>) -> _, rectangular_pulse_response_u::<T> as fn(Measured<T>, Measured<T>, Measured<T>, Measured<T>) -> _),
         ("ramp", ramp_step_response, ramp_step_response_propagate, ramp_step_response_u),
         ("half_sine", half_sine_pulse_response, half_sine_pulse_response_propagate, half_sine_pulse_response_u),
         ("triangle", triangular_pulse_response, triangular_pulse_response_propagate, triangular_pulse_response_u),
@@ -2044,7 +2044,7 @@ fn all_uncertainty_families<T: Float>() {
         |[wi, wj, zi, zj]| rayleigh_coefficients(wi, wj, zi, zj), rayleigh_coefficients_propagate,
         |[wi, wj, zi, zj]| rayleigh_coefficients_u(wi, wj, zi, zj).map(|o| [o.a0, o.a1]));
     audit_uncertainty("rayleigh_ratio", [0.5, 0.0625, 3.25],
-        |[a, b, w]| rayleigh_ratio(a, b, w),
+        |[a, b, w]| rayleigh_ratio(a, b, w).map(|o| [o]),
         |v, s, r| rayleigh_ratio_propagate(v, s, r).map(many),
         |[a, b, w]| rayleigh_ratio_u(a, b, w).map(|o| [Ok(o)]));
     audit_uncertainty("decay", [3.25, 0.75], |[a, b]| zeta_from_decay(a, b, 3).map(|o| [o]),
@@ -2053,7 +2053,7 @@ fn all_uncertainty_families<T: Float>() {
     audit_uncertainty("half_power", [3.25, 4.75], |[a, b]| zeta_from_half_power(a, b).map(|o| [o]),
         |v, s, r| zeta_from_half_power_propagate(v, s, r).map(many),
         |[a, b]| zeta_from_half_power_u(a, b).map(|o| [Ok(o)]));
-    audit_uncertainty("cqc_correlation", [1.25, 0.125], |[b, z]| ricemath_dynamics::cqc_correlation(b, z).map(|o| [o]),
+    audit_uncertainty("cqc_correlation", [1.25, 0.125], |[b, z]| cqc_correlation(b, z).map(|o| [o]),
         |v, s, r| cqc_correlation_propagate(v, s, r).map(many),
         |[b, z]| cqc_correlation_u(b, z).map(|o| [Ok(o)]));
 }
