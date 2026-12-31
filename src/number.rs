@@ -111,10 +111,7 @@ pub(crate) fn single(x: f64) -> Result<f32, Error<f64>> {
     if y.is_finite() || !x.is_finite() {
         Ok(y)
     } else {
-        Err(invalid(
-            "`f32` result",
-            "it is outside the range of `f32`",
-        ))
+        Err(invalid("`f32` result", "it is outside the range of `f32`"))
     }
 }
 
