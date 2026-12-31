@@ -8,10 +8,14 @@ import argparse
 import importlib
 import math
 import sys
+from collections.abc import Iterable
+from itertools import chain
 from pathlib import Path
+from typing import SupportsFloat
 
 import mpmath as mp
 import numpy as np
+from mpmath.ctx_mp_python import mpf
 from scipy import linalg
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -21,7 +25,7 @@ M = importlib.import_module("mirror")
 OUT = ROOT / "tests/sverif/generated/closure_points.tsv"
 
 
-def csv(values: object) -> str:
+def csv(values: Iterable[SupportsFloat]) -> str:
     """Serialize a vector with round-trip binary64 precision."""
     return ",".join(format(float(v), ".17g") for v in values)
 
@@ -53,7 +57,7 @@ def row(
     )
 
 
-def scalar_rows(rng: object) -> list[str]:
+def scalar_rows(rng: np.random.Generator) -> list[str]:
     """Ten fresh constructor and modal-combination points, and exact damping offsets."""
     rows = []
     for _ in range(10):
@@ -106,13 +110,13 @@ def scalar_rows(rng: object) -> list[str]:
             for _ in range(10):
                 args = [
                     float(dtype(v))
-                    for v in [
+                    for v in (
                         rng.uniform(0.5, 8),
                         zeta,
                         rng.uniform(-2, 2),
                         rng.uniform(-2, 2),
                         rng.uniform(0.01, 2),
-                    ]
+                    )
                 ]
                 w, z, u, v, t = map(mp.mpf, args)
                 want = F.free_s(w, z, u, v, t)
@@ -134,13 +138,13 @@ def scalar_rows(rng: object) -> list[str]:
     return rows
 
 
-def history_rows(rng: object) -> list[str]:
+def history_rows(rng: np.random.Generator) -> list[str]:
     """Five independent records per method, including both Newmark parameter pairs."""
     rows = []
     for record in range(5):
         args = [
             float(np.float32(v))
-            for v in [
+            for v in (
                 2 + record / 4,
                 record / 8,
                 0.0625,
@@ -149,7 +153,7 @@ def history_rows(rng: object) -> list[str]:
                 0.5,
                 0.25,
                 *rng.uniform(-1, 1, 11),
-            ]
+            )
         ]
         w, z, step, u, v, g, b, *load = map(mp.mpf, args)
         for name in ("newmark", "central_difference", "piecewise_exact"):
@@ -164,7 +168,7 @@ def history_rows(rng: object) -> list[str]:
                     history = F.central_s(w, z, step, load, (u, v))
                 else:
                     history = F.piecewise_s(w, z, step, load, (u, v))
-                want = [v for r in history for v in r]
+                want = list(chain.from_iterable(history))
                 scales = [
                     max(abs(r[c]) for r in history) * (1 + w * i * step)
                     for i in range(len(load))
@@ -190,12 +194,12 @@ def history_rows(rng: object) -> list[str]:
                             list(map(float, load)),
                             (float(u), float(v)),
                         )
-                    measured.append([v for r in result for v in r])
+                    measured.append(list(chain.from_iterable(result)))
                 rows.append(row(name, current, want, scales, measured, route="S"))
     return rows
 
 
-def mode_rows(rng: object) -> list[str]:
+def mode_rows(rng: np.random.Generator) -> list[str]:
     """1000 SPD systems, n=1..6, scipy eigh values and mass-normalized vectors."""
     rows = []
     for i in range(1000):
@@ -218,28 +222,28 @@ def mode_rows(rng: object) -> list[str]:
         measured = []
         for dtype in (np.float32, np.float64):
             vals, vectors = M.Mirror(dtype).modes(list(k.flat), list(m.flat), n)
-            measured.append(list(vals) + [v for vector in vectors for v in vector])
+            measured.append(list(vals) + list(chain.from_iterable(vectors)))
         rows.append(row("modes", [n, *k.flat, *m.flat], want, scales, measured, route="X"))
     return rows
 
 
-def pulse_rows(rng: object) -> list[str]:
+def pulse_rows(rng: np.random.Generator) -> list[str]:
     """Shape values use Duhamel quadrature, independent of the Rust closed forms."""
     rows = []
     for name in ("half_sine_pulse_response", "triangular_pulse_response"):
         for i in range(10):
             args = [
                 float(np.float32(v))
-                for v in [
+                for v in (
                     rng.uniform(0.5, 5),
                     [0, 0.05, 1, 2][i % 4],
                     rng.uniform(0.1, 2),
                     rng.uniform(0.1, 3),
-                ]
+                )
             ]
             w, z, td, t = map(mp.mpf, args)
 
-            def load(s: mp.mpf, duration: mp.mpf = td, shape: str = name) -> mp.mpf:
+            def load(s: mpf, duration: mpf = td, shape: str = name) -> mpf:
                 """Unit-static-deflection pulse with zero force after its duration."""
                 if s > duration:
                     return mp.mpf(0)
