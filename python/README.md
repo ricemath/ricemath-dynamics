@@ -22,8 +22,8 @@ import pyrmathdynamics as dynamics
 | Platform | Package | State |
 | --- | --- | --- |
 | Linux x86_64 and aarch64, macOS x86_64 and arm64, Windows x86_64 | Wheel | On PyPI |
-| Any other system with Rust (for example FreeBSD, riscv64, ppc64le) | Source package | Not on PyPI yet |
-| Free-threaded Python 3.14t (Linux, macOS, Windows) | Wheel, built with the feature `free-threaded` | Built by the release workflow, not on PyPI yet |
+| Any other system with Rust (for example FreeBSD, riscv64, ppc64le) | Source package | Build from the source |
+| Free-threaded Python 3.14t (Linux, macOS, Windows) | Wheel, built with the feature `free-threaded` | Built by the release workflow |
 
 The [Python document](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/python.md) has the build from source and the technical notes.
 ## Quick start
