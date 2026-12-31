@@ -12,6 +12,7 @@ use ricemath_dynamics::{Error, Float, Sdof};
 
 const README: &str = include_str!("../README.md");
 
+
 thread_local! {
     static PRINTED: RefCell<String> = const { RefCell::new(String::new()) };
 }
