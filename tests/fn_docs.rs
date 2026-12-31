@@ -318,3 +318,39 @@ fn followups_account_for_every_open_statement() {
     assert!(ledger.contains("| F5 | repaired |"));
     assert!(ledger.contains("| F2 | open |"));
 }
+
+/// Given every public function, its arithmetic precision is explicit at the call site.
+#[test]
+fn every_function_states_its_calculation_policy() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut count = 0;
+    for entry in fs::read_dir(root.join("src")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.is_dir() {
+            continue;
+        }
+        let text = fs::read_to_string(&path).unwrap();
+        let lines: Vec<_> = text.lines().collect();
+        for (i, line) in lines.iter().enumerate() {
+            let t = line.trim_start();
+            if !(t.starts_with("pub fn ") || t.starts_with("pub const fn ")) {
+                continue;
+            }
+            let doc = doc_block(&lines, i);
+            assert!(
+                doc.contains("Calculation policy:"),
+                "{}:{}",
+                path.display(),
+                i + 1
+            );
+            if t.contains("_u<") || t.contains("_propagate<") {
+                assert!(doc.contains("First-order sigma"));
+                assert!(doc.contains("unavailable"));
+                assert!(doc.contains("warning"));
+                assert!(doc.contains("f64"));
+            }
+            count += 1;
+        }
+    }
+    assert_eq!(count, 82);
+}

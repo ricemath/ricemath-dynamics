@@ -2460,3 +2460,86 @@ fn closure_replay<T: Float>() {
     }
     eprintln!("closure maximum error/bound: {worst:?}");
 }
+
+fn extension_history_edges<T: Float>() {
+    use ricemath_dynamics::modal::{ModalBasis, modal_time_history};
+    use ricemath_dynamics::newmark::{
+        MdofMatrices, newmark_bilinear, newmark_mdof, newmark_mdof_work_len,
+    };
+    use ricemath_dynamics::piecewise::energy_history;
+    let f = T::from_f64;
+    let s = Sdof::new(f(2.0), f(0.05)).unwrap();
+    // These extensions start from rest; a ground record has initial relative acceleration -ag[0].
+    let mut bilinear = [[f(123.0); 4]; 2];
+    newmark_bilinear(&s, f(1.0), f(0.1), f(0.1), &[f(0.5)], &mut bilinear).unwrap();
+    assert_eq!(bilinear[0], [T::ZERO, T::ZERO, f(0.5), T::ZERO]);
+    assert_eq!(bilinear[1], [f(123.0); 4]);
+    let mut energy = [[f(123.0); 4]; 2];
+    energy_history(&s, f(0.1), &[f(0.5)], &mut energy).unwrap();
+    assert_eq!(energy[0], [T::ZERO; 4]);
+    assert_eq!(energy[1], [f(123.0); 4]);
+    for empty in [false, true] {
+        let load: &[T] = if empty { &[] } else { &[T::ONE, T::ONE] };
+        let mut out = [[f(123.0); 4]; 1];
+        assert!(
+            matches!(newmark_bilinear(&s, T::ONE, f(0.1), f(0.1), load, &mut out), Err(Error::InvalidInput { name, .. }) if name == if empty { "p" } else { "out" })
+        );
+        assert_eq!(out, [[f(123.0); 4]; 1]);
+        assert!(
+            matches!(energy_history(&s, f(0.1), load, &mut out), Err(Error::InvalidInput { name, .. }) if name == if empty { "ag" } else { "out" })
+        );
+        assert_eq!(out, [[f(123.0); 4]; 1]);
+    }
+    let basis = || ModalBasis {
+        n: 1,
+        omega2: &[f(4.0)],
+        phi: &[T::ONE],
+        gamma: &[T::ONE],
+    };
+    let (mut work, mut out) = ([[f(123.0); 3]; 2], [f(123.0); 2]);
+    modal_time_history(basis(), f(0.05), &[f(0.5)], f(0.1), 0, &mut work, &mut out).unwrap();
+    assert_eq!(out, [T::ZERO, f(123.0)]);
+    assert_eq!(work[0], [T::ZERO, T::ZERO, f(0.5)]);
+    assert_eq!(work[1], [f(123.0); 3]);
+    for (record, wlen, olen, field) in [(0, 2, 2, "ag"), (2, 2, 1, "out"), (2, 1, 2, "work")] {
+        let (mut w, mut o) = ([[f(123.0); 3]; 2], [f(123.0); 2]);
+        assert!(
+            matches!(modal_time_history(basis(), f(0.05), &[T::ONE; 2][..record], f(0.1), 0, &mut w[..wlen], &mut o[..olen]), Err(Error::InvalidInput { name, .. }) if name == field)
+        );
+        assert_eq!(w, [[f(123.0); 3]; 2]);
+        assert_eq!(o, [f(123.0); 2]);
+    }
+    let mut w = vec![f(123.0); newmark_mdof_work_len(1) + 1];
+    let mut o = [f(123.0); 4];
+    newmark_mdof(
+        MdofMatrices {
+            m: &[T::ONE],
+            c: &[f(0.2)],
+            k: &[f(4.0)],
+        },
+        1,
+        f(0.1),
+        &[f(0.5)],
+        [&[f(0.25)], &[f(-0.5)]],
+        &mut w,
+        &mut o,
+    )
+    .unwrap();
+    assert_eq!(o, [f(0.25), f(-0.5), f(-0.4), f(123.0)]);
+    assert_eq!(*w.last().unwrap(), f(123.0));
+    for (record, olen, field) in [(0, 4, "p"), (2, 4, "out")] {
+        let mut o = [f(123.0); 6];
+        let mut w = vec![f(123.0); newmark_mdof_work_len(1)];
+        assert!(
+            matches!(newmark_mdof(MdofMatrices { m: &[T::ONE], c: &[f(0.2)], k: &[f(4.0)] }, 1, f(0.1), &[T::ONE; 2][..record], [&[T::ZERO], &[T::ZERO]], &mut w, &mut o[..olen]), Err(Error::InvalidInput { name, .. }) if name == field)
+        );
+        assert_eq!(o, [f(123.0); 6]);
+        assert!(w.iter().all(|&v| v == f(123.0)));
+    }
+}
+
+#[test]
+fn extension_one_sample_and_errors_preserve_buffers_both_types() {
+    extension_history_edges::<f64>();
+    extension_history_edges::<f32>();
+}
