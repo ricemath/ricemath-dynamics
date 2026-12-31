@@ -95,7 +95,7 @@ def user_files(root: Path) -> list[tuple[Path, str]]:
     out += [(p, "spec") for p in sorted(root.glob("spec/*.yaml"))]
     # Generated forms inherit the text of their plain function.
     out += [(p, "rust") for p in sorted(root.glob("src/**/*.rs"))
-            if "generated" not in p.relative_to(root / "src").parts[:-1]]
+            if not p.is_relative_to(root / "src/generated")]
     return out
 
 

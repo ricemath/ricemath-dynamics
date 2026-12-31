@@ -49,7 +49,7 @@ fn rs_files(dir: &Path, out: &mut Vec<PathBuf>) {
     entries.sort();
     for p in entries {
         // Generated forms follow the plain function and have their own generated tests.
-        if p.is_dir() && p.file_name().is_some_and(|name| name == "generated") {
+        if p == Path::new(ROOT).join("src/generated") {
             continue;
         }
         if p.is_dir() {

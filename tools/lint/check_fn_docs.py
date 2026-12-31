@@ -91,7 +91,7 @@ def check(root: pathlib.Path) -> list[str]:
     faults = []
     for path in sorted((root / "src").rglob("*.rs")):
         # Generated forms inherit the documentation and validation of their plain function.
-        if "generated" in path.relative_to(root / "src").parts[:-1]:
+        if path.is_relative_to(root / "src/generated"):
             continue
         source = path.read_text(encoding="utf-8")
         code, docs = mask_literals(source)
