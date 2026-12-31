@@ -28,8 +28,8 @@ from ._uncertain import (
     NearLimitWarning,
     UnavailableError,
     UncertainResult,
-    wrap,
 )
+from ._uncertain import wrap as _wrap
 
 _pyo3: ModuleType | None
 try:
@@ -83,7 +83,7 @@ else:
             _functions[_name] = _positioned(_name, getattr(_pyo3, _name))
 for _name, _function in list(_functions.items()):
     if _name.removesuffix("_f32") in SPEC:
-        _functions[_name] = wrap(_name, _function, int(_name.endswith("_f32")), Sdof)
+        _functions[_name] = _wrap(_name, _function, int(_name.endswith("_f32")), Sdof)
 globals().update(_functions)
 globals().update({error.__name__: error for error in ERRORS.values()})
 __all__ = [

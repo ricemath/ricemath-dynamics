@@ -56,5 +56,8 @@ module-name = "pyrmathdynamics._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
 python-packages = ["pyrmathdynamics"]
-include = [{ path = "pyrmathdynamics/_lib/*", format = "wheel" }]
+include = [
+    { path = "pyrmathdynamics/_lib/*", format = "wheel" },
+    { path = "pyrmathdynamics/assistant.json", format = "wheel" },
+]
 exclude = ["pyrmathdynamics/__pycache__/**"]
