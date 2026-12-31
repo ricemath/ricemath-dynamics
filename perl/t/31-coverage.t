@@ -18,6 +18,11 @@ my %exception = (
     sdof_new   => 'a system is a hash with omega and zeta, so there is no constructor',
     error_kind => 'a helper of the C error record: errors are exception objects',
 );
+for my $base (qw(rayleigh_ratio_batch cqc_correlation_batch)) {
+    for my $suffix ( q{}, qw(_ratio _i64) ) {
+        $exception{ $base . $suffix } = 'the forms of this language come with its own task';
+    }
+}
 open my $fh, '<', $header_path or croak "header: $!";
 my $text = do { local $/ = undef; <$fh> };
 close $fh or croak "header: $!";
@@ -26,6 +31,11 @@ ok( @wanted > 40, 'the header lists the functions' );
 my %have    = map  { $_ => 1 } @Math::RiceMath::Dynamics::EXPORT_OK;
 my @missing = grep { !$have{$_} && !$exception{$_} } @wanted;
 is( \@missing, [], 'every function of the C header is in the module or has a reason' );
+
+for my $name ( sort keys %exception ) {
+    ok( ( scalar grep { $_ eq $name } @wanted ) && !$have{$name} && length $exception{$name} > 10,
+        "$name: exception is current" );
+}
 
 done_testing;
 

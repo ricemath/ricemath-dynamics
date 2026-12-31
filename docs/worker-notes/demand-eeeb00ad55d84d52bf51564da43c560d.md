@@ -2,3 +2,5 @@ I will inspect the retained C number forms implementation and the wasm/Perl cove
 I will preserve the existing API and fixtures, and change only the coverage integration needed by this task.
 I will run focused number forms, fixture, language, generator and lint checks; the factory runs the full gate.
 Inspected the retained implementation: wasm already records the new batch names; Perl coverage still treats them as required wrappers. Reproducing the Perl failure before editing.
+Added explicit Perl batch-name exceptions and assertions that each exception names a current header export without a Perl wrapper. Focused reproduction is still preparing its test environment.
+The mw-test Perl invocation collected zero Rust tests, so it is not usable for Perl. Using the gate’s direct prove command for that test; corrected PERL5LIB for the installed lint tools.
