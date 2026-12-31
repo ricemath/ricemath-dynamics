@@ -1,5 +1,7 @@
 //! tools/lint.sh in a temporary git repository, with a small PATH of false linters.
 //! The folder tools/ is not in the unpacked crate file: then the test prints a message and passes.
+//! Every test here runs tools/lint.sh with `sh` and uses file modes, so the whole file is unix-only.
+#![cfg(unix)]
 
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
