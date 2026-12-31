@@ -77,3 +77,80 @@ fn the_check_finds_a_new_function_and_an_open_cell() {
     );
     fs::remove_dir_all(&root).unwrap();
 }
+
+#[test]
+fn history_and_spectrum_lists_have_a_caller_monte_carlo_reason() {
+    // Given arbitrary-length records, when the list is read, then each nonlinear or
+    // time-stepping function states the caller's Monte Carlo route.
+    for (module, names) in [
+        ("central", &["central_difference"][..]),
+        ("modal", &["cqc"][..]),
+        ("newmark", &["newmark", "newmark_bilinear"][..]),
+        (
+            "piecewise",
+            &[
+                "piecewise_exact",
+                "piecewise_peak",
+                "energy_history",
+                "input_energy_spectrum",
+            ][..],
+        ),
+        (
+            "spectrum",
+            &[
+                "response_spectrum",
+                "response_spectrum_total",
+                "ductility_demand",
+                "yield_strength_for_ductility",
+                "constant_ductility_spectrum",
+            ][..],
+        ),
+    ] {
+        check_uncertain_reasons(
+            module,
+            names,
+            "uncertain: list input, use Monte Carlo of the caller",
+        );
+    }
+}
+
+#[test]
+fn matrix_and_modal_states_explain_the_missing_correlations() {
+    // Given coupled matrix or modal inputs, when the list is read, then it explains
+    // why marginal standard deviations do not describe their correlations.
+    for (module, names) in [
+        ("damping", &["rayleigh_damping_matrix"][..]),
+        (
+            "modal",
+            &["modal_time_history", "modal_force_frf", "modal_ground_frf"][..],
+        ),
+        ("newmark", &["newmark_mdof"][..]),
+    ] {
+        check_uncertain_reasons(
+            module,
+            names,
+            "uncertain: matrix or modal state, marginal deviations omit correlations",
+        );
+    }
+}
+
+fn check_uncertain_reasons(module: &str, names: &[&str], expected: &str) {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    // These documentation lists are checked in the checkout, not shipped in the package.
+    let lists = root.join("docs/number-forms");
+    if !lists.is_dir() {
+        return;
+    }
+    let text = fs::read_to_string(lists.join(format!("{module}.tsv"))).unwrap();
+    for name in names {
+        let row = text
+            .lines()
+            .find(|line| line.split('\t').next() == Some(*name))
+            .unwrap_or_else(|| panic!("missing {module}::{name}"));
+        let cells: Vec<_> = row.split('\t').collect();
+        assert_eq!(cells[3], "-", "{module}::{name}");
+        let reason = cells[8].split(';').next().unwrap();
+        assert!(reason.starts_with(expected), "{module}::{name}: {reason}");
+        assert!(!reason.contains("to do"), "{module}::{name}: {reason}");
+    }
+}

@@ -1,0 +1,1 @@
+- Document why 18 history, spectrum, matrix and modal functions use caller Monte Carlo or require correlations instead of independent uncertainty forms. Keep their plain results unchanged.
