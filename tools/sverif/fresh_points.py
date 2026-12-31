@@ -473,9 +473,10 @@ def extend_uncertainty(path: Path, *, check: bool) -> None:
         if len(existing) + len(rows) > 400:
             message = "supplementary uncertainty rows exceed the D7.9 cap"
             raise ValueError(message)
+        date = dt.datetime.now(dt.UTC).date().isoformat()
         header = (f"# supplementary uncertainty: tools/sverif/fresh_points.py; "
                   f"Python {sys.version.split()[0]}; mpmath {mp.__version__}; "
-                  f"60 digits; {dt.datetime.now(dt.UTC).date().isoformat()}; Duhamel quadrature for shapes\n")
+                  f"60 digits; {date}; Duhamel quadrature for shapes\n")
         path.write_text(old + header + "\n".join(rows) + "\n")
     print(f"supplementary uncertainty rows identical: {len(rows)}")
 

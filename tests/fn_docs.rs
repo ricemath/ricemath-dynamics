@@ -242,7 +242,7 @@ fn readme_scope_names_the_shipped_extension_api() {
 /// Given public Sdof methods, when the spec checker scans them, then it includes impl items.
 #[test]
 fn spec_checker_includes_public_methods() {
-    let output = std::process::Command::new("python3")
+    let output = Command::new("python3")
         .args([
             "-I",
             "-c",
@@ -262,7 +262,7 @@ fn spec_checker_includes_public_methods() {
 #[test]
 fn system_spec_lists_uncertainty_methods() {
     let text =
-        std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/spec/system.yaml")).unwrap();
+        fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/spec/system.yaml")).unwrap();
     let items = text
         .lines()
         .find(|line| line.starts_with("items:"))
@@ -297,8 +297,8 @@ fn system_spec_lists_uncertainty_methods() {
 #[test]
 fn followups_account_for_every_open_statement() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let report = std::fs::read_to_string(root.join("docs/sverif/report.md")).unwrap();
-    let followups = std::fs::read_to_string(root.join("docs/sverif/followups.md")).unwrap();
+    let report = fs::read_to_string(root.join("docs/sverif/report.md")).unwrap();
+    let followups = fs::read_to_string(root.join("docs/sverif/followups.md")).unwrap();
     let ledger = followups
         .split("## Open-finding repair ledger")
         .nth(1)
