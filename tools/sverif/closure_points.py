@@ -41,6 +41,7 @@ def row(
     want: list,
     scales: list,
     measured: list,
+    *,
     precision: str = "both",
     route: str = "O",
 ) -> str:
@@ -111,7 +112,17 @@ def scalar_rows(rng: object) -> list[str]:
                 scales = [base, base * (w + 2 * z * w), base * (w * w + 2 * z * w * w)]
                 # The irrelevant type's factors are still valid estimates, not crate measurements.
                 measured = [M.Mirror(q).free(*args) for q in (np.float32, np.float64)]
-                rows.append(row("free_response", args, want, scales, measured, precision, "S"))
+                rows.append(
+                    row(
+                        "free_response",
+                        args,
+                        want,
+                        scales,
+                        measured,
+                        precision=precision,
+                        route="S",
+                    )
+                )
     return rows
 
 
@@ -232,9 +243,10 @@ def pulse_rows(rng: object) -> list[str]:
 
             want = F.duhamel(w, z, load, t, [td / 2, td])
             # No float mirror exists for these shapes. Use the spec's minimum k, not a fitted bound.
-            rows.append(
-                row(name, args, want, [max(1, w * t), w * max(1, w * t)], [want, want], route="S")
-            )
+            r = mp.pi / (w * td)
+            rd = 1 / mp.sqrt((1 - r * r) ** 2 + (2 * z * r) ** 2)
+            scale = (1 + min(rd, w * td)) * max(1, w)
+            rows.append(row(name, args, want, [scale] * 2, [want, want], route="S"))
     return rows
 
 
@@ -247,8 +259,10 @@ def main() -> None:
     with mp.workdps(60):
         rows = scalar_rows(rng) + history_rows(rng) + mode_rows(rng) + pulse_rows(rng)
     header = (
-        f"# generator: tools/sverif/closure_points.py; mpmath {mp.__version__}; numpy {np.__version__}; "
-        f"scipy {importlib.import_module('scipy').__version__}; Python {sys.version.split()[0]}; 60 digits\n"
+        f"# generator: tools/sverif/closure_points.py; mpmath {mp.__version__}; "
+        f"numpy {np.__version__}; "
+        f"scipy {importlib.import_module('scipy').__version__}; "
+        f"Python {sys.version.split()[0]}; 60 digits\n"
         "# function inputs oracle spec-scales k32 k64 route precision (tab-separated)\n"
     )
     content = header + "\n".join(rows) + "\n"
