@@ -175,6 +175,10 @@ fn modal_history_examples() {
         )
         .is_ok()
     );
+}
+
+#[test]
+fn modal_frf_examples() {
     assert!(
         dynamics::modal::modal_force_frf::<f64>(
             &[4.0_f64],
