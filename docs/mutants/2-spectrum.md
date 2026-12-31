@@ -1,6 +1,6 @@
 Current supplied result: 177 mutations, 166 caught, 11 unviable, zero missed and zero timed out.
 
-The structured record is `docs/sources/sverif-spectrum/mutants.out/outcomes.json`
+The structured record is `docs/sources/sverif-spectrum/mutation-outcomes.json`
 (cargo-mutants 27.1.0). Its baseline is Success and all 177 mutation paths name
 `src/spectrum.rs`. This supersedes the historical aggregate of 25 survivors;
 there is no remaining survivor to classify as equivalent. The original 25 identities
