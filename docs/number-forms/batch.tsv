@@ -1,4 +1,4 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 batch_kernel	-	-	-	-	-			no real number
-rayleigh_ratio_batch	yes	native	-	rounded	yes		?	?
-cqc_correlation_batch	yes	native	-	rounded	yes		?	?
+rayleigh_ratio_batch	yes	native	-	rounded	yes		0.1, 0.2, &[1.0], &mut [0.0; 1]	uncertain: batch slices do not have measured forms; ratio: batch forms accept floating-point slices only
+cqc_correlation_batch	yes	native	-	rounded	yes		&[1.0], &[0.05], &mut [0.0; 1]	uncertain: batch slices do not have measured forms; ratio: batch forms accept floating-point slices only
