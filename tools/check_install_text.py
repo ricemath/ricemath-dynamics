@@ -27,7 +27,8 @@ def user_pages(root: Path) -> list[Path]:
     found = [root / "README.md"]
     found += sorted(p for p in (root / "docs").rglob("*.md")
                     if not SKIP_DIRS & set(p.relative_to(root / "docs").parts))
-    found += sorted(p for p in root.glob("*/README.md") if p.parent.name not in {"target", "vendor"})
+    found += sorted(p for p in root.glob("*/README.md")
+                    if p.parent.name not in {"target", "vendor"})
     return [p for p in found if p.is_file()]
 
 
@@ -41,7 +42,8 @@ def faults_in(rel: str, text: str) -> list[str]:
         if fenced:
             continue
         if REGISTRY.search(line) and ABSENT.search(line):
-            out.append(f"{rel}:{n}: says a package is absent from a registry; give the install command instead")
+            out.append(f"{rel}:{n}: says a package is absent from a registry; "
+                       "give the install command instead")
     return out
 
 
@@ -57,7 +59,8 @@ def self_test() -> int:
     """Check that the check fails on the old sentence and passes on the install command."""
     bad = "The package is not on NuGet yet. Build it from the source:\n"
     good = "Install with `dotnet add package RiceMath.Dynamics --version 0.1.2`.\n"
-    if not faults_in("csharp/README.md", bad) or "csharp/README.md:1" not in faults_in("csharp/README.md", bad)[0]:
+    bad_found = faults_in("csharp/README.md", bad)
+    if not bad_found or "csharp/README.md:1" not in bad_found[0]:
         print("check_install_text: self-test: the old sentence is not found")
         return 1
     if faults_in("csharp/README.md", good):
@@ -82,5 +85,6 @@ if __name__ == "__main__":
     _errors = run(Path(__file__).resolve().parent.parent)
     for _e in _errors:
         print(f"check_install_text: {_e}")
-    print("check_install_text: ok" if not _errors else f"check_install_text: {len(_errors)} fault(s)")
+    _summary = "ok" if not _errors else f"{len(_errors)} fault(s)"
+    print(f"check_install_text: {_summary}")
     sys.exit(1 if _errors else 0)
