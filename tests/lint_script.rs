@@ -19,7 +19,13 @@ fn tool(dir: &Path, name: &str, exit: i32) {
 
 fn git(repo: &Path, args: &[&str]) {
     let status = Command::new("git")
-        .args(["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-C"])
+        .args([
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@example.invalid",
+            "-C",
+        ])
         .arg(repo)
         .args(args)
         .status()
