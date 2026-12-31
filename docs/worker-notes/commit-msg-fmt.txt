@@ -1,3 +1,0 @@
-DYN-LINT-SCRIPT-FOR-EACH-LANGUAGE: apply cargo fmt to tests/lint_script.rs
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
