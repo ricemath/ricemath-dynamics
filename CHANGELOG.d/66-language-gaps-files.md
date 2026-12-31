@@ -1,0 +1,1 @@
+- The list of functions that a language does not have yet is now one file for each language: `tools/language_gaps/LANGUAGE.txt` replaces `tools/language_gaps.txt`, so two languages that finish the same function no longer conflict.
