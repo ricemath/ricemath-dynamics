@@ -4,3 +4,4 @@ Plan: read AGENTS.md, list python public functions, write docs/assistant/functio
 Built capi lib. Next: write functions.json via generator script (in /tmp), check tool, questions.
 - 2026-12-31T03:28:17Z launcher: no commit for 57 s; 269 s elapsed. Files changed so far: docs/worker-notes/demand-bcde8832c9134e149df5ae8f1c2b12de.md, python/pyrmathdynamics/__init__.py, tools/check_assistant.py.
 Wrote check tool, generator in /tmp; functions.json drafted; now questions + --write.
+Done: all written, check passes; final checks.
