@@ -3,8 +3,10 @@
 Usage: check_language_functions.py [--write | --self-test | --exports LIBRARY.so]
 docs/language-coverage.md has the exceptions: a table with rows `| language | function | reason |`.
 The function may be a pattern (`*_u`). A reason such as "later" is refused.
-tools/language_gaps.txt has the functions that are not written yet: `function: language language`.
-This list only becomes shorter: --write takes lines away, and makes the file when there is none.
+tools/language_gaps/LANGUAGE.txt has the functions of one language that are not written yet,
+one name on each line. A language with no gap has no file. These lists only become shorter:
+--write takes lines away from the file of a language whose list changes, removes a file
+that is empty, and makes the folder when there is none.
 --exports compares the header with the names in the compiled C library.
 """
 
@@ -18,7 +20,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TABLE = "docs/language-coverage.md"
-GAPS = "tools/language_gaps.txt"
+GAPS = "tools/language_gaps"
+OLD_GAPS = "tools/language_gaps.txt"
+GAP_HEAD = (
+    "# Functions of the C header that this language does not have yet. "
+    "Write them; add no line.\n"
+)
 LANGUAGES = {  # folder: the endings of its source files
     "wasm": (".rs", ".js", ".ts", ".mjs"),
     "python": (".py", ".pyi", ".rs"),
@@ -134,25 +141,44 @@ def check(lost: set[tuple[str, str]], rows: list[Row], gaps: set[tuple[str, str]
     return out + [f"{r[0]}: {r[1]}: the exception is not necessary" for r in unused]
 
 
-def read_gaps(path: Path) -> set[tuple[str, str]]:
-    """Return the list of functions that are not written yet."""
-    text = path.read_text(encoding="utf-8") if path.is_file() else ""
-    lines = [x.split(":", 1) for x in text.splitlines() if ":" in x and not x.startswith("#")]
-    return {(x, name) for name, where in lines for x in where.split()}
+def read_gaps(folder: Path) -> set[tuple[str, str]]:
+    """Return the list of functions that are not written yet: one file for each language."""
+    old = folder.parent / Path(OLD_GAPS).name
+    if old.exists():
+        sys.exit(
+            f"{OLD_GAPS} must not exist: take the version of the base (git rm it), "
+            "then run `python3 -I tools/check_language_functions.py --write`"
+        )
+    found: set[tuple[str, str]] = set()
+    paths = sorted(folder.iterdir()) if folder.is_dir() else []
+    for path in paths:
+        if path.stem not in LANGUAGES or path.suffix != ".txt" or not path.is_file():
+            sys.exit(
+                f"{GAPS}/{path.name}: the file name is not a language: "
+                "take the version of the base (git rm it), "
+                "then run `python3 -I tools/check_language_functions.py --write`"
+            )
+        text = path.read_text(encoding="utf-8")
+        found |= {(path.stem, x.strip()) for x in text.splitlines() if x.strip() and x[0] != "#"}
+    return found
 
 
-def write_gaps(path: Path, lost: set[tuple[str, str]], rows: list[Row]) -> None:
-    """Write the gap list; a list that exists only becomes shorter."""
+def write_gaps(folder: Path, lost: set[tuple[str, str]], rows: list[Row]) -> None:
+    """Write the gap files; a list only becomes shorter, and only a changed file is written."""
     now = {(x, n) for x, n in lost if not any(x == r[0] and fnmatch(n, r[1]) for r in rows)}
-    if path.is_file():
-        now &= read_gaps(path)
-    lines = [
-        f"{n}: {' '.join(sorted(x for x, m in now if m == n))}" for n in sorted({n for _, n in now})
-    ]
-    head = (
-        "# Functions of the C header that a language does not have yet. Write them; add no line.\n"
-    )
-    path.write_text(head + "".join(line + "\n" for line in lines), encoding="utf-8")
+    before = read_gaps(folder)
+    if folder.is_dir():
+        now &= before
+    folder.mkdir(parents=True, exist_ok=True)
+    for language in LANGUAGES:
+        names = sorted(n for x, n in now if x == language)
+        path = folder / f"{language}.txt"
+        if names == sorted(n for x, n in before if x == language):
+            continue
+        if names:
+            path.write_text(GAP_HEAD + "".join(f"{n}\n" for n in names), encoding="utf-8")
+        else:
+            path.unlink()
 
 
 def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
