@@ -1,0 +1,6 @@
+DYN-LANGUAGE-GAPS-ONE-FILE-FOR-EACH-LANGUAGE: fix lint findings
+
+Format tests/language_parity.rs with rustfmt and shorten four long lines in
+tools/check_language_functions.py.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
