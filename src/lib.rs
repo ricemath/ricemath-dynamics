@@ -26,6 +26,8 @@
 //! through `libm`, so results are the same bits on every platform. The crate also depends on
 //! `ricemath-core` for shared measured and uncertain number types.
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! ```
 //! use ricemath_dynamics::{Sdof, free_response};
 //! // m = 2, k = 800, c = 4: omega = 20 rad/s, zeta = 0.05.
@@ -67,6 +69,7 @@
 
 mod error;
 mod float;
+mod number;
 mod system;
 
 pub mod uncertain;
@@ -91,6 +94,7 @@ pub mod spectrum;
 
 pub use error::Error;
 pub use float::Float;
+pub use number::{ExactNumber, Fraction};
 pub use system::Sdof;
 
 // Root-level re-exports of the functions.

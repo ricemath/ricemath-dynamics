@@ -1,0 +1,1 @@
+- Input numbers: the `_ratio` forms take `i32`, `u32`, `i64`, `u64`, exact ratios (`Fraction`, or a pair of `i64`); an integer that `f64` cannot hold is refused, not rounded.
