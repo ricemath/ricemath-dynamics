@@ -3,7 +3,7 @@ name: system
 module: system
 status: implemented
 row: seed
-items: [Sdof]
+items: [Sdof, new, from_period, from_mass_stiffness, period, damped_omega, new_propagate, new_u, from_period_propagate, from_period_u, from_mass_stiffness_propagate, from_mass_stiffness_u, period_propagate, period_u, damped_omega_propagate, damped_omega_u]
 signatures: |
   pub struct Sdof<T> { pub omega: T, pub zeta: T }  (non_exhaustive)
   pub fn new(omega: T, zeta: T) -> Result<Self, Error<T>>
@@ -11,6 +11,16 @@ signatures: |
   pub fn from_mass_stiffness(m: T, k: T, c: T) -> Result<Self, Error<T>>
   pub fn period(&self) -> T
   pub fn damped_omega(&self) -> T
+  pub fn new_propagate(values: [T; 2], std_dev: [T; 2], corr: Option<&[[T; 2]; 2]>) -> Result<PropagatedMany<T, 2, 2>, UncertainError<T>>
+  pub fn new_u( omega: Measured<T>, zeta: Measured<T>) -> Result<[Field<T>; 2], UncertainError<T>>
+  pub fn from_period_propagate( values: [T; 2], std_dev: [T; 2], corr: Option<&[[T; 2]; 2]>) -> Result<PropagatedMany<T, 2, 2>, UncertainError<T>>
+  pub fn from_period_u( period: Measured<T>, zeta: Measured<T>) -> Result<[Field<T>; 2], UncertainError<T>>
+  pub fn from_mass_stiffness_propagate( values: [T; 3], std_dev: [T; 3], corr: Option<&[[T; 3]; 3]>) -> Result<PropagatedMany<T, 3, 2>, UncertainError<T>>
+  pub fn from_mass_stiffness_u( m: Measured<T>, k: Measured<T>, c: Measured<T>) -> Result<[Field<T>; 2], UncertainError<T>>
+  pub fn period_propagate( values: [T; 2], std_dev: [T; 2], corr: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError<T>>
+  pub fn period_u( omega: Measured<T>, zeta: Measured<T>) -> Result<Uncertain<T>, UncertainError<T>>
+  pub fn damped_omega_propagate( values: [T; 2], std_dev: [T; 2], corr: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError<T>>
+  pub fn damped_omega_u( omega: Measured<T>, zeta: Measured<T>) -> Result<Uncertain<T>, UncertainError<T>>
 summary: "the linear SDOF system (omega, zeta) and its constructors"
 fixture: cases.tsv sdof mks
 formula: "omega = sqrt(k / m); zeta = c / (2 sqrt(k) sqrt(m)); period = 2 pi / omega; omega_d = omega sqrt((1 - zeta)(1 + zeta)) for zeta < 1, else 0"
@@ -34,3 +44,5 @@ validation:
     what: "the constructor input errors (tests/fixtures error rows and unit tests in src/system.rs)"
     test: tests/system.rs
 types: [f32, f64]
+uncertainty: "All ten forms use first-order covariance g^T diag(std_dev) corr diag(std_dev) g, evaluated in f64 and rounded to T; missing corr is identity. The value has the bits of the plain call. Measured forms return the same outputs as propagate without a matrix. Invalid values give the plain error; invalid std_dev and correlation give UncertainError. Near a domain boundary or regime seam the result warns near_limit, widens sigma at a corner, or marks an output unavailable when its variance is not finite."
+bindings: "Sdof uncertainty forms are exported by C, Wasm, Go and Python; names follow each surface's existing conventions."
