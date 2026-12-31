@@ -147,14 +147,14 @@ fn a_bad_sample_fails_and_names_the_function() {
     let sample = "# t\n## Part 1: x\n### sample_function\nInput: x (m), range: > 0\nFormula: y = 2 * x\n\
 Worked: x=1 -> 2\nWorked: x=2 -> 4\nWorked: x=3 -> 6\nDerivation: doubling.\n";
     let good = blocks(sample);
-    assert!(faults(&good[0].1).is_empty());
+    assert_eq!(faults(&good[0].1).len(), 0);
     let bad_text = sample.replace("Worked: x=2 -> 4\n", "");
     let bad = blocks(&bad_text);
     let f = faults(&bad[0].1);
     assert_eq!(f.len(), 1, "{f:?}");
     assert!(f[0].starts_with("sample_function:"), "{f:?}");
     let no_range = blocks(&sample.replace("range: > 0", "positive"));
-    assert!(!faults(&no_range[0].1).is_empty());
+    assert_ne!(faults(&no_range[0].1).len(), 0);
     let no_source = blocks(&sample.replace("Derivation: doubling.\n", ""));
-    assert!(!faults(&no_source[0].1).is_empty());
+    assert_ne!(faults(&no_source[0].1).len(), 0);
 }
