@@ -2346,15 +2346,15 @@ fn closure_eval<T: Float>(name: &str, a: &[f64]) -> Vec<T> {
             let n: usize = a[0].to_string().parse().unwrap();
             let mut values = vec![T::ZERO; n];
             let mut vectors = vec![T::ZERO; n*n];
-            ricemath_dynamics::modes(&load[1..=n*n], &load[1+n*n..], n,
+            modes(&load[1..=n*n], &load[1+n*n..], n,
                 &mut values, &mut vectors, &mut vec![T::ZERO; 3*n*n]).unwrap();
             values.extend(vectors);
             values
         }
-        "participation" => ricemath_dynamics::participation(&load[..4], 2, &load[4..6], &load[6..]).unwrap().to_vec(),
+        "participation" => participation(&load[..4], 2, &load[4..6], &load[6..]).unwrap().to_vec(),
         "srss" => vec![srss(&load).unwrap()],
-        "cqc" => vec![ricemath_dynamics::cqc(&load[1..4], &load[4..], x(0)).unwrap()],
-        "cqc_correlation" => vec![ricemath_dynamics::cqc_correlation(x(0), x(1)).unwrap()],
+        "cqc" => vec![cqc(&load[1..4], &load[4..], x(0)).unwrap()],
+        "cqc_correlation" => vec![cqc_correlation(x(0), x(1)).unwrap()],
         "half_sine_pulse_response" => ricemath_dynamics::pulse::half_sine_pulse_response(&Sdof::new(x(0), x(1)).unwrap(), x(2), x(3)).unwrap().to_vec(),
         "triangular_pulse_response" => ricemath_dynamics::pulse::triangular_pulse_response(&Sdof::new(x(0), x(1)).unwrap(), x(2), x(3)).unwrap().to_vec(),
         "newmark" | "central_difference" | "piecewise_exact" => {
