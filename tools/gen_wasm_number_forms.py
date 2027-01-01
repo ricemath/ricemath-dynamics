@@ -9,7 +9,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 BEGIN = "// BEGIN GENERATED NUMBER FORMS"
 END = "// END GENERATED NUMBER FORMS"
-BANNER = "// @generated number forms by tools/gen_wasm_number_forms.py; other sections maintained by hand."
+BANNER = (
+    "// @generated number forms by tools/gen_wasm_number_forms.py; "
+    "other sections maintained by hand."
+)
 BATCH = {
     "rayleigh_ratio_batch": ("rayleighRatio", "a0 a1 omega"),
     "cqc_correlation_batch": ("cqcCorrelation", "beta zeta"),
@@ -26,9 +29,13 @@ def replace(text: str, body: str) -> str:
     text = text.split("\n", 1)[1] if text.startswith("// @generated") else text
     block = BEGIN + "\n" + body + "\n" + END
     if BEGIN in text:
-        text = re.sub(re.escape(BEGIN) + r".*?" + re.escape(END), lambda _: block, text, flags=re.S)
+        text = re.sub(
+            re.escape(BEGIN) + r".*?" + re.escape(END), lambda _: block, text, flags=re.DOTALL
+        )
     elif "export interface Functions {" in text:
-        text = text.replace("export interface Functions {", "export interface Functions {\n" + block)
+        text = text.replace(
+            "export interface Functions {", "export interface Functions {\n" + block
+        )
     else:
         text = text.replace("/** Status codes:", block + "\n\n/** Status codes:", 1)
     return BANNER + "\n" + text
@@ -44,11 +51,13 @@ def render() -> dict[Path, str]:
         name: (member, args)
         for member, name, args in re.findall(r"\['(\w+)', '(\w+)', '([^']+)'", source)
     }
-    signatures = dict(re.findall(r"^  (\w+)\(([^\n]+?\): [^\n]+);$", declarations, re.M))
-    # The plain overload is the first one, before the measured overload.
-    for member, signature in re.findall(r"^  (\w+)\(([^\n]+?\): [^\n]+);$", declarations, re.M):
-        if "UArg" not in signature:
-            signatures[member] = signature
+    signatures = {
+        member: signature
+        for member, signature in re.findall(
+            r"^  (\w+)\(([^\n]+?\): [^\n]+);$", declarations, re.MULTILINE
+        )
+        if "UArg" not in signature
+    }
     metadata, methods = [], []
     with (ROOT / "docs/number-forms.tsv").open(encoding="utf-8") as stream:
         for row in csv.DictReader(stream, delimiter="\t"):
@@ -76,16 +85,22 @@ def render() -> dict[Path, str]:
                 params = ", ".join(a + ": RatioArg" for a in args.split())
                 methods.append(f"  {member}Ratio({params}): Float64Array;")
     metadata_text = "const NUMBER_FORMS = " + json.dumps(metadata, indent=2) + ";"
-    typedefs = "\n".join([
-        "  // RatioArg accepts an integer or ratio in each scalar or list position.",
-        *methods,
-    ])
-    declarations = declarations.replace(
-        "export interface Functions {",
-        "export type Ratio = Readonly<{ num: bigint; den: bigint }>;\n"
-        "export type RatioInput = bigint | Ratio;\n"
-        "export type RatioArg = RatioInput | ArrayLike<RatioInput>;\n\nexport interface Functions {",
-    ) if "export type RatioInput" not in declarations else declarations
+    typedefs = "\n".join(
+        [
+            "  // RatioArg accepts an integer or ratio in each scalar or list position.",
+            *methods,
+        ]
+    )
+    declarations = (
+        declarations.replace(
+            "export interface Functions {",
+            "export type Ratio = Readonly<{ num: bigint; den: bigint }>;\n"
+            "export type RatioInput = bigint | Ratio;\n"
+            "export type RatioArg = RatioInput | ArrayLike<RatioInput>;\n\nexport interface Functions {",
+        )
+        if "export type RatioInput" not in declarations
+        else declarations
+    )
     return {js: replace(source, metadata_text), types: replace(declarations, typedefs)}
 
 

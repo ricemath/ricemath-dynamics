@@ -4,3 +4,4 @@ I will add or repair generated bindings, documentation and focused checks where 
 I will run relevant gate steps only; the factory owns the full gate run.
 Resolved conflict markers and preserved both sets of language exceptions; wasm placeholder rows will be replaced by implemented forms. Shared index enables ratios only for batch functions.
 Added an initial coverage/boundary test and the shared-index generator; wasm build is running so the new test can demonstrate the missing bindings before runtime implementation.
+Implemented generated named forms, checked 64-bit integers and exact bigint division with one binary64 rounding. Initial boundary test exposed an index-disabled test name; corrected it. Added page explanation and Excel member-list reasons.

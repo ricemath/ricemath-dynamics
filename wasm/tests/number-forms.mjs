@@ -19,5 +19,5 @@ for (const row of rows) {
 assert.throws(() => m.f64.rayleighRatioBatchRatio([2n ** 53n + 1n], [1n], [1n]), DynamicsError);
 assert.throws(() => m.f64.rayleighRatioBatchRatio([{ num: 1n, den: 0n }], [1n], [1n]), DynamicsError);
 assert.throws(() => m.f64.rayleighRatioBatchRatio([2n ** 63n], [1n], [1n]), DynamicsError);
-assert.throws(() => m.f64.rayleighRatioF32(1e40, 1, 1), DynamicsError);
+assert.throws(() => m.f64.cqcCorrelationF32(1e40, 1), DynamicsError);
 console.log('number forms: coverage and input boundaries passed');

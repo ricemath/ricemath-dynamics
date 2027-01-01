@@ -173,7 +173,13 @@ async function engineLoaded(): Promise<readonly string[]> {
   );
   assert.deepEqual(
     Object.keys(module.f64)
-      .filter((name) => name !== "call")
+      .filter((name) => {
+        // Excel cells use binary64; named single-precision and bigint forms have no cell binding.
+        if (name.endsWith("F32") || name.endsWith("Ratio") && name.endsWith("BatchRatio")) return false;
+        // Batch lists use the scalar worksheet functions over ranges.
+        if (name.endsWith("Batch")) return false;
+        return name !== "call";
+      })
       .sort(),
     members.sort(),
   );
