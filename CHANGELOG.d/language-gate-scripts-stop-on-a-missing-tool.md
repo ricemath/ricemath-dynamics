@@ -1,0 +1,1 @@
+- Make `kotlin/gate.sh`, `php/gate.sh`, `swift/gate.sh`, and `vb/gate.sh` exit 1 with `MISSING TOOL: TOOL` when their tool is missing, and add `tools/gate.d/64-language-gate-tools.sh`.
