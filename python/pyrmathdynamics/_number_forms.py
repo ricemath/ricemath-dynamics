@@ -33,7 +33,8 @@ def _leaves(value: object) -> Iterator[object]:
         for field in ("omega2", "phi", "gamma"):
             yield from _leaves(getattr(value, field))
     elif isinstance(value, (list, tuple, memoryview, array)) or hasattr(value, "__array__"):
-        for item in cast("Iterable[object]", value):
+        items: Iterable[object] = cast("Iterable[object]", value)
+        for item in items:
             yield from _leaves(item)
     else:
         yield value
