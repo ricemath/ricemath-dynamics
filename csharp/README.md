@@ -1261,3 +1261,5 @@ The methods follow the C header `capi/include/ricemath_dynamics.h`, one method f
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-dynamics/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-dynamics/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+The following C batch forms are not wrapped: `rm_dynamics_rayleigh_ratio_batch`, `rm_dynamics_rayleigh_ratio_batch_f32`, `rm_dynamics_rayleigh_ratio_batch_ratio`, `rm_dynamics_rayleigh_ratio_batch_i64`, `rm_dynamics_cqc_correlation_batch`, `rm_dynamics_cqc_correlation_batch_f32`, `rm_dynamics_cqc_correlation_batch_ratio`, `rm_dynamics_cqc_correlation_batch_i64`. The forms of this language come with its own task.

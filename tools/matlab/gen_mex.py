@@ -201,6 +201,18 @@ def parse() -> tuple[list[dict[str, Any]], list[tuple[str, str]]]:
         if m and not m.group(1).endswith("_f32"):
             full = m.group(1)
             short = full[len(PREFIX) :]
+            if short in (
+                "rayleigh_ratio_batch",
+                "rayleigh_ratio_batch_f32",
+                "rayleigh_ratio_batch_ratio",
+                "rayleigh_ratio_batch_i64",
+                "cqc_correlation_batch",
+                "cqc_correlation_batch_f32",
+                "cqc_correlation_batch_ratio",
+                "cqc_correlation_batch_i64",
+            ):
+                skipped.append((short, "the forms of this language come with its own task"))
+                continue
             if short == "error_kind":
                 continue
             params = m.group(2).split(", ")
@@ -436,9 +448,13 @@ def unc_entries() -> list[dict[str, Any]]:
         outs = ["value"] if out.startswith("rm_measured_out ") else structs[out.split()[0]]
         n_out = len(outs)
         entries.append(
-            {"name": name, "n_in": n_in, "n_out": n_out,
-             "cycles": any(p.startswith("uint32_t ") for p in params),
-             "labels": " ".join(labels) + "|" + " ".join(outs)}
+            {
+                "name": name,
+                "n_in": n_in,
+                "n_out": n_out,
+                "cycles": any(p.startswith("uint32_t ") for p in params),
+                "labels": " ".join(labels) + "|" + " ".join(outs),
+            }
         )
     return entries
 
