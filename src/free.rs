@@ -130,6 +130,8 @@ pub(crate) fn transition<T: Float>(sys: &Sdof<T>, t: T) -> (T, T) {
 /// - Method: `docs/methods/free.md#free_response`
 /// - Clough and Penzien (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
+///
+/// Calculation policy: general arithmetic and constants use the caller type (`f32` or `f64`).
 pub fn free_response<T: Float>(sys: &Sdof<T>, u0: T, v0: T, t: T) -> Result<[T; 3], Error<T>> {
     check_finite("u0", u0)?;
     check_finite("v0", v0)?;
@@ -198,6 +200,10 @@ pub struct FreeResponseU<T> {
 /// # References
 ///
 /// - Same as `free_response`; its sources and method apply.
+///
+/// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+/// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
+/// An unavailable field has no usable sigma; see [`crate::uncertain`].
 pub fn free_response_propagate<T: Float>(
     values: [T; 5],
     std_dev: [T; 5],
@@ -268,6 +274,10 @@ pub fn free_response_propagate<T: Float>(
 /// # References
 ///
 /// - Same as `free_response`; its sources and method apply.
+///
+/// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+/// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
+/// An unavailable field has no usable sigma; see [`crate::uncertain`].
 pub fn free_response_u<T: Float>(
     omega: Measured<T>,
     zeta: Measured<T>,

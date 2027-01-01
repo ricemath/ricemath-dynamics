@@ -1,0 +1,2 @@
+- Generate JavaScript F32, ratio and integer forms from the shared number index, with checked bigint inputs and one rounding of fractions.
+- Check every enabled form and example, retain equal-bit fixture replay, and document number types and unavailable forms.

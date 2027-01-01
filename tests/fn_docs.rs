@@ -159,6 +159,7 @@ fn every_public_function_documents_units_range_and_an_example() {
             );
             assert!(doc.contains("Units:"), "{at}: no Units:");
             assert!(doc.contains("Range:"), "{at}: no Range:");
+            assert!(doc.contains("# References"), "{at}: no references");
             assert!(doc.contains("/// ```"), "{at}: no code example");
         }
     }
@@ -237,4 +238,176 @@ fn readme_scope_names_the_shipped_extension_api() {
         );
     }
     assert!(missing.is_empty(), "README does not name {missing:?}");
+}
+
+/// Given public Sdof methods, when the spec checker scans them, then it includes impl items.
+#[test]
+fn spec_checker_includes_public_methods() {
+    let output = Command::new("python3")
+        .args([
+            "-I",
+            "-c",
+            "import runpy; m = runpy.run_path('tools/check_specs.py'); names = m['ITEM'].findall('    pub fn new_u(\\n    pub fn period_propagate(\\n'); assert names == ['new_u', 'period_propagate'], names",
+        ])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+/// Given the ten uncertainty methods, when the system spec is read, then each is listed with a signature.
+#[test]
+fn system_spec_lists_uncertainty_methods() {
+    let text =
+        fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/spec/system.yaml")).unwrap();
+    let items = text
+        .lines()
+        .find(|line| line.starts_with("items:"))
+        .unwrap();
+    let items: Vec<_> = items
+        .trim_start_matches("items: [")
+        .trim_end_matches(']')
+        .split(',')
+        .map(str::trim)
+        .collect();
+    for name in [
+        "new_u",
+        "new_propagate",
+        "from_period_u",
+        "from_period_propagate",
+        "from_mass_stiffness_u",
+        "from_mass_stiffness_propagate",
+        "period_u",
+        "period_propagate",
+        "damped_omega_u",
+        "damped_omega_propagate",
+    ] {
+        assert!(items.contains(&name), "missing {name} in items");
+        assert!(
+            text.contains(&format!("pub fn {name}(")),
+            "missing signature of {name}"
+        );
+    }
+}
+
+/// Given every historical no/SKIPPED statement, when followups is read, then each has a disposition.
+#[test]
+fn followups_account_for_every_open_statement() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let report = fs::read_to_string(root.join("docs/sverif/report.md")).unwrap();
+    let followups = fs::read_to_string(root.join("docs/sverif/followups.md")).unwrap();
+    let ledger = followups
+        .split("## Open-finding repair ledger")
+        .nth(1)
+        .unwrap();
+    for line in report.lines() {
+        let cells: Vec<_> = line.split('|').map(str::trim).collect();
+        if cells.len() >= 5 && matches!(cells[2], "no" | "SKIPPED" | "S" | "partial") {
+            assert!(
+                ledger
+                    .lines()
+                    .any(|row| row.starts_with(&format!("| {} |", cells[1]))),
+                "unaccounted statement {}",
+                cells[1]
+            );
+        }
+    }
+    assert!(ledger.contains("| F5 | repaired |"));
+    assert!(ledger.contains("| F2 | open |"));
+}
+
+/// Given every public function, its arithmetic precision is explicit at the call site.
+#[test]
+fn every_function_states_its_calculation_policy() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut count = 0;
+    for entry in fs::read_dir(root.join("src")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.is_dir() {
+            continue;
+        }
+        let text = fs::read_to_string(&path).unwrap();
+        let lines: Vec<_> = text.lines().collect();
+        for (i, line) in lines.iter().enumerate() {
+            let t = line.trim_start();
+            if !(t.starts_with("pub fn ") || t.starts_with("pub const fn ")) {
+                continue;
+            }
+            let doc = doc_block(&lines, i);
+            assert!(
+                doc.contains("Calculation policy:"),
+                "{}:{}",
+                path.display(),
+                i + 1
+            );
+            if t.contains("_u<")
+                || t.contains("_propagate<")
+                || t.contains("_u(")
+                || t.contains("_propagate(")
+            {
+                assert!(doc.contains("First-order sigma"));
+                assert!(doc.contains("unavailable"));
+                assert!(doc.contains("warning"));
+                assert!(doc.contains("f64"));
+            }
+            count += 1;
+        }
+    }
+    assert_eq!(count, 82);
+}
+
+/// Given authored prose after References, regeneration preserves it and is idempotent.
+#[test]
+fn bibliography_preserves_calculation_policy() {
+    let script = r"
+import runpy
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+module = runpy.run_path('tools/bibliography.py')
+with TemporaryDirectory() as directory:
+    root = Path(directory)
+    path = root / 'api.rs'
+    original = '''/// API.
+///
+/// # References
+///
+/// - Old generated source.
+///
+/// Calculation policy: caller type.
+/// First-order sigma is unavailable with a warning.
+///
+/// # Examples
+/// ```
+/// api();
+/// ```
+#[must_use]
+pub fn api() {}
+'''
+    path.write_text(original, encoding='utf-8')
+    found = {'api': (path, original.splitlines().index('pub fn api() {}'), '')}
+    funcs = {'api': {'kind': 'definition', 'method': 'docs/methods/api.md'}}
+    updated = module['doc_edits'](root, found, {}, funcs, {})['api.rs']
+    assert 'Old generated source' not in updated
+    assert 'Method: `docs/methods/api.md`' in updated
+    tail = original[original.index('/// Calculation policy:'):]
+    assert updated.endswith(tail), updated
+    path.write_text(updated, encoding='utf-8')
+    found['api'] = (path, updated.splitlines().index('pub fn api() {}'), '')
+    assert module['doc_edits'](root, found, {}, funcs, {})['api.rs'] == updated
+";
+    let output = Command::new("python3")
+        .args(["-I", "-c", script])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
 }

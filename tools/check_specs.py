@@ -3,7 +3,8 @@
 Each spec names a module of src/lib.rs, has the keys below, a `read:` value for each citation,
 the routes O, X and P each with a test file, and a fixture `<file> <function> [<method>]` that
 has rows in that file. Each public item (`pub fn`, `pub const fn`, `pub const`, `pub struct`)
-at the start of a line of a spec module is in the `items` list of that spec, and each function
+at the start of a line, including indented impl methods, of a spec module is in the `items`
+list of that spec, and each function
 of the fixture file is the fixture key or an item of a spec. A spec has status `implemented`
 exactly when all its items exist (a part is an error), and then its test files exist.
 """
@@ -18,7 +19,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 KEYS = ["name", "module", "status", "row", "items", "signatures", "summary", "fixture", "formula",
         "range_note", "citations", "validation", "types"]
 READ = {"direct", "via", "none"}
-ITEM = re.compile(r"^pub (?:const fn|fn|const|struct) (\w+)", re.MULTILINE)
+ITEM = re.compile(r"^[ \t]*pub (?:const fn|fn|const|struct) (\w+)", re.MULTILINE)
 
 
 def fixture_keys(name: str) -> set[tuple[str, str]] | None:

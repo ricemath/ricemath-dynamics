@@ -46,12 +46,26 @@ fn total_spectrum_matches_exact_history() {
             .iter()
             .zip(&ag)
             .fold(0.0_f64, |m, (r, g)| m.max((r[2] + g).abs()));
-        assert!((out[k][0] - sv).abs() <= 1e-10 * sv.max(1.0), "sv {k}");
-        assert!((out[k][1] - sa).abs() <= 1e-10 * sa.max(1.0), "sa {k}");
+        assert!(
+            (out[k][0] - sv).abs()
+                <= 64.0 * f64::EPSILON * sv * (1.0 + sys.omega * dt * f64::from(40)),
+            "sv {k}"
+        );
+        assert!(
+            (out[k][1] - sa).abs()
+                <= 64.0 * f64::EPSILON * sa * (1.0 + sys.omega * dt * f64::from(40)),
+            "sa {k}"
+        );
         if k == periods.len() - 1 {
             for (row, want) in work.iter().zip(&hist) {
                 for c in 0..3 {
-                    assert!((row[c] - want[c]).abs() <= 1e-10 * (1.0 + want[c].abs()));
+                    assert!(
+                        (row[c] - want[c]).abs()
+                            <= 64.0
+                                * f64::EPSILON
+                                * hist.iter().map(|r| r[c].abs()).fold(0.0_f64, f64::max)
+                                * (1.0 + sys.omega * dt * f64::from(40))
+                    );
                 }
             }
         }

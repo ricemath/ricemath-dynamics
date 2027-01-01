@@ -94,3 +94,16 @@ test('each function example prints the text block that follows it', () => {
     assert.equal(parts[i].trimEnd(), text.body.join('\n').trimEnd(), `example ${i + 1}`);
   });
 });
+
+// Number forms need their own executable examples because the function table stays unchanged.
+test('number type examples print their stated outputs', () => {
+  const start = lines.indexOf('## Number types');
+  const stop = lines.indexOf('## Accuracy');
+  const code = blocks().filter(b => b.lang === 'js' && b.at > start && b.at < stop);
+  assert.equal(code.length, 1);
+  const expected = code[0].body.map(line => line.split(' // ')[1]);
+  assert.equal(expected.length, 4);
+  assert(expected.every(line => line !== undefined));
+  const source = "import { load } from '@ricemath/dynamics';\nconst m = await load();\n" + code[0].body.join('\n');
+  assert.deepEqual(run(source).trimEnd().split('\n'), expected);
+});

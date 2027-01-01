@@ -1602,6 +1602,72 @@ fn unc_eval<T: Float>(name: &str, a: &[f64]) -> Vec<Option<[f64; 3]>> {
                 .map(pair)
                 .collect()
         }
+        other => unc_eval_remaining::<T>(other, a),
+    }
+}
+
+fn unc_eval_remaining<T: Float>(name: &str, a: &[f64]) -> Vec<Option<[f64; 3]>> {
+    let x = |i: usize| T::from_f64(a[i]);
+    match name {
+        "new_propagate" | "from_period_propagate" => {
+            let f = if name == "new_propagate" {
+                Sdof::<T>::new_propagate
+            } else {
+                Sdof::<T>::from_period_propagate
+            };
+            f([x(0), x(1)], [x(2), x(3)], None)
+                .unwrap()
+                .outputs
+                .iter()
+                .map(pair)
+                .collect()
+        }
+        "from_mass_stiffness_propagate" => {
+            Sdof::<T>::from_mass_stiffness_propagate([x(0), x(1), x(2)], [x(3), x(4), x(5)], None)
+                .unwrap()
+                .outputs
+                .iter()
+                .map(pair)
+                .collect()
+        }
+        "rayleigh_coefficients_propagate" => {
+            ricemath_dynamics::damping::rayleigh_coefficients_propagate(
+                [x(0), x(1), x(2), x(3)],
+                [x(4), x(5), x(6), x(7)],
+                None,
+            )
+            .unwrap()
+            .outputs
+            .iter()
+            .map(pair)
+            .collect()
+        }
+        "resonance_peak_propagate" => {
+            ricemath_dynamics::harmonic::resonance_peak_propagate([x(0)], [x(1)], None)
+                .unwrap()
+                .outputs
+                .iter()
+                .map(pair)
+                .collect()
+        }
+        "rectangular_pulse_response_propagate"
+        | "ramp_step_response_propagate"
+        | "half_sine_pulse_response_propagate"
+        | "triangular_pulse_response_propagate" => {
+            use ricemath_dynamics::pulse::*;
+            let f = match name {
+                "rectangular_pulse_response_propagate" => rectangular_pulse_response_propagate,
+                "ramp_step_response_propagate" => ramp_step_response_propagate,
+                "half_sine_pulse_response_propagate" => half_sine_pulse_response_propagate,
+                _ => triangular_pulse_response_propagate,
+            };
+            f([x(0), x(1), x(2), x(3)], [x(4), x(5), x(6), x(7)], None)
+                .unwrap()
+                .outputs
+                .iter()
+                .map(pair)
+                .collect()
+        }
         other => panic!("unknown row {other}"),
     }
 }
@@ -1857,4 +1923,692 @@ fn recheck4_closed_findings_hold_on_other_inputs() {
     for (name, outcome) in omega_square_overflow::<f64>(&[1.0e200, 5.0e155]) {
         assert_ne!(outcome, Ok(false), "f64 {name}");
     }
+}
+
+/// Given all 18 uncertainty families, when fresh rows are counted, then none is absent and the cap holds.
+#[test]
+fn fresh_uncertainty_covers_every_family_without_dropping_old_rows() {
+    let rows: Vec<_> = POINTS.lines().filter(|s| !s.starts_with('#')).collect();
+    assert!(rows.len() <= 400);
+    for name in [
+        "new",
+        "from_period",
+        "from_mass_stiffness",
+        "period",
+        "damped_omega",
+        "free_response",
+        "harmonic_response",
+        "resonance_peak",
+        "step_response",
+        "rectangular_pulse_response",
+        "ramp_step_response",
+        "half_sine_pulse_response",
+        "triangular_pulse_response",
+        "rayleigh_ratio",
+        "rayleigh_coefficients",
+        "zeta_from_decay",
+        "zeta_from_half_power",
+        "cqc_correlation",
+    ] {
+        assert!(
+            rows.iter()
+                .any(|row| row.starts_with(&format!("{name}_propagate\t"))),
+            "missing fresh uncertainty family {name}"
+        );
+    }
+    assert_eq!(rows.len(), 400);
+}
+
+fn many<T: Float, const N: usize>(
+    p: ricemath_dynamics::uncertain::Propagated<T, N>,
+) -> ricemath_dynamics::uncertain::PropagatedMany<T, N, 1> {
+    ricemath_dynamics::uncertain::PropagatedMany {
+        outputs: [Ok(p.output)],
+        gradients: [p.gradient],
+    }
+}
+
+/// Shared D3.21/22/24, D4.22/23/24 and D5.18 checks, in each caller's precision.
+fn audit_uncertainty<T: Float, const N: usize, const K: usize>(
+    name: &str,
+    values: [f64; N],
+    plain: impl Fn([T; N]) -> Result<[T; K], Error<T>>,
+    propagate: impl Fn(
+        [T; N],
+        [T; N],
+        Option<&[[T; N]; N]>,
+    ) -> Result<
+        ricemath_dynamics::uncertain::PropagatedMany<T, N, K>,
+        UncertainError<T>,
+    >,
+    measured: impl Fn(
+        [Measured<T>; N],
+    ) -> Result<[ricemath_dynamics::uncertain::Field<T>; K], UncertainError<T>>,
+) {
+    use ricemath_dynamics::uncertain::Measured;
+    let x = values.map(T::from_f64);
+    let zero = [T::ZERO; N];
+    let std = values.map(|v| T::from_f64(v.abs().max(0.1) / 100.0));
+    let exact = propagate(x, zero, None).unwrap();
+    let expected = plain(x).unwrap();
+    for (output, value) in exact.outputs.iter().zip(expected) {
+        let output = output.unwrap();
+        assert_eq!(
+            output.value.to_f64().to_bits(),
+            value.to_f64().to_bits(),
+            "{name}"
+        );
+        assert_eq!(output.std_dev, T::ZERO, "{name}");
+    }
+    let independent = propagate(x, std, None).unwrap();
+    let inputs = core::array::from_fn(|i| Measured::new(x[i], std[i]).unwrap());
+    assert_eq!(independent.outputs, measured(inputs).unwrap(), "{name}");
+    let identity =
+        core::array::from_fn(|i| core::array::from_fn(|j| if i == j { T::ONE } else { T::ZERO }));
+    assert_eq!(
+        independent.outputs,
+        propagate(x, std, Some(&identity)).unwrap().outputs,
+        "{name}"
+    );
+    audit_uncertainty_errors(name, x, std, &plain, &propagate);
+    for i in 0..N {
+        // Central differences at h and h/2 estimate truncation error. The second term
+        // bounds cancellation/roundoff by 64 eps times the sampled value scale / h.
+        let h = T::from_f64(T::EPSILON.to_f64().cbrt() * values[i].abs().max(1.0));
+        let diff = |h: T| {
+            let (mut a, mut b) = (x, x);
+            a[i] = a[i] + h;
+            b[i] = b[i] - h;
+            let (fa, fb) = (plain(a).unwrap(), plain(b).unwrap());
+            core::array::from_fn::<_, K, _>(|k| {
+                (
+                    (fa[k] - fb[k]).to_f64() / (2.0 * h.to_f64()),
+                    fa[k].abs().to_f64() + fb[k].abs().to_f64(),
+                )
+            })
+        };
+        let (coarse, fine) = (diff(h), diff(h / T::from_f64(2.0)));
+        for k in 0..K {
+            let (d, scale) = fine[k];
+            let bound =
+                8.0 * (coarse[k].0 - d).abs() + 64.0 * T::EPSILON.to_f64() * scale / h.to_f64();
+            assert!(
+                (exact.gradients[k][i].to_f64() - d).abs() <= bound,
+                "{name} gradient output {k} input {i}: {} vs {d}, bound {bound}",
+                exact.gradients[k][i].to_f64()
+            );
+        }
+    }
+}
+
+fn audit_uncertainty_errors<T: Float, const N: usize, const K: usize>(
+    name: &str,
+    x: [T; N],
+    std: [T; N],
+    plain: &impl Fn([T; N]) -> Result<[T; K], Error<T>>,
+    propagate: &impl Fn(
+        [T; N],
+        [T; N],
+        Option<&[[T; N]; N]>,
+    ) -> Result<
+        ricemath_dynamics::uncertain::PropagatedMany<T, N, K>,
+        UncertainError<T>,
+    >,
+) {
+    let zero = [T::ZERO; N];
+    audit_bad_correlations(name, x, std, &propagate);
+    for i in 0..N {
+        for bad in [T::from_f64(-1.0), T::NAN, T::INFINITY] {
+            let mut s = std;
+            s[i] = bad;
+            assert!(
+                matches!(propagate(x, s, None), Err(UncertainError::BadStdDev { .. })),
+                "{name} std {i}"
+            );
+        }
+        for bad in [T::NAN, T::INFINITY, T::from_f64(-1.0), T::ZERO] {
+            let mut v = x;
+            v[i] = bad;
+            if let Err(expected) = plain(v) {
+                assert!(
+                    matches!(propagate(v, zero, None), Err(UncertainError::Plain(e)) if e == expected),
+                    "{name} value {i}"
+                );
+            }
+        }
+        for extreme in [T::MAX, T::MIN_POSITIVE, T::MIN_POSITIVE * T::EPSILON] {
+            let mut v = x;
+            v[i] = extreme;
+            if let Ok(p) = propagate(v, zero, None) {
+                for output in p.outputs.iter().flatten() {
+                    assert!(
+                        !output.value.is_nan() && !output.std_dev.is_nan(),
+                        "{name} extreme {i}"
+                    );
+                }
+            }
+        }
+    }
+}
+
+fn audit_bad_correlations<T: Float, const N: usize, const K: usize>(
+    name: &str,
+    x: [T; N],
+    std: [T; N],
+    propagate: &impl Fn(
+        [T; N],
+        [T; N],
+        Option<&[[T; N]; N]>,
+    ) -> Result<
+        ricemath_dynamics::uncertain::PropagatedMany<T, N, K>,
+        UncertainError<T>,
+    >,
+) {
+    let identity =
+        core::array::from_fn(|i| core::array::from_fn(|j| if i == j { T::ONE } else { T::ZERO }));
+    let mut bad_corr = identity;
+    bad_corr[0][0] = T::ZERO;
+    assert!(
+        matches!(
+            propagate(x, std, Some(&bad_corr)),
+            Err(UncertainError::BadCorrelation { .. })
+        ),
+        "{name}"
+    );
+    if N > 1 {
+        bad_corr = identity;
+        bad_corr[0][1] = T::from_f64(0.25);
+        assert!(
+            matches!(
+                propagate(x, std, Some(&bad_corr)),
+                Err(UncertainError::BadCorrelation { .. })
+            ),
+            "{name}"
+        );
+        bad_corr[1][0] = T::from_f64(1.5);
+        bad_corr[0][1] = T::from_f64(1.5);
+        assert!(
+            matches!(
+                propagate(x, std, Some(&bad_corr)),
+                Err(UncertainError::BadCorrelation { .. })
+            ),
+            "{name}"
+        );
+    }
+}
+
+fn all_uncertainty_families<T: Float>() {
+    let sys = |w, z| Sdof::new(w, z);
+    macro_rules! constructor {
+        ($name:literal, $plain:ident, $prop:ident, $u:ident) => {
+            audit_uncertainty::<T, 2, 2>(
+                $name,
+                [3.25, 0.125],
+                |[a, b]| Sdof::$plain(a, b).map(|s| [s.omega, s.zeta]),
+                Sdof::$prop,
+                |[a, b]| Sdof::$u(a, b),
+            );
+        };
+    }
+    constructor!("new", new, new_propagate, new_u);
+    constructor!(
+        "from_period",
+        from_period,
+        from_period_propagate,
+        from_period_u
+    );
+    audit_uncertainty::<T, 3, 2>(
+        "from_mass_stiffness",
+        [1.75, 8.5, 0.375],
+        |[m, k, c]| Sdof::from_mass_stiffness(m, k, c).map(|s| [s.omega, s.zeta]),
+        Sdof::<T>::from_mass_stiffness_propagate,
+        |[m, k, c]| Sdof::from_mass_stiffness_u(m, k, c),
+    );
+    macro_rules! query {
+        ($name:literal, $plain:ident, $prop:ident, $u:ident) => {
+            audit_uncertainty::<T, 2, 1>(
+                $name,
+                [3.25, 0.125],
+                |[w, z]| sys(w, z).map(|s| [s.$plain()]),
+                |v, s, r| Sdof::$prop(v, s, r).map(many),
+                |[w, z]| Sdof::$u(w, z).map(|o| [Ok(o)]),
+            );
+        };
+    }
+    query!("period", period, period_propagate, period_u);
+    query!(
+        "damped_omega",
+        damped_omega,
+        damped_omega_propagate,
+        damped_omega_u
+    );
+    history_uncertainty_families::<T>();
+    scalar_uncertainty_families::<T>();
+}
+
+fn history_uncertainty_families<T: Float>() {
+    use ricemath_dynamics::free::*;
+    use ricemath_dynamics::pulse::*;
+    let sys = |w, z| Sdof::new(w, z);
+    audit_uncertainty::<T, 5, 3>(
+        "free_response",
+        [3.25, 0.125, 0.75, -0.375, 0.625],
+        |[w, z, u, v, t]| free_response(&sys(w, z)?, u, v, t),
+        free_response_propagate,
+        |[w, z, u, v, t]| free_response_u(w, z, u, v, t).map(|o| [o.u, o.v, o.a]),
+    );
+    audit_uncertainty::<T, 3, 2>(
+        "step_response",
+        [3.25, 0.125, 0.625],
+        |[w, z, t]| step_response(&sys(w, z)?, t),
+        step_response_propagate,
+        |[w, z, t]| step_response_u(w, z, t).map(|o| [o.u, o.v]),
+    );
+    macro_rules! pulse {
+        ($name:literal, $plain:ident, $prop:ident, $u:ident) => {
+            audit_uncertainty::<T, 4, 2>(
+                $name,
+                [3.25, 0.125, 1.25, 0.375],
+                |[w, z, td, t]| $plain(&sys(w, z)?, td, t),
+                $prop,
+                |[w, z, td, t]| $u(w, z, td, t).map(|o| [o.u, o.v]),
+            );
+        };
+    }
+    pulse!(
+        "rectangle",
+        rectangular_pulse_response,
+        rectangular_pulse_response_propagate,
+        rectangular_pulse_response_u
+    );
+    pulse!(
+        "ramp",
+        ramp_step_response,
+        ramp_step_response_propagate,
+        ramp_step_response_u
+    );
+    pulse!(
+        "half_sine",
+        half_sine_pulse_response,
+        half_sine_pulse_response_propagate,
+        half_sine_pulse_response_u
+    );
+    pulse!(
+        "triangle",
+        triangular_pulse_response,
+        triangular_pulse_response_propagate,
+        triangular_pulse_response_u
+    );
+}
+
+fn scalar_uncertainty_families<T: Float>() {
+    use ricemath_dynamics::damping::*;
+    use ricemath_dynamics::harmonic::*;
+    use ricemath_dynamics::modal::cqc_correlation_propagate;
+    audit_uncertainty::<T, 2, 5>(
+        "harmonic",
+        [0.125, 0.75],
+        |[z, r]| harmonic_response(z, r),
+        harmonic_response_propagate,
+        |[z, r]| harmonic_response_u(z, r).map(|o| [o.rd, o.phase, o.rv, o.ra, o.tr]),
+    );
+    audit_uncertainty::<T, 1, 2>(
+        "resonance_peak",
+        [0.1875],
+        |[z]| resonance_peak(z),
+        resonance_peak_propagate,
+        |[z]| resonance_peak_u(z).map(|o| [o.ratio, o.amplification]),
+    );
+    audit_uncertainty::<T, 4, 2>(
+        "rayleigh_coefficients",
+        [3.25, 9.5, 0.0625, 0.09375],
+        |[wi, wj, zi, zj]| rayleigh_coefficients(wi, wj, zi, zj),
+        rayleigh_coefficients_propagate,
+        |[wi, wj, zi, zj]| rayleigh_coefficients_u(wi, wj, zi, zj).map(|o| [o.a0, o.a1]),
+    );
+    audit_uncertainty::<T, 3, 1>(
+        "rayleigh_ratio",
+        [0.5, 0.0625, 3.25],
+        |[a, b, w]| rayleigh_ratio(a, b, w).map(|o| [o]),
+        |v, s, r| rayleigh_ratio_propagate(v, s, r).map(many),
+        |[a, b, w]| rayleigh_ratio_u(a, b, w).map(|o| [Ok(o)]),
+    );
+    audit_uncertainty::<T, 2, 1>(
+        "decay",
+        [3.25, 0.75],
+        |[a, b]| zeta_from_decay(a, b, 3).map(|o| [o]),
+        |v, s, r| zeta_from_decay_propagate(v, s, 3, r).map(many),
+        |[a, b]| zeta_from_decay_u(a, b, 3).map(|o| [Ok(o)]),
+    );
+    audit_uncertainty::<T, 2, 1>(
+        "half_power",
+        [3.25, 4.75],
+        |[a, b]| zeta_from_half_power(a, b).map(|o| [o]),
+        |v, s, r| zeta_from_half_power_propagate(v, s, r).map(many),
+        |[a, b]| zeta_from_half_power_u(a, b).map(|o| [Ok(o)]),
+    );
+    audit_uncertainty::<T, 2, 1>(
+        "cqc_correlation",
+        [1.25, 0.125],
+        |[b, z]| cqc_correlation(b, z).map(|o| [o]),
+        |v, s, r| cqc_correlation_propagate(v, s, r).map(many),
+        |[b, z]| cqc_correlation_u(b, z).map(|o| [Ok(o)]),
+    );
+}
+
+/// Given all uncertainty families, when their values, gradients, errors and forms are compared, then their contracts hold.
+#[test]
+fn every_uncertainty_family_contract_f64() {
+    all_uncertainty_families::<f64>();
+}
+
+#[test]
+fn every_uncertainty_family_contract_f32() {
+    all_uncertainty_families::<f32>();
+}
+
+/// Given a large finite slope and small uncertainty, when correlation is identity,
+/// then scaling before multiplying slopes keeps the finite sigma and uncorrelated bits.
+#[test]
+fn identity_correlation_scales_large_gradients_before_products() {
+    let x = [1e-100_f64, 0.125];
+    let s = [1e-210_f64, 0.0];
+    let a = Sdof::period_propagate(x, s, None).unwrap();
+    let b = Sdof::period_propagate(x, s, Some(&[[1.0, 0.0], [0.0, 1.0]])).unwrap();
+    assert_eq!(a, b);
+    let expected = core::f64::consts::TAU * (s[0] / (x[0] * x[0]));
+    let bound = 64.0 * f64::EPSILON * expected;
+    assert!((a.output.std_dev - expected).abs() <= bound);
+    assert!(a.output.std_dev > 0.0 && a.output.std_dev.is_finite());
+}
+
+/// Given supplemental independent values, both types must check every component and case count.
+#[test]
+fn closure_points_f64() {
+    closure_replay::<f64>();
+}
+
+#[test]
+fn closure_points_f32() {
+    closure_replay::<f32>();
+}
+
+fn closure_eval<T: Float>(name: &str, a: &[f64]) -> Vec<T> {
+    let x = |i: usize| T::from_f64(a[i]);
+    let load: Vec<T> = a.iter().map(|v| T::from_f64(*v)).collect();
+    match name {
+        "system" => {
+            let s = Sdof::from_mass_stiffness(x(0), x(1), x(2)).unwrap();
+            let p = Sdof::from_period(s.period(), s.zeta).unwrap();
+            vec![s.omega, s.zeta, s.period(), s.damped_omega(), p.omega]
+        }
+        "modes" => {
+            let n: usize = a[0].to_string().parse().unwrap();
+            let mut values = vec![T::ZERO; n];
+            let mut vectors = vec![T::ZERO; n * n];
+            modes(
+                &load[1..=n * n],
+                &load[1 + n * n..],
+                n,
+                &mut values,
+                &mut vectors,
+                &mut vec![T::ZERO; 3 * n * n],
+            )
+            .unwrap();
+            values.extend(vectors);
+            values
+        }
+        "participation" => participation(&load[..4], 2, &load[4..6], &load[6..])
+            .unwrap()
+            .to_vec(),
+        "srss" => vec![srss(&load).unwrap()],
+        "cqc" => vec![cqc(&load[1..4], &load[4..], x(0)).unwrap()],
+        "cqc_correlation" => vec![cqc_correlation(x(0), x(1)).unwrap()],
+        "half_sine_pulse_response" => ricemath_dynamics::pulse::half_sine_pulse_response(
+            &Sdof::new(x(0), x(1)).unwrap(),
+            x(2),
+            x(3),
+        )
+        .unwrap()
+        .to_vec(),
+        "triangular_pulse_response" => ricemath_dynamics::pulse::triangular_pulse_response(
+            &Sdof::new(x(0), x(1)).unwrap(),
+            x(2),
+            x(3),
+        )
+        .unwrap()
+        .to_vec(),
+        "newmark" | "central_difference" | "piecewise_exact" => {
+            let s = Sdof::new(x(0), x(1)).unwrap();
+            let mut out = vec![[T::ZERO; 3]; a.len() - 7];
+            match name {
+                "newmark" => newmark(&s, x(5), x(6), x(2), &load[7..], [x(3), x(4)], &mut out),
+                "central_difference" => {
+                    central_difference(&s, x(2), &load[7..], [x(3), x(4)], &mut out)
+                }
+                _ => piecewise_exact(&s, x(2), &load[7..], [x(3), x(4)], &mut out),
+            }
+            .unwrap();
+            out.into_iter().flatten().collect()
+        }
+        _ => eval::<T>(name, a).unwrap(),
+    }
+}
+
+fn closure_replay<T: Float>() {
+    let mut counts = std::collections::BTreeMap::new();
+    let mut worst = std::collections::BTreeMap::<&str, f64>::new();
+    for line in include_str!("sverif/generated/closure_points.tsv")
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+    {
+        let c: Vec<_> = line.split('\t').collect();
+        assert_eq!(c.len(), 8);
+        if c[7] != "both"
+            && c[7]
+                != if T::EPSILON.to_f64() > 1e-10 {
+                    "f32"
+                } else {
+                    "f64"
+                }
+        {
+            continue;
+        }
+        let (args, want, scales) = (list(c[1]), list(c[2]), list(c[3]));
+        let factors = list(if T::EPSILON.to_f64() > 1e-10 {
+            c[4]
+        } else {
+            c[5]
+        });
+        let got = closure_eval::<T>(c[0], &args);
+        assert_eq!(got.len(), want.len());
+        assert_eq!(scales.len(), want.len());
+        assert_eq!(factors.len(), want.len());
+        for (((g, w), scale), k) in got.iter().zip(want).zip(scales).zip(factors) {
+            assert!(k >= 16.0 && k.log2().fract() == 0.0 && scale > 0.0);
+            let ratio = (g.to_f64() - w).abs() / (k * T::EPSILON.to_f64() * scale);
+            assert!(
+                ratio <= 1.0,
+                "{} {:?}: {} want {w}, ratio {ratio}",
+                c[0],
+                args,
+                g.to_f64()
+            );
+            let m = worst.entry(c[0]).or_default();
+            *m = m.max(ratio);
+        }
+        *counts.entry(c[0]).or_insert(0) += 1;
+    }
+    for (name, minimum) in [
+        ("modes", 1000),
+        ("system", 10),
+        ("free_response", 30),
+        ("newmark", 10),
+        ("central_difference", 5),
+        ("piecewise_exact", 5),
+        ("participation", 10),
+        ("srss", 10),
+        ("cqc", 10),
+        ("cqc_correlation", 10),
+        ("half_sine_pulse_response", 10),
+        ("triangular_pulse_response", 10),
+    ] {
+        assert!(
+            counts.get(name).copied().unwrap_or(0) >= minimum,
+            "{name}: {counts:?}"
+        );
+    }
+    eprintln!("closure maximum error/bound: {worst:?}");
+}
+
+fn extension_history_edges<T: Float>() {
+    use ricemath_dynamics::newmark::newmark_bilinear;
+    use ricemath_dynamics::piecewise::energy_history;
+    let f = T::from_f64;
+    let s = Sdof::new(f(2.0), f(0.05)).unwrap();
+    // These extensions start from rest; a ground record has initial relative acceleration -ag[0].
+    let mut bilinear = [[f(123.0); 4]; 2];
+    newmark_bilinear(&s, f(1.0), f(0.1), f(0.1), &[f(0.5)], &mut bilinear).unwrap();
+    assert_eq!(bilinear[0], [T::ZERO, T::ZERO, f(0.5), T::ZERO]);
+    assert_eq!(bilinear[1], [f(123.0); 4]);
+    let mut energy = [[f(123.0); 4]; 2];
+    energy_history(&s, f(0.1), &[f(0.5)], &mut energy).unwrap();
+    assert_eq!(energy[0], [T::ZERO; 4]);
+    assert_eq!(energy[1], [f(123.0); 4]);
+    for empty in [false, true] {
+        let load: &[T] = if empty { &[] } else { &[T::ONE, T::ONE] };
+        let mut out = [[f(123.0); 4]; 1];
+        assert!(
+            matches!(newmark_bilinear(&s, T::ONE, f(0.1), f(0.1), load, &mut out), Err(Error::InvalidInput { name, .. }) if name == if empty { "p" } else { "out" })
+        );
+        assert_eq!(out, [[f(123.0); 4]; 1]);
+        assert!(
+            matches!(energy_history(&s, f(0.1), load, &mut out), Err(Error::InvalidInput { name, .. }) if name == if empty { "ag" } else { "out" })
+        );
+        assert_eq!(out, [[f(123.0); 4]; 1]);
+    }
+}
+
+fn extension_modal_edges<T: Float>() {
+    use ricemath_dynamics::modal::{ModalBasis, modal_time_history};
+    let f = T::from_f64;
+    let eig = [f(4.0)];
+    let one = [T::ONE];
+    let basis = || ModalBasis {
+        n: 1,
+        omega2: &eig,
+        phi: &one,
+        gamma: &one,
+    };
+    let (mut work, mut out) = ([[f(123.0); 3]; 2], [f(123.0); 2]);
+    modal_time_history(basis(), f(0.05), &[f(0.5)], f(0.1), 0, &mut work, &mut out).unwrap();
+    assert_eq!(out, [T::ZERO, f(123.0)]);
+    assert_eq!(work[0], [T::ZERO, T::ZERO, f(0.5)]);
+    assert_eq!(work[1], [f(123.0); 3]);
+    for (record, wlen, olen, field) in [(0, 2, 2, "ag"), (2, 2, 1, "out"), (2, 1, 2, "work")] {
+        let (mut w, mut o) = ([[f(123.0); 3]; 2], [f(123.0); 2]);
+        assert!(
+            matches!(modal_time_history(basis(), f(0.05), &[T::ONE; 2][..record], f(0.1), 0, &mut w[..wlen], &mut o[..olen]), Err(Error::InvalidInput { name, .. }) if name == field)
+        );
+        assert_eq!(w, [[f(123.0); 3]; 2]);
+        assert_eq!(o, [f(123.0); 2]);
+    }
+}
+
+fn extension_mdof_edges<T: Float>() {
+    use ricemath_dynamics::newmark::{MdofMatrices, newmark_mdof, newmark_mdof_work_len};
+    let f = T::from_f64;
+    let mut w = vec![f(123.0); newmark_mdof_work_len(1) + 1];
+    let mut o = [f(123.0); 4];
+    newmark_mdof(
+        MdofMatrices {
+            m: &[T::ONE],
+            c: &[f(0.25)],
+            k: &[f(4.0)],
+        },
+        1,
+        f(0.1),
+        &[f(0.5)],
+        [&[f(0.25)], &[f(-0.5)]],
+        &mut w,
+        &mut o,
+    )
+    .unwrap();
+    assert_eq!(o, [f(0.25), f(-0.5), f(-0.375), f(123.0)]);
+    assert_eq!(*w.last().unwrap(), f(123.0));
+    for (record, olen, field) in [(0, 4, "p"), (2, 4, "out")] {
+        let mut o = [f(123.0); 6];
+        let mut w = vec![f(123.0); newmark_mdof_work_len(1)];
+        assert!(
+            matches!(newmark_mdof(MdofMatrices { m: &[T::ONE], c: &[f(0.25)], k: &[f(4.0)] }, 1, f(0.1), &[T::ONE; 2][..record], [&[T::ZERO], &[T::ZERO]], &mut w, &mut o[..olen]), Err(Error::InvalidInput { name, .. }) if name == field)
+        );
+        assert_eq!(o, [f(123.0); 6]);
+        assert!(w.iter().all(|&v| v == f(123.0)));
+    }
+}
+
+#[test]
+fn extension_one_sample_and_errors_preserve_buffers_both_types() {
+    extension_history_edges::<f64>();
+    extension_history_edges::<f32>();
+    extension_modal_edges::<f64>();
+    extension_modal_edges::<f32>();
+    extension_mdof_edges::<f64>();
+    extension_mdof_edges::<f32>();
+}
+
+fn post_pulse_and_harmonic<T: Float>() {
+    type Pulse<T> = fn(&Sdof<T>, T, T) -> Result<[T; 2], Error<T>>;
+    let f = T::from_f64;
+    let s = Sdof::new(f(3.0), f(0.05)).unwrap();
+    let pulses: [Pulse<T>; 3] = [
+        rectangular_pulse_response,
+        ricemath_dynamics::pulse::half_sine_pulse_response,
+        ricemath_dynamics::pulse::triangular_pulse_response,
+    ];
+    for pulse in pulses {
+        for duration in [0.25, 0.5, 1.0] {
+            let at_end = pulse(&s, f(duration), f(duration)).unwrap();
+            for elapsed in [0.125, 0.5, 2.0] {
+                let propagated = free_response(&s, at_end[0], at_end[1], f(elapsed)).unwrap();
+                let got = pulse(&s, f(duration), f(duration + elapsed)).unwrap();
+                let scale = at_end[0].abs() + at_end[1].abs() / s.omega;
+                for (i, (g, w)) in got.into_iter().zip(propagated).enumerate() {
+                    // The free-state spec scale, including the velocity's natural frequency.
+                    let natural = if i == 0 {
+                        T::ONE
+                    } else {
+                        s.omega + T::TWO * s.zeta * s.omega
+                    };
+                    assert!(
+                        (g - w).abs()
+                            <= f(64.0)
+                                * T::EPSILON
+                                * scale
+                                * (T::ONE + s.omega * f(elapsed))
+                                * natural
+                    );
+                }
+            }
+        }
+    }
+    let samples: u32 = 8001;
+    let step = f(core::f64::consts::TAU / 200.0);
+    let ag: Vec<T> = (0..samples)
+        .map(|i| (f(f64::from(i)) * step).sin())
+        .collect();
+    let mut out = [[T::ZERO; 3]; 1];
+    response_spectrum(&ag, step, f(0.05), &[f(core::f64::consts::TAU)], &mut out).unwrap();
+    let expected = f(10.0); // Resonant Rd = 1/(2 zeta), spec/harmonic.yaml.
+    // Linear interpolation of sin has error <= dt^2/8; transient decays as exp(-zeta*t).
+    let interpolation = expected * step * step / f(8.0);
+    let transient = expected * (-f(0.05) * step * f(f64::from(samples - 1))).exp();
+    let roundoff = f(64.0) * T::EPSILON * expected * (T::ONE + step * f(f64::from(samples)));
+    assert!((out[0][2] - expected).abs() <= interpolation + transient + roundoff);
+}
+
+#[test]
+fn post_pulse_free_state_and_harmonic_spectrum_both_types() {
+    post_pulse_and_harmonic::<f64>();
+    post_pulse_and_harmonic::<f32>();
 }
