@@ -22,6 +22,12 @@ const NUMBER_FORMS = [
     "ratio"
   ],
   [
+    "rayleighRatioBatchI64",
+    "rayleighRatioBatch",
+    "a0 a1 omega",
+    "integer"
+  ],
+  [
     "cqcCorrelationBatch",
     "cqcCorrelation",
     "beta zeta",
@@ -38,6 +44,12 @@ const NUMBER_FORMS = [
     "cqcCorrelationBatch",
     "beta zeta",
     "ratio"
+  ],
+  [
+    "cqcCorrelationBatchI64",
+    "cqcCorrelationBatch",
+    "beta zeta",
+    "integer"
   ],
   [
     "centralDifferenceF32",
@@ -485,6 +497,9 @@ function numberForms(api, single) {
         }
         // The JavaScript wrapper owns output memory. Each module call is scalar.
         return Float64Array.from({ length: n }, (_, i) => api[base](...arrays.map(a => a[i])));
+      }
+      if (kind === 'integer') {
+        return api[base](...args.map((a, i) => mapInput(a, x => ratioInput(integer64(x, inputs[i]), inputs[i]))));
       }
       if (kind === 'ratio') {
         return api[base](...args.map((a, i) => mapInput(a, x => ratioInput(x, inputs[i]))));

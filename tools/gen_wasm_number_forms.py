@@ -82,6 +82,10 @@ def render() -> dict[Path, str]:
                 if row["ratio"] != "rounded" or name not in BATCH:
                     raise SystemExit("ratio shape needs an implementation: " + name)
                 metadata.append([member + "Ratio", member, args, "ratio"])
+                if row["integer"] != "-":
+                    metadata.append([member + "I64", member, args, "integer"])
+                    integers = ", ".join(a + ": IntegerArg" for a in args.split())
+                    methods.append(f"  {member}I64({integers}): Float64Array;")
                 params = ", ".join(a + ": RatioArg" for a in args.split())
                 methods.append(f"  {member}Ratio({params}): Float64Array;")
     metadata_text = "const NUMBER_FORMS = " + json.dumps(metadata, indent=2) + ";"
@@ -96,7 +100,8 @@ def render() -> dict[Path, str]:
             "export interface Functions {",
             "export type Ratio = Readonly<{ num: bigint; den: bigint }>;\n"
             "export type RatioInput = bigint | Ratio;\n"
-            "export type RatioArg = RatioInput | ArrayLike<RatioInput>;\n\nexport interface Functions {",
+            "export type RatioArg = RatioInput | ArrayLike<RatioInput>;\n"
+            "export type IntegerArg = bigint | ArrayLike<bigint>;\n\nexport interface Functions {",
         )
         if "export type RatioInput" not in declarations
         else declarations

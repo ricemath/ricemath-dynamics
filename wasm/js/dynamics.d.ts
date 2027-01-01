@@ -53,15 +53,18 @@ export type UFields<K extends string> = Readonly<Record<K, UOut | null>> & Notes
 export type Ratio = Readonly<{ num: bigint; den: bigint }>;
 export type RatioInput = bigint | Ratio;
 export type RatioArg = RatioInput | ArrayLike<RatioInput>;
+export type IntegerArg = bigint | ArrayLike<bigint>;
 
 export interface Functions {
 // BEGIN GENERATED NUMBER FORMS
   // RatioArg accepts an integer or ratio in each scalar or list position.
   rayleighRatioBatch(a0: Arg, a1: Arg, omega: Arg): Float64Array;
   rayleighRatioBatchF32(a0: Arg, a1: Arg, omega: Arg): Float64Array;
+  rayleighRatioBatchI64(a0: IntegerArg, a1: IntegerArg, omega: IntegerArg): Float64Array;
   rayleighRatioBatchRatio(a0: RatioArg, a1: RatioArg, omega: RatioArg): Float64Array;
   cqcCorrelationBatch(beta: Arg, zeta: Arg): Float64Array;
   cqcCorrelationBatchF32(beta: Arg, zeta: Arg): Float64Array;
+  cqcCorrelationBatchI64(beta: IntegerArg, zeta: IntegerArg): Float64Array;
   cqcCorrelationBatchRatio(beta: RatioArg, zeta: RatioArg): Float64Array;
   centralDifferenceF32(omega: Arg, zeta: Arg, dt: Arg, u0: Arg, v0: Arg, p: Arg): Float64Array;
   rayleighCoefficientsF32(omegaI: Arg, omegaJ: Arg, zetaI: Arg, zetaJ: Arg): Rayleigh;
