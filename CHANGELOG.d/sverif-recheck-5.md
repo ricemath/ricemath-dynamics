@@ -1,0 +1,1 @@
+- Documents: SVERIF recheck 5 gives grade B. It runs again the tests behind each repaired finding, closes F5, finds that `tools/sverif/closure_points.py --check` does not reproduce the committed file (F6), and lists the open work in `docs/sverif/followups.md`. No code and no result changes.
