@@ -393,7 +393,15 @@ def doc_edits(
             doc -= 1
         for j in range(doc, top):
             if lines[j].strip() == "/// # References":
-                del lines[j:top]
+                end = j + 1
+                while end < top and (
+                    lines[end].strip() == "///"
+                    or lines[end].strip().startswith("/// - ")
+                ):
+                    end += 1
+                # Only the generated reference list belongs to this tool.
+                # Keep authored paragraphs and sections that follow it.
+                del lines[j:end]
                 top = j
                 while top > doc and lines[top - 1].strip() == "///":
                     top -= 1

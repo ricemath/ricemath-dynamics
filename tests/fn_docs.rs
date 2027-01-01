@@ -359,3 +359,51 @@ fn every_function_states_its_calculation_policy() {
     }
     assert_eq!(count, 82);
 }
+
+/// Given authored prose after References, regeneration preserves it and is idempotent.
+#[test]
+fn bibliography_preserves_calculation_policy() {
+    let script = r#"
+import runpy
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+module = runpy.run_path('tools/bibliography.py')
+with TemporaryDirectory() as directory:
+    root = Path(directory)
+    path = root / 'api.rs'
+    original = '''/// API.
+///
+/// # References
+///
+/// - Old generated source.
+///
+/// Calculation policy: caller type.
+/// First-order sigma is unavailable with a warning.
+///
+/// # Examples
+/// ```
+/// api();
+/// ```
+#[must_use]
+pub fn api() {}
+'''
+    path.write_text(original, encoding='utf-8')
+    found = {'api': (path, original.splitlines().index('pub fn api() {}'), '')}
+    funcs = {'api': {'kind': 'definition', 'method': 'docs/methods/api.md'}}
+    updated = module['doc_edits'](root, found, {}, funcs, {})['api.rs']
+    assert 'Old generated source' not in updated
+    assert 'Method: `docs/methods/api.md`' in updated
+    tail = original[original.index('/// Calculation policy:'):]
+    assert updated.endswith(tail), updated
+    path.write_text(updated, encoding='utf-8')
+    found['api'] = (path, updated.splitlines().index('pub fn api() {}'), '')
+    assert module['doc_edits'](root, found, {}, funcs, {})['api.rs'] == updated
+"#;
+    let output = Command::new("python3")
+        .args(["-I", "-c", script])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+}
