@@ -12,18 +12,18 @@ The assembly is `RiceMath.Dynamics`. It calls the C library of this project with
 
 You need .NET 10 or newer and a Rust toolchain.
 
-The package is not on NuGet yet. Build it from the source of this repository:
+Install the package with the version of this release:
+
+```
+dotnet add package RiceMath.Dynamics --version 0.1.2
+```
+
+If the registry does not have this version, build it from the source of this repository:
 
 1. Build the C library: `cargo build --release -p ricemath-dynamics-capi`.
 2. Build the project: `dotnet build csharp/src/RiceMath.Dynamics.csproj`.
 3. In your project, add a reference to it: `dotnet add reference csharp/src/RiceMath.Dynamics.csproj`.
 4. Set the environment variable `RICEMATH_DYNAMICS_LIB` to the full path of the C library, for example `target/release/libricemath_dynamics_capi.so` on Linux.
-
-When the package is on NuGet, this command installs it:
-
-```
-dotnet add package RiceMath.Dynamics
-```
 
 `bash csharp/pack.sh` builds the package and runs the reference-value replay and the README example against it, with a local folder as the only package source. It uploads nothing.
 

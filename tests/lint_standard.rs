@@ -73,10 +73,11 @@ reasons = {
     'src/float.rs': 'the rounding of f64 to f32 is the purpose of this function',
     'src/simd/aarch64.rs': 'NEON loads, stores and target_feature calls have no safe core wrapper',
     'src/simd/x86_64.rs': 'AVX2 loads, stores and target_feature calls have no safe core wrapper',
+    'src/number.rs': 'this is the one rounding of a `_f32` form',
 }
 base = checker['baseline'](root)
 assert base == {path: 1 for path in reasons}, base
-assert total == 3, total
+assert total == 4, total
 _r3, found = checker['counts'](root)
 assert found == base, found
 for path, reason in reasons.items():

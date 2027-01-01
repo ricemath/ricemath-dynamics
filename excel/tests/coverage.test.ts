@@ -30,3 +30,16 @@ await test("every function of the C header is a custom function or has a reason"
     `functions of the C header that are not in excel/: ${missing.join(", ")}`,
   );
 });
+
+await test("worksheet constructor forms have technical coverage reasons", async () => {
+  const coverage = await readFile(
+    new URL("../../docs/language-coverage.md", import.meta.url),
+    "utf8",
+  );
+  for (const name of ["sdof_new", "sdof_new_propagate", "sdof_new_u"]) {
+    const row = coverage.split("\n").find((line) => line.startsWith(`| excel | ${name} |`));
+    assert.ok(row !== undefined, name);
+    assert.ok(row.includes("takes omega and zeta directly"), name);
+    assert.ok(row.includes("standard deviations and correlation directly"), name);
+  }
+});

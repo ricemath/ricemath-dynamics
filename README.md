@@ -103,6 +103,8 @@ Error: invalid input omega: must be finite and greater than 0
 
 The [bibliography](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/pages/bibliography.md) names the source of each function.
 
+See the [worked examples](docs/pages/examples.md) for daily dynamics calculations.
+
 ## Functions
 
 Use one consistent unit system. The examples use metres (m), seconds (s) and kilograms (kg).
@@ -1194,6 +1196,8 @@ Input rules for all functions:
 - Each public item has rustdoc with its full argument checks.
 
 ## Number types
+
+Each function `name` takes `f64`; `name_f32` takes `f32` and rounds the result one time; `name_u` takes measured numbers; and `name_ratio` takes integers and exact ratios. For example, a zero input gives `rayleigh_ratio(0.0, 0.0, 1.0) -> 0.0`, `rayleigh_ratio_f32(0.0_f32, 0.0, 1.0) -> 0.0_f32`, and the measured form gives `rayleigh_ratio_u(exact(0.0), exact(0.0), exact(1.0)) -> 0.0 ± 0.0`. The ratio result is exact when the listed formula uses only exact arithmetic and the result fits; otherwise it is rounded once. A 64-bit integer that `f64` cannot hold is an error, not a rounded input. The full list is [docs/number-forms.tsv](https://github.com/ricemath/ricemath-dynamics/blob/main/docs/number-forms.tsv).
 
 Choose `f32` or `f64` with a type annotation such as `0.05_f32` or `0.05_f64`. Results have the same type.
 The `Float` trait is sealed: only `f32` and `f64` implement it.

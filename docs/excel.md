@@ -19,7 +19,7 @@ There are two kinds of add-in. Read this before you choose one:
 - **Office.js add-in (this page).** It is a web page that Excel loads. It works on all platforms, also in a browser. It runs the WebAssembly module of the library. You load it from a manifest file. This is the add-in that this page describes.
 - **XLL add-in.** It is a native file for Excel for Windows. It does not need a web page. See [excel-xll.md](excel-xll.md).
 
-No package is published yet: the add-in is not in AppSource, and no npm package exists for it. Build it from a checkout of the repository (you need Node 22 or newer):
+Build the add-in from a checkout of the repository. If the registry does not have this version, build it from the source (you need Node 22 or newer):
 
 ```sh
 node excel/tools/addin.mjs build target/excel/dist

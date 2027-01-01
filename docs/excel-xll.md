@@ -142,3 +142,8 @@ The steps are: the C library as a static library for `x86_64-pc-windows-gnu`, th
 - The wine harness `excel-xll/tests/harness.c` loads the XLL, checks every registration and replays the applicable f64 fixture rows against the C result bit for bit. Excel uses double precision, so f32 rows are counted and skipped; work-length rows with integer inputs above 2^53 are also counted and skipped after the harness checks that these inputs return #NUM!. It also reads this document (`excel-xll/tests/docs.c`).
 - The wine prefix is `target/xll/wine`. The gate sets `WINEDLLOVERRIDES="mscoree,mshtml="` so that wine does not ask for Mono or Gecko.
 - The harness calls the XLL functions directly; a fault in one of them ends the harness with a wine exception message, and the gate step fails.
+
+### Library version
+
+`=DYNAMICS.VERSION()` takes no arguments and returns the version of the linked
+C library as text in one cell.

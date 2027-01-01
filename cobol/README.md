@@ -437,6 +437,29 @@ Types: `N`: `BINARY-DOUBLE UNSIGNED` (by value).
 
 The status `ST` is the kind, plus 256 times (position + 1) when a position applies. `RM-DETAIL` has the field and the reason.
 
+### newmark_mdof_work_len
+
+Call this helper before allocating the workspace of `newmark_mdof`:
+
+```cobol
+       CALL "rm_dynamics_newmark_mdof_work_len" USING BY VALUE N
+           RETURNING WORK-N
+```
+
+`N` and `WORK-N` are `BINARY-DOUBLE UNSIGNED` (C `size_t`). The result is
+2 times N times (N + 1) double elements, or the largest `size_t` on overflow.
+The call has no detail argument and no status result.
+
+### version
+
+```cobol
+       CALL "rm_dynamics_version" RETURNING VERSION-PTR
+```
+
+`VERSION-PTR` is `USAGE POINTER`. It points to a library-owned, null-terminated
+version string. Do not free or write the string. There are no arguments and no
+error detail or status result.
+
 ### modes
 
 **In plain words:** Tells you the natural frequencies and the shake patterns of a system with many masses. Use it when you have a mass matrix and a stiffness matrix and you want to know how the system shakes by itself.

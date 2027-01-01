@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+step_response	yes	native	yes	-	-		&crate::Sdof::new(2.0, 0.05).unwrap(), 0.5	ratio: generator emits bare Error instead of Error<f64>; integer: requires ratio form
+rectangular_pulse_response	yes	native	yes	-	-		&crate::Sdof::new(2.0, 0.05).unwrap(), 1.0, 0.5	ratio: generator emits bare Error instead of Error<f64>; integer: requires ratio form
+ramp_step_response	yes	native	yes	-	-		&crate::Sdof::new(2.0, 0.05).unwrap(), 1.0, 0.5	ratio: generator emits bare Error instead of Error<f64>; integer: requires ratio form
+half_sine_pulse_response	yes	native	yes	-	-		&crate::Sdof::new(2.0, 0.05).unwrap(), 1.0, 0.5	ratio: generator emits bare Error instead of Error<f64>; integer: requires ratio form
+triangular_pulse_response	yes	native	yes	-	-		&crate::Sdof::new(2.0, 0.05).unwrap(), 1.0, 0.5	ratio: generator emits bare Error instead of Error<f64>; integer: requires ratio form

@@ -22,7 +22,7 @@ include = [
     "/docs/validation-report.json",
     "!/tests/fn_docs.rs", "!/tests/lint_standard.rs", "!/tests/plain_api_unchanged.rs",
     "!/tests/guide_uncertainty.rs", "!/tests/cobol_uncertain.rs",
-    "!/tests/validation_report_coverage.rs", "!/tests/tool_present/**",
+    "!/tests/validation_report_coverage.rs",
     "!/tests/bibliography/**", "!/tests/gate-neon.mjs", "!/tests/data/plain_api.txt",
 ]
 

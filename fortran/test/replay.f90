@@ -21,11 +21,39 @@ program replay
     call run_row(f)
   end do
   close (u)
+  call version_check()
   call extra_checks()
   print "(A,I0,A,I0,A,I0,A,I0,A)", "fortran replay: ", nrow, " rows, ", nok, " values agree, ", nerr, &
     " errors seen, ", nbad, " differences"
   if (nbad > 0 .or. nok < 100 .or. nerr < 5) stop 1
 contains
+  ! Given the C version, when read through the binding, then it matches package metadata.
+  subroutine version_check()
+    character(kind=c_char), pointer :: ch
+    type(c_ptr) :: ptr
+    character(len=256) :: metadata
+    integer :: unit, status, j, first, last
+    ptr = rm_dynamics_version()
+    if (.not. c_associated(ptr)) stop 1
+    open(newunit=unit, file="fpm.toml", status="old", action="read")
+    do
+      read(unit, "(A)", iostat=status) metadata
+      if (status /= 0) stop 1
+      if (index(metadata, 'version = "') == 1) exit
+    end do
+    close(unit)
+    first = index(metadata, '"') + 1
+    last = index(metadata(first:), '"') + first - 2
+    do j = first, last + 1
+      call c_f_pointer(ptr, ch)
+      if (j <= last) then
+        if (ch /= metadata(j:j)) stop 1
+      else
+        if (ch /= c_null_char) stop 1
+      end if
+      ptr = transfer(transfer(ptr, 0_c_intptr_t) + 1_c_intptr_t, ptr)
+    end do
+  end subroutine version_check
   subroutine split(s, parts)
     character(len=*), intent(in) :: s
     character(len=256), intent(out) :: parts(12)

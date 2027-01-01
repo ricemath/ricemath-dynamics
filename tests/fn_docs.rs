@@ -88,6 +88,26 @@ fn public_function_sections_are_required() {
     .unwrap();
     assert_eq!(check(&root).status.code(), Some(1));
 
+    fs::write(root.join("src/nested/api.rs"), &complete).unwrap();
+
+    // Given generated forms with inherited docs, when checked, then skip those declarations.
+    fs::create_dir_all(root.join("src/generated")).unwrap();
+    fs::write(
+        root.join("src/generated/forms.rs"),
+        "pub fn inherited_f32() {}\npub fn inherited_ratio() {}\n",
+    )
+    .unwrap();
+    assert!(check(&root).status.success());
+
+    // Given a handwritten ratio form, when its docs are absent, then still reject it.
+    fs::write(
+        root.join("src/nested/manual.rs"),
+        "pub fn manual_ratio() {}\n",
+    )
+    .unwrap();
+    assert_eq!(check(&root).status.code(), Some(1));
+    fs::write(root.join("src/nested/manual.rs"), "").unwrap();
+
     // Given the actual crate, when checked, then all public function docs pass.
     assert!(
         check(std::path::Path::new(env!("CARGO_MANIFEST_DIR")))
