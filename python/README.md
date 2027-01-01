@@ -73,6 +73,10 @@ InvalidInputError u0 1
 ```
 ## Functions
 
+- [cqc_correlation_batch](#cqc_correlation_batch)
+
+- [rayleigh_ratio_batch](#rayleigh_ratio_batch)
+
 Use one unit system for all inputs. Angles are in radians. `omega` is in radians per time unit.
 Matrices are flat lists, row by row. A function that needs room for its answer takes a list that you make, and fills it. Each function also has an `_f32` form, for example `srss_f32`. It rounds the inputs to f32 and calculates in f32. It returns Python floats that hold the f32 values exactly.
 Words to know:
@@ -1135,6 +1139,63 @@ print(f"{dynamics.cqc([3.0, 4.0], [10.0, 10.5], 0.05):.6g}")
 ```text
 6.66175
 ```
+### `rayleigh_ratio_batch`
+
+**In plain words:** Calculate each input lane and write the results to your list.
+
+**Call:** `rayleigh_ratio_batch(a0, a1, omega, out)`; `rayleigh_ratio_batch_f32` uses single precision.
+
+**Inputs:** Dimensionless real inputs in equal length flat lists; `out` has room for each result.
+The `a0` and `a1` inputs can also be scalars; their units are inverse time and time, and `omega` is radians per unit time.
+
+**Result:** Writes dimensionless damping ratios or correlation coefficients into `out`; returns `None`.
+
+**Errors:** Invalid physical input raises `ValueError`; unequal lengths or a short output list raise `ValueError`.
+
+**Method:** Applies the corresponding scalar function independently to each lane.
+
+**Example:**
+
+```python
+import pyrmathdynamics as dynamics
+
+out = [0.0]
+dynamics.rayleigh_ratio_batch(0.0, 0.5, [1.0], out)
+print(out)
+```
+
+```text
+[0.25]
+```
+
+### `cqc_correlation_batch`
+
+**In plain words:** Calculate each input lane and write the results to your list.
+
+**Call:** `cqc_correlation_batch(beta, zeta, out)`; `cqc_correlation_batch_f32` uses single precision.
+
+**Inputs:** Dimensionless real inputs in equal length flat lists; `out` has room for each result.
+
+**Result:** Writes dimensionless damping ratios or correlation coefficients into `out`; returns `None`.
+
+**Errors:** Invalid physical input raises `ValueError`; unequal lengths or a short output list raise `ValueError`.
+
+**Method:** Applies the corresponding scalar function independently to each lane.
+
+**Example:**
+
+```python
+import pyrmathdynamics as dynamics
+
+out = [0.0]
+dynamics.cqc_correlation_batch([1.0], [0.05], out)
+print(out)
+```
+
+```text
+[1.0]
+```
+
 ## Errors
 
 `DynamicsError` is the base class of the calculation errors. It has these subclasses:
@@ -1174,10 +1235,47 @@ reason: must be finite
 ```
 ## Number types
 
-- Give Python `float` or `int` values for real numbers.
-- Counts, for example `n` and `cycles`, must be `int` values. Give arrays as flat sequences, for example lists.
-- Some functions write their results into lists that you supply. Other functions return the results.
-- The `_f32` functions round the inputs to f32 and calculate in f32. They return Python floats that hold the f32 values exactly.
+Python `float` inputs keep the same results as before. Counts such as `n` and `cycles` stay integers.
+The `_f32` names calculate in single precision and return Python floats holding those results.
+When every real input is a `numpy.float32`, the plain name also uses single precision.
+The package does not import numpy; import it yourself when you need that type.
+A finite input above the single precision range raises `ValueError`.
+A `bool` is refused as a real input.
+
+The two batch functions accept integers and `fractions.Fraction` values under the same names.
+Their ratio forms round inputs once and return floats in your output list.
+If a float is beside an integer or fraction, the calculation uses the plain float form.
+An integer that cannot be held exactly by a float raises `ValueError`, including `2**53 + 1`.
+A zero denominator is refused by `Fraction` before the call. Ratio numerators and denominators
+must fit signed 64-bit integers after reduction.
+
+```python
+from fractions import Fraction
+import pyrmathdynamics as dynamics
+
+print(dynamics.rayleigh_ratio(0.0, 0.5, 1.0))
+out = [0.0]
+dynamics.rayleigh_ratio_batch(0, 1, [1], out)
+print(out)
+dynamics.rayleigh_ratio_batch(Fraction(0), Fraction(1, 2), [Fraction(1)], out)
+print(out)
+print(dynamics.rayleigh_ratio_f32(0.0, 0.5, 1.0))
+```
+
+```text
+0.25
+[0.5]
+[0.25]
+0.25
+```
+
+With numpy already imported, `dynamics.rayleigh_ratio(numpy.float32(0), numpy.float32(0.5), numpy.float32(1))`
+gives `0.25` through the single precision form.
+No current indexed Python function has an exact result; an exact result would be a `Fraction`.
+All other functions in the Functions section have no ratio or integer form: their shared index
+has no such form. Keep using their float forms. Systems, matrices and flat input and output
+lists retain their existing float storage; no new native allocation is needed.
+
 ## Accuracy
 
 The Rust crate is checked against reference rows in f32 and f64.

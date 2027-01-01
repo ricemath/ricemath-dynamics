@@ -1,15 +1,21 @@
 # Copyright (C) 2026 Kevin J. Rice
 from collections.abc import MutableSequence, Sequence
 from dataclasses import dataclass
+from fractions import Fraction
 from typing import Protocol, TypeAlias, overload
 
 from ._native import DynamicsError as DynamicsError
 from ._native import ErrorKind as ErrorKind
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
-_F: TypeAlias = float
+class _Float32(Protocol):
+    @property
+    def dtype(self) -> object: ...
+    def __float__(self) -> float: ...
+
+_F: TypeAlias = float | _Float32
 _I: TypeAlias = Sequence[_F]
-_O: TypeAlias = MutableSequence[_F]
+_O: TypeAlias = MutableSequence[float]
 
 BACKEND: str
 
@@ -296,3 +302,16 @@ piecewise_exact_f32 = piecewise_exact
 piecewise_peak_f32 = piecewise_peak
 energy_history_f32 = energy_history
 input_energy_spectrum_f32 = input_energy_spectrum
+
+_Number: TypeAlias = float | int | Fraction | _Float32
+
+def rayleigh_ratio_batch(
+    a0: _Number | Sequence[_Number],
+    a1: _Number | Sequence[_Number],
+    omega: Sequence[_Number],
+    out: _O,
+) -> None: ...
+def cqc_correlation_batch(beta: Sequence[_Number], zeta: Sequence[_Number], out: _O) -> None: ...
+
+rayleigh_ratio_batch_f32 = rayleigh_ratio_batch
+cqc_correlation_batch_f32 = cqc_correlation_batch
