@@ -363,7 +363,7 @@ fn every_function_states_its_calculation_policy() {
 /// Given authored prose after References, regeneration preserves it and is idempotent.
 #[test]
 fn bibliography_preserves_calculation_policy() {
-    let script = r#"
+    let script = r"
 import runpy
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -399,7 +399,7 @@ pub fn api() {}
     path.write_text(updated, encoding='utf-8')
     found['api'] = (path, updated.splitlines().index('pub fn api() {}'), '')
     assert module['doc_edits'](root, found, {}, funcs, {})['api.rs'] == updated
-"#;
+";
     let output = Command::new("python3")
         .args(["-I", "-c", script])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
