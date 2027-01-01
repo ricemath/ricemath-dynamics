@@ -16,7 +16,7 @@ const wanted = [...header.matchAll(/^(?:int32_t|size_t)\s+rm_dynamics_(\w+)\(/gm
 assert.ok(wanted.length > 40, 'the header lists the functions');
 const m = await load(await readFile(process.argv[2]));
 const camel = name => name.replace(/_([a-z])/gu, (_, c) => c.toUpperCase());
-const have = new Set(wanted.filter(name => typeof m.f64[camel(name.replace(/_i64$/u, '_ratio'))] === 'function'));
+const have = new Set(wanted.filter(name => typeof m.f64[camel(name)] === 'function'));
 for (const name of m.functionNames) have.add(name);
 const missing = wanted.filter((name) => !have.has(name) && !EXCEPTIONS.has(name));
 assert.deepEqual(missing, [], `functions of the C header that are not in wasm/: ${missing.join(', ')}`);
