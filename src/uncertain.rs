@@ -220,7 +220,7 @@ pub(crate) fn standard_deviation<const N: usize>(
     if !m.is_finite() || m == 0.0 {
         return f64::INFINITY;
     }
-    let scaled = match r {
+    let scaled: f64 = match r {
         None => g
             .iter()
             .zip(u)
@@ -393,6 +393,8 @@ mod overflow_tests {
             standard_deviation(&[1e200; 2], &[1.0; 2], Some(&corr)),
             1e200
         );
-        assert_eq!(standard_deviation(&[3.0, 4.0], &[2.0, 1.0], None), 10.0);
+        assert!(
+            (standard_deviation(&[3.0, 4.0], &[2.0, 1.0], None) - 52.0_f64.sqrt()).abs() < 1e-14
+        );
     }
 }

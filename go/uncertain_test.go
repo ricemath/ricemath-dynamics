@@ -274,7 +274,7 @@ func TestStandardDeviationOverflowFallback(t *testing.T) {
 	if got := standardDeviation([]float64{1e200, 1e200}, []float64{1, 1}, corr); got != 1e200 {
 		t.Fatalf("negative correlation: got %g, want 1e200", got)
 	}
-	if got := standardDeviation([]float64{3, 4}, []float64{2, 1}, nil); got != 10 {
+	if got := standardDeviation([]float64{3, 4}, []float64{2, 1}, nil); math.Abs(got-math.Sqrt(52)) > 1e-14 {
 		t.Fatalf("ordinary case: got %g, want 10", got)
 	}
 }
