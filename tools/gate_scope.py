@@ -14,8 +14,8 @@ import os
 import re
 import sys
 from functools import cache
-from shlex import quote
 from pathlib import Path
+from shlex import quote
 
 ROOT = Path(__file__).resolve().parent.parent
 GATE = ROOT / "tools/gate.sh"
@@ -50,7 +50,7 @@ NEEDS = {
     "kotlin": ("java",),
     "vb": ("csharp",),
 }
-# Slow steps that a change of languages only does not need.
+# Rust build and test steps that a language-only change does not need.
 CORE = re.compile(
     r"(cargo (test|clippy|doc)|batch tests|SIMD|no_std|ARM64|Microcontroller|"
     r"(crate|crates\.io) package)\b"
@@ -88,7 +88,7 @@ def owner(name: str) -> str | None:
 
 
 def kept(changed: list[str]) -> set[str] | None:
-    """Return the languages whose steps run, or None for the whole gate."""
+    """Return needed scopes (including rust), an empty set for text, or None for the whole gate."""
     owners = [owner(name) for name in changed]
     if not changed or None in owners:
         return None
