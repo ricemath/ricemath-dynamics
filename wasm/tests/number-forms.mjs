@@ -108,3 +108,7 @@ const d = 9007199254740995n;
 const expected = 1 - 2 ** -52;
 assert.deepEqual(m.f64.rayleighRatioBatchRatio([{ num: n, den: d }], [0n], [1n]), m.f64.rayleighRatioBatch([expected], [0], [1]));
 console.log('number forms: all shared examples and edge cases passed');
+
+assert.throws(() => m.f64.srssF32([3e38, 3e38]), DynamicsError);
+assert.throws(() => m.f64.cqcCorrelationBatchRatio([{ num: 1n, den: 2n ** 63n }], [1n]), DynamicsError);
+assert.throws(() => m.f64.cqcCorrelationBatchRatio([{ num: 1n, den: -1n - 2n ** 63n }], [1n]), DynamicsError);

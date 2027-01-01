@@ -730,8 +730,8 @@ marked in the shared number list for this package.
 ```js
 console.log(m.f64.cqcCorrelation(1, 0.05)); // 1
 console.log(m.f64.cqcCorrelationF32(1, 0.05)); // 1
-console.log([...m.f64.cqcCorrelationBatchRatio([1n], [{ num: 1n, den: 20n }])]); // [1]
-console.log([...m.f64.cqcCorrelationBatchI64([1n], [1n])]); // [1]
+console.log(JSON.stringify([...m.f64.cqcCorrelationBatchRatio([1n], [{ num: 1n, den: 20n }])])); // [1]
+console.log(JSON.stringify([...m.f64.cqcCorrelationBatchI64([1n], [1n])])); // [1]
 ```
 
 Only `rayleighRatioBatchRatio` and `cqcCorrelationBatchRatio` have ratio and
