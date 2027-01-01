@@ -20,6 +20,24 @@ def constant(path: str, name: str) -> str:
     )
 
 
+def _fields(parameters: list[str], declarations: list[str]) -> tuple[str, ...]:
+    """Select real arguments in the order of the existing Python signature."""
+    real = {
+        token.split(":")[1] for token in declarations if token.startswith(("r:", "s:", "p:"))
+    }
+    return tuple(p for p in parameters if p in real or p in ("matrices", "basis", "init"))
+
+
+def _registration(kind: str, name: str, fields: tuple[str, ...], **forms: bool) -> list[str]:
+    """Format a registration from its arguments without parsing generated Python text."""
+    arguments = ["functions", repr(name), repr(fields)]
+    arguments.extend(f"{key}={value!r}" for key, value in forms.items())
+    line = f"    {kind}({', '.join(arguments)})"
+    if len(line) <= 99:
+        return [line]
+    return [f"    {kind}(", *(f"        {arg}," for arg in arguments), "    )"]
+
+
 def render() -> str:
     """Emit registration calls only for the forms present in the shared index."""
     declarations = {
@@ -42,6 +60,7 @@ def render() -> str:
         "def _install(functions: dict) -> None:",
         '    """Add the indexed number forms to the existing backend functions."""',
     ]
+    indexed = set()
     with (ROOT / "docs/number-forms.tsv").open(encoding="utf-8") as stream:
         for row in csv.DictReader(stream, delimiter="\t"):
             name = row["function"]
@@ -51,62 +70,23 @@ def render() -> str:
                 parameters = (
                     ("a0", "a1", "omega") if name.startswith("rayleigh") else ("beta", "zeta")
                 )
-                lines.append(
-                    f"    _batch(functions, {name!r}, {parameters!r}, "
-                    f"f32={row['f32'] != '-'!r}, ratio={row['ratio'] != '-'!r})"
+                lines.extend(
+                    _registration(
+                        "_batch", name, parameters, f32=row["f32"] != "-", ratio=row["ratio"] != "-"
+                    )
                 )
             elif name in functions:
-                fields = tuple(
-                    token.split(":")[1]
-                    for token in declarations[name]
-                    if token.startswith(("r:", "s:", "p:"))
-                )
-                fields = tuple(
-                    p for p in functions[name] if p in fields or p in ("matrices", "basis", "init")
-                )
-                lines.append(f"    _dispatch(functions, {name!r}, {fields!r})")
+                fields = _fields(functions[name], declarations[name])
+                lines.extend(_registration("_dispatch", name, fields))
+                indexed.add(name)
             else:
                 raise SystemExit("binding or documented exception required: " + name)
-    indexed = {line.split("'", 2)[1] for line in lines if "_dispatch(functions, '" in line}
     for name in sorted(functions.keys() - indexed):
         if name.endswith("work_len"):
             continue
-        fields = tuple(
-            token.split(":")[1]
-            for token in declarations[name]
-            if token.startswith(("r:", "s:", "p:"))
-        )
-        fields = tuple(
-            p for p in functions[name] if p in fields or p in ("matrices", "basis", "init")
-        )
-        lines.append(f"    _dispatch(functions, {name!r}, {fields!r})")
-    output = []
-    for line in lines:
-        if len(line) > 99:
-            call, rest = line.split("(functions, ", 1)
-            name, rest = rest.split(", ", 1)
-            fields, ending = rest.rsplit(")", 2)[0:2]
-            output.extend(
-                [
-                    call + "(",
-                    "        functions,",
-                    "        " + name + ",",
-                    "        " + fields + "),",
-                    "    )",
-                ]
-                if not ending
-                else [
-                    call + "(",
-                    "        functions,",
-                    "        " + name + ",",
-                    "        " + fields + "),",
-                    "        " + ending.lstrip(", ") + ",",
-                    "    )",
-                ]
-            )
-        else:
-            output.append(line)
-    return "\n".join(output).replace("'", '"') + "\n"
+        fields = _fields(functions[name], declarations[name])
+        lines.extend(_registration("_dispatch", name, fields))
+    return "\n".join(lines).replace("'", '"') + "\n"
 
 
 def main() -> None:
