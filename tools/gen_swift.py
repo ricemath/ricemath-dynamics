@@ -450,6 +450,22 @@ def generate() -> Generated:
     uncertain_text = (ROOT / "capi/include" / HEADERS[1]).read_text(encoding="utf-8")
     structs = parse_structs(uncertain_text)
     gen = Generated()
+    forms = (
+        "rayleigh_ratio_batch",
+        "rayleigh_ratio_batch_f32",
+        "rayleigh_ratio_batch_ratio",
+        "rayleigh_ratio_batch_i64",
+        "cqc_correlation_batch",
+        "cqc_correlation_batch_f32",
+        "cqc_correlation_batch_ratio",
+        "cqc_correlation_batch_i64",
+    )
+    gen.skipped.extend(
+        (f.name, "the forms of this language come with its own task")
+        for f in funcs
+        if f.name.removeprefix("rm_dynamics_") in forms
+    )
+    funcs = [f for f in funcs if f.name.removeprefix("rm_dynamics_") not in forms]
     plain: list[str] = [BANNER, "import CRiceMathDynamics", ""]
     unc: list[str] = [BANNER, "import CRiceMathDynamics", ""]
     seen: set[str] = set()

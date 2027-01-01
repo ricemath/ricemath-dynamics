@@ -7,6 +7,14 @@ import { test } from "node:test";
 const EXCEPTIONS: Record<string, string> = {
   sdof_new: "each custom function takes omega and zeta as the system, so there is no constructor",
   error_kind: "a helper of the C error record: a cell shows the error text instead",
+  ...Object.fromEntries(
+    ["rayleigh_ratio_batch", "cqc_correlation_batch"].flatMap((base) =>
+      ["", "_ratio", "_i64"].map((suffix) => [
+        base + suffix,
+        "the forms of this language come with its own task",
+      ]),
+    ),
+  ),
 };
 const ALIASES: Record<string, string> = { free_response: "FREE", central_difference: "CENTRAL" };
 
@@ -29,4 +37,17 @@ await test("every function of the C header is a custom function or has a reason"
     [],
     `functions of the C header that are not in excel/: ${missing.join(", ")}`,
   );
+});
+
+await test("worksheet constructor forms have technical coverage reasons", async () => {
+  const coverage = await readFile(
+    new URL("../../docs/language-coverage.md", import.meta.url),
+    "utf8",
+  );
+  for (const name of ["sdof_new", "sdof_new_propagate", "sdof_new_u"]) {
+    const row = coverage.split("\n").find((line) => line.startsWith(`| excel | ${name} |`));
+    assert.ok(row !== undefined, name);
+    assert.ok(row.includes("takes omega and zeta directly"), name);
+    assert.ok(row.includes("standard deviations and correlation directly"), name);
+  }
 });

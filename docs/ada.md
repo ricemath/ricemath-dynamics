@@ -169,6 +169,17 @@ Ada call: `Newmark.Newmark (Sys, Gamma, Beta, Dt, P, Init, Out_Rows)` returns `S
 S := Newmark.Newmark (Sys, 0.5, 0.25, 0.01, P, [0.0, 0.0], Rows);
 ```
 
+### `Newmark_Mdof`
+
+**In plain words:** Newmark method (average acceleration) for a many-mass system `M a + C v + K u = p`.
+
+`Newmark.Newmark_Mdof (M, C, K, N, Dt, P, U0, V0, Work, Output)` returns
+`Status`. Matrices use row order. Loads contain N force values per time step.
+Each output step contains N displacements, N velocities, then N accelerations.
+Use `Newmark_Mdof_Work_Len (N)` workspace elements and at least `3*P'Length`
+output elements. Array lower bounds may differ. Invalid inputs preserve the
+output; a factor failure can change the workspace.
+
 ### `Newmark_Mdof_Work_Len`
 
 **In plain words:** Tells you how many numbers of work memory the many-mass Newmark method needs. Use it to make the work array the right size.

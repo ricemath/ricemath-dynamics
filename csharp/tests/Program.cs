@@ -7,7 +7,16 @@ namespace RiceMath.Dynamics.Tests;
 
 internal static class Program
 {
-    private static readonly string[] NoMethod = { "rm_dynamics_error_kind", "rm_dynamics_error_kind_name", "rm_dynamics_error_detail" };
+    private static readonly string[] NoMethod = { "rm_dynamics_error_kind", "rm_dynamics_error_kind_name",
+        "rm_dynamics_rayleigh_ratio_batch",
+        "rm_dynamics_rayleigh_ratio_batch_f32",
+        "rm_dynamics_rayleigh_ratio_batch_ratio",
+        "rm_dynamics_rayleigh_ratio_batch_i64",
+        "rm_dynamics_cqc_correlation_batch",
+        "rm_dynamics_cqc_correlation_batch_f32",
+        "rm_dynamics_cqc_correlation_batch_ratio",
+        "rm_dynamics_cqc_correlation_batch_i64",
+        "rm_dynamics_error_detail" };
 
     private static int failures;
 

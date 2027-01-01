@@ -21,7 +21,12 @@ module ricemath_dynamics
     real(c_double) :: expected_value, found_value
     character(kind=c_char) :: field(32), reason(128)
   end type rm_dynamics_error_detail
+  public :: rm_dynamics_version
   interface
+    function rm_dynamics_version() bind(c, name='rm_dynamics_version')
+      import :: c_ptr
+      type(c_ptr) :: rm_dynamics_version
+    end function rm_dynamics_version
     function rm_dynamics_newmark(sys, gamma, beta, dt, p, n, init, out, detail) &
         bind(c, name='rm_dynamics_newmark')
       import
