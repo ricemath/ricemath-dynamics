@@ -4,6 +4,7 @@
 import ast
 import copy
 import csv
+import inspect
 import re
 import subprocess
 import sys
@@ -135,6 +136,13 @@ def test_index_examples() -> None:
             continue
         name = row["function"]
         arguments = [_example(part) for part in _split(row["example"])]
+        parameters = inspect.signature(getattr(dynamics, name)).parameters
+        arguments = [
+            _flat(value)
+            if isinstance(value, list) and not (name == "newmark_mdof" and field == "init")
+            else value
+            for field, value in zip(parameters, arguments, strict=True)
+        ]
         for suffix in ("", "_f32"):
             if suffix and row["f32"] == "-":
                 continue
@@ -166,7 +174,11 @@ def test_index_examples() -> None:
             ]
             actual = copy.deepcopy(arguments)
             getattr(dynamics, name)(*exact, actual[-1])
-            require(
-                actual[-1] == arguments[-1] or all(isinstance(x, float) for x in actual[-1]),
-                f"rounded ratio outputs {name}",
-            )
+            plain = copy.deepcopy(arguments)
+            getattr(dynamics, name)(*plain)
+            require(actual[-1] == plain[-1], f"rounded ratio outputs {name}")
+
+
+def _flat(value: list) -> list:
+    """Flatten native buffer examples while preserving their numeric values."""
+    return [x for item in value for x in (_flat(item) if isinstance(item, list) else [item])]
