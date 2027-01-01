@@ -73,3 +73,104 @@ def test_no_numpy_import() -> None:
         timeout=10,
     )
     require(result.stdout == "False\n", "numpy was imported")
+
+
+def _example(text: str) -> object:
+    """Translate only the literal Rust examples used by the shared number index."""
+    import ast
+    import re
+
+    text = re.sub(r"_(?:f64|f32|i64|u32)\b", "", text).strip()
+    text = text.removeprefix("&mut ").removeprefix("&")
+    if text.startswith("crate::Sdof::new"):
+        return dynamics.Sdof(
+            *ast.literal_eval(text.removeprefix("crate::Sdof::new").removesuffix(".unwrap()"))
+        )
+    if "{" in text:
+        name, body = text.split("{", 1)
+        fields = {}
+        for part in _split(body.rsplit("}", 1)[0]):
+            key, value = part.split(":", 1)
+            fields[key.strip()] = _example(value)
+        kind = dynamics.ModalBasis if "ModalBasis" in name else dynamics.MdofMatrices
+        return kind(**fields)
+    if text.startswith("["):
+        body = text[1:-1]
+        if ";" in body:
+            item, count = body.rsplit(";", 1)
+            result = [_example(item) for _ in range(int(count))]
+        else:
+            result = [_example(part) for part in _split(body)]
+        return [
+            item for value in result for item in (value if isinstance(value, list) else [value])
+        ]
+    return ast.literal_eval(text)
+
+
+def _split(text: str) -> list[str]:
+    """Split example arguments while retaining nested Rust lists and structures."""
+    depth, start, result = 0, 0, []
+    for index, char in enumerate(text):
+        if char in "([{":
+            depth += 1
+        elif char in ")]}":
+            depth -= 1
+        elif char == "," and depth == 0:
+            result.append(text[start:index].strip())
+            start = index + 1
+    if text[start:].strip():
+        result.append(text[start:].strip())
+    return result
+
+
+def test_index_examples() -> None:
+    """Given each indexed example, when both float forms run, then match existing bindings."""
+    import copy
+    import csv
+    from pathlib import Path
+
+    from pyrmathdynamics._functions import EXPORTS
+
+    path = Path(__file__).resolve().parents[2] / "docs/number-forms.tsv"
+    with path.open(encoding="utf-8") as stream:
+        rows = list(csv.DictReader(stream, delimiter="\t"))
+    for row in rows:
+        if row["f64"] == "-":
+            continue
+        name = row["function"]
+        arguments = [_example(part) for part in _split(row["example"])]
+        for suffix in ("", "_f32"):
+            if suffix and row["f32"] == "-":
+                continue
+            function = getattr(dynamics, name + suffix, None)
+            require(callable(function), f"missing indexed form {name}{suffix}")
+            actual = copy.deepcopy(arguments)
+            if row["module"] == "batch":
+                function(*actual)
+                plain = getattr(dynamics, name.removesuffix("_batch") + suffix)
+                lane = actual[-2]
+                expected = (
+                    [plain(*actual[:2], x) for x in lane]
+                    if name.startswith("rayleigh")
+                    else [plain(beta, zeta) for beta, zeta in zip(*actual[:2], strict=True)]
+                )
+                require(actual[-1] == expected, f"batch example {name}{suffix}")
+            else:
+                expected = copy.deepcopy(arguments)
+                left = function(*actual)
+                right = EXPORTS[name + suffix](*expected)
+                require(
+                    left == right and actual == expected, f"plain bits or output {name}{suffix}"
+                )
+        if row["ratio"] != "-":
+            require(row["module"] == "batch", f"missing ratio marshaler for {name}")
+            exact = [
+                [Fraction(x) for x in value] if isinstance(value, list) else Fraction(value)
+                for value in arguments[:-1]
+            ]
+            actual = copy.deepcopy(arguments)
+            getattr(dynamics, name)(*exact, actual[-1])
+            require(
+                actual[-1] == arguments[-1] or all(isinstance(x, float) for x in actual[-1]),
+                f"rounded ratio outputs {name}",
+            )
