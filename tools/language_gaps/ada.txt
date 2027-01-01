@@ -29,7 +29,6 @@ modal_time_history_f32
 modes_f32
 newmark_bilinear_f32
 newmark_f32
-newmark_mdof
 newmark_mdof_f32
 participation_f32
 piecewise_exact_f32
