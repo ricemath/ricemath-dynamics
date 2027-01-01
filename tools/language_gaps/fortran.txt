@@ -31,7 +31,6 @@ step_response_f32_propagate
 step_response_f32_u
 triangular_pulse_response_f32_propagate
 triangular_pulse_response_f32_u
-version
 zeta_from_decay_f32_propagate
 zeta_from_decay_f32_u
 zeta_from_half_power_f32_propagate

@@ -69,12 +69,9 @@ sdof_from_period_f32
 sdof_from_period_f32_propagate
 sdof_from_period_f32_u
 sdof_from_period_propagate
-sdof_new
 sdof_new_f32
 sdof_new_f32_propagate
 sdof_new_f32_u
-sdof_new_propagate
-sdof_new_u
 sdof_period_f32
 sdof_period_f32_propagate
 sdof_period_f32_u
