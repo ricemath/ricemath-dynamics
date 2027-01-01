@@ -5,6 +5,22 @@
 set -euo pipefail
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$PATH:$HOME/.local/rlang/bin"
 cd "${BASH_SOURCE[0]%/*}/.."
+export PATH="$HOME/.local/rlang/bin:$PATH"
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; fi
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+# require_tools NAME...: print "MISSING TOOL: name" for each program that is not installed, all at
+# one time, and return 1 when one is missing. The gate calls it first so that a run fails at once.
+require_tools() {
+  local missing=0 name
+  for name in "$@"; do
+    if ! command -v "$name" >/dev/null 2>&1; then printf 'MISSING TOOL: %s\n' "$name" >&2; missing=1; fi
+  done
+  return "$missing"
+}
+# The line below is the end of the function that tests/gate-tools.mjs extracts.
+GATE_TOOLS="c++ cargo cc clang-tidy cppcheck dotnet g++ gcc cobc gfortran go gofumpt goimports golangci-lint java javac javadoc nm node perl perlcritic perltidy podchecker prove python3 R ruff Rscript rustup staticcheck tsc fpm maturin pyright eslint prettier qemu-aarch64 aarch64-linux-gnu-gcc x86_64-w64-mingw32-gcc gprbuild gprls gnatformat gnatcheck gnatprove"
+# shellcheck disable=SC2086
+require_tools $GATE_TOOLS || { printf 'gate: ERROR: a required tool is not installed\n' >&2; exit 1; }
 # A review names the base commit of the change: the steps of the languages that the change does not
 # touch are left out first. When a step of this shorter gate fails, the whole gate decides.
 if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
@@ -22,22 +38,20 @@ J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
-require_tool() { command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"; }
+require_tool() { require_tools "$1" || fail "required tool $1 is not installed"; }
 require_target() {
   local installed
   installed=$(rustup target list --installed 2>/dev/null) || fail "cannot list installed Rust targets"
   case $'\n'"$installed"$'\n' in
     *$'\n'"$1"$'\n'*) ;;
-    *) fail "required Rust target $1 is not installed (rustup target add $1)" ;;
+    *) printf 'MISSING TOOL: %s\n' "$1" >&2; fail "required Rust target $1 is not installed (rustup target add $1)" ;;
   esac
 }
 
 step "prerequisites: tools, Rust targets, modules"
-for tool in c++ cargo cc clang-tidy cppcheck dotnet g++ gcc cobc gfortran go gofumpt goimports golangci-lint java javac javadoc nm node perl perlcritic perltidy podchecker prove python3 R ruff Rscript rustup staticcheck tsc; do
-  require_tool "$tool"
-done
 require_target thumbv7em-none-eabihf
 require_target wasm32-unknown-unknown
+require_target aarch64-unknown-linux-gnu
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
@@ -463,7 +477,7 @@ python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
-if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
+if [ -z "$C_FILES" ]; then echo "no C files in this tree: nothing to lint"
 else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -475,7 +489,7 @@ else
 fi
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
-if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"
+if [ -z "$JS_FILES" ]; then echo "no JavaScript files in this tree: nothing to check"
 else
   for f in $JS_FILES; do node --check "$f"; done
 fi
@@ -500,15 +514,11 @@ step "ARM64 gate regression tests"
 node --test tests/gate-neon.mjs
 
 step "cargo clippy for aarch64-unknown-linux-gnu with the feature simd (NEON kernels)"
-if rustup target list --installed 2>/dev/null | grep -qx aarch64-unknown-linux-gnu; then
-  cargo clippy --offline --locked $J --all-targets --features simd --target aarch64-unknown-linux-gnu -- -D warnings
-  step "batch tests under qemu-aarch64 (NEON kernels equal the scalar kernels)"
-  if command -v qemu-aarch64 >/dev/null && command -v aarch64-linux-gnu-gcc >/dev/null; then
-    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
-      CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
-      cargo test --offline --locked $J --features simd --target aarch64-unknown-linux-gnu --test batch
-  else echo "SKIPPED: qemu-aarch64 or aarch64-linux-gnu-gcc is missing"; fi
-else echo "SKIPPED: ARM64 checks need the aarch64-unknown-linux-gnu target"; fi
+cargo clippy --offline --locked $J --all-targets --features simd --target aarch64-unknown-linux-gnu -- -D warnings
+step "batch tests under qemu-aarch64 (NEON kernels equal the scalar kernels)"
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
+  cargo test --offline --locked $J --features simd --target aarch64-unknown-linux-gnu --test batch
 
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
@@ -556,7 +566,6 @@ cc -std=c99 -Wall -Wextra -Werror -pedantic $(PKG_CONFIG_PATH="$basics_tmp/pkg/l
 "$basics_tmp/smoke"
 
 step "Fortran: fpm test of fortran/ against the release C library"
-export PATH="$HOME/.local/rlang/bin:$PATH"
 command -v fpm >/dev/null 2>&1 || fail "required tool fpm is missing"
 (
   cd fortran
@@ -922,10 +931,8 @@ rm -f target/r/build/src/*.o target/r/build/src/*.so
 RM_INCLUDE="$PWD/capi/include" RM_LIBS="$PWD/target/release/libricemath_dynamics_capi.a -ldl -lpthread -lm" R CMD INSTALL --no-test-load --library=target/r/lib target/r/build
 R_LIBS="$PWD/target/r/lib" RICEMATH_FIXTURES="$PWD/tests/fixtures" Rscript -e 'library(testthat); library(ricemathdynamics); test_dir("r/tests/testthat", reporter = "summary", stop_on_failure = TRUE)'
 
-JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
-
 step "Excel: functions.json matches the JSDoc"
-if [ -f excel/tools/addin.mjs ] && command -v node >/dev/null 2>&1; then node excel/tools/addin.mjs functions-json --check; else echo "SKIPPED: excel/tools/addin.mjs or node missing"; fi
+node excel/tools/addin.mjs functions-json --check
 
 step "Excel: tsc --strict --noEmit"
 if command -v tsc >/dev/null 2>&1; then
@@ -945,7 +952,7 @@ else fail "eslint or typescript-eslint missing (RICEMATH_JS_TOOLS)"; fi
 if command -v prettier >/dev/null 2>&1; then prettier --config excel/package.json --check excel; else fail "prettier missing (RICEMATH_JS_TOOLS)"; fi
 
 step "Excel: manifest check"
-if [ -f excel/manifest.xml ] && [ -f excel/tools/addin.mjs ]; then node excel/tools/addin.mjs check-manifest; else echo "SKIPPED: excel/manifest.xml missing"; fi
+node excel/tools/addin.mjs check-manifest
 
 step "Excel: custom functions under Node over the wasm module"
 if command -v node >/dev/null 2>&1 && [ -f target/wasm/ricemath_dynamics_wasm.wasm ]; then
@@ -953,7 +960,7 @@ if command -v node >/dev/null 2>&1 && [ -f target/wasm/ricemath_dynamics_wasm.wa
 else fail "node or target/wasm missing"; fi
 
 step "Excel: add-in build"
-if [ -f excel/tools/addin.mjs ] && command -v tsc >/dev/null 2>&1; then node excel/tools/addin.mjs build target/excel/dist; else echo "SKIPPED: excel/tools/addin.mjs or tsc missing"; fi
+node excel/tools/addin.mjs build target/excel/dist
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
@@ -985,9 +992,9 @@ cargo run --offline --locked $J --quiet -p ricemath-dynamics-wasm --example fixt
 RICEMATH_DYNAMICS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 printf 'MATLAB steps: build and tests took %s s\n' "$((SECONDS - MATLAB_START))"
 
-step "Ada: missing-tool gate regression tests"
+step "Ada: AUnit gate regression tests"
 node --input-type=module <<'ADA_GATE_TESTS'
-// Given no gprbuild, all Ada checks must skip without invoking other tools.
+// Given a failing AUnit lookup or build, the Ada gate step must fail with the exit code of the fault.
 import assert from "node:assert/strict";
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -999,36 +1006,12 @@ const start = gate.indexOf('export RICEMATH_ADA_OBJ=', gate.indexOf("ADA_GATE_TE
 const end = gate.indexOf('step "XLL:', start);
 assert.ok(start >= 0 && end > start, "Ada gate section exists");
 const section = gate.slice(start, end);
-const tools = ["gprbuild", "gnatformat", "gnatcheck", "gnatprove", "gprbuild or AUnit"];
-
-for (const otherToolsPresent of [false, true]) {
-  test(`no gprbuild, other Ada tools present: ${otherToolsPresent}`, () => {
-    mkdirSync("target/ada/gate-tests", { recursive: true });
-    const bin = mkdtempSync(resolve("target/ada/gate-tests/bin-"));
-    const stub = (name, body) => {
-      const file = resolve(bin, name);
-      writeFileSync(file, `#!/bin/bash\n${body}\n`);
-      chmodSync(file, 0o755);
-    };
-    stub("mkdir", "exit 0");
-    if (otherToolsPresent) {
-      for (const tool of ["gnatformat", "gnatcheck", "gnatprove"]) {
-        stub(tool, "echo unexpected Ada tool invocation >&2; exit 73");
-      }
-    }
-    const result = spawnSync("/bin/bash", ["-c",
-      'set -euo pipefail\nJ="-j 2"\nstep() { :; }\n' + section +
-      'printf "GATE GREEN\\n"\n'],
-    { env: { PATH: bin }, encoding: "utf8" });
-    assert.equal(result.status, 0, result.stdout + result.stderr);
-    assert.deepEqual(result.stdout.trim().split("\n"),
-      [...tools.map((tool) => `SKIPPED: ${tool}`), "GATE GREEN"]);
-  });
-}
 const runWithStubs = (stubs) => {
   mkdirSync("target/ada/gate-tests", { recursive: true });
   const bin = mkdtempSync(resolve("target/ada/gate-tests/bin-"));
-  for (const [name, body] of [["mkdir", "exit 0"], ...stubs]) {
+  // These checks precede AUnit; stub them so each case reaches the fault it tests.
+  const checks = ["mkdir", "gnatformat", "gnatcheck", "gnatprove"].map((name) => [name, "exit 0"]);
+  for (const [name, body] of [...checks, ...stubs]) {
     const file = resolve(bin, name);
     writeFileSync(file, `#!/bin/bash\n${body}\n`);
     chmodSync(file, 0o755);
@@ -1043,7 +1026,6 @@ test("AUnit compilation failure fails the gate", () => {
     ["gprbuild", 'case "$*" in *RICEMATH_ADA_MODE=tests*) exit 73;; esac'],
   ]);
   assert.equal(result.status, 73, result.stdout + result.stderr);
-  assert.ok(!result.stdout.includes("SKIPPED: gprbuild or AUnit"));
 });
 test("gprbuild present and gprls fails: exit 1 and the message names AUnit", () => {
   const result = runWithStubs([
@@ -1052,7 +1034,6 @@ test("gprbuild present and gprls fails: exit 1 and the message names AUnit", () 
   ]);
   assert.equal(result.status, 1, result.stdout + result.stderr);
   assert.ok(result.stderr.includes("AUnit"), result.stderr);
-  assert.ok(!result.stdout.includes("SKIPPED: gprbuild or AUnit"));
 });
 test("gprbuild present, AUnit present, test build fails: its exit code is kept", () => {
   const result = runWithStubs([
@@ -1062,41 +1043,46 @@ test("gprbuild present, AUnit present, test build fails: its exit code is kept",
   assert.equal(result.status, 5, result.stdout + result.stderr);
   assert.ok(result.stderr.includes("compiler message"), result.stderr);
 });
+for (const tool of ["gnatformat", "gnatcheck", "gnatprove"]) {
+  test(`${tool} failure keeps its exit code`, () => {
+    const result = runWithStubs([
+      ["gprbuild", "exit 0"],
+      [tool, "exit 17"],
+      ["cat", "exit 0"],
+    ]);
+    assert.equal(result.status, 17, result.stdout + result.stderr);
+  });
+}
 ADA_GATE_TESTS
-if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; export PATH; fi
 
 export GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
 export RICEMATH_ADA_OBJ="$PWD/target/ada"
 mkdir -p "$RICEMATH_ADA_OBJ/lib" "$RICEMATH_ADA_OBJ/libdir" "$RICEMATH_ADA_OBJ/tests"
 step "Ada: build with warnings as errors"
-if command -v gprbuild >/dev/null 2>&1; then (cd ada && gprbuild -P ricemath_dynamics.gpr -j2 -q); else echo "SKIPPED: gprbuild"; fi
+(cd ada && gprbuild -P ricemath_dynamics.gpr -j2 -q)
 
 step "Ada: gnatformat --check"
-if command -v gnatformat >/dev/null 2>&1 && command -v gprbuild >/dev/null 2>&1; then (cd ada && gnatformat --check -P ricemath_dynamics.gpr && gnatformat --check -P ricemath_dynamics.gpr -XRICEMATH_ADA_MODE=tests); else echo "SKIPPED: gnatformat"; fi
+(cd ada && gnatformat --check -P ricemath_dynamics.gpr && gnatformat --check -P ricemath_dynamics.gpr -XRICEMATH_ADA_MODE=tests)
 
 step "Ada: gnatcheck"
-if command -v gnatcheck >/dev/null 2>&1 && command -v gprbuild >/dev/null 2>&1; then
-  gc_rc=0
-  (cd ada && gnatcheck -P ricemath_dynamics.gpr -rules -from=gnatcheck.rules >"$RICEMATH_ADA_OBJ/gnatcheck.console" 2>&1) || gc_rc=$?
-  if [ "$gc_rc" -ne 0 ]; then
-    echo "gnatcheck failed with exit $gc_rc"
-    if [ -s "$RICEMATH_ADA_OBJ/lib/gnatcheck.out" ]; then cat "$RICEMATH_ADA_OBJ/lib/gnatcheck.out"; else cat "$RICEMATH_ADA_OBJ/gnatcheck.console"; fi
-    exit "$gc_rc"
-  fi
-else echo "SKIPPED: gnatcheck"; fi
+gc_rc=0
+(cd ada && gnatcheck -P ricemath_dynamics.gpr -rules -from=gnatcheck.rules >"$RICEMATH_ADA_OBJ/gnatcheck.console" 2>&1) || gc_rc=$?
+if [ "$gc_rc" -ne 0 ]; then
+  echo "gnatcheck failed with exit $gc_rc"
+  if [ -s "$RICEMATH_ADA_OBJ/lib/gnatcheck.out" ]; then cat "$RICEMATH_ADA_OBJ/lib/gnatcheck.out"; else cat "$RICEMATH_ADA_OBJ/gnatcheck.console"; fi
+  exit "$gc_rc"
+fi
 
 step "Ada: gnatprove level 2, silver"
-if command -v gnatprove >/dev/null 2>&1 && command -v gprbuild >/dev/null 2>&1; then (cd ada && gnatprove -P ricemath_dynamics.gpr -j2 --level=2 --mode=silver --warnings=error); else echo "SKIPPED: gnatprove"; fi
+(cd ada && gnatprove -P ricemath_dynamics.gpr -j2 --level=2 --mode=silver --warnings=error)
 
 step "Ada: AUnit tests"
-if command -v gprbuild >/dev/null 2>&1; then
-  # Ask only for the test library: a fault of the project itself must fail below, not hide as a missing tool.
-  if ! gprls -P aunit >/dev/null 2>&1; then
-    printf 'gate: ERROR: AUnit is missing or its project aunit.gpr is not found (gprls -P aunit failed)\n' >&2
-    exit 1
-  fi
-  (cd ada && gprbuild -P ricemath_dynamics.gpr -XRICEMATH_ADA_MODE=tests --implicit-with=aunit -j2 -q && "$RICEMATH_ADA_OBJ/tests/test_main")
-else echo "SKIPPED: gprbuild or AUnit"; fi
+# Ask only for the test library: a fault of the project itself must fail below, not hide as a missing tool.
+if ! gprls -P aunit >/dev/null 2>&1; then
+  printf 'MISSING TOOL: AUnit\ngate: ERROR: AUnit is missing or its project aunit.gpr is not found (gprls -P aunit failed)\n' >&2
+  exit 1
+fi
+(cd ada && gprbuild -P ricemath_dynamics.gpr -XRICEMATH_ADA_MODE=tests --implicit-with=aunit -j2 -q && "$RICEMATH_ADA_OBJ/tests/test_main")
 
 step "XLL: capi static library (windows-gnu)"
 XLL_CC=x86_64-w64-mingw32-gcc

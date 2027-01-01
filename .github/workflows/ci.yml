@@ -20,7 +20,7 @@ jobs:
           fetch-depth: 0
       - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - run: bash .github/workflows/gate-setup.sh
-      - run: node --test .github/workflows/gate-prerequisites.mjs
+      - run: node --test .github/workflows/gate-prerequisites.mjs tests/gate-tools.mjs
       - run: nice -n 10 tools/gate.sh
       - name: npm package test (npm pack, install, load() with no argument)
         run: node --test wasm/tests/package.mjs

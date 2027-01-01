@@ -67,8 +67,8 @@ def load_upstream(path: str | None) -> tuple[str, ModuleType | None, ModuleType 
         sl = importlib.import_module("scipy.linalg")
         np = importlib.import_module("numpy")
     except ImportError:
-        print("SKIPPED: scipy/numpy not importable from the upstream path")
-        return "none", None, None
+        print("MISSING TOOL: scipy/numpy (not importable from the upstream path)", file=sys.stderr)
+        raise SystemExit(1) from None
     return "scipy-expm", sl, np
 
 

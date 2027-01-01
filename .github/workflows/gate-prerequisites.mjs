@@ -13,9 +13,10 @@ const WHEELS = resolve(".github/workflows/wheels.yml");
 const TOOLS = [
   "c++", "cargo", "cc", "clang-tidy", "cobc", "cppcheck", "dotnet", "g++", "gcc", "gfortran", "go", "gofumpt", "goimports",
   "golangci-lint", "java", "javac", "javadoc", "nm", "node", "perl", "perlcritic", "perltidy", "podchecker", "prove",
-  "python3", "R", "ruff", "Rscript", "rustup", "staticcheck", "tsc",
+  "python3", "R", "ruff", "Rscript", "rustup", "staticcheck", "tsc", "fpm", "maturin", "pyright", "eslint", "prettier",
+  "qemu-aarch64", "aarch64-linux-gnu-gcc", "x86_64-w64-mingw32-gcc", "gprbuild", "gprls", "gnatformat", "gnatcheck", "gnatprove",
 ];
-const TARGETS = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown"];
+const TARGETS = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown", "aarch64-unknown-linux-gnu"];
 const SHA = "0123456789abcdef0123456789abcdef01234567";
 const GREP = spawnSync("/bin/bash", ["-c", "command -p -v grep"], { encoding: "utf8" });
 assert.equal(GREP.status, 0, "gate regression tests require grep");
@@ -103,7 +104,10 @@ function assertRefused(r, message) {
 
 for (const tool of TOOLS) {
   test(`missing tool ${tool}`, () => {
-    assertRefused(runGate({ missingTool: tool }), `required tool ${tool} is not installed`);
+    const r = runGate({ missingTool: tool });
+    assert.equal(r.status, 1, r.out);
+    assert.ok(r.out.includes(`MISSING TOOL: ${tool}\n`), r.out);
+    assert.ok(!r.out.includes("GATE GREEN"), r.out);
   });
 }
 
