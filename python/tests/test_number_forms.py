@@ -225,7 +225,9 @@ def test_integer_form(name: str) -> None:
     require(out == ([0.5] if name.startswith("rayleigh") else [1.0]), "integer form")
 
 
-def test_mixed_fraction_scalar() -> None:
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+def test_mixed_fraction_scalar(suffix: str) -> None:
     """Given a fraction beside a float, when a scalar runs, then use its plain form."""
-    actual = dynamics.rayleigh_ratio(Fraction(1, 10), 0.2, 1.0)
-    require(actual == dynamics.rayleigh_ratio(0.1, 0.2, 1.0), "mixed scalar result")
+    function = getattr(dynamics, "rayleigh_ratio" + suffix)
+    actual = function(Fraction(1, 10), 0.2, 1.0)
+    require(actual == function(0.1, 0.2, 1.0), "mixed scalar result")

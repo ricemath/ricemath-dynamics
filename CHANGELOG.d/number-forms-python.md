@@ -1,2 +1,3 @@
 - Generate Python number dispatch from the shared number-form index, with automatic numpy f32 selection and checked integer conversion.
 - Add batch ratio and integer input bindings, indexed example coverage, number-type hints and documentation.
+- Keep mixed Fraction and float scalar calls on the checked float path, and simplify the registration generator without changing its output.
