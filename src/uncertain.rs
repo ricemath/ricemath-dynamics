@@ -181,7 +181,7 @@ pub(crate) fn check_correlation<T: Float, const N: usize>(
     Ok(m)
 }
 
-/// The variance `sum g_i g_j u_i u_j r_ij` (identity when `r` is `None`).
+/// The standard deviation of `sum g_i g_j u_i u_j r_ij` (identity when `r` is `None`).
 pub(crate) fn standard_deviation<const N: usize>(
     g: &[f64; N],
     u: &[f64; N],
