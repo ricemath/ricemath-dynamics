@@ -31,7 +31,6 @@ modal_force_frf_f32
 modal_ground_frf_f32
 modal_time_history_f32
 modes_f32
-modes_work_len
 newmark_bilinear_f32
 newmark_f32
 newmark_mdof_f32
