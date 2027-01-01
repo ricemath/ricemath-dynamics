@@ -223,3 +223,9 @@ def test_integer_form(name: str) -> None:
     args = (0, 1, [1]) if name.startswith("rayleigh") else ([1], [1])
     getattr(dynamics, name)(*args, out)
     require(out == ([0.5] if name.startswith("rayleigh") else [1.0]), "integer form")
+
+
+def test_mixed_fraction_scalar() -> None:
+    """Given a fraction beside a float, when a scalar runs, then use its plain form."""
+    actual = dynamics.rayleigh_ratio(Fraction(1, 10), 0.2, 1.0)
+    require(actual == dynamics.rayleigh_ratio(0.1, 0.2, 1.0), "mixed scalar result")
