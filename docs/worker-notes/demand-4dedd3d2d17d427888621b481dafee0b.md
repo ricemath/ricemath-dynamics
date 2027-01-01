@@ -2,3 +2,4 @@ I will inspect the plan and existing JavaScript number-form generator before cha
 I will resolve the language coverage merge conflict while preserving implemented forms and technical exceptions.
 I will add or repair generated bindings, documentation and focused checks where needed.
 I will run relevant gate steps only; the factory owns the full gate run.
+Resolved conflict markers and preserved both sets of language exceptions; wasm placeholder rows will be replaced by implemented forms. Shared index enables ratios only for batch functions.
