@@ -129,6 +129,8 @@ All functions with explicit output buffers return `None`; scalar functions retur
 | `energy_history`, `energy_history_f32` | `energy_history`, `energy_history_f32` | out: 4h (kinetic, damping, strain, input energy) |
 | `input_energy_spectrum`, `input_energy_spectrum_f32` | `input_energy_spectrum`, `input_energy_spectrum_f32` | out: 2q (maximum input energy, equivalent velocity sqrt(2*maximum energy)) |
 | `participation`, `participation_f32` | `participation`, `participation_f32` | tuple (gamma, effective_mass) |
+| `rayleigh_ratio_batch`, `rayleigh_ratio_batch_f32` | `(a0, a1, omega, out)` | Per-lane damping ratios; scalar coefficients may broadcast. |
+| `cqc_correlation_batch`, `cqc_correlation_batch_f32` | `(beta, zeta, out)` | Per-lane CQC correlations. |
 | `srss`, `srss_f32` | `srss`, `srss_f32` | float combined peak |
 | `cqc_correlation`, `cqc_correlation_f32` | `cqc_correlation`, `cqc_correlation_f32` | float correlation |
 | `cqc`, `cqc_f32` | `cqc`, `cqc_f32` | float combined peak |
