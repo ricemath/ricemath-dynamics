@@ -1,3 +1,26 @@
+# Follow-ups after SVERIF recheck 5 (2027-01-01)
+
+Grade: B. What is open is listed here; the evidence is in the "SVERIF recheck 5" section of
+docs/sverif/report.md. The planned rows after this section are from earlier checks; the disposition of each
+statement is in the ledger at the end of the file. A row that the ledger calls repaired was run again and
+holds (see the report), except as noted here.
+
+Open:
+
+1. F6 (B): `tools/sverif/closure_points.py --check` fails; 715 of 1150 lines of
+   tests/sverif/generated/closure_points.tsv (714 `modes`, 1 `piecewise_exact`) are not reproduced. Find the
+   cause (eigenvector routine or sign rule of the `modes` rows), make the generator deterministic, then
+   regenerate through the generator. Pass when `--check` exits 0 with the approved oracle interpreter.
+2. F2 (B): the statements in the ledger that are `open`: fresh-point counts of the extension families
+   (D2.17, D2.18), the full range and NaN matrix (D3.1, D3.3), the NotConverged witness (D3.7),
+   uncertainty seams (D3.25), remaining Rust property proofs (D4.17, D4.18, D4.21), bindings error codes,
+   convenience calls and fresh points for C, Wasm, Go and Python (D5.2, D5.5 to D5.8, D5.11, D5.15),
+   the 39-name export map (D5.19), non-function item docs (D6.1, D6.3), and the wider bound, error and
+   spectrum audit (D7.3, D7.5, D7.6).
+3. Limits that need the owner, not a source: signed CQC sign invariance (D4.11), precision keyword
+   in Python (D5.14), binding name differences (D5.17), PLAN.md scope drift (D1.8, D6.5).
+4. Not run in this recheck: the Wasm, Go and Python binding tests (toolchains belong to the factory gate).
+
 KEY_TAIL: SVERIF-FIX-R4-2-CORE-FRESH-POINTS
 TITLE: Dynamics SVERIF R4: remaining core fresh points and oracle replay
 SIZE: m
