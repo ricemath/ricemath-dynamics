@@ -371,6 +371,18 @@ def pages_text(works: Table, funcs: Table, gaps: dict[str, str]) -> str:
     return "\n".join(out) + "\n"
 
 
+def reference_end(lines: list[str], start: int, stop: int) -> int:
+    """Find the end of generated bullets, preserving subsequent authored prose."""
+    end = start + 1
+    while end < stop and (
+        lines[end].strip() == "///" or lines[end].strip().startswith("/// - ")
+    ):
+        end += 1
+    if end < stop and lines[end - 1].strip() == "///":
+        end -= 1
+    return end
+
+
 def doc_edits(
     root: Path,
     found: dict[str, tuple[Path, int, str]],
@@ -393,17 +405,7 @@ def doc_edits(
             doc -= 1
         for j in range(doc, top):
             if lines[j].strip() == "/// # References":
-                end = j + 1
-                while end < top and (
-                    lines[end].strip() == "///"
-                    or lines[end].strip().startswith("/// - ")
-                ):
-                    end += 1
-                if end < top and lines[end - 1].strip() == "///":
-                    end -= 1
-                # Only the generated reference list belongs to this tool.
-                # Keep authored paragraphs and sections that follow it.
-                del lines[j:end]
+                del lines[j:reference_end(lines, j, top)]
                 top = j
                 while top > doc and lines[top - 1].strip() == "///":
                     top -= 1

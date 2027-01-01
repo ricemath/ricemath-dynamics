@@ -83,6 +83,8 @@ impl<T: Float> Sdof<T> {
     ///
     /// - Method: `docs/methods/system.md#sdofnew`
     /// - Status: complete (definition; see the method section).
+    ///
+    /// Calculation policy: general arithmetic and constants use the caller type (`f32` or `f64`).
     pub fn new(omega: T, zeta: T) -> Result<Self, Error<T>> {
         check_positive("omega", omega)?;
         if omega < T::MIN_POSITIVE {
@@ -141,6 +143,8 @@ impl<T: Float> Sdof<T> {
     ///
     /// - Method: `docs/methods/system.md#sdoffrom_period`
     /// - Status: complete (definition; see the method section).
+    ///
+    /// Calculation policy: general arithmetic and constants use the caller type (`f32` or `f64`).
     pub fn from_period(period: T, zeta: T) -> Result<Self, Error<T>> {
         check_positive("period", period)?;
         check_nonnegative("zeta", zeta)?;
@@ -196,6 +200,8 @@ impl<T: Float> Sdof<T> {
     ///
     /// - Method: `docs/methods/system.md#sdoffrom_mass_stiffness`
     /// - Status: complete (derived; see the method section).
+    ///
+    /// Calculation policy: general arithmetic and constants use the caller type (`f32` or `f64`).
     pub fn from_mass_stiffness(m: T, k: T, c: T) -> Result<Self, Error<T>> {
         check_positive("m", m)?;
         check_positive("k", k)?;
@@ -376,6 +382,10 @@ impl<T: Float> Sdof<T> {
     /// # References
     ///
     /// - Same as `Sdof::new`; its sources and method apply.
+    ///
+    /// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+    /// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
+    /// An unavailable field has no usable sigma; see [`crate::uncertain`].
     pub fn new_propagate(values: [T; 2], std_dev: [T; 2], corr: Option<&[[T; 2]; 2]>) -> Pair<T> {
         let [omega, zeta] = values;
         let sys = Self::new(omega, zeta)?;
@@ -428,6 +438,10 @@ impl<T: Float> Sdof<T> {
     /// # References
     ///
     /// - Same as `Sdof::new`; its sources and method apply.
+    ///
+    /// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+    /// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
+    /// An unavailable field has no usable sigma; see [`crate::uncertain`].
     pub fn new_u(
         omega: Measured<T>,
         zeta: Measured<T>,
@@ -470,6 +484,10 @@ impl<T: Float> Sdof<T> {
     /// # References
     ///
     /// - Same as `Sdof::from_period`; its sources and method apply.
+    ///
+    /// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+    /// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
+    /// An unavailable field has no usable sigma; see [`crate::uncertain`].
     pub fn from_period_propagate(
         values: [T; 2],
         std_dev: [T; 2],
@@ -527,6 +545,10 @@ impl<T: Float> Sdof<T> {
     /// # References
     ///
     /// - Same as `Sdof::from_period`; its sources and method apply.
+    ///
+    /// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+    /// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
+    /// An unavailable field has no usable sigma; see [`crate::uncertain`].
     pub fn from_period_u(
         period: Measured<T>,
         zeta: Measured<T>,
@@ -569,6 +591,10 @@ impl<T: Float> Sdof<T> {
     /// # References
     ///
     /// - Same as `Sdof::from_mass_stiffness`; its sources and method apply.
+    ///
+    /// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+    /// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
+    /// An unavailable field has no usable sigma; see [`crate::uncertain`].
     pub fn from_mass_stiffness_propagate(
         values: [T; 3],
         std_dev: [T; 3],
@@ -635,6 +661,10 @@ impl<T: Float> Sdof<T> {
     /// # References
     ///
     /// - Same as `Sdof::from_mass_stiffness`; its sources and method apply.
+    ///
+    /// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+    /// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
+    /// An unavailable field has no usable sigma; see [`crate::uncertain`].
     pub fn from_mass_stiffness_u(
         m: Measured<T>,
         k: Measured<T>,
@@ -678,6 +708,10 @@ impl<T: Float> Sdof<T> {
     /// # References
     ///
     /// - Same as `Sdof::period`; its sources and method apply.
+    ///
+    /// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+    /// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
+    /// An unavailable field has no usable sigma; see [`crate::uncertain`].
     pub fn period_propagate(
         values: [T; 2],
         std_dev: [T; 2],
@@ -730,6 +764,10 @@ impl<T: Float> Sdof<T> {
     /// # References
     ///
     /// - Same as `Sdof::period`; its sources and method apply.
+    ///
+    /// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+    /// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
+    /// An unavailable field has no usable sigma; see [`crate::uncertain`].
     pub fn period_u(
         omega: Measured<T>,
         zeta: Measured<T>,
@@ -775,6 +813,10 @@ impl<T: Float> Sdof<T> {
     /// # References
     ///
     /// - Same as `Sdof::damped_omega`; its sources and method apply.
+    ///
+    /// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+    /// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
+    /// An unavailable field has no usable sigma; see [`crate::uncertain`].
     pub fn damped_omega_propagate(
         values: [T; 2],
         std_dev: [T; 2],
@@ -838,6 +880,10 @@ impl<T: Float> Sdof<T> {
     /// # References
     ///
     /// - Same as `Sdof::damped_omega`; its sources and method apply.
+    ///
+    /// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+    /// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
+    /// An unavailable field has no usable sigma; see [`crate::uncertain`].
     pub fn damped_omega_u(
         omega: Measured<T>,
         zeta: Measured<T>,

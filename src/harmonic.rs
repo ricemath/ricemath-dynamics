@@ -84,6 +84,8 @@ use crate::float::Float;
 /// - Method: `docs/methods/harmonic.md#harmonic_response`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
+///
+/// Calculation policy: general arithmetic and constants use the caller type (`f32` or `f64`).
 pub fn harmonic_response<T: Float>(zeta: T, r: T) -> Result<[T; 5], Error<T>> {
     check_nonnegative("zeta", zeta)?;
     check_nonnegative("r", r)?;
@@ -168,6 +170,8 @@ pub fn harmonic_response<T: Float>(zeta: T, r: T) -> Result<[T; 5], Error<T>> {
 /// - Method: `docs/methods/harmonic.md#resonance_peak`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
+///
+/// Calculation policy: general arithmetic and constants use the caller type (`f32` or `f64`).
 pub fn resonance_peak<T: Float>(zeta: T) -> Result<[T; 2], Error<T>> {
     check_positive("zeta", zeta)?;
     let x = T::ONE - T::TWO * (zeta * zeta);
@@ -249,6 +253,10 @@ pub struct ResonancePeakU<T> {
 /// # References
 ///
 /// - Same as `harmonic_response`; its sources and method apply.
+///
+/// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+/// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
+/// An unavailable field has no usable sigma; see [`crate::uncertain`].
 pub fn harmonic_response_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -340,6 +348,10 @@ pub fn harmonic_response_propagate<T: Float>(
 /// # References
 ///
 /// - Same as `harmonic_response`; its sources and method apply.
+///
+/// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+/// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
+/// An unavailable field has no usable sigma; see [`crate::uncertain`].
 pub fn harmonic_response_u<T: Float>(
     zeta: Measured<T>,
     r: Measured<T>,
@@ -394,6 +406,10 @@ pub fn harmonic_response_u<T: Float>(
 /// # References
 ///
 /// - Same as `resonance_peak`; its sources and method apply.
+///
+/// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+/// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
+/// An unavailable field has no usable sigma; see [`crate::uncertain`].
 pub fn resonance_peak_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -518,6 +534,10 @@ pub fn resonance_peak_propagate<T: Float>(
 /// # References
 ///
 /// - Same as `resonance_peak`; its sources and method apply.
+///
+/// Calculation policy: value in caller type (`f32` or `f64`); derivatives/covariance in `f64`.
+/// First-order sigma rounds once to caller type; a `near_limit` warning marks boundaries/corners.
+/// An unavailable field has no usable sigma; see [`crate::uncertain`].
 pub fn resonance_peak_u<T: Float>(
     zeta: Measured<T>,
 ) -> Result<ResonancePeakU<T>, UncertainError<T>> {
