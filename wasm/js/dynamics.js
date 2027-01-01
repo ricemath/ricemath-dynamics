@@ -504,7 +504,10 @@ function numberForms(api, single) {
       if (kind === 'ratio') {
         return api[base](...args.map((a, i) => mapInput(a, x => ratioInput(x, inputs[i]))));
       }
-      return single[base](...args.map((a, i) => mapInput(a, x => singleInput(x, inputs[i]))));
+      const result = single[base](...args.map((a, i) => mapInput(a, x => singleInput(x, inputs[i]))));
+      const values = typeof result === 'number' ? [result] : Object.values(result);
+      if (values.some(value => !Number.isFinite(value))) return numberError('f32 result', 'outside the range of f32');
+      return result;
     };
   }
 }

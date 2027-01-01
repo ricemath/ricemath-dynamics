@@ -715,7 +715,7 @@ Use one instance for each thread. Do not share an instance between calls in prog
 
 A name ending in `F32`, such as `m.f64.cqcCorrelationF32`, rounds each numeric
 input with `Math.fround`, computes in single precision, and returns single precision
-values as JavaScript numbers. A finite input outside that range is an error.
+values as JavaScript numbers. A finite input or a result outside that range is an error.
 Lists keep their existing layout; the wrapper owns their memory.
 
 A name ending in `Ratio` takes integers as `bigint`, or fractions as
