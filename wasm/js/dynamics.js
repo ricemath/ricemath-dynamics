@@ -375,6 +375,126 @@ function text(memory, at, max = 4096) {
 }
 
 /**
+ * Refuse a new form's input without changing the plain call path.
+ * @param {string} input
+ * @param {string} reason
+ * @returns {never}
+ */
+function numberError(input, reason) {
+  throw new DynamicsError(STATUS.INVALID_INPUT, 'invalid_input', input, reason);
+}
+
+/**
+ * Check one signed 64-bit integer before conversion to a JavaScript number.
+ * @param {any} value
+ * @param {string} input
+ * @returns {bigint}
+ */
+function integer64(value, input) {
+  if (typeof value !== 'bigint' || value < -(1n << 63n) || value >= (1n << 63n)) {
+    return numberError(input, 'give a bigint in the signed 64-bit range');
+  }
+  return value;
+}
+
+/**
+ * Divide exact integers with one rounding to binary64 (nearest, ties to even).
+ * @param {bigint} numerator
+ * @param {bigint} denominator
+ * @returns {number}
+ */
+function ratioNumber(numerator, denominator) {
+  const negative = (numerator < 0n) !== (denominator < 0n);
+  let n = numerator < 0n ? -numerator : numerator;
+  let d = denominator < 0n ? -denominator : denominator;
+  if (n === 0n) return 0;
+  let exponent = n.toString(2).length - d.toString(2).length;
+  if (exponent >= 0 ? n < (d << BigInt(exponent)) : (n << BigInt(-exponent)) < d) exponent -= 1;
+  const shift = 52 - exponent;
+  if (shift >= 0) n <<= BigInt(shift);
+  else d <<= BigInt(-shift);
+  let q = n / d;
+  const twice = 2n * (n % d);
+  if (twice > d || (twice === d && q % 2n !== 0n)) q += 1n;
+  return (negative ? -1 : 1) * Number(q) * 2 ** (exponent - 52);
+}
+
+/**
+ * Convert each exact input only once, without silently rounding an integer.
+ * @param {any} value
+ * @param {string} input
+ * @returns {number}
+ */
+function ratioInput(value, input) {
+  if (typeof value === 'bigint') {
+    const n = integer64(value, input);
+    const out = Number(n);
+    if (BigInt(out) !== n) return numberError(input, 'the integer is not exactly representable in f64');
+    return out;
+  }
+  if (value === null || typeof value !== 'object' || !('num' in value) || !('den' in value)) {
+    return numberError(input, 'give a bigint or { num, den } with bigint parts');
+  }
+  const n = integer64(value.num, input);
+  const d = integer64(value.den, input);
+  if (d === 0n) return numberError(input, 'the denominator must not be zero');
+  return ratioNumber(n, d);
+}
+
+/**
+ * Map a scalar or list while preserving the wrapper's existing array layout.
+ * @param {any} value
+ * @param {(value: any) => number} convert
+ * @returns {number | number[]}
+ */
+function mapInput(value, convert) {
+  if (value !== null && typeof value === 'object' && typeof value.length === 'number') {
+    return Array.from(value, convert);
+  }
+  return convert(value);
+}
+
+/**
+ * Round numeric inputs explicitly and refuse finite values outside f32.
+ * @param {any} value
+ * @param {string} input
+ * @returns {number}
+ */
+function singleInput(value, input) {
+  if (typeof value !== 'number') return numberError(input, 'give a number');
+  const rounded = Math.fround(value);
+  if (Number.isFinite(value) && !Number.isFinite(rounded)) return numberError(input, 'outside the range of f32');
+  return rounded;
+}
+
+/**
+ * Install only the forms enabled by the generated index.
+ * @param {Record<string, (...args: any[]) => any>} api
+ * @param {Record<string, (...args: any[]) => any>} single
+ */
+function numberForms(api, single) {
+  for (const [member, base, argText, kind] of NUMBER_FORMS) {
+    const inputs = argText.split(' ');
+    api[member] = (...args) => {
+      if (args.length !== inputs.length) return numberError(member, `needs ${inputs.length} arguments`);
+      if (kind === 'batch') {
+        const arrays = args.map(a => typeof a === 'number' ? [a] : a);
+        const n = arrays[0]?.length;
+        if (!Number.isSafeInteger(n) || n < 0 || n > 16_777_216 || arrays.some(a => a?.length !== n)) {
+          return numberError(member, 'lists must have one length up to 16777216');
+        }
+        // The JavaScript wrapper owns output memory. Each module call is scalar.
+        return Float64Array.from({ length: n }, (_, i) => api[base](...arrays.map(a => a[i])));
+      }
+      if (kind === 'ratio') {
+        return api[base](...args.map((a, i) => mapInput(a, x => ratioInput(x, inputs[i]))));
+      }
+      return single[base](...args.map((a, i) => mapInput(a, x => singleInput(x, inputs[i]))));
+    };
+  }
+}
+
+/**
  * Makes one precision object over a call export.
  * @param {Exports} ex
  * @param {'rm_dynamics_wasm_call' | 'rm_dynamics_wasm_call_f32'} callName
@@ -562,7 +682,7 @@ function precision(ex, callName, names, uncertainNames) {
       return Object.freeze(Object.fromEntries(shape.map((key, i) => [key, out[i]])));
     };
   }
-  return Object.freeze(api);
+  return api;
 }
 
 /** File name of the module packaged next to this file by wasm/build-npm.sh. */
@@ -605,11 +725,15 @@ export async function load(source) {
   const uncertainNames = [];
   const uncertainCount = ex.rm_dynamics_wasm_uncertain_count?.() ?? 0;
   for (let i = 0; i < uncertainCount; i += 1) uncertainNames.push(text(ex.memory, ex.rm_dynamics_wasm_uncertain_name(i), 128));
+  const f64 = precision(ex, 'rm_dynamics_wasm_call', functionNames, uncertainNames);
+  const f32 = precision(ex, 'rm_dynamics_wasm_call_f32', functionNames, uncertainNames);
+  numberForms(f64, f32);
+  numberForms(f32, f32);
   return {
     version: text(ex.memory, ex.rm_dynamics_wasm_version(), 128),
     exports: ex,
     functionNames: Object.freeze(functionNames),
-    f64: precision(ex, 'rm_dynamics_wasm_call', functionNames, uncertainNames),
-    f32: precision(ex, 'rm_dynamics_wasm_call_f32', functionNames, uncertainNames),
+    f64: Object.freeze(f64),
+    f32: Object.freeze(f32),
   };
 }
