@@ -363,6 +363,7 @@ pub fn cqc<T: Float>(r: &[T], omega: &[T], zeta: T) -> Result<T, Error<T>> {
             acc = acc + correlation(wj / wi, zeta) * qi * qj;
         }
     }
+    // Responses are divided by their maximum above, so each product in acc is bounded.
     Ok(acc.max(T::ZERO).sqrt() * big)
 }
 

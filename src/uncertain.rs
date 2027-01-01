@@ -181,7 +181,76 @@ pub(crate) fn check_correlation<T: Float, const N: usize>(
     Ok(m)
 }
 
-/// The variance `sum g_i g_j u_i u_j r_ij` (identity when `r` is `None`).
+/// The standard deviation of `sum g_i g_j u_i u_j r_ij` (identity when `r` is `None`).
+pub(crate) fn standard_deviation<const N: usize>(
+    g: &[f64; N],
+    u: &[f64; N],
+    r: Option<&[[f64; N]; N]>,
+) -> f64 {
+    let sum: f64 = match r {
+        None => g.iter().zip(u).map(|(a, b)| (a * b) * (a * b)).sum(),
+        Some(r) => g
+            .iter()
+            .zip(u)
+            .zip(r)
+            .map(|((gi, ui), row)| {
+                g.iter()
+                    .zip(u)
+                    .zip(row)
+                    // Keep the historical factor and term order for finite sums.
+                    .map(|((gj, uj), rij)| {
+                        if *ui == 0.0 || *uj == 0.0 || *rij == 0.0 {
+                            0.0
+                        } else {
+                            (gi * ui) * (gj * uj) * rij
+                        }
+                    })
+                    .sum::<f64>()
+            })
+            .sum(),
+    };
+    if sum.is_finite() {
+        return sum.max(0.0).sqrt();
+    }
+    let m = g
+        .iter()
+        .zip(u)
+        .map(|(a, b)| (a * b).abs())
+        .fold(0.0, f64::max);
+    if !m.is_finite() || m == 0.0 {
+        return f64::INFINITY;
+    }
+    let scaled: f64 = match r {
+        None => g
+            .iter()
+            .zip(u)
+            .map(|(a, b)| {
+                let q = (a * b) / m;
+                q * q
+            })
+            .sum(),
+        Some(r) => g
+            .iter()
+            .zip(u)
+            .zip(r)
+            .map(|((gi, ui), row)| {
+                g.iter()
+                    .zip(u)
+                    .zip(row)
+                    .map(|((gj, uj), rij)| {
+                        if *ui == 0.0 || *uj == 0.0 || *rij == 0.0 {
+                            0.0
+                        } else {
+                            ((gi * ui) / m) * ((gj * uj) / m) * rij
+                        }
+                    })
+                    .sum::<f64>()
+            })
+            .sum(),
+    };
+    m * scaled.max(0.0).sqrt()
+}
+
 pub(crate) fn variance<const N: usize>(
     g: &[f64; N],
     u: &[f64; N],
@@ -197,9 +266,13 @@ pub(crate) fn variance<const N: usize>(
                 g.iter()
                     .zip(u)
                     .zip(row)
-                    // Scale each slope before forming its product: identity correlation
-                    // then has the same operation order as the uncorrelated variance.
-                    .map(|((gj, uj), rij)| (gi * ui) * (gj * uj) * rij)
+                    .map(|((gj, uj), rij)| {
+                        if *ui == 0.0 || *uj == 0.0 || *rij == 0.0 {
+                            0.0
+                        } else {
+                            (gi * ui) * (gj * uj) * rij
+                        }
+                    })
                     .sum::<f64>()
             })
             .sum(),
@@ -219,7 +292,7 @@ pub(crate) fn field<T: Float, const N: usize>(
             reason: "the slope of the output is not finite at this point",
         });
     }
-    let sd = variance(grad, u, r).max(0.0).sqrt();
+    let sd = standard_deviation(grad, u, r);
     if !sd.is_finite() {
         return Err(Unavailable {
             reason: "the standard deviation is not finite",
@@ -306,4 +379,22 @@ pub(crate) fn to64<T: Float, const N: usize>(v: &[T; N]) -> [f64; N] {
         *a = b.to_f64();
     }
     o
+}
+
+#[cfg(test)]
+mod overflow_tests {
+    use super::standard_deviation;
+
+    #[test]
+    fn overflowed_variance_keeps_zero_terms_and_scales_correlated_terms() {
+        assert_eq!(standard_deviation(&[1e200, 1.0], &[0.0, 1.0], None), 1.0);
+        let corr = [[1.0, -0.5], [-0.5, 1.0]];
+        assert_eq!(
+            standard_deviation(&[1e200; 2], &[1.0; 2], Some(&corr)),
+            1e200
+        );
+        assert!(
+            (standard_deviation(&[3.0, 4.0], &[2.0, 1.0], None) - 52.0_f64.sqrt()).abs() < 1e-14
+        );
+    }
 }
