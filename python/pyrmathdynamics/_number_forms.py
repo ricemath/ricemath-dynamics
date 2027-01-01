@@ -82,7 +82,7 @@ def _wrapper(
     def call(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs)
         leaves = [x for field in fields for x in _leaves(bound.arguments[field])]
-        use_narrow = bool(suffix) or bool(leaves) and all(_float32(x) for x in leaves)
+        use_narrow = bool(suffix) or (bool(leaves) and all(_float32(x) for x in leaves))
         for value in leaves:
             _checked(value, narrow=use_narrow)
             if isinstance(value, Fraction):
@@ -103,7 +103,7 @@ def _ratio(value: object) -> _Ratio:
     return _Ratio(exact.numerator, exact.denominator)
 
 
-def _batch(functions: dict, name: str, fields: tuple[str, ...], f32: bool, ratio: bool) -> None:
+def _batch(functions: dict, name: str, fields: tuple[str, ...], *, f32: bool, ratio: bool) -> None:
     """Install batch forms using one shared marshaler, including the present suffix pattern."""
     for suffix in ("", "_f32") if f32 else ("",):
         functions[name + suffix] = _batch_wrapper(name, fields, suffix, ratio=ratio)
@@ -138,7 +138,7 @@ def _batch_wrapper(name: str, fields: tuple[str, ...], suffix: str, *, ratio: bo
                 raise ValueError(message)
             lanes.append(lane)
         leaves = [value for lane in lanes for value in lane]
-        narrow = bool(suffix) or bool(leaves) and all(_float32(x) for x in leaves)
+        narrow = bool(suffix) or (bool(leaves) and all(_float32(x) for x in leaves))
         exact = not narrow and any(isinstance(x, (int, Fraction)) for x in leaves)
         mixed = any(isinstance(x, float) or _float32(x) for x in leaves)
         for value in leaves:

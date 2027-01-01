@@ -53,7 +53,7 @@ def render() -> str:
                 )
                 lines.append(
                     f"    _batch(functions, {name!r}, {parameters!r}, "
-                    f"{row['f32'] != '-'!r}, {row['ratio'] != '-'!r})"
+                    f"f32={row['f32'] != '-'!r}, ratio={row['ratio'] != '-'!r})"
                 )
             elif name in functions:
                 fields = tuple(
@@ -64,7 +64,43 @@ def render() -> str:
                 lines.append(f"    _dispatch(functions, {name!r}, {fields!r})")
             else:
                 raise SystemExit("binding or documented exception required: " + name)
-    return "\n".join(lines) + "\n"
+    indexed = {line.split("'", 2)[1] for line in lines if "_dispatch(functions, '" in line}
+    for name in sorted(functions.keys() - indexed):
+        if name.endswith("work_len"):
+            continue
+        fields = tuple(
+            token.split(":")[1]
+            for token in declarations[name]
+            if token.startswith(("r:", "s:", "p:"))
+        )
+        lines.append(f"    _dispatch(functions, {name!r}, {fields!r})")
+    output = []
+    for line in lines:
+        if len(line) > 99:
+            call, rest = line.split("(functions, ", 1)
+            name, rest = rest.split(", ", 1)
+            fields, ending = rest.rsplit(")", 2)[0:2]
+            output.extend(
+                [
+                    call + "(",
+                    "        functions,",
+                    "        " + name + ",",
+                    "        " + fields + "),",
+                    "    )",
+                ]
+                if not ending
+                else [
+                    call + "(",
+                    "        functions,",
+                    "        " + name + ",",
+                    "        " + fields + "),",
+                    "        " + ending.lstrip(", ") + ",",
+                    "    )",
+                ]
+            )
+        else:
+            output.append(line)
+    return "\n".join(output).replace("'", '"') + "\n"
 
 
 def main() -> None:
@@ -75,7 +111,8 @@ def main() -> None:
     expected = render()
     if args.check:
         if not TARGET.exists() or TARGET.read_text(encoding="utf-8") != expected:
-            raise SystemExit("Python number forms are stale; run tools/gen_python_number_forms.py")
+            message = "Python number forms are stale; run tools/gen_python_number_forms.py"
+            raise SystemExit(message)
     else:
         TARGET.write_text(expected, encoding="utf-8")
 
