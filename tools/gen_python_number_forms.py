@@ -61,6 +61,9 @@ def render() -> str:
                     for token in declarations[name]
                     if token.startswith(("r:", "s:", "p:"))
                 )
+                fields = tuple(
+                    p for p in functions[name] if p in fields or p in ("matrices", "basis", "init")
+                )
                 lines.append(f"    _dispatch(functions, {name!r}, {fields!r})")
             else:
                 raise SystemExit("binding or documented exception required: " + name)
@@ -72,6 +75,9 @@ def render() -> str:
             token.split(":")[1]
             for token in declarations[name]
             if token.startswith(("r:", "s:", "p:"))
+        )
+        fields = tuple(
+            p for p in functions[name] if p in fields or p in ("matrices", "basis", "init")
         )
         lines.append(f"    _dispatch(functions, {name!r}, {fields!r})")
     output = []
