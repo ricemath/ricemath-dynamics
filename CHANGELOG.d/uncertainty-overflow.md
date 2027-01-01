@@ -1,0 +1,1 @@
+- Uncertainty propagation now rescales overflowing covariance sums, and damping pole checks avoid squaring large deviations.
