@@ -1,0 +1,1 @@
+- Record the MATLAB automatic mode-work allocation and Perl plain and uncertain system hashes as technical coverage reasons for the four remaining language functions.
