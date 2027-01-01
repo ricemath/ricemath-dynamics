@@ -182,12 +182,12 @@ pub(crate) fn check_correlation<T: Float, const N: usize>(
 }
 
 /// The variance `sum g_i g_j u_i u_j r_ij` (identity when `r` is `None`).
-pub(crate) fn variance<const N: usize>(
+pub(crate) fn standard_deviation<const N: usize>(
     g: &[f64; N],
     u: &[f64; N],
     r: Option<&[[f64; N]; N]>,
 ) -> f64 {
-    match r {
+    let sum = match r {
         None => g.iter().zip(u).map(|(a, b)| (a * b) * (a * b)).sum(),
         Some(r) => g
             .iter()
@@ -197,13 +197,35 @@ pub(crate) fn variance<const N: usize>(
                 g.iter()
                     .zip(u)
                     .zip(row)
-                    // Scale each slope before forming its product: identity correlation
-                    // then has the same operation order as the uncorrelated variance.
-                    .map(|((gj, uj), rij)| (gi * ui) * (gj * uj) * rij)
+                    // Keep the historical factor and term order for finite sums.
+                    .map(|((gj, uj), rij)| {
+                        if ui == 0.0 || uj == 0.0 || *rij == 0.0 {
+                            0.0
+                        } else {
+                            (gi * ui) * (gj * uj) * rij
+                        }
+                    })
                     .sum::<f64>()
             })
             .sum(),
+    };
+    if sum.is_finite() {
+        return sum.max(0.0).sqrt();
     }
+    let m = g.iter().zip(u).map(|(a, b)| (a * b).abs()).fold(0.0, f64::max);
+    if !m.is_finite() || m == 0.0 {
+        return f64::INFINITY;
+    }
+    let scaled = match r {
+        None => g.iter().zip(u).map(|(a, b)| { let q = (a * b) / m; q * q }).sum(),
+        Some(r) => g.iter().zip(u).zip(r).map(|((gi, ui), row)| {
+            g.iter().zip(u).zip(row).map(|((gj, uj), rij)| {
+                if ui == 0.0 || uj == 0.0 || *rij == 0.0 { 0.0 }
+                else { ((gi * ui) / m) * ((gj * uj) / m) * rij }
+            }).sum::<f64>()
+        }).sum(),
+    };
+    m * scaled.max(0.0).sqrt()
 }
 
 /// One output from its value, gradient, input deviations and warning.
@@ -219,7 +241,7 @@ pub(crate) fn field<T: Float, const N: usize>(
             reason: "the slope of the output is not finite at this point",
         });
     }
-    let sd = variance(grad, u, r).max(0.0).sqrt();
+    let sd = standard_deviation(grad, u, r);
     if !sd.is_finite() {
         return Err(Unavailable {
             reason: "the standard deviation is not finite",
