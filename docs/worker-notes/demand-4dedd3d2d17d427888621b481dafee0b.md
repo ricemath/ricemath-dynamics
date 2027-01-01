@@ -3,3 +3,4 @@ I will resolve the language coverage merge conflict while preserving implemented
 I will add or repair generated bindings, documentation and focused checks where needed.
 I will run relevant gate steps only; the factory owns the full gate run.
 Resolved conflict markers and preserved both sets of language exceptions; wasm placeholder rows will be replaced by implemented forms. Shared index enables ratios only for batch functions.
+Added an initial coverage/boundary test and the shared-index generator; wasm build is running so the new test can demonstrate the missing bindings before runtime implementation.

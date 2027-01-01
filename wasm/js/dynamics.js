@@ -1,4 +1,256 @@
+// @generated number forms by tools/gen_wasm_number_forms.py; other sections maintained by hand.
 // JavaScript wrapper of the dynamics WebAssembly module. It computes nothing: every number comes from the module.
+
+// BEGIN GENERATED NUMBER FORMS
+const NUMBER_FORMS = [
+  [
+    "rayleighRatioBatch",
+    "rayleighRatio",
+    "a0 a1 omega",
+    "batch"
+  ],
+  [
+    "rayleighRatioBatchF32",
+    "rayleighRatioBatch",
+    "a0 a1 omega",
+    "f32"
+  ],
+  [
+    "rayleighRatioBatchRatio",
+    "rayleighRatioBatch",
+    "a0 a1 omega",
+    "ratio"
+  ],
+  [
+    "cqcCorrelationBatch",
+    "cqcCorrelation",
+    "beta zeta",
+    "batch"
+  ],
+  [
+    "cqcCorrelationBatchF32",
+    "cqcCorrelationBatch",
+    "beta zeta",
+    "f32"
+  ],
+  [
+    "cqcCorrelationBatchRatio",
+    "cqcCorrelationBatch",
+    "beta zeta",
+    "ratio"
+  ],
+  [
+    "centralDifferenceF32",
+    "centralDifference",
+    "omega zeta dt u0 v0 p",
+    "f32"
+  ],
+  [
+    "rayleighCoefficientsF32",
+    "rayleighCoefficients",
+    "omegaI omegaJ zetaI zetaJ",
+    "f32"
+  ],
+  [
+    "zetaFromDecayF32",
+    "zetaFromDecay",
+    "uFirst uLast cycles",
+    "f32"
+  ],
+  [
+    "zetaFromHalfPowerF32",
+    "zetaFromHalfPower",
+    "f1 f2",
+    "f32"
+  ],
+  [
+    "rayleighDampingMatrixF32",
+    "rayleighDampingMatrix",
+    "a0 a1 n m k",
+    "f32"
+  ],
+  [
+    "modalDampingMatrixF32",
+    "modalDampingMatrix",
+    "n m phi omega2 zeta",
+    "f32"
+  ],
+  [
+    "modalDampingRatiosF32",
+    "modalDampingRatios",
+    "n c phi omega2",
+    "f32"
+  ],
+  [
+    "freeResponseF32",
+    "freeResponse",
+    "omega zeta u0 v0 t",
+    "f32"
+  ],
+  [
+    "harmonicResponseF32",
+    "harmonicResponse",
+    "zeta r",
+    "f32"
+  ],
+  [
+    "resonancePeakF32",
+    "resonancePeak",
+    "zeta",
+    "f32"
+  ],
+  [
+    "participationF32",
+    "participation",
+    "n m phi iota",
+    "f32"
+  ],
+  [
+    "srssF32",
+    "srss",
+    "r",
+    "f32"
+  ],
+  [
+    "cqcCorrelationF32",
+    "cqcCorrelation",
+    "beta zeta",
+    "f32"
+  ],
+  [
+    "cqcF32",
+    "cqc",
+    "zeta count r omega",
+    "f32"
+  ],
+  [
+    "modalTimeHistoryF32",
+    "modalTimeHistory",
+    "zeta dt n dof omega2 phi gamma ag",
+    "f32"
+  ],
+  [
+    "modalForceFrfF32",
+    "modalForceFrf",
+    "zeta w n omega2 phi force",
+    "f32"
+  ],
+  [
+    "modalGroundFrfF32",
+    "modalGroundFrf",
+    "zeta w n omega2 phi gamma",
+    "f32"
+  ],
+  [
+    "modesF32",
+    "modes",
+    "n k m",
+    "f32"
+  ],
+  [
+    "newmarkF32",
+    "newmark",
+    "omega zeta gamma beta dt u0 v0 p",
+    "f32"
+  ],
+  [
+    "newmarkBilinearF32",
+    "newmarkBilinear",
+    "omega zeta yieldForce hardening dt p",
+    "f32"
+  ],
+  [
+    "newmarkMdofF32",
+    "newmarkMdof",
+    "n dt m c k u0 v0 p",
+    "f32"
+  ],
+  [
+    "piecewiseExactF32",
+    "piecewiseExact",
+    "omega zeta dt u0 v0 p",
+    "f32"
+  ],
+  [
+    "piecewisePeakF32",
+    "piecewisePeak",
+    "omega zeta dt p",
+    "f32"
+  ],
+  [
+    "energyHistoryF32",
+    "energyHistory",
+    "omega zeta dt ag",
+    "f32"
+  ],
+  [
+    "inputEnergySpectrumF32",
+    "inputEnergySpectrum",
+    "dt zeta count periods ag",
+    "f32"
+  ],
+  [
+    "stepResponseF32",
+    "stepResponse",
+    "omega zeta t",
+    "f32"
+  ],
+  [
+    "rectangularPulseResponseF32",
+    "rectangularPulseResponse",
+    "omega zeta td t",
+    "f32"
+  ],
+  [
+    "rampStepResponseF32",
+    "rampStepResponse",
+    "omega zeta tr t",
+    "f32"
+  ],
+  [
+    "halfSinePulseResponseF32",
+    "halfSinePulseResponse",
+    "omega zeta td t",
+    "f32"
+  ],
+  [
+    "triangularPulseResponseF32",
+    "triangularPulseResponse",
+    "omega zeta td t",
+    "f32"
+  ],
+  [
+    "responseSpectrumF32",
+    "responseSpectrum",
+    "dt zeta count periods ag",
+    "f32"
+  ],
+  [
+    "responseSpectrumTotalF32",
+    "responseSpectrumTotal",
+    "dt zeta count periods ag",
+    "f32"
+  ],
+  [
+    "ductilityDemandF32",
+    "ductilityDemand",
+    "omega zeta yieldForce hardening dt ag",
+    "f32"
+  ],
+  [
+    "yieldStrengthForDuctilityF32",
+    "yieldStrengthForDuctility",
+    "omega zeta mu hardening dt ag",
+    "f32"
+  ],
+  [
+    "constantDuctilitySpectrumF32",
+    "constantDuctilitySpectrum",
+    "dt zeta mu hardening count periods ag",
+    "f32"
+  ]
+];
+// END GENERATED NUMBER FORMS
 
 /** Status codes: the kinds of the C API, and the status of a call that the module refused. */
 export const STATUS = Object.freeze({
