@@ -6,6 +6,7 @@ import functools
 import inspect
 import math
 import sys
+from array import array
 from collections.abc import Callable, Iterator
 from fractions import Fraction
 
@@ -18,7 +19,9 @@ class _Ratio(ct.Structure):
 
 def _leaves(value: object) -> Iterator[object]:
     """Visit real inputs, including the fields of existing binding structures."""
-    if hasattr(value, "omega") and hasattr(value, "zeta"):
+    if getattr(value, "ndim", None) == 0:
+        yield value
+    elif hasattr(value, "omega") and hasattr(value, "zeta"):
         yield from (value.omega, value.zeta)
     elif hasattr(value, "m") and hasattr(value, "k"):
         for field in ("m", "c", "k"):
@@ -26,7 +29,7 @@ def _leaves(value: object) -> Iterator[object]:
     elif hasattr(value, "omega2") and hasattr(value, "phi"):
         for field in ("omega2", "phi", "gamma"):
             yield from _leaves(getattr(value, field))
-    elif isinstance(value, (list, tuple, memoryview)) or hasattr(value, "__array__"):
+    elif isinstance(value, (list, tuple, memoryview, array)) or hasattr(value, "__array__"):
         for item in value:
             yield from _leaves(item)
     else:

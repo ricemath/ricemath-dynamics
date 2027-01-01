@@ -13,7 +13,6 @@ from collections.abc import Callable
 from types import ModuleType
 
 from ._functions import EXPORTS, MdofMatrices, ModalBasis, Sdof
-from ._number_forms_generated import _install
 from ._native import (
     DECLARATIONS,
     ERRORS,
@@ -22,6 +21,7 @@ from ._native import (
     ErrorKind,
     LibraryNotFoundError,
 )
+from ._number_forms_generated import _install
 from ._uncertain import (
     SPEC,
     BadCorrelationError,
