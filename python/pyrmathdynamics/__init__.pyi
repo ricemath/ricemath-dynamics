@@ -15,7 +15,7 @@ class _Float32(Protocol):
 
 _F: TypeAlias = float | _Float32
 _I: TypeAlias = Sequence[_F]
-_O: TypeAlias = MutableSequence[_F]
+_O: TypeAlias = MutableSequence[float]
 
 BACKEND: str
 

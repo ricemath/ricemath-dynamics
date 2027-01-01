@@ -7,8 +7,9 @@ import inspect
 import math
 import sys
 from array import array
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from fractions import Fraction
+from typing import cast
 
 from ._native import LIB, Detail, check
 
@@ -22,7 +23,8 @@ def _leaves(value: object) -> Iterator[object]:
     if getattr(value, "ndim", None) == 0:
         yield value
     elif hasattr(value, "omega") and hasattr(value, "zeta"):
-        yield from (value.omega, value.zeta)
+        for field in ("omega", "zeta"):
+            yield getattr(value, field)
     elif hasattr(value, "m") and hasattr(value, "k"):
         for field in ("m", "c", "k"):
             yield from _leaves(getattr(value, field))
@@ -30,7 +32,7 @@ def _leaves(value: object) -> Iterator[object]:
         for field in ("omega2", "phi", "gamma"):
             yield from _leaves(getattr(value, field))
     elif isinstance(value, (list, tuple, memoryview, array)) or hasattr(value, "__array__"):
-        for item in value:
+        for item in cast("Iterable[object]", value):
             yield from _leaves(item)
     else:
         yield value
@@ -99,6 +101,9 @@ def _wrapper(
 
 def _ratio(value: object) -> _Ratio:
     """Encode an exact input in the signed 64-bit ratio ABI without rounding."""
+    if not isinstance(value, (int, float, Fraction)):
+        message = "ratio input must be an integer, float or Fraction"
+        raise TypeError(message)
     exact = Fraction(value)
     if not (-(2**63) <= exact.numerator < 2**63 and 0 < exact.denominator < 2**63):
         message = "ratio numerator and denominator must fit signed 64-bit integers"
@@ -167,5 +172,5 @@ def _batch_wrapper(name: str, fields: tuple[str, ...], suffix: str, *, ratio: bo
 
     call.__name__ = name + suffix
     call.__doc__ = f"Call {name} with caller-owned output storage."
-    call.__signature__ = signature
+    call.__dict__["__signature__"] = signature
     return call

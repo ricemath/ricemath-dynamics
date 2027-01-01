@@ -145,12 +145,17 @@ def test_index_examples() -> None:
             if suffix and row["f32"] == "-":
                 continue
             function = getattr(dynamics, name + suffix, None)
-            require(callable(function), f"missing indexed form {name}{suffix}")
+            if not callable(function):
+                message = f"missing indexed form {name}{suffix}"
+                raise AssertionError(message)
             actual = copy.deepcopy(arguments)
             if row["module"] == "batch":
                 function(*actual)
                 plain = getattr(dynamics, name.removesuffix("_batch") + suffix)
                 lane = actual[-2]
+                if not isinstance(lane, list):
+                    message = "batch example must contain a lane list"
+                    raise AssertionError(message)
                 expected = (
                     [plain(*actual[:2], x) for x in lane]
                     if name.startswith("rayleigh")
@@ -167,10 +172,15 @@ def test_index_examples() -> None:
                 )
         if row["ratio"] != "-":
             require(row["module"] == "batch", f"missing ratio marshaler for {name}")
-            exact = [
-                [Fraction(x) for x in value] if isinstance(value, list) else Fraction(value)
-                for value in arguments[:-1]
-            ]
+            exact = []
+            for value in arguments[:-1]:
+                if isinstance(value, list):
+                    exact.append([Fraction(x) for x in value])
+                else:
+                    if not isinstance(value, (int, float, Fraction)):
+                        message = "ratio example must contain numeric values"
+                        raise AssertionError(message)
+                    exact.append(Fraction(value))
             actual = copy.deepcopy(arguments)
             getattr(dynamics, name)(*exact, actual[-1])
             plain = copy.deepcopy(arguments)
