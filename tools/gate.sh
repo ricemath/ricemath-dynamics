@@ -38,6 +38,7 @@ J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
+require_tool() { require_tools "$1" || fail "required tool $1 is not installed"; }
 require_target() {
   local installed
   installed=$(rustup target list --installed 2>/dev/null) || fail "cannot list installed Rust targets"
