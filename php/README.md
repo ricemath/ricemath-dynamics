@@ -84,6 +84,11 @@ A list is a PHP array of numbers. A matrix is one list, one row after the other.
 
 Each call uses its own memory and keeps nothing after it returns, so the methods keep no state between calls.
 
+The following C functions are not in this package: the forms of this language come with its own task.
+
+- `rm_dynamics_rayleigh_ratio_batch`, `rm_dynamics_rayleigh_ratio_batch_f32`, `rm_dynamics_rayleigh_ratio_batch_ratio`, `rm_dynamics_rayleigh_ratio_batch_i64`.
+- `rm_dynamics_cqc_correlation_batch`, `rm_dynamics_cqc_correlation_batch_f32`, `rm_dynamics_cqc_correlation_batch_ratio`, `rm_dynamics_cqc_correlation_batch_i64`.
+
 ## Errors
 
 When the library rejects an input, the method throws `DynamicsException`. It never gives you a status number. It has:
