@@ -242,14 +242,55 @@ def self_test() -> int:
         )
         if kept(files) != want
     ]
-    for lang in LANGUAGES:
-        short, left_out = shorten(text, {lang})
+    related = {
+        "wasm": {"wasm", "excel", "sheets", "xll"},
+        "excel": {"excel", "wasm", "xll"},
+        "xll": {"xll", "excel", "wasm"},
+        "java": {"java", "kotlin"},
+        "kotlin": {"kotlin", "java"},
+        "csharp": {"csharp", "vb"},
+        "vb": {"vb", "csharp"},
+    }
+    scopes = [("tests", {"rust"}), ("docs", set())]
+    for lang, (_, paths, stems) in LANGUAGES.items():
+        want = related.get(lang, {lang})
+        files = [
+            f"{paths[0]}example",
+            f"docs/{stems[0]}.md",
+            f"tools/gen_{stems[0]}.py",
+            f"tools/gate.d/42-{stems[0]}-check.sh",
+            f"tools/language_gaps/{stems[0]}.txt",
+            f"tools/lint/{stems[0]}.toml",
+        ]
+        for name in files:
+            if kept([name, "README.md", "docs/design.md"]) != want:
+                errors.append(f"{name}: wrong languages")
+        scopes.append((lang, want))
+    repository = (
+        "joined files", "basics: files", "fixtures match", "lint standard v1",
+        "user text:", "user pages:", "Python lint v1", "source register:",
+    )
+    for label, langs in scopes:
+        short, left_out = shorten(text, langs)
         if not valid(short):
-            errors.append(f"{lang}: the shell cannot read the shorter gate")
-        if any(language(title) == lang for title in left_out):
-            errors.append(f"{lang}: its own step is left out")
+            errors.append(f"{label}: the shell cannot read the shorter gate")
+        if any(language(title) in langs for title in left_out):
+            errors.append(f"{label}: its own step is left out")
+        retained = [match[1] for line in short.splitlines() if (match := STEP.match(line))]
+        if any(language(title) not in {None, *langs} for title in retained):
+            errors.append(f"{label}: an unrelated language step remains")
+        if any(title.startswith(repository) for title in left_out):
+            errors.append(f"{label}: a repository check is left out")
+        if "rust" in langs and 'step "cargo test"' not in short:
+            errors.append(f"{label}: Rust tests are left out")
+        if not langs - {"rust"} and any(t.startswith("C library:") for t in retained):
+            errors.append(f"{label}: C binding steps remain")
         if "GATE GREEN (SCOPED)" not in short:
-            errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
+            errors.append(f"{label}: it does not print GATE GREEN (SCOPED)")
+    if SETUP.fullmatch('LIB="target/native" run-tests'):
+        errors.append("an environment assignment with a command is treated as setup")
+    if not SETUP.fullmatch('export LIB="a path"'):
+        errors.append("a quoted assignment is not treated as setup")
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
 
