@@ -187,7 +187,7 @@ pub(crate) fn standard_deviation<const N: usize>(
     u: &[f64; N],
     r: Option<&[[f64; N]; N]>,
 ) -> f64 {
-    let sum = match r {
+    let sum: f64 = match r {
         None => g.iter().zip(u).map(|(a, b)| (a * b) * (a * b)).sum(),
         Some(r) => g
             .iter()
@@ -199,7 +199,7 @@ pub(crate) fn standard_deviation<const N: usize>(
                     .zip(row)
                     // Keep the historical factor and term order for finite sums.
                     .map(|((gj, uj), rij)| {
-                        if ui == 0.0 || uj == 0.0 || *rij == 0.0 {
+                        if *ui == 0.0 || *uj == 0.0 || *rij == 0.0 {
                             0.0
                         } else {
                             (gi * ui) * (gj * uj) * rij
@@ -212,20 +212,71 @@ pub(crate) fn standard_deviation<const N: usize>(
     if sum.is_finite() {
         return sum.max(0.0).sqrt();
     }
-    let m = g.iter().zip(u).map(|(a, b)| (a * b).abs()).fold(0.0, f64::max);
+    let m = g
+        .iter()
+        .zip(u)
+        .map(|(a, b)| (a * b).abs())
+        .fold(0.0, f64::max);
     if !m.is_finite() || m == 0.0 {
         return f64::INFINITY;
     }
     let scaled = match r {
-        None => g.iter().zip(u).map(|(a, b)| { let q = (a * b) / m; q * q }).sum(),
-        Some(r) => g.iter().zip(u).zip(r).map(|((gi, ui), row)| {
-            g.iter().zip(u).zip(row).map(|((gj, uj), rij)| {
-                if ui == 0.0 || uj == 0.0 || *rij == 0.0 { 0.0 }
-                else { ((gi * ui) / m) * ((gj * uj) / m) * rij }
-            }).sum::<f64>()
-        }).sum(),
+        None => g
+            .iter()
+            .zip(u)
+            .map(|(a, b)| {
+                let q = (a * b) / m;
+                q * q
+            })
+            .sum(),
+        Some(r) => g
+            .iter()
+            .zip(u)
+            .zip(r)
+            .map(|((gi, ui), row)| {
+                g.iter()
+                    .zip(u)
+                    .zip(row)
+                    .map(|((gj, uj), rij)| {
+                        if *ui == 0.0 || *uj == 0.0 || *rij == 0.0 {
+                            0.0
+                        } else {
+                            ((gi * ui) / m) * ((gj * uj) / m) * rij
+                        }
+                    })
+                    .sum::<f64>()
+            })
+            .sum(),
     };
     m * scaled.max(0.0).sqrt()
+}
+
+pub(crate) fn variance<const N: usize>(
+    g: &[f64; N],
+    u: &[f64; N],
+    r: Option<&[[f64; N]; N]>,
+) -> f64 {
+    match r {
+        None => g.iter().zip(u).map(|(a, b)| (a * b) * (a * b)).sum(),
+        Some(r) => g
+            .iter()
+            .zip(u)
+            .zip(r)
+            .map(|((gi, ui), row)| {
+                g.iter()
+                    .zip(u)
+                    .zip(row)
+                    .map(|((gj, uj), rij)| {
+                        if *ui == 0.0 || *uj == 0.0 || *rij == 0.0 {
+                            0.0
+                        } else {
+                            (gi * ui) * (gj * uj) * rij
+                        }
+                    })
+                    .sum::<f64>()
+            })
+            .sum(),
+    }
 }
 
 /// One output from its value, gradient, input deviations and warning.
@@ -328,4 +379,20 @@ pub(crate) fn to64<T: Float, const N: usize>(v: &[T; N]) -> [f64; N] {
         *a = b.to_f64();
     }
     o
+}
+
+#[cfg(test)]
+mod overflow_tests {
+    use super::standard_deviation;
+
+    #[test]
+    fn overflowed_variance_keeps_zero_terms_and_scales_correlated_terms() {
+        assert_eq!(standard_deviation(&[1e200, 1.0], &[0.0, 1.0], None), 1.0);
+        let corr = [[1.0, -0.5], [-0.5, 1.0]];
+        assert_eq!(
+            standard_deviation(&[1e200; 2], &[1.0; 2], Some(&corr)),
+            1e200
+        );
+        assert_eq!(standard_deviation(&[3.0, 4.0], &[2.0, 1.0], None), 10.0);
+    }
 }

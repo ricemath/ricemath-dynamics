@@ -569,8 +569,17 @@ pub fn rayleigh_coefficients_propagate<T: Float>(
         .and_then(|row| row.get(1))
         .copied()
         .unwrap_or(0.0);
-    let var_diff = swi * swi + swj * swj - 2.0 * rho * swi * swj;
-    let pole = (swi > 0.0 || swj > 0.0) && (wj - wi).abs() <= 2.0 * var_diff.max(0.0).sqrt();
+    let scale = swi.max(swj);
+    let diff_sd = if scale == 0.0 {
+        0.0
+    } else {
+        scale
+            * ((swi / scale) * (swi / scale) + (swj / scale) * (swj / scale)
+                - 2.0 * rho * (swi / scale) * (swj / scale))
+                .max(0.0)
+                .sqrt()
+    };
+    let pole = (swi > 0.0 || swj > 0.0) && (wj - wi).abs() <= 2.0 * diff_sd;
     let reason = Unavailable {
         reason: "omega_i and omega_j are within 2 std_dev of each other: the formula has a pole",
     };

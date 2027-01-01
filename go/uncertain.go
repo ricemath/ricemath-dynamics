@@ -235,11 +235,45 @@ func variance(g, u []float64, r [][]float64) float64 {
 	for i := range g {
 		row := 0.0
 		for j := range g {
-			row += g[i] * g[j] * u[i] * u[j] * r[i][j]
+			if u[i] != 0 && u[j] != 0 && r[i][j] != 0 {
+				row += g[i] * g[j] * u[i] * u[j] * r[i][j]
+			}
 		}
 		sum += row
 	}
 	return sum
+}
+
+func standardDeviation(g, u []float64, r [][]float64) float64 {
+	v := variance(g, u, r)
+	if !math.IsNaN(v) && !math.IsInf(v, 0) {
+		return math.Sqrt(math.Max(v, 0))
+	}
+	m := 0.0
+	for i := range g {
+		m = math.Max(m, math.Abs(g[i]*u[i]))
+	}
+	if math.IsInf(m, 0) || m == 0 {
+		return math.Inf(1)
+	}
+	sum := 0.0
+	if r == nil {
+		for i := range g {
+			q := (g[i] * u[i]) / m
+			sum += q * q
+		}
+	} else {
+		for i := range g {
+			row := 0.0
+			for j := range g {
+				if u[i] != 0 && u[j] != 0 && r[i][j] != 0 {
+					row += ((g[i] * u[i]) / m) * ((g[j] * u[j]) / m) * r[i][j]
+				}
+			}
+			sum += row
+		}
+	}
+	return m * math.Sqrt(math.Max(sum, 0))
 }
 
 // field makes one output from its value, gradient, deviations and warning. It
@@ -252,7 +286,7 @@ func field[T Float](value T, grad []float64, p prepared, w *Warning) (out Uncert
 			return unavailable[T]("the slope of the output is not finite at this point"), zero
 		}
 	}
-	sd := math.Sqrt(math.Max(variance(grad, p.u, p.r), 0))
+	sd := standardDeviation(grad, p.u, p.r)
 	if notFinite(sd) {
 		return unavailable[T]("the standard deviation is not finite"), zero
 	}
