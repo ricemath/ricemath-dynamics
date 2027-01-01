@@ -399,6 +399,8 @@ def doc_edits(
                     or lines[end].strip().startswith("/// - ")
                 ):
                     end += 1
+                if end < top and lines[end - 1].strip() == "///":
+                    end -= 1
                 # Only the generated reference list belongs to this tool.
                 # Keep authored paragraphs and sections that follow it.
                 del lines[j:end]
