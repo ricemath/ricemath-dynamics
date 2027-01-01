@@ -38,7 +38,8 @@ await test("worksheet constructor forms have technical coverage reasons", async 
   );
   for (const name of ["sdof_new", "sdof_new_propagate", "sdof_new_u"]) {
     const row = coverage.split("\n").find((line) => line.startsWith(`| excel | ${name} |`));
-    assert.ok(row?.includes("takes omega and zeta directly"), name);
+    assert.ok(row !== undefined, name);
+    assert.ok(row.includes("takes omega and zeta directly"), name);
     assert.ok(row.includes("standard deviations and correlation directly"), name);
   }
 });
