@@ -1,3 +1,4 @@
+// @generated number forms by tools/gen_wasm_number_forms.py; other sections maintained by hand.
 // Declarations of dynamics.js, written by hand.
 
 export const STATUS: Readonly<{
@@ -49,7 +50,58 @@ export type UScalar = UOut & Notes;
 /** An uncertain result with several outputs; an unavailable output is null. */
 export type UFields<K extends string> = Readonly<Record<K, UOut | null>> & Notes;
 
+export type Ratio = Readonly<{ num: bigint; den: bigint }>;
+export type RatioInput = bigint | Ratio;
+export type RatioArg = RatioInput | ArrayLike<RatioInput>;
+export type IntegerArg = bigint | ArrayLike<bigint>;
+
 export interface Functions {
+// BEGIN GENERATED NUMBER FORMS
+  // RatioArg accepts an integer or ratio in each scalar or list position.
+  rayleighRatioBatch(a0: Arg, a1: Arg, omega: Arg): Float64Array;
+  rayleighRatioBatchF32(a0: Arg, a1: Arg, omega: Arg): Float64Array;
+  rayleighRatioBatchI64(a0: IntegerArg, a1: IntegerArg, omega: IntegerArg): Float64Array;
+  rayleighRatioBatchRatio(a0: RatioArg, a1: RatioArg, omega: RatioArg): Float64Array;
+  cqcCorrelationBatch(beta: Arg, zeta: Arg): Float64Array;
+  cqcCorrelationBatchF32(beta: Arg, zeta: Arg): Float64Array;
+  cqcCorrelationBatchI64(beta: IntegerArg, zeta: IntegerArg): Float64Array;
+  cqcCorrelationBatchRatio(beta: RatioArg, zeta: RatioArg): Float64Array;
+  centralDifferenceF32(omega: Arg, zeta: Arg, dt: Arg, u0: Arg, v0: Arg, p: Arg): Float64Array;
+  rayleighCoefficientsF32(omegaI: Arg, omegaJ: Arg, zetaI: Arg, zetaJ: Arg): Rayleigh;
+  zetaFromDecayF32(uFirst: Arg, uLast: Arg, cycles: Arg): number;
+  zetaFromHalfPowerF32(f1: Arg, f2: Arg): number;
+  rayleighDampingMatrixF32(a0: Arg, a1: Arg, n: Arg, m: Arg, k: Arg): Float64Array;
+  modalDampingMatrixF32(n: Arg, m: Arg, phi: Arg, omega2: Arg, zeta: Arg): Float64Array;
+  modalDampingRatiosF32(n: Arg, c: Arg, phi: Arg, omega2: Arg): Float64Array;
+  freeResponseF32(omega: Arg, zeta: Arg, u0: Arg, v0: Arg, t: Arg): FreeState;
+  harmonicResponseF32(zeta: Arg, r: Arg): Harmonic;
+  resonancePeakF32(zeta: Arg): Peak;
+  participationF32(n: Arg, m: Arg, phi: Arg, iota: Arg): Participation;
+  srssF32(r: Arg): number;
+  cqcCorrelationF32(beta: Arg, zeta: Arg): number;
+  cqcF32(zeta: Arg, count: Arg, r: Arg, omega: Arg): number;
+  modalTimeHistoryF32(zeta: Arg, dt: Arg, n: Arg, dof: Arg, omega2: Arg, phi: Arg, gamma: Arg, ag: Arg): Float64Array;
+  modalForceFrfF32(zeta: Arg, w: Arg, n: Arg, omega2: Arg, phi: Arg, force: Arg): Float64Array;
+  modalGroundFrfF32(zeta: Arg, w: Arg, n: Arg, omega2: Arg, phi: Arg, gamma: Arg): Float64Array;
+  modesF32(n: Arg, k: Arg, m: Arg): Float64Array;
+  newmarkF32(omega: Arg, zeta: Arg, gamma: Arg, beta: Arg, dt: Arg, u0: Arg, v0: Arg, p: Arg): Float64Array;
+  newmarkBilinearF32(omega: Arg, zeta: Arg, yieldForce: Arg, hardening: Arg, dt: Arg, p: Arg): Float64Array;
+  newmarkMdofF32(n: Arg, dt: Arg, m: Arg, c: Arg, k: Arg, u0: Arg, v0: Arg, p: Arg): Float64Array;
+  piecewiseExactF32(omega: Arg, zeta: Arg, dt: Arg, u0: Arg, v0: Arg, p: Arg): Float64Array;
+  piecewisePeakF32(omega: Arg, zeta: Arg, dt: Arg, p: Arg): number;
+  energyHistoryF32(omega: Arg, zeta: Arg, dt: Arg, ag: Arg): Float64Array;
+  inputEnergySpectrumF32(dt: Arg, zeta: Arg, count: Arg, periods: Arg, ag: Arg): Float64Array;
+  stepResponseF32(omega: Arg, zeta: Arg, t: Arg): PulseState;
+  rectangularPulseResponseF32(omega: Arg, zeta: Arg, td: Arg, t: Arg): PulseState;
+  rampStepResponseF32(omega: Arg, zeta: Arg, tr: Arg, t: Arg): PulseState;
+  halfSinePulseResponseF32(omega: Arg, zeta: Arg, td: Arg, t: Arg): PulseState;
+  triangularPulseResponseF32(omega: Arg, zeta: Arg, td: Arg, t: Arg): PulseState;
+  responseSpectrumF32(dt: Arg, zeta: Arg, count: Arg, periods: Arg, ag: Arg): Float64Array;
+  responseSpectrumTotalF32(dt: Arg, zeta: Arg, count: Arg, periods: Arg, ag: Arg): Float64Array;
+  ductilityDemandF32(omega: Arg, zeta: Arg, yieldForce: Arg, hardening: Arg, dt: Arg, ag: Arg): number;
+  yieldStrengthForDuctilityF32(omega: Arg, zeta: Arg, mu: Arg, hardening: Arg, dt: Arg, ag: Arg): number;
+  constantDuctilitySpectrumF32(dt: Arg, zeta: Arg, mu: Arg, hardening: Arg, count: Arg, periods: Arg, ag: Arg): Float64Array;
+// END GENERATED NUMBER FORMS
   call(name: string, args: ArrayLike<Arg>): Float64Array;
   freeResponse(omega: Arg, zeta: Arg, u0: Arg, v0: Arg, t: Arg): FreeState;
   freeResponse(omega: UArg, zeta: UArg, u0: UArg, v0: UArg, t: UArg): UFields<"u" | "v" | "a">;

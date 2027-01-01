@@ -1088,3 +1088,52 @@ unavailable-output semantics. Units, range, references and examples are checked.
 The supplied mutation result records 177 mutations: 166 caught, 11 unviable,
 zero missed. No mutation run or logfile read was performed. The boundary panic
 unit test passes. The full gate remains a factory check; open gaps remain in the ledger.
+
+## SVERIF recheck 5
+
+Scope: the open findings F2 and F5 and the repairs that the ledger in docs/sverif/followups.md calls
+repaired. A word `repaired` is not taken as proof: each command below was run in this recheck, on the
+base commit named in the last line. No line of code was changed. The full gate was not run here (the
+factory runs it). Each statement that the table above marks `no` or `SKIPPED` keeps its row there; this
+section gives the fresh result for the ones that the ledger calls repaired.
+
+### Commands run and results
+
+| Check | Result |
+|---|---|
+| `cargo test --offline --test sverif` | 77 passed, 0 failed, 0 ignored; this includes closure_points_f32/f64, fresh_points_*, independent_scans_*, every_uncertainty_family_contract_*, d2_20_*, d3_14_* and identity_correlation_scales_large_gradients_before_products |
+| `cargo test --offline --test fn_docs --test batch --test mutants_2_spectrum --test system` | 9, 5, 7 and 2 passed, 0 failed |
+| `cargo test --offline --doc` | 90 passed |
+| `cargo test --offline --locked --features simd --test batch -- --test-threads=1` | 8 passed (scalar and SIMD bits) |
+| `cargo test --offline --locked -p ricemath-dynamics-capi --lib` | passes, including `panic_detail` |
+| `python3 -I tools/check_specs.py` | 21 specs, 90 items, all consistent |
+| `tools/sverif/fresh_points.py --extend-uncertainty --check-existing` | 9 rows identical, with the default interpreter (mpmath 1.3.0) and with the approved oracle interpreter (mpmath 1.4.1) |
+| `tools/sverif/closure_points.py --check` | FAILS with both interpreters: "supplemental independent points differ" |
+| `tools/sverif/closure_points.py` (write mode, then the file was set back) | 1150 rows made; 715 of the 1150 lines differ from the committed file: 714 `modes` rows and 1 `piecewise_exact` row. The other rows are identical |
+
+### Statements: result of this recheck
+
+| ID | Result | Evidence |
+|---|---|---|
+| D1.12 | confirmed | tests/fn_docs.rs passes 9 tests; `check_specs.py` 90 items |
+| D2.1 to D2.8, D2.11 to D2.13, D2.15, D2.16 | confirmed for the replay | closure_points_f32/f64 and fresh_points_* pass on the committed files; the committed closure file is not reproduced by its generator here (F6) |
+| D2.19, D2.21 to D2.24 | confirmed | d2_20_* pass; tests/batch.rs passes |
+| D3.9, D3.12, D3.13, D3.14 | confirmed | tests/sverif.rs passes (77 tests) |
+| D3.22, D3.24, D4.22 to D4.24, D5.18 | confirmed | every_uncertainty_family_contract_f32/f64 pass |
+| D4.3, D4.4, D4.9, D4.15, D4.16 | confirmed | independent_scans_* and post_pulse_* pass |
+| D4.26 | confirmed | simd batch test: 8 passed |
+| D5.4 | confirmed | capi `panic_detail` passes |
+| D6.2, D6.6, D6.8, D6.9 | confirmed by test | tests/fn_docs.rs and 90 doctests pass; no per-item reading was done again |
+| D7.7 | confirmed from the committed record | tests/mutants_2_spectrum.rs passes 7 tests; no mutation run was made |
+| D1.5, D1.8, D2.17, D2.18, D3.1, D3.3, D3.7, D3.25, D4.1 to D4.21 (not listed above), D5.2, D5.5 to D5.8, D5.11, D5.14, D5.15, D5.17, D5.19, D6.1, D6.3, D6.5, D7.3, D7.5, D7.6 | open | not closed: the ledger names the proof still to write or the owner decision; no new evidence in this recheck |
+| D4.11, D5.14, D5.17, D1.8, D6.5 | limit | each needs an owner decision or a change of PLAN.md that this check may not make; the grade stays |
+| D5.x bindings (Wasm, Go, Python) | not run | these test runs need their toolchains and belong to the factory gate; the ledger claims stay unverified here |
+
+### Findings
+
+- F5: closed. Evidence: tests/fn_docs.rs::system_spec_lists_uncertainty_methods and ::spec_checker_includes_public_methods pass; `check_specs.py` gives 90 items.
+- F2, OPEN, grade B: many statements still lack fresh points, binding replay, or owner decisions (see the open rows above and docs/sverif/followups.md).
+- F6, OPEN, grade B: the ledger says that `closure_points.py --check` reproduces all 1150 cases byte for byte. Here it does not, with either interpreter: 714 `modes` rows and 1 `piecewise_exact` row differ. The Rust replay of the committed file passes, so the bounds hold for the committed values; but the values of the generated file cannot be re-made from the generator in this environment. Cause not determined (the eigenvector routine of scipy is the likely source, the `modes` rows come from `scipy.linalg.eigh`). The claim of byte reproduction is not confirmed.
+- Grade: B, the lowest grade of the open findings (F2 B, F6 B). No finding of grade C or worse was found.
+
+SVERIF: B 2027-01-01 0f642e76fab06ec7a57b77be4b3ad3f1c588397b

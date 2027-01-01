@@ -713,6 +713,36 @@ A list result is a `Float64Array` copy. A list argument is flattened in order.
 One list can hold at most 16,777,216 values.
 Use one instance for each thread. Do not share an instance between calls in progress.
 
+A name ending in `F32`, such as `m.f64.cqcCorrelationF32`, rounds each numeric
+input with `Math.fround`, computes in single precision, and returns single precision
+values as JavaScript numbers. A finite input or a result outside that range is an error.
+Lists keep their existing layout; the wrapper owns their memory.
+
+A name ending in `Ratio` takes integers as `bigint`, or fractions as
+`{ num: bigint, den: bigint }`. You can mix these in a call or a list.
+Both parts must fit a signed 64-bit integer. A zero denominator is an error.
+An integer that binary64 cannot hold exactly, including `2n ** 53n + 1n`, is an
+error. Fractions are rounded once to binary64, with ties rounded to even.
+The optional `I64` ending accepts bigint inputs only and shares the integer checks.
+These batch forms return a `Float64Array` of numbers; no exact-result form is
+marked in the shared number list for this package.
+
+```js
+console.log(m.f64.cqcCorrelation(1, 0.05)); // 1
+console.log(m.f64.cqcCorrelationF32(1, 0.05)); // 1
+console.log(JSON.stringify([...m.f64.cqcCorrelationBatchRatio([1n], [{ num: 1n, den: 20n }])])); // [1]
+console.log(JSON.stringify([...m.f64.cqcCorrelationBatchI64([1n], [1n])])); // [1]
+```
+
+Only `rayleighRatioBatchRatio` and `cqcCorrelationBatchRatio` have ratio and
+integer forms: those are the only enabled entries in the shared number list.
+The other functions have no ratio form because the list marks that form `-`.
+`modesWorkLen` and `newmarkMdofWorkLen` count memory and have no real-number
+forms. The system helpers (`sdofFromPeriod`, `sdofFromMassStiffness`, `sdofPeriod`,
+`sdofDampedOmega`) and `rayleighRatio` have no named forms in that list; their
+existing `f32` calls remain available. Array inputs of the listed forms are
+supported without adding memory allocation inside the calculation library.
+
 ## Accuracy
 
 The library is checked with reference values that were computed in high precision with mpmath, and with scipy and numpy.

@@ -88,8 +88,9 @@ Use the matching platform's library. A missing or unloadable library raises
 
 ## API
 
-Import with `import pyrmathdynamics as dynamics`. Unsuffixed numerical functions
-use f64. Each `_f32` function rounds inputs and computes in f32, then returns Python
+Import with `import pyrmathdynamics as dynamics`. Unsuffixed numerical functions use f64 for Python floats and f32 when all real
+inputs are numpy.float32. The batch functions also accept checked integers and Fractions;
+see [Number types](../python/README.md#number-types). Each `_f32` function rounds inputs and computes in f32, then returns Python
 floats representing the f32 values exactly. The C column below omits the common
 `rm_dynamics_` prefix. C functions have the same precision suffix, except the
 integer work-length helpers: both Python twins call the unsuffixed C helper.
@@ -129,6 +130,8 @@ All functions with explicit output buffers return `None`; scalar functions retur
 | `energy_history`, `energy_history_f32` | `energy_history`, `energy_history_f32` | out: 4h (kinetic, damping, strain, input energy) |
 | `input_energy_spectrum`, `input_energy_spectrum_f32` | `input_energy_spectrum`, `input_energy_spectrum_f32` | out: 2q (maximum input energy, equivalent velocity sqrt(2*maximum energy)) |
 | `participation`, `participation_f32` | `participation`, `participation_f32` | tuple (gamma, effective_mass) |
+| `rayleigh_ratio_batch`, `rayleigh_ratio_batch_f32` | `rayleigh_ratio_batch`, `rayleigh_ratio_batch_f32` | Per-lane damping ratios; scalar coefficients may broadcast. |
+| `cqc_correlation_batch`, `cqc_correlation_batch_f32` | `cqc_correlation_batch`, `cqc_correlation_batch_f32` | Per-lane CQC correlations. |
 | `srss`, `srss_f32` | `srss`, `srss_f32` | float combined peak |
 | `cqc_correlation`, `cqc_correlation_f32` | `cqc_correlation`, `cqc_correlation_f32` | float correlation |
 | `cqc`, `cqc_f32` | `cqc`, `cqc_f32` | float combined peak |

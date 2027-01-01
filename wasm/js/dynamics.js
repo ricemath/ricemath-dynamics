@@ -1,4 +1,268 @@
+// @generated number forms by tools/gen_wasm_number_forms.py; other sections maintained by hand.
 // JavaScript wrapper of the dynamics WebAssembly module. It computes nothing: every number comes from the module.
+
+// BEGIN GENERATED NUMBER FORMS
+const NUMBER_FORMS = [
+  [
+    "rayleighRatioBatch",
+    "rayleighRatio",
+    "a0 a1 omega",
+    "batch"
+  ],
+  [
+    "rayleighRatioBatchF32",
+    "rayleighRatioBatch",
+    "a0 a1 omega",
+    "f32"
+  ],
+  [
+    "rayleighRatioBatchRatio",
+    "rayleighRatioBatch",
+    "a0 a1 omega",
+    "ratio"
+  ],
+  [
+    "rayleighRatioBatchI64",
+    "rayleighRatioBatch",
+    "a0 a1 omega",
+    "integer"
+  ],
+  [
+    "cqcCorrelationBatch",
+    "cqcCorrelation",
+    "beta zeta",
+    "batch"
+  ],
+  [
+    "cqcCorrelationBatchF32",
+    "cqcCorrelationBatch",
+    "beta zeta",
+    "f32"
+  ],
+  [
+    "cqcCorrelationBatchRatio",
+    "cqcCorrelationBatch",
+    "beta zeta",
+    "ratio"
+  ],
+  [
+    "cqcCorrelationBatchI64",
+    "cqcCorrelationBatch",
+    "beta zeta",
+    "integer"
+  ],
+  [
+    "centralDifferenceF32",
+    "centralDifference",
+    "omega zeta dt u0 v0 p",
+    "f32"
+  ],
+  [
+    "rayleighCoefficientsF32",
+    "rayleighCoefficients",
+    "omegaI omegaJ zetaI zetaJ",
+    "f32"
+  ],
+  [
+    "zetaFromDecayF32",
+    "zetaFromDecay",
+    "uFirst uLast cycles",
+    "f32"
+  ],
+  [
+    "zetaFromHalfPowerF32",
+    "zetaFromHalfPower",
+    "f1 f2",
+    "f32"
+  ],
+  [
+    "rayleighDampingMatrixF32",
+    "rayleighDampingMatrix",
+    "a0 a1 n m k",
+    "f32"
+  ],
+  [
+    "modalDampingMatrixF32",
+    "modalDampingMatrix",
+    "n m phi omega2 zeta",
+    "f32"
+  ],
+  [
+    "modalDampingRatiosF32",
+    "modalDampingRatios",
+    "n c phi omega2",
+    "f32"
+  ],
+  [
+    "freeResponseF32",
+    "freeResponse",
+    "omega zeta u0 v0 t",
+    "f32"
+  ],
+  [
+    "harmonicResponseF32",
+    "harmonicResponse",
+    "zeta r",
+    "f32"
+  ],
+  [
+    "resonancePeakF32",
+    "resonancePeak",
+    "zeta",
+    "f32"
+  ],
+  [
+    "participationF32",
+    "participation",
+    "n m phi iota",
+    "f32"
+  ],
+  [
+    "srssF32",
+    "srss",
+    "r",
+    "f32"
+  ],
+  [
+    "cqcCorrelationF32",
+    "cqcCorrelation",
+    "beta zeta",
+    "f32"
+  ],
+  [
+    "cqcF32",
+    "cqc",
+    "zeta count r omega",
+    "f32"
+  ],
+  [
+    "modalTimeHistoryF32",
+    "modalTimeHistory",
+    "zeta dt n dof omega2 phi gamma ag",
+    "f32"
+  ],
+  [
+    "modalForceFrfF32",
+    "modalForceFrf",
+    "zeta w n omega2 phi force",
+    "f32"
+  ],
+  [
+    "modalGroundFrfF32",
+    "modalGroundFrf",
+    "zeta w n omega2 phi gamma",
+    "f32"
+  ],
+  [
+    "modesF32",
+    "modes",
+    "n k m",
+    "f32"
+  ],
+  [
+    "newmarkF32",
+    "newmark",
+    "omega zeta gamma beta dt u0 v0 p",
+    "f32"
+  ],
+  [
+    "newmarkBilinearF32",
+    "newmarkBilinear",
+    "omega zeta yieldForce hardening dt p",
+    "f32"
+  ],
+  [
+    "newmarkMdofF32",
+    "newmarkMdof",
+    "n dt m c k u0 v0 p",
+    "f32"
+  ],
+  [
+    "piecewiseExactF32",
+    "piecewiseExact",
+    "omega zeta dt u0 v0 p",
+    "f32"
+  ],
+  [
+    "piecewisePeakF32",
+    "piecewisePeak",
+    "omega zeta dt p",
+    "f32"
+  ],
+  [
+    "energyHistoryF32",
+    "energyHistory",
+    "omega zeta dt ag",
+    "f32"
+  ],
+  [
+    "inputEnergySpectrumF32",
+    "inputEnergySpectrum",
+    "dt zeta count periods ag",
+    "f32"
+  ],
+  [
+    "stepResponseF32",
+    "stepResponse",
+    "omega zeta t",
+    "f32"
+  ],
+  [
+    "rectangularPulseResponseF32",
+    "rectangularPulseResponse",
+    "omega zeta td t",
+    "f32"
+  ],
+  [
+    "rampStepResponseF32",
+    "rampStepResponse",
+    "omega zeta tr t",
+    "f32"
+  ],
+  [
+    "halfSinePulseResponseF32",
+    "halfSinePulseResponse",
+    "omega zeta td t",
+    "f32"
+  ],
+  [
+    "triangularPulseResponseF32",
+    "triangularPulseResponse",
+    "omega zeta td t",
+    "f32"
+  ],
+  [
+    "responseSpectrumF32",
+    "responseSpectrum",
+    "dt zeta count periods ag",
+    "f32"
+  ],
+  [
+    "responseSpectrumTotalF32",
+    "responseSpectrumTotal",
+    "dt zeta count periods ag",
+    "f32"
+  ],
+  [
+    "ductilityDemandF32",
+    "ductilityDemand",
+    "omega zeta yieldForce hardening dt ag",
+    "f32"
+  ],
+  [
+    "yieldStrengthForDuctilityF32",
+    "yieldStrengthForDuctility",
+    "omega zeta mu hardening dt ag",
+    "f32"
+  ],
+  [
+    "constantDuctilitySpectrumF32",
+    "constantDuctilitySpectrum",
+    "dt zeta mu hardening count periods ag",
+    "f32"
+  ]
+];
+// END GENERATED NUMBER FORMS
 
 /** Status codes: the kinds of the C API, and the status of a call that the module refused. */
 export const STATUS = Object.freeze({
@@ -120,6 +384,132 @@ function text(memory, at, max = 4096) {
   const bytes = new Uint8Array(memory.buffer, at, Math.min(max, memory.buffer.byteLength - at));
   const end = bytes.indexOf(0);
   return new TextDecoder().decode(end < 0 ? bytes : bytes.subarray(0, end));
+}
+
+/**
+ * Refuse a new form's input without changing the plain call path.
+ * @param {string} input
+ * @param {string} reason
+ * @returns {never}
+ */
+function numberError(input, reason) {
+  throw new DynamicsError(STATUS.INVALID_INPUT, 'invalid_input', input, reason);
+}
+
+/**
+ * Check one signed 64-bit integer before conversion to a JavaScript number.
+ * @param {any} value
+ * @param {string} input
+ * @returns {bigint}
+ */
+function integer64(value, input) {
+  if (typeof value !== 'bigint' || value < -(1n << 63n) || value >= (1n << 63n)) {
+    return numberError(input, 'give a bigint in the signed 64-bit range');
+  }
+  return value;
+}
+
+/**
+ * Divide exact integers with one rounding to binary64 (nearest, ties to even).
+ * @param {bigint} numerator
+ * @param {bigint} denominator
+ * @returns {number}
+ */
+function ratioNumber(numerator, denominator) {
+  const negative = (numerator < 0n) !== (denominator < 0n);
+  let n = numerator < 0n ? -numerator : numerator;
+  let d = denominator < 0n ? -denominator : denominator;
+  if (n === 0n) return 0;
+  let exponent = n.toString(2).length - d.toString(2).length;
+  if (exponent >= 0 ? n < (d << BigInt(exponent)) : (n << BigInt(-exponent)) < d) exponent -= 1;
+  const shift = 52 - exponent;
+  if (shift >= 0) n <<= BigInt(shift);
+  else d <<= BigInt(-shift);
+  let q = n / d;
+  const twice = 2n * (n % d);
+  if (twice > d || (twice === d && q % 2n !== 0n)) q += 1n;
+  return (negative ? -1 : 1) * Number(q) * 2 ** (exponent - 52);
+}
+
+/**
+ * Convert each exact input only once, without silently rounding an integer.
+ * @param {any} value
+ * @param {string} input
+ * @returns {number}
+ */
+function ratioInput(value, input) {
+  if (typeof value === 'bigint') {
+    const n = integer64(value, input);
+    const out = Number(n);
+    if (BigInt(out) !== n) return numberError(input, 'the integer is not exactly representable in f64');
+    return out;
+  }
+  if (value === null || typeof value !== 'object' || !('num' in value) || !('den' in value)) {
+    return numberError(input, 'give a bigint or { num, den } with bigint parts');
+  }
+  const n = integer64(value.num, input);
+  const d = integer64(value.den, input);
+  if (d === 0n) return numberError(input, 'the denominator must not be zero');
+  return ratioNumber(n, d);
+}
+
+/**
+ * Map a scalar or list while preserving the wrapper's existing array layout.
+ * @param {any} value
+ * @param {(value: any) => number} convert
+ * @returns {number | number[]}
+ */
+function mapInput(value, convert) {
+  if (value !== null && typeof value === 'object' && typeof value.length === 'number') {
+    return Array.from(value, convert);
+  }
+  return convert(value);
+}
+
+/**
+ * Round numeric inputs explicitly and refuse finite values outside f32.
+ * @param {any} value
+ * @param {string} input
+ * @returns {number}
+ */
+function singleInput(value, input) {
+  if (typeof value !== 'number') return numberError(input, 'give a number');
+  const rounded = Math.fround(value);
+  if (Number.isFinite(value) && !Number.isFinite(rounded)) return numberError(input, 'outside the range of f32');
+  return rounded;
+}
+
+/**
+ * Install only the forms enabled by the generated index.
+ * @param {Record<string, (...args: any[]) => any>} api
+ * @param {Record<string, (...args: any[]) => any>} single
+ */
+function numberForms(api, single) {
+  for (const [member, base, argText, kind] of NUMBER_FORMS) {
+    const inputs = argText.split(' ');
+    api[member] = (...args) => {
+      if (args.length !== inputs.length) return numberError(member, `needs ${inputs.length} arguments`);
+      if (kind === 'batch') {
+        const arrays = args.map(a => typeof a === 'number' ? [a] : a);
+        const n = arrays[0]?.length;
+        if (!Number.isSafeInteger(n) || n < 0 || n > 16_777_216 || arrays.some(a => a?.length !== n)) {
+          return numberError(member, 'lists must have one length up to 16777216');
+        }
+        // The JavaScript wrapper owns output memory. Each module call is scalar.
+        return Float64Array.from({ length: n }, (_, i) => api[base](...arrays.map(a => a[i])));
+      }
+      if (kind === 'integer') {
+        return api[base](...args.map((a, i) => mapInput(a, x => ratioInput(integer64(x, inputs[i]), inputs[i]))));
+      }
+      if (kind === 'ratio') {
+        return api[base](...args.map((a, i) => mapInput(a, x => ratioInput(x, inputs[i]))));
+      }
+      const result = single[base](...args.map((a, i) => mapInput(a, x => singleInput(x, inputs[i]))));
+      const values = typeof result === 'number' ? [result] : Object.values(result);
+      if (values.some(value => !Number.isFinite(value))) return numberError('f32 result', 'outside the range of f32');
+      return result;
+    };
+  }
 }
 
 /**
@@ -310,7 +700,7 @@ function precision(ex, callName, names, uncertainNames) {
       return Object.freeze(Object.fromEntries(shape.map((key, i) => [key, out[i]])));
     };
   }
-  return Object.freeze(api);
+  return api;
 }
 
 /** File name of the module packaged next to this file by wasm/build-npm.sh. */
@@ -353,11 +743,15 @@ export async function load(source) {
   const uncertainNames = [];
   const uncertainCount = ex.rm_dynamics_wasm_uncertain_count?.() ?? 0;
   for (let i = 0; i < uncertainCount; i += 1) uncertainNames.push(text(ex.memory, ex.rm_dynamics_wasm_uncertain_name(i), 128));
+  const f64 = precision(ex, 'rm_dynamics_wasm_call', functionNames, uncertainNames);
+  const f32 = precision(ex, 'rm_dynamics_wasm_call_f32', functionNames, uncertainNames);
+  numberForms(f64, f32);
+  numberForms(f32, f32);
   return {
     version: text(ex.memory, ex.rm_dynamics_wasm_version(), 128),
     exports: ex,
     functionNames: Object.freeze(functionNames),
-    f64: precision(ex, 'rm_dynamics_wasm_call', functionNames, uncertainNames),
-    f32: precision(ex, 'rm_dynamics_wasm_call_f32', functionNames, uncertainNames),
+    f64: Object.freeze(f64),
+    f32: Object.freeze(f32),
   };
 }

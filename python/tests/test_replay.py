@@ -390,6 +390,12 @@ def argument_type(name: str, field: str) -> str:
         return fixed[field]
     if field == "init":
         return "Sequence[_I]" if name == "newmark_mdof" else "_I"
+    if name.endswith("_batch"):
+        return (
+            "Sequence[_Number]"
+            if field in ("omega", "beta", "zeta")
+            else "_Number | Sequence[_Number]"
+        )
     special = {
         "zeta": {"modal_damping_matrix": "_I", "modal_damping_ratios": "_O"}.get(name, "_F"),
         "c": "_O" if name in ("rayleigh_damping_matrix", "modal_damping_matrix") else "_I",
@@ -419,12 +425,12 @@ def test_declaration_inventory() -> None:
         and isinstance(node.value, ast.Name)
     }
     require(
-        set(declarations) == set(CALLS),
+        set(declarations) == set(CALLS) | {"rayleigh_ratio_batch", "cqc_correlation_batch"},
         f"Stub inventory differs: {set(CALLS) ^ set(declarations)}",
     )
     twins = {name + "_f32": name for name in declarations}
     require(aliases == twins, f"Incorrect precision aliases: {aliases.keys() ^ twins.keys()}")
-    require(set(EXPORTS) == set(declarations) | set(twins), "Factory inventory differs")
+    require(set(EXPORTS) == set(CALLS) | {n + "_f32" for n in CALLS}, "Factory inventory differs")
     for name, node in declarations.items():
         returns = node.returns if node.returns is not None else ast.Constant(None)
         require(ast.unparse(returns) == RETURNS.get(name, "None"), f"Return layout: {name}")
