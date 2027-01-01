@@ -311,6 +311,17 @@ static XLOPER12 *measured_rows(int32_t code, const rm_measured_out *rows, size_t
 #define TYPE_SU_sdof_period "QBBBB$"
 #define SU_sdof_damped_omega(name) UDF(name, (double p0, double p1, double q0, double q1), rm_dynamics_sdof_u sys = {{p0,q0},{p1,q1}}; union { rm_measured_out s; rm_measured_out o[1]; } u = {0}; int32_t code = frame.code == 0 ? rm_dynamics_sdof_damped_omega_u(&sys,&u.s,NULL) : frame.code; return measured_rows(code, u.o, 1, "omega,zeta");)
 #define TYPE_SU_sdof_damped_omega "QBBBB$"
+#define SH_version(name) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##name(void); \
+    XLOPER12 *WINAPI xll_##name(void) { \
+        static _Thread_local XLOPER12 value; \
+        static _Thread_local XCHAR text[256]; \
+        if (string(&value, text, rm_dynamics_version()) == 0) { \
+            value.xltype = xltypeErr; value.val.err = xlerrValue; \
+        } \
+        return &value; \
+    }
+#define TYPE_SH_version "Q$"
 #define X(name, id, shape, args, help) shape(name)
 #include "udf_list.h"
 #undef X
