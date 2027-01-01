@@ -318,14 +318,9 @@ pub struct MdofMatrices<'a, T> {
 ///
 /// - Method: `docs/methods/newmark.md#newmark_mdof_work_len`
 /// - Status: complete (definition; see the method section).
-#[must_use]
 ///
 /// Calculation policy: this query uses no floating-point arithmetic.
-///
-/// # References
-///
-/// - Method: `docs/methods/newmark.md#newmark_mdof_work_len`
-/// - Status: complete (definition; see the method section).
+#[must_use]
 pub const fn newmark_mdof_work_len(n: usize) -> usize {
     n.saturating_mul(n.saturating_add(1)).saturating_mul(2)
 }

@@ -249,14 +249,9 @@ impl<T: Float> Sdof<T> {
     ///
     /// - Method: `docs/methods/system.md#sdofperiod`
     /// - Status: complete (definition; see the method section).
-    #[must_use]
     ///
     /// Calculation policy: general arithmetic and constants use the caller type (`f32` or `f64`).
-    ///
-    /// # References
-    ///
-    /// - Method: `docs/methods/system.md#sdofperiod`
-    /// - Status: complete (definition; see the method section).
+    #[must_use]
     pub fn period(&self) -> T {
         T::TAU / self.omega
     }
@@ -301,14 +296,9 @@ impl<T: Float> Sdof<T> {
     ///
     /// - Method: `docs/methods/system.md#sdofdamped_omega`
     /// - Status: complete (definition; see the method section).
-    #[must_use]
     ///
     /// Calculation policy: general arithmetic and constants use the caller type (`f32` or `f64`).
-    ///
-    /// # References
-    ///
-    /// - Method: `docs/methods/system.md#sdofdamped_omega`
-    /// - Status: complete (definition; see the method section).
+    #[must_use]
     pub fn damped_omega(&self) -> T {
         if self.zeta < T::ONE {
             self.omega * ((T::ONE - self.zeta) * (T::ONE + self.zeta)).sqrt()
