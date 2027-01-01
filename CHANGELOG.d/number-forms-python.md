@@ -1,0 +1,2 @@
+- Generate Python number dispatch from the shared number-form index, with automatic numpy f32 selection and checked integer conversion.
+- Add batch ratio and integer input bindings, indexed example coverage, number-type hints and documentation.

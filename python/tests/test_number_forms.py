@@ -104,9 +104,7 @@ def _example(text: str) -> object:
             result = [_example(item) for _ in range(int(count))]
         else:
             result = [_example(part) for part in _split(body)]
-        return [
-            item for value in result for item in (value if isinstance(value, list) else [value])
-        ]
+        return result
     return ast.literal_eval(text)
 
 
