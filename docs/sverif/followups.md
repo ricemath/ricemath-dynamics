@@ -189,3 +189,20 @@ The 1000-system search converges in both types; this cannot prove NotConverged
 unreachable. Scope, signed CQC and precision-keyword contracts need owner decisions.
 Exact energy-balance/half-sine superposition wording must agree with the specified
 trapezoidal integration and Duhamel response. Follow-up definitions and PLAN.md are unchanged.
+
+## Retained gate findings: bibliography regeneration
+
+The prohibited mutation-output directory is already absent from the tracked tree;
+the supplied structured evidence is retained as
+`docs/sources/sverif-spectrum/mutation-outcomes.json`. The basics self-test and
+`python3 -I tools/check_basics.py` pass after the gate's bibliography preparation.
+
+The calculation-policy failure is repaired in `tools/bibliography.py`: reference
+regeneration now replaces only the generated reference list and preserves authored
+policy paragraphs and subsequent sections. The previous replacement deleted them
+before the gate ran the documentation tests. In `tests/fn_docs.rs`,
+`bibliography_preserves_calculation_policy` fails with the previous generator and
+checks preservation and idempotence with the repair. Run
+`python3 -I tools/bibliography.py --write` followed by
+`mw-test --full tests/fn_docs.rs` to cover the gate's preparation order.
+No arithmetic implementation or check was weakened.

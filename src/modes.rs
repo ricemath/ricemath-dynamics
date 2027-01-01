@@ -85,14 +85,9 @@ use crate::{Error, Float};
 ///
 /// - Method: `docs/methods/modes.md#modes_work_len`
 /// - Status: complete (definition; see the method section).
-#[must_use]
 ///
 /// Calculation policy: this query uses no floating-point arithmetic.
-///
-/// # References
-///
-/// - Method: `docs/methods/modes.md#modes_work_len`
-/// - Status: complete (definition; see the method section).
+#[must_use]
 pub const fn modes_work_len(n: usize) -> usize {
     3_usize.saturating_mul(n).saturating_mul(n)
 }

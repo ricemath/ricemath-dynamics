@@ -37,14 +37,9 @@ use kernel::{LANES, cqc_correlation_chunk, rayleigh_ratio_chunk};
 ///
 /// - Method: `docs/methods/batch.md#batch_kernel`
 /// - Status: complete (definition; see the method section).
-#[must_use]
 ///
 /// Calculation policy: this query uses no floating-point arithmetic.
-///
-/// # References
-///
-/// - Method: `docs/methods/batch.md#batch_kernel`
-/// - Status: complete (definition; see the method section).
+#[must_use]
 pub fn batch_kernel() -> &'static str {
     kernel::name()
 }
