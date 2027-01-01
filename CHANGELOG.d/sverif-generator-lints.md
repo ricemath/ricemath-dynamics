@@ -1,0 +1,1 @@
+- Repair closure-point generator type annotations and simplify temporary iteration containers and nested flattening. Pyright, Refurb and Ruff pass; regeneration preserves all 1150 supplemental reference cases byte for byte.

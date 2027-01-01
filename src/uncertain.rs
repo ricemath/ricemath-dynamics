@@ -197,7 +197,9 @@ pub(crate) fn variance<const N: usize>(
                 g.iter()
                     .zip(u)
                     .zip(row)
-                    .map(|((gj, uj), rij)| gi * gj * ui * uj * rij)
+                    // Scale each slope before forming its product: identity correlation
+                    // then has the same operation order as the uncorrelated variance.
+                    .map(|((gj, uj), rij)| (gi * ui) * (gj * uj) * rij)
                     .sum::<f64>()
             })
             .sum(),

@@ -106,6 +106,8 @@ use crate::system::Sdof;
 /// - Method: `docs/methods/spectrum.md#response_spectrum`
 /// - Nigam and Jennings (1969), Calculation of response spectra from strong-motion earthquake records; see-also; locator: missing; not read.
 /// - Status: complete (definition; see the method section).
+///
+/// Calculation policy: general arithmetic and constants use the caller type (`f32` or `f64`).
 pub fn response_spectrum<T: Float>(
     ag: &[T],
     dt: T,
@@ -208,6 +210,8 @@ fn check_periods<T: Float>(periods: &[T]) -> Result<(), Error<T>> {
 /// - Method: `docs/methods/spectrum.md#response_spectrum_total`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
+///
+/// Calculation policy: general arithmetic and constants use the caller type (`f32` or `f64`).
 pub fn response_spectrum_total<T: Float>(
     ag: &[T],
     dt: T,
@@ -287,6 +291,8 @@ pub fn response_spectrum_total<T: Float>(
 /// - Method: `docs/methods/spectrum.md#ductility_demand`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
+///
+/// Calculation policy: general arithmetic and constants use the caller type (`f32` or `f64`).
 pub fn ductility_demand<T: Float>(
     sys: &Sdof<T>,
     yield_force: T,
@@ -334,6 +340,8 @@ pub fn ductility_demand<T: Float>(
 /// - Method: `docs/methods/spectrum.md#yield_strength_for_ductility`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
+///
+/// Calculation policy: general arithmetic and constants use the caller type (`f32` or `f64`).
 pub fn yield_strength_for_ductility<T: Float>(
     sys: &Sdof<T>,
     mu: T,
@@ -405,6 +413,8 @@ pub fn yield_strength_for_ductility<T: Float>(
 /// - Method: `docs/methods/spectrum.md#constant_ductility_spectrum`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
+///
+/// Calculation policy: general arithmetic and constants use the caller type (`f32` or `f64`).
 pub fn constant_ductility_spectrum<T: Float>(
     ag: &[T],
     dt: T,
