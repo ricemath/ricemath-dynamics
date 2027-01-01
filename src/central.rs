@@ -100,8 +100,6 @@ use crate::system::Sdof;
 /// - Method: `docs/methods/central.md#central_difference`
 /// - Chopra (unknown), Dynamics of Structures; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
-///
-/// Calculation policy: general arithmetic and constants use the caller type (`f32` or `f64`).
 pub fn central_difference<T: Float>(
     sys: &Sdof<T>,
     dt: T,
