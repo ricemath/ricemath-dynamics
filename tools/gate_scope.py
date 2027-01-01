@@ -62,6 +62,8 @@ END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGAT
 
 def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
+    if name.startswith("tests/"):
+        return "rust"
     if name.startswith(NEUTRAL):
         return ""
     for lang, (_, folders, stems) in LANGUAGES.items():
@@ -69,15 +71,21 @@ def owner(name: str) -> str | None:
             return lang
         for stem in stems:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
-            if re.fullmatch(own, name):
+            shared = rf"tools/(gate\.d|language_gaps|lint)/(?:[^/]+/)*[^/]*"
+            tagged = rf"(?:^|[-_.]){re.escape(stem)}(?:[-_.]|$)"
+            if re.fullmatch(own, name) or (
+                re.fullmatch(shared, name) and re.search(tagged, name.rsplit("/", 1)[-1])
+            ):
                 return lang
+    if name in {"AGENTS.md", "README.md"} or name.startswith("docs/"):
+        return ""
     return None
 
 
 def kept(changed: list[str]) -> set[str] | None:
     """Return the languages whose steps run, or None for the whole gate."""
     owners = [owner(name) for name in changed]
-    if None in owners or not any(owners):
+    if not changed or None in owners:
         return None
     langs = {str(x) for x in owners if x}
     langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
@@ -88,6 +96,8 @@ def kept(changed: list[str]) -> set[str] | None:
 
 def language(title: str) -> str | None:
     """Return the language of a step title; a title that names two languages belongs to none."""
+    if title == "Python lint v1":
+        return None
     found = [
         k for k, (words, _, _) in LANGUAGES.items() if re.match(rf"(?:{words})(?![\w+#])", title)
     ]
@@ -160,7 +170,12 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or CORE.match(title) or TOGETHER.search(title))
+        and (
+            language(title) not in {None, *langs}
+            or ("rust" not in langs and CORE.match(title))
+            or (not langs - {"rust"} and title.startswith(("C library:", "C lint")))
+            or TOGETHER.search(title)
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -207,7 +222,16 @@ def self_test() -> int:
         f"{files}: wrong languages"
         for files, want in (
             (["perl/a.pm", "src/lib.rs"], None),
-            (["CHANGELOG.md"], None),
+            (["CHANGELOG.md"], set()),
+            (["tests/pulse.rs"], {"rust"}),
+            (["capi/src/lib.rs"], None),
+            (["unknown.file"], None),
+            (["tools/gate.d/66-wasm-number-forms.sh"], {"wasm", "excel", "sheets", "xll"}),
+            (["tools/gate.d/64-language-gate-tools.sh"], None),
+            (["tools/language_gaps/php.txt"], {"php"}),
+            (["tools/lint/php.toml"], {"php"}),
+            (["php/a.php", "AGENTS.md", "README.md", "docs/design.md"], {"php"}),
+            (["docs/design.md"], set()),
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
