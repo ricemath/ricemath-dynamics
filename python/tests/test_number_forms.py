@@ -96,7 +96,7 @@ def _example(text: str) -> object:
         return kind(**fields)
     if text.startswith("["):
         body = text[1:-1]
-        if ";" in body:
+        if ";" in body and body.rsplit(";", 1)[1].strip().isdigit():
             item, count = body.rsplit(";", 1)
             result = [_example(item) for _ in range(int(count))]
         else:
