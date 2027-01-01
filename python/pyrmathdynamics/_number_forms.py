@@ -90,9 +90,10 @@ def _wrapper(
         bound = signature.bind(*args, **kwargs)
         leaves = [x for field in fields for x in _leaves(bound.arguments[field])]
         use_narrow = bool(suffix) or (bool(leaves) and all(_float32(x) for x in leaves))
+        mixed = any(isinstance(x, float) or _float32(x) for x in leaves)
         for value in leaves:
             _checked(value, narrow=use_narrow)
-            if isinstance(value, Fraction):
+            if isinstance(value, Fraction) and not mixed:
                 message = "ratio form is absent in docs/number-forms.tsv for this function"
                 raise TypeError(message)
         return (narrow if use_narrow else plain)(*args, **kwargs)
