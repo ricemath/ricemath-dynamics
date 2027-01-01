@@ -1,10 +1,18 @@
 # Copyright (C) 2026 Kevin J. Rice
 """Given indexed number forms, when called, then dispatch without silent integer loss."""
 
+import ast
+import copy
+import csv
+import re
+import subprocess
+import sys
 from fractions import Fraction
+from pathlib import Path
 
 import pyrmathdynamics as dynamics
 import pytest
+from pyrmathdynamics._functions import EXPORTS
 
 from .test_replay import require
 
@@ -62,9 +70,6 @@ def test_mixed_fraction() -> None:
 
 def test_no_numpy_import() -> None:
     """Given a fresh interpreter, when the package loads, then it does not import numpy."""
-    import subprocess
-    import sys
-
     result = subprocess.run(
         [sys.executable, "-c", "import pyrmathdynamics; import sys; print('numpy' in sys.modules)"],
         check=True,
@@ -77,9 +82,6 @@ def test_no_numpy_import() -> None:
 
 def _example(text: str) -> object:
     """Translate only the literal Rust examples used by the shared number index."""
-    import ast
-    import re
-
     text = re.sub(r"_(?:f64|f32|i64|u32)\b", "", text).strip()
     text = text.removeprefix("&mut ").removeprefix("&")
     if text.startswith("crate::Sdof::new"):
@@ -125,12 +127,6 @@ def _split(text: str) -> list[str]:
 
 def test_index_examples() -> None:
     """Given each indexed example, when both float forms run, then match existing bindings."""
-    import copy
-    import csv
-    from pathlib import Path
-
-    from pyrmathdynamics._functions import EXPORTS
-
     path = Path(__file__).resolve().parents[2] / "docs/number-forms.tsv"
     with path.open(encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream, delimiter="\t"))
