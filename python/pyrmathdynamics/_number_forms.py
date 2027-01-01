@@ -118,7 +118,7 @@ def _batch_wrapper(name: str, fields: tuple[str, ...], suffix: str, *, ratio: bo
         [
             inspect.Parameter(field, inspect.Parameter.POSITIONAL_OR_KEYWORD)
             for field in (*fields, "out")
-        ]
+        ],
     )
 
     def call(*args: object, **kwargs: object) -> None:

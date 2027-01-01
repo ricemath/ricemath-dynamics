@@ -87,7 +87,7 @@ def _example(text: str) -> object:
     text = text.removeprefix("&mut ").removeprefix("&")
     if text.startswith("crate::Sdof::new"):
         return dynamics.Sdof(
-            *ast.literal_eval(text.removeprefix("crate::Sdof::new").removesuffix(".unwrap()"))
+            *ast.literal_eval(text.removeprefix("crate::Sdof::new").removesuffix(".unwrap()")),
         )
     if "{" in text:
         name, body = text.split("{", 1)
@@ -162,7 +162,8 @@ def test_index_examples() -> None:
                 left = function(*actual)
                 right = EXPORTS[name + suffix](*expected)
                 require(
-                    left == right and actual == expected, f"plain bits or output {name}{suffix}"
+                    left == right and actual == expected,
+                    f"plain bits or output {name}{suffix}",
                 )
         if row["ratio"] != "-":
             require(row["module"] == "batch", f"missing ratio marshaler for {name}")
