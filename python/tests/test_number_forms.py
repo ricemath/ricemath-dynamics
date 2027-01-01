@@ -192,7 +192,7 @@ def test_batch_errors_preserve_output(name: str) -> None:
         call(*args, out)
     require(out == [7.0, 8.0], "partial batch output")
     args = (0, 1, [1, 2]) if name.startswith("rayleigh") else ([1], [Fraction(1, 20)] * 2)
-    with pytest.raises(ValueError, match="shorter|equal lengths"):
+    with pytest.raises(ValueError, match=r"shorter|equal lengths"):
         call(*args, [0.0])
 
 
