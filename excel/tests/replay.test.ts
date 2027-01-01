@@ -171,15 +171,25 @@ async function engineLoaded(): Promise<readonly string[]> {
   const members = module.functionNames.map((name) =>
     name.replace(/_([a-z])/gu, (_m, c: string): string => c.toUpperCase()),
   );
+  // Named forms have no cell binding: cells carry binary64 numbers, and scalar
+  // worksheet functions already apply to ranges. Derive the exact list from the index.
+  const index = await readFile(new URL("../../docs/number-forms.tsv", import.meta.url), "utf8");
+  const excluded = new Set<string>();
+  for (const line of index.trim().split("\n").slice(1)) {
+    const [, raw, f64, f32, , ratio, integer] = line.split("\t");
+    if (raw === undefined || f64 === "-") continue;
+    const name = raw.replace(/_([a-z])/gu, (_m, c: string): string => c.toUpperCase());
+    if (raw.endsWith("_batch")) excluded.add(name);
+    if (f32 !== "-") excluded.add(name + "F32");
+    if (ratio !== "-") excluded.add(name + "Ratio");
+    if (integer !== "-") excluded.add(name + "I64");
+  }
+  for (const name of excluded) {
+    assert.equal(typeof (module.f64 as unknown as Record<string, unknown>)[name], "function", name);
+  }
   assert.deepEqual(
     Object.keys(module.f64)
-      .filter((name) => {
-        // Excel cells use binary64; named single-precision and bigint forms have no cell binding.
-        if (name.endsWith("F32") || name.endsWith("BatchRatio") || name.endsWith("BatchI64")) return false;
-        // Batch lists use the scalar worksheet functions over ranges.
-        if (name.endsWith("Batch")) return false;
-        return name !== "call";
-      })
+      .filter((name) => name !== "call" && !excluded.has(name))
       .sort(),
     members.sort(),
   );

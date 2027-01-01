@@ -723,6 +723,7 @@ A name ending in `Ratio` takes integers as `bigint`, or fractions as
 Both parts must fit a signed 64-bit integer. A zero denominator is an error.
 An integer that binary64 cannot hold exactly, including `2n ** 53n + 1n`, is an
 error. Fractions are rounded once to binary64, with ties rounded to even.
+The optional `I64` ending accepts bigint inputs only and shares the integer checks.
 These batch forms return a `Float64Array` of numbers; no exact-result form is
 marked in the shared number list for this package.
 
@@ -730,7 +731,7 @@ marked in the shared number list for this package.
 console.log(m.f64.cqcCorrelation(1, 0.05)); // 1
 console.log(m.f64.cqcCorrelationF32(1, 0.05)); // 1
 console.log([...m.f64.cqcCorrelationBatchRatio([1n], [{ num: 1n, den: 20n }])]); // [1]
-console.log([...m.f64.cqcCorrelationBatchRatio([1n], [1n])]); // [1]
+console.log([...m.f64.cqcCorrelationBatchI64([1n], [1n])]); // [1]
 ```
 
 Only `rayleighRatioBatchRatio` and `cqcCorrelationBatchRatio` have ratio and

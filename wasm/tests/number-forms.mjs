@@ -11,8 +11,11 @@ const camel = name => name.replace(/_([a-z])/gu, (_, c) => c.toUpperCase());
 for (const row of rows) {
   if (row.f64 === '-') continue;
   const member = camel(row.function);
-  for (const [column, suffix] of [['f32', 'F32'], ['ratio', 'Ratio']]) {
-    if (row[column] === '-') continue;
+  for (const [column, suffix] of [['f32', 'F32'], ['ratio', 'Ratio'], ['integer', 'I64']]) {
+    if (row[column] === '-') {
+      assert.equal(m.f64[member + suffix], undefined, `${member + suffix}: disabled in shared index`);
+      continue;
+    }
     assert.equal(typeof m.f64[member + suffix], 'function', `${member + suffix} is required by the shared index`);
   }
 }
@@ -21,6 +24,8 @@ assert.throws(() => m.f64.rayleighRatioBatchRatio([{ num: 1n, den: 0n }], [1n], 
 assert.throws(() => m.f64.rayleighRatioBatchRatio([2n ** 63n], [1n], [1n]), DynamicsError);
 assert.throws(() => m.f64.cqcCorrelationF32(1e40, 1), DynamicsError);
 console.log('number forms: coverage and input boundaries passed');
+assert.throws(() => m.f64.cqcCorrelationF32(1), DynamicsError);
+assert.throws(() => m.f64.cqcCorrelationF32({ value: 1, stdDev: 0 }, 1), DynamicsError);
 
 // Inputs are the shared list's examples, expanded from Rust system and slice arguments.
 const examples = {
