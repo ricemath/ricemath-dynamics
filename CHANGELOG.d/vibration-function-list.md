@@ -1,0 +1,1 @@
+- Add the function list of the vibration group (isolation, transmissibility, absorber and vibration levels) in `docs/expansion/vibration.md`, with a form check in `tests/expansion_vibration_list.rs`. No code of a new function.
