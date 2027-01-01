@@ -10,6 +10,7 @@ the shell reports an error.
 """
 
 import asyncio
+from functools import cache
 import os
 import re
 import sys
@@ -191,6 +192,17 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         if i in out and (shared or any(uses(later, name) for name in names(body))):
             out.remove(i)
     short = "".join(body for i, (_, body) in enumerate(parts) if i not in out)
+    skipped_parts = [
+        part.relative_to(ROOT).as_posix()
+        for part in sorted((ROOT / "tools/gate.d").glob("[0-9][0-9]-*.sh"))
+        if owner(part.relative_to(ROOT).as_posix()) not in {None, "", *langs}
+    ]
+    if skipped_parts:
+        patterns = "|".join(re.escape(part).replace(r"\-", "-") for part in skipped_parts)
+        short = short.replace(
+            '    (. "./$part")',
+            f'    case "$part" in {patterns}) continue ;; esac\n    (. "./$part")',
+        )
     return short.replace("GATE GREEN", "GATE GREEN (SCOPED)"), [
         parts[i][0] for i in sorted(out) if parts[i][0]
     ]
@@ -214,9 +226,35 @@ def changed_files(base: str) -> list[str]:
     return [] if code else out.splitlines()
 
 
+@cache
 def valid(text: str) -> bool:
     """Tell whether the shell can read the text."""
     return asyncio.run(_run("bash", "-n", text=text))[0] == 0
+
+
+def check_shortened(label: str, langs: set[str], short: str, left_out: list[str]) -> list[str]:
+    """Check that a shortened gate retains its scope and repository checks."""
+    errors = []
+    repository = (
+        "joined files", "basics: files", "fixtures match", "lint standard v1",
+        "user text:", "user pages:", "Python lint v1", "source register:",
+    )
+    if not valid(short):
+        errors.append(f"{label}: the shell cannot read the shorter gate")
+    if any(language(title) in langs for title in left_out):
+        errors.append(f"{label}: its own step is left out")
+    retained = [match[1] for line in short.splitlines() if (match := STEP.match(line))]
+    if any(language(title) not in {None, *langs} for title in retained):
+        errors.append(f"{label}: an unrelated language step remains")
+    if any(title.startswith(repository) for title in left_out):
+        errors.append(f"{label}: a repository check is left out")
+    if "rust" in langs and 'step "cargo test"' not in short:
+        errors.append(f"{label}: Rust tests are left out")
+    if not langs - {"rust"} and any(t.startswith("C library:") for t in retained):
+        errors.append(f"{label}: C binding steps remain")
+    if "GATE GREEN (SCOPED)" not in short:
+        errors.append(f"{label}: it does not print GATE GREEN (SCOPED)")
+    return errors
 
 
 def self_test() -> int:
@@ -245,6 +283,7 @@ def self_test() -> int:
     related = {
         "wasm": {"wasm", "excel", "sheets", "xll"},
         "excel": {"excel", "wasm", "xll"},
+        "sheets": {"sheets", "wasm"},
         "xll": {"xll", "excel", "wasm"},
         "java": {"java", "kotlin"},
         "kotlin": {"kotlin", "java"},
@@ -262,31 +301,14 @@ def self_test() -> int:
             f"tools/language_gaps/{stems[0]}.txt",
             f"tools/lint/{stems[0]}.toml",
         ]
-        for name in files:
-            if kept([name, "README.md", "docs/design.md"]) != want:
-                errors.append(f"{name}: wrong languages")
+        errors.extend(
+            f"{name}: wrong languages" for name in files
+            if kept([name, "README.md", "docs/design.md"]) != want
+        )
         scopes.append((lang, want))
-    repository = (
-        "joined files", "basics: files", "fixtures match", "lint standard v1",
-        "user text:", "user pages:", "Python lint v1", "source register:",
-    )
     for label, langs in scopes:
         short, left_out = shorten(text, langs)
-        if not valid(short):
-            errors.append(f"{label}: the shell cannot read the shorter gate")
-        if any(language(title) in langs for title in left_out):
-            errors.append(f"{label}: its own step is left out")
-        retained = [match[1] for line in short.splitlines() if (match := STEP.match(line))]
-        if any(language(title) not in {None, *langs} for title in retained):
-            errors.append(f"{label}: an unrelated language step remains")
-        if any(title.startswith(repository) for title in left_out):
-            errors.append(f"{label}: a repository check is left out")
-        if "rust" in langs and 'step "cargo test"' not in short:
-            errors.append(f"{label}: Rust tests are left out")
-        if not langs - {"rust"} and any(t.startswith("C library:") for t in retained):
-            errors.append(f"{label}: C binding steps remain")
-        if "GATE GREEN (SCOPED)" not in short:
-            errors.append(f"{label}: it does not print GATE GREEN (SCOPED)")
+        errors.extend(check_shortened(label, langs, short, left_out))
     if SETUP.fullmatch('LIB="target/native" run-tests'):
         errors.append("an environment assignment with a command is treated as setup")
     if not SETUP.fullmatch('export LIB="a path"'):
