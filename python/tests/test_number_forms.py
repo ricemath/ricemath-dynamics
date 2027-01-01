@@ -200,3 +200,12 @@ def test_integral_fraction_precision() -> None:
     """Given an integral fraction above exact float precision, when mixed, then reject it."""
     with pytest.raises(ValueError, match="exactly"):
         dynamics.rayleigh_ratio_batch(Fraction(2**53 + 1), 0.1, [1.0], [0.0])
+
+
+@pytest.mark.parametrize("name", ["rayleigh_ratio_batch", "cqc_correlation_batch"])
+def test_integer_form(name: str) -> None:
+    """Given integer lanes, when each indexed integer form runs, then match scalar results."""
+    out = [0.0]
+    args = (0, 1, [1]) if name.startswith("rayleigh") else ([1], [1])
+    getattr(dynamics, name)(*args, out)
+    require(out == ([0.5] if name.startswith("rayleigh") else [1.0]), "integer form")
