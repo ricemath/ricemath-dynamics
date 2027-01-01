@@ -2,6 +2,7 @@
 typedef struct rm_dynamics_error_detail { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_dynamics_error_detail;
 typedef struct rm_dynamics_sdof { double omega; double zeta; } rm_dynamics_sdof;
 typedef struct rm_dynamics_sdof_f32 { float omega; float zeta; } rm_dynamics_sdof_f32;
+typedef struct rm_ratio { int64_t num; int64_t den; } rm_ratio;
 typedef struct { double value, std_dev; } rm_measured;
 typedef struct { double value, std_dev; int32_t note; } rm_measured_out;
 typedef struct { float value, std_dev; } rm_measured_f32;
@@ -28,6 +29,14 @@ typedef struct { rm_measured_out u; rm_measured_out v; } rm_dynamics_triangular_
 typedef struct { rm_measured_out_f32 u; rm_measured_out_f32 v; } rm_dynamics_triangular_pulse_response_u_out_f32;
 typedef struct { rm_measured_out omega; rm_measured_out zeta; } rm_dynamics_sdof_u_out;
 typedef struct { rm_measured_out_f32 omega; rm_measured_out_f32 zeta; } rm_dynamics_sdof_u_out_f32;
+int32_t rm_dynamics_rayleigh_ratio_batch(const double *a0, const double *a1, const double *omega, size_t n, double *out, rm_dynamics_error_detail *detail);
+int32_t rm_dynamics_rayleigh_ratio_batch_f32(const float *a0, const float *a1, const float *omega, size_t n, float *out, rm_dynamics_error_detail *detail);
+int32_t rm_dynamics_rayleigh_ratio_batch_ratio(const rm_ratio *a0, const rm_ratio *a1, const rm_ratio *omega, size_t n, double *out, rm_dynamics_error_detail *detail);
+int32_t rm_dynamics_rayleigh_ratio_batch_i64(const int64_t *a0, const int64_t *a1, const int64_t *omega, size_t n, double *out, rm_dynamics_error_detail *detail);
+int32_t rm_dynamics_cqc_correlation_batch(const double *beta, const double *zeta, size_t n, double *out, rm_dynamics_error_detail *detail);
+int32_t rm_dynamics_cqc_correlation_batch_f32(const float *beta, const float *zeta, size_t n, float *out, rm_dynamics_error_detail *detail);
+int32_t rm_dynamics_cqc_correlation_batch_ratio(const rm_ratio *beta, const rm_ratio *zeta, size_t n, double *out, rm_dynamics_error_detail *detail);
+int32_t rm_dynamics_cqc_correlation_batch_i64(const int64_t *beta, const int64_t *zeta, size_t n, double *out, rm_dynamics_error_detail *detail);
 int32_t rm_dynamics_newmark(const rm_dynamics_sdof *sys, double gamma, double beta, double dt, const double *p, size_t n, const double init[2], double *out, rm_dynamics_error_detail *detail);
 int32_t rm_dynamics_newmark_f32(const rm_dynamics_sdof_f32 *sys, float gamma, float beta, float dt, const float *p, size_t n, const float init[2], float *out, rm_dynamics_error_detail *detail);
 int32_t rm_dynamics_central_difference(const rm_dynamics_sdof *sys, double dt, const double *p, size_t n, const double init[2], double *out, rm_dynamics_error_detail *detail);

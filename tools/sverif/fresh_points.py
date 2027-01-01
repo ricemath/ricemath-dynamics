@@ -417,6 +417,70 @@ def unc_rows() -> list[str]:
     return rows
 
 
+def remaining_unc_rows() -> list[str]:
+    """One independent point for each of the nine previously absent families.
+
+    Keep the 391 existing rows and the D7.9 cap of 400. Half-sine and triangle
+    use Duhamel quadrature, independently of the production closed forms.
+    Every sigma uses mp.diff at 60 digits, as in the existing uncertainty rows.
+    """
+    families = [
+        ("new", lambda w, z: [w, z], (3.25, 0.125)),
+        ("from_period", lambda p, z: [2 * mp.pi / p, z], (1.25, 0.125)),
+        ("from_mass_stiffness", lambda m, k, c:
+         [mp.sqrt(k / m), c / (2 * mp.sqrt(k * m))], (1.75, 8.5, 0.375)),
+        ("rayleigh_coefficients", F.rayleigh, (3.25, 9.5, 0.0625, 0.09375)),
+        ("resonance_peak", F.peak, (0.1875,)),
+        ("rectangular_pulse_response", F.rect_r, (3.25, 0.125, 1.25, 0.375)),
+        ("ramp_step_response", F.ramp_r, (3.25, 0.125, 1.25, 0.375)),
+        ("half_sine_pulse_response", lambda w, z, td, t:
+         F.duhamel(w, z, lambda x: mp.sin(mp.pi * x / td), t, []),
+         (3.25, 0.125, 1.25, 0.375)),
+        ("triangular_pulse_response", lambda w, z, td, t:
+         F.duhamel(w, z, lambda x: 2 * x / td, t, []),
+         (3.25, 0.125, 1.25, 0.375)),
+    ]
+    fx = fixture_inputs()
+    rows = []
+    for name, fn, point in families:
+        if (name, point) in fx:
+            message = f"supplementary point repeats a fixture: {name}"
+            raise ValueError(message)
+        rows.append(_unc_row(name, fn, point, None))
+    return rows
+
+
+def extend_uncertainty(path: Path, *, check: bool) -> None:
+    """Append only the missing families; preserve all historical oracle bytes.
+
+    This route needs only mpmath and labels its actual version. The full
+    --check-existing still independently regenerates core/scipy evidence.
+    """
+    with mp.workdps(60):
+        rows = remaining_unc_rows()
+    old = path.read_text()
+    existing = [line for line in old.splitlines() if not line.startswith("#")]
+    names = {row.split("\t")[0] for row in rows}
+    found = [row for row in existing if row.split("\t")[0] in names]
+    if found:
+        if found != rows:
+            message = "supplementary uncertainty rows differ from regeneration"
+            raise ValueError(message)
+    elif check:
+        message = "supplementary uncertainty rows are missing"
+        raise ValueError(message)
+    else:
+        if len(existing) + len(rows) > 400:
+            message = "supplementary uncertainty rows exceed the D7.9 cap"
+            raise ValueError(message)
+        date = dt.datetime.now(dt.UTC).date().isoformat()
+        header = (f"# supplementary uncertainty: tools/sverif/fresh_points.py; "
+                  f"Python {sys.version.split()[0]}; mpmath {mp.__version__}; "
+                  f"60 digits; {date}; Duhamel quadrature for shapes\n")
+        path.write_text(old + header + "\n".join(rows) + "\n")
+    print(f"supplementary uncertainty rows identical: {len(rows)}")
+
+
 def spectrum_scales(fn: str, values: list, load: list, w: Num, step: Num) -> list:
     """Spectrum scale; total SV/SA use natural scales at exact sampled zeros."""
     growth = 1+w*len(load)*step
@@ -508,9 +572,13 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream-src", default=None)
     ap.add_argument("--check-existing", action="store_true")
+    ap.add_argument("--extend-uncertainty", action="store_true")
     ap.add_argument("--out", default=str(ROOT / "tests" / "sverif" / "generated"
                                          / "fresh_points.tsv"))
     opt = ap.parse_args()
+    if opt.extend_uncertainty:
+        extend_uncertainty(Path(opt.out), check=opt.check_existing)
+        return
     up, sl, np = load_upstream(opt.upstream_src)
     col = Collector(fixture_inputs(), 20261206, (sl, np))
     with mp.workdps(60):
@@ -518,7 +586,7 @@ def main() -> None:
         col.simple()
         col.identification()
         scans = col.scans()
-        extra = core_rows() + unc_rows()
+        extra = core_rows() + unc_rows() + remaining_unc_rows()
     if opt.check_existing:
         committed = ROOT / "tests/sverif/generated/fresh_points.tsv"
         stored = [line for line in committed.read_text().splitlines()

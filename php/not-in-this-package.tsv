@@ -1,2 +1,10 @@
 rm_dynamics_error_kind	The C library turns a status code into an error kind. A status code never reaches the caller as a number: DynamicsException has the kind as ErrorKind.
 rm_dynamics_error_kind_name	ErrorKind is an enum: its name is the name of the kind. No C text is needed.
+rm_dynamics_rayleigh_ratio_batch	the forms of this language come with its own task
+rm_dynamics_rayleigh_ratio_batch_f32	the forms of this language come with its own task
+rm_dynamics_rayleigh_ratio_batch_ratio	the forms of this language come with its own task
+rm_dynamics_rayleigh_ratio_batch_i64	the forms of this language come with its own task
+rm_dynamics_cqc_correlation_batch	the forms of this language come with its own task
+rm_dynamics_cqc_correlation_batch_f32	the forms of this language come with its own task
+rm_dynamics_cqc_correlation_batch_ratio	the forms of this language come with its own task
+rm_dynamics_cqc_correlation_batch_i64	the forms of this language come with its own task

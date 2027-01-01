@@ -7,13 +7,17 @@ use ricemath_dynamics_capi as capi;
 
 /// One pointer per exported C function; `#[used]` makes the linker keep the exports.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 160] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 168] = [
     AtomicPtr::new(capi::rm_dynamics_central_difference as *mut ()),
     AtomicPtr::new(capi::rm_dynamics_central_difference_f32 as *mut ()),
     AtomicPtr::new(capi::rm_dynamics_constant_ductility_spectrum as *mut ()),
     AtomicPtr::new(capi::rm_dynamics_constant_ductility_spectrum_f32 as *mut ()),
     AtomicPtr::new(capi::rm_dynamics_cqc as *mut ()),
     AtomicPtr::new(capi::rm_dynamics_cqc_correlation as *mut ()),
+    AtomicPtr::new(capi::rm_dynamics_cqc_correlation_batch as *mut ()),
+    AtomicPtr::new(capi::rm_dynamics_cqc_correlation_batch_f32 as *mut ()),
+    AtomicPtr::new(capi::rm_dynamics_cqc_correlation_batch_i64 as *mut ()),
+    AtomicPtr::new(capi::rm_dynamics_cqc_correlation_batch_ratio as *mut ()),
     AtomicPtr::new(capi::rm_dynamics_cqc_correlation_f32 as *mut ()),
     AtomicPtr::new(capi::rm_dynamics_cqc_correlation_f32_propagate as *mut ()),
     AtomicPtr::new(capi::rm_dynamics_cqc_correlation_f32_u as *mut ()),
@@ -88,6 +92,10 @@ pub(crate) static KEEP: [AtomicPtr<()>; 160] = [
     AtomicPtr::new(capi::rm_dynamics_rayleigh_damping_matrix as *mut ()),
     AtomicPtr::new(capi::rm_dynamics_rayleigh_damping_matrix_f32 as *mut ()),
     AtomicPtr::new(capi::rm_dynamics_rayleigh_ratio as *mut ()),
+    AtomicPtr::new(capi::rm_dynamics_rayleigh_ratio_batch as *mut ()),
+    AtomicPtr::new(capi::rm_dynamics_rayleigh_ratio_batch_f32 as *mut ()),
+    AtomicPtr::new(capi::rm_dynamics_rayleigh_ratio_batch_i64 as *mut ()),
+    AtomicPtr::new(capi::rm_dynamics_rayleigh_ratio_batch_ratio as *mut ()),
     AtomicPtr::new(capi::rm_dynamics_rayleigh_ratio_f32 as *mut ()),
     AtomicPtr::new(capi::rm_dynamics_rayleigh_ratio_f32_propagate as *mut ()),
     AtomicPtr::new(capi::rm_dynamics_rayleigh_ratio_f32_u as *mut ()),

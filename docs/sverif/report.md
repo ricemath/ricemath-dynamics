@@ -2,7 +2,7 @@
 
 Fresh oracle points: tests/sverif/generated/fresh_points.tsv (made by tools/sverif/fresh_points.py, mpmath).
 Tests: tests/sverif.rs. R2-2 core evidence and validation below supersede historical counts.
-The sole ignored test is `d3_14_omega_square_overflow_strict` (finding F4, R3-4); F3 has no ignored test.
+No SVERIF test is ignored on this head. The historical F4 failure below was repaired before this task; see recheck 4 and the repair evidence at the end.
 
 ## Statements
 
@@ -1035,3 +1035,56 @@ tests/fixtures/, tests/common/ or tools/oracle/ was changed. In the statement ta
 - Grade: B, the lowest grade of the open findings (F2 B, F5 B). D2 and D3 statements marked SKIPPED mean that A is not given.
 
 SVERIF: B 2026-12-26 f1318067005b46e70f41f4c4a14af008f7cc7a6d
+
+## Open-finding repair evidence (2026-12-31)
+
+The appended ledger in docs/sverif/followups.md accounts for every table statement
+marked no or SKIPPED in this historical report. It separates repaired findings
+from remaining proof and owner contract constraints. No new grade is assigned.
+
+F5 is repaired: spec/system.yaml includes all ten uncertainty methods with signatures.
+The checker now includes public impl methods, preventing the same omission.
+Both tests/fn_docs.rs regressions failed on the original files and pass after repair.
+`python3 -I tools/check_specs.py`: 21 implemented specs, 90 items, all consistent.
+
+The fresh file keeps all 391 old rows and adds nine generated points, covering all
+18 uncertainty families without exceeding 400. Both precision replays pass. The
+new shape references use Duhamel quadrature; sigma comes from mpmath derivatives.
+The supplemental header states the actual interpreter/library versions.
+`--extend-uncertainty --check-existing` verifies those nine rows only, independently
+of the historical full oracle/X regeneration requirement, which remains open.
+
+The shared family contract tests compare every gradient against two central
+differences, all zero-sigma value bits, measured/array output equality, identity
+correlation, three invalid correlation shapes, each bad-deviation slot, each
+plain-rejected value slot, and three finite extremes per slot in both types.
+The derivative bound combines eight times the step-halving difference and
+64 eps times the sampled value scale / h; it is not a fixed absolute allowance.
+
+These tests exposed a covariance defect: multiplying gradients before scaling
+by their deviations could overflow even when the final sigma is finite. The
+implementation now scales first. For period at omega=1e-100, s_omega=1e-210,
+identity correlation now returns the same finite sigma as no matrix; previously
+it returned Unavailable. The regression was run against both multiplication orders.
+
+Focused validation: 73 SVERIF tests, 2 system tests and 3 new repository-document checks, 17 existing uncertainty tests,
+21 library tests in each of std/no_std mode, and 90 doctests pass. SIMD batch
+validation passes all 8 tests including forced scalar and SIMD bit comparisons.
+Clippy with warnings denied, Ruff on both modified Python tools, spec consistency
+and the unchanged fixture MANIFEST pass. Full gate remains a factory check.
+
+## Supplemental core and documentation repair evidence
+
+The updated ledger names each repair and remaining gap; no grade is assigned.
+The supplement contains 1150 independent cases, including 1000 scipy systems.
+Both Rust precisions pass with spec scales and mirror-derived bounds.
+New checks cover extension buffer edges, post-pulse propagation and harmonic PSA.
+Total-spectrum tables now replay values in both types; fixed absolute property
+bounds were replaced with epsilon-scaled response/history bounds.
+
+All 82 functions state their existing arithmetic policy. The regression failed
+before repair. Uncertainty docs also state first-order sigma, warnings and
+unavailable-output semantics. Units, range, references and examples are checked.
+The supplied mutation result records 177 mutations: 166 caught, 11 unviable,
+zero missed. No mutation run or logfile read was performed. The boundary panic
+unit test passes. The full gate remains a factory check; open gaps remain in the ledger.

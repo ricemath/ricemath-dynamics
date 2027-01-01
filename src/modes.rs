@@ -85,6 +85,8 @@ use crate::{Error, Float};
 ///
 /// - Method: `docs/methods/modes.md#modes_work_len`
 /// - Status: complete (definition; see the method section).
+///
+/// Calculation policy: this query uses no floating-point arithmetic.
 #[must_use]
 pub const fn modes_work_len(n: usize) -> usize {
     3_usize.saturating_mul(n).saturating_mul(n)
@@ -311,6 +313,8 @@ fn finish<T: Float>(l: &[T], v: &[T], n: usize, omega2: &mut [T], phi: &mut [T])
 /// - Method: `docs/methods/modes.md#modes`
 /// - Golub and Van Loan (unknown), Matrix Computations; see-also; locator: missing; not read.
 /// - Status: complete (derived; see the method section).
+///
+/// Calculation policy: general arithmetic and constants use the caller type (`f32` or `f64`).
 pub fn modes<T: Float>(
     k: &[T],
     m: &[T],
