@@ -48,7 +48,9 @@ def render() -> str:
             if row["f64"] == "-":
                 continue
             if row["module"] == "batch":
-                parameters = ("a0", "a1", "omega") if name.startswith("rayleigh") else ("beta", "zeta")
+                parameters = (
+                    ("a0", "a1", "omega") if name.startswith("rayleigh") else ("beta", "zeta")
+                )
                 lines.append(
                     f"    _batch(functions, {name!r}, {parameters!r}, "
                     f"{row['f32'] != '-'!r}, {row['ratio'] != '-'!r})"

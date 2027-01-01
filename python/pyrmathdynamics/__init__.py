@@ -84,6 +84,9 @@ else:
 for _name, _function in list(_functions.items()):
     if _name.removesuffix("_f32") in SPEC:
         _functions[_name] = _wrap(_name, _function, int(_name.endswith("_f32")), Sdof)
+from ._number_forms_generated import _install
+
+_install(_functions)
 globals().update(_functions)
 globals().update({error.__name__: error for error in ERRORS.values()})
 __all__ = [
@@ -101,5 +104,5 @@ __all__ = [
     "UncertainResult",
     "__version__",
 ]
-__all__ += [name for name in EXPORTS if not name.startswith("_")]
+__all__ += [name for name in _functions if not name.startswith("_")]
 __all__ += [error.__name__ for error in ERRORS.values()]
