@@ -102,7 +102,10 @@ procedure Newmark_Tests is
       for R of Data.Rows loop
          declare
             A          : constant Load_Array := Split (To_String (R (4)));
-            Dim        : constant Natural := Natural (A (1));
+            Dim        : constant Natural :=
+              (if A (1) >= Real (Natural'Last)
+               then Natural'Last
+               else Natural (A (1)));
             M0         : constant Integer := 11;
             C0         : constant Integer := M0 + Integer (A (5));
             K0         : constant Integer := C0 + Integer (A (6));

@@ -39,43 +39,52 @@ is
          end loop;
          return (Ok => True);
       end Matrix_Check;
+      function Validate return Status is
+      begin
+         if N = 0 or else Newmark_Mdof_Work_Len (N) = Natural'Last then
+            return
+              (Ok => False, Failure => Invalid ("n", "invalid matrix order"));
+         end if;
+         NN := N * N;
+         S := Matrix_Check ("m", M);
+         if S.Ok then
+            S := Matrix_Check ("c", C);
+         end if;
+         if S.Ok then
+            S := Matrix_Check ("k", K);
+         end if;
+         if not S.Ok then
+            return S;
+         elsif not Is_Finite (Dt) or else Dt <= Zero then
+            return
+              (Ok      => False,
+               Failure => Invalid ("dt", "must be finite and greater than 0"));
+         elsif P'Length = 0 or else P'Length mod N /= 0 then
+            return
+              (Ok      => False,
+               Failure =>
+                 Invalid ("p", "must contain complete nonempty rows"));
+         end if;
+         S := Support.Input_Check ("p", P, P'Length);
+         if S.Ok then
+            S := Support.Input_Check ("u0", U0, N);
+         end if;
+         if S.Ok then
+            S := Support.Input_Check ("v0", V0, N);
+         end if;
+         if not S.Ok then
+            return S;
+         elsif Work'Length < Newmark_Mdof_Work_Len (N) then
+            return (Ok => False, Failure => Invalid ("work", "too short"));
+         elsif P'Length > Output'Length / 3 then
+            return (Ok => False, Failure => Invalid ("out", "too short"));
+         end if;
+         return (Ok => True);
+      end Validate;
    begin
-      if N = 0 or else Newmark_Mdof_Work_Len (N) = Natural'Last then
-         return
-           (Ok => False, Failure => Invalid ("n", "invalid matrix order"));
-      end if;
-      NN := N * N;
-      S := Matrix_Check ("m", M);
-      if S.Ok then
-         S := Matrix_Check ("c", C);
-      end if;
-      if S.Ok then
-         S := Matrix_Check ("k", K);
-      end if;
+      S := Validate;
       if not S.Ok then
          return S;
-      elsif not Is_Finite (Dt) or else Dt <= Zero then
-         return
-           (Ok      => False,
-            Failure => Invalid ("dt", "must be finite and greater than 0"));
-      elsif P'Length = 0 or else P'Length mod N /= 0 then
-         return
-           (Ok      => False,
-            Failure => Invalid ("p", "must contain complete nonempty rows"));
-      end if;
-      S := Support.Input_Check ("p", P, P'Length);
-      if S.Ok then
-         S := Support.Input_Check ("u0", U0, N);
-      end if;
-      if S.Ok then
-         S := Support.Input_Check ("v0", V0, N);
-      end if;
-      if not S.Ok then
-         return S;
-      elsif Work'Length < Newmark_Mdof_Work_Len (N) then
-         return (Ok => False, Failure => Invalid ("work", "too short"));
-      elsif P'Length > Output'Length / 3 then
-         return (Ok => False, Failure => Invalid ("out", "too short"));
       end if;
       declare
          W           : constant Integer := Work'First;
