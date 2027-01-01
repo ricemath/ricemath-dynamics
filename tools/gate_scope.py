@@ -10,10 +10,11 @@ the shell reports an error.
 """
 
 import asyncio
-from functools import cache
 import os
 import re
 import sys
+from functools import cache
+from shlex import quote
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -59,7 +60,7 @@ TOGETHER = re.compile(r"\b(every|each|all) (language )?bindings?\b")
 NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
 STEP = re.compile(r'^step "([^"]*)"')
 SETUP = re.compile(
-    r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=(?:[^\s\"']|\"[^\"]*\"|'[^']*')*|export( \w+)+)?$"
+    r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=(?:\$\(.*\)|[^\s\"']|\"[^\"]*\"|'[^']*')*|export( \w+)+)?$"
 )
 END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
 
@@ -198,7 +199,7 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         if owner(part.relative_to(ROOT).as_posix()) not in {None, "", *langs}
     ]
     if skipped_parts:
-        patterns = "|".join(re.escape(part).replace(r"\-", "-") for part in skipped_parts)
+        patterns = "|".join(quote(part) for part in skipped_parts)
         short = short.replace(
             '    (. "./$part")',
             f'    case "$part" in {patterns}) continue ;; esac\n    (. "./$part")',
@@ -254,6 +255,11 @@ def check_shortened(label: str, langs: set[str], short: str, left_out: list[str]
         errors.append(f"{label}: C binding steps remain")
     if "GATE GREEN (SCOPED)" not in short:
         errors.append(f"{label}: it does not print GATE GREEN (SCOPED)")
+    for part in (ROOT / "tools/gate.d").glob("[0-9][0-9]-*.sh"):
+        name = part.relative_to(ROOT).as_posix()
+        expected_skip = owner(name) not in {None, "", *langs}
+        if (quote(name) in short) != expected_skip:
+            errors.append(f"{label}: wrong gate-part selection for {name}")
     return errors
 
 
@@ -311,6 +317,8 @@ def self_test() -> int:
         errors.extend(check_shortened(label, langs, short, left_out))
     if SETUP.fullmatch('LIB="target/native" run-tests'):
         errors.append("an environment assignment with a command is treated as setup")
+    if not SETUP.fullmatch("FILES=$(find perl -type f | sort)"):
+        errors.append("a command substitution assignment is not treated as setup")
     if not SETUP.fullmatch('export LIB="a path"'):
         errors.append("a quoted assignment is not treated as setup")
     print("\n".join(errors) or "gate_scope self-test: ok")
