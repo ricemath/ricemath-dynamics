@@ -1009,7 +1009,9 @@ const section = gate.slice(start, end);
 const runWithStubs = (stubs) => {
   mkdirSync("target/ada/gate-tests", { recursive: true });
   const bin = mkdtempSync(resolve("target/ada/gate-tests/bin-"));
-  for (const [name, body] of [["mkdir", "exit 0"], ...stubs]) {
+  // These checks precede AUnit; stub them so each case reaches the fault it tests.
+  const checks = ["mkdir", "gnatformat", "gnatcheck", "gnatprove"].map((name) => [name, "exit 0"]);
+  for (const [name, body] of [...checks, ...stubs]) {
     const file = resolve(bin, name);
     writeFileSync(file, `#!/bin/bash\n${body}\n`);
     chmodSync(file, 0o755);
@@ -1041,6 +1043,16 @@ test("gprbuild present, AUnit present, test build fails: its exit code is kept",
   assert.equal(result.status, 5, result.stdout + result.stderr);
   assert.ok(result.stderr.includes("compiler message"), result.stderr);
 });
+for (const tool of ["gnatformat", "gnatcheck", "gnatprove"]) {
+  test(`${tool} failure keeps its exit code`, () => {
+    const result = runWithStubs([
+      ["gprbuild", "exit 0"],
+      [tool, "exit 17"],
+      ["cat", "exit 0"],
+    ]);
+    assert.equal(result.status, 17, result.stdout + result.stderr);
+  });
+}
 ADA_GATE_TESTS
 
 export GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"

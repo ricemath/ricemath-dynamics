@@ -1,0 +1,1 @@
+- Stub the Ada format, lint and proof tools in the gate's isolated AUnit regression tests so the tests reach their intended failures; verify that failures in each preceding check still stop the gate with their original exit code.
