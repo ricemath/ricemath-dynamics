@@ -1,3 +1,4 @@
+with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with AUnit.Assertions;      use AUnit.Assertions;
 with Fixture_Reader;        use Fixture_Reader;
@@ -89,6 +90,69 @@ procedure Newmark_Tests is
          end if;
       end;
    end Replay_Row;
+   --  Given MDOF oracle rows, when integrated, then values and errors agree.
+   procedure Replay_Mdof is
+      Path : constant String :=
+        (if Real'Machine_Mantissa = 24 then "newmark_mdof_f32.tsv"
+         else "newmark_mdof.tsv");
+      Data : constant Table := Read ("../tests/data/" & Path);
+      Rows : Natural := 0;
+   begin
+      for R of Data.Rows loop
+         declare
+            A : constant Load_Array := Split (To_String (R (4)));
+            Dim : constant Natural := Natural (A (1));
+            M0 : constant Integer := 11;
+            C0 : constant Integer := M0 + Integer (A (5));
+            K0 : constant Integer := C0 + Integer (A (6));
+            U0 : constant Integer := K0 + Integer (A (7));
+            V0 : constant Integer := U0 + Integer (A (8));
+            P0 : constant Integer := V0 + Integer (A (9));
+            Work : Load_Array (-2 .. Integer (A (3)) - 3) := [others => 123.0];
+            Output : Load_Array (7 .. Integer (A (4)) + 6) := [others => 123.0];
+            S : constant Status := Newmark_Mdof
+              (A (M0 .. C0 - 1), A (C0 .. K0 - 1), A (K0 .. U0 - 1),
+               Dim, A (2), A (P0 .. A'Last), A (U0 .. V0 - 1),
+               A (V0 .. P0 - 1), Work, Output);
+            Expected : constant String := To_String (R (7));
+            Label_Text : constant String := To_String (R (3));
+         begin
+            Rows := Rows + 1;
+            Assert (S.Ok = (Expected = "-"), Label_Text & " status");
+            if S.Ok then
+               declare
+                  Y : constant Long_Float := Long_Float
+                    (Output (7 + Integer'Value (To_String (R (6)))));
+                  O : constant Long_Float := Number (To_String (R (8)));
+                  Scale : constant Long_Float := Number (To_String (R (9)));
+                  K : constant Long_Float := Number (To_String (R (10)));
+               begin
+                  Assert (Fixture_Replay.Route_O
+                    (Y, O, Scale, K, Long_Float (Epsilon)), Label_Text & " O");
+                  if To_String (R (11)) /= "-" then
+                     Assert (Fixture_Replay.Route_X
+                       (Y, Number (To_String (R (11))), O, Scale, K,
+                        Long_Float (Epsilon)), Label_Text & " X");
+                  end if;
+               end;
+            elsif S.Failure.Kind = Invalid_Input then
+               Assert (Expected = "InvalidInput:" & Names.To_String
+                 (S.Failure.Name), Label_Text & " field");
+            else
+               Assert (S.Failure.Kind = Not_Positive_Definite and then
+                 Expected = "NotPositiveDefinite:" &
+                 Ada.Strings.Fixed.Trim (Natural'Image (S.Failure.Column),
+                   Ada.Strings.Both), Label_Text & " pivot");
+            end if;
+            if not S.Ok then
+               for Value of Output loop
+                  Assert (Value = 123.0, Label_Text & " unchanged output");
+               end loop;
+            end if;
+         end;
+      end loop;
+      Assert (Rows > 500, "MDOF replay coverage");
+   end Replay_Mdof;
    procedure Replay is
       Path         : constant String :=
         (if Real'Machine_Mantissa = 24 then "cases_f32.tsv" else "cases.tsv");
@@ -232,6 +296,7 @@ procedure Newmark_Tests is
    end One_Sample;
 begin
    Replay;
+   Replay_Mdof;
    Invalid_Inputs;
    Energy;
    Convergence;
