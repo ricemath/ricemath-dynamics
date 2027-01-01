@@ -9,6 +9,19 @@ is
    --  2*n*(n+1) scalar slots for MDOF Newmark; units are element counts.
    --  Saturates at Natural'Last on overflow. No error result.
    function Newmark_Mdof_Work_Len (N : Natural) return Natural;
+   --  Coupled average-acceleration Newmark, with row-major M, C and K.
+   --  P contains complete load rows (force); U0 and V0 have N entries.
+   --  Each output sample stores N displacements, N velocities, N accelerations.
+   --  Work needs Newmark_Mdof_Work_Len(N) elements; output needs 3*P'Length.
+   --  Units: M mass, C mass/time, K mass/time**2, Dt time, U0 length,
+   --  V0 length/time. Inputs are checked before workspace or output writes.
+   --  Factor failures may change Work; extra workspace/output stays unchanged.
+   function Newmark_Mdof
+     (M, C, K : Load_Array;
+      N : Natural;
+      Dt : Real;
+      P, U0, V0 : Load_Array;
+      Work, Output : in out Load_Array) return Status;
    --  u1=u+dt*v+dt**2*((1/2-beta)*a+beta*a1),
    --  v1=v+dt*((1-gamma)*a+gamma*a1); equilibrium at each sample.
    --  gamma=1/2, beta=1/4: average; beta=1/6: linear acceleration.
