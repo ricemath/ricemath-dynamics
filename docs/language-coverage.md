@@ -4,3 +4,9 @@ Each language folder has the functions of the C header. A function that a langua
 
 | language | function | reason |
 | --- | --- | --- |
+| excel | sdof_new | Each worksheet function takes omega and zeta directly; no system record is passed between cells. The uncertain forms take their standard deviations and correlation directly as well. |
+| excel | sdof_new_propagate | Each worksheet function takes omega and zeta directly; no system record is passed between cells. The uncertain forms take their standard deviations and correlation directly as well. |
+| excel | sdof_new_u | Each worksheet function takes omega and zeta directly; no system record is passed between cells. The uncertain forms take their standard deviations and correlation directly as well. |
+| excel-xll | sdof_new | Each worksheet function takes omega and zeta directly; no system record is passed between cells. The uncertain forms take their standard deviations and correlation directly as well. |
+| excel-xll | sdof_new_propagate | Each worksheet function takes omega and zeta directly; no system record is passed between cells. The uncertain forms take their standard deviations and correlation directly as well. |
+| excel-xll | sdof_new_u | Each worksheet function takes omega and zeta directly; no system record is passed between cells. The uncertain forms take their standard deviations and correlation directly as well. |
