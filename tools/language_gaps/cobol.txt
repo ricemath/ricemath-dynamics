@@ -30,7 +30,6 @@ modes_f32
 newmark_bilinear_f32
 newmark_f32
 newmark_mdof_f32
-newmark_mdof_work_len
 participation_f32
 piecewise_exact_f32
 piecewise_peak_f32
@@ -86,7 +85,6 @@ triangular_pulse_response_f32
 triangular_pulse_response_f32_propagate
 triangular_pulse_response_f32_u
 triangular_pulse_response_u
-version
 yield_strength_for_ductility_f32
 zeta_from_decay_f32
 zeta_from_decay_f32_propagate

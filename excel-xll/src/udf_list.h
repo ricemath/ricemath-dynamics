@@ -58,3 +58,4 @@ X(sdof_from_period_u, SDOF_FROM_PERIOD_U, SU_sdof_from_period, "period,zeta,sd_p
 X(sdof_from_mass_stiffness_u, SDOF_FROM_MASS_STIFFNESS_U, SU_sdof_from_mass_stiffness, "m,k,c,sd_m,sd_k,sd_c", "Uncertain sdof_from_mass_stiffness: the inputs, then one std_dev each; returns rows of value, std_dev, note.")
 X(sdof_period_u, SDOF_PERIOD_U, SU_sdof_period, "omega,zeta,sd_omega,sd_zeta", "Uncertain sdof_period: the inputs, then one std_dev each; returns rows of value, std_dev, note.")
 X(sdof_damped_omega_u, SDOF_DAMPED_OMEGA_U, SU_sdof_damped_omega, "omega,zeta,sd_omega,sd_zeta", "Uncertain sdof_damped_omega: the inputs, then one std_dev each; returns rows of value, std_dev, note.")
+X(version, VERSION, SH_version, "", "Version of the C library as text; no arguments.")

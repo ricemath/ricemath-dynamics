@@ -1,0 +1,1 @@
+- Complete the named Ada MDOF, COBOL workspace/version and Fortran/XLL version gaps, and document the worksheet constructor exclusions.
