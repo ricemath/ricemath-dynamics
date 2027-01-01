@@ -180,3 +180,23 @@ def test_index_examples() -> None:
 def _flat(value: list) -> list:
     """Flatten native buffer examples while preserving their numeric values."""
     return [x for item in value for x in (_flat(item) if isinstance(item, list) else [item])]
+
+
+@pytest.mark.parametrize("name", ["rayleigh_ratio_batch", "cqc_correlation_batch"])
+def test_batch_errors_preserve_output(name: str) -> None:
+    """Given invalid lanes, when conversion or calculation fails, then preserve every output."""
+    out = [7.0, 8.0]
+    call = getattr(dynamics, name)
+    args = (0, 1, [1, 0]) if name.startswith("rayleigh") else ([1, -1], [Fraction(1, 20)] * 2)
+    with pytest.raises(ValueError, match=r"\w"):
+        call(*args, out)
+    require(out == [7.0, 8.0], "partial batch output")
+    args = (0, 1, [1, 2]) if name.startswith("rayleigh") else ([1], [Fraction(1, 20)] * 2)
+    with pytest.raises(ValueError, match="shorter|equal lengths"):
+        call(*args, [0.0])
+
+
+def test_integral_fraction_precision() -> None:
+    """Given an integral fraction above exact float precision, when mixed, then reject it."""
+    with pytest.raises(ValueError, match="exactly"):
+        dynamics.rayleigh_ratio_batch(Fraction(2**53 + 1), 0.1, [1.0], [0.0])

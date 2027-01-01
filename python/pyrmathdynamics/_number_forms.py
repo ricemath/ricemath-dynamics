@@ -48,7 +48,7 @@ def _checked(value: object, *, narrow: bool = False) -> None:
     if isinstance(value, bool):
         message = "bool is not a real argument"
         raise TypeError(message)
-    if isinstance(value, int):
+    if isinstance(value, int) or (isinstance(value, Fraction) and value.denominator == 1):
         try:
             converted = float(value)
         except OverflowError as error:

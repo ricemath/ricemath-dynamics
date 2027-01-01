@@ -1246,7 +1246,8 @@ The two batch functions accept integers and `fractions.Fraction` values under th
 Their ratio forms round inputs once and return floats in your output list.
 If a float is beside an integer or fraction, the calculation uses the plain float form.
 An integer that cannot be held exactly by a float raises `ValueError`, including `2**53 + 1`.
-A zero denominator is refused by `Fraction` before the call.
+A zero denominator is refused by `Fraction` before the call. Ratio numerators and denominators
+must fit signed 64-bit integers after reduction.
 
 ```python
 from fractions import Fraction
