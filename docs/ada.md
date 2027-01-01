@@ -180,7 +180,6 @@ Use `Newmark_Mdof_Work_Len (N)` workspace elements and at least `3*P'Length`
 output elements. Array lower bounds may differ. Invalid inputs preserve the
 output; a factor failure can change the workspace.
 
-
 ### `Newmark_Mdof_Work_Len`
 
 **In plain words:** Tells you how many numbers of work memory the many-mass Newmark method needs. Use it to make the work array the right size.
@@ -557,7 +556,6 @@ The helper `Measure` (`Value`, `Std_Dev`) makes a `Measured` from plain numbers.
 ## Licence
 
 Copyright (c) 2026 Kevin J. Rice. You can use the library under the MIT licence or the Apache Licence 2.0, at your option.
-
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
