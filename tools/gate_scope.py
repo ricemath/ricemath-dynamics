@@ -71,7 +71,7 @@ def owner(name: str) -> str | None:
             return lang
         for stem in stems:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
-            shared = rf"tools/(gate\.d|language_gaps|lint)/(?:[^/]+/)*[^/]*"
+            shared = r"tools/(gate\.d|language_gaps|lint)/(?:[^/]+/)*[^/]*"
             tagged = rf"(?:^|[-_.]){re.escape(stem)}(?:[-_.]|$)"
             if re.fullmatch(own, name) or (
                 re.fullmatch(shared, name) and re.search(tagged, name.rsplit("/", 1)[-1])
@@ -88,7 +88,8 @@ def kept(changed: list[str]) -> set[str] | None:
     if not changed or None in owners:
         return None
     langs = {str(x) for x in owners if x}
-    langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
+    for _ in NEEDS:
+        langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
     for _ in NEEDS:
         langs |= {use for lang in langs for use in NEEDS.get(lang, ())}
     return langs
