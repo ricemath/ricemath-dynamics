@@ -1,0 +1,1 @@
+- Add the gate step `tools/check_exact_numbers.py`: in the 18 files of `tools/exact_scope.txt` a decimal literal must be an exact number or carry a mark.
