@@ -9,6 +9,7 @@ import sys
 from array import array
 from collections.abc import Callable, Iterable, Iterator
 from fractions import Fraction
+from itertools import chain
 from typing import cast
 
 from ._native import LIB, Detail, check
@@ -145,7 +146,7 @@ def _batch_wrapper(name: str, fields: tuple[str, ...], suffix: str, *, ratio: bo
                 message = "batch inputs must have equal lengths"
                 raise ValueError(message)
             lanes.append(lane)
-        leaves = [value for lane in lanes for value in lane]
+        leaves = list(chain.from_iterable(lanes))
         narrow = bool(suffix) or (bool(leaves) and all(_float32(x) for x in leaves))
         exact = not narrow and any(isinstance(x, (int, Fraction)) for x in leaves)
         mixed = any(isinstance(x, float) or _float32(x) for x in leaves)

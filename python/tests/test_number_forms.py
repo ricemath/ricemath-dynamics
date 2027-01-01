@@ -9,6 +9,7 @@ import re
 import subprocess
 import sys
 from fractions import Fraction
+from itertools import starmap
 from pathlib import Path
 
 import pyrmathdynamics as dynamics
@@ -147,7 +148,7 @@ def test_index_examples() -> None:
             function = getattr(dynamics, name + suffix, None)
             if not callable(function):
                 message = f"missing indexed form {name}{suffix}"
-                raise AssertionError(message)
+                raise TypeError(message)
             actual = copy.deepcopy(arguments)
             if row["module"] == "batch":
                 function(*actual)
@@ -155,11 +156,11 @@ def test_index_examples() -> None:
                 lane = actual[-2]
                 if not isinstance(lane, list):
                     message = "batch example must contain a lane list"
-                    raise AssertionError(message)
+                    raise TypeError(message)
                 expected = (
                     [plain(*actual[:2], x) for x in lane]
                     if name.startswith("rayleigh")
-                    else [plain(beta, zeta) for beta, zeta in zip(*actual[:2], strict=True)]
+                    else list(starmap(plain, zip(*actual[:2], strict=True)))
                 )
                 require(actual[-1] == expected, f"batch example {name}{suffix}")
             else:
@@ -172,20 +173,22 @@ def test_index_examples() -> None:
                 )
         if row["ratio"] != "-":
             require(row["module"] == "batch", f"missing ratio marshaler for {name}")
-            exact = []
-            for value in arguments[:-1]:
-                if isinstance(value, list):
-                    exact.append([Fraction(x) for x in value])
-                else:
-                    if not isinstance(value, (int, float, Fraction)):
-                        message = "ratio example must contain numeric values"
-                        raise AssertionError(message)
-                    exact.append(Fraction(value))
+            exact = [_ratio_example(value) for value in arguments[:-1]]
             actual = copy.deepcopy(arguments)
             getattr(dynamics, name)(*exact, actual[-1])
             plain = copy.deepcopy(arguments)
             getattr(dynamics, name)(*plain)
             require(actual[-1] == plain[-1], f"rounded ratio outputs {name}")
+
+
+def _ratio_example(value: object) -> Fraction | list[Fraction]:
+    """Convert a numeric example after validating its scalar or lane shape."""
+    if isinstance(value, list):
+        return [Fraction(x) for x in value]
+    if not isinstance(value, (int, float, Fraction)):
+        message = "ratio example must contain numeric values"
+        raise TypeError(message)
+    return Fraction(value)
 
 
 def _flat(value: list) -> list:
