@@ -17,10 +17,10 @@ is
    --  V0 length/time. Inputs are checked before workspace or output writes.
    --  Factor failures may change Work; extra workspace/output stays unchanged.
    function Newmark_Mdof
-     (M, C, K : Load_Array;
-      N : Natural;
-      Dt : Real;
-      P, U0, V0 : Load_Array;
+     (M, C, K      : Load_Array;
+      N            : Natural;
+      Dt           : Real;
+      P, U0, V0    : Load_Array;
       Work, Output : in out Load_Array) return Status;
    --  u1=u+dt*v+dt**2*((1/2-beta)*a+beta*a1),
    --  v1=v+dt*((1-gamma)*a+gamma*a1); equilibrium at each sample.

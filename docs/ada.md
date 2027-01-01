@@ -546,6 +546,18 @@ The helper `Measure` (`Value`, `Std_Dev`) makes a `Measured` from plain numbers.
 
 Copyright (c) 2026 Kevin J. Rice. You can use the library under the MIT licence or the Apache Licence 2.0, at your option.
 
+### `Newmark_Mdof`
+
+**In plain words:** Newmark method (average acceleration) for a many-mass system `M a + C v + K u = p`.
+
+`Newmark.Newmark_Mdof (M, C, K, N, Dt, P, U0, V0, Work, Output)` returns
+`Status`. Matrices use row order. Loads contain N force values per time step.
+Each output step contains N displacements, N velocities, then N accelerations.
+Use `Newmark_Mdof_Work_Len (N)` workspace elements and at least `3*P'Length`
+output elements. Array lower bounds may differ. Invalid inputs preserve the
+output; a factor failure can change the workspace.
+
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

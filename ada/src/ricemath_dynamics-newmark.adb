@@ -11,14 +11,14 @@ is
       return N * (N + 1) * 2;
    end Newmark_Mdof_Work_Len;
    function Newmark_Mdof
-     (M, C, K : Load_Array;
-      N : Natural;
-      Dt : Real;
-      P, U0, V0 : Load_Array;
+     (M, C, K      : Load_Array;
+      N            : Natural;
+      Dt           : Real;
+      P, U0, V0    : Load_Array;
       Work, Output : in out Load_Array) return Status
    is
       package Support is new Mdof_Support;
-      S : Status;
+      S  : Status;
       NN : Natural;
       function Cell (A : Load_Array; I : Natural) return Real
       is (A (A'First + I));
@@ -31,8 +31,9 @@ is
          for I in 0 .. N - 1 loop
             for J in 0 .. N - 1 loop
                if Cell (A, I * N + J) /= Cell (A, J * N + I) then
-                  return (Ok => False, Failure => Invalid
-                    (Name, "must be symmetric"));
+                  return
+                    (Ok      => False,
+                     Failure => Invalid (Name, "must be symmetric"));
                end if;
             end loop;
          end loop;
@@ -40,7 +41,8 @@ is
       end Matrix_Check;
    begin
       if N = 0 or else Newmark_Mdof_Work_Len (N) = Natural'Last then
-         return (Ok => False, Failure => Invalid ("n", "invalid matrix order"));
+         return
+           (Ok => False, Failure => Invalid ("n", "invalid matrix order"));
       end if;
       NN := N * N;
       S := Matrix_Check ("m", M);
@@ -53,11 +55,13 @@ is
       if not S.Ok then
          return S;
       elsif not Is_Finite (Dt) or else Dt <= Zero then
-         return (Ok => False, Failure => Invalid
-           ("dt", "must be finite and greater than 0"));
+         return
+           (Ok      => False,
+            Failure => Invalid ("dt", "must be finite and greater than 0"));
       elsif P'Length = 0 or else P'Length mod N /= 0 then
-         return (Ok => False, Failure => Invalid
-           ("p", "must contain complete nonempty rows"));
+         return
+           (Ok      => False,
+            Failure => Invalid ("p", "must contain complete nonempty rows"));
       end if;
       S := Support.Input_Check ("p", P, P'Length);
       if S.Ok then
@@ -74,19 +78,20 @@ is
          return (Ok => False, Failure => Invalid ("out", "too short"));
       end if;
       declare
-         W : constant Integer := Work'First;
-         Mass : Load_Array renames Work (W .. W + NN - 1);
-         Effective : Load_Array renames Work (W + NN .. W + 2 * NN - 1);
-         RHS : Load_Array renames Work (W + 2 * NN .. W + 2 * NN + N - 1);
-         Acc : Load_Array renames Work
-           (W + 2 * NN + N .. W + 2 * NN + 2 * N - 1);
-         Four : constant Real := Two * Two;
-         B : constant Real := Four / (Dt * Dt);
-         D : constant Real := Four / Dt;
-         E : constant Real := Two / Dt;
-         Slot : Integer := Output'First;
-         Prev : Integer;
-         Sum, Delta : Real;
+         W           : constant Integer := Work'First;
+         Mass        : Load_Array renames Work (W .. W + NN - 1);
+         Effective   : Load_Array renames Work (W + NN .. W + 2 * NN - 1);
+         RHS         : Load_Array renames
+           Work (W + 2 * NN .. W + 2 * NN + N - 1);
+         Acc         : Load_Array renames
+           Work (W + 2 * NN + N .. W + 2 * NN + 2 * N - 1);
+         Four        : constant Real := Two * Two;
+         B           : constant Real := Four / (Dt * Dt);
+         D           : constant Real := Four / Dt;
+         E           : constant Real := Two / Dt;
+         Slot        : Integer := Output'First;
+         Prev        : Integer;
+         Sum, Change : Real;
       begin
          Mass := M;
          for I in 0 .. NN - 1 loop
@@ -122,26 +127,35 @@ is
             for I in 0 .. N - 1 loop
                Sum := Cell (P, Step * N + I);
                for J in 0 .. N - 1 loop
-                  Sum := Sum + Cell (M, I * N + J) *
-                    (B * Output (Prev + J) + D * Output (Prev + N + J) +
-                     Output (Prev + 2 * N + J)) + Cell (C, I * N + J) *
-                    (E * Output (Prev + J) + Output (Prev + N + J));
+                  Sum :=
+                    Sum
+                    + Cell (M, I * N + J)
+                      * (B
+                         * Output (Prev + J)
+                         + D * Output (Prev + N + J)
+                         + Output (Prev + 2 * N + J))
+                    + Cell (C, I * N + J)
+                      * (E * Output (Prev + J) + Output (Prev + N + J));
                end loop;
                RHS (RHS'First + I) := Sum;
             end loop;
             Support.Solve (Effective, N, RHS);
             Output (Slot .. Slot + N - 1) := RHS;
             for J in 0 .. N - 1 loop
-               Delta := Output (Slot + J) - Output (Prev + J);
-               Output (Slot + N + J) := E * Delta - Output (Prev + N + J);
-               Output (Slot + 2 * N + J) := B * Delta -
-                 D * Output (Prev + N + J) - Output (Prev + 2 * N + J);
+               Change := Output (Slot + J) - Output (Prev + J);
+               Output (Slot + N + J) := E * Change - Output (Prev + N + J);
+               Output (Slot + 2 * N + J) :=
+                 B
+                 * Change
+                 - D * Output (Prev + N + J)
+                 - Output (Prev + 2 * N + J);
             end loop;
          end loop;
          for I in Output'First .. Output'First + 3 * P'Length - 1 loop
             if not Is_Finite (Output (I)) then
-               return (Ok => False, Failure => Invalid
-                 ("result", "must be finite"));
+               return
+                 (Ok      => False,
+                  Failure => Invalid ("result", "must be finite"));
             end if;
          end loop;
       end;
